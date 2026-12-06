@@ -21,5 +21,9 @@
 ## Round 52: follow-ups of split-parts-loose-ends
 - [ ] split-parts-guard-reach (after: split-parts-loose-ends) — review nits of split-parts-loose-ends (2026-12-06), none blocking: the fixtures-key guard of guard.test.mjs is not selected by a change that edits only scripts/test-map.json (make the map's own change select it), and both new guards detect by pattern and by hand-kept lists (the read forms of a live document, the literal import line, the fixtures modules and part names), so a new form or family is missed silently; derive the lists from the map and the files instead.
 
-## Round 53: follow-ups of test-map-named-roadmaps
+## Round 53: follow-ups of guard-adrs-line-pin-order
+- [ ] plan-short-tmpdir (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): its tasks.md named `TMPDIR=/var/tmp/devkit-<change>` for every gate run, and that prefix is longer than the run root `test-suite.test.mjs` allows (100 bytes against 71), so 12 tests of that file failed in the first phase gate; make the planner's text (`plugins/core/agents/change-planner.md`) and its kit copy name a short `TMPDIR` such as `/var/tmp/d`, with a test that the agent text holds no `/var/tmp/devkit-` prefix.
+- [ ] run-gate-saves-output (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): `change-loop.mjs run-gate` prints only `"green": true` and keeps the output of the run it made, so the verifier ran both gates again to have proof files; make `run-gate` write the run's `selected` and `suite:` lines to `proof/gate-<task>.txt` of the change, with a test.
+
+## Round 54: follow-ups of test-map-named-roadmaps
 - [ ] roadmap-named-split (after: test-map-named-roadmaps) — found by test-map-named-roadmaps' retro (2026-12-06): `plugins/openspec/hooks/roadmap-named.test.mjs` runs 172.8 s alone, above the 120 s per-file bound of ADR 0037, so it stays in the map's `slow` tier; split it by topic into parts under 120 s, move the parts to the `direct` tier and drop the test that pins the file in `slow`.

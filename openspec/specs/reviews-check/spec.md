@@ -56,6 +56,9 @@ change with no ticked task, or on another schema, SHALL be printed as a note and
 A pull request whose touched devkit-script changes hold no ticked task SHALL fail, whether it
 touches one such change or several, and the message SHALL say that the pull request delivers no
 change. A pull request whose touched changes are all on other schemas SHALL pass with the note.
+When it touches several and each one that holds only a plan is an open line of a roadmap, the
+failure SHALL also call them roadmap seeds and say to add them to the pull request of a change
+that delivers.
 
 #### Scenario: One plan-only change
 - **WHEN** the pull request touches only `next`, on `devkit`, with no ticked task
@@ -68,6 +71,10 @@ change. A pull request whose touched changes are all on other schemas SHALL pass
 #### Scenario: Only changes on other schemas
 - **WHEN** the pull request touches `legacy` and `old`, both on `spec-driven`
 - **THEN** the check exits 0 and prints, for each, that nothing was checked
+
+#### Scenario: Several plan-only seeds
+- **WHEN** the pull request touches `next` and `later`, both on devkit scripts, neither with a ticked task, and each is an open line of a roadmap file
+- **THEN** the check exits 1, says that the pull request delivers no change, naming both, and says that they are roadmap seeds to add to the pull request of a change that delivers
 
 ### Requirement: An archive pull request is judged by the archived change's script
 For each folder an archive pull request brings under `openspec/changes/archive/`, the check SHALL
