@@ -1,0 +1,64 @@
+$ next --change lite-d --lang en --view compozy
+exit 0
+{
+ "version": 1,
+ "kind": "approval",
+ "change": "lite-d",
+ "root": "/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d",
+ "stage": "approval",
+ "stage_title": "Owner's approval",
+ "agent": "",
+ "step": "",
+ "brief": "",
+ "progress_key": "end/waiting-for-owner/waiting-approval/approval",
+ "question": "The plan of lite-d is written. Read it and tell me whether you approve it; I go on as soon as you answer.\n/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d/openspec/changes/lite-d/",
+ "reply": "The plan of lite-d is written. Read it and tell me whether you approve it; I go on as soon as you answer.",
+ "model": "",
+ "helpers": []
+}
+
+$ confirm --change lite-d --lang en --view <the view above>
+{
+  "version": 1,
+  "kind": "approval",
+  "change": "lite-d",
+  "root": "/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d",
+  "stage": "approval",
+  "stage_title": "Owner's approval",
+  "agent": "",
+  "step": "",
+  "brief": "",
+  "progress_key": "end/waiting-for-owner/waiting-approval/approval",
+  "question": "The plan of lite-d is written. Read it and tell me whether you approve it; I go on as soon as you answer.\n/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d/openspec/changes/lite-d/",
+  "reply": "The plan of lite-d is written. Read it and tell me whether you approve it; I go on as soon as you answer.",
+  "model": "",
+  "helpers": []
+}
+exit 0
+
+$ record-answer --change lite-d --gate approval --answer "drop the export of dates" --lang en
+{
+  "version": 1,
+  "change": "lite-d",
+  "recorded": "approval"
+}
+exit 0
+
+$ next --view compozy (after the notes)
+exit 0
+{
+ "version": 1,
+ "kind": "agent",
+ "change": "lite-d",
+ "root": "/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d",
+ "stage": "approval",
+ "stage_title": "Owner's approval",
+ "agent": "change-planner",
+ "step": "",
+ "brief": "Change lite-d (devkit-lite script), stage approval: the owner did not approve the plan and asked: `drop the export of dates`; revise the plan. Work only in /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/work...",
+ "progress_key": "end/waiting-for-owner/waiting-approval/approval",
+ "question": "",
+ "reply": "The plan of lite-d is written. Read it and tell me whether you approve it; I go on as soon as you answer.",
+ "model": "",
+ "helpers": []
+}
