@@ -1,0 +1,12 @@
+loadavg: 15.74 16.97 19.57 27/2753 1336877
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+pass 3.4s plugins/openspec/hooks/git-seam.test.mjs
+pass 212.4s plugins/openspec/hooks/guard.test.mjs
+pass 78.7s plugins/openspec/hooks/release-note.test.mjs
+pass 149.9s plugins/openspec/hooks/test-suite.test.mjs
+pass 2.3s plugins/openspec/hooks/test-tmp.test.mjs
+suite: 5 files, 500 tests, 500 pass, 0 fail, 228.6s, concurrency 2

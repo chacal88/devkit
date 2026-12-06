@@ -2481,18 +2481,47 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.ok(namedRead('plugins', 'openspec', 'README.md').split('\n').some((l) => l.includes('`/devkit roadmap [<name>] [round <k>] [<n>]`')), 'the README names the command form');
 });
 
-// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013), directly followed by the round-29 entry (amends 0034), each with its number or its unnumbered name; a later entry may follow the round-29 one.
+// guard-adrs-line-pin-order: the D-14 config pin finds each entry by its number or unnumbered name and its leading words,
+// wherever it stands on the ADRs line; an entry between them or after them does not matter.
+const MULTI_ROADMAPS_ENTRY = /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/;
+const ROUND_29_ENTRY = /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR\b/;
+function assertD14Line(line) {
+  const entries = line.split('; ');
+  const roadmaps = entries.find((e) => MULTI_ROADMAPS_ENTRY.test(e));
+  assert.ok(roadmaps, `the multi-roadmaps entry: ${line.slice(-500)}`);
+  assert.ok(roadmaps.includes('amends 0003, 0010 and 0013'), roadmaps);
+  const round29 = entries.find((e) => ROUND_29_ENTRY.test(e));
+  assert.ok(round29, `the round-29 entry: ${line.slice(-500)}`);
+  assert.ok(round29.includes('amends 0034'), round29);
+}
+
+// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013) and the round-29 entry (amends 0034), each with its number or its unnumbered name, each anywhere on the line (guard-adrs-line-pin-order AC-1).
 // Layer: config text, `openspec/config.yaml`. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
 // class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
-test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
+test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
-  const entries = line.split('; ');
-  const at = entries.findIndex((e) => /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/.test(e));
-  assert.ok(at >= 0, line.slice(-500));
-  assert.ok(entries[at].includes('amends 0003, 0010 and 0013'), entries[at]);
-  assert.match(entries[at + 1] ?? '', /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) /);
-  assert.ok(entries[at + 1].includes('amends 0034'), entries[at + 1]);
+  assertD14Line(line);
+});
+
+// Invariant: the D-14 pin depends on the entries' names, not on their places: green with an entry between the two, one at the end, the two
+// reversed and the unnumbered forms; red without either entry or when the round-29 entry no longer amends 0034.
+// Layer: the test file's helper, on sample lines. Suite: guard. (guard-adrs-line-pin-order AC-1 AC-3)
+test('guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end', () => {
+  const head = '  ADRs: docs/adr/ (0038 a base merge stales, amends 0025';
+  const roadmaps = 'ADR 0039 several named roadmaps, each run on its own file, amends 0003, 0010 and 0013';
+  const round29 = 'ADR 0040 the numbering of an unnumbered ADR also rewrites its citations, amends 0034';
+  const extra = 'ADR 0041 an extra record, amends 0026';
+  const last = 'ADR 0042 a last record, amends 0017';
+  const between = `${head}; ${roadmaps}; ${extra}; ${round29}; ${last})`;
+  assert.doesNotThrow(() => assertD14Line(between), 'an entry between them and one at the end');
+  assert.doesNotThrow(() => assertD14Line(`${head}; ${round29}; ${extra}; ${roadmaps})`), 'the two in reverse order');
+  const unnumbered = between.replace('ADR 0039', 'ADR [multi-roadmaps]').replace('ADR 0040', 'ADR [round-29-link-and-criteria-fixes]');
+  assert.doesNotThrow(() => assertD14Line(unnumbered), 'the unnumbered forms');
+  assert.doesNotThrow(() => assertD14Line(`${head}; ${roadmaps}; ${round29})`), 'the two side by side at the end');
+  assert.throws(() => assertD14Line(`${head}; ${roadmaps}; ${extra}; ${last})`), assert.AssertionError, 'no round-29 entry');
+  assert.throws(() => assertD14Line(`${head}; ${extra}; ${round29}; ${last})`), assert.AssertionError, 'no multi-roadmaps entry');
+  assert.throws(() => assertD14Line(between.replace('amends 0034', 'amends 0035')), assert.AssertionError, 'the round-29 entry no longer amends 0034');
 });
 
 // Invariant: the ADRs line lists 0039 to 0044 in number order, and the helper-conductor entry (0044, supersedes 0021) ends at a `;` or at
