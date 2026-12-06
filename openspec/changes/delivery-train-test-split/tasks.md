@@ -114,7 +114,7 @@ inside this change, between two tests under a new subheading, never left as a fo
 - [x] 1.3 Split `delivery-train-depart.test.mjs` into its two parts the same way.
 - [x] 1.4 Edit `scripts/test-map.json` (H-4) and `test-suite.test.mjs` (H-5) in the same commit as the parts;
   run H-6 and save `proof/old-names.txt`.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; its
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; its
   `selected` lines and `suite:` line go to `proof/gate-1.txt`.
 
 ## 2. The proofs and the evidence gate (phase 2)
