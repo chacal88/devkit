@@ -81,7 +81,7 @@ premise that the envelope "exists only in a project where a run installed the ta
 run, and ADR 0004's note of 2026-11-23 says every other hook "still blocks nothing outside a devkit project".
 The first review round (`adr-reviewer`, F1 and F2, both confirmed by the verifiers) found that this contradicts
 two accepted records, so the change records the rule in a new ADR,
-[tick-firing-in-another-folder](../../../docs/adr/0051-tick-firing-in-another-folder.md), status `proposed`, which
+[tick-firing-in-another-folder](../../../../docs/adr/0051-tick-firing-in-another-folder.md), status `proposed`, which
 amends ADR 0004's note and ADR 0044 decision 2 and records the disproved premise. It carries no number: the
 delivery numbers it at the merge (ADR 0034, `devkit.release_tag`). The accepted records are not edited, and the
 owner accepts the new one. `decisions.md` lists it.

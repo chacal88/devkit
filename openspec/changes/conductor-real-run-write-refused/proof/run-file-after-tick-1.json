@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "session": "wrefused-conductor",
+  "places": 2,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-06T15:02:37.384Z",
+  "occupied": {
+    "wr-denied": {
+      "at": "2026-12-06T14:56:56.601Z"
+    }
+  },
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": {
+    "id": "devkit-roadmap-tick-wrefused-scratch-6b19726f",
+    "cron": "*/5 * * * *",
+    "at": "2026-12-06T14:56:35.041Z"
+  },
+  "ended": null,
+  "queue": [
+    "wr-denied",
+    "wr-permitted"
+  ],
+  "claims": {},
+  "holds": {
+    "wr-denied": {
+      "kind": "blocked",
+      "at": "2026-12-06T15:02:25.777Z",
+      "recheckAt": null,
+      "params": {
+        "why": "write-refused"
+      }
+    }
+  },
+  "ownerWaits": {
+    "wr-denied": {
+      "gate": "decision",
+      "questions": [
+        "The change wr-denied stopped: the implementation came back with nothing changed because the guard refused a write of this session (openspec/standing-answers.md is the owner's file, written only from the owner's own message; not by tdd-implementer). Nothing more runs until this is sorted out."
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-06T15:02:25.777Z",
+      "shown": [],
+      "pushedAt": "2026-12-06T15:02:37.383Z"
+    }
+  },
+  "train": null,
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-12-06T14:56:35.041Z"
+  },
+  "liveChecked": {}
+}
