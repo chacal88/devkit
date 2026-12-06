@@ -15,11 +15,13 @@ simulated train head has no approved task that owns the pin and may accept eithe
 (train-head-gate `retro.md`, item 3; the `scratch-owned-pin` line of `openspec/roadmaps/train.md`).
 A case where the change owns its pin, lists it in its tasks and records the owner's approval of that
 plan lets a later run ask the implementer a fix inside approved tasks; this change builds that case as
-a test helper and proves a test can read it.
+a test helper and proves a test can read it. The helper is a fixtures module (`*-fixtures.mjs`, like
+`delivery-train-fixtures.mjs`) because the git-seam tests (C-1, M-1) treat any other hook `.mjs` that
+imports a fixtures module as production code.
 
 ## What Changes
 
-- **New test helper** `plugins/openspec/hooks/train-head-scratch.mjs`, exporting one function,
+- **New test helper** `plugins/openspec/hooks/train-head-scratch-fixtures.mjs`, exporting one function,
   `addOwnedPinChange(p, id, opts)`. It builds on `addChange` of
   `plugins/openspec/hooks/delivery-train-fixtures.mjs` and adds, on the change's branch: the pin
   `pin.test.mjs` (green while the change's record keeps its unnumbered name `docs/adr/foo.md`), that
@@ -30,12 +32,10 @@ a test helper and proves a test can read it.
   builds the case in a train project of the scratch kind (a release file, a release note, the
   `train_head` key), reads its approval and its tasked pin (AC-1), then changes `readiness.md` and reads
   the approval as not `ok` (AC-2). The existing cases of the file do not change.
-- **The map** `scripts/test-map.json`: a `files` key and a `direct` key for the helper, each listing
-  `plugins/openspec/hooks/train-head.test.mjs`, in the same commit as the helper (CONTRIBUTING.md).
-- **The map's pinned data** in `plugins/openspec/hooks/test-suite.test.mjs`: one `DIRECT_ENTRIES` line
-  for the helper, because `fast-suite AC-8 the repository's map gives each hook script its direct
-  entry` pins `map.direct` exactly and needs every hook script under `plugins/openspec/hooks/` not named
-  `*-fixtures.mjs` to have a direct entry or a `NO_DIRECT` reason.
+- **The map** `scripts/test-map.json`: a `files` key for the helper, listing
+  `plugins/openspec/hooks/train-head.test.mjs`, in the same commit as the helper (CONTRIBUTING.md). No
+  `direct` key and no edit of `plugins/openspec/hooks/test-suite.test.mjs`: a `*-fixtures.mjs` file
+  needs no direct entry.
 - **Release note**: `packs: []`, a repository-only entry ([release.md](release.md)).
 
 Non-goals (requirements.md, Out of scope): `train-head.mjs`, `train-loop.mjs` and the existing cases of
@@ -47,7 +47,7 @@ Non-goals (requirements.md, Out of scope): `train-head.mjs`, `train-loop.mjs` an
 
 - AC-1 `owned-pin-case`: a case of `train-head.test.mjs` builds the owned-pin scratch case and reads its approval (`approvalState(...).ok` true, `Status: APPROVED`) and its tasked pin (a `tasks.md` line names `pin.test.mjs`, and `pin.test.mjs` is tracked by the change's branch).
 - AC-2 `approval-follows-plan`: when the case's `readiness.md` changes, `approvalState(...).ok` is false (the approval is bound to the plan it recorded, so the case does not pass by accident).
-- AC-3 `map-and-suite`: `scripts/test-map.json` maps the new helper, and `node scripts/test-suite.mjs --own-files` selects `train-head.test.mjs`.
+- AC-3 `map-and-suite`: `scripts/test-map.json` maps the new helper under `files`, and `node scripts/test-suite.mjs --own-files` selects `train-head.test.mjs`.
 
 ## Capabilities
 
@@ -63,10 +63,9 @@ None. The change adds a test helper and a test case; no behaviour a spec states 
 ## Impact
 
 - **`devkit-openspec` (`plugins/openspec/`)**: one new file under `hooks/`, a test helper that no hook,
-  skill or agent calls; `hooks/train-head.test.mjs` gains two import lines and one test;
-  `hooks/test-suite.test.mjs` gains one `DIRECT_ENTRIES` line. No product script, message, reason code
+  skill or agent calls; `hooks/train-head.test.mjs` gains two import lines and one test. No product script, message, reason code
   or output field changes, so no pack version moves.
-- **Repository**: `scripts/test-map.json` (two keys added).
+- **Repository**: `scripts/test-map.json` (one key added).
 - **Other packs, docs, CI**: none.
 - **Dependencies**: train-head-gate (archived, `2026-12-05-train-head-gate`), the roadmap line's
   `after:`, which made `train-head.test.mjs` and the scratch kind; `record-approval`
@@ -86,7 +85,7 @@ merge.
 ADR 0046 (`docs/adr/0046-train-head-gate.md`), decision 6 (a red simulated head is a defect of the
 change, fixed test-first), whose implementer path this case prepares. ADR 0034 (the release note; no
 version or ADR number in the plan). ADR 0036 and ADR 0037 decision 5 (the selective gates and the map's
-`direct` key). ADR 0041 (the suite's tests run on the fake git by default). The form of `approval.md`
+`files` key). ADR 0041 (the suite's tests run on the fake git by default). The form of `approval.md`
 that `approvalState` reads (the comment above it in `deliver-check.mjs`). No new ADR: the change locks
 no decision. Open decisions inherited: none (the repository keeps no open-decisions log; requirements.md
 has no open question).

@@ -2185,7 +2185,6 @@ const DIRECT_ENTRIES = {
   'tick-gate.mjs': ['tick-gate'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
   'train-head.mjs': ['train-head', 'train-head-gate'],
-  'train-head-scratch.mjs': ['train-head'],
   'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next', 'train-head'],
 };
 // The hook scripts with no direct entry, each with its reason (D-R4).

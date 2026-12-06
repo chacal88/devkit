@@ -12,7 +12,7 @@ import { put } from './test-fixtures.mjs';
 import { git, project, addChange, headOf, depEnv, departIn, noScratch, train, CL, entry } from './delivery-train-fixtures.mjs';
 import { joinHead, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
 import { approvalState } from './deliver-check.mjs';
-import { addOwnedPinChange } from './train-head-scratch.mjs';
+import { addOwnedPinChange } from './train-head-scratch-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
