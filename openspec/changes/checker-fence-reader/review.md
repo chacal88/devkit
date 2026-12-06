@@ -1,3 +1,4 @@
+<!-- devkit-stage review result=passed attempt=2 commit=8ac2ebb3491a28b12602856039500d0a42d4d87b -->
 # Review: checker-fence-reader, round 1
 
 Path: agents · range `5cd90fd80310e7dffa28f77b5cfc852bac15586e..HEAD` · structural: PASS
