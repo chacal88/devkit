@@ -1,0 +1,211 @@
+Built from the panel's own render (roadmapRows and rowsText, pt-BR) of this clone's real board JSON, with the made-up name mesa-7 given as this machine's name; the other machine's real name is replaced by mesa-9. The text form itself says 'esta máquina'.
+
+devkit · manager ↻ Atualizar
+Esta conversa cuida do roadmap
+default
+69 de 74 changes arquivadas. Faltam 5.
+até 4 changes ao mesmo tempo, nesta execução
+Agora · você age
+7 changes esperam você
+tick-firing-in-another-folder: a saída do próximo trem
+Responda na conversa. O painel só mostra.
+entregues 112 · trabalhando 12 · esperando você 7 · na fila 39 · esperando outra change 2
+
+Rodadas · 54 de 58 completas
+◐ 17i 1/2 · ◐ 25d 4/6 · ○ 20b 0/1 · ○ 28j 0/1
+
+Em andamento · 0 de 4
+
+Prontas para começar · 1
+○ jira-entry-live · próxima da fila
+
+Esperando outra change · 0
+
+Travadas · 0
+Nenhuma. Uma change travada aparece aqui com o motivo.
+
+› Arquivadas · 69
+
+Roadmap
+compozy
+4 de 5 changes arquivadas. Falta 1.
+sem execução em andamento
+Rodadas · 2 de 3 completas
+◐ 21c 2/3
+
+Em andamento · 0
+
+Prontas para começar · 1
+○ claude-md-four-loops · próxima da fila
+
+Esperando outra change · 0
+
+Travadas · 0
+Nenhuma. Uma change travada aparece aqui com o motivo.
+
+› Arquivadas · 4
+
+Roadmap
+coordinator
+11 de 36 changes arquivadas. Faltam 25.
+sem execução em andamento
+Rodadas · 2 de 11 completas
+◐ 30 2/11 · ◐ 34 6/8 · ○ 35 0/1 · ○ 45 0/1 · ○ 48 0/5 · ○ 49 0/2 · ○ 50 0/1 · ○ 51 0/1 · ○ 52 0/3
+
+Em andamento · 5
+◐ conductor-real-run-direct-train-merge · 4 de 9 etapas ›
+  implementação, fase 1 de 3 · Claude age
+  ✓✓✓✓●○○○○
+  mesa-7 · Abrir
+◐ tick-firing-in-another-folder
+  você age
+  mesa-7 · Abrir
+◐ suite-slot-outside-a-run · 5 de 10 etapas ›
+  implementação, fase 1 de 2 · Claude age
+  ✓✓✓✓✓●○○○○
+  mesa-7 · Abrir
+◐ train-sim-worktrees
+  aberta em mesa-9
+◐ overlap-mediator · 9 de 10 etapas ›
+  retro e arquivo · Claude age
+  ✓✓✓✓✓✓✓✓✓●
+  mesa-7 · Abrir
+
+Prontas para começar · 17
+○ conductor-real-run-owner-typed · próxima da fila
+○ conductor-real-run-delegation-and-siblings
+○ conductor-real-run-precheck-escalation-machines
+○ conductor-real-run-idle-train-claim
+○ conductor-real-run-typed-train-pr-refusals
+○ list-roadmaps-at-unused
+○ check-py-anchor-last-line
+○ sweep-absence-phrase-test
+○ own-pr-auto-merge-before-assign-release
+○ rewrite-citations-wrapped-adr
+○ pr-ready-before-owed-steps
+○ request-file-test-barrier-bound
+○ board-run-index-nits
+○ merge-setup-release-note
+○ tick-skips-unreadable-line
+○ fixtures-test-map-importers
+○ merge-unreadable-messages
+
+Esperando outra change · 1
+○ suite-lock-in-runner
+  depois de suite-slot-outside-a-run
+
+Travadas · 1
+◐ conductor-real-run-write-refused
+  a pasta dela está num branch com outro nome
+
+› Arquivadas · 11
+
+Roadmap
+panels
+3 de 10 changes arquivadas. Faltam 7.
+sem execução em andamento
+Rodadas · 1 de 3 completas
+○ 29 0/1 · ◐ 33 2/8
+
+Em andamento · 4
+◐ panels-board-extras · 5 de 10 etapas ›
+  implementação, fase 1 de 3 · Claude age
+  ✓✓✓✓✓●○○○○
+  mesa-7 · Abrir
+◐ change-state-stage-results · 5 de 10 etapas ›
+  implementação, fase 1 de 2 · Claude age
+  ✓✓✓✓✓●○○○○
+  mesa-7 · Abrir
+◐ change-state-other-machine · 1 de 10 etapas ›
+  requisitos (grill) · você age
+  ✓●○○○○○○○○
+  mesa-7 · Abrir
+◐ status-waiting-row-text · 1 de 10 etapas ›
+  requisitos (grill) · você age
+  ✓●○○○○○○○○
+  mesa-7 · Abrir
+
+Prontas para começar · 2
+○ panels-owner-look · próxima da fila
+○ board-change-outside-roadmaps
+
+Esperando outra change · 0
+
+Travadas · 0
+Nenhuma. Uma change travada aparece aqui com o motivo.
+
+› Arquivadas · 3
+
+Roadmap
+suite
+4 de 9 changes arquivadas. Faltam 5.
+sem execução em andamento
+Rodadas · 2 de 6 completas
+○ 28t 0/1 · ◐ 29 1/3 · ○ 51 0/1 · ○ 52 0/1
+
+Em andamento · 0
+
+Prontas para começar · 2
+○ unreadable-action-fake-git · próxima da fila
+○ split-parts-guard-reach
+
+Esperando outra change · 0
+
+Travadas · 1
+◐ test-map-named-roadmaps
+  um passo do arquivamento falhou
+
+› Arquivadas · 4
+
+Roadmap
+train
+21 de 48 changes arquivadas. Faltam 27.
+sem execução em andamento
+Rodadas · 5 de 15 completas
+○ 29 0/2 · ◐ 33 3/4 · ◐ 38 2/9 · ◐ 39 1/5 · ○ 43 0/1 · ○ 44 0/1 · ○ 46 0/2 · ◐ 47 1/6 · ○ 51 0/2 · ○ 52 0/2
+
+Em andamento · 6
+◐ lite-plan-approval
+  aberta em mesa-9
+◐ train-head-ci-refused-value
+  aberta em mesa-9
+◐ delivery-train-test-split
+  aberta em mesa-9
+◐ train-record-body-bound
+  aberta em mesa-9
+◐ train-failure-record-first-red
+  aberta em mesa-9
+◐ commit-message-loose-ends
+  aberta em mesa-9
+
+Prontas para começar · 16
+○ train-head-step-nits · próxima da fila
+○ train-head-doc-nits
+○ train-head-selection-nits
+○ train-steps-in-an-isolated-session
+○ train-join-number-item
+○ auto-merge-requirement-openspec-only
+○ flow-readout-loose-ends
+○ refused-marker-unwritable
+○ refused-commit-auto-merge-on
+○ test-map-adr-amendments
+○ unnumbered-adr-citation-tests
+○ review-writer-isolated-worktree
+○ boarded-change-own-pr-path
+○ train-pr-guard-loose-ends
+○ kit-manifest-agent-digests
+○ plan-real-run-combined-outcomes
+
+Esperando outra change · 1
+○ panel-fence-reader
+  depois de checker-fence-reader
+
+Travadas · 2
+◐ checker-fence-reader
+  um passo do arquivamento falhou
+◐ implementer-hand-off-end
+  um passo do arquivamento falhou
+
+› Arquivadas · 21
+
+quem deve: você (7) · agentes (12)

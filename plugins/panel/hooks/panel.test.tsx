@@ -121,6 +121,8 @@ type World = {
   runs: { argv: readonly string[]; cwd?: string; env?: Record<string, string>; timeoutMs?: number }[]
   /** What the branch read (`git rev-parse --abbrev-ref HEAD`) answers. */
   branch: Answer
+  /** What `hostname` answers: the pane reads this machine's name once when it opens. The name here is made up. */
+  host: Answer
   /** What the board answers (its in-progress rows filled from `state`, `filledBoard`), and what `state --change <id>` answers for each id. */
   board: Answer
   state: (id: string) => Answer
@@ -157,6 +159,7 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
     clock,
     runs: [],
     branch: ok('main\n'),
+    host: ok('mesa-7.local\n'),
     board: ok(BOARD_STDOUT),
     state: id => ok(stateOf(id)),
     flow: (_, lang) => ok(lang === 'en' ? FLOW_NOT_APPLICABLE_STDOUT_EN : FLOW_NOT_APPLICABLE_STDOUT),
@@ -203,6 +206,7 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
       const script = String(e.argv[1] ?? '')
       const ran = (answer: Answer) => ('reject' in answer ? { deny: answer.reject } : { value: { ...answer, isStdoutTruncated: false, isStderrTruncated: false } })
       if (e.argv[0] === 'git') return ran(w.branch)
+      if (e.argv[0] === 'hostname') return ran(w.host)
       if (script.endsWith('/roadmap-loop.mjs')) return ran(filledBoard(w.board, w.state))
       const at = e.argv.indexOf('--change')
       if (script.endsWith('/change-loop.mjs') && at > 0) return ran(w.state(String(e.argv[at + 1])))
@@ -396,6 +400,7 @@ test('AC-12 on open the pane reads the branch, then runs the board, whose in-pro
   await openPane($, w)
   expect(w.runs).toEqual([
     { argv: ['git', '-C', '/w', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: 10_000 },
+    { argv: ['hostname'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: 10_000 },
     { argv: ['node', `${SCRIPTS}/roadmap-loop.mjs`, 'status', '--board', '--lang', 'pt-BR'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: READ_LIMIT_MS },
   ])
 })
@@ -653,11 +658,11 @@ test('D-4 D-13 D-22 a board row with state null draws its line with no dots, no 
   await openPane($, w)
   expect(stateRuns(w)).toEqual([])
   const text = await statusLines($)
-  expect(between(text, 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '◐ b'])
+  expect(between(text, 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '  esta máquina · Abrir', '◐ b', '  esta máquina · Abrir'])
   expect(text.filter(l => l.includes('Não foi possível') || l.includes('passou do limite'))).toEqual([])
   // in the pane a divider is spacing, so the next row is the next group's heading
   const pane = await paneLines($)
-  expect(pane.slice(pane.indexOf('◐ b'), pane.indexOf('◐ b') + 2)).toEqual(['◐ b', 'Prontas para começar 0'])
+  expect(pane.slice(pane.indexOf('◐ b'), pane.indexOf('◐ b') + 3)).toEqual(['◐ b', 'mesa-7 Abrir', 'Prontas para começar 0'])
 })
 
 test('D-4 with no earlier answer a timed-out board draws only its line: no board, no state read', async ($, on) => {
@@ -724,7 +729,7 @@ test('D-4 in English a failed and a timed-out state read each name their change:
   // the pane opens on feat's panel; a's line is pressed on the roadmap panel
   await pressPane($, w, 'roadmap')
   await pressPane($, w, 'change:a')
-  expect(between(await statusLines($, 'roadmap'), 'In progress · 2', '')).toEqual(['Could not read the state of feat: boom', '◐ feat', 'The read of the state of a passed its 30 s limit', '◐ a'])
+  expect(between(await statusLines($, 'roadmap'), 'In progress · 2', '')).toEqual(['Could not read the state of feat: boom', '◐ feat', '  this machine · Open', 'The read of the state of a passed its 30 s limit', '◐ a', '  this machine · Open'])
 })
 
 test('D-4 a board answer that is not JSON is the error line of the run', async ($, on) => {
@@ -784,6 +789,45 @@ test('D-7 in English the roadmap panel reads in English', { options: { language:
   expect(text.at(-1)).toBe('Updated now · next in 5 min')
 })
 
+// panels-board-extras 1.3: the counts line sits right after the Now box's foot, the who-owes line closes the boards and the help link
+// keeps its own space after it, on both surfaces and in both languages.
+const COUNTS_FIXTURE = { 'pt-BR': 'entregues 69 · trabalhando 1 · esperando você 2 · na fila 9 · esperando outra change 1', en: 'delivered 69 · working 1 · waiting for you 2 · in line 9 · waiting on another change 1' }
+const OWES_FIXTURE = { 'pt-BR': 'quem deve: você (2) · agentes (1)', en: 'who owes: you (2) · agents (1)' }
+
+test('panels-board-extras the counts line follows the Now box and the who-owes line precedes the help link, on both surfaces, in pt-BR', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text[HEAD.length]).toBe(COUNTS_FIXTURE['pt-BR'])
+  const owes = text.indexOf(OWES_FIXTURE['pt-BR'])
+  expect(owes).toBeGreaterThan(0)
+  expect(text[owes + 1]).toBe('')
+  expect(text[owes + 2]).toBe('› Como usar · comandos')
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    expect(pane[HEAD.length]).toBe(COUNTS_FIXTURE['pt-BR'])
+    expect(pane.indexOf(OWES_FIXTURE['pt-BR'])).toBeGreaterThan(0)
+    expect(pane.indexOf(OWES_FIXTURE['pt-BR'])).toBeLessThan(pane.indexOf('› Como usar comandos'))
+  }
+})
+
+test('panels-board-extras the counts line and the who-owes line read in English with the language option', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text[HEAD.length]).toBe(COUNTS_FIXTURE.en)
+  const owes = text.indexOf(OWES_FIXTURE.en)
+  expect(owes).toBeGreaterThan(0)
+  expect(text[owes + 2]).toBe('› How to use · commands')
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    expect(pane[HEAD.length]).toBe(COUNTS_FIXTURE.en)
+    expect(pane.indexOf(OWES_FIXTURE.en)).toBeLessThan(pane.indexOf('› How to use commands'))
+  }
+})
+
 test('D-7 a project with no roadmap file reads that it has no roadmap', async ($, on) => {
   const w = world(on)
   w.board = ok(JSON.stringify({ version: 1, roadmaps: [], invalid: [] }))
@@ -817,7 +861,7 @@ test('D-13 a stuck line and a line never read: two wait for you, the never-read 
   await openPane($, w)
   const text = await statusLines($)
   expect(text.slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'k: a step of the archive failed'])
-  expect(after(text, '◐ unread')).toBe('')
+  expect(after(text, '◐ unread')).toBe('  esta máquina · Abrir')
   expect(after(text, '◐ w · 1 de 2 etapas ›')).toBe('  implementation · você age')
 })
 
@@ -1978,4 +2022,162 @@ test('change-state-time D-8 rowsText prints a heading\'s time before its pill an
   expect(rowsText([{ kind: 'heading', key: 'h', text: 'Agora', pill: { text: 'Claude age', who: 'claude' } }])).toEqual(['Agora · Claude age'])
   expect(rowsText([{ kind: 'line', key: 'l', text: 'a', sub: 'design · você age', time: { text: '5 h', who: 'owner' } }])).toEqual(['a', '  design · você age · 5 h'])
   expect(rowsText([{ kind: 'line', key: 'l', text: 'a', time: { text: '5 h', who: 'owner' } }])).toEqual(['a'])
+})
+
+// ---------------------------------------------------------------- the machine row of a card (panels-board-extras 2.3)
+// Invariant: a line's `machine` row prints as `  <text> · <label>` (`  <text>` with no Open press) after the marks line, and a line
+// with no `machine` prints no extra line. Layer: `rowsText`, called directly. The drawn Box and Button: the pane tests below.
+
+test('panels-board-extras 2.3 rowsText prints a line\'s machine row last, with its Open label, or alone with no Open press', () => {
+  const press = { key: 'open:a', action: { kind: 'change' as const, id: 'a' } }
+  const base = { kind: 'line' as const, key: 'l', text: 'a', sub: 'design · você age', marks: ['done' as const, 'now' as const] }
+  expect(rowsText([{ ...base, machine: { text: 'mesa-7', open: { label: 'Abrir', press } } }])).toEqual(['a', '  design · você age', '  ✓●', '  mesa-7 · Abrir'])
+  expect(rowsText([{ ...base, machine: { text: 'mesa-7' } }])).toEqual(['a', '  design · você age', '  ✓●', '  mesa-7'])
+  expect(rowsText([base])).toEqual(['a', '  design · você age', '  ✓●'])
+})
+
+// ---------------------------------------------------------------- this machine's name, read at open (panels-board-extras 2.5)
+// Invariants: the pane runs `hostname` once when it opens, between the branch read and the board, and on no other trigger; the name
+// is kept in memory and drawn on the pane only (every text form prints `esta máquina`); a name that cannot be read draws `esta
+// máquina` on the pane too; an Open press shows that change's panel and does what a press on its id does, with no `hostname`. The
+// name used here is made up. Layer: the pane through register.tsx and the mod harness. Suite: `plugin test plugins/panel`.
+
+const hostRuns = (w: World) => w.runs.filter(r => r.argv[0] === 'hostname')
+const ONE_CARD = boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }])
+
+test('panels-board-extras 2.5 the opening runs hostname once between the branch read and the board; Refresh, a turn end and a tick add none; closing and opening again adds one', async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  expect(w.runs.map(r => r.argv[0])).toEqual(['git', 'hostname', 'node'])
+  expect(hostRuns(w)).toHaveLength(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'refresh' })
+  await settle(w)
+  await turn($)
+  await settle(w)
+  await w.clock.advance(TICK_MS)
+  await settle(w)
+  await ui.unmount()
+  expect(boardRuns(w).length).toBeGreaterThanOrEqual(4)
+  expect(hostRuns(w)).toHaveLength(1)
+  await command($)
+  await command($)
+  await settle(w)
+  expect(hostRuns(w)).toHaveLength(2)
+})
+
+test('panels-board-extras 2.5 the pane draws the name on a card on both surfaces, after the card', async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    const at = pane.indexOf('mesa-7 Abrir')
+    expect(pane.slice(at - 3, at + 2)).toEqual(['◐ a 1 de 2 etapas ›', 'implementation · Claude age', '✓ ●', 'mesa-7 Abrir', 'Prontas para começar 0'])
+  }
+})
+
+test('panels-board-extras 2.5 the drawn card holds a machine Box with the name as Text and an Open Button; a card with no machine row draws none', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell' }] }]))
+  await start($)
+  await openPane($, w)
+  const tree = await treeAt($, 100)
+  const boxes = tree.filter(n => n.type === 'Box' && String(n.props?.key ?? '').endsWith(':machine'))
+  expect(boxes.map(b => String(b.props?.key))).toEqual(['row:board:default:line:a:machine'])
+  const inside = nodesOf(boxes[0])
+  expect(inside.filter(n => n.type === 'Text').map(textOfNode)).toEqual(['mesa-7'])
+  const buttons = inside.filter(n => n.type === 'Button')
+  expect(buttons).toHaveLength(1)
+  expect(buttons[0]?.props?.label).toBe('Abrir')
+  expect(buttons[0]?.props?.key).toBe('open:a')
+})
+
+test('panels-board-extras 2.5 /devkit-panel status, status roadmap and the status tool print this machine and never the name', async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  const shown = [await statusLines($), await statusLines($, 'roadmap'), String((await $.tool.call({ tool: 'mcp__devkit-panel__status' })).result).split('\n')]
+  for (const text of shown) {
+    expect(text).toContain('  esta máquina · Abrir')
+    expect(text.filter(l => l.includes('mesa-7'))).toEqual([])
+  }
+})
+
+test('panels-board-extras 2.5 in English the text form prints this machine · Open and the pane draws the name', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text).toContain('  this machine · Open')
+  expect(text.filter(l => l.includes('mesa-7'))).toEqual([])
+  expect(await paneLines($)).toContain('mesa-7 Open')
+})
+
+for (const [name, host] of [
+  ['an exit 1', { exitCode: 1, stdout: '', stderr: 'no\n' }],
+  ['a rejection', { reject: 'timed out after 10000 ms' }],
+  ['an empty output', ok('')],
+  ['a name starting with a dash', ok('-x\n')],
+] as [string, Answer][]) {
+  test(`panels-board-extras 2.5 with hostname giving ${name} the pane reads this machine and the board read still runs`, async ($, on) => {
+    const w = world(on)
+    w.board = ok(ONE_CARD)
+    w.host = host
+    await start($)
+    await openPane($, w)
+    expect(boardRuns(w)).toHaveLength(1)
+    expect(await paneLines($)).toContain('esta máquina Abrir')
+  })
+}
+
+test('panels-board-extras 2.5 a press on open:a shows a\'s change panel, runs what a press on change:a runs and no hostname, calls no tool and fills no prompt', async ($, on) => {
+  const board = boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }])
+  const runsAfter = async (key: string, w: World): Promise<string[]> => {
+    w.board = ok(board)
+    await openPane($, w)
+    const before = w.runs.length
+    await pressPane($, w, key)
+    return w.runs.slice(before).map(r => r.argv.join(' '))
+  }
+  const open = world(on)
+  await start($)
+  const viaOpen = await runsAfter('open:a', open)
+  expect(await statusLines($, 'change')).not.toEqual(['Nenhuma change lida.'])
+  expect(viaOpen.length).toBeGreaterThan(0)
+  expect(viaOpen.some(l => l.startsWith('hostname'))).toBe(false)
+  expect(open.calls).toEqual([])
+  expect(open.forbidden).toEqual([])
+  expect(viaOpen.every(l => !l.startsWith('hostname'))).toBe(true)
+})
+
+test('panels-board-extras 2.5 a press on change:a runs the same processes a press on open:a runs', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }]))
+  await start($)
+  await openPane($, w)
+  const before = w.runs.length
+  await pressPane($, w, 'change:a')
+  const viaChange = w.runs.slice(before).map(r => r.argv.join(' '))
+  await pressPane($, w, 'roadmap')
+  const mid = w.runs.length
+  await pressPane($, w, 'open:a')
+  expect(w.runs.slice(mid).map(r => r.argv.join(' '))).toEqual(viaChange)
+})
+
+test('panels-board-extras 2.5 a card on another machine has no open: and no change: press in the pane', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell' }] }]))
+  await start($)
+  await openPane($, w)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'open:a' })).toBeDefined()
+  expect(await ui.find({ key: 'open:s' })).toBeUndefined()
+  expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  await ui.unmount()
 })
