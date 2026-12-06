@@ -105,7 +105,7 @@ session's scratchpad, never into the tree; end every task with `git status --sho
   `cmp` lines and `grep -c stageResults` of the branch's output as `proof/real-run-board.txt`. Check:
   `cmp` reports no difference (or the two base runs differ in the same place, recorded), and the grep
   counts 0.
-- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
+- [x] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
   green (AC-1 to AC-4). Its `selected` lines and `suite:` line are saved as `proof/gate-1.txt` and are
   their own `pass` row in `evidence.md`.
 
