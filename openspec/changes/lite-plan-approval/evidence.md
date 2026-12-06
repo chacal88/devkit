@@ -1,16 +1,16 @@
-<!-- devkit-stage evidence result=passed attempt=3 commit=45dfbb4ff2b1db607b426594903dce280bc8b477 -->
-Commit: 45dfbb4ff2b1db607b426594903dce280bc8b477
+<!-- devkit-stage evidence result=passed attempt=4 commit=f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe -->
+Commit: f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe
 
 # Evidence
 
-Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is 45dfbb4f (attempt 3).
-Attempt 2 verified bcd04166. The delta since attempt 2 is the review round 2 files (commit ce7129ab), the evidence
-refresh a398ce8d, and the SECOND merge of `origin/main` (train 67, PR #310, base 60df7b2b) as merge commit 45dfbb4f; its two
-test-file conflicts (`plugins/openspec/hooks/deliver-check-items.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`) were
-resolved by keeping both sides. Gate rows naming `45dfbb4f` are the attempt-3 runs; the phase-gate rows, the first merge
-gate and the real-run rows of earlier attempts are kept as they were (this delta changes no product file of the change).
-The attempt-2 rows that named bcd04166 are replaced by the merge-2 rows. The only uncommitted files are under `openspec/`
-(this file, `proof/gate-3.5-after-merge-2.txt` and the rewritten `proof/train-head.txt`).
+Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is f3ffccf5 (attempt 4).
+Attempt 3 verified 45dfbb4f. The delta since attempt 3 is the THIRD merge of `origin/main` (train 68, PR #321, base
+bae38cbf) as merge commit f3ffccf5, and the merge-check record commit 203f3b85 (`merge-check.json` only, no code). The
+merge changes no product file of the change, so the earlier real-run rows (the nine cases below), the phase-gate rows
+and the earlier merge-gate rows still hold: the real run covers product behaviour the merge did not touch. Gate rows
+naming `f3ffccf5` are the attempt-4 runs; the attempt-3 rows that named 45dfbb4f stay as the record of that attempt. The
+only uncommitted files are under `openspec/` (this file, `proof/gate-merge-3.txt`, `proof/gate-merge-3-others.txt` and
+the rewritten `proof/train-head.txt`).
 
 ## Verification
 
@@ -40,7 +40,14 @@ phase 1 note).
 | evidence gate after merge 2 (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: no output, exit 0, on 45dfbb4f |
 | evidence gate after merge 2 (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0, on 45dfbb4f |
 | evidence gate after merge 2 (task 3.5) | `claude plugin validate .` | pass: `Validation passed`, exit 0, on 45dfbb4f (PATH with fnm v26.13.1 first) |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run); JSON `result passed`, exit 0, head 278e475b, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0051-lite-plan-approval.md` (0051 is the next free number: `docs/adr/` ends at `0050-own-files-deleted-path.md`), 0 conflicts, 72 `selected` lines, `suite: 72 files, 4764 tests, 4764 pass, 0 fail, 893.7s, concurrency 6` (base 60df7b2b, branch 45dfbb4f); `TMPDIR=/var/tmp/lpa`, load 3.56 4.57 5.32 at start, no other test-suite process by `pgrep` |
+| merge gate 3 (after the third base merge, f3ffccf5), guard alone | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs` | pass: run by the conflict resolver, not rerun by this verification (its figures as the conductor gave them): `suite: 1 files, 241 tests, 241 pass, 0 fail, 81.7s, concurrency 3`, load about 7.6. A run of one file by name, not a selective gate part; guard.test.mjs is also one of the 74 files of the next row, which passed. |
+| evidence gate after merge 3 (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-merge-3.txt` (first line: the command and the load; run as `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3`, load 3.82 at start by `/proc/loadavg`, no `whole-suite.lock`), 74 `selected` lines (every one in that file, from `selected plugins/compozy/kit/scripts/gen-agents.test.mjs` on), all 74 files `pass`, none `FAIL` or `LEFT`, `suite: 74 files, 4913 tests, 4913 pass, 0 fail, 1256.7s, concurrency 3`, exit 0, on f3ffccf5 (HEAD 203f3b85 adds `merge-check.json` only) |
+| evidence gate after merge 3 (task 3.5) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0 (`proof/gate-merge-3-others.txt`), on f3ffccf5 |
+| evidence gate after merge 3 (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: no output, exit 0 (`proof/gate-merge-3-others.txt`), on f3ffccf5 |
+| evidence gate after merge 3 (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0 (`proof/gate-merge-3-others.txt`), on f3ffccf5 |
+| evidence gate after merge 3 (task 3.5) | `claude plugin validate .` | pass: `Validation passed`, exit 0 (`proof/gate-merge-3-others.txt`), on f3ffccf5 (PATH with fnm v26.13.1 first) |
+| merge-check after merge 3 | `node plugins/openspec/hooks/change-loop.mjs merge-check lite-plan-approval --lang pt-BR` | pass: the committed record `merge-check.json` (commit 203f3b85) reads `merge f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe`, `result green`. A rerun by this verification printed `result cannot-run`, `reds 0`, `error: the merge-check record was not committed: git commit failed` (it tries to commit the record, and this run commits nothing); it left the tree unchanged, so the green record stands as the conductor's run, not as a rerun of this verification (`proof/gate-merge-3-others.txt`). |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/lite-plan-approval/proof/train-head.txt`); JSON `result passed`, exit 0, head 80d6079b, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0052-lite-plan-approval.md` (main added `0051-tick-firing-in-another-folder`), 0 conflicts, 74 `selected` lines, `suite: 74 files, 4913 tests, 4913 pass, 0 fail, 864.1s, concurrency 6` (base bae38cbf, branch 203f3b85); `TMPDIR=/var/tmp/ds`, load 7.36 4.82 4.06 at start (the 1-minute figure read just after launch), no whole-suite lock |
 
 ### Acceptance criteria
 
@@ -56,7 +63,7 @@ cases are rows below). The test suites of the gates above cover each criterion (
 | AC-5 | `older-lite-flows-unchanged` | Real run case 6: flow 2 pinned and unpinned changes get `next` -> `implement`, no approval asked, guard exit 0 for main session, `tdd-implementer` and a redirect (`case-6-flow2-and-unpinned.txt`) | pass |
 | AC-6 | `lite-approval-in-run-and-compozy` | Real run cases 8 and 9: CompozyOS `next --view compozy` gives `kind approval`, notes go to `change-planner`, `record-approval` writes the file, the next view hands `tdd-implementer`, a second record is refused exit 3 (`case-8a` to `8d`); roadmap `helper-next` ends `waiting-approval`, `request` returns `delegated: true`, `record-delegated` words cite `openspec/standing-answers.md`, then the implementer is handed (`case-9a`, `case-9b`) | pass |
 | AC-7 | `lite-ship-change-needs-approval` | Real run case 7: `deliver-check.mjs lite-c --json` gives `step stop-plan-approval`, `reason no recorded owner approval` before, `step implement` after `record-approval` (`case-7-deliver-check.txt`); the `ship-change` skill text is in the diff and its test file is selected in gates 2.6 and 3.5 | pass |
-| AC-8 | `lite-approval-documented` | Diff of the branch against `origin/main` holds `docs/adr/lite-plan-approval.md` (proposed; the train head numbers it 0051), `docs/adr/0016-stage-roles-write-their-own-files.md`, `docs/openspec-flow.md` (lines 91, 93, 127 state the version 3 rule and confine "asks no plan approval" to versions 1 and 2), the `devkit-lite` schema, `flows/3.json` and `templates/approval.md`; a grep of `plugins`, `docs` and `openspec/specs` for "no plan approval" finds only the version 1 and 2 statements; `check.py` and `gen-catalog.py --check` pass (gate 2.6, 3.5) | pass |
+| AC-8 | `lite-approval-documented` | Diff of the branch against `origin/main` holds `docs/adr/lite-plan-approval.md` (proposed; the train head numbers it 0052), `docs/adr/0016-stage-roles-write-their-own-files.md`, `docs/openspec-flow.md` (lines 91, 93, 127 state the version 3 rule and confine "asks no plan approval" to versions 1 and 2), the `devkit-lite` schema, `flows/3.json` and `templates/approval.md`; a grep of `plugins`, `docs` and `openspec/specs` for "no plan approval" finds only the version 1 and 2 statements; `check.py` and `gen-catalog.py --check` pass (gate 2.6, 3.5) | pass |
 | AC-9 | `lite-approval-real-run` | The nine cases below, in `proof/real-run/`; no defect | pass |
 
 ### Real run (D-11), nine cases
