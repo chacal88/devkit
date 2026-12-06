@@ -233,7 +233,7 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 - [x] 5.9 Conductor: R-2 of D-14, the panel's headless real run, after one `claude -p` probe. Check:
   `proof/live-panel.md` holds the messages sent and the screens printed, the change panel among them
   (AC-1).
-- [ ] 5.10 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate .` green; the evidence gate; covers AC-1 to AC-8 before the verifier's run.
+- [x] 5.10 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate .` green; the evidence gate; covers AC-1 to AC-8 before the verifier's run.
 
 ## Workflow follow-up
 
