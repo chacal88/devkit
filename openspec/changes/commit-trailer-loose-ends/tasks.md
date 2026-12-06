@@ -346,16 +346,16 @@ Assumptions:
 
 ## 1. The text, its copies and the tests
 
-- [ ] 1.1 Write L1 to L5 (H-4) and run them on the files as they are:
+- [x] 1.1 Write L1 to L5 (H-4) and run them on the files as they are:
   `node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^commit-trailer-loose-ends AC-" plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`.
   Check: L1 and L2 fail, each on a missing text (none on a thrown error), and L3, L4 and L5 pass. The
   output is saved as `proof/1.1-red.txt`. (AC-1 to AC-5)
-- [ ] 1.2 Edit `plugins/core/agents/commit-and-pr.md`: the `**The shape.**` sentence and the example of
+- [x] 1.2 Edit `plugins/core/agents/commit-and-pr.md`: the `**The shape.**` sentence and the example of
   H-1. Check: the command of 1.1 passes L1's agent assertions (L1 still fails on the skill line only).
   The same command with `--test-name-pattern="^commit-trailer-block AC-"` passes T1 to T14. (AC-1)
-- [ ] 1.3 Edit the skill bullet as H-2 says. Check: the command of 1.1 passes L1, and
+- [x] 1.3 Edit the skill bullet as H-2 says. Check: the command of 1.1 passes L1, and
   `python3 scripts/check.py` exits 0. (AC-1)
-- [ ] 1.4 Edit `## Returns` as H-1 says. Then run `node plugins/compozy/kit/scripts/gen-agents.mjs`, and
+- [x] 1.4 Edit `## Returns` as H-1 says. Then run `node plugins/compozy/kit/scripts/gen-agents.mjs`, and
   after it `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends`,
   with its output saved as `proof/1.4-install-kit.txt` (H-3). Check, all of:
   - the command of 1.1 passes L1 to L5;
@@ -369,7 +369,7 @@ Assumptions:
     exits 0;
   - `node scripts/test-suite.mjs --concurrency=3 plugins/compozy/kit/scripts/gen-agents.test.mjs plugins/compozy/kit/scripts/adoption.test.mjs plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/deliver-check-cli.test.mjs`
     passes. (AC-2)
-- [ ] 1.5 The mutation proofs. For each row of H-4's table, and each lettered mutation:
+- [x] 1.5 The mutation proofs. For each row of H-4's table, and each lettered mutation:
   - apply the mutation by hand to the named file;
   - run the test by name:
     `node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^commit-trailer-loose-ends AC-.* L<n> " plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs`;
@@ -384,7 +384,7 @@ Assumptions:
   - `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0.
 
   (AC-1 to AC-5)
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --concurrency=3 --own-files --direct && node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check` green
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --concurrency=3 --own-files --direct && node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check` green
   (AC-1 to AC-5). Its output is saved as `proof/gate-1.txt`, with the run's `selected` lines and its
   `suite:` line for the evidence's own `pass` rows.
 
