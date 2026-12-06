@@ -1,0 +1,10 @@
+# git diff --stat (uncommitted texts at the runs, against HEAD)
+ plugins/core/agents/tdd-implementer.md       |  9 +++++----
+ plugins/openspec/hooks/change-loop.mjs       | 12 +++++++++---
+ plugins/openspec/skills/ship-change/SKILL.md |  4 ++--
+ 3 files changed, 16 insertions(+), 9 deletions(-)
+
+# sha256sum
+d9f4b86d09df1260919ef680a044ff23c094c53554428bdf0eec41381ce5fe61  plugins/openspec/hooks/change-loop.mjs
+a5faa38a50e7d37c4005fa56c34f411d3481a550c1ef8257b85d3d169bc4b761  plugins/openspec/skills/ship-change/SKILL.md
+78c254cdc72595f34c6f52f51af476c46526c80009193a4d8188ac7f975b3753  plugins/core/agents/tdd-implementer.md

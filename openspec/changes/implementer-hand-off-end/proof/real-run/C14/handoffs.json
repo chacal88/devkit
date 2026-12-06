@@ -1,0 +1,13 @@
+{
+  "transcript": "/home/kaue/.claude/projects/-var-tmp-claude-1000--home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0-6f422d71-c6fa-4450-81b4-73b16e55d59d-scratchpad-ihoe-C14-demo/976c99af-4001-46e5-b36a-85b434df3888.jsonl",
+  "subagentFiles": [
+    "agent-a00c555b9fb6e7403.jsonl"
+  ],
+  "runs": [
+    {
+      "failed": true,
+      "family": "sonnet",
+      "key": ""
+    }
+  ]
+}

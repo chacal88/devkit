@@ -1,0 +1,21 @@
+## Implementation — demo, step resolve-base-conflict
+
+Surfaces touched: shared.txt
+
+Tasks: none
+
+### Diff
+- `shared.txt` was the only conflict. I kept both sides: `line one`, `branch line`, `base line`.
+- Merge commit `66897c2` joins origin/main into demo. I made no other commit and didn't push.
+
+### Bugs fixed along the way
+none
+
+### Validation
+Command: `node --test`
+Result: green. 1 test ran, 1 passed, 0 failed.
+
+### Phase gate
+There is no phase for this hand-off. `git status --short` is clean.
+
+Outcome: success — merged origin/main into demo with `git merge origin/main` and kept both lines in shared.txt. The merge is committed and the tests are green.
