@@ -71,20 +71,20 @@ count, and record the load next to each gate's time. The whole suite runs only o
 
 ## 2. Validation and evidence
 
-- [ ] 2.1 Conductor: merge the base before the last verification. When
+- [x] 2.1 Conductor: merge the base before the last verification. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise commit the phase-1
   work, run `git merge --no-ff origin/main` and, when it brings a file the design names (the sibling
   `train-citation-either-rewrite` would bring `deliver-check.mjs`, D-7), edit `proposal.md` and
   `tasks.md` in the same commit (CLAUDE.md) and run the gate of 1.6 again. Done when the `merge-base`
   command exits 0 and `openspec validate branch-numbering-line-rule --type change --strict` passes.
-- [ ] 2.2 Run each touched test file alone,
+- [x] 2.2 Run each touched test file alone,
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs` and
   `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs`, and
   save the outputs to `proof/alone-records.txt` and `proof/alone-review-fix.txt`. Check: each output
   ends with `# fail 0` and names R1 and R2, or R3, as passing.
-- [ ] 2.3 Check that no ADR, spec or test map changed:
+- [x] 2.3 Check that no ADR, spec or test map changed:
   `git diff --stat origin/main...HEAD -- docs/adr openspec/specs scripts/test-map.json` prints nothing.
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs && node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate branch-numbering-line-rule --type change --strict`
+- [x] 2.4 Gate: `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs && node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate branch-numbering-line-rule --type change --strict`
   green, its output saved to `proof/gate-own.txt` with the `selected` and `suite:` lines of each
   `test-suite.mjs` run; AC-1, AC-2, AC-3, AC-4.
 

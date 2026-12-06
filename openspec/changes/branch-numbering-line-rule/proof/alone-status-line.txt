@@ -1,0 +1,231 @@
+start plugins/openspec/hooks/status-line.test.mjs
+=== plugins/openspec/hooks/status-line.test.mjs
+▶ run-status-bar AC-1 input: workspace.current_dir wins over cwd
+  ✔ inputOf (5.351073ms)
+  ✔ main runs state in that folder (292.430232ms)
+✔ run-status-bar AC-1 input: workspace.current_dir wins over cwd (305.774508ms)
+▶ run-status-bar AC-1 input: cwd is the folder when workspace is missing, empty or no string
+  ✔ workspace missing (3.594593ms)
+  ✔ workspace.current_dir empty (2.626967ms)
+  ✔ workspace.current_dir a number (1.109051ms)
+  ✔ workspace not an object (5.205005ms)
+  ✔ a session_id that is empty or no string is no session (7.963361ms)
+  ✔ every other field is ignored, the transcript included (7.608525ms)
+✔ run-status-bar AC-1 input: cwd is the folder when workspace is missing, empty or no string (34.646838ms)
+✔ run-status-bar AC-1 input: empty standard input reads as the process folder and no session (8.208009ms)
+✔ run-status-bar AC-1 input: input that is not JSON reads as no fields (0.965399ms)
+✔ run-status-bar AC-1 input: an unclosed object reads as no fields, whatever it already shows (1.093743ms)
+▶ run-status-bar AC-1 input: JSON that is no object reads as no fields
+  ✔ [1,2] (7.40716ms)
+  ✔ ["cwd"] (1.032626ms)
+  ✔ "cwd" (0.665143ms)
+  ✔ null (8.501461ms)
+  ✔ 7 (0.977117ms)
+  ✔ true (0.610037ms)
+✔ run-status-bar AC-1 input: JSON that is no object reads as no fields (21.18621ms)
+▶ run-status-bar AC-3 choice: the coordinator session prints the counts line from any of its folders
+  ✔ the main checkout (367.972486ms)
+  ✔ a change worktree (the coordinator wins over the change) (332.974387ms)
+✔ run-status-bar AC-3 choice: the coordinator session prints the counts line from any of its folders (722.215921ms)
+▶ run-status-bar AC-4 choice: another session id, no session id and no run file print no counts line
+  ✔ another session id (100.287897ms)
+  ✔ no session id (42.178421ms)
+  ✔ a run file whose session is null and an input with no session: no session equals no session (71.983111ms)
+  ✔ no run file (76.185068ms)
+  ✔ in a change worktree another session reads the change, not the listing (276.449732ms)
+✔ run-status-bar AC-4 choice: another session id, no session id and no run file print no counts line (571.761764ms)
+▶ run-status-bar AC-1 choice: a change worktree on its branch prints its line
+  ✔ the line (287.315825ms)
+  ✔ the entry's root is compared through realpath (a link to the worktree) (174.085685ms)
+  ✔ a subfolder of the worktree is the same checkout (208.237127ms)
+✔ run-status-bar AC-1 choice: a change worktree on its branch prints its line (671.218015ms)
+✔ run-status-bar AC-1 choice: an archive branch reads its change and prints its line, the one call not offline (184.807924ms)
+▶ run-status-bar AC-4 choice: a branch with no change folder, a detached HEAD and main print nothing and run no state
+  ✔ a branch with no change folder (47.20071ms)
+  ✔ a detached HEAD (65.473934ms)
+  ✔ main (31.355833ms)
+  ✔ an archive branch of an unusable id (49.410342ms)
+✔ run-status-bar AC-4 choice: a branch with no change folder, a detached HEAD and main print nothing and run no state (195.104295ms)
+▶ run-status-bar AC-4 choice: an entry with another root or branch prints nothing
+  ✔ another root (304.58908ms)
+  ✔ no root (321.908282ms)
+  ✔ another branch (264.673507ms)
+  ✔ no branch (271.153423ms)
+  ✔ an archive branch whose entry names the plain branch (241.67635ms)
+  ✔ no entry for the change (275.979193ms)
+✔ run-status-bar AC-4 choice: an entry with another root or branch prints nothing (1682.456265ms)
+▶ run-status-bar AC-4 choice: a folder that is no git checkout, or has no openspec folder, prints nothing and exits 0
+  ✔ not a git folder (2.622965ms)
+  ✔ not a git folder, and a session id (13.730262ms)
+  ✔ a git folder on a branch with no openspec folder (10.189633ms)
+  ✔ a folder that does not exist (2.459754ms)
+✔ run-status-bar AC-4 choice: a folder that is no git checkout, or has no openspec folder, prints nothing and exits 0 (44.146339ms)
+▶ run-status-bar AC-5 calls: each refresh makes at most one state call
+  ✔ the coordinator (264.02662ms)
+  ✔ a change worktree (193.274044ms)
+  ✔ the coordinator inside a change worktree (232.653972ms)
+  ✔ a session that conducts nothing makes none (39.956014ms)
+✔ run-status-bar AC-5 calls: each refresh makes at most one state call (733.963516ms)
+▶ run-status-bar AC-5 calls: a plan-stage state --change in a real process makes no gh call
+  ✔ the state command (3481.335927ms)
+  ✔ the bar (4452.334239ms)
+✔ run-status-bar AC-5 calls: a plan-stage state --change in a real process makes no gh call (7934.745128ms)
+▶ run-status-bar AC-5 failure: state exits 3 and the bar prints nothing, exit 0
+  ✔ the coordinator (193.914876ms)
+  ✔ a change worktree (227.65135ms)
+✔ run-status-bar AC-5 failure: state exits 3 and the bar prints nothing, exit 0 (423.982387ms)
+▶ run-status-bar AC-5 failure: state prints no JSON, or a JSON that is no listing, and the bar prints nothing
+  ✔ text, the coordinator (220.988421ms)
+  ✔ text, a change worktree (300.36028ms)
+  ✔ nothing, the coordinator (388.459486ms)
+  ✔ nothing, a change worktree (624.362561ms)
+  ✔ an array, the coordinator (395.900327ms)
+  ✔ an array, a change worktree (373.636919ms)
+  ✔ an object with no changes, the coordinator (268.801261ms)
+  ✔ an object with no changes, a change worktree (229.250785ms)
+  ✔ changes that are no list, the coordinator (192.301289ms)
+  ✔ changes that are no list, a change worktree (260.62338ms)
+✔ run-status-bar AC-5 failure: state prints no JSON, or a JSON that is no listing, and the bar prints nothing (3268.971598ms)
+▶ run-status-bar AC-5 failure: a state that passes the bound is killed, the bar prints nothing and exits 0
+  ✔ the coordinator (365.683747ms)
+  ✔ a change worktree (364.34033ms)
+✔ run-status-bar AC-5 failure: a state that passes the bound is killed, the bar prints nothing and exits 0 (731.32846ms)
+▶ run-status-bar AC-5 failure: an abort of the signal ends the state process before main returns
+  ✔ the coordinator (117.565701ms)
+  ✔ a change worktree (171.782503ms)
+  ✔ a signal already aborted runs no state at all (58.718827ms)
+✔ run-status-bar AC-5 failure: an abort of the signal ends the state process before main returns (349.372552ms)
+▶ run-status-bar AC-5 failure: the bound and an abort also end the processes the state call started
+  ✔ the coordinator, at the bound (1600.420536ms)
+  ✔ the coordinator, at an abort (532.093413ms)
+  ✔ a change worktree, at the bound (1670.512238ms)
+  ✔ a change worktree, at an abort (343.984088ms)
+✔ run-status-bar AC-5 failure: the bound and an abort also end the processes the state call started (4148.860394ms)
+▶ run-status-bar AC-5 failure: SIGTERM, SIGINT and SIGHUP end the real bar and the real openspec its state is waiting on
+  ✔ SIGTERM (699.910452ms)
+  ✔ SIGINT (856.184465ms)
+  ✔ SIGHUP (822.168474ms)
+✔ run-status-bar AC-5 failure: SIGTERM, SIGINT and SIGHUP end the real bar and the real openspec its state is waiting on (2379.937854ms)
+▶ run-status-bar AC-1 snippet: the README command starts the newest installed copy, and with none prints nothing and exits 0
+  ✔ the docs carry the same entry as the README (2.886389ms)
+  ✔ it is a command entry (0.664722ms)
+  ✔ two versions: 0.10.0 is newer than 0.9.0 (the sort -V case) (123.017964ms)
+  ✔ one version (173.350771ms)
+  ✔ no copy of the plugin: nothing on either stream, exit 0 (30.987609ms)
+  ✔ the plugin folder holds no version: nothing, exit 0 (36.24229ms)
+  ✔ with no CLAUDE_CONFIG_DIR the copy is under $HOME/.claude (160.268024ms)
+✔ run-status-bar AC-1 snippet: the README command starts the newest installed copy, and with none prints nothing and exits 0 (529.475763ms)
+✔ run-status-bar AC-1 line: running has no state icon and no reason (1.191139ms)
+✔ run-status-bar AC-1 line: waiting-for-owner has the owner icon and the reason (0.876752ms)
+✔ run-status-bar AC-1 line: waiting-on-github has the hourglass and the reason (0.822795ms)
+✔ run-status-bar AC-1 line: blocked has the stop icon and the reason (0.700344ms)
+✔ run-status-bar AC-1 line: archived shows its icon once, no strip and no progress (0.743593ms)
+▶ run-status-bar AC-1 line: a running change with the reason ready, or a held one, shows no reason
+  ✔ ready (1.614713ms)
+  ✔ held for a place (0.652888ms)
+✔ run-status-bar AC-1 line: a running change with the reason ready, or a held one, shows no reason (3.36237ms)
+▶ run-status-bar AC-1 strip: the first stage, a middle one and the last one
+  ✔ first (0.743665ms)
+  ✔ middle (0.783103ms)
+  ✔ last (2.551912ms)
+✔ run-status-bar AC-1 strip: the first stage, a middle one and the last one (5.149967ms)
+▶ run-status-bar AC-1 strip: stages null, and a stage the list does not hold, draw neither strip nor progress
+  ✔ stages null (0.600643ms)
+  ✔ a stage outside the list (1.625222ms)
+  ✔ an empty list (0.52441ms)
+  ✔ no stage title and a reason (2.508484ms)
+✔ run-status-bar AC-1 strip: stages null, and a stage the list does not hold, draw neither strip nor progress (6.530591ms)
+▶ run-status-bar AC-1 width: columns counts the emoji two and the rest one
+  ✔ "🛠️" (0.4007ms)
+  ✔ "🙋" (0.37338ms)
+  ✔ "■" (0.701598ms)
+  ✔ "…" (0.422395ms)
+  ✔ "ç" (0.430765ms)
+  ✔ "" (0.400169ms)
+  ✔ "é" (0.430577ms)
+  ✔ "a‍b" (0.416494ms)
+  ✔ "feat" (0.380714ms)
+✔ run-status-bar AC-1 width: columns counts the emoji two and the rest one (5.881183ms)
+▶ run-status-bar AC-1 cut: step 1 drops the reason's last words and ends it in an ellipsis
+  ✔ words dropped one at a time until the line fits (1.13615ms)
+  ✔ the first word is kept when it fits with the ellipsis (exactly 100) (0.983575ms)
+✔ run-status-bar AC-1 cut: step 1 drops the reason's last words and ends it in an ellipsis (3.018322ms)
+▶ run-status-bar AC-1 cut: step 2 drops the reason with its separator
+  ✔ a first word that does not fit with the ellipsis (0.89679ms)
+  ✔ a reason of one word that is too long (0.931884ms)
+✔ run-status-bar AC-1 cut: step 2 drops the reason with its separator (3.452179ms)
+▶ run-status-bar AC-1 cut: step 3 cuts the id at its end, keeping at least 20 columns, and never the rest
+  ✔ a 60-letter id keeps 50 letters and the ellipsis, the line is exactly 100 (1.41716ms)
+  ✔ a 60-letter stage title leaves the id its 20 letters; the line, 116 wide, is printed as it is (0.714702ms)
+  ✔ a 70-letter id with the reason: the reason goes first, then the id (2.149711ms)
+✔ run-status-bar AC-1 cut: step 3 cuts the id at its end, keeping at least 20 columns, and never the rest (5.377898ms)
+✔ run-status-bar AC-1 cut: a line of exactly 100 columns is not cut (0.983546ms)
+✔ run-status-bar AC-3 counts: the mix of the criterion (0.904601ms)
+✔ run-status-bar AC-3 counts: an empty listing prints the four zeros (0.563535ms)
+✔ run-status-bar AC-3 counts: waiting-on-github and archived count in play only (3.488533ms)
+▶ run-status-bar AC-3 counts: a listing that fails prints nothing
+  ✔ exit 3 (133.374738ms)
+  ✔ text (119.342952ms)
+  ✔ changes that are no list (125.436671ms)
+✔ run-status-bar AC-3 counts: a listing that fails prints nothing (420.382165ms)
+▶ run-status-bar AC-6 language: of/de, the counts words and the singular of blocked follow the language
+  ✔ of and de, the rest equal (0.998335ms)
+  ✔ a language that is neither is Brazilian Portuguese, as everywhere (0.747085ms)
+  ✔ 0 blocked (0.960329ms)
+  ✔ 1 blocked (0.583116ms)
+  ✔ 2 blocked (0.50366ms)
+✔ run-status-bar AC-6 language: of/de, the counts words and the singular of blocked follow the language (5.44237ms)
+✔ run-status-bar AC-6 language: the four new message keys exist in both languages, with the words of the design (0.644639ms)
+▶ run-status-bar AC-6 language: the language reaches the state call of the coordinator and of a change worktree
+  ✔ --lang pt-BR, the coordinator (196.022085ms)
+  ✔ --lang pt-BR, a change worktree (179.050474ms)
+  ✔ --lang fr, the coordinator (161.991272ms)
+  ✔ --lang fr, a change worktree (143.924279ms)
+  ✔ --lang en, the coordinator (194.861764ms)
+  ✔ --lang en, a change worktree (180.352523ms)
+✔ run-status-bar AC-6 language: the language reaches the state call of the coordinator and of a change worktree (1058.329977ms)
+▶ run-status-bar AC-2 budget: a cap in the config and a transcript on the input give no percentage and no word about it
+  ✔ en, the coordinator (195.583736ms)
+  ✔ en, a change worktree (269.16415ms)
+  ✔ pt-BR, the coordinator (180.974967ms)
+  ✔ pt-BR, a change worktree (191.74409ms)
+✔ run-status-bar AC-2 budget: a cap in the config and a transcript on the input give no percentage and no word about it (839.891996ms)
+▶ run-status-bar AC-5 read-only: git status, the run file and the worktree list are as they were, and no loop marker is printed
+  ✔ the coordinator (223.082334ms)
+  ✔ a change worktree (216.90038ms)
+✔ run-status-bar AC-5 read-only: git status, the run file and the worktree list are as they were, and no loop marker is printed (441.140946ms)
+▶ run-status-bar AC-5 read-only: the source writes nothing, spawns only node and git, and never reads a transcript or a cap
+  ✔ the only fs functions are read-only ones (1.177974ms)
+  ✔ no write call but the two standard streams (1.950222ms)
+  ✔ every spawned program is node, git or the injected state command (1.563529ms)
+  ✔ no read of a transcript, a cap or a spent count, and no loop marker (0.658581ms)
+✔ run-status-bar AC-5 read-only: the source writes nothing, spawns only node and git, and never reads a transcript or a cap (7.848711ms)
+▶ run-status-bar AC-7 mock: each line of the lone-change mock-up, in both languages and with the long id
+  ✔ en (1.054504ms)
+  ✔ pt-BR (0.69401ms)
+  ✔ the long id of the mock: the reason is cut by step 1 to exactly 100 columns (0.81968ms)
+  ✔ the widths the mock states: 97 and 98 cut, 104 whole (0.896702ms)
+✔ run-status-bar AC-7 mock: each line of the lone-change mock-up, in both languages and with the long id (4.757827ms)
+▶ run-status-bar AC-7 mock: each line of the roadmap-run mock-up
+  ✔ ten changes, all running (0.603912ms)
+  ✔ the mix of the criterion (0.654599ms)
+✔ run-status-bar AC-7 mock: each line of the roadmap-run mock-up (2.098423ms)
+✔ run-status-bar AC-4 mock: a session that conducts nothing prints the empty bar of the mock-up (34.349716ms)
+▶ run-status-bar AC-1 usage: an unknown option prints nothing on standard output, one line on standard error, exit 0
+  ✔ --frobnicate (42.052005ms)
+  ✔ --lang en --frobnicate (49.440606ms)
+  ✔ stray (44.12094ms)
+  ✔ --lang (51.572684ms)
+✔ run-status-bar AC-1 usage: an unknown option prints nothing on standard output, one line on standard error, exit 0 (188.546884ms)
+✔ run-status-bar AC-1 input: a standard input left open is read as no fields after one second and the process exits 0 (1542.068624ms)
+ℹ tests 184
+ℹ suites 0
+ℹ pass 184
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30293.292913
+=== plugins/openspec/hooks/status-line.test.mjs: pass 30.6s
+pass 30.6s plugins/openspec/hooks/status-line.test.mjs
+suite: 1 files, 184 tests, 184 pass, 0 fail, 30.6s, concurrency 6
