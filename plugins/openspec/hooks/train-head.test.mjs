@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { put } from './test-fixtures.mjs';
 import { git, project, addChange, headOf, depEnv, departIn, noScratch, train, CL, entry } from './delivery-train-fixtures.mjs';
-import { joinHead, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
+import { joinHead, joinPaths, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
 import { approvalState } from './deliver-check.mjs';
 import { addOwnedPinChange } from './train-head-scratch-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
@@ -102,14 +102,33 @@ test('train-head-gate H2 joinHead throws a JoinError when the worktree cannot be
   assert.deepEqual(registered(p), before);
 });
 
-test('train-head-gate H3 the train\'s build and removeWorktree call the shared join and drop, and the train joins nowhere else', () => {
-  const text = readFileSync(new URL('./train-loop.mjs', import.meta.url), 'utf8');
-  const imported = /import \{([^}]*)\} from '\.\/train-head\.mjs';/.exec(text)?.[1].split(',').map((n) => n.trim()) ?? [];
-  assert.ok(imported.includes('joinHead') && imported.includes('dropHead'), `imported: ${imported.join(', ')}`);
-  const build = /^function build\([\s\S]*?^\}$/m.exec(text)?.[0] ?? '';
-  assert.ok(build.includes('joinHead('), build);
-  assert.ok(text.includes('const removeWorktree = dropHead;'));
-  assert.doesNotMatch(text, /RELEASE_MERGE,\s*'--merge'/);
+// Invariant: the train builds its head with the shared join and drops its scratch worktrees with the shared drop, and joins nowhere else.
+// Layer: the departure of train-loop.mjs over train-head.mjs on real git. Suite: test-suite (train-head-selection-nits T-3).
+test('train-head-gate H3 the train\'s build joins as the shared joinHead does and its drops leave no scratch worktree', (t) => {
+  realGit(t);
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha', { files: { 'src/alpha.txt': 'alpha\n' } });
+  addChange(p, 'beta', { files: { 'src/beta.txt': 'beta\n' } });
+  const before = registered(p);
+
+  const r = departIn(p);
+  assert.equal(r.code, 0, JSON.stringify(r.out));
+  assert.deepEqual(r.out.boarded.map((b) => b.id), ['alpha', 'beta']);
+  // The commit before the record is the train's build: the same tree as joinHead makes of the same list on the same base.
+  const wt = scratchHead();
+  const built = joinHead({ root: p.t.main, env: depEnv(p), base: 'main', wt, list: r.out.boarded });
+  assert.deepEqual(built.conflicted, []);
+  assert.equal(git(p.t.main, 'rev-parse', `${r.out.branch}~1^{tree}`), git(wt, 'rev-parse', 'HEAD^{tree}'));
+  dropHead(p.t.main, depEnv(p), wt);
+  // The train's own worktree stays for the pull request; every other scratch one is gone.
+  assert.deepEqual(registered(p).filter((w) => w !== r.out.worktree), before);
+  noScratch(p);
+});
+
+test('train-head-selection-nits T-4 joinPaths keeps the product paths, every path when all are release files, and none for none', () => {
+  assert.deepEqual(joinPaths(['src/a.txt', 'CHANGELOG.md']), ['src/a.txt']);
+  assert.deepEqual(joinPaths(['CHANGELOG.md']), ['CHANGELOG.md']);
+  assert.deepEqual(joinPaths([]), []);
 });
 
 test('train-head-gate H14 a join that cannot run ends the departure with a TrainError holding the join\'s text, and no scratch stays', (t) => {

@@ -1297,6 +1297,15 @@ test('selective-tests-by-map-2 AC-9 AC-2 T-16 the repository\'s own map has no p
   assert.ok(!entry.includes(`${SETUP}/ship-entry${TEST_EXT}`), 'a test that names the script in a comment is not linked to it');
 });
 
+// Invariant: an edit of the shared join's script selects the tests that exercise it through the train and through the merge script.
+// Layer: the data of scripts/test-map.json. Suite: test-suite (train-head-selection-nits T-2).
+test('train-head-selection-nits T-2 the map links release-merge.mjs to train-head.test.mjs and train-head.mjs to every test of train-loop.mjs', () => {
+  const { files } = suiteScript.readTestMap(REPO_ROOT).map;
+  assert.ok(files[`${HOOKS}/release-merge.mjs`].includes(`${HOOKS}/train-head.test.mjs`), 'release-merge.mjs selects train-head.test.mjs');
+  const missing = files[`${HOOKS}/train-loop.mjs`].filter((test) => !files[`${HOOKS}/train-head.mjs`].includes(test));
+  assert.deepEqual(missing, [], 'train-head.mjs selects what train-loop.mjs selects');
+});
+
 // Invariant: a document key of the repository's map (a non-code path outside plugins/) lists no slow test, the fast readers of the eight
 // named documents stay linked, the hub links of tests that neither import nor run change-loop.mjs or deliver-check.mjs stay dropped, and no
 // files key has an empty list. Layer: the data of scripts/test-map.json (design D-1 to D-4 of test-map-hub-links). Suite: test-suite.
