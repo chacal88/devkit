@@ -1,5 +1,138 @@
 # Changelog
 
+## 0.67.6 — the planner and the verifier prove each variant a criterion names
+
+- **devkit-core** 0.20.4: the `change-planner` agent treats each alternative an acceptance criterion names
+  (a change or an archive, a list of states, types or sources) as a variant and names in the plan's
+  test table, for each variant, the test or the real run that covers it; one test serves several
+  variants only when it asserts each, and a variant no test can cover takes a real run or a named
+  command, never reading the code. The `pr-verifier` agent proves each variant with a test or a run
+  that exercises it: a variant left to reading that the environment could have proven makes the
+  criterion's row `fail:` and the outcome `defect-found`, and a variant the environment cannot
+  produce reads `no proof: <variant>: <reason>`. A criterion keeps one row, with the worst result of
+  its variants in the last cell.
+- **devkit-compozy** 0.8.1: the generated `change-planner` and `pr-verifier` seats carry the agents' new
+  text.
+- Repository: tests in `deliver-check-records.test.mjs`.
+
+## 0.67.5 — a train's own pull request passes the hook on its record, in every folder of the clone
+
+- **devkit-openspec** 0.62.5: with no live train claim and outside a tick, the `gh pr create` hook judges a
+  `train/<n>` pull request by the train's record, not by the changes active on the base. It lets the
+  pull request through when the branch `train/<n>` holds `openspec/trains/<n>.md` recording train `<n>`,
+  whatever changes are active, and refuses it with a message that names the missing, foreign or
+  unreadable record otherwise. The loop's `open-train-pr` command run at the root checkout with several
+  active change folders now gets the same verdict as in the train's worktree, where it already passed. A
+  `train/<n>` pull request with no active change and no record, which passed before, is now refused. The
+  tick's session that holds the train's live claim, and the refusals to other sessions, agents and ticks
+  without the claim, are unchanged. `guard.mjs` reads the record with `deliver-check.mjs`'s reader
+  through a dynamic import, so it keeps no static import and consumer CI downloads the same three files.
+- Repository: `docs/openspec-flow.md` states the rule in "The conductor" and in the gate table.
+
+## 0.67.4 — the roadmap boards survive a roadmap line whose change cannot be read
+
+- **devkit-openspec** 0.62.4: `roadmap-loop.mjs status --board`, `/devkit status` and the `next` of a run
+  that records no task no longer stop with exit 3 when one open line of a roadmap cannot be read here
+  (its next step fails with a usage error of the change loop or of the stage checker). Every roadmap's
+  board is printed, and that line sits under Stuck in the JSON board and under Blocked in the text
+  board, with a reason that names it and carries the error, in English and Brazilian Portuguese. The
+  line keeps its place in the run, and no run starts anything on it. Any other error still stops the
+  command. The devkit panel's roadmap view draws every board again instead of its failed-read line.
+
+## 0.67.3 — a branch opened before the reviews workflow reached the base is updated instead of stopped
+
+- **devkit-openspec** 0.62.3: in `merge` mode, when the reviews workflow
+  (`.github/workflows/devkit-reviews.yml`) is the only fact the merge setup misses at the branch's
+  head and the local `origin/<default branch>` holds it, `deliver-check` answers `update-branch` for the
+  open pull request, in the change phase and in the archive phase, instead of `stop-merge-setup`: a
+  `/devkit setup` committed on the default branch while a change or an archive was open no longer holds
+  it until its branch merges the base by hand. The update is given only when the pull request is at the
+  local head, with nothing uncommitted and no conflict, in a project with no delivery train, and (for a
+  change) with no release note; in every other such case the stop stays and its reason adds `the branch
+  must merge origin/<base>, which holds .github/workflows/devkit-reviews.yml`. `mergeSetup` reads the
+  base with a local `git cat-file -e`, never a fetch, and reports it as a new field `atBase: true`; `ok`
+  and `missing` are unchanged, and so is the JSON `merge.setup` object. The other three facts
+  (auto-merge, the merge method, the required check) still stop. `deliver-check.mjs` and
+  `merge-setup.mjs` import no new file, so consumer CI still downloads only `guard.mjs`,
+  `deliver-check.mjs` and `merge-setup.mjs`.
+- Repository: `docs/openspec-flow.md` states the new row (P2a) and the stop's reason; tests in
+  `merge-setup.test.mjs`, `deliver-check-merge-mode.test.mjs`, `deliver-check-archive-phase.test.mjs`
+  and `delivery-train-archives.test.mjs`.
+
+## 0.67.2 — a roadmap line with an unreadable after: entry is blocked, and the state command reads each run file once
+
+- **devkit-openspec** 0.62.2: a roadmap line whose `after:` list holds an entry that is neither a bare id nor
+  `<roadmap>/<id>` (such as `Alpha/x`) no longer loses that dependency silently: the roadmap run shows
+  the line blocked, naming the entry, says so once and never starts it, as it already does for an
+  unknown roadmap or a missing id. A line whose entries are all well formed is read as before. The
+  state command (`change-loop.mjs state`) reads each roadmap run file once per call instead of once
+  per change it lists; the entries it prints do not change. The flow page's named-roadmaps paragraph
+  names the new case.
+- Repository: the D-13 and D-14 text tests of `guard.test.mjs` check file names, flags, keys and the
+  order of entries instead of whole sentences, and the AC-14 test of `roadmap-named.test.mjs` builds
+  the expected run file from `emptyRun()`.
+
+## 0.67.1 — two requests written at once keep two numbers
+
+- **devkit-openspec** 0.62.1: `writeRequest` of `hooks/request-file.mjs` (the `request` verb of
+  `roadmap-loop.mjs`) first claims its number with an exclusive create of `requests/.<n>.claim`, then
+  creates `requests/<n>-<gate>.md` exclusively; either create finding its file present moves to the next
+  number. Two writers at once (two ticks, or a tick and a typed session) now keep both requests under two
+  numbers, of the same gate or of two gates; before, the second could overwrite the first or reuse its
+  number. The next number is taken above both the requests and the claims; a claim left by a writer that
+  died only skips its number. Readers ignore the claims, and the request and answer formats do not
+  change. Any other write error is thrown as before.
+- Repository: tests in `plugins/openspec/hooks/request-file.test.mjs` (two two-process races and one
+  test per guard).
+
+## 0.67.0 — the old coordination leaves: conduct-check.mjs, the old pane and the kit's conduct-check subcommand are removed, and the delivery row has its own module
+
+- **devkit-openspec** 0.62.0: `hooks/conduct-check.mjs` is removed with its round mode, child-session rows,
+  CLI, tests and fixtures. The delivery row the change loop applies (deliver-check's next step with its
+  actor and state, and the ADR-clash, release-conflict, assign-release and train-rejoin overrides) moves
+  unchanged to the new `hooks/delivery-row.mjs`; what `change-loop.mjs next` decides does not change.
+  There is no compatibility layer: a script that imported or ran `conduct-check.mjs` directly fails on
+  this version. `deliver-check.mjs` stays whole, and consumer CI still downloads only `guard.mjs`,
+  `deliver-check.mjs` and `merge-setup.mjs`, none of which imports either module. The flow page and the
+  pack README describe the delivery row in place of the conductor.
+- **devkit-compozy** 0.8.0: the kit resolver `devkit-kit` has no `conduct-check` subcommand any more; it
+  answers exit 3 as for any unknown subcommand. A project re-renders its kit with `install-kit.mjs`.
+- **devkit-panel** 0.4.1: the old pane's modules, fixtures and unused members are removed; the panels are
+  unchanged. The pack's description now says read-only panels and names no button that fills the
+  prompt.
+- Repository: `scripts/check.py` compares the panel's change-id rule with `guard.mjs#isChangeId` and
+  its reserved names with `deliver-check.mjs#locateChange`; `docs/coordination-design.md` no longer
+  lists `conduct-check.mjs` or the old pane as shipped; ADRs 0006, 0009, 0010, 0024 and 0042 carry a
+  dated Note, and ADR 0024 is amended by ADR 0049.
+
+## 0.66.4 — a commit the commit agent refused holds the loop until the owner settles it
+
+- **devkit-core** 0.20.3: when its confirmation after a commit misses an attribution line, the
+  `commit-and-pr` agent now also writes the marker `<git common dir>/devkit-refused/<full sha>`, one
+  missing line per line, with one command that works from any worktree of the clone; it still neither
+  pushes nor amends, and says in its reply when the marker could not be written.
+- **devkit-openspec** 0.61.2: `deliver-check` reads those markers on every run. While one names a commit
+  reachable from the branch it judges (the change branch, the archive branch, or in a `two-prs` change
+  the support branch) and from no remote-tracking ref, its next step is `blocked` with `why`
+  `refused-commit`, ahead of every other step. A marker of a commit already pushed, rewritten away or on
+  another branch holds nothing. `/devkit change` ends the run blocked with the new reason
+  `refused-commit`, in one plain line naming the commit, in English or Brazilian Portuguese. The loop
+  never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes
+  the marker. `ship-change` names the stop. `deliver-check.mjs` imports no new file, so consumer CI
+  downloads the same three files.
+- **devkit-compozy** 0.7.4: the generated `commit-and-pr` seat carries the agent's new text.
+- Repository: `docs/openspec-flow.md` states the hold in its Attribution paragraph; ADR
+  [push-after-refused-commit] records it and amends ADR 0017; tests in `refused-commit.test.mjs`,
+  `change-loop-next.test.mjs`, `change-loop-remote-state-budget.test.mjs`, `test-suite.test.mjs` (two map
+  pins) and `roadmap-board.test.mjs` (ADR 0017's header).
+
+## 0.66.3 — the flow readout follows the checker for a pull request of openspec files only
+
+- **devkit-openspec** 0.61.1: in a conducted run of a project with a delivery train, `flow-check` no longer
+  reads a pull request whose every file is under `openspec/` as boarded, a draft waiting for you, on a
+  train or taken off one: it reads the path of a project with no train, draft or not, as the delivery
+  checker already did. The checker and the readout now ask one shared predicate.
+
 ## 0.66.2 — the commit agent writes the message from the staged diff
 
 - **devkit-core** 0.20.2: `commit-and-pr` reads the whole staged list and the staged content before it

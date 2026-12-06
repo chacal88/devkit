@@ -1,0 +1,37 @@
+devkit-run: scratch-first
+{
+  "version": 1,
+  "change": "scratch-first",
+  "script": "devkit-lite",
+  "root": "/private/tmp/cc-r1-first/scratch-first",
+  "branch": "scratch-first",
+  "filesLanguage": "en",
+  "kind": "grill",
+  "stage": "requirements",
+  "stageTitle": "Requirements (grill)",
+  "role": "change-coordinator",
+  "skills": [
+    "requirements-grill"
+  ],
+  "model": "opus",
+  "helpers": [
+    "codebase-researcher"
+  ],
+  "progressKey": "requirements/requirements@864058ba0605",
+  "icon": "❓",
+  "state": {
+    "state": "waiting-for-owner",
+    "reason": {
+      "code": "grill",
+      "text": "your answers about its request"
+    },
+    "stage": "requirements",
+    "stageTitle": "Requirements (grill)",
+    "phase": null,
+    "stageIcon": "❓",
+    "stateIcon": "🙋",
+    "title": "🙋 ❓ scratch-first"
+  },
+  "sessionTitle": "🙋 ❓ scratch-first"
+}
+exit: 0

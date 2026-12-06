@@ -655,7 +655,7 @@ export function changeDeclares(root, dir, stageId) {
   return flow ? flow.stages.some((s) => s.id === stageId) : schemaHasArtifact(root, schema, stageId);
 }
 
-// changeDeclares for a reader that is not a hard gate (the code gate, the conductor's planning rows): a FlowUsageError
+// changeDeclares for a reader that is not a hard gate (the code gate): a FlowUsageError
 // (a malformed pin, a missing or wrong kept file, a malformed flow.json) falls back to the installed schema.yaml.
 export function changeDeclaresOrInstalled(root, dir, stageId) {
   try { return changeDeclares(root, dir, stageId); } catch (e) {
@@ -1072,6 +1072,36 @@ function liveTrainClaim(root) {
     if (typeof claim?.session === 'string' && claim.session !== '' && Number.isFinite(beat) && Date.now() - beat < claimStaleMs()) return { session: claim.session };
   } catch { /* a run file that cannot be read holds no claim */ }
   return null;
+}
+
+// What is wrong with the record of train <n> (`n` is the head's digits), as the text a pull request refusal gives, or null: the branch train/<n> of the clone's main checkout must hold
+// openspec/trains/<n>.md, deliver-check.mjs's parseTrainRecord must read it with no error, and the record must name train <n>. Refs are shared by every worktree, so the folder does not change the answer.
+// deliver-check.mjs is imported here only, so guard.mjs keeps no static import of a module of the pack (D-39).
+async function trainRecordProblem(root, n) {
+  const need = `the pull request of train/${n} needs its train record: `;
+  const absent = `${need}the branch train/${n} holds no openspec/trains/${n}.md`;
+  const common = commonDirOf(root);
+  if (common === null) return absent;
+  let text;
+  try { text = gitRead(dirname(common), ['show', `train/${n}:openspec/trains/${n}.md`]); } catch { return absent; }
+  let parseTrainRecord;
+  try {
+    ({ parseTrainRecord } = await import('./deliver-check.mjs'));
+  } catch (e) {
+    return `${need}deliver-check.mjs, which reads it, could not be loaded beside guard.mjs (${e?.message ?? e})`;
+  }
+  const record = parseTrainRecord(text);
+  if (record.error) return `${need}openspec/trains/${n}.md on train/${n} cannot be read (${record.error})`;
+  if (record.n !== Number(n)) return `${need}openspec/trains/${n}.md on train/${n} is the record of train ${record.n}`;
+  return null;
+}
+
+// The verdict on each train head `guardBash` collected, in order; the first problem is the refusal.
+async function judgeTrainHeads(trainHeads) {
+  for (const { root, n } of trainHeads) {
+    const problem = await trainRecordProblem(root, n);
+    if (problem) block(problem);
+  }
 }
 
 function prViolation(root, ch) {
@@ -1804,6 +1834,7 @@ function guardBash(input) {
     const v = violationFor(root, ch, role(input), { kind: 'code' }, 'the files this patch writes');
     if (v) block(`${UNREADABLE} (${p.unreadable}): ${v} Write the diff to a file and pass it with -i, or edit with the Edit tool. ${SHELL}`);
   }
+  const trainHeads = [];
   for (const { text, dir } of commandSegments(cmd, cwd)) {
     if (!/\bgh\s+pr\s+create\b/.test(text)) continue;
     // A `cd` into a folder with no project does not leave the session's: fall back to its root.
@@ -1816,18 +1847,23 @@ function guardBash(input) {
       if (problems.length) block(`slice ${slice.id} does not meet the slice contract: ${problems.join('; ')}`);
       continue;
     }
-    // A train's pull request is the holder's of the train's live claim, whatever changes are active (design D-39).
+    // A train's pull request is the holder's of the train's live claim, whatever changes are active (design D-39); outside a conducted train it is judged by its record (this change).
     const head = root && optedIn(root) ? prHead(text, process.env.DEVKIT_BRANCH || process.env.GITHUB_HEAD_REF || gitBranch(root)) : '';
     if (/^train\/\d+$/.test(head)) {
       const live = liveTrainClaim(root);
       if (live?.session === input.session_id && role(input) === '') continue;
       if (live || inTick(input)) block(`the pull request of ${head} is opened only by the tick's session that holds the train's live claim; this session does not hold it`);
+      // No claim, no tick: the record decides, after the loop, so every other segment is judged first and synchronously.
+      trainHeads.push({ root, n: head.slice('train/'.length) });
+      continue;
     }
     const ch = root && optedIn(root) && changeAt(root);
     if (!ch) continue;
     const v = prViolation(root, ch);
     if (v) block(v);
   }
+  // The only path that returns a promise: its pending import keeps the process alive until the verdict (the dispatch does not await it).
+  if (trainHeads.length) return judgeTrainHeads(trainHeads);
 }
 
 // ---------------------------------------------------------------- the stop and hand-off locks (D-8)
@@ -1890,7 +1926,7 @@ function ask(input) {
 // openspec/roadmap.md groups changes into rounds ("## " headings) of checklist
 // lines ("- [ ] <change-id> (after: a, b)"). It is read for the session report
 // only: it never gates anything and this file never writes it. Lines it does
-// not recognise are skipped. Returns [{ title, items: [{ id, done, after }] }]
+// not recognise are skipped. Returns [{ title, items: [{ id, done, after, text, notes }] }], an item with an `after:` token that is neither `<id>` nor `<roadmap>/<id>` also carrying `afterMalformed` (those tokens, as written)
 // or null when there is no roadmap.
 export function readRoadmap(root, name = 'default') {
   if (name !== 'default' && !isRoadmapName(name)) return null;
@@ -1976,7 +2012,7 @@ export function listRoadmapsAt(root, rev) {
 }
 
 // What the roadmaps say about each other: a Map of roadmap name to a Map of line id to { why, params }, why being `duplicate` (an id on lines of two roadmaps),
-// `after-roadmap` (an `after:` token naming a roadmap that is not listed) or `after-missing` (the roadmap is listed and has no such id).
+// `after-roadmap` (an `after:` token naming a roadmap that is not listed), `after-missing` (the roadmap is listed and has no such id) or `after-malformed` (a token of the line's `afterMalformed`, checked after `duplicate` and before the qualified tokens).
 export function crossProblems(roadmaps) {
   const idsOf = (r) => new Set(r.rounds.flatMap((round) => round.items.map((i) => i.id)));
   const ids = new Map(roadmaps.map((r) => [r.name, idsOf(r)]));
@@ -1986,6 +2022,7 @@ export function crossProblems(roadmaps) {
     for (const item of r.rounds.flatMap((round) => round.items)) {
       const other = roadmaps.find((o) => o.name !== r.name && ids.get(o.name).has(item.id));
       if (other) { found.set(item.id, { why: 'duplicate', params: { other: other.name } }); continue; }
+      if (item.afterMalformed?.length) { found.set(item.id, { why: 'after-malformed', params: { after: item.afterMalformed[0] } }); continue; }
       for (const token of item.after) {
         const target = afterRoadmapOf(token);
         if (target === null) continue;
@@ -2004,7 +2041,7 @@ export const roadmapOfId = (roadmaps, id) => roadmaps.find((r) => r.rounds.some(
 // The form of a change id on the roadmap and in the loop's brief: a letter or a digit, then letters, digits, `_`, `.` or `-`.
 export const isChangeId = (id) => typeof id === 'string' && /^[A-Za-z0-9][\w.-]*$/.test(id);
 
-// The same parse over roadmap text (conduct-check reads origin/<base>:openspec/roadmap.md).
+// The same parse over roadmap text (`project-loop.mjs` reads a roadmap block with it).
 export function parseRoadmap(text) {
   const rounds = [];
   let item = null;
@@ -2016,8 +2053,11 @@ export function parseRoadmap(text) {
     const m = line.match(/^\s*[-*]\s+\[([ xX])\]\s+([A-Za-z0-9][\w.-]*)(?:\s+\(after:\s*([^)]*)\))?(.*)$/);
     if (m && rounds.length > 0) {
       close();
-      const after = (m[3] || '').split(',').map((d) => d.trim()).filter((d) => /^(?:[a-z0-9][a-z0-9-]*\/)?[A-Za-z0-9][\w.-]*$/.test(d));
-      item = { id: m[2], done: m[1] !== ' ', after, text: m[4].replace(/^\s*[—:-]?\s*/, '').trim(), notes: '' };
+      const tokens = (m[3] || '').split(',').map((d) => d.trim()).filter((d) => d !== '');
+      const wellFormed = (d) => /^(?:[a-z0-9][a-z0-9-]*\/)?[A-Za-z0-9][\w.-]*$/.test(d);
+      item = { id: m[2], done: m[1] !== ' ', after: tokens.filter(wellFormed), text: m[4].replace(/^\s*[—:-]?\s*/, '').trim(), notes: '' };
+      const malformed = tokens.filter((d) => !wellFormed(d));
+      if (malformed.length > 0) item.afterMalformed = malformed;
       rounds[rounds.length - 1].items.push(item);
       continue;
     }

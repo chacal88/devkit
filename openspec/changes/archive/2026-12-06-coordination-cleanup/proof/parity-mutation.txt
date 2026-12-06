@@ -1,0 +1,13 @@
+R-6 (design.md D-14): in plugins/panel/hooks/grammar.ts the line
+    export const NOT_IDS: readonly string[] = ['.', '..', 'archive']
+became
+    export const NOT_IDS: readonly string[] = ['x', '.', '..', 'archive']
+and was written back (bytes equal to the original: yes).
+
+$ python3 scripts/check.py   # grammar.ts mutated
+plugins/panel/hooks/grammar.ts: copy of NOT_IDS differs from plugins/openspec/hooks/deliver-check.mjs#locateChange
+exit: 1
+
+$ python3 scripts/check.py   # grammar.ts restored
+all checks passed
+exit: 0

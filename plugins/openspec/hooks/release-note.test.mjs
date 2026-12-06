@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from './deliver-check.mjs';
 import * as R from './release-merge.mjs';
-import * as C from './conduct-check.mjs';
+import * as C from './delivery-row.mjs';
 import { git, put, commitAll, shipRepo, GIT_ENV } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -298,7 +298,7 @@ test('release-note AC-5 adrs: changeAdrs lists the unnumbered records of decisio
   assert.deepEqual(D.changeAdrs(root, 'HEAD', 'nope'), []);
 });
 
-test('release-note AC-5 adrs: ADR_DIRS and ADR_LINES live in deliver-check.mjs and conduct-check.mjs re-exports ADR_DIRS', () => {
+test('release-note AC-5 adrs: ADR_DIRS and ADR_LINES live in deliver-check.mjs and delivery-row.mjs re-exports ADR_DIRS', () => {
   assert.deepEqual(D.ADR_DIRS, ['docs/adr', 'docs/decisions']);
   assert.equal(C.ADR_DIRS, D.ADR_DIRS);
   assert.deepEqual([...'- ADR: `docs/adr/feat.md`\n'.matchAll(D.ADR_LINES)].map((m) => m[1]), ['docs/adr/feat.md']);
@@ -816,6 +816,19 @@ test('release-note AC-9 boundary: deliver-check.mjs names no relative module but
   const source = readFileSync(join(here, 'deliver-check.mjs'), 'utf8');
   const specifiers = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(specifiers)].sort(), ['./guard.mjs', './merge-setup.mjs']);
+});
+
+// Invariant: the consumer CI template downloads these three files alone, so none of them may load the deleted conductor or the delivery row.
+test('coordination-cleanup AC-8: the three files consumer CI downloads import neither the deleted conductor nor the delivery row', () => {
+  const dynamic = {};
+  for (const file of ['guard.mjs', 'deliver-check.mjs', 'merge-setup.mjs']) {
+    const source = readFileSync(join(here, file), 'utf8');
+    const named = [...source.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|^import\s+)['"](\.{1,2}\/[^'"]+)['"]/gm)].map((m) => m[1]);
+    assert.ok(named.length > 0, `${file}: its specifiers are read`);
+    for (const gone of ['./conduct-check.mjs', './delivery-row.mjs']) assert.ok(!named.includes(gone), `${file} imports ${gone}`);
+    dynamic[file] = [...new Set([...source.matchAll(/\bimport\s*\(\s*['"](\.{1,2}\/[^'"]+)['"]/g)].map((m) => m[1]))].sort();
+  }
+  assert.deepEqual(dynamic['guard.mjs'], ['./change-loop.mjs', './deliver-check.mjs', './roadmap-loop.mjs']);
 });
 
 // ---------------------------------------------------------------- AC-6: scripts/check.py reads both ADR forms (D-12)

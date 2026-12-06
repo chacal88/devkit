@@ -13,7 +13,7 @@ import {
 } from './test-fixtures.mjs';
 import * as deliver from './deliver-check.mjs';
 import { unfinished } from './change-loop.mjs';
-import { deliveryStep, actorOf } from './conduct-check.mjs';
+import { deliveryStep, actorOf } from './delivery-row.mjs';
 import {
   cleanEnv, project, withTestBranch, CHECK, SUPPORT, OWN, PENDING, verdictAt, OPEN_FINDING, withTwo, HERE, decideRow, sayOf, eventFile, ON_MAIN, ci,
   TWO_PRS_LINE, pushBranch, NOT_DEFAULT, conflicting,

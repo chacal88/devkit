@@ -1,5 +1,5 @@
-// The one-line helpers both panes use (coordination-panels D-3): a clipped text, the proposal's summary line, a run's error line and
-// whether a line says GitHub limited the calls. Moved here from detail.ts and report.ts, which re-export them. Pure.
+// The one-line helpers the panels use (coordination-panels D-3): a clipped text, the proposal's summary line, a run's error line and
+// whether a line says GitHub limited the calls. Pure.
 
 /** The exit, stdout and stderr of a run, as `$.process.run` answers them. */
 export type CheckerRun = { exitCode: number; stdout: string; stderr: string }

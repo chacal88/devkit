@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, gitRepo, put, commitAll, proposalWith, fakeGh } from './test-fixtures.mjs';
 import { decideRow } from './delivery-models-fixtures.mjs';
-import { actorOf } from './conduct-check.mjs';
+import { actorOf } from './delivery-row.mjs';
 import { state, open, acRow, ownReviews, ciRepo, ciProve, gateRow, runCi } from './deliver-check-fixtures.mjs';
 import * as guard from './guard.mjs';
 import { addedAdrs, trainHeadOf, trainHeadRow, gitFacts, tasksItem, nextStep, collectState, renderHuman, ciTrainHeadApart, ShipConfigError } from './deliver-check.mjs';

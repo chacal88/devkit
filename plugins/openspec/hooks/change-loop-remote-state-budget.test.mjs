@@ -742,7 +742,8 @@ test('change-budget AC-1 next at the cap prints the run line and the end line an
   assert.deepEqual(lines.slice(0, 2), ['devkit-run: feat', 'devkit-end: feat waiting-for-owner']);
   const action = actionOf(r.stdout);
   assert.deepEqual([action.end.state, action.end.why, action.stage], ['waiting-for-owner', 'waiting-budget', 'proposal']);
-  assert.deepEqual([action.params.spent, action.params.cap, action.params.file], [1000, 1000, t.file]);
+  // The loop reports the change's resolved root (locate of change-loop.mjs), so the expected file is resolved too: TMPDIR may go through a symbolic link.
+  assert.deepEqual([action.params.spent, action.params.cap, action.params.file], [1000, 1000, realpathSync(t.file)]);
 });
 
 test('change-budget AC-2 the reply says the spend, the cap, the file, budget and /devkit change in both languages', () => {
@@ -925,6 +926,8 @@ test('change-state AC-3 state: each blocked reason decide gives is the reason, w
     'archive-held': build(rowOf('stop-archive', { archiveStep: 'train-left', train: 4, number: 40, held: 'red on its own head' })),
     'plan-not-approved': build(rowOf('stop-not-approved')),
     'pr-problem': build(rowOf('blocked')),
+    // push-after-refused-commit T19: the blocked reason of a refused commit.
+    'refused-commit': build(rowOf('blocked', { why: 'refused-commit', sha: `a1b2c3d${'0'.repeat(33)}` })),
     'unknown-step': run({ rep: { next: nextOf(FLOWS.devkit, 'proposal', 'something-new') } }),
     unreadable: run({ rep: buildRep(), facts: { row: { error: 'boom' } } }),
     // post-merge-validate T-15: the two blocked reasons the check of the plan after a merge of the base gives (T-10, T-11).

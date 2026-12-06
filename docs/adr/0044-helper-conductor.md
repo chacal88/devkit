@@ -2,7 +2,7 @@
 
 - Status: accepted
 - Accepted by: the owner, through the coordinator under the owner's delegation, on 2026-11-29, in the approval of the plan of change helper-conductor (`openspec/changes/helper-conductor/approval.md`); its hand number is an exception the coordinator's session took under the owner's delegation of 2026-11-29 (`Você tem que responder. Eu não vou responder.`) and the owner then confirmed on 2026-11-29, in a message typed in the coordinating session and relayed by it: asked `Se você concordar, basta mandar esta frase, ou a sua versão dela: "Aceito os ADRs 0041 a 0044 numerados à mão até a train-ci-citation-allowlist entrar, e autorizo a rodada 3 de review do coordination-panels."`, the owner answered, the whole message, `sim`
-- Number: 0044, given by hand as the coordinator's exception of 2026-11-29, the same as ADR 0041's (0041-git-seam-tests.md) and ADR 0042's (0042-coordination-panels.md): the join of a delivery train rewrites the citations of a record it numbers inside the change's folder, and the train's `devkit-reviews` check accepts only release files there; the exception ends with the roadmap line `train-ci-citation-allowlist`
+- Number: 0044, given by hand as the coordinator's exception of 2026-11-29, in merge commit 0f954e38 of change helper-conductor, the same as ADR 0041's (0041-git-seam-tests.md) and ADR 0042's (0042-coordination-panels.md): the join of a delivery train rewrites the citations of a record it numbers inside the change's folder, and the train's `devkit-reviews` check accepts only release files there; the exception ends with the roadmap line `train-ci-citation-allowlist`
 - Date: 2026-11-28
 - Revised: 2026-11-28, after the first task's real run (`openspec/changes/helper-conductor/proof/`,
   `decision.md`), with the pick of decision 3 and the task's end of decision 1; then after probe 2
@@ -22,9 +22,6 @@
   the retro's proposals written by the tick that holds the change (decision 6), before the plan's
   approval is recorded again
 - Change: helper-conductor
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations outside `openspec/changes/`
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 8, a daemon accepted only as a
   driver whose state is one run's bookkeeping, and nesting proved live before it is trusted;
   ADR 0017 (0017-a-change-state-is-derived-in-one-place.md), decision 1, the state derived in one

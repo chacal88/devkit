@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join, basename, dirname, resolve, sep, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { mergeSetup, readRepoSettings, requiredChecks, makeGh, ghError, ghVersion, GH_MIN_VERSION, GH_TIMEOUT_MS, DEVKIT_REVIEWS_CHECK } from './merge-setup.mjs';
+import { mergeSetup, WORKFLOW_PATH, readRepoSettings, requiredChecks, makeGh, ghError, ghVersion, GH_MIN_VERSION, GH_TIMEOUT_MS, DEVKIT_REVIEWS_CHECK } from './merge-setup.mjs';
 
 // The shared gh runner (merge-setup.mjs), kept importable from here.
 export { makeGh };
@@ -22,7 +22,7 @@ import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliv
 export const SHIP_MODES = ['plan', 'pr', 'merge'];
 export const MERGE_METHOD_VALUES = ['squash', 'merge', 'rebase'];
 const CONFIG = 'openspec/config.yaml';
-// The folders that hold a project's decision records, and the lines of a change's decisions.md that list them (moved here from conduct-check.mjs
+// The folders that hold a project's decision records, and the lines of a change's decisions.md that list them (moved here from the retired conductor
 // and change-loop.mjs, release-at-merge D-2).
 export const ADR_DIRS = ['docs/adr', 'docs/decisions'];
 export const ADR_LINES = /^[ \t]*(?:[-*][ \t]+)?ADR:[ \t]*`([^`\n]+)`/gm;
@@ -235,7 +235,7 @@ function gitOk(root, args) {
   try { git(root, args); return true; } catch { return false; }
 }
 
-// ---------------------------------------------------------------- worktrees (moved from conduct-check.mjs, delivery-models D-11)
+// ---------------------------------------------------------------- worktrees (moved from the retired conductor, delivery-models D-11)
 
 // The branch a worktree stopped in the middle of a rebase is rebasing ('' when it is not).
 function rebaseBranch(path) {
@@ -351,6 +351,38 @@ export function stalenessBase(root, env = process.env, configuredBase = null) {
 export function headInBase(root, facts) {
   const tip = facts.base && facts.head ? baseTip(root, facts.base) : null;
   return Boolean(tip) && gitOk(root, ['merge-base', '--is-ancestor', facts.head, tip]);
+}
+
+// The folder of the git common directory where the commit agent marks a commit it refused (push-after-refused-commit D-1): one file
+// per commit, named with its full sha, holding the missing attribution lines.
+export const REFUSED_DIR = 'devkit-refused';
+const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+// The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
+// `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
+// folder that cannot be listed may hold a marker, so it throws.
+export function refusedCommits(root, refs = ['HEAD']) {
+  let common = '';
+  try { common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(); } catch { /* not a repository */ }
+  if (!common) return [];
+  const dir = join(common, REFUSED_DIR);
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw new Error(`cannot read the refusal markers in ${dir}: ${error.code}`);
+  }
+  const marked = new Set(names.filter((name) => FULL_SHA.test(name)));
+  if (!marked.size) return [];
+  const tips = refs.flatMap((ref) => { try { return [git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).trim()]; } catch { return []; } }).filter(Boolean);
+  if (!tips.length) return [];
+  const remoteTips = [...new Set(git(root, ['for-each-ref', '--format=%(objectname)', 'refs/remotes']).split('\n').filter(Boolean))];
+  const unpushed = git(root, ['rev-list', ...tips, ...remoteTips.map((sha) => `^${sha}`)]).split('\n').filter(Boolean);
+  const linesOf = (sha) => {
+    try { return readFileSync(join(dir, sha), 'utf8').split('\n').map((line) => line.trimEnd()).filter(Boolean); } catch { return []; }
+  };
+  return unpushed.filter((sha) => marked.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
 }
 
 // The paths that differ between the merge base of `tip` and `head` and the head, both sides of a move included, less the release
@@ -2817,7 +2849,7 @@ export function releaseStateAt(root, { head: headRev, tip, base, note, file, adr
 }
 
 // What `collectState` records of the release rule for nextStep (D-8): { applies: false }, or `noted` and, for a noted change, its `state` and
-// the release `file` the project names (the conductor's classification reads it, D-31); for a change with no note the pack folders it
+// the release `file` the project names (the delivery row's classification reads it, D-31); for a change with no note the pack folders it
 // changes with no bump of its own and the unnumbered record it lists, as `noRelease`.
 function releaseDelivery(root, id, facts) {
   const rf = releaseFacts(root, id, facts);
@@ -2860,6 +2892,17 @@ export function waitingFor(status) {
   if (status === 'BLOCKED') return 'branch rules outside the delivery contract (for example a required approval)';
   if (status === 'UNKNOWN') return 'GitHub to compute mergeability';
   return `GitHub (mergeStateStatus ${status})`;
+}
+
+// The merge setup row of both phases (merge-setup-at-base): `update-branch` when the workflow is the one missing fact, the base holds it
+// and the caller found a pull request it may update (`update`: { number }); otherwise `stop-merge-setup`, naming the base merge with `atBase`.
+function setupStep(setup, update) {
+  const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
+  if (setup.atBase && update) {
+    return step('update-branch', `${WORKFLOW_PATH} is on origin/${setup.defaultBranch} and not on this branch; update PR #${update.number} from ${setup.defaultBranch}`, { number: update.number });
+  }
+  const base = setup.atBase ? `; the branch must merge origin/${setup.defaultBranch}, which holds ${WORKFLOW_PATH}` : '';
+  return step('stop-merge-setup', `merge mode needs the repository prepared: ${setup.missing.join('; ')}${base}`, { missing: setup.missing });
 }
 
 // The post-merge rows P0-P14 (archive-after-merge D7), first match wins. Runs
@@ -2911,7 +2954,8 @@ function archiveNext(state) {
   const five = state.items[4];
   if (five.status === 'blocked') return step('blocked', five.reason, { item: 5, ...(five.details.conflict ? { conflict: true } : {}) });
   if (merge && state.setup && !state.setup.ok) {
-    return step('stop-merge-setup', `merge mode needs the repository prepared: ${state.setup.missing.join('; ')}`, { missing: state.setup.missing });
+    const open = !state.train && a.pr?.state === 'OPEN' && a.pr.headRel === 'same' && !a.dirty.length && a.pr.mergeable !== 'CONFLICTING';
+    return setupStep(state.setup, open ? { number: a.pr.number } : null);
   }
 
   const pr = a.pr;
@@ -3024,7 +3068,7 @@ export function approvalState(dir, { release } = {}) {
 }
 
 // An approval of the current readiness whose recorded release note is not the current one (row A1, release-at-merge D-8; D-22: the
-// conductor's approve row and accept-decisions give the same reason).
+// the delivery row's approve step and accept-decisions give the same reason).
 export const noteMoved = (a) => a.status === 'APPROVED' && a.recorded === a.readiness && (a.release ?? null) !== (a.recordedRelease ?? null);
 
 // The .md files under the change folder's specs/, by their path relative to the folder ('specs/<...>.md'), sorted.
@@ -3148,6 +3192,13 @@ export function nextStep(state) {
   const it = (n) => state.items[n - 1];
   const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
 
+  // R0 (push-after-refused-commit D-4): a commit the commit agent refused and no remote holds stops every step, the archive's
+  // included, until the owner rewrites it, pushes it by hand or deletes its marker; nothing here writes or deletes the marker.
+  if (state.refused?.length) {
+    const named = state.refused.map(({ sha, lines }) => `${sha.slice(0, 7)} (missing ${lines.length ? lines.join('; ') : 'no line recorded'})`).join(', ');
+    return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused });
+  }
+
   const merge = state.ship === 'merge';
   const train = state.train ?? null;
   const allMet = state.items.every((i) => i.status === 'met');
@@ -3202,7 +3253,9 @@ export function nextStep(state) {
     }
   }
   if (merge && state.setup && !state.setup.ok) {
-    return step('stop-merge-setup', `merge mode needs the repository prepared: ${state.setup.missing.join('; ')}`, { missing: state.setup.missing });
+    const noted = Boolean(state.release?.applies && state.release.noted);
+    const open = !train && !noted && state.pr?.state === 'OPEN' && it(5).status !== 'blocked' && !it(5).details.ahead && !(it(5).details.uncommitted ?? []).length;
+    return setupStep(state.setup, open ? { number: state.pr.number } : null);
   }
   for (const p of state.phases) {
     if (p.open.length) {
@@ -3313,7 +3366,7 @@ export function nextStep(state) {
   const trainGoOn = Boolean(train) && ((it(5).status === 'blocked' && five.conflict === true)
     || (it(5).status === 'open' && five.behind === true && !five.ahead && !five.uncommitted.length));
   // N5 (D-8): with a note the release step takes the place of the conflict stop and of the update of a branch behind its base.
-  // `conflict: true` marks the one in place of the conflict stop: the conductor reads it for the checks that need GitHub's report (D-31).
+  // `conflict: true` marks the one in place of the conflict stop: the delivery row reads it for the checks that need GitHub's report (D-31).
   const assign = (reason, extra = {}) => step('assign-release', reason, {
     number: state.pr.number, base: rel.base, branch: state.branch,
     command: ['node', fileURLToPath(new URL('./release-merge.mjs', import.meta.url)), '--assign', '--base', rel.base, '--json'],
@@ -3427,6 +3480,16 @@ export function readReviewMd(file) {
   return last ? { consensus: last[1].toUpperCase(), round: last[2] ? Number(last[2]) : null } : null;
 }
 
+// A pull request whose every file is under `openspec/` boards no train in a conducted run (helper-conductor D-25): GitHub merges it on its required checks, after the live documents' tests.
+export function openspecOnlyOf(gh, root, { trainOn }) {
+  const conducted = trainOn && conductedOf(root);
+  return (pr) => {
+    if (!conducted || pr?.state !== 'OPEN' || !pr.number) return false;
+    const listed = prFiles(gh, pr.number);
+    return !listed.error && listed.files.length > 0 && listed.files.every((f) => f.startsWith('openspec/'));
+  };
+}
+
 // Everything nextStep and the report need: the eight items and the facts
 // behind the step choice. Reads files, git and (through gh) GitHub; writes nothing.
 export function collectState(root, id, { env = process.env, gh = makeGh(root, env), prNumber = null } = {}) {
@@ -3438,13 +3501,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const two = model === 'two-prs';
   // The delivery train (delivery-train D-2): on for a change of a devkit script in a project that sets `devkit.delivery.train`.
   const trainOn = trainSuite !== null && isDevkitScript(schema);
-  // A pull request whose every file is under `openspec/` boards no train in a conducted run (helper-conductor D-25): GitHub merges it on its required checks, after the live documents' tests.
-  const conducted = trainOn && conductedOf(root);
-  const openspecOnly = (pr) => {
-    if (!conducted || pr?.state !== 'OPEN' || !pr.number) return false;
-    const listed = prFiles(gh, pr.number);
-    return !listed.error && listed.files.length > 0 && listed.files.every((f) => f.startsWith('openspec/'));
-  };
+  const openspecOnly = openspecOnlyOf(gh, root, { trainOn });
   const branch = currentBranch(root, env);
   const selected = resolveChange(root, env, branch);
   const merge = ship === 'merge';
@@ -3459,6 +3516,9 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const mergedLeft = delivery.merged && !delivery.delivered && delivery.left.length && !forced && !delivery.unreadMerge
     ? { number: fetched.pr?.number ?? fetched.mergedBefore, tasks: delivery.left }
     : null;
+  // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
+  // `two-prs` change before its merge the support branch too.
+  const refused = refusedCommits(root, ['HEAD', ...(two && !postMerge ? [`refs/heads/${id}-${testBranch}`] : [])]);
   const common = {
     id,
     schema,
@@ -3470,6 +3530,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     mergedLeft,
     forced,
     unreadMerge: delivery.unreadMerge,
+    ...(refused.length ? { refused } : {}),
     ...(merge ? { setup: mergeSetup(gh, root, trainOn ? 'merge' : mergeMethod, repo) } : {}),
   };
   // The facts of the two-pull-request delivery (D-4): the base is the repository's default branch, the pull request to the test
