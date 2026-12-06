@@ -1,0 +1,1271 @@
+# Mutation rows of H-9 (helper-conductor-nits): one run per row, batched per test file by a script that copies the file, edits it, runs the row's command, restores it and compares the shasum.
+## git diff --stat -- plugins scripts, before the first row
+ .../review-change/scripts/review-round.test.mjs    | 49 +++++++++++++-------
+ .../openspec/hooks/roadmap-loop-conductor.test.mjs | 52 +++++++++++++++++-----
+ plugins/openspec/hooks/test-suite.test.mjs         | 23 ++++++++--
+ 3 files changed, 95 insertions(+), 29 deletions(-)
+
+== M-C1: plugins/openspec/skills/devkit/SKILL.md: "because the id is taken and offers" -> "because the id is in use and gives"
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✖ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.328917ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.249417ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.270708ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.202833ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.163333ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.4905ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.113ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.098167ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.128834ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.254833ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.732416
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2069:1
+✖ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.328917ms)
+  AssertionError [ERR_ASSERTION]: taken
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2075:85)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-C3: plugins/openspec/skills/devkit/SKILL.md: "outside the sweep" -> "in the sweep" (line holding record-delegated --change <id> --gate <g>)
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.240958ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.23725ms)
+✖ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.438041ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.212625ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.163083ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.134709ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.673666ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.15675ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.169833ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.292125ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.776625
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2104:1
+✖ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.438041ms)
+  AssertionError [ERR_ASSERTION]: outside
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2119:80)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-C4: plugins/openspec/skills/devkit/SKILL.md: "(`train-blocked`, `unreadable` or the train setting's own refusal)" -> "(`train-blocked` or `unreadable`)"
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.129791ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.249334ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.243416ms)
+✖ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.4545ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.15175ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.582708ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.17475ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.125167ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.142917ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.268041ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 79.796833
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2137:1
+✖ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.4545ms)
+  AssertionError [ERR_ASSERTION]: setting
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2148:149)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill tick: step 3 maps every train-loop end to its train-end kind"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-C5: plugins/openspec/skills/devkit/SKILL.md: "result=pending" -> "result=passed" (line holding `retro.md`)
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.095458ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.232ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.25025ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.205833ms)
+✖ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.364417ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.135334ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.483542ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.104916ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.126709ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.264583ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.365875
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2153:1
+✖ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.364417ms)
+  AssertionError [ERR_ASSERTION]: result=pending
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2159:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill tick: the retro's retro.md is written with the Write tool, proposals only"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-C6: plugins/openspec/skills/devkit/SKILL.md: "An action is reported with `--after` only after its last tool call has returned, never in the same message as that call. " -> ""
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.272208ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.23375ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.252167ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.219209ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.21175ms)
+✖ conductor skill tick: an action is reported with --after only after its last tool call returned (0.7685ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.1865ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.117875ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.141959ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.273875ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.209125
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2164:1
+✖ conductor skill tick: an action is reported with --after only after its last tool call returned (0.7685ms)
+  AssertionError [ERR_ASSERTION]: only
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2168:45)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill tick: an action is reported with --after only after its last tool call returned"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-C7: plugins/openspec/skills/devkit/SKILL.md: "the claim is released and the owner's line written; end the drive, running nothing more" -> "the claim is released; go on"
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.18575ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.223833ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.261542ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.212667ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.166667ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.612167ms)
+✖ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.433292ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.140958ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.153875ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.285208ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.379208
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2175:1
+✖ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.433292ms)
+  AssertionError [ERR_ASSERTION]: line
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2182:68)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-C8: plugins/openspec/skills/devkit/SKILL.md: "if that tick hands the same action again, end the turn" -> "if that tick hands the same action again, run it"
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.094708ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.227042ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.244584ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.208833ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.156708ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.489417ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.112375ms)
+✖ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.3205ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.154375ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.268792ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.835292
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2186:1
+✖ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.3205ms)
+  AssertionError [ERR_ASSERTION]: turn
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2191:76)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more"]
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== K-ctl: plugins/openspec/skills/devkit/SKILL.md: "call it once with that id as" -> "call it once, with that id as"
+shasum before: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^conductor skill " plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.83
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.165ms)
+✔ conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once (0.241792ms)
+✔ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.265875ms)
+✔ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.20975ms)
+✔ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.161958ms)
+✔ conductor skill tick: an action is reported with --after only after its last tool call returned (0.142458ms)
+✔ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.185083ms)
+✔ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.124458ms)
+✔ conductor skill tick: the tick part reads whole as a file at the note's path, with no skill-dir or setting placeholder (0.163292ms)
+✔ conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session (0.2885ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.666334
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.1s, concurrency 3
+exit: 0
+FAILED TESTS: []
+shasum after restore: 5ce652e303cab68cf0dc1e837b318d27d38b788c4f6f0f8691d48abd789de8a1 MATCH
+
+== M-R6: plugins/core/skills/review-change/SKILL.md: " and never build a writer prompt by hand" -> ""
+shasum before: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^(review-writer-prompt AC-1 text|jira-entry-followups docs|loop-place-and-evidence-followups AC-7 text SKILL|review-owner-rounds AC-1 text|review-round conductor text)" plugins/core/skills/review-change/scripts/review-round.test.mjs
+load at start: 7.93
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✖ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.374875ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.13575ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.633209ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.691292ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.228208ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.026792
+
+✖ failing tests:
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1126:1
+✖ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.374875ms)
+  AssertionError [ERR_ASSERTION]: never
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1131:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command"]
+shasum after restore: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a MATCH
+
+== M-R7: plugins/core/skills/review-change/SKILL.md: "that mark every verdict's `Commit:` line" -> "that mark every verdict"
+shasum before: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^(review-writer-prompt AC-1 text|jira-entry-followups docs|loop-place-and-evidence-followups AC-7 text SKILL|review-owner-rounds AC-1 text|review-round conductor text)" plugins/core/skills/review-change/scripts/review-round.test.mjs
+load at start: 7.93
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.477583ms)
+✖ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (0.901584ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (1.31725ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.669667ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.209375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.479542
+
+✖ failing tests:
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1309:1
+✖ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (0.901584ms)
+  AssertionError [ERR_ASSERTION]: `Commit:`
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1316:34)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree"]
+shasum after restore: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a MATCH
+
+== M-R8: plugins/core/skills/review-change/SKILL.md: "It writes no file except its stage-1 answer file on the `agents` path." -> "It writes no file."
+shasum before: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^(review-writer-prompt AC-1 text|jira-entry-followups docs|loop-place-and-evidence-followups AC-7 text SKILL|review-owner-rounds AC-1 text|review-round conductor text)" plugins/core/skills/review-change/scripts/review-round.test.mjs
+load at start: 7.93
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.45275ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.122667ms)
+✖ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.464792ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.597917ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.201042ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.757667
+
+✖ failing tests:
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1462:1
+✖ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.464792ms)
+  AssertionError [ERR_ASSERTION]: except
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1467:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file"]
+shasum after restore: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a MATCH
+
+== M-R9: plugins/core/skills/review-change/SKILL.md: "unchanged, never written by hand" -> "as it is"
+shasum before: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^(review-writer-prompt AC-1 text|jira-entry-followups docs|loop-place-and-evidence-followups AC-7 text SKILL|review-owner-rounds AC-1 text|review-round conductor text)" plugins/core/skills/review-change/scripts/review-round.test.mjs
+load at start: 7.93
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.435375ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.071542ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.656583ms)
+✖ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.47875ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.218625ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 52.520459
+
+✖ failing tests:
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1639:1
+✖ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.47875ms)
+  AssertionError [ERR_ASSERTION]: review-round.mjs owner --input <json> before unchanged
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1646:51)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner"]
+shasum after restore: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a MATCH
+
+== M-R10: plugins/core/skills/review-change/SKILL.md: "in that run's tick session" -> "in any session"
+shasum before: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^(review-writer-prompt AC-1 text|jira-entry-followups docs|loop-place-and-evidence-followups AC-7 text SKILL|review-owner-rounds AC-1 text|review-round conductor text)" plugins/core/skills/review-change/scripts/review-round.test.mjs
+load at start: 7.93
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.688291ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.178416ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.647375ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.58475ms)
+✖ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.431125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.929583
+
+✖ failing tests:
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1790:1
+✖ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.431125ms)
+  AssertionError [ERR_ASSERTION]: tick session
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1794:107)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only"]
+shasum after restore: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a MATCH
+
+== V-ctl: plugins/core/skills/review-change/SKILL.md: "and the notes never copy them." -> "and the notes never copy those words."
+shasum before: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^(review-writer-prompt AC-1 text|jira-entry-followups docs|loop-place-and-evidence-followups AC-7 text SKILL|review-owner-rounds AC-1 text|review-round conductor text)" plugins/core/skills/review-change/scripts/review-round.test.mjs
+load at start: 7.93
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.461458ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.074083ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.593583ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.596375ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.201083ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.354209
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: pass 0.1s
+pass 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.1s, concurrency 3
+exit: 0
+FAILED TESTS: []
+shasum after restore: ccf6a3dfb73d1733e2de3b47f8f5360e382adb3cc2498e38b23bea18e0f2d28a MATCH
+
+== M-AC1a: plugins/openspec/hooks/test-slots.mjs: "return !Number.isFinite(taken) || clock - taken <= SLOT_MAX_AGE_MS;" -> "return true;"
+shasum before: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-1 " plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.93
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✔ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (0.663166ms)
+✖ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (1.219042ms)
+✔ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (1.630333ms)
+✔ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (1.467292ms)
+✔ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (1.262708ms)
+✖ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (1.129791ms)
+✔ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (1.625541ms)
+✔ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.5085ms)
+✔ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (1.335792ms)
+✖ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.593625ms)
+✖ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (1.521208ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.415042
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-slots.test.mjs:336:1
+✖ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (1.219042ms)
+  AssertionError [ERR_ASSERTION]: suite
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:339:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:366:1
+✖ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (1.129791ms)
+  AssertionError [ERR_ASSERTION]: suite
+  + actual - expected
+  
+    {
+  +   taken: false,
+  +   wait: 'devkit-test: waiting for a whole-suite slot (x)'
+  -   taken: true
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:369:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+    expected: { taken: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:389:1
+✖ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.593625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + {
+  +   at: '2026-12-06T10:34:34.960Z',
+  +   clone: '/c',
+  +   owner: 'x',
+  +   pid: 101
+  + }
+  - null
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:391:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { owner: 'x', pid: 101, clone: '/c', at: '2026-12-06T10:34:34.960Z' },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:396:1
+✖ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (1.521208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'devkit-test: waiting for a whole-suite slot (x)'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:402:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'devkit-test: waiting for a whole-suite slot (x)' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-slots.test.mjs: FAIL 0.1s
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✖ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (867.023792ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 952.06825
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1146:1
+✖ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (867.023792ms)
+  AssertionError [ERR_ASSERTION]: {"suite":{"owner":"@train","pid":64490,"clone":"/c","at":"2026-12-06T09:35:34.957Z"}}
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1152:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: FAIL 1.0s
+FAIL 1.0s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+FAIL 0.1s plugins/openspec/hooks/test-slots.test.mjs
+suite: 2 files, 12 tests, 7 pass, 5 fail, 1.0s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago","helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it","helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time","helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing","helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again"]
+shasum after restore: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b MATCH
+
+== M-AC1b: plugins/openspec/hooks/test-slots.mjs: "clock - taken <= SLOT_MAX_AGE_MS;" -> "clock - taken < SLOT_MAX_AGE_MS;" (line holding return !Number.isFinite)
+shasum before: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-1 " plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.93
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✔ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (0.67525ms)
+✔ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (1.602ms)
+✖ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (0.895ms)
+✔ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (1.092625ms)
+✔ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (0.951334ms)
+✔ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (2.307542ms)
+✖ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (0.980834ms)
+✔ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.569334ms)
+✔ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (1.313792ms)
+✔ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.707417ms)
+✔ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (0.795708ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 9
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.377166
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-slots.test.mjs:343:1
+✖ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (0.895ms)
+  AssertionError [ERR_ASSERTION]: suite
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:346:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:381:3
+✖ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (0.980834ms)
+  AssertionError [ERR_ASSERTION]: suite
+  + actual - expected
+  
+    {
+  +   taken: true
+  -   taken: false,
+  -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { taken: true },
+    expected: { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-slots.test.mjs: FAIL 0.1s
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (2515.109042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2594.080583
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: pass 2.6s
+pass 2.6s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+FAIL 0.1s plugins/openspec/hooks/test-slots.test.mjs
+suite: 2 files, 12 tests, 10 pass, 2 fail, 2.6s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago","helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago"]
+shasum after restore: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b MATCH
+
+== M-AC1c: plugins/openspec/hooks/test-slots.mjs: "!Number.isFinite(taken) || " -> "" (line holding return !Number.isFinite)
+shasum before: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-1 " plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.93
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✔ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (0.626625ms)
+✔ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (1.54675ms)
+✔ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (1.17525ms)
+✖ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (0.857291ms)
+✖ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (0.721ms)
+✔ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (3.260584ms)
+✔ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (1.579ms)
+✖ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.137792ms)
+✖ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (0.709458ms)
+✔ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.581541ms)
+✔ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (0.803ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 7
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.54925
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-slots.test.mjs:350:1
+✖ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (0.857291ms)
+  AssertionError [ERR_ASSERTION]: suite alive
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:353:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:358:1
+✖ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (0.721ms)
+  AssertionError [ERR_ASSERTION]: suite alive
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:361:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:381:3
+✖ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.137792ms)
+  AssertionError [ERR_ASSERTION]: suite
+  + actual - expected
+  
+    {
+  +   taken: true
+  -   taken: false,
+  -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { taken: true },
+    expected: { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-slots.test.mjs:381:3
+✖ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (0.709458ms)
+  AssertionError [ERR_ASSERTION]: suite
+  + actual - expected
+  
+    {
+  +   taken: true
+  -   taken: false,
+  -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { taken: true },
+    expected: { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-slots.test.mjs: FAIL 0.1s
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (3012.397291ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3092.439625
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: pass 3.1s
+pass 3.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+FAIL 0.1s plugins/openspec/hooks/test-slots.test.mjs
+suite: 2 files, 12 tests, 8 pass, 4 fail, 3.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding","helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding","helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at","helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date"]
+shasum after restore: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b MATCH
+
+== M-AC1d: plugins/openspec/hooks/test-slots.mjs: "readSlots({ env, alive, now })" -> "readSlots({ env, alive })"
+shasum before: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-1 " plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+load at start: 7.86
+start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✔ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (0.868209ms)
+✔ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (3.427792ms)
+✔ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (1.6925ms)
+✔ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (2.090708ms)
+✔ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (1.739125ms)
+✔ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (4.665625ms)
+✖ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (1.339917ms)
+✔ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.953625ms)
+✔ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (3.328167ms)
+✔ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (0.825ms)
+✔ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (0.828083ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 10
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 135.506041
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-slots.test.mjs:381:3
+✖ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (1.339917ms)
+  AssertionError [ERR_ASSERTION]: suite
+  + actual - expected
+  
+    {
+  +   taken: true
+  -   taken: false,
+  -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { taken: true },
+    expected: { taken: false, wait: 'devkit-test: waiting for a whole-suite slot (x)' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-slots.test.mjs: FAIL 0.2s
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+✔ helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again (2199.738584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2311.147833
+=== plugins/openspec/hooks/roadmap-loop-conductor.test.mjs: pass 2.3s
+pass 2.3s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+FAIL 0.2s plugins/openspec/hooks/test-slots.test.mjs
+suite: 2 files, 12 tests, 11 pass, 1 fail, 2.3s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago"]
+shasum after restore: f39ecc5b05a7dfcb304992b8f1bc8005a0822ecac4f9bdda4559ff50b1bf805b MATCH
+
+== M-AC2a: plugins/openspec/hooks/change-loop.mjs: "/^gate\\b/i.test(String(text)) && !String(text).startsWith('Gate:')" -> "/^Gate\\b(?!:)/.test(String(text))"
+shasum before: 12c31bdf732a639527f0be64a30a7d0738439f56d3cb5e0b833a9fd37794c1a3
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-2 " plugins/openspec/hooks/change-loop-next.test.mjs
+load at start: 7.63
+start plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+✖ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.918084ms)
+✔ helper-conductor-nits AC-2 G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change (0.291167ms)
+✔ helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form (0.223417ms)
+✔ helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change (0.158ms)
+✔ helper-conductor-nits AC-2 G5 the checker reads neither near-miss as a gate (0.308708ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.9005
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:687:1
+✖ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.918084ms)
+  AssertionError [ERR_ASSERTION]: gate: run the checks
+  + actual - expected
+  
+    [
+      'end',
+      'blocked',
+  +   'no-progress',
+  -   'gate-form',
+      2
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:690:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'end', 'blocked', 'no-progress', 2 ],
+    expected: [ 'end', 'blocked', 'gate-form', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-next.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/change-loop-next.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task"]
+shasum after restore: 12c31bdf732a639527f0be64a30a7d0738439f56d3cb5e0b833a9fd37794c1a3 MATCH
+
+== M-AC2b: plugins/openspec/hooks/change-loop.mjs: " && !String(text).startsWith('Gate:')" -> "" (line holding const readsAsGate)
+shasum before: 12c31bdf732a639527f0be64a30a7d0738439f56d3cb5e0b833a9fd37794c1a3
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-2 " plugins/openspec/hooks/change-loop-next.test.mjs
+load at start: 7.63
+start plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+✔ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.577042ms)
+✔ helper-conductor-nits AC-2 G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change (0.212167ms)
+✖ helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form (0.658542ms)
+✔ helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change (0.215666ms)
+✔ helper-conductor-nits AC-2 G5 the checker reads neither near-miss as a gate (0.326708ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.052458
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:701:1
+✖ helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form (0.658542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'end',
+      'blocked',
+  +   'gate-form',
+  -   'no-progress',
+      2
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:702:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'end', 'blocked', 'gate-form', 2 ],
+    expected: [ 'end', 'blocked', 'no-progress', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-next.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/change-loop-next.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form"]
+shasum after restore: 12c31bdf732a639527f0be64a30a7d0738439f56d3cb5e0b833a9fd37794c1a3 MATCH
+
+== M-AC2c: plugins/openspec/hooks/change-loop.mjs: "/^gate\\b/i" -> "/^gate/i" (line holding const readsAsGate)
+shasum before: 12c31bdf732a639527f0be64a30a7d0738439f56d3cb5e0b833a9fd37794c1a3
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^helper-conductor-nits AC-2 " plugins/openspec/hooks/change-loop-next.test.mjs
+load at start: 7.63
+start plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+✔ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.61ms)
+✔ helper-conductor-nits AC-2 G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change (0.218625ms)
+✔ helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form (0.230084ms)
+✖ helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change (0.643708ms)
+✔ helper-conductor-nits AC-2 G5 the checker reads neither near-miss as a gate (0.297041ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.293167
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:705:1
+✖ helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change (0.643708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'end',
+      'blocked',
+  +   'gate-form',
+  -   'no-progress',
+      2
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:706:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'end', 'blocked', 'gate-form', 2 ],
+    expected: [ 'end', 'blocked', 'no-progress', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-next.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/change-loop-next.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3
+exit: 1
+FAILED TESTS: ["helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change"]
+shasum after restore: 12c31bdf732a639527f0be64a30a7d0738439f56d3cb5e0b833a9fd37794c1a3 MATCH
+
+== M-AC4: scripts/test-suite.mjs: "Math.min(options.concurrency, Number(ceiling))" -> "Math.max(options.concurrency, Number(ceiling))"
+shasum before: 66cc81a69378bcd355f72bb957a0946fa91fe2f1ea2338a3ae2254c6cfe2daaf
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 "--test-name-pattern=^suite-capacity AC-22 " plugins/openspec/hooks/test-suite.test.mjs
+load at start: 7.63
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✖ suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored (229.896ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 270.237792
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-suite.test.mjs:230:1
+✖ suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored (229.896ms)
+  AssertionError [ERR_ASSERTION]: the first file ends before the second starts
+  + actual - expected
+  
+    [
+  +   'start b',
+      'start a',
+      'end a',
+  -   'start b',
+      'end b'
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-suite.test.mjs:263:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'start b', 'start a', 'end a', 'end b' ],
+    expected: [ 'start a', 'end a', 'start b', 'end b' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-suite.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+exit: 1
+FAILED TESTS: ["suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored"]
+shasum after restore: 66cc81a69378bcd355f72bb957a0946fa91fe2f1ea2338a3ae2254c6cfe2daaf MATCH
+
+## git diff --stat -- plugins scripts, after the last restore (identical to the one before the first row)
+ .../review-change/scripts/review-round.test.mjs    | 49 +++++++++++++-------
+ .../openspec/hooks/roadmap-loop-conductor.test.mjs | 52 +++++++++++++++++-----
+ plugins/openspec/hooks/test-suite.test.mjs         | 23 ++++++++--
+ 3 files changed, 95 insertions(+), 29 deletions(-)
+
+## Summary: 22 rows run. Every mutation row failed exactly its named tests (M-AC1a: S1 S5 S9 S10 T1; M-AC1b: S2 S6; M-AC1c: S3 S4 S7 S8; M-AC1d: S6; M-AC2a: G1; M-AC2b: G3; M-AC2c: G4; M-AC4: the AC-22 test, on its order assertion). K-ctl and V-ctl passed all. Every shasum matched after the restore.

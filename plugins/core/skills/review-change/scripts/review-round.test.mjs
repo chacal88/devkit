@@ -1122,13 +1122,15 @@ test('review-writer-prompt AC-4 text the review skill and the ship-change review
   assert.match(row, /`git rev-parse HEAD`/);
 });
 
+// Invariant: the `agents` path sends the jobs `outcomes` returns and never builds a writer prompt by hand; the file check refuses a `Verdict:` or `Commit:` line after line 2. Layer: the review-change skill's text (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
 test('review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command', () => {
   const s = readRoot('plugins/core/skills/review-change/SKILL.md');
   const step = s.split('\n').find((l) => l.startsWith('3. `node <skill-dir>/scripts/review-round.mjs outcomes'));
   assert.ok(step);
   assert.match(step, /\{ outcomes, failed, verifiersFailed, jobs: \[\{ reviewer, agentType, prompt \}\] \}/);
-  assert.match(step, /never build a writer prompt by hand/);
-  const check = s.split('\n').find((l) => l.startsWith('- After the round, check every written file'));
+  for (const m of ['never', 'writer', 'prompt', 'hand']) assert.ok(step.includes(m), m);
+  const check = s.split('\n').find((l) => l.includes('review-round.mjs check-file --input <json>'));
+  assert.ok(check, 'the check-file line');
   assert.match(check, /`Verdict:` or `Commit:` line after line 2/);
   const flow = readRoot('docs/openspec-flow.md');
   assert.match(flow, /no `Verdict:` or `Commit:` line after line 2/);
@@ -1303,16 +1305,21 @@ test('jira-entry-followups AC-1 the Workflow script refuses args without dirty',
   assert.equal(h.calls.length, 0, 'no agent started');
 });
 
+// Invariant: `args.head` and `args.dirty` come from `review-round.mjs tree`, `dirty` being the uncommitted paths outside `openspec/` that mark each verdict's `Commit:` line, and the review row passes both as it prints them. Layer: the review-change skill's text and the ship-change `review` row (plugins/openspec/skills/ship-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
 test('jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree', () => {
   const skill = readRoot('plugins/core/skills/review-change/SKILL.md');
   const argsLine = skill.split('\n').find((l) => l.startsWith('Build `args` first'));
   assert.ok(argsLine);
   assert.match(argsLine, /\{ change, changeDir, round, path, range, head, dirty, structural: "PASS"/);
   assert.match(argsLine, /`node <skill-dir>\/scripts\/review-round\.mjs tree --input <json>` with `\{ root \}`/);
-  assert.match(argsLine, /prints it as `head`, with `dirty`, the uncommitted paths outside `openspec\/` that mark every verdict's `Commit:` line/);
+  const order7 = ['review-round.mjs tree --input <json>', '`dirty`', 'uncommitted', '`openspec/`', '`Commit:`'];
+  for (const m of order7) assert.ok(argsLine.includes(m), m);
+  for (let i = 1; i < order7.length; i++) assert.ok(argsLine.indexOf(order7[i - 1]) < argsLine.indexOf(order7[i]), `${order7[i - 1]} before ${order7[i]}`);
   const row = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n').find((l) => l.startsWith('| `review` |'));
   assert.ok(row);
-  assert.match(row, /and `args\.dirty`, both as the review skill's `review-round\.mjs tree` prints them/);
+  assert.ok(row.includes('prints'), 'prints');
+  for (const m of ['`args.dirty`', '`review-round.mjs tree`']) assert.ok(row.includes(m), m);
+  assert.ok(row.indexOf('`args.dirty`') < row.indexOf('`review-round.mjs tree`'), '`args.dirty` before `review-round.mjs tree`');
   const flow = readRoot('docs/openspec-flow.md');
   assert.match(flow, /`review-round\.mjs tree`[^.]*`args`/);
   assert.match(flow, /\(uncommitted changes\)` only when `dirty` is not empty/);
@@ -1451,10 +1458,13 @@ test('loop-place-and-evidence-followups AC-7 the Workflow script prompts name no
   assert.doesNotMatch(prompt, /reads your stage-1 object from a file/);
 });
 
+// Invariant: stage 1 writes no file but its stage-1 answer file on the `agents` path. Layer: the review-change skill's text (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
 test('loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file', () => {
   const s = readRoot('plugins/core/skills/review-change/SKILL.md');
   for (const word of ['answerDir', 'answerFile', 'stage1Files']) assert.ok(s.includes(word), word);
-  assert.ok(s.includes('It writes no file except its stage-1 answer file on the `agents` path.'));
+  const stage1 = s.split('\n').find((l) => l.startsWith('1. **review**:'));
+  assert.ok(stage1, 'the stage 1 line');
+  for (const m of ['no file', 'except', 'stage-1 answer file', '`agents` path']) assert.ok(stage1.includes(m), m);
   assert.doesNotMatch(s, /It writes no file\./);
   const flow = readRoot('docs/openspec-flow.md');
   assert.ok(flow.includes('It writes no file except its stage-1 answer file on the `agents` path.'));
@@ -1625,20 +1635,25 @@ test('review-owner-rounds AC-5 a resolution round takes and quotes the words of 
   assert.match(r.stderr, /records no words for round 3 of scope resolution/);
 });
 
+// Invariant: a round above 2 gets `owner` from `review-round.mjs owner` with `{ changeDir, scope, round }`, put in `args` unchanged; the section quotes the owner's words itself on its own line and the notes never copy them; both review rows pass `args.owner` with their scope. Layer: the review-change skill's text and the ship-change `review` and `review-resolution` rows. Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
 test('review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner', () => {
   const skill = readRoot('plugins/core/skills/review-change/SKILL.md');
   const argsLine = skill.split('\n').find((l) => l.startsWith('Build `args` first'));
-  assert.match(argsLine, /For a round above 2, add `owner`: run `node <skill-dir>\/scripts\/review-round\.mjs owner --input <json>` with `\{ changeDir, scope, round \}`/);
+  const order9 = ['above 2', '`owner`', 'review-round.mjs owner --input <json>', '`{ changeDir, scope, round }`'];
+  for (const m of order9) assert.ok(argsLine.includes(m), m);
+  for (let i = 1; i < order9.length; i++) assert.ok(argsLine.indexOf(order9[i - 1]) < argsLine.indexOf(order9[i]), `${order9[i - 1]} before ${order9[i]}`);
+  const order9b = ['review-round.mjs owner --input <json>', 'unchanged', 'never', 'hand'];
+  for (let i = 1; i < order9b.length; i++) assert.ok(argsLine.indexOf(order9b[i - 1]) < argsLine.indexOf(order9b[i]), `${order9b[i - 1]} before ${order9b[i]}`);
   assert.match(argsLine, /the scope `review`, or `resolution` in a resolution call/);
-  assert.match(argsLine, /put the `owner` it prints into `args` unchanged, never written by hand/);
-  const bullet = skill.split('\n').find((l) => l.startsWith('- No convergence after the round limit'));
-  assert.match(bullet, /with `args\.owner` as the `args` sentence says: the round's section quotes the owner's words itself, on its line `` Owner's words for round N: "`<words>`" `` \(each backtick of the words printed as `'`\), and the notes never copy them\./);
+  const bullet = skill.split('\n').find((l) => l.includes("Owner's words for round N:"));
+  assert.ok(bullet, 'the owner words bullet');
+  for (const m of ['`args.owner`', 'Owner\'s words for round N: "`<words>`"', "`'`", 'notes', 'never', 'copy']) assert.ok(bullet.includes(m), m);
   assert.ok(!skill.includes("quoting the owner's words"), 'the session no longer copies the words');
   const ship = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n');
   const review = ship.find((l) => l.startsWith('| `review` |'));
-  assert.match(review, /and, for a round above 2, `args\.owner` as its `review-round\.mjs owner` prints it with the scope `review`/);
+  for (const m of ['`args.owner`', '`review-round.mjs owner`', 'scope `review`', 'above 2']) assert.ok(review.includes(m), m);
   const resolution = ship.find((l) => l.startsWith('| `review-resolution` |'));
-  assert.match(resolution, /with `args\.owner` as the review skill's `review-round\.mjs owner` prints it with the scope `resolution` when the round is above 2/);
+  for (const m of ['`args.owner`', '`review-round.mjs owner`', 'scope `resolution`', 'above 2']) assert.ok(resolution.includes(m), m);
   const flow = readRoot('docs/openspec-flow.md');
   assert.match(flow, /`Consensus: PASS \| FAIL \(round N\/<limit>\)` line, for a round above 2 one line quoting the owner's words recorded for it \(`review-round\.mjs owner` reads them from `declared\.json` into `args\.owner`, and a round above 2 without them is refused\), the open findings,/);
   assert.ok(!flow.includes('round N/2'));
@@ -1769,15 +1784,17 @@ test('review-owner-rounds with review-writer-text: a round 3 quotes the owner an
 // Invariant: the Workflow path also runs on the scheduled prompt of a conducted /devkit roadmap run, in that run's tick session
 // (probe 2 ran the Workflow there), and the skill still uses the Workflow tool for nothing but this round. Layer: the review-change
 // skill's text. Suite: review-round.
+// Invariant: the `workflow` path also runs on the scheduled prompt of a conducted `/devkit roadmap` run in its tick session, besides the owner's typed message,
+// and the Never list keeps the Workflow tool for this round only and the `workflow` path off untyped turns except that tick session. Layer: the
+// review-change skill's text (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
 test('review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only', () => {
   const s = readRoot('plugins/core/skills/review-change/SKILL.md');
   const para = s.split('\n').find((l) => l.startsWith('**Which path runs.**'));
   assert.ok(para);
-  assert.match(para, /scheduled prompt of a conducted `\/devkit roadmap` run/);
+  for (const m of ['`/devkit roadmap`', 'scheduled prompt', 'conducted', 'tick session', 'typed']) assert.ok(para.includes(m), m);
   assert.match(para, /`devkit-roadmap-tick: <root>`/);
-  assert.match(para, /in that run's tick session/);
-  assert.match(para, /the owner's own typed message/);
   const never = s.slice(s.indexOf('\n## Never'));
-  assert.ok(never.includes('- Use the Workflow tool for anything but this round.'));
-  assert.match(never, /- Run the `workflow` path on a turn the owner did not type, except the tick session of a conducted roadmap run\./);
+  const rules = never.split('\n').filter((l) => l.startsWith('- '));
+  assert.equal(rules.filter((l) => l.includes('Workflow tool') && l.includes('this round')).length, 1, 'one rule keeps the Workflow tool for this round');
+  assert.equal(rules.filter((l) => ['`workflow` path', 'except', 'tick session', 'conducted'].every((m) => l.includes(m))).length, 1, 'one rule keeps the workflow path off untyped turns');
 });
