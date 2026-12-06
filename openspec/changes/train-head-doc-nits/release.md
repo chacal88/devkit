@@ -16,5 +16,8 @@ packs:
 - Repository: the `delivery-train` spec's requirement "A change taken off returns to its own cycle"
   states what the delivery checker already does: a change the owner held off a train that lacks the
   simulated-head row it needs is handed `verify` first, whether or not that train is open, and the
-  commit of its new evidence ends the held entry. Three test cases of `train-head-gate.test.mjs` pin
-  the sentence, the scenario and the open-train step.
+  commit of its new evidence ends the held entry. Four test cases of `train-head-gate.test.mjs` pin
+  the sentence, the scenario, the open-train step and the ADR text.
+- Repository: ADR 0046 (accepted) decisions 5 and 6 name the rule that sets a failing `train head` row
+  aside after a base merge and the base merge of a red run the base caused, as the code and the spec
+  already have them; the owner allowed the edit.

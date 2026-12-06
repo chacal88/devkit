@@ -9,7 +9,7 @@ or a CI pin, or numbers an ADR: the delivery writes them from `release.md`. Ever
 working tree (`git diff origin/main`, `git status`), never a commit. On the Avell every test command
 runs as `env TMPDIR=/var/tmp/ds <command> --concurrency=3`, as a background command of the tool (in a
 conducted run, through `roadmap-loop.mjs test-run`, which sets the cap); the gate's text below is the
-command its evidence row names. `docs/adr/0046-train-head-gate.md` is not edited by any task (AC-2).
+command its evidence row names. `docs/adr/0046-train-head-gate.md` is edited by task 1.6 only (AC-2), by the owner's words `Pode editar a 0046`, typed in the coordinator session on 2026-12-06 and relayed.
 
 ## The sentence and the cases
 
@@ -56,18 +56,18 @@ behaviour is the code's since `train-head-gate`); C-1 is the red half.
 - [x] 1.2 Append C-2 and C-3 after C-1 in the same file; verify `node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs` still fails C-1 only, C-2 and C-3 passing.
 - [x] 1.3 Append S-1 to the bullet of `plugins/core/agents/pr-verifier.md`; run `node plugins/compozy/kit/scripts/gen-agents.mjs` (rewrites `plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md`), then `node plugins/compozy/kit/scripts/install-kit.mjs .` (rewrites `.compozy/agents/pr-verifier/AGENT.md` and its digest in `.compozy/kit-manifest.json`); verify `git status --short` lists only those four files, `plugins/openspec/hooks/train-head-gate.test.mjs` and the change folder, `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0, and `node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs` passes every case (AC-1).
 - [x] 1.4 `scripts/test-map.json` is not edited: no script or test file is added or moved, and `train-head-gate.test.mjs` is already listed under `plugins/core/agents/pr-verifier.md`; verify `git diff --quiet origin/main -- scripts/test-map.json` exits 0 and the gate run of 1.5 prints no `refused:` line.
-- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green; covers AC-1 and AC-3 (C-2, C-3).
+- [x] 1.5 Gate (phase 1, first delivery; redone after 1.6): `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green; covers AC-1 and AC-3 (C-2, C-3).
+- [x] 1.6 AC-2: append C-4 after C-3 in `plugins/openspec/hooks/train-head-gate.test.mjs`, named `train-head-gate T14 ADR 0046 names the set-aside rule and the base merge of a red run the base caused`: it reads `docs/adr/0046-train-head-gate.md`, takes the text of decision 5 (from `5. **Staleness follows the evidence.**` to the next `6. **`) and of decision 6 (to the next `7. **`) and asserts decision 5 holds `A failing row is the one exception`, `set aside` and `A failing row is set aside once the branch merged its base`, and decision 6 holds `when the output shows the failure comes from what the base brought`; verify it is red first, then edit `docs/adr/0046-train-head-gate.md` decisions 5 and 6 as the proposal says (the record stays `accepted`, no other line changes) and verify green. Invariant: the record names the rules the delivery checker applies; layer: the ADR text; suite: `train-head-gate.test.mjs`.
+- [ ] 1.7 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green again at the new head; covers AC-1 to AC-3.
 
 ## 2. Validation (AC-2, AC-3, AC-4)
 
-- [x] 2.1 AC-2: verify `git diff --name-only origin/main -- docs/adr` prints nothing (`docs/adr/0046-train-head-gate.md` and the ADR index untouched).
+- [x] 2.1 AC-2: verify `git diff --name-only $(git merge-base origin/main HEAD) -- docs/adr` prints only `docs/adr/0046-train-head-gate.md`, and `git diff` of it shows only the two additions of decisions 5 and 6 (the status line and every other line unchanged).
 - [x] 2.2 AC-3: verify `openspec validate train-head-doc-nits --type change --strict` prints `Change 'train-head-doc-nits' is valid`.
 - [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green; the evidence gate; covers AC-1, AC-3 and AC-4.
 
 ## Workflow follow-up
 
-- At the archive, the line `train-head-doc-nits` of `openspec/roadmaps/train.md` is ticked and nit 2 stays open as its own unticked line under it (AC-2), proposed in `retro.md` as an unticked line with this text:
-
-  > train-head-adr-nits (after: train-head-doc-nits) — nit 2 of train-head-gate's review (2026-12-05), held from train-head-doc-nits until the owner allows the edit of an accepted record: ADR 0046 decisions 5 and 6 do not name the rule that sets a failing row aside after a base merge, nor the base merge of a red run the base caused; its tests: `scripts/check.py` for the record
+- At the archive, the line `train-head-doc-nits` of `openspec/roadmaps/train.md` is ticked whole: nit 2 was allowed by the owner and is done here, so no follow-up line is added.
 
 - Archive the change after its review; the archive applies the `delivery-train` delta to `openspec/specs/delivery-train/spec.md`, where C-2 then reads it.

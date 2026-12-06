@@ -823,3 +823,17 @@ test('train-head-gate J8 nextStep: a change the owner held off a train whose pul
     assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], prState);
   }
 });
+
+// Invariant: the accepted record names the two rules the delivery checker applies to a failing row (set aside after a base merge; a base merge for a red run the base caused). Layer: the ADR text. Suite: this file.
+test('train-head-gate T14 ADR 0046 names the set-aside rule and the base merge of a red run the base caused', () => {
+  const adr = repoText('docs/adr/0046-train-head-gate.md').replace(/\s+/g, ' ');
+  const between = (from, to) => {
+    const start = adr.indexOf(from);
+    assert.notEqual(start, -1, `the record lacks ${from}`);
+    return adr.slice(start, adr.indexOf(to, start));
+  };
+  const five = between('5. **Staleness follows the evidence.**', ' 6. **');
+  const six = between('6. **Failure holds the delivery.**', ' 7. **');
+  for (const part of ['A failing row is the one exception', 'set aside', 'A failing row is set aside once the branch merged its base']) assert.ok(five.includes(part), `decision 5 lacks ${part}`);
+  assert.ok(six.includes('when the output shows the failure comes from what the base brought'), 'decision 6 lacks the base merge of a red run the base caused');
+});
