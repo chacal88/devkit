@@ -1,17 +1,11 @@
-$ git diff --name-only $(git merge-base HEAD origin/main)    # merge-base a2dc26d00284f8c88c926d880bdfcc78a3f48257
+Run at HEAD d123f85dfaf7c336335a3367be8277afec756a89 (origin/main, train 66, merged into the branch).
+The merge brought other files from main, so a diff against the merge-base would list them too. The change's own
+diff is the three-dot diff, which compares the branch with origin/main (origin/main is an ancestor of HEAD, merge-base 5cd90fd8):
+
+$ git diff --name-only origin/main...HEAD | grep -v '^openspec/changes/setup-pr-plan-only-seeds/'
 docs/openspec-flow.md
-openspec/changes/setup-pr-plan-only-seeds/.openspec.yaml
-openspec/changes/setup-pr-plan-only-seeds/proof/gate-direct.txt
-openspec/changes/setup-pr-plan-only-seeds/proof/real-run-mix.txt
-openspec/changes/setup-pr-plan-only-seeds/proof/real-run-seeds.txt
-openspec/changes/setup-pr-plan-only-seeds/proof/red-run.txt
-openspec/changes/setup-pr-plan-only-seeds/proposal.md
-openspec/changes/setup-pr-plan-only-seeds/readiness.md
-openspec/changes/setup-pr-plan-only-seeds/release.md
-openspec/changes/setup-pr-plan-only-seeds/requirements.md
-openspec/changes/setup-pr-plan-only-seeds/specs/reviews-check/spec.md
-openspec/changes/setup-pr-plan-only-seeds/tasks.md
 plugins/openspec/hooks/deliver-check-cli.test.mjs
 plugins/openspec/hooks/deliver-check.mjs
-$ git status --short
-(no output: clean tree before this file was written)
+
+Every other path of that diff is under openspec/changes/setup-pr-plan-only-seeds/ (change files and proof/).
+Tree was clean before the evidence files were rewritten.
