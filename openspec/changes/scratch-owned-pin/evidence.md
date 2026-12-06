@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=d80276d9702a706b40c279b5b3e9b0284cb221aa -->
-Commit: d80276d9702a706b40c279b5b3e9b0284cb221aa
+<!-- devkit-stage evidence result=passed attempt=1 commit=331295c7851d07ac4aeb884244e732b99b7d7d8c -->
+Commit: 331295c7851d07ac4aeb884244e732b99b7d7d8c
 
 # Evidence
 
@@ -18,6 +18,7 @@ Paths under `proof/` are relative to this change's folder.
 | --- | --- | --- |
 | evidence gate (task 1.4) | `node scripts/test-suite.mjs --own-files` | pass: `proof/own-files.txt` holds 5 `selected` lines, each file `pass` (none `FAIL` or `LEFT`): `git-seam.test.mjs`, `guard.test.mjs`, `test-suite.test.mjs`, `test-tmp.test.mjs` and `train-head.test.mjs` (all under `plugins/openspec/hooks/`), among them `selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head-scratch-fixtures.mjs, plugins/openspec/hooks/train-head.test.mjs`; `suite: 5 files, 395 tests, 395 pass, 0 fail, 179.8s, concurrency 3`. Fake git. The renamed helper's test (`train-head.test.mjs`, `pass 117.0s`) passed inside this run |
 | check (task 1.4) | `python3 scripts/check.py` | pass: printed `all checks passed` (last line of `proof/whole-suite-by-rename.txt`; the gate task's `&&` ran it after the own-files run) |
+| evidence gate after merging origin/main | `node scripts/test-suite.mjs --own-files` then `python3 scripts/check.py` | pass: `proof/own-files-after-merge.txt` holds 5 `selected` lines (`git-seam.test.mjs`, `guard.test.mjs`, `test-suite.test.mjs`, `test-tmp.test.mjs` and `train-head.test.mjs`, all under `plugins/openspec/hooks/`, each selected by `plugins/openspec/hooks/train-head-scratch-fixtures.mjs` and `plugins/openspec/hooks/train-head.test.mjs`); `suite: 5 files, 427 tests, 427 pass, 0 fail, 165.4s, concurrency 3`; `python3 scripts/check.py` printed `all checks passed` |
 | train-head test file alone, fake git (task 1.3) | `node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs` | pass: `proof/train-head-fake.txt`, `suite: 1 files, 34 tests, 34 pass, 0 fail, 95.4s, concurrency 3`, S1 listed `✔`. Ran before the helper was renamed to `train-head-scratch-fixtures.mjs`, a pure rename that changes no behaviour; the renamed file's test also passed inside the own-files gate above |
 | train-head test file alone, real git (task 1.3) | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs` | pass: `proof/train-head-real.txt`, `suite: 1 files, 34 tests, 34 pass, 0 fail, 105.1s, concurrency 3`, S1 listed `✔`. Same note: ran before the rename, no behaviour change |
 | validate (task 1.3) | `openspec validate scratch-owned-pin --type change --strict` | pass: `proof/validate.txt`, `Change 'scratch-owned-pin' is valid` (an INFO line says `skip_specs` is set: no spec deltas) |
