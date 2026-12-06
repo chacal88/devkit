@@ -6,8 +6,8 @@ Change: `setup-pr-plan-only-seeds` · Date: 2026-12-06 · Owner: Kaue (chacal88)
 design stage). Plan base: the branch at `a2b72891`, cut from `main` at `0c9f6b57` (train 64).
 `origin/main` is at `a2dc26d0` (train 65, change `merge-setup-at-base`), which edits
 `plugins/openspec/hooks/deliver-check.mjs` and `docs/openspec-flow.md` elsewhere: `runSeveral` and
-`roadmapFacts` are unchanged there and the two doc lines move down by one (777 and 815). The
-conductor merges it before the readiness round (tasks.md, Workflow follow-up).
+`roadmapFacts` are unchanged there and the two doc lines move down by one (777 and 815). It
+was merged into the branch before the readiness round (tasks.md, Workflow follow-up).
 
 ## Why
 
@@ -30,7 +30,7 @@ flow page even advises moving plan-only folders "to their own PR", which fails t
   today's text exactly. The message never advises pushing to the base branch. `deliver-check.mjs`
   imports nothing new.
 - `plugins/openspec/hooks/deliver-check-cli.test.mjs`: `severalRepo` takes an optional set of base
-  files (a roadmap), and seven new tests pin the sentence, its absence and the note (tasks.md H-3).
+  files (a roadmap), and eight new tests pin the sentence, its absence and the note (tasks.md H-2).
 - `docs/openspec-flow.md`: rule 3 of "Which change is checked" and the `this PR delivers no change`
   row of the error table state the sentence and the way to land seeds (the pull request of a change
   that delivers, where the seeds are notes); the row loses its advice to move plan-only folders to

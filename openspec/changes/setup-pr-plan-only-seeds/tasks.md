@@ -166,8 +166,11 @@ use `plan-only` in another sense and are not touched.
   `DEVKIT_CHANGE`, `DEVKIT_BRANCH`, `GITHUB_EVENT_PATH` empty; save both outputs and exit codes as
   `proof/real-run-seeds.txt` (exit 1, the sentence). Then remove the line of `seed-b` from the roadmap,
   commit, run again and save as `proof/real-run-mix.txt` (exit 1, today's text with no sentence).
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-cli.test.mjs && python3 scripts/check.py && openspec validate setup-pr-plan-only-seeds --type change --strict`
-  exits 0 on each part (AC-1 to AC-4); run with the machine prefix and rules above.
+- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && openspec validate setup-pr-plan-only-seeds --type change --strict`
+  exits 0 on each part (AC-1 to AC-4); run with the machine prefix and rules above. The run's
+  `selected` lines and `suite:` line go in `evidence.md` as their own `pass` row. The file
+  `deliver-check-cli.test.mjs` also passes alone (step 1.2's command, green now), as the lean-gates
+  check of the coordinator; it is a second row, not a replacement of the gate.
 
 ## 2. Evidence gate
 
@@ -184,7 +187,7 @@ use `plan-only` in another sense and are not touched.
 
 ## Workflow follow-up
 
-- Before the readiness round the conductor merges `origin/main` (`a2dc26d0` or later; it brings
+- Before the readiness round the conductor merges `origin/main` (`a2dc26d0`, merged into this branch before the readiness round; it brings
   `merge-setup-at-base`, which edits `deliver-check.mjs` and `docs/openspec-flow.md` elsewhere); the
   line numbers above move by the amounts H-1 and H-3 give, and nothing else in this plan changes.
 - The pr-verifier writes `evidence.md`: AC-1 from T1, T2, T6 and `proof/real-run-seeds.txt`, with
