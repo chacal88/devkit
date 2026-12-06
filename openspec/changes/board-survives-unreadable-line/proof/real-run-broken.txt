@@ -1,0 +1,167 @@
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
+{
+  "version": 1,
+  "roadmaps": [
+    {
+      "name": "default",
+      "file": "openspec/roadmap.md",
+      "archived": 0,
+      "total": 3,
+      "places": null,
+      "rounds": [
+        {
+          "label": "1",
+          "title": "Round 1: one",
+          "delivered": 0,
+          "total": 3
+        }
+      ],
+      "groups": {
+        "inProgress": [],
+        "ready": [
+          {
+            "id": "r"
+          }
+        ],
+        "waiting": [],
+        "stuck": [
+          {
+            "id": "x",
+            "reason": "x cannot be read here (schema no-such-schema has no flow.json and is not a devkit schema): it stays blocked until it can be read"
+          }
+        ],
+        "archived": []
+      }
+    },
+    {
+      "name": "alpha",
+      "file": "openspec/roadmaps/alpha.md",
+      "archived": 0,
+      "total": 1,
+      "places": null,
+      "rounds": [
+        {
+          "label": "1",
+          "title": "Round 1: one",
+          "delivered": 0,
+          "total": 1
+        }
+      ],
+      "groups": {
+        "inProgress": [],
+        "ready": [
+          {
+            "id": "a1"
+          }
+        ],
+        "waiting": [],
+        "stuck": [],
+        "archived": []
+      }
+    }
+  ],
+  "invalid": []
+}
+exit: 0
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 100
+Roadmaps in this project
+  default   0 of 3 done
+  alpha     0 of 1 done
+
+Roadmap: 1 open of 1 · 1 in the queue · 0 archived
+
+Blocked
+  x   x cannot be read here (schema no-such-schema has no flow.json and is not a devkit schema): it stays blocked until it can be read
+In the queue
+  r   ready, waits for a place
+Outside the roadmap (the roadmap does not touch them)
+  a   began under the previous script
+exit: 0
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR --load-limit 100
+{
+  "version": 1,
+  "roadmaps": [
+    {
+      "name": "default",
+      "file": "openspec/roadmap.md",
+      "archived": 0,
+      "total": 3,
+      "places": null,
+      "rounds": [
+        {
+          "label": "1",
+          "title": "Round 1: one",
+          "delivered": 0,
+          "total": 3
+        }
+      ],
+      "groups": {
+        "inProgress": [],
+        "ready": [
+          {
+            "id": "r"
+          }
+        ],
+        "waiting": [],
+        "stuck": [
+          {
+            "id": "x",
+            "reason": "x não pode ser lida aqui (schema no-such-schema has no flow.json and is not a devkit schema): fica bloqueada até poder ser lida"
+          }
+        ],
+        "archived": []
+      }
+    },
+    {
+      "name": "alpha",
+      "file": "openspec/roadmaps/alpha.md",
+      "archived": 0,
+      "total": 1,
+      "places": null,
+      "rounds": [
+        {
+          "label": "1",
+          "title": "Round 1: one",
+          "delivered": 0,
+          "total": 1
+        }
+      ],
+      "groups": {
+        "inProgress": [],
+        "ready": [
+          {
+            "id": "a1"
+          }
+        ],
+        "waiting": [],
+        "stuck": [],
+        "archived": []
+      }
+    }
+  ],
+  "invalid": []
+}
+exit: 0
+
+$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 100
+Roadmaps deste projeto
+  default   0 de 3 prontas
+  alpha     0 de 1 prontas
+
+Roadmap: 1 abertas de 1 · 1 na fila · 0 arquivadas
+
+Travadas
+  x   x não pode ser lida aqui (schema no-such-schema has no flow.json and is not a devkit schema): fica bloqueada até poder ser lida
+Na fila
+  r   pronta, espera vaga
+Fora do roadmap (o roadmap não toca)
+  a   começada no roteiro anterior
+exit: 0
+
+$ node /Users/kauesantos/Documents/devkit/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
+{"version":1,"error":"schema no-such-schema has no flow.json and is not a devkit schema","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+roadmap-loop: schema no-such-schema has no flow.json and is not a devkit schema
+exit: 3
+
