@@ -153,6 +153,23 @@ test('delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three 
   if (!fakeGitActive()) assert.equal(existsSync(bodyFile), false, 'the body file went with the worktree');
 });
 
+test('delivery-train P9 N3 train-record-body-bound AC-1: the fake gh hands a record past 65,536 characters over whole, as the pipe takes it and with no exit cutting the write short', () => {
+  // The train's run on a Mac cut the fake's answer at the 64 KiB of a pipe: a write followed at once by process.exit does not drain there.
+  // A Linux pipe drains, so the red on this machine is the source: an answer is never written and then exited on in one line.
+  const p = project();
+  addChange(p, 'alpha');
+  const wt = localTrain(p, 4);
+  const record = `${'x'.repeat(100000)}\n`;
+  put(wt, { 'openspec/trains/4.md': record });
+  commitAll(wt, 'chore(train): a record of 100000 characters');
+  git(wt, 'push', '-q', 'origin', 'train/4');
+  const gh = join(p.sim.dir, 'bin', 'gh');
+  const r = spawnSync(gh, ['api', 'repos/{owner}/{repo}/contents/openspec/trains/4.md?ref=train/4'], { env: { ...process.env, ...p.sim.env }, encoding: 'utf8', maxBuffer: 1 << 24 });
+  assert.equal(r.status, 0);
+  assert.equal(Buffer.from(JSON.parse(r.stdout).content, 'base64').toString('utf8').trimEnd(), record.trimEnd());
+  assert.doesNotMatch(readFileSync(gh, 'utf8'), /process\.stdout\.write\([^\n]*process\.exit\(/, 'a write followed by process.exit in one line is cut short on a pipe');
+});
+
 test('delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked', () => {
   const p = project();
   addChange(p, 'alpha');
