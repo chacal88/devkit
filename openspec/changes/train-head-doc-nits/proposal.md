@@ -75,7 +75,7 @@ None.
 - devkit-core: `plugins/core/agents/pr-verifier.md`, one sentence (patch).
 - devkit-compozy: `plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md`, regenerated (patch).
 - Repository: `docs/adr/0046-train-head-gate.md` (decisions 5 and 6); `.compozy/agents/pr-verifier/AGENT.md` and `.compozy/kit-manifest.json` (installed
-  copy and its digest); `plugins/openspec/hooks/train-head-gate.test.mjs`, three test cases (a test
+  copy and its digest); `plugins/openspec/hooks/train-head-gate.test.mjs`, four test cases (a test
   file only, no release of devkit-openspec); `openspec/specs/delivery-train/spec.md` at the archive.
 - Dependencies: `train-head-gate` (archived as `openspec/changes/archive/2026-12-05-train-head-gate/`); ADR 0044
   decision 13 (the test slot); ADR 0046 decisions 4, 5 and 6 (the row, its staleness, a held delivery); decisions 5 and 6 are edited (AC-2). No open decision is inherited.

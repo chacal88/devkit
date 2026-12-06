@@ -1,24 +1,23 @@
 Verdict: approved
-Commit: 49229b6771ff2d7ba42d27a4e3fed99ba0d20ffd
+Commit: cf62e4c43678aa59435fc7f30976c52aa5a0f235
 
 ## Spec review — train-head-doc-nits
 
 ### Findings
-- [praise] openspec/changes/train-head-doc-nits/specs/delivery-train/spec.md — The MODIFIED requirement carries the full original block, keeps the prior scenarios (narrowing 'Held by the owner' with the needs-no-row condition) and adds the missing-row scenario that matches nextStep (deliver-check.mjs:3363-3365).
-- [praise] plugins/core/agents/pr-verifier.md, plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md, .compozy/agents/pr-verifier/AGENT.md — AC-1: the identical sentence is in all three copies of the trainHead bullet, the manifest digest is updated, and ADR 0046 is untouched (AC-2).
+- [nit] openspec/changes/train-head-doc-nits/proposal.md:78 — Impact says the test file gets 'three test cases', while What Changes (line 45) and the tasks add four (the T14 ADR pin is the fourth); fix the count.
+- [praise] docs/adr/0046-train-head-gate.md decisions 5 and 6 — The two ADR additions restate the canonical requirement 'A failing row is set aside once the branch merged its base' and the 'Setting a failing row aside is not staleness' text without widening them; the edit is owner-authorized (proposal and requirements assumption D) and the record stays accepted.
 
-In-scope specs: openspec/specs/delivery-train/spec.md (requirement 'A change taken off returns to its own cycle'), the change delta openspec/changes/train-head-doc-nits/specs/delivery-train/spec.md, ADR 0044 decision 13 (cited).
+In-scope specs: openspec/changes/train-head-doc-nits/specs/delivery-train/spec.md (MODIFIED delta), openspec/specs/delivery-train/spec.md (baseline), docs/adr/0046-train-head-gate.md, docs/adr/0044 decision 13 (cited).
 
 ### Coverage
 | Requirement | Status |
-|---|---|
-| AC-1 verifier bullet in three copies plus T14 pin | covered |
-| AC-2 ADR 0046 untouched | covered |
-| AC-3 delivery-train delta (held change lacking row gets verify) plus pinning test (T14 spec pin, J8 nextStep) | covered |
-| AC-4 checks and gate (saved proofs, not rerun) | covered by proof files, not rerun here |
-| A change taken off returns to its own cycle (all 5 scenarios) | covered |
+|-------------|--------|
+| AC-1 verifier bullet sentence in the three copies (source, generated template, installed copy plus manifest digest) | covered |
+| AC-2 ADR 0046 decisions 5 and 6, record stays accepted, T14 pin | covered |
+| AC-3 delivery-train: A change taken off returns to its own cycle (sentence added, 'Held by the owner' narrowed, new scenario 'Held by the owner without its simulated-head row'), J8 and T14 pins | covered |
+| AC-4 check, gen-agents, gen-catalog and own-files gates | covered (gate outputs are under proof/; not rerun by this review) |
 
-No scope creep: the diff touches only the three bullet copies, the manifest, the delta, tests and change files. No behaviour code changed (assumption A). The manifest 'pack' 0.8.2 to 0.8.4 comes from install-kit and is not a requirement of this change.
+The delta modifies the whole requirement and keeps its other scenarios. Its narrowed WHEN and new scenario match the behaviour the proposal cites (J6 and the new J8 cover merged, open and closed). No code file changed, so there is no scope creep. The ADR edit rests on the owner's recorded authorization, an escalation condition the proposal handles explicitly.
 
 ### Summary
-- 0 findings (0 blocking, 0 important, 0 nit) + 2 praise; open: none; fixed: none; refuted: none
+- 1 findings (0 blocking, 0 important, 1 nit) + 1 praise; open: F1; fixed: none; refuted: none
