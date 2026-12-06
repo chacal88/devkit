@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=passed attempt=1 commit=44e649bb -->
+<!-- devkit-stage requirements result=passed attempt=2 commit=c720a58d081a6af225d6904deaa0132b6f47e678 -->
 # Requirements
 
 ## Request
@@ -8,21 +8,20 @@
 ## Assumptions
 
 <!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- Confirmed by the coordinator under the owner's standing delegation, 2026-12-06 (no question to the owner: the request names the two options and the files settle the choice).
-- The fix is one budget for the name lists, not a cut of the body handed to `gh`: the record file is the train's durable record, and a cut body would differ from it.
-- In `plugins/openspec/hooks/train-loop.mjs`, `NAMES_LIST_CHARS` (4000, per list of an owner) is replaced by a record-wide budget `LISTS_TEXT_CHARS`, spent in record order by `tapsNotKept` and `reportsNotRead` through the `budget` object `writeTrainRecord` already passes to `renderDetails` (`budget.names`, beside `budget.left`). The lists the kept raw text of earlier owners holds spend it first, as D-9 does for the failing tests.
-- A list the budget cannot name whole keeps its count line (`N more ... (the record's size limit of <LISTS_TEXT_CHARS> characters)`), as today; an owner after the budget is spent gets the count only.
-- The numbers are chosen so that the record's whole text stays under 65,536 characters with three leavers: tests text 40,000 plus lists 8,000 plus the tails (80 lines each) and the tables.
+- Rewritten 2026-12-06 on the coordinator's decision (option (c)), after the planner found that one budget for the lists amends ADR 0047 decision 5 ("named up to 4,000 characters per list and owner") and the `delivery-train` requirement "The lists of names the record holds are bounded", which a `devkit-lite` change cannot accept. Attempt 1 chose one budget for the lists; this attempt replaces that choice.
+- The fix cuts the body handed to `gh`, not the record: `NAMES_LIST_CHARS` (4000, per list of an owner), every other limit of `writeTrainRecord`, ADR 0047 and the `delivery-train` requirement on the name lists stay as they are, and so do the tests that pin them. The record file `openspec/trains/<n>.md` on the branch `train/<n>` stays the train's whole, durable record.
+- In `plugins/openspec/hooks/train-loop.mjs`, a constant `BODY_CHARS = 65000` and a function `bodyOf(text, n)` give the body of train `<n>`'s pull request: the record unchanged when its length is at most `BODY_CHARS`; otherwise the record's lines up to a `## ` heading outside every fence (`fencedLines`), as many whole sections as fit, followed by one note line saying the body is cut, how many characters of the record it leaves out, and that the whole record is `openspec/trains/<n>.md` on the branch `train/<n>`. When not even the first section fits, the lines before the first `## ` heading and the note.
+- The step `open-train-pr` of `next` is the only place a train record becomes a pull request body (`gh pr create ... --body-file <record>`); `depart --update` rewrites and pushes the record but edits no body. When the body is cut, the step writes it to `devkit-train-body.md` in the train worktree's own git directory (`git rev-parse --absolute-git-dir` run in the worktree: untracked, removed with the worktree by `clean-train`) and passes that path as `--body-file`; when it is not cut, the command is exactly today's.
 
 ## Acceptance criteria
 
 <!-- Stable ids, observable and testable. -->
-- AC-1: A record of three leavers, each with some 1,500 failing files beyond the TAP limit and unread reports, is under 65,536 characters; before the change the same input is 67,582.
-- AC-2: The name lists of all owners of a record together name at most `LISTS_TEXT_CHARS` characters; the first owner is named in order, a later owner whose share is spent shows its count line only, and no owner's count is lost.
-- AC-3: A rewrite of a record (an update after a red run) counts the lists its kept raw text holds, so the record's lists stay within the budget across rewrites.
-- AC-4: A record with one leaver and a short list is unchanged, byte for byte, from what `writeTrainRecord` wrote before.
+- AC-1: A record of three leavers, each with some 1,500 TAP files not kept and reports not read, is over 65,536 characters (about 67,582); the body `open-train-pr` hands `gh` for it is at most 65,000 characters, starts with the record's own text, ends with the note naming `openspec/trains/<n>.md` on `train/<n>` and the count of characters left out, and the record on the branch is unchanged.
+- AC-2: A record of at most 65,000 characters gives the same `open-train-pr` command as before, `--body-file` the record itself, and writes no body file.
+- AC-3: A cut never falls inside a fenced block: a `## ` line inside a failure's fenced tail is no cut point; when the first section alone does not fit, the body is the lines before the first `## ` heading and the note.
+- AC-4: The body file leaves the train worktree's `git status` empty and is gone once `clean-train` removes the worktree.
 
 ## Out of scope
 
-- The failing-test text budget (40,000), the tails and the tables: their bounds stay as they are.
-- Cutting the body at `gh`: the record is not cut at the call.
+- Every limit of the record itself (the 40,000 characters of failing-test text, the 4,000 characters per list and owner, the tails, the tables), ADR 0047 and the `delivery-train` requirement on the name lists.
+- Editing the body of an open train pull request after `depart --update` (no such edit exists today).
