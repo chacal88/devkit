@@ -33,26 +33,26 @@ it: paths outside it are in backticks.
   `git merge --no-ff origin/main` and, when it brings a file the design names, edit `proposal.md`,
   `design.md` and `tasks.md` in the same commit (CLAUDE.md). Done when that command exits 0 and
   `openspec validate train-citation-either-rewrite --type change --strict` passes.
-- [ ] 1.2 Write the tests T1 to T13 and J1 of design D-5 (T10a and T10b two tests) in
+- [x] 1.2 Write the tests T1 to T13 and J1 of design D-5 (T10a and T10b two tests) in
   `plugins/openspec/hooks/delivery-train-after.test.mjs`, in the new section it places, each name
   starting `delivery-train citations either-rewrite `. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^delivery-train citations either-rewrite" plugins/openspec/hooks/delivery-train-after.test.mjs`
   (time limit 10 minutes), its output saved to `proof/red-1.txt`, fails exactly the tests D-5 marks as
   failing today (T1, T2, T4, T9, T10a, T11, T13, J1) and passes every test it marks as a guard of
   today (T3, T5, T6, T7, T8, T10b, T12).
-- [ ] 1.3 In `plugins/openspec/hooks/deliver-check.mjs`, `citationLinesNumbered` takes the per-record
+- [x] 1.3 In `plugins/openspec/hooks/deliver-check.mjs`, `citationLinesNumbered` takes the per-record
   rule of D-2 (the commit's records first, then the earlier records that changed line after the commit
   no longer cites, chosen per changed line) and reads `landed`, an array or a function, at most once and only at step 3 of
   D-2 (D-3); its comment states both. Check: the command of 1.2 (time limit 10 minutes) passes every
   test it selects.
-- [ ] 1.4 In `plugins/openspec/hooks/deliver-check.mjs`, `joinCitationEdit` hands `landed` as a
+- [x] 1.4 In `plugins/openspec/hooks/deliver-check.mjs`, `joinCitationEdit` hands `landed` as a
   function that runs today's expression (D-4), which T13 observes; `recordsNumbered`, `renamedRecord`, `trainOwnAccepts` and
   `releaseContext` unchanged. Check: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs`
   (the whole file alone, time limit 15 minutes) passes, its output saved to `proof/green-1.txt`;
   `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` shows hunks only inside the two
   functions and the comments above them, saved to `proof/fix-1.diff`; and
   `git diff --stat origin/main -- plugins/openspec/hooks/train-loop.mjs` prints nothing.
-- [ ] 1.5 Run the mutation checks M1 to M6 of design D-5, one at a time: make the hand edit in
+- [x] 1.5 Run the mutation checks M1 to M6 of design D-5, one at a time: make the hand edit in
   `plugins/openspec/hooks/deliver-check.mjs`, run the command of 1.2 (time limit 10 minutes per run),
   undo the edit by hand. Check: `proof/mutations.txt` holds, for each mutation, the edit in one line and
   the run's failing test names, each run failing at least the tests D-5 names for it; afterwards

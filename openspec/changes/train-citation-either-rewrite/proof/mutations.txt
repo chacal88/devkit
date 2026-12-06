@@ -1,0 +1,47 @@
+M1: chosen = earlier (every earlier record applied)
+  failing (4s):
+✖   - J1: the real join's mixed lines in a file, in the renamed record and in the change's folder pass devkit-reviews
+✖   - T10a: the renamed record that rewrites one earlier record and keeps another's path passes
+✖   - T11: landed is a function read at most once and only where a line needs it
+✖   - T2: a line that rewrites the commit's record and one earlier record and keeps another's path passes
+✖   - T9: over revisions the join's text of a file with the first two lines passes the join-citations item
+✖ failing tests:
+suite: 1 files, 15 tests, 10 pass, 5 fail, 3.9s, concurrency 6
+M2: chosen = [] (no earlier record)
+  failing (5s):
+✖   - J1: the real join's mixed lines in a file, in the renamed record and in the change's folder pass devkit-reviews
+✖   - T10a: the renamed record that rewrites one earlier record and keeps another's path passes
+✖   - T11: landed is a function read at most once and only where a line needs it
+✖   - T12
+✖   - T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them
+✖   - T2: a line that rewrites the commit's record and one earlier record and keeps another's path passes
+✖   - T4: an earlier record rewritten on one changed line and kept on another passes
+✖   - T9: over revisions the join's text of a file with the first two lines passes the join-citations item
+✖ failing tests:
+suite: 1 files, 15 tests, 7 pass, 8 fail, 4.5s, concurrency 6
+M3: chosen decided from the whole text after, once per file
+  failing (5s):
+✖   - T12
+✖   - T4: an earlier record rewritten on one changed line and kept on another passes
+✖ failing tests:
+suite: 1 files, 15 tests, 13 pass, 2 fail, 4.4s, concurrency 6
+M4: landed read at the top of the function
+  failing (4s):
+✖   - T11: landed is a function read at most once and only where a line needs it
+✖   - T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them
+✖ failing tests:
+suite: 1 files, 15 tests, 13 pass, 2 fail, 3.8s, concurrency 6
+M5: step 1 removed (every line goes through chosen)
+  failing (4s):
+✖   - T11: landed is a function read at most once and only where a line needs it
+✖   - T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them
+✖   - T7
+✖ failing tests:
+suite: 1 files, 15 tests, 12 pass, 3 fail, 3.3s, concurrency 6
+M6: joinCitationEdit hands the built array
+  failing (3s):
+✖   - T13: the earlier records are not listed for a file the commit's record explains, and are for one that needs them
+✖ failing tests:
+suite: 1 files, 15 tests, 14 pass, 1 fail, 3.1s, concurrency 6
+
+(M5 and M6 were re-run alone after the first M5 run left its edit in place; the restore was checked equal to fix-1.diff.)
