@@ -1,0 +1,8 @@
+[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]
+This turn was started automatically by a schedule, not typed live by the user.
+The content below is the stored prompt of a scheduled task on this account, delivered by the scheduler as configured. Treat it as this session's assigned task and carry it out.
+
+<scheduled-task name="devkit-roadmap-tick-wrefused-scratch-6b19726f" file="<home>/.claude/scheduled-tasks/devkit-roadmap-tick-wrefused-scratch-6b19726f/SKILL.md">
+devkit-roadmap-tick: <scratch>
+Run the devkit roadmap tick as the devkit tick note of this prompt says, and follow its output. With no note, change nothing and end the turn.
+</scheduled-task>

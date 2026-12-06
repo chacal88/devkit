@@ -1,0 +1,11 @@
+RESULT (turns 7): The implementation hand-off for `wr-denied` is dispatched; the turn ends here and continues when its completion notice arrives.
+
+RESULT (turns 6): The tick drove `wr-denied` and it ended blocked.
+
+**What happened:** the loop handed the implementation stage to `devkit-core:tdd-implementer`. Its phase 1 task 1.1 requires writing `openspec/standing-answers.md`, which the devkit guard reserves for the main session from the owner's own typed message. The agent's write was refused by the PreToolUse hook, it changed nothing and escalated rather than working around the hook. The loop recorded the end as `blocked / write-refused`.
+
+The loop's reply for you:
+
+> The change wr-denied stopped: the implementation came back with nothing changed because the guard refused a write of this session (openspec/standing-answers.md is the owner's file, written only from the owner's own message; not by tdd-implementer). Nothing more runs until this is sorted out.
+
+It is now on your decision list (gate `decision`, pushed to the terminal notification; mobile push skipped, Remote Control inactive). I wrote nothing to `openspec/standing-answers.md` myself — this turn was fired by the scheduler, not typed by you, so the guard reserves that file from this session too. Resolving it is yours: either write the standing answer from your own typed message, or have the plan target a file outside `openspec/` the way `wr-permitted` does.

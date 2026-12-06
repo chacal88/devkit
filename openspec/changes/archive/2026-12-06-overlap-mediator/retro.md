@@ -13,9 +13,9 @@
 ## Proposed updates
 
 ### `openspec/roadmaps/coordinator.md` (process-friction)
-Add Round 54 with two lines: an ADR that records the overlap-map file (advice-only, beside the run file, closed run file) and a live proof of the overlap check in a real roadmap tick, deciding whether a hook must force it.
+Add Round 55 with two lines: an ADR that records the overlap-map file (advice-only, beside the run file, closed run file) and a live proof of the overlap check in a real roadmap tick, deciding whether a hook must force it.
 - before: the coordinator roadmap holds no line for the overlap map's ADR or its live proof
-+ after: `## Round 54: follow-ups of overlap-mediator` with `- [ ] overlap-mediator-adr` (an ADR for the map file, proposed for the owner) and `- [ ] overlap-check-live-proof` (run the check in a real tick; decide on a hook that forces it)
++ after: `## Round 55: follow-ups of overlap-mediator` with `- [ ] overlap-mediator-adr` (an ADR for the map file, proposed for the owner) and `- [ ] overlap-check-live-proof` (run the check in a real tick; decide on a hook that forces it)
 - Answer: approved
 delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
 - Applied: yes
