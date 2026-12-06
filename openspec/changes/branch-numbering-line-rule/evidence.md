@@ -27,10 +27,10 @@ All runs are on the fake git, on a machine at load 13 to 24 on 8 cores.
 
 | AC | Criterion | What was done and observed | Result |
 | --- | --- | --- | --- |
-| AC-1 | `numbering-not-an-edit` | Test R1 (`branch-numbering-line-rule AC-1 AC-2 AC-3 AC-4 R1 releaseEditOf`) runs the real step on a change with no train and the predicate reads the numbering of `docs/x.md`, `docs/adr/0002-feat.md` and `docs/openspec-flow.md` as no edit; R2 reads the evidence and the reviews current after it; R3 the forced merge. Red before the change in `proof/red-1a.txt` and `proof/red-1b.txt` | met |
-| AC-2 | `real-edit-still-an-edit` | R1's four negatives (a quoted line reworded, a line added, a record's status changed, a flow sentence changed) read as edits; R2's hand commit stales the evidence naming `docs/x.md`; R3's sentence edit opens the gates | met |
-| AC-3 | `release-files-unchanged` | R1 also reads `CHANGELOG.md` and the three manifests as before; `releaseOnlyEdit`, `joinCitationEdit` and `citationLinesNumbered` have no hunk in `git diff` | met |
-| AC-4 | `tests` | one test per rule (R1 step, R2 staleness, R3 forced merge), each with positive and negative cases, red before and green after | met |
+| AC-1 | `numbering-not-an-edit` | Test R1 (`branch-numbering-line-rule AC-1 AC-2 AC-3 AC-4 R1 releaseEditOf`) runs the real step on a change with no train and the predicate reads the numbering of `docs/x.md`, `docs/adr/0002-feat.md` and `docs/openspec-flow.md` as no edit; R2 reads the evidence and the reviews current after it; R3 the forced merge. Red before the change in `proof/red-1a.txt` and `proof/red-1b.txt` | pass |
+| AC-2 | `real-edit-still-an-edit` | R1's four negatives (a quoted line reworded, a line added, a record's status changed, a flow sentence changed) read as edits; R2's hand commit stales the evidence naming `docs/x.md`; R3's sentence edit opens the gates | pass |
+| AC-3 | `release-files-unchanged` | R1 also reads `CHANGELOG.md` and the three manifests as before; `releaseOnlyEdit`, `joinCitationEdit` and `citationLinesNumbered` have no hunk in `git diff` | pass |
+| AC-4 | `tests` | one test per rule (R1 step, R2 staleness, R3 forced merge), each with positive and negative cases, red before and green after | pass |
 
 ### Deviations
 
