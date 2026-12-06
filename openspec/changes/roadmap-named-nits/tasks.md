@@ -386,7 +386,7 @@ modules' named imports (its use in `stage-models-retry.test.mjs`).
   of `evidence.md` (AC-3, AC-5).
 - [x] 1.11 Run `openspec validate roadmap-named-nits --type change --strict` and `claude plugin validate .`.
   Check: both exit 0, outputs saved as `proof/validate.txt` (AC-1).
-- [ ] 1.12 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files && python3 scripts/check.py`
+- [x] 1.12 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files && python3 scripts/check.py`
   green, run only after `df -h /` shows free space and while `/var/tmp/devkit-suite/whole-suite.lock`
   does not exist (checked again after the run), as a background command with no other suite running;
   output saved as `proof/gate-own-files.txt`; no `selected the whole suite` line. Each part is its own
