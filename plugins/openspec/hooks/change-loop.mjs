@@ -1918,19 +1918,47 @@ function mergeCheckResult(r, id) {
   return cannot(body?.status?.[0]?.message ?? (firstLine(r.stderr) || firstLine(r.stdout) || `exit ${r.status}`));
 }
 
+// Writes the green record of `merge` in the change folder and commits that file alone, by name, so nothing else staged or modified is taken
+// (the form of the open and plan commits plus the pathspec). Returns `null`, or the message of the error it caught; it never resets,
+// unstages or deletes: on a refused commit the record stays in the worktree, where `mergeCheckRecordOf` does not read it.
+function commitMergeCheck(root, dir, id, merge) {
+  const path = mergeCheckRecordPath(root, dir);
+  try {
+    // A record already in the folder for this merge (left by a refused commit) is kept as it is, so the state `next` fingerprints stays the same.
+    let kept = null;
+    try { kept = parseMergeCheck(readFileSync(join(dir, 'merge-check.json'), 'utf8'), id, { folder: true }); } catch { /* none */ }
+    if (kept?.merge !== merge) saveWriteBack(join(dir, 'merge-check.json'), { version: 1, change: id, merge, result: 'green', at: new Date().toISOString() });
+    gitRun(root, ['add', '--', path]);
+    gitRun(root, ['commit', '-q', '-m', `chore(openspec): merge check of ${id}`, '--', path]);
+    return null;
+  } catch (e) {
+    return String(e?.message ?? e);
+  }
+}
+
 // `merge-check <id>`: runs `openspec validate <id> --type change --strict` once for the merge of the base the branch holds and records the result in the
-// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). Writes nothing in the worktree and no stage header. A red or a failed check still exits 0: the session runs `next`.
+// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). A green check also writes `merge-check.json` in the
+// change folder and commits that file alone; a red one, a check that cannot run and `none` commit nothing, and a refused commit is a check that cannot
+// run. Writes no stage header. A red or a failed check still exits 0: the session runs `next`.
 export function mergeCheck(cwd, id, { env = process.env, openspec } = {}) {
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const root = locate(start, id).root;
-  if (!locateChange(root, id)) throw new LoopUsageError(`unknown change ${id}`);
+  const found = locateChange(root, id);
+  if (!found) throw new LoopUsageError(`unknown change ${id}`);
   const base = defaultBase(root);
   const merge = baseMergeOf(root, `origin/${base}`);
   if (!merge) return { version: 1, change: id, base, merge: null, result: 'none' };
-  const taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
+  let taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
   const run = openspec ?? makeOpenspec(root, cleanOf(env));
-  const { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  let { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  if (result === 'green') {
+    const refused = commitMergeCheck(root, found.dir, id, merge);
+    if (refused !== null) {
+      ({ result, errors, error } = { result: 'cannot-run', errors: null, error: `the merge-check record was not committed: ${refused}` });
+      taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD'])); // the record left in the worktree is part of the state `next` fingerprints
+    }
+  }
   const file = mergeCheckFile(root, id);
   const reds = redsAfter(readMergeCheck(file, id), merge, result);
   saveWriteBack(file, { version: 1, change: id, merge, result, reds, fingerprint: taken, errors, error, at: new Date().toISOString() });
