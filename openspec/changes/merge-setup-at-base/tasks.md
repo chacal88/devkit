@@ -223,7 +223,7 @@ no `origin/main` and no open PR, and `pm` sets `origin/main` to a `main` that ho
 - [x] 2.6 Make the four H-4 edits in `docs/openspec-flow.md`, and run the search of "Existing tests that pin what this change touches" again over the edited tree, adding a row above for any hit not listed. Check: `python3 scripts/check.py` green; `grep -n "P2a" docs/openspec-flow.md` prints the new row; the search's output in `proof/pinned-search.txt`.
 - [x] 2.7 Each touched test file alone. Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs`, then the same for `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`, `plugins/openspec/hooks/deliver-check-archive-phase.test.mjs` and `plugins/openspec/hooks/delivery-train-archives.test.mjs`, each green; outputs in `proof/alone.txt`.
 - [x] 2.8 The touched test files on real git. Check: `env TMPDIR=/var/tmp/devkit-suite DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs plugins/openspec/hooks/deliver-check-merge-mode.test.mjs plugins/openspec/hooks/deliver-check-archive-phase.test.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs` green; output in `proof/real-git.txt`; covers AC-1, AC-6 and AC-7 on git itself.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (run with the `env TMPDIR=/var/tmp/devkit-suite` prefix, as stated above); output in `proof/gate-2.txt`; covers AC-1 to AC-7.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (run with the `env TMPDIR=/var/tmp/devkit-suite` prefix, as stated above); output in `proof/gate-2.txt`; covers AC-1 to AC-7.
 
 ## Workflow follow-up
 
