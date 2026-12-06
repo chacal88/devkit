@@ -3,16 +3,18 @@
 // The header of the file before the split: change-coordinator, part 1 of 3 (suite-speed D-11; the other parts are change-loop-compozy.test.mjs and change-loop-remote.test.mjs): the loop, its commands and its locks (phase 1: settings, replies and the decision; phase 2: start, open, script, wait; phase 3: the locks). What the three parts share is in change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, readFileSync, existsSync, readdirSync, utimesSync, chmodSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync, readFileSync, existsSync, readdirSync, utimesSync, chmodSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, nextOf, rowOf, run, head, planChange } from './test-fixtures.mjs';
 import { approvalState } from './deliver-check.mjs';
+import * as DC from './deliver-check.mjs';
+import { review } from './deliver-check-fixtures.mjs';
 import { fingerprint, collectFlow, computeFlow } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { exitCodeOf, main, HOOKS_DIR, MESSAGES, render } from './change-loop.mjs';
 import {
-  PLANNER, read, says, build, next, parsed, deliveredChange, readRepo, IDENT, prJson, buildRep, PMV_SHA, PMV_ERRORS, pmvRec, pmvFacts, VERIFIER,
+  PLANNER, read, says, build, next, parsed, deliveredChange, readRepo, IDENT, prJson, check, NO_TALK, buildRep, PMV_SHA, PMV_ERRORS, pmvRec, pmvFacts, VERIFIER,
 } from './change-loop-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -73,10 +75,11 @@ const pmvCheck = (wt, extra = {}, id = 'feat') => {
   const r = main(['merge-check', id, '--lang', 'en'], { cwd: wt, env: cleanEnv, ...extra });
   return { r, body: r.stdout.trim().startsWith('{') ? JSON.parse(r.stdout) : null };
 };
-// Every `devkit-stage` line of the change folder, by file.
+// Every `devkit-stage` line of the change folder, by file; a file with none (the committed merge-check record) is no entry, and a file that loses its header drops out of the list.
 const pmvHeaderLines = (wt, id = 'feat') => {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
-  return walk(join(wt, 'openspec', 'changes', id)).sort().map((f) => [f, readFileSync(f, 'utf8').split('\n').filter((l) => l.includes('devkit-stage'))]);
+  return walk(join(wt, 'openspec', 'changes', id)).sort().map((f) => [f, readFileSync(f, 'utf8').split('\n').filter((l) => l.includes('devkit-stage'))])
+    .filter(([, lines]) => lines.length > 0);
 };
 
 test('post-merge-validate 1: baseMergeOf gives the newest merge on the branch that origin/<base> does not hold, else null', () => {
@@ -136,18 +139,21 @@ test('post-merge-validate 1: mergeCheckFile is in the git common directory and r
   for (const result of ['green', 'red', 'cannot-run']) assert.equal(readMergeCheck(write(`${result}.json`, { ...whole, result }), 'feat')?.result, result, result);
 });
 
-test('post-merge-validate 1: the command on a valid change after a merge answers green, records it and changes no file', () => {
+test('post-merge-validate 1: the command on a valid change after a merge answers green, records it and commits only its folder record', () => {
   const r = pmvRepo();
   const merge = pmvMerge(r, { 'docs/a.txt': 'a\n' });
   const headers = pmvHeaderLines(r.wt);
   const before = git(r.wt, 'status', '--porcelain');
+  const taken = git(r.wt, 'rev-parse', 'HEAD');
   const { r: out, body } = pmvCheck(r.wt);
   assert.equal(out.code, 0, out.stdout + out.stderr);
   assert.deepEqual([body.version, body.change, body.base, body.merge, body.result, body.reds], [1, 'feat', 'main', merge, 'green', 0]);
   const record = pmvRecord(r.wt);
   assert.deepEqual([record.version, record.change, record.merge, record.result, record.reds], [1, 'feat', merge, 'green', 0]);
-  assert.equal(record.fingerprint, fingerprint(r.wt, git(r.wt, 'rev-parse', 'HEAD')), 'the record holds the fingerprint taken before the CLI ran');
-  assert.equal(git(r.wt, 'status', '--porcelain'), before, 'nothing in the worktree changed');
+  assert.equal(record.fingerprint, fingerprint(r.wt, taken), 'the record holds the fingerprint taken before the CLI ran');
+  assert.equal(git(r.wt, 'rev-parse', 'HEAD^'), taken, 'one new commit');
+  assert.deepEqual(git(r.wt, 'diff', '--name-only', 'HEAD^', 'HEAD').split('\n'), ['openspec/changes/feat/merge-check.json'], 'its only path is the folder record');
+  assert.equal(git(r.wt, 'status', '--porcelain'), before, 'nothing else in the worktree changed');
   assert.deepEqual(pmvHeaderLines(r.wt), headers, 'every stage header line is as it was');
 });
 
@@ -412,8 +418,11 @@ test('post-merge-validate 2: next end to end offers the check, hands the red to 
   assert.deepEqual([third.kind, third.step], ['session', 'merge-check'], 'the files changed: the check runs again');
   const green = main(['merge-check', 'feat', '--lang', 'en'], { cwd: d.wt, env: d.env });
   assert.equal(JSON.parse(green.stdout).result, 'green', green.stdout + green.stderr);
+  const pushed = parsed(next(d.t.main, ['--after', third.progressKey], d.env)).action;
+  assert.deepEqual([pushed.kind, pushed.step], ['agent', 'push'], 'the record commit is not on the pull request yet: the delivery pushes it, no merge-check');
+  pmvHead(d);
   const done = parsed(next(d.t.main, ['--after', third.progressKey], d.env)).action;
-  assert.deepEqual([done.kind, done.end?.why], [wanted.kind, wanted.end.why], 'the action the change gives with no merge in its history');
+  assert.deepEqual([done.kind, done.end?.why], [wanted.kind, wanted.end.why], 'the action the change gives with no merge in its history: the evidence and the reviews stayed current');
   assert.deepEqual(pmvStageLines(d.wt), headers);
 });
 
@@ -473,6 +482,260 @@ test('post-merge-validate 2: a plan edit made as a merge-defect fix leaves the p
   assert.equal(approvalState(ordinary.dir).ok, true);
 });
 
+// ---------------------------------------------------------------- merge-check-record-per-clone
+
+// Invariant: a green check of a merge is a fact of the branch, committed in the change folder and read only as committed; red and
+// cannot-run stay per clone. Layer: the loop's merge-check command and record read, and the delivery checker's review record.
+// Suite: this file. Each test builds its repositories with pmvRepo, pmvMerge, pmvDelivered and pmvMergeDelivered.
+
+const MCR_PATH = 'openspec/changes/feat/merge-check.json';
+const MCR_AT = '2026-12-06T10:00:00.000Z';
+// The folder record of a green check of `merge`, as the command writes it.
+const mcrFolder = (merge, over = {}) => ({ version: 1, change: 'feat', merge, result: 'green', at: MCR_AT, ...over });
+// Commits `text` as the folder record of the worktree.
+const mcrCommit = (wt, text) => { put(wt, { [MCR_PATH]: text }); return commitAll(wt, 'merge check'); };
+// Writes the per-clone record of the worktree by hand.
+const mcrPerClone = (wt, record) => {
+  mkdirSync(dirname(pmvRecordFile(wt)), { recursive: true });
+  writeFileSync(pmvRecordFile(wt), `${JSON.stringify(record, null, 2)}\n`);
+};
+const mcrDir = (wt) => join(wt, 'openspec', 'changes', 'feat');
+
+test('merge-check-record-per-clone: parseMergeCheck takes a whole green folder record of the change and readMergeCheck reads the per-clone file as before', () => {
+  const parse = pmvExport('parseMergeCheck');
+  const readMergeCheck = pmvExport('readMergeCheck');
+  const whole = mcrFolder(PMV_SHA);
+  assert.deepEqual(parse(JSON.stringify(whole), 'feat', { folder: true }), whole);
+  const damaged = {
+    empty: '', truncated: JSON.stringify(whole).slice(0, 30), 'not JSON': 'green', array: '[]', 'version 2': JSON.stringify({ ...whole, version: 2 }),
+    'another change': JSON.stringify({ ...whole, change: 'other' }), 'short sha': JSON.stringify({ ...whole, merge: PMV_SHA.slice(0, 39) }),
+    'non-hex sha': JSON.stringify({ ...whole, merge: 'z'.repeat(40) }), red: JSON.stringify({ ...whole, result: 'red' }),
+    'cannot-run': JSON.stringify({ ...whole, result: 'cannot-run' }), 'unknown result': JSON.stringify({ ...whole, result: 'amber' }),
+  };
+  for (const [label, text] of Object.entries(damaged)) assert.equal(parse(text, 'feat', { folder: true }), null, label);
+  assert.equal(parse(JSON.stringify(whole), 'feat'), null, 'the per-clone shape needs reds and a fingerprint');
+  const file = join(tmpFolder('devkit-mcr-'), 'feat.json');
+  const text = `${JSON.stringify(pmvRec({ result: 'green', reds: 0 }), null, 2)}\n`;
+  writeFileSync(file, text);
+  assert.deepEqual(readMergeCheck(file, 'feat'), parse(text, 'feat'));
+  assert.deepEqual(readMergeCheck(file, 'feat'), pmvRec({ result: 'green', reds: 0 }));
+  assert.equal(readMergeCheck(join(dirname(file), 'missing.json'), 'feat'), null);
+});
+
+test('merge-check-record-per-clone: mergeCheckRecordOf reads green only from the folder record committed at HEAD for the merge the branch holds', () => {
+  const recordOf = pmvExport('mergeCheckRecordOf');
+  const r = pmvRepo();
+  const merge = pmvMerge(r, { 'docs/a.txt': 'a\n' });
+  const of = (m = merge) => recordOf(r.wt, mcrDir(r.wt), 'feat', m);
+  assert.equal(of(), null, 'no record at all');
+  put(r.wt, { [MCR_PATH]: JSON.stringify(mcrFolder(merge)) });
+  assert.equal(of(), null, 'a record only in the working tree is no record');
+  commitAll(r.wt, 'merge check');
+  assert.deepEqual(of(), mcrFolder(merge));
+  assert.equal(of('1'.repeat(40)), null, 'a record of another merge');
+  for (const [label, text] of [['empty', ''], ['truncated', '{"version":1,"change":"feat"'], ['of another change', JSON.stringify(mcrFolder(merge, { change: 'other' }))]]) {
+    mcrCommit(r.wt, text);
+    assert.equal(of(), null, label);
+  }
+});
+
+test('merge-check-record-per-clone: a per-clone green is never green, a per-clone red or cannot-run still reaches the loop', () => {
+  const recordOf = pmvExport('mergeCheckRecordOf');
+  const r = pmvRepo();
+  const first = pmvMerge(r, { 'docs/a.txt': 'a\n' });
+  const of = (m) => recordOf(r.wt, mcrDir(r.wt), 'feat', m);
+  mcrPerClone(r.wt, pmvRec({ merge: first, result: 'green', reds: 0 }));
+  assert.equal(of(first), null, 'a per-clone green is never read');
+  const red = pmvRec({ merge: first, result: 'red', reds: 2 });
+  mcrPerClone(r.wt, red);
+  assert.deepEqual(of(first), red, 'a per-clone red is returned as written');
+  const cannot = pmvRec({ merge: first, result: 'cannot-run', reds: 1, error: 'no CLI', errors: null });
+  mcrPerClone(r.wt, cannot);
+  assert.deepEqual(of(first), cannot, 'a per-clone cannot-run is returned as written');
+  mcrPerClone(r.wt, red);
+  mcrCommit(r.wt, JSON.stringify(mcrFolder(first)));
+  assert.deepEqual(of(first), mcrFolder(first), 'a committed green wins over a per-clone red of the same merge');
+  const second = pmvMerge(r, { 'docs/b.txt': 'b\n' }, 'origin moves again');
+  const newest = pmvRec({ merge: second, result: 'red', reds: 1 });
+  mcrPerClone(r.wt, newest);
+  assert.deepEqual(of(second), newest, 'a committed green of an older merge leaves the per-clone red of the newest');
+});
+
+test('merge-check-record-per-clone: next skips the check for a committed folder record of the merge and asks it when only the per-clone file says green', () => {
+  const baseline = deliveredChange();
+  const wanted = parsed(next(baseline.t.main, [], baseline.env)).action;
+  const d = pmvDelivered();
+  const merge = pmvMergeDelivered(d, pmvSpec('First').replace('so the change', 'so that the change'));
+  const asked = () => parsed(next(d.t.main, [], d.env)).action;
+  assert.equal(asked().step, 'merge-check', 'no record');
+  mcrPerClone(d.wt, pmvRec({ merge, result: 'green', reds: 0, fingerprint: fingerprint(d.wt, git(d.wt, 'rev-parse', 'HEAD')) }));
+  assert.equal(asked().step, 'merge-check', 'a per-clone green is not a green');
+  mcrCommit(d.wt, `${JSON.stringify(mcrFolder(merge))}\n`);
+  pmvHead(d);
+  const done = asked();
+  assert.notEqual(done.step, 'merge-check', 'the committed folder record of the merge');
+  assert.deepEqual([done.kind, done.end?.why], [wanted.kind, wanted.end.why], 'the action the change gives with no merge in its history');
+});
+
+test('merge-check-record-per-clone: a commit of the merge-check record alone leaves the evidence and every verdict current; a commit of a plan file does not', () => {
+  const root = gitRepo();
+  put(root, { 'openspec/changes/feat/proposal.md': '# Proposal\n', 'src/a.txt': 'a\n' });
+  const sha = commitAll(root, 'the change');
+  const reviews = 'openspec/changes/feat/reviews';
+  put(root, {
+    [`${reviews}/code-quality-reviewer.md`]: review('approved', sha),
+    [`${reviews}/test-coverage-reviewer.md`]: review('rejected', sha),
+    [`${reviews}/security-reviewer.md`]: `${review('approved', sha)}- [important] x\n`,
+  });
+  commitAll(root, 'the verdicts');
+  const evidence = DC.parseCommitLine(`Commit: ${sha}\n`);
+  const current = () => ({
+    evidence: DC.staleness(root, evidence, DC.gitFacts(root)),
+    verdicts: Object.fromEntries(DC.readReviews(root, 'feat', DC.gitFacts(root)).map((v) => [v.name, v.why])),
+  });
+  const allCurrent = { evidence: null, verdicts: { 'code-quality-reviewer': null, 'test-coverage-reviewer': null, 'security-reviewer': null } };
+  assert.deepEqual(current(), allCurrent);
+  mcrCommit(root, JSON.stringify(mcrFolder(sha)));
+  assert.deepEqual(current(), allCurrent, 'the record commit stales nothing');
+  put(root, { 'openspec/changes/feat/proposal.md': '# Proposal\n\nrevised\n' });
+  commitAll(root, 'the plan is revised');
+  const after = current();
+  assert.equal(after.evidence, null, 'the evidence follows openspec/ as before');
+  assert.equal(after.verdicts['code-quality-reviewer'], null);
+  assert.match(after.verdicts['test-coverage-reviewer'], /proposal\.md/, 'a rejected verdict is stale after a plan file');
+  assert.match(after.verdicts['security-reviewer'], /proposal\.md/, 'an approved verdict with an undisposed finding is stale after a plan file');
+});
+
+const MCR_FOLDER_RECORD = join('openspec', 'changes', 'feat', 'merge-check.json');
+
+test('merge-check-record-per-clone: a green check commits merge-check.json alone and leaves the other changes of the worktree as they were', () => {
+  const r = pmvRepo();
+  const merge = pmvMerge(r, { 'docs/a.txt': 'a\n' });
+  put(r.wt, { 'src/feat.txt': 'changed\n', 'src/staged.txt': 'staged\n' });
+  git(r.wt, 'add', '--', 'src/staged.txt');
+  const before = git(r.wt, 'status', '--porcelain');
+  assert.match(before, /src\/feat\.txt/);
+  assert.match(before, /src\/staged\.txt/);
+  const taken = git(r.wt, 'rev-parse', 'HEAD');
+  const { r: out, body } = pmvCheck(r.wt);
+  assert.equal(out.code, 0, out.stdout + out.stderr);
+  assert.equal(body.result, 'green');
+  assert.equal(git(r.wt, 'rev-parse', 'HEAD^'), taken, 'one new commit on the head');
+  assert.equal(git(r.wt, 'log', '-1', '--format=%s'), 'chore(openspec): merge check of feat');
+  assert.deepEqual(git(r.wt, 'diff', '--name-only', 'HEAD^', 'HEAD').split('\n'), [MCR_PATH], 'its only path is the folder record');
+  const record = JSON.parse(readFileSync(join(r.wt, MCR_FOLDER_RECORD), 'utf8'));
+  assert.deepEqual(Object.keys(record).sort(), ['at', 'change', 'merge', 'result', 'version']);
+  assert.deepEqual([record.version, record.change, record.merge, record.result], [1, 'feat', merge, 'green']);
+  assert.equal(new Date(record.at).toISOString(), record.at, 'an ISO time');
+  assert.equal(git(r.wt, 'status', '--porcelain'), before, 'the modified file and the staged one keep their status lines');
+  assert.deepEqual([pmvRecord(r.wt).result, pmvRecord(r.wt).reds], ['green', 0], 'the per-clone record is green with no reds');
+});
+
+test('merge-check-record-per-clone: a red check, a check that cannot run and a branch with no merge commit nothing', () => {
+  const r = pmvRepo();
+  const snap = () => [git(r.wt, 'rev-parse', 'HEAD'), git(r.wt, 'status', '--porcelain')];
+  const unchanged = (before, label) => {
+    assert.deepEqual(snap(), before, `${label}: HEAD and status as before`);
+    assert.ok(!existsSync(join(r.wt, MCR_FOLDER_RECORD)), `${label}: no merge-check.json in the change folder`);
+  };
+
+  let before = snap();
+  assert.equal(pmvCheck(r.wt).body.result, 'none', 'no merge');
+  unchanged(before, 'no merge');
+  assert.equal(pmvRecord(r.wt), null, 'no merge writes no per-clone record');
+
+  pmvMerge(r, { 'openspec/specs/cap/spec.md': pmvSpec('First', 'Second added on main') }, 'main adds a scenario');
+  before = snap();
+  assert.deepEqual([pmvCheck(r.wt).body.result, pmvRecord(r.wt).reds], ['red', 1]);
+  unchanged(before, 'red');
+
+  const cannot = pmvCheck(r.wt, { openspec: () => ({ status: null, stdout: '', stderr: '', missing: true, timedOut: false }) });
+  assert.equal(cannot.body.result, 'cannot-run');
+  assert.deepEqual([pmvRecord(r.wt).result, pmvRecord(r.wt).reds], ['cannot-run', 1], 'the per-clone record keeps the count of reds');
+  unchanged(before, 'cannot-run');
+});
+
+// A second merge of the base that is begun and not committed, as a pull in the middle of a merge leaves it.
+function mcrMergeInProgress(wt, t, file = 'docs/b.txt', text = 'b\n') {
+  t.commitOrigin({ [file]: text }, 'origin moves again');
+  git(wt, 'merge', '-q', '--no-ff', '--no-commit', 'origin/main');
+}
+
+test('merge-check-record-per-clone: a record git refuses to commit is a check that cannot run, and next ends blocked naming git', () => {
+  const r = pmvRepo();
+  pmvMerge(r, { 'docs/a.txt': 'a\n' });
+  mcrMergeInProgress(r.wt, r.t);
+  const taken = git(r.wt, 'rev-parse', 'HEAD');
+  const { r: out, body } = pmvCheck(r.wt);
+  assert.equal(out.code, 0, out.stdout + out.stderr);
+  assert.equal(body.result, 'cannot-run');
+  assert.match(body.error, /merge-check record was not committed/);
+  assert.match(body.error, /partial commit/);
+  assert.equal(git(r.wt, 'rev-parse', 'HEAD'), taken, 'HEAD unchanged');
+  assert.equal(pmvRecord(r.wt).result, 'cannot-run', 'the per-clone record says cannot-run');
+  const mergeCheckRecordOf = pmvExport('mergeCheckRecordOf');
+  assert.notEqual(mergeCheckRecordOf(r.wt, mcrDir(r.wt), 'feat', body.merge)?.result, 'green', 'the record left in the worktree is no green');
+
+  const d = pmvDelivered();
+  pmvMergeDelivered(d, pmvSpec('First').replace('so the change', 'so that the change'));
+  const offered = parsed(next(d.t.main, [], d.env)).action;
+  assert.equal(offered.step, 'merge-check');
+  put(d.t.main, { 'openspec/specs/s/spec.md': pmvSpec('First').replace('something to modify', 'something to alter') });
+  git(d.t.main, 'add', '--', 'openspec/specs/s/spec.md');
+  git(d.t.main, 'commit', '-q', '-m', 'main edits the purpose again', '--', 'openspec/specs/s/spec.md');
+  git(d.t.main, 'push', '-q', 'origin', 'main');
+  git(d.wt, 'merge', '-q', '--no-ff', '--no-commit', 'origin/main');
+  const ran = main(['merge-check', 'feat', '--lang', 'en'], { cwd: d.wt, env: d.env });
+  const ranBody = JSON.parse(ran.stdout);
+  assert.deepEqual([ranBody.result, ran.code], ['cannot-run', 0], ran.stdout + ran.stderr);
+  assert.match(ranBody.error, /partial commit/);
+  // The record the refused commit leaves in the worktree is part of the state the key fingerprints: the first next offers the step again, under that state.
+  const again = parsed(next(d.t.main, ['--after', offered.progressKey], d.env)).action;
+  assert.equal(again.step, 'merge-check');
+  assert.equal(JSON.parse(main(['merge-check', 'feat', '--lang', 'en'], { cwd: d.wt, env: d.env }).stdout).result, 'cannot-run');
+  const stopped = next(d.t.main, ['--after', again.progressKey], d.env);
+  assert.equal(stopped.code, 2, stopped.stdout + stopped.stderr);
+  const end = parsed(stopped).action;
+  assert.deepEqual([end.end.state, end.end.why], ['blocked', 'merge-check-failed']);
+  assert.match(end.reply, /git/);
+});
+
+test('merge-check-record-per-clone: a second clone of the pushed branch is not asked at the same head and is asked after a new merge of the base', () => {
+  const baseline = deliveredChange();
+  const wanted = parsed(next(baseline.t.main, [], baseline.env)).action;
+  const d = pmvDelivered();
+  const first = 'First';
+  const mainSpec = (text) => { put(d.t.main, { 'openspec/specs/s/spec.md': text }); git(d.t.main, 'add', '--', 'openspec/specs/s/spec.md'); git(d.t.main, 'commit', '-q', '-m', 'main edits the purpose', '--', 'openspec/specs/s/spec.md'); git(d.t.main, 'push', '-q', 'origin', 'main'); };
+  const merge = pmvMergeDelivered(d, pmvSpec(first).replace('so the change', 'so that the change'));
+  const green = main(['merge-check', 'feat', '--lang', 'en'], { cwd: d.wt, env: d.env });
+  assert.equal(JSON.parse(green.stdout).result, 'green', green.stdout + green.stderr);
+  git(d.wt, 'push', '-q', 'origin', 'feat');
+  const onOrigin = JSON.parse(git(d.t.originDir, 'cat-file', 'blob', 'feat:openspec/changes/feat/merge-check.json'));
+  assert.deepEqual([onOrigin.result, onOrigin.merge], ['green', merge], 'the pushed branch holds the record');
+
+  const other = join(tmpFolder('devkit-mcr-clone-'), 'clone');
+  git(d.t.main, 'clone', '-q', d.t.originDir, other);
+  git(other, 'checkout', '-q', 'feat');
+  const gh = d.t.ghAt(other);
+  const seen = (sha) => {
+    gh.set('pr-view', { stdout: prJson('feat', { headRefOid: sha }) });
+    gh.set('pr-checks', { stdout: [check('build', 'pending')] });
+    gh.set('api-graphql', { stdout: NO_TALK });
+    return parsed(next(other, [], { ...d.env, ...gh.env })).action;
+  };
+  const same = seen(git(other, 'rev-parse', 'HEAD'));
+  assert.notEqual(same.step, 'merge-check', 'the same head: the record the branch carries is read');
+  assert.deepEqual([same.kind, same.end?.why], [wanted.kind, wanted.end.why]);
+
+  mainSpec(pmvSpec(first).replace('so the change', 'so that the change').replace('something to modify', 'something to alter'));
+  git(other, 'fetch', '-q', 'origin');
+  git(other, 'merge', '-q', '--no-ff', '--no-edit', 'origin/main');
+  const asked = seen(git(other, 'rev-parse', 'HEAD'));
+  assert.equal(asked.step, 'merge-check', 'a new merge of the base: asked again');
+  assert.equal(asked.detail.merge, git(other, 'rev-parse', 'HEAD'));
+  assert.notEqual(asked.detail.merge, merge);
+});
+
 // ---------------------------------------------------------------- post-merge-validate, phase 3: skill, documents, roadmap (AC-10)
 
 test('post-merge-validate 3: the devkit skill names the merge-check step among the session steps, run whatever its exit code', () => {
@@ -494,6 +757,9 @@ test('post-merge-validate 3: the flow document names the merge-check step, its t
   const readme = readRepo('plugins', 'openspec', 'README.md').split('\n').find((l) => l.startsWith('| [`hooks/change-loop.mjs`]')) ?? '';
   assert.match(readme, /`merge-check`/);
   assert.match(readme, /with `merge-check`, its record in the git common directory/);
+  assert.ok(flow.includes('A green result is recorded in `openspec/changes/<id>/merge-check.json` and committed alone'), 'the green record is in the change folder');
+  assert.ok(flow.includes('or git refused the commit of its green record (the reply quotes git)'), 'the cannot-run row names git');
+  assert.match(readme, /on a green check, `merge-check\.json` in the change folder, committed alone/);
 });
 
 test('post-merge-validate 3: the roadmap line names the merge check and the sibling that counts evidence attempts', () => {

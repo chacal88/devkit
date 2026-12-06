@@ -1,0 +1,30 @@
+# DEVKIT_TRAIN_REPORT_DIR=<scratch folder> node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/standing-answers.test.mjs at 216c14c935f97c57931101d9e965bec6f4db315f
+# uptime: 10:32:59 up 3 days, 23:46,  6 users,  load average: 13.85, 14.44, 13.73
+start plugins/openspec/hooks/standing-answers.test.mjs
+=== plugins/openspec/hooks/standing-answers.test.mjs
+(node:682001) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ standing AC-6 no file: no answers and no delegations (11.596889ms)
+✔ standing AC-6 empty file: no answers and no delegations (3.238813ms)
+✔ standing AC-6 an unreadable file (a folder in its place): no answers and no delegations (7.363949ms)
+✔ standing AC-6 two sections: answers under Answers, delegations under Delegations, each with its line number (7.338615ms)
+✔ standing AC-6 a heading other than the two ends a section: its lines are no answers (3.269612ms)
+✔ standing AC-8 an unknown gate is ignored (5.131885ms)
+✔ standing AC-8 a delegation with no quote is ignored (10.202994ms)
+✔ standing AC-6 a line inside a closed fence is ignored, and the lines after it count (2.703077ms)
+✔ standing AC-6 an unclosed fence ignores every line after it (2.293668ms)
+✔ standing AC-8 a delegation under Answers is no delegation, and an answer under Delegations is no answer (2.035709ms)
+✔ standing AC-8 two delegations of one gate: the first one stands (3.002023ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 464.206106
+=== plugins/openspec/hooks/standing-answers.test.mjs: pass 0.6s
+pass 0.6s plugins/openspec/hooks/standing-answers.test.mjs
+suite: 1 files, 11 tests, 11 pass, 0 fail, 0.6s, concurrency 3
+# exit 0
+# report folder: test-suite-681845.json

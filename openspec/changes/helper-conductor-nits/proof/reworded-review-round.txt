@@ -1,0 +1,18 @@
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.391667ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.059833ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.596875ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.637542ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.207375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.90425
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: pass 0.1s
+pass 0.1s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.1s, concurrency 3

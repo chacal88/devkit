@@ -15,7 +15,7 @@ import { consolidate, outcomeOf, validateStage1, recordedOwner } from '../../cor
 import { git, gitRepo, put, commitAll, shipRepo, GIT_ENV } from './test-fixtures.mjs';
 import {
   here, review, base, head, readinessHash, approvalMd, planRepo, state, open, rejectedState, BOTH, CI_ENV, ownFilesRepo, REL_FILE, REL_CONFIG,
-  NOTE_TEXT, releaseLayout, noteRepo, stepCommit, baseReleases, noteShip, tickAll, ciProve, flowPage, ownFacts, relNext, relNote, STEP_COMMAND,
+  NOTE_TEXT, releaseLayout, noteRepo, stepCommit, baseReleases, noteShip, tickAll, ciProve, flowPage, ownFacts, relNext, relNote, STEP_COMMAND, ADR_FEAT,
 } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -271,6 +271,75 @@ test('release-note AC-5 staleness: a citation of the change\'s own record moved 
   put(root, { 'docs/x.md': 'See ADR 0003 for the rule.\n' });
   commitAll(root, 'merge main and cite the base\'s record');
   assert.match(tasksItem(root, 'feat', relFacts(root)).reason, /touches docs\/x\.md/);
+});
+
+// ---- branch-numbering-line-rule: a file that already quoted the numbered record's number, on the branch's own rules
+// Invariant (R1, R2): the branch's release-edit predicate (releaseEditOf, read by the assign-release step on a change with no train and by the
+// staleness of the evidence and the reviews) judges a file holding citations line by line as the train's join check does, so the step's
+// numbering of a file that already quoted the record's number is no edit, and any other change of that file is one. Layer: deliver-check's
+// predicate and the staleness, over a real git repository and the real step. Suite: deliver-check (deliver-check-records).
+const QUOTE = 'An earlier run quoted ADR 0002.\n';
+const QUOTED_X = `See ADR [feat] for the rule.\n${QUOTE}`;
+const QUOTED_ADR = `${ADR_FEAT}\n${QUOTE}`;
+const QUOTED_FLOW = `${flowPage('1.0.0')}\nSee ADR [feat]; an earlier run quoted ADR 0002.\n`;
+const NUMBERED_X = `See ADR 0002 for the rule.\n${QUOTE}`;
+const NUMBERED_ADR = QUOTED_ADR.replace('ADR [feat]', 'ADR 0002');
+const NUMBERED_FLOW = `${flowPage('1.1.0')}\nSee ADR 0002; an earlier run quoted ADR 0002.\n`;
+const quotedRepo = (extra) => provedNote({ extra });
+const runStep = (root) => spawnNodeSync(STEP_COMMAND[0], STEP_COMMAND.slice(1), { cwd: root, encoding: 'utf8', env: { ...GIT_ENV, ...CI_ENV } });
+// A person numbers the record by hand in one commit: `files` on top of the rename. Returns the commit.
+const numberByHand = (root, files) => {
+  git(root, 'mv', 'docs/adr/feat.md', 'docs/adr/0002-feat.md');
+  put(root, files);
+  return commitAll(root, 'number the record by hand');
+};
+const RELEASE_LINES = ['CHANGELOG.md', REL_FILE, 'plugins/core/.claude-plugin/plugin.json', '.claude-plugin/marketplace.json'];
+
+test('branch-numbering-line-rule AC-1 AC-2 AC-3 AC-4 R1 releaseEditOf: the step\'s numbering of files that already quoted the number is no edit, any other change of them is one', () => {
+  const root = quotedRepo({ 'docs/x.md': QUOTED_X, 'docs/adr/feat.md': QUOTED_ADR, 'docs/openspec-flow.md': QUOTED_FLOW });
+  const step = runStep(root);
+  assert.equal(step.status, 0, step.stderr + step.stdout);
+  assert.equal(readFileSync(join(root, 'docs/x.md'), 'utf8'), NUMBERED_X, 'the step rewrote the quoted file');
+  assert.equal(readFileSync(join(root, 'docs/adr/0002-feat.md'), 'utf8'), NUMBERED_ADR, 'the step numbered the record');
+  assert.equal(readFileSync(join(root, 'docs/openspec-flow.md'), 'utf8'), NUMBERED_FLOW, 'the step moved the pins and the citation');
+  const edit = DC.releaseEditOf(root, 'feat', relFacts(root));
+  for (const path of ['docs/x.md', 'docs/adr/0002-feat.md', 'docs/openspec-flow.md', ...RELEASE_LINES]) assert.equal(edit('HEAD^', 'HEAD', path), true, path);
+
+  const rewritten = { 'docs/adr/0002-feat.md': NUMBERED_ADR, 'docs/x.md': NUMBERED_X, 'docs/openspec-flow.md': NUMBERED_FLOW };
+  const cases = [
+    ['a quoted line also changed', 'docs/x.md', { 'docs/x.md': NUMBERED_X.replace('earlier run quoted ADR 0002.', 'earlier run quoted ADR 0002 twice.') }],
+    ['a line added', 'docs/x.md', { 'docs/x.md': `${NUMBERED_X}A new line.\n` }],
+    ['the renamed record\'s status changed', 'docs/adr/0002-feat.md', { 'docs/adr/0002-feat.md': NUMBERED_ADR.replace('proposed', 'accepted') }],
+    ['the flow page\'s pins moved and a sentence changed', 'docs/openspec-flow.md', { 'docs/openspec-flow.md': NUMBERED_FLOW.replace('Prose of the flow page.', 'A new sentence.') }],
+  ];
+  for (const [name, path, files] of cases) {
+    const hand = quotedRepo({ 'docs/x.md': QUOTED_X, 'docs/adr/feat.md': QUOTED_ADR, 'docs/openspec-flow.md': QUOTED_FLOW });
+    numberByHand(hand, { ...rewritten, ...files });
+    assert.equal(DC.releaseEditOf(hand, 'feat', relFacts(hand))('HEAD^', 'HEAD', path), false, `${name}: ${path}`);
+  }
+});
+
+test('branch-numbering-line-rule AC-1 AC-2 AC-4 R2 staleness: the step leaves the evidence and the reviews current over a file that quoted the number, a hand commit that also changes it stales them', () => {
+  const root = quotedRepo({ 'docs/x.md': QUOTED_X });
+  const step = runStep(root);
+  assert.equal(step.status, 0, step.stderr + step.stdout);
+  assert.equal(readFileSync(join(root, 'docs/x.md'), 'utf8'), NUMBERED_X);
+  const after = recordsOf(root);
+  assert.deepEqual([after.tasks, after.acceptance, after.reviews.status], ['current', 'current', 'met'], tasksItem(root, 'feat', relFacts(root)).reason);
+  const found = DC.readReviews(root, 'feat', relFacts(root));
+  assert.ok(found.length > 0);
+  assert.deepEqual(found.map((r) => r.why), found.map(() => null));
+
+  const hand = quotedRepo({ 'docs/x.md': QUOTED_X });
+  const sha = numberByHand(hand, {
+    'docs/adr/0002-feat.md': ADR_FEAT.replace('ADR [feat]', 'ADR 0002'),
+    'docs/openspec-flow.md': flowPage('1.1.0'),
+    'docs/x.md': NUMBERED_X.replace('earlier run quoted ADR 0002.', 'earlier run quoted ADR 0002 twice.'),
+  });
+  const stale = recordsOf(hand);
+  assert.deepEqual([stale.tasks, stale.acceptance, stale.reviews.status], ['stale', 'stale', 'open']);
+  assert.match(tasksItem(hand, 'feat', relFacts(hand)).reason, new RegExp(`${sha.slice(0, 7)}, which touches docs/x\\.md`));
+  assert.ok(DC.readReviews(hand, 'feat', relFacts(hand)).every((r) => r.why));
 });
 
 test('release-note AC-4 staleness: without the setting the same commit stales the records', () => {

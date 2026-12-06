@@ -287,10 +287,11 @@ export const TEST_SPARED_REVIEWERS = ['spec-reviewer', 'adr-reviewer', 'architec
 // A verdict that passes the reviews item: approved, or declined (no surface).
 const approved = (verdict) => verdict === 'APPROVED' || verdict === 'DECLINED';
 
-// The change's own review record (review-openspec-fix D-1): its reviews/ folder, review.md and evidence.md.
+// The change's own review record (review-openspec-fix D-1): its reviews/ folder, review.md and evidence.md, and the merge-check.json
+// the loop commits for a green check of a merge of the base (merge-check-record-per-clone), which is no plan edit.
 function reviewRecord(id) {
   const dir = `openspec/changes/${id}/`;
-  return (p) => p.startsWith(`${dir}reviews/`) || p === `${dir}review.md` || p === `${dir}evidence.md`;
+  return (p) => p.startsWith(`${dir}reviews/`) || p === `${dir}review.md` || p === `${dir}evidence.md` || p === `${dir}merge-check.json`;
 }
 
 // Which later commits leave reviewer `name`'s verdict current (review-openspec-fix D-1): for an approved or
@@ -532,7 +533,7 @@ export function contentTouched(root, merge, path) {
 // A merge commit counts what it brought into the branch (its first-parent diff);
 // every commit in the range is still checked. With `own` (ownFiles), a merge of the base and
 // the base commits it brings in count only the change's own files; every other commit is judged as before, and an own file counts only when the merge that brought it changed the lines the branch changed there (`contentTouched`). With `release` (a noted change's
-// releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge.
+// releaseEditOf: release-at-merge D-5), a path it accepts for a commit and its first parent counts as not touched, in a plain commit as in a merge (`branchReleaseEdit`: the mask, then the line rule for a file that already quoted the numbered record's number).
 export function staleness(root, recorded, facts = gitFacts(root), { allowed = isOpenspec, own = null, release = null } = {}) {
   if (!recorded) return 'no Commit: line';
   const short = recorded.sha.slice(0, 7);
@@ -1238,7 +1239,7 @@ export function gatesAtHead(gh, id, head) {
   };
   // Why `recorded` is not current at `head`: { why } (null when it is) | { error }. `exempt` is true for a verdict that gets the
   // release-edit rule on the delivery path (a passed evidence, an approved review with no undisposed finding); a refused file of such a
-  // verdict is current when `releaseOnlyEdit` accepts it between the compare's base and the head (forced-merge-release-edit D-1).
+  // verdict is current when `branchReleaseEdit` accepts it between the compare's base and the head (forced-merge-release-edit D-1).
   const behind = (recorded, allowed, exempt) => {
     if (!recorded) return { why: 'no Commit: line' };
     const sha = recorded.sha.slice(0, 7);
@@ -1255,7 +1256,7 @@ export function gatesAtHead(gh, id, head) {
     const recordedRev = isSha(compare.json?.base_commit?.sha) ? compare.json.base_commit.sha : recorded.sha;
     for (const file of files.map((f) => f?.filename).filter((f) => typeof f === 'string' && !allowed(f))) {
       const ctx = exempt ? releaseAllowance() : null;
-      const release = ctx ? releaseOnlyEdit(null, recordedRev, head, file, ctx) : false;
+      const release = ctx ? branchReleaseEdit(null, recordedRev, head, file, ctx) : false;
       if (readError) return { error: readError };
       if (!release) return { why: `${sha} is behind the merged head, which changes ${file}` };
     }
@@ -2435,7 +2436,7 @@ export function computeRelease(reader, base, note, setting, adrs = []) {
 // What the release rule says of change `id` (D-2), memoized on `facts` as ownFiles is: { applies: false } without devkit.release_tag
 // (a value the setting reader refuses applies to nothing here: /devkit change refused it at its start); { applies, noted: false, file } for
 // a change with no release.md (the old rule); { applies, noted: true, file, note, edit } with it, `note` what parseReleaseNote read and `edit`
-// the predicate `staleness` takes as its `release` option (D-5).
+// the predicate `staleness` takes as its `release` option (D-5), `branchReleaseEdit` (branch-numbering-line-rule D-1).
 export function releaseFacts(root, id, facts) {
   const cache = (facts.releaseCache ??= new Map());
   if (cache.has(id)) return cache.get(id);
@@ -2603,9 +2604,12 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
 
 // Whether `afterText` is `beforeText` with nothing but the join's own rewrite of `records` ({ number, slug }), judged line by line
 // (train-ci-citation-allowlist D-2): both texts exist, the file holds citations for the boarded `changes` (the scope of maskCitations), no
-// line is added or removed, every line is equal or is the line before through rewriteCitations for each record, and in a boarded change's
-// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders the lines
-// also go through the records `landed` ({ number, slug }, numbered before the step), as the join rewrites them there (D-10).
+// line is added or removed, every changed line is the line before through rewriteCitations for each record, and in a boarded change's
+// folder no changed line is an `- ADR:` line, which the join keeps as written (ADR 0040 decision 1). Outside the change folders a changed
+// line may also rewrite, per record, the records `landed` ({ number, slug }, numbered before the step) as the join does, both forms or
+// neither (train-citation-either-rewrite D-2): the line is the line before through `records`, or through them and each landed record whose
+// forms the line after no longer holds. `landed` is an array or a function that returns one; a function is called at most once, and only when
+// a changed line outside the change folders is not explained by `records` alone (D-3).
 export function citationLinesNumbered(beforeText, afterText, path, records, changes, landed = []) {
   if (!records.length || typeof beforeText !== 'string' || typeof afterText !== 'string') return false;
   const own = ownChangeOf(path, changes);
@@ -2614,9 +2618,18 @@ export function citationLinesNumbered(beforeText, afterText, path, records, chan
   const now = afterText.split('\n');
   if (was.length !== now.length) return false;
   const adrLine = new RegExp(ADR_LINES.source);
-  const applied = own === null ? [...records, ...landed] : records;
-  return was.every((line, i) => line === now[i]
-    || (!(own !== null && adrLine.test(line)) && now[i] === applied.reduce((row, r) => rewriteCitations(row, r.slug, r.number, path), line)));
+  const through = (rs, row) => rs.reduce((acc, r) => rewriteCitations(acc, r.slug, r.number, path), row);
+  let earlier = null;
+  return was.every((line, i) => {
+    if (line === now[i]) return true;
+    if (own !== null && adrLine.test(line)) return false;
+    const byRecords = through(records, line);
+    if (now[i] === byRecords) return true;
+    if (own !== null) return false;
+    earlier ??= typeof landed === 'function' ? landed() : landed;
+    const chosen = earlier.filter((r) => rewriteCitations(now[i], r.slug, r.number, path) === now[i]);
+    return now[i] === through(chosen, byRecords);
+  });
 }
 
 // The records `after` numbered: each `<NNNN>-<slug>.md` of a folder of ADR_DIRS that `before` does not hold under that name, where
@@ -2638,10 +2651,10 @@ function renamedRecord(path, records) {
   return records.find((r) => path === `${folder}/${r.number}-${r.slug}.md`);
 }
 
-// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, the other records
-// `before` holds numbered. A record the step renamed to its number (its unnumbered file in the same folder gone after the step: a rename,
-// not a copy) is read at that path before the step, and its own slug takes its own number only, so a second numbered file of it does not
-// read as the first (D-10).
+// citationLinesNumbered for the file `path` between two revisions, with the records that step numbered and, as `landed`, a function that
+// builds the other records `before` holds numbered (read only where a line needs them). A record the step renamed to its number (its
+// unnumbered file in the same folder gone after the step: a rename, not a copy) is read at that path before the step, and its own slug
+// takes its own number only, so a second numbered file of it does not read as the first (D-10).
 function joinCitationEdit(root, before, after, path, ctx) {
   if (!before || !after) return false;
   const { reader } = ctx;
@@ -2654,7 +2667,7 @@ function joinCitationEdit(root, before, after, path, ctx) {
     records = records.filter((r) => r === renamed || r.slug !== renamed.slug);
   }
   const numbering = new Set(records.map((r) => r.slug));
-  const landed = [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
+  const landed = () => [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
     .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
   return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
 }
@@ -2681,7 +2694,18 @@ function releaseContext(root, file = null, reader = repoReader(root), changes = 
   const cache = new Map();
   return { file, reader, changes, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
 }
-const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => releaseOnlyEdit(root, before, after, path, ctx); };
+
+// The branch's release-edit predicate (branch-numbering-line-rule D-1): what releaseOnlyEdit accepts, and otherwise a file the step numbered
+// that already quoted its record's number, judged line by line as the train's join check judges it (joinCitationEdit), with the CI pins of
+// PIN_FILE masked first on both sides. The train's own `release-edit` item keeps releaseOnlyEdit (D-3).
+function branchReleaseEdit(root, before, after, path, ctx) {
+  if (releaseOnlyEdit(root, before, after, path, ctx)) return true;
+  if (path !== PIN_FILE) return joinCitationEdit(root, before, after, path, ctx);
+  const { reader } = ctx;
+  const pinned = { file: (rev, p) => { const text = reader.file(rev, p); return p === PIN_FILE && text !== null ? setPins(text, '0.0.0') : text; }, dir: (rev, p) => reader.dir(rev, p) };
+  return joinCitationEdit(root, before, after, path, { ...ctx, reader: pinned });
+}
+const releaseEdit = (root, file, id) => { const ctx = releaseContext(root, file, undefined, id ? [id] : []); return (before, after, path) => branchReleaseEdit(root, before, after, path, ctx); };
 
 // ---- the state of a noted branch
 
@@ -4304,6 +4328,8 @@ function checkOne(root, id, facts, two = null, { trainParts = [] } = {}) {
   return { report: { ...report, twoPrs: rules.report, pass: ruled }, lines: [...lines, ...rules.lines], failed: [...failed, ...rules.failed], pass: ruled };
 }
 
+const ROADMAP_SEEDS = 'these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers';
+
 // A pull request that touches several changes and is named after none (ADR 0012): each touched devkit-script
 // change with a ticked task is judged on its own; a plan or another script is a note.
 function runSeveral(root, ids, facts, finish, two = null, parts = []) {
@@ -4320,7 +4346,8 @@ function runSeveral(root, ids, facts, finish, two = null, parts = []) {
   const noteLines = notes.map((n) => `  note: ${n.why === 'plan-only' ? planOnlyNote(n.change) : otherScriptNote(n.change, n.schema)}`);
   const header = `devkit-reviews: ${ids.length} changes touched by this PR (${ids.join(', ')})`;
   if (!judged.length && plans.length) {
-    const message = `this PR delivers no change: ${plans.map((n) => n.change).join(', ')} hold only a plan (no ticked task in tasks.md)`;
+    const seeds = plans.every((n) => { const r = roadmapFacts(root, n.change); return r.listed && !r.ticked; });
+    const message = `this PR delivers no change: ${plans.map((n) => n.change).join(', ')} hold only a plan (no ticked task in tasks.md)${seeds ? `; ${ROADMAP_SEEDS}` : ''}`;
     return finish(1, { version: 1, mode: 'ci', change: null, changes: [], notes, pass: false, error: message }, [header, ...noteLines, `fail: ${message}`].join('\n') + '\n');
   }
   const results = judged.map((id) => ({ id, ...checkOne(root, id, facts, two, { trainParts: parts }) }));

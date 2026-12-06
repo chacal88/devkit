@@ -1,0 +1,8 @@
+# ls -d /private/tmp/openspec (must fail: a folder in no project)
+ls: /private/tmp/openspec: No such file or directory
+# command 1: mk <worktree root> real-1 | DEVKIT_HOOK_LOG=<scratchpad>/real.log node plugins/openspec/hooks/tick-gate.mjs   (payload cwd /private/tmp, root /Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder)
+{"decision":"block","reason":"devkit roadmap: this scheduled task runs in /private/tmp, not in the project its prompt names (/Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder); delete it in the app and type /devkit roadmap in a session of /Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder"}
+# command 2: the same with root /private/tmp/claude-501/s/251530885279/scratchpad/real-none (no openspec/config.yaml), session real-2
+# (second output ends here: empty)
+# log file:
+{"at":"2026-12-06T10:55:40.760Z","mode":"prompt","session":"real-1","change":null,"decision":"block","why":"folder-mismatch"}

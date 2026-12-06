@@ -1,0 +1,186 @@
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+✔ delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push (7333.547594ms)
+✔ delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base (5553.696783ms)
+✔ train-failure-record AC-5 a red update records its failing tests and commits their TAP, keeping the leaver's details (12511.766373ms)
+✔ train-failure-record AC-5 held: a red update of a record with a held row and a red leaver's details keeps both (13528.77186ms)
+✔ train-failure-record D-8 green: a green update keeps the record's failure details and adds no failure section (17043.659133ms)
+✔ train-failure-record D-9 bound: a red update of a record whose kept failing-test text already reaches 40000 characters keeps it whole, names no new test and counts them all (12276.017905ms)
+✔ train-failure-record AC-5 long path: a red update commits a failing file's TAP under its 200-byte hashed name (10362.297199ms)
+✔ train-failure-record AC-8 copy error: a red update whose TAP folder path is held by a file names the failing file as not kept and commits the record (4748.784453ms)
+✔ train-failure-record AC-5 indented fence: a red update whose output holds an indented fence line writes a record the next update reads (6167.832826ms)
+✔ train-failure-record AC-5 no report: a red update whose suite writes no report records the run's section with its output tail and commits no folder (6602.355198ms)
+✔ train-failure-record AC-5 ignored: a red update in a project whose .gitignore holds *.tap commits its TAP files (12202.549967ms)
+✔ delivery-train P9 depart --update: with no open train there is nothing to update (1478.792142ms)
+✔ delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error (4632.913893ms)
+✔ delivery-train P9 main: depart prints its result and the exit code of the departure (3821.743817ms)
+✔ delivery-train P9 wait: polls next and prints the action once it differs from the first (4907.494048ms)
+✔ delivery-train draft T22: each bad --leave request is exit 2 with its error and the train-refused reply, with no gh call and no lock (112.643468ms)
+✖ delivery-train leave-checks T22a: a --why followed by an option of depart has no reason and is refused, the option not read as the reason, with no gh call and no lock (38.53408ms)
+✖ delivery-train leave-checks T22b: depart() refuses a number given twice in leave with the command line's text, checked in leave order, with no gh call and no lock (36.329844ms)
+✔ delivery-train draft T23: depart --update --leave is refused and the open train is unchanged (7711.891915ms)
+✔ delivery-train P12: a typed /devkit train keeps a roadmap run and a typed /devkit change after it still ends it (7.97913ms)
+✔ delivery-train P13: /devkit train starts the verb, with text after it is refused, and a refused train setting stops it (17.821599ms)
+✔ delivery-train P13: the reply to an unknown verb names /devkit train, in order, in both languages (2.19579ms)
+✔ delivery-train loop: the new train replies exist in both languages, each with its own text (0.989296ms)
+✔ train-failure-record D-12 the delivery train section names the report folder, the failing tests, the TAP folders, the limits and the base-red record (3.30398ms)
+✔ train-failure-record D-11 docs: the CI section names the train's folder after the record and what is not part of it (2.480213ms)
+✔ delivery-train docs: the documents follow (7.015538ms)
+✔ delivery-train docs: no script marks a pull request ready, and every document that names the command says never (96.685137ms)
+✔ delivery-train P11: a whole train passes with one result line per boarded entry, and the check makes no GitHub call (18156.195727ms)
+✔ delivery-train AC-6: devkit-reviews judges each boarded change at its own head, its containment, the train's own commits and the record (9926.661937ms)
+✔ delivery-train own-files AC-8: a boarded change is judged by the own-files rule of its own pull request, so its head that merged only unrelated base files stays current (3850.601696ms)
+✔ delivery-train P11: a record that is unreadable, red or older than the head fails, and a release file after it does not hide behind failure 4 (6689.584483ms)
+✔ delivery-train P11: the renumbering of the joins is the train's own work and passes failure 4 (10839.321057ms)
+✔ delivery-train P11: a boarded archive is judged as an archive pull request, and an unanswered proposal fails naming its folder (4138.880386ms)
+✔ delivery-train AC-9: two archives board together, no archive branch is updated, each folder is judged in the train's check (11640.436758ms)
+✔ release-note AC-3 trainCheck: a join that numbers an ADR passes the train's own-commit rule, and one that also edits a sentence fails naming the join and the file (3741.460831ms)
+✔ release-note AC-3 trainCheck: an own-folder rewrite of a boarded change passes, a sentence edited there fails, and a rewrite in an unboarded change's folder fails (2264.308753ms)
+✔ delivery-train citations AC-1: a boarded change's file that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line (2867.241705ms)
+✔ delivery-train citations AC-1: a file outside the change folders that already held ADR 0001 passes when the join rewrites ADR [alpha] on another line (2943.447371ms)
+✔ delivery-train citations AC-2 (guard of today): a number turned back to ADR [alpha] fails naming the join and the path (3545.027281ms)
+✔ delivery-train citations AC-2 (guard of today): a number written on a line with no ADR [alpha] fails naming the join and the path (3065.428523ms)
+✔ delivery-train citations AC-2 (guard of today): a line with the rewrite and a changed word fails naming the join and the path (2646.822823ms)
+✔ delivery-train citations AC-4: the refusal line reads in full (2741.669593ms)
+✔ delivery-train citations D-2 rule 1: with no record numbered, or a file added or deleted, the rule refuses (0.916675ms)
+✔ delivery-train citations D-2 rule 2: only a file that holds citations for the boarded changes passes (2.468556ms)
+✔ delivery-train citations D-2 rule 2: a text holding a NUL byte is refused (0.559676ms)
+✔ delivery-train citations D-2 rule 3: a line added or removed is refused (1.679955ms)
+✔ delivery-train citations D-2 rule 4: a changed line is the line before with the record's citations rewritten (3.825994ms)
+✔ delivery-train citations D-2 rule 5: a changed `- ADR:` line is refused in a boarded change's folder only (0.911498ms)
+✔ delivery-train citations D-2 selection: a record the commit numbered is accepted (control) (444.50741ms)
+✔ delivery-train citations D-2 selection: a numbered record added where no unnumbered file was is refused (244.318594ms)
+✔ delivery-train citations D-2 selection: a record already numbered before the commit is refused (248.502036ms)
+✔ delivery-train citations D-2 selection: a renumbered record is refused (216.617587ms)
+✔ delivery-train citations D-10 landed: outside the change folders a record numbered earlier is rewritten beside the one the commit numbered (1.534334ms)
+✔ delivery-train citations D-10 landed (guard of today): with no record numbered by the commit the rewrite is refused (0.434417ms)
+✔ delivery-train citations D-10 landed (guard of today): in a boarded change's folder the rewrite is refused (0.762246ms)
+✔ delivery-train citations D-10 landed (guard of today): a number that is not the earlier record's is refused (0.63579ms)
+✔ delivery-train citations D-10 landed (guard of today): the rewrite with a changed word is refused (0.551369ms)
+✔ delivery-train citations D-10 landed over revisions: a record numbered before the commit is rewritten beside the one it numbered (207.940782ms)
+✔ delivery-train citations D-10 landed over revisions (guard of today): a commit that numbers no record is refused (219.255824ms)
+✔ delivery-train citations D-10 landed over revisions (guard of today): a record the commit itself adds already numbered is refused (207.711129ms)
+✔ delivery-train citations D-10 renamed record: a record that quoted its number passes under its numbered path (315.325615ms)
+✔ delivery-train citations D-10 renamed record: a numbered copy beside the kept record is refused (279.483108ms)
+✔ delivery-train citations D-10 renamed record: its citation of a record numbered earlier is rewritten too (356.888641ms)
+✔ delivery-train citations D-10 renamed record: its citation of a second record numbered by the same commit is rewritten too (397.526911ms)
+✔ delivery-train citations D-10 renamed record (guard of today): a word changed on another line is refused (425.283474ms)
+✔ delivery-train citations D-10 renamed record: beside a numbered file in another ADR folder the record's own numbered path passes (591.633886ms)
+✔ delivery-train citations D-10 renamed record (guard of today): a numbered file in another ADR folder than the unnumbered one is refused (338.834277ms)
+✔ delivery-train citations D-10 renamed record (guard of today): a numbered file outside the ADR folders is refused (308.95484ms)
+✔ delivery-train citations D-10 renamed record (guard of today): a second numbered file holding the rewrite under the first number is refused (295.157771ms)
+✔ delivery-train citations AC-6: a file outside the change folders passes when the join rewrites a record numbered earlier as well (2496.069698ms)
+✔ delivery-train citations AC-6 (guard of today): the same lines in the boarded change's folder fail naming the join and the path (3008.902907ms)
+✔ delivery-train citations AC-7: the renamed record that quoted its number passes (2465.733392ms)
+✔ delivery-train citations AC-7 (guard of today): the renamed record with a word changed fails naming the join and its numbered path (2704.217764ms)
+✔ delivery-train citations D-1: trainOwnAccepts lists the seven items in order with what each says (1.124726ms)
+✔ train-failure-record D-11 the record-folder item accepts every file under openspec/trains/<n>/ and nothing beside it (0.778376ms)
+✔ train-failure-record AC-6 W1: the departure's record commit with its TAP files passes devkit-reviews (10547.497389ms)
+✔ train-failure-record AC-6 W2: a red update's commit with its TAP files passes the train's own-commit rule (11179.937922ms)
+✔ train-failure-record AC-6 W3: an update that merged a base holding an earlier train's folder passes devkit-reviews (5677.10346ms)
+✔ train-failure-record AC-6 other number: a file under another train's folder fails naming the commit and the path (1473.633619ms)
+✔ train-failure-record AC-6 prefix: a folder whose name only starts with the train's number fails naming the commit and the path (1103.829363ms)
+✔ train-failure-record AC-6 sibling: openspec/trains/<n>.md.bak fails naming the commit and the path (1864.476356ms)
+✔ train-failure-record AC-6 no record: the folder without the record fails saying the record is missing (1550.700175ms)
+✔ train-failure-record D-15 rewrite: a join's citation rewrite in an earlier train's TAP file passes devkit-reviews (2528.747011ms)
+✔ train-failure-record D-15 rewrite and word: an earlier train's TAP file with a word changed beside the rewrite fails naming the commit and the path (2228.660963ms)
+✔ train-failure-record D-15 join: a departure's join rewrites the citation in an earlier train's TAP file named without .test. and leaves one named with .test. as written (5285.86032ms)
+✔ release-note AC-3 trainCheck: a consumer's join that writes the release file passes (6848.090019ms)
+✔ release-note AC-5 departure: two noted changes depart on one train, numbered in boarding order, and both boarded heads stay current at their own heads (12870.696304ms)
+✔ delivery-train P11: TRAIN_PIN_FILE is the pin file release-merge rewrites (1.951169ms)
+✔ delivery-train P11: --ci on a train pull request loads and judges from a folder holding only the three downloaded files (1789.910063ms)
+✔ delivery-train P11: a change's own pull request in a train project passes item 1 with no row for a train part, and says so (890.675098ms)
+✔ delivery-train P11: without the key the same pull request fails on item 1 naming the part (960.933429ms)
+✔ delivery-train P11: a gate part the key does not name still needs its row (1095.730732ms)
+✔ delivery-train P11: a pull request that touches several changes passes the train parts to each (2416.413878ms)
+✔ delivery-train P11: a refused train key on the default branch is a usage error, exit 3, for a change's pull request and a train's (859.245096ms)
+✔ delivery-train P11: a project with no train key judges a change exactly as before, with no trainParts in its report (787.009283ms)
+✔ delivery-train P3 isOwnPr: a train/<n> head is never a change's own pull request, whatever files it changes (0.656718ms)
+✔ delivery-train P3 delivered: looked up from the default branch, the train's merged pull request is not the change's own (7601.360321ms)
+✔ delivery-train P3 delivered: a pull request GitHub marked merged is delivered by its train and nothing is posted on it (10707.52936ms)
+✔ delivery-train P3 delivered: a pull request GitHub left open at the head the train carried is delivered, and the next step closes it with the comment (10442.625597ms)
+✔ delivery-train P3 delivered: a head the train did not carry is not delivered by it (11157.284723ms)
+✔ delivery-train P3 delivered: a train that merged but left the tasks unticked on the default branch delivers nothing (3627.581675ms)
+✔ delivery-train P3 delivered: without the key a merged pull request alone delivers, as before, and nothing is read from a train (3163.412354ms)
+✔ delivery-train P4 trainFacts: the merged train carries the change with its pull request and merge commit (11394.895446ms)
+✔ delivery-train AC-10: after the merge every boarded change is delivered, merged or closed with a comment; trunk-auto enables auto-merge with --merge, trunk waits for the owner (42708.577492ms)
+✔ delivery-train docs: pr-verifier leaves the parts the train proves to the train, and a change that edits the key runs every part (0.688657ms)
+✔ delivery-train docs: the post-merge section and CONTRIBUTING say what a merged train delivers and how a release rides it (3.007707ms)
+✔ helper-conductor D-38 bound 4: the whole way in trunk-auto with the checks green at the read: depart, push-train, open-train-pr, merge-train, the close and clean steps, train-nothing; calls.log holds one pr merge with exactly --merge --match-head-commit <head> --body <text>, no --auto and no --admin; the drive's steps hold no push-train between the CLEAN read and the merge, origin's train/<n> just before the merge is <head>; git log -1 --format=%B of origin/main's merge commit holds the body, and origin/main's openspec/trains/<n>.md is the record the departure wrote (36187.210461ms)
+✔ helper-conductor D-38 bound 4: the whole way in trunk-auto with a check running at the read: enable-auto-merge, GitHub's merge, and origin/main's merge commit body holds no direct-merge line (35606.730559ms)
+✔ delivery-train AC-12: the real run (269470.239555ms)
+ℹ tests 109
+ℹ suites 0
+ℹ pass 107
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 751209.546186
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:393:1
+✖ delivery-train leave-checks T22a: a --why followed by an option of depart has no reason and is refused, the option not read as the reason, with no gh call and no lock (38.53408ms)
+  AssertionError [ERR_ASSERTION]: --leave 12 --why --update --lang en
+  + actual - expected
+  
+    [
+  +   1,
+  -   2,
+      {
+  +     lock: '/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-cIkQN3/.git/devkit/train.lock',
+  +     reply: 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file (/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-cIkQN3/.git/devkit/train.lock) or wait: after six hours a new departure takes it over.',
+  +     result: 'running',
+  -     error: '--leave 12: --why has no reason (the next argument is the option --update)',
+  -     reply: 'The departure was refused, and nothing was built: --leave 12: --why has no reason (the next argument is the option --update).',
+  -     result: 'refused',
+        version: 1
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-leave-argument-checks/plugins/openspec/hooks/delivery-train-after.test.mjs:410:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, { version: 1, result: 'running', lock: '/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-cIkQN3/.git/devkit/train.lock', reply: 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file (/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-cIkQN3/.git/devkit/train.lock) or wait: after six hours a new departure takes it over.' } ],
+    expected: [ 2, { version: 1, result: 'refused', error: '--leave 12: --why has no reason (the next argument is the option --update)', reply: 'The departure was refused, and nothing was built: --leave 12: --why has no reason (the next argument is the option --update).' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/delivery-train-after.test.mjs:423:1
+✖ delivery-train leave-checks T22b: depart() refuses a number given twice in leave with the command line's text, checked in leave order, with no gh call and no lock (36.329844ms)
+  AssertionError [ERR_ASSERTION]: en
+  + actual - expected
+  
+    {
+  +   code: 1,
+  -   code: 2,
+      out: {
+  +     lock: '/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-06NEkT/.git/devkit/train.lock',
+  +     reply: 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file (/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-06NEkT/.git/devkit/train.lock) or wait: after six hours a new departure takes it over.',
+  +     result: 'running',
+  -     error: '--leave 12 is given twice',
+  -     reply: 'The departure was refused, and nothing was built: --leave 12 is given twice.',
+  -     result: 'refused',
+        version: 1
+      }
+    }
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-leave-argument-checks/plugins/openspec/hooks/delivery-train-after.test.mjs:431:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { code: 1, out: { version: 1, result: 'running', lock: '/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-06NEkT/.git/devkit/train.lock', reply: 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file (/var/tmp/devkit-suite-1qNi7y/38/devkit-deliver-06NEkT/.git/devkit/train.lock) or wait: after six hours a new departure takes it over.' } },
+    expected: { code: 2, out: { version: 1, result: 'refused', error: '--leave 12 is given twice', reply: 'The departure was refused, and nothing was built: --leave 12 is given twice.' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: FAIL 751.5s
+FAIL 751.5s plugins/openspec/hooks/delivery-train-after.test.mjs
+suite: 1 files, 109 tests, 107 pass, 2 fail, 751.5s, concurrency 3

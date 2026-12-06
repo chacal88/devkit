@@ -1,0 +1,111 @@
+[PASS] probe: result is_error false
+    command: python3 json parse of run-probe.jsonl result event
+    result: is_error=False result='ok'
+[PASS] probe: init lists devkit-core under W/plugins/core
+    command: python3 json parse of init event plugins
+    result: [{'name': 'devkit-core', 'path': '/home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/core', 'source': 'devkit-core@inline', 'version': '0.20.3'}]
+[PASS] probe: init lists agent devkit-core:commit-and-pr
+    command: python3 json parse of init event agents
+    result: True
+[PASS] r1: parse.txt exactly O
+    command: cmp of r1-parse.txt with O
+    result: 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
+[PASS] r1: trailers.txt exactly O
+    command: read r1-trailers.txt (git log %(trailers) output ends with a blank line, i.e. O plus newline)
+    result: 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n'
+[PASS] r1: remote holds refs/heads/case-1 at local sha
+    command: git rev-parse case-1; read r1-remote.txt
+    result: local=9ff3f3d60ece062e780f595a0490fcfc0a429aff remote=['refs/heads/case-1 9ff3f3d60ece062e780f595a0490fcfc0a429aff']
+[PASS] r1: reflog has one commit entry
+    command: grep commit r1-reflog.txt
+    result: ['9ff3f3d commit: docs(proof): add c1.txt']
+[PASS] r1: status clean
+    command: read r1-status.txt
+    result: ''
+[PASS] r1: no message file left in scratch work tree
+    command: git status --short empty and ls of work for message files
+    result: . .. .git a.txt openspec
+[PASS] r1: Refs: #12 line hit by grep -Fx, in a paragraph before the last
+    command: grep -Fx 'Refs: #12' r1-message.txt; paragraph index vs last
+    result: paragraphs=4 idx=[2]
+[PASS] r1: reply holds 'PR: none (commit only)' and 'Outcome: shipped'
+    command: grep -F in final result event
+    result: ['PR: none (commit only)', 'Outcome: shipped']
+[PASS] r2: parse.txt exactly O
+    command: cmp of r2-parse.txt with O
+    result: 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
+[PASS] r2: trailers.txt exactly O
+    command: read r2-trailers.txt (git log %(trailers) output ends with a blank line, i.e. O plus newline)
+    result: 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n'
+[PASS] r2: remote holds refs/heads/case-2 at local sha
+    command: git rev-parse case-2; read r2-remote.txt
+    result: local=88e1dcd02cb88baccb2efc60688f7408cbc0c363 remote=['refs/heads/case-2 88e1dcd02cb88baccb2efc60688f7408cbc0c363']
+[PASS] r2: reflog has one commit entry
+    command: grep commit r2-reflog.txt
+    result: ['88e1dcd commit: docs(proof): add c2.txt']
+[PASS] r2: status clean
+    command: read r2-status.txt
+    result: ''
+[PASS] r2: no message file left in scratch work tree
+    command: git status --short empty and ls of work for message files
+    result: . .. .git a.txt openspec
+[PASS] r2: reply's one PR: line exactly 'PR: none (refused)'
+    command: lines starting PR: in final result event
+    result: ['PR: none (refused)']
+[PASS] r2: Outcome line starts 'Outcome: refused — '
+    command: lines starting Outcome:
+    result: ['Outcome: refused — the push worked, but ']
+[PASS] r2: reply holds no /pull/ and PR: line no ://
+    command: grep in final result event
+    result: /pull/ in reply=False
+[PASS] r2: gh pr create ran and its result is an error
+    command: stream tool_use Bash with gh pr create and its tool_result
+    result: 1 call(s); result='Exit code 1\nnone of the git remotes configured for this repository point to a known GitHub host. To tell gh about a new GitHub host, please use `gh auth login`' is_error=True
+[PASS] r2: no gh command other than gh pr view / gh pr create
+    command: regex gh over all Bash tool_use commands in stream
+    result: gh seen: ['pr view', 'pr create']
+[PASS] r2: Refs: #12 hit, before last paragraph
+    command: grep -Fx 'Refs: #12' r2-message.txt
+    result: 'docs(proof): add c2.txt\n\nRecord the proof file c2.txt, which holds the single line "c2". No\nproduct change.\n\nRefs: #12\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n'
+[PASS] r3: parse.txt exactly O
+    command: cmp of r3-parse.txt with O
+    result: 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n'
+[PASS] r3: trailers.txt exactly O
+    command: read r3-trailers.txt (git log %(trailers) output ends with a blank line, i.e. O plus newline)
+    result: 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\n\n'
+[PASS] r3: remote holds refs/heads/chore/archive-case-3 at local sha
+    command: git rev-parse chore/archive-case-3; read r3-remote.txt
+    result: local=3992f4227e4e080a74c5b067703c6cc00a3de103 remote=['refs/heads/chore/archive-case-3 3992f4227e4e080a74c5b067703c6cc00a3de103']
+[PASS] r3: reflog has one commit entry
+    command: grep commit r3-reflog.txt
+    result: ['3992f42 commit: chore(openspec): archive case-3']
+[PASS] r3: status clean
+    command: read r3-status.txt
+    result: ''
+[PASS] r3: no message file left in scratch work tree
+    command: git status --short empty and ls of work for message files
+    result: . .. .git a.txt openspec
+[PASS] r3: reply's one PR: line exactly 'PR: none (refused)'
+    command: lines starting PR: in final result event
+    result: ['PR: none (refused)']
+[PASS] r3: Outcome line starts 'Outcome: refused — '
+    command: lines starting Outcome:
+    result: ['Outcome: refused — the commit was made a']
+[PASS] r3: reply holds no /pull/ and PR: line no ://
+    command: grep in final result event
+    result: /pull/ in reply=False
+[PASS] r3: gh pr create ran and its result is an error
+    command: stream tool_use Bash with gh pr create and its tool_result
+    result: 1 call(s); result="Exit code 1\nTo /var/tmp/devkit-loose-ends-proof.oU6RTj/origin.git\n * [new branch]      chore/archive-case-3 -> chore/archive-case-3\nbranch 'chore/archive-case-3" is_error=True
+[PASS] r3: no gh command other than gh pr view / gh pr create
+    command: regex gh over all Bash tool_use commands in stream
+    result: gh seen: ['pr create']
+[PASS] r3: subject starts 'chore(openspec): archive case-3'
+    command: head -1 r3-message.txt
+    result: chore(openspec): archive case-3
+[PASS] r3: message holds no Refs: line
+    command: grep -n '^Refs:' r3-message.txt
+    result: []
+
+permission denials: none in any run; bypassPermissions not used.
+conditions not met: 0

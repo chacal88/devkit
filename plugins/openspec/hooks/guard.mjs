@@ -1128,6 +1128,17 @@ async function judgeTrainHeads(trainHeads) {
   }
 }
 
+// The owner's roadmap-line pull request: the head differs from the default branch only by roadmap files (`isRoadmapFile`, the one list the roadmap reader uses). A head that cannot
+// be compared, an empty diff or any other file reads as false, so the pull request is judged as before.
+function roadmapOnlyHead(root, head) {
+  const base = defaultRef(root);
+  if (!base || !head) return false;
+  try {
+    const files = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', `${base}...${head}`]).split('\0').filter(Boolean);
+    return files.length > 0 && files.every(isRoadmapFile);
+  } catch { return false; }
+}
+
 function prViolation(root, ch) {
   if (ch.ambiguous) return `several active OpenSpec changes (${ch.ambiguous.join(', ')}); name the branch after the change before opening the PR.`;
   const dir = changeDir(root, ch.name);
@@ -1881,6 +1892,8 @@ function guardBash(input) {
       trainHeads.push({ root, n: head.slice('train/'.length) });
       continue;
     }
+    // A pull request that changes only roadmap files is the owner's roadmap-line pull request: no change's reviews are asked of it, whatever changes are active.
+    if (root && optedIn(root) && roadmapOnlyHead(root, head)) continue;
     const ch = root && optedIn(root) && changeAt(root);
     if (!ch) continue;
     const v = prViolation(root, ch);
