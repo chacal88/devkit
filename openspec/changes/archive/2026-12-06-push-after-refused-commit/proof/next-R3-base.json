@@ -1,0 +1,43 @@
+devkit-run: push-after-refused-commit
+devkit-end: push-after-refused-commit blocked
+{
+  "version": 1,
+  "change": "push-after-refused-commit",
+  "script": "devkit",
+  "root": "/var/tmp/devkit-refused-proof.botfsb/R3/main/.claude/worktrees/chore-archive-push-after-refused-commit",
+  "branch": "chore/archive-push-after-refused-commit",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": null,
+  "stageTitle": null,
+  "role": null,
+  "skills": [],
+  "end": {
+    "state": "blocked",
+    "why": "archive-failed"
+  },
+  "params": {
+    "id": "push-after-refused-commit",
+    "why": "archive-failed"
+  },
+  "reply": "The change push-after-refused-commit stopped: a step of the archive failed. Nothing more runs until this is sorted out.",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": null,
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "archive-failed",
+      "text": "a step of the archive failed"
+    },
+    "stage": null,
+    "stageTitle": null,
+    "phase": null,
+    "stageIcon": null,
+    "stateIcon": "⛔",
+    "title": "⛔ push-after-refused-commit"
+  },
+  "sessionTitle": "⛔ push-after-refused-commit"
+}

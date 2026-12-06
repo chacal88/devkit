@@ -20,7 +20,7 @@ import {
 } from './change-loop.mjs';
 import {
   HERE, LOOP, TDD, COMMIT, PLANNER, read, configRepo, shape, says, build, next, parsed, check, deliveredChange, startRun, body, titleEn, whereNext,
-  snapshot, addChange, devkitRepo, WAIT, waited, PLAN_UP_TO_TASKS, IDENT, READINESS, VERIFIER,
+  snapshot, addChange, devkitRepo, WAIT, waited, PLAN_UP_TO_TASKS, IDENT, READINESS, VERIFIER, buildRep, pmvFacts,
 } from './change-loop-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
 
@@ -535,6 +535,39 @@ test('change-loop decide: B14b offline, only the merge-setup stop reads as GitHu
   assert.deepEqual(shape(setup), ['end', 'waiting-on-github', 'waiting-github', 1]);
   assert.equal(setup.params.what, 'silent');
   assert.equal(setup.detail.error, reason);
+});
+
+// push-after-refused-commit D-10. Invariant: a delivery row that holds a refused commit ends the run blocked, naming the commit, before
+// any action of the build part. Layer: `decide`. Suite: this file.
+const REFUSED_SHA = `a1b2c3d${'0'.repeat(33)}`;
+const refusedRow = () => rowOf('blocked', { why: 'refused-commit', sha: REFUSED_SHA });
+const heldBy = (a, label) => assert.deepEqual(shape(a), ['end', 'blocked', 'refused-commit', 2], label);
+
+test('push-after-refused-commit T16 a refused commit ends blocked, and the reply names the commit in each language with no command', () => {
+  const replies = ['en', 'pt-BR'].map((lang) => {
+    const a = build(refusedRow(), {}, { lang });
+    heldBy(a, lang);
+    assert.equal(a.reply, says('blocked', { why: 'refused-commit', sha: 'a1b2c3d' }, lang), lang);
+    assert.doesNotMatch(a.reply, /`|\bgit /, lang);
+    return a.reply;
+  });
+  assert.notEqual(replies[0], replies[1]);
+});
+
+test('push-after-refused-commit T17 the refused commit wins over a unit-tests stage, over taking a place and over the check of a merge', () => {
+  const unit = { rep: buildRep({ next: nextOf(FLOWS.devkit, 'unit-tests', 'no-file', { stage: 'unit-tests' }) }) };
+  heldBy(run({ ...unit, facts: { row: refusedRow() } }), 'unit-tests');
+  const place = { place: { taken: false, held: 0, places: 2, machine: 'avel' } };
+  heldBy(build(refusedRow(), place), 'take-place');
+  heldBy(build(refusedRow(), pmvFacts()), 'merge-check');
+  const over = (step) => ({ ...rowOf(step), delivered: { next: refusedRow().next } });
+  heldBy(build(over('implement'), place), 'take-place, under an override of the row');
+  heldBy(build(over('push'), pmvFacts()), 'merge-check, under an override of the row');
+});
+
+test('push-after-refused-commit T18 a refused commit under an override of the delivery row still holds, and a blocked row with no why stays a pull request problem', () => {
+  heldBy(build({ ...rowOf('renumber-adr'), delivered: { next: refusedRow().next } }), 'renumber-adr');
+  assert.deepEqual(shape(build(rowOf('blocked'))), ['end', 'blocked', 'pr-problem', 2]);
 });
 
 test('change-loop decide: B15 an archived change at the delivery checker ends archived', () => {

@@ -353,6 +353,38 @@ export function headInBase(root, facts) {
   return Boolean(tip) && gitOk(root, ['merge-base', '--is-ancestor', facts.head, tip]);
 }
 
+// The folder of the git common directory where the commit agent marks a commit it refused (push-after-refused-commit D-1): one file
+// per commit, named with its full sha, holding the missing attribution lines.
+export const REFUSED_DIR = 'devkit-refused';
+const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+// The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
+// `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
+// folder that cannot be listed may hold a marker, so it throws.
+export function refusedCommits(root, refs = ['HEAD']) {
+  let common = '';
+  try { common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(); } catch { /* not a repository */ }
+  if (!common) return [];
+  const dir = join(common, REFUSED_DIR);
+  let names;
+  try {
+    names = readdirSync(dir);
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw new Error(`cannot read the refusal markers in ${dir}: ${error.code}`);
+  }
+  const marked = new Set(names.filter((name) => FULL_SHA.test(name)));
+  if (!marked.size) return [];
+  const tips = refs.flatMap((ref) => { try { return [git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).trim()]; } catch { return []; } }).filter(Boolean);
+  if (!tips.length) return [];
+  const remoteTips = [...new Set(git(root, ['for-each-ref', '--format=%(objectname)', 'refs/remotes']).split('\n').filter(Boolean))];
+  const unpushed = git(root, ['rev-list', ...tips, ...remoteTips.map((sha) => `^${sha}`)]).split('\n').filter(Boolean);
+  const linesOf = (sha) => {
+    try { return readFileSync(join(dir, sha), 'utf8').split('\n').map((line) => line.trimEnd()).filter(Boolean); } catch { return []; }
+  };
+  return unpushed.filter((sha) => marked.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
+}
+
 // The paths that differ between the merge base of `tip` and `head` and the head, both sides of a move included, less the release
 // files (stale-only-on-own-files D-2). Throws as git does when there is no merge base. The one command both the staleness rule
 // (`ownFiles`) and the selective test run (`branchOwnPaths`) read.
@@ -3148,6 +3180,13 @@ export function nextStep(state) {
   const it = (n) => state.items[n - 1];
   const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
 
+  // R0 (push-after-refused-commit D-4): a commit the commit agent refused and no remote holds stops every step, the archive's
+  // included, until the owner rewrites it, pushes it by hand or deletes its marker; nothing here writes or deletes the marker.
+  if (state.refused?.length) {
+    const named = state.refused.map(({ sha, lines }) => `${sha.slice(0, 7)} (missing ${lines.length ? lines.join('; ') : 'no line recorded'})`).join(', ');
+    return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused });
+  }
+
   const merge = state.ship === 'merge';
   const train = state.train ?? null;
   const allMet = state.items.every((i) => i.status === 'met');
@@ -3463,6 +3502,9 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const mergedLeft = delivery.merged && !delivery.delivered && delivery.left.length && !forced && !delivery.unreadMerge
     ? { number: fetched.pr?.number ?? fetched.mergedBefore, tasks: delivery.left }
     : null;
+  // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
+  // `two-prs` change before its merge the support branch too.
+  const refused = refusedCommits(root, ['HEAD', ...(two && !postMerge ? [`refs/heads/${id}-${testBranch}`] : [])]);
   const common = {
     id,
     schema,
@@ -3474,6 +3516,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     mergedLeft,
     forced,
     unreadMerge: delivery.unreadMerge,
+    ...(refused.length ? { refused } : {}),
     ...(merge ? { setup: mergeSetup(gh, root, trainOn ? 'merge' : mergeMethod, repo) } : {}),
   };
   // The facts of the two-pull-request delivery (D-4): the base is the repository's default branch, the pull request to the test

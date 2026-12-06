@@ -439,6 +439,7 @@ export const MESSAGES = {
     'blocked-why.cannot-accept': 'the decision records could not be marked accepted ({error})',
     'blocked-why.merge-defect': 'the merge of the base at {sha} left the plan failing its check {attempt} times in a row; fix the plan by hand, then resume',
     'blocked-why.merge-check-failed': 'the check of the plan after the merge of the base could not run ({error})',
+    'blocked-why.refused-commit': 'the commit agent refused its commit {sha}, which lacks an attribution line it was asked to write, so nothing is pushed',
     'blocked-why.open-failed': 'the run could not open it; start it again from Claude Code with its request, /devkit change <request>',
     'blocked-why.base-conflict': 'the default branch could not be merged into it: {error}',
     'what.checks': 'the checks of the pull request',
@@ -761,6 +762,7 @@ export const MESSAGES = {
     'blocked-why.cannot-accept': 'não foi possível marcar os registros de decisão como aceitos ({error})',
     'blocked-why.merge-defect': 'o merge da base em {sha} deixou o plano falhando na verificação {attempt} vezes seguidas; corrija o plano à mão e retome',
     'blocked-why.merge-check-failed': 'a verificação do plano após o merge da base não pôde rodar ({error})',
+    'blocked-why.refused-commit': 'o agente de commit recusou o commit {sha}, que não tem uma linha de atribuição pedida, então nada é enviado',
     'blocked-why.open-failed': 'a execução não conseguiu abri-la; comece de novo pelo Claude Code com o pedido dela, /devkit change <pedido>',
     'blocked-why.base-conflict': 'não foi possível mesclar o branch padrão nela: {error}',
     'what.checks': 'os checks do pull request',
@@ -1479,6 +1481,10 @@ export function decide(facts) {
   // -------- from the implementation to the archive: B0 to B17
   function buildPart() {
     if (endState === 'blocked') return blockedEnd(report.end);
+    // push-after-refused-commit D-6: a refused commit ends the run before any action of the build part. The checker's own step is read too
+    // (`delivered.next`): an override of the delivery row (adrClash's `renumber-adr`) may have taken its place.
+    const refusedStep = [facts.row?.next, facts.row?.delivered?.next].find((n) => n?.step === 'blocked' && n.why === 'refused-commit');
+    if (refusedStep) return blocked('refused-commit', { sha: String(refusedStep.sha).slice(0, 7) }, currentId);
     const testStage = facts.row?.next?.forced ? null : testStageStep();
     if (testStage) return testStage;
     const row = facts.row;

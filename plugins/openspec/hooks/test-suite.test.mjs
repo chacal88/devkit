@@ -1217,7 +1217,7 @@ const KEPT_HUB_READERS = {
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
     'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding',
     'delivery-train-depart', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
-    'project-loop-rounds', 'project-loop-start', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
+    'project-loop-rounds', 'project-loop-start', 'refused-commit', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
     'roadmap-named', 'train-head-gate',
@@ -2168,7 +2168,7 @@ const DIRECT_ENTRIES = {
   'deliver-check.mjs': [
     'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
-    'delivery-models-rows', 'delivery-models-support', 'release-note', 'release-tags', 'train-head-gate',
+    'delivery-models-rows', 'delivery-models-support', 'refused-commit', 'release-note', 'release-tags', 'train-head-gate',
   ],
   'flow-check.mjs': ['flow-check'],
   'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate'],
