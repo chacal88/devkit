@@ -54,7 +54,7 @@ fixture is a change whose script this checkout cannot read, which raises `FlowUs
 - AC-2: the same for a `FlowUsageError` (a change open in a worktree whose branch is not its id).
 - AC-3: the text `status` exits 0 and lists that line in the blocked block with the same reason, in pt-BR and en.
 - AC-4: any other error from the next action still stops the command.
-- AC-5: a run or tick starts nothing on that line and changes nothing else.
+- AC-5: no behaviour changes in `run` or in a tick: they claim and start as before, and the output of a conducted `run` and its tick is the same whether the line can be read or not (T18). A tick that skips an unreadable line is a follow-up, not part of this change.
 - AC-6: every other board is as without the unreadable line.
 
 ## Capabilities
@@ -68,6 +68,8 @@ None.
 - `roadmap-coordination`: adds the requirement "A roadmap line whose change cannot be read is shown
   blocked" (the boards, the run, the tick and the stop lock with such a line;
   [specs/roadmap-coordination/spec.md](specs/roadmap-coordination/spec.md)).
+
+Behaviour this change brings: the stop lock reads the roadmap again. In a run that records no task it now refuses a stop while another line is ready; before, the read failed and every stop was let through (tests T16 and T17).
 
 ## Impact
 

@@ -19,7 +19,7 @@
 - AC-2: the same for a `FlowUsageError` (a change open in a worktree whose branch is not its id).
 - AC-3: the text `status` exits 0 and lists that line in the blocked block with the same reason, in pt-BR and en.
 - AC-4: any other error from the next action still stops the command.
-- AC-5: a run or tick starts nothing on that line and changes nothing else.
+- AC-5: no behaviour changes in `run` or in a tick: they claim and start as before, and the output of a conducted `run` and its tick is the same whether the line can be read or not (T18). A tick that skips an unreadable line is a follow-up, not part of this change.
 - AC-6: every other board is as without the unreadable line.
 
 ## Out of scope
