@@ -23,6 +23,7 @@
 //      approval.md               the main session (any change's folder)
 //      declared.json             the main session (any change's folder), through change-loop.mjs declare
 //      product code              tdd-implementer (devkit schema, once approved)
+//                                (devkit-lite from flow version 3: closed to every actor until approval.md says APPROVED)
 //      decision records          adr-author (a Markdown file in a folder named adr, adrs or decisions)
 //      test files                e2e-tester (devkit schema, once approved; a test folder or a test file name)
 // 2. Gates. Product code stays closed until readiness.md says
@@ -541,7 +542,7 @@ const STAGE_KEYS = ['id', 'source', 'file', 'role', 'skills', 'helpers', 'part',
 const SETTING_PATH = /^[A-Za-z][\w-]*(\.[A-Za-z][\w-]*)*$/;
 // The newest flow version this reader knows for each shipped script (jira-entry-followups D-3). A flow.json above it is refused with the
 // update to make; a script outside this list (a project's own) has no ceiling. A change to a shipped flow.json raises its entry with the file.
-export const FLOW_VERSIONS = Object.freeze({ devkit: 2, 'devkit-lite': 2, 'devkit-project': 1 });
+export const FLOW_VERSIONS = Object.freeze({ devkit: 2, 'devkit-lite': 3, 'devkit-project': 1 });
 const RELEASE_NUMBER = /^\d+\.\d+\.\d+$/;
 export const FLOW_LANGS = ['en', 'pt-BR'];
 
@@ -661,6 +662,20 @@ export function changeDeclaresOrInstalled(root, dir, stageId) {
   try { return changeDeclares(root, dir, stageId); } catch (e) {
     if (!(e instanceof FlowUsageError)) throw e;
     return schemaHasArtifact(root, changeSchemaAt(root, dir), stageId);
+  }
+}
+
+// The short script's plan approval (lite-plan-approval D-0): the flow a change follows is the `devkit-lite` script's and declares an `approval`
+// stage (flow version 3 on). Another script's flow with an approval and no readiness is not reached.
+export function isLiteApprovalFlow(flow) {
+  return flow?.script === 'devkit-lite' && flow.stages.some((s) => s.id === 'approval');
+}
+
+// isLiteApprovalFlow for a reader that holds the change's folder only; an unreadable flow reads as no approval stage (fail open, ADR 0011).
+export function asksLiteApproval(root, dir) {
+  try { return isLiteApprovalFlow(changeFlow(root, dir).flow); } catch (e) {
+    if (!(e instanceof FlowUsageError)) throw e;
+    return false;
   }
 }
 
@@ -785,7 +800,7 @@ function violationFor(root, ch, actor, c, rel) {
     return isDecisionRecord(rel) ? null : `adr-author writes only the project's decision records (a Markdown file in a folder named adr, adrs or decisions), not ${rel}.`;
   }
   const schema = changeSchema(root, ch.name);
-  if (!changeDeclaresOrInstalled(root, changeDir(root, ch.name), 'readiness')) return null; // devkit-lite and friends; a hook never blocks on an unreadable pin (ADR 0011)
+  if (!changeDeclaresOrInstalled(root, changeDir(root, ch.name), 'readiness')) return liteApprovalViolation(root, ch.name); // devkit-lite and friends; a hook never blocks on an unreadable pin (ADR 0011)
   const status = readValue(join(changeDir(root, ch.name), 'readiness.md'), 'Status');
   if (status !== 'APPROVED') {
     return `change "${ch.name}" has no approved readiness (Status: ${status || 'missing'}). Product code stays closed until the plan-readiness-reviewer agent writes "- Status: APPROVED" in openspec/changes/${ch.name}/readiness.md. Run: openspec status --change ${ch.name}`;
@@ -797,6 +812,15 @@ function violationFor(root, ch, actor, c, rel) {
     return `in schema ${schema}, product code is written by the tdd-implementer agent, one phase at a time. Dispatch it with the Agent tool (subagent_type devkit-core:tdd-implementer).`;
   }
   return null;
+}
+
+// The short script's plan approval (lite-plan-approval D-8): on a change that follows flow version 3 of `devkit-lite`, product code is closed to the main
+// session and every agent until approval.md says "- Status: APPROVED"; the digest is the loop's and the checkers' to read. Any other change reads null.
+function liteApprovalViolation(root, name) {
+  if (!asksLiteApproval(root, changeDir(root, name))) return null;
+  const status = readValue(join(changeDir(root, name), 'approval.md'), 'Status');
+  if (status === 'APPROVED') return null;
+  return `change "${name}" has no recorded plan approval (Status: ${status || 'missing'}). Product code stays closed until the owner's approval is recorded in openspec/changes/${name}/approval.md. Run: openspec status --change ${name}`;
 }
 
 // Why `actor` may not write `file` now, or null.

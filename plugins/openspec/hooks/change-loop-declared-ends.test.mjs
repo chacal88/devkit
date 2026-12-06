@@ -10,7 +10,7 @@
 // loads before an export it tests exists; every folder it makes goes through test-tmp.mjs (by the fixtures' helpers).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { tmpFolder } from './test-tmp.mjs';
@@ -817,8 +817,8 @@ test('coordinator-loop-fixes AC-11 T82 Waiting on GitHub holds the host-monitor 
 });
 
 // ---------------------------------------------------------------- AC-15, AC-16: the two devkit-lite decisions, recorded only (D-12)
-// Invariant: docs/openspec-flow.md's devkit-lite section records that the script has no plan approval of its own by decision and
-// that a first-spec change follows the ordinary choice rule; the devkit-lite flow keeps the stages it had. Layer: the flow page and
+// Invariant: docs/openspec-flow.md's devkit-lite section records that the script asks no plan approval on flow versions 1 and 2 by decision (from
+// flow version 3 it asks the owner's, lite-plan-approval) and that a first-spec change follows the ordinary choice rule; the devkit-lite flow keeps the stages it had. Layer: the flow page and
 // the script's flow.json. Suite: change-loop-declared-ends.
 
 const LITE_STAGES = [
@@ -830,14 +830,19 @@ const LITE_STAGES = [
 
 test('coordinator-loop-fixes AC-15 T83 the devkit-lite section of the flow page records both decisions', () => {
   const lite = section(readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8'), '## The `devkit-lite` schema', '## The `devkit-project` schema').replace(/\s+/g, ' ');
-  assert.ok(lite.includes('`devkit-lite` has no plan approval of its own, by decision: the owner\'s message that sends the change is its go-ahead.'), 'the plan approval decision');
+  assert.ok(lite.includes('The first, that the short script asks no plan approval and takes the owner\'s message that sends the change as its go-ahead, holds for flow versions 1 and 2 only: from flow version 3 the short script asks the owner\'s plan approval (ADR [lite-plan-approval]).') || /holds for flow versions 1 and 2 only: from flow version 3 the short script asks the owner's plan approval \(ADR \d{4}\)\./.test(lite), 'the plan approval decision');
   assert.ok(lite.includes('A change that creates the project\'s first spec follows the ordinary choice rule (the `why` codes of `change-loop.mjs`, `WHY_CODES`): the first spec is not a reason of its own.'), 'the first-spec decision');
 });
 
-test('coordinator-loop-fixes AC-16 T84 the devkit-lite flow declares the same stages as before', () => {
+// lite-plan-approval AC-1, AC-5: the kept flows/2.json keeps the stages it had; flow.json (version 3) adds the owner's `approval` after `tasks`.
+test('coordinator-loop-fixes AC-16 T84 the devkit-lite flow 2 declares the same stages as before and flow 3 adds the approval after tasks', () => {
+  const approval = ['approval', 'owner', 'artifact'];
+  const three = [...LITE_STAGES.slice(0, 5), approval, ...LITE_STAGES.slice(5)];
   for (const root of [join(REPO_ROOT, 'plugins', 'openspec', 'schemas'), join(REPO_ROOT, 'openspec', 'schemas')]) {
+    const two = JSON.parse(readFileSync(join(root, 'devkit-lite', 'flows', '2.json'), 'utf8'));
+    assert.deepEqual(two.stages.map((s) => [s.id, s.role, s.source]), LITE_STAGES, `${root} flows/2.json`);
     const flow = JSON.parse(readFileSync(join(root, 'devkit-lite', 'flow.json'), 'utf8'));
-    assert.deepEqual(flow.stages.map((s) => [s.id, s.role, s.source]), LITE_STAGES, root);
+    assert.deepEqual(flow.stages.map((s) => [s.id, s.role, s.source]), three, `${root} flow.json`);
   }
 });
 
@@ -1197,4 +1202,55 @@ test('blocked-why-held AC-6 the devkit skill declares a hold with reply blocked 
   const line = loop.split('\n').find((l) => l.includes(command));
   assert.ok(line, 'the Loop of the devkit skill holds the command');
   assert.ok(line.includes('coordinator') && line.includes('end the turn'), line);
+});
+
+// ---------------------------------------------------------------- lite-plan-approval AC-8: the documents state the rule (D-10)
+// Invariant: the schemas, the flow page, the skills and the pack README say the short script asks the owner's plan approval from flow
+// version 3 (the citation read as `ADR [lite-plan-approval]` or `ADR \d{4}`), and no shipped file says a new short-script change has none.
+// Layer: the shipped documents and schemas. Suite: change-loop-declared-ends.
+
+const SHIPPED_ROOTS = ['plugins', 'docs', 'openspec/schemas', 'openspec/config.yaml', 'CONTRIBUTING.md', 'README.md'];
+const REFUSED = [['no separate', ' plan approval'], ['has no plan approval', ' of its own']].map((parts) => parts.join(''));
+
+function shippedFiles(path, found = []) {
+  const full = join(REPO_ROOT, path);
+  if (!existsSync(full)) return found;
+  if (!statSync(full).isDirectory()) {
+    if (/\.(md|yaml|json|mjs|sh|py)$/.test(path)) found.push(path);
+    return found;
+  }
+  for (const entry of readdirSync(full)) {
+    if (entry !== 'node_modules' && entry !== '.git') shippedFiles(`${path}/${entry}`, found);
+  }
+  return found;
+}
+
+test('lite-plan-approval AC-8 T11 the schemas, the flow page, the skills and the pack README state the short script\'s plan approval', () => {
+  for (const root of ['plugins/openspec/schemas', 'openspec/schemas']) {
+    const schema = readFileSync(join(REPO_ROOT, root, 'devkit-lite', 'schema.yaml'), 'utf8');
+    assert.match(schema, /^ {2}- id: approval$/m, `${root} declares the approval artifact`);
+    assert.match(schema, /flow version 3/, `${root} says from which flow version`);
+  }
+  const flow = readFileSync(join(REPO_ROOT, 'docs', 'openspec-flow.md'), 'utf8').replace(/\s+/g, ' ');
+  for (const part of [
+    'both scripts ask the owner\'s plan approval before the implementation, `devkit-lite` from its flow version 3',
+    'tasks ─▶ approval (owner) ─▶ apply',
+    'From flow version 3 on it stops for the owner\'s plan approval once the tasks are written',
+    '`devkit-lite` is at version 3 from the release of the change `lite-plan-approval` on',
+    'A version shipped by a change that carries a release note names no `readerRelease`',
+  ]) assert.ok(flow.includes(part), `the flow page says: ${part}`);
+  assert.ok(/ADR (\[lite-plan-approval\]|\d{4})\)/.test(flow), 'the flow page cites the decision record');
+  assert.ok(flow.includes('has no recorded plan approval'), 'the troubleshooting table has the guard\'s message');
+  const ship = readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8');
+  assert.ok(ship.includes('`devkit-lite` schema on flow version 3 or later: the go-ahead is the owner\'s plan approval recorded in `approval.md`'), 'ship-change: the go-ahead');
+  assert.ok(ship.includes('`next.readiness` is null'), 'ship-change: the lite variant of the row');
+  assert.ok(skillText().includes('`detail.readiness` is null'), 'the devkit skill: the owner gates');
+  assert.ok(readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'README.md'), 'utf8').includes('`approval` (owner, from flow version 3)'), 'the pack README');
+});
+
+test('lite-plan-approval AC-8 T11 no shipped file says a new short-script change has no plan approval', () => {
+  assert.equal(REFUSED.length, 2);
+  const hits = SHIPPED_ROOTS.flatMap((root) => shippedFiles(root))
+    .filter((file) => REFUSED.some((phrase) => readFileSync(join(REPO_ROOT, file), 'utf8').includes(phrase)));
+  assert.deepEqual(hits, []);
 });

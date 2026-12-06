@@ -1,0 +1,14 @@
+# the planner revises the plan (simulated by the conductor: proposal edit committed)
+$ next --view compozy
+{"kind":"agent","stage":"approval","agent":"change-planner","step":"","progress_key":"end/waiting-for-owner/waiting-approval/approval","brief":"Change lite-d (devkit-lite script), stage approval: the owner did not approve the plan and asked: `drop the export of dates`; revise the plan. Work only in /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d on branch lite-d; every file path is absolute under it; start every...","question":""}
+$ record-approval --change lite-d --words "Approved, go on" --lang en
+{"version":1,"error":"the run does not ask for the approval now (it asks for agent): nothing was written or run","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+change-loop: the run does not ask for the approval now (it asks for agent): nothing was written or run
+exit 3
+cat: openspec/changes/lite-d/approval.md: No such file or directory
+$ next --view compozy
+{"kind":"agent","stage":"approval","agent":"change-planner","step":"","progress_key":"end/waiting-for-owner/waiting-approval/approval","brief":"Change lite-d (devkit-lite script), stage approval: the owner did not approve the plan and asked: `drop the export of dates`; revise the plan. Work only in /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d on branch lite-d; every file path is absolute under it; start every...","question":""}
+$ record-approval again (the run no longer asks)
+{"version":1,"error":"the run does not ask for the approval now (it asks for agent): nothing was written or run","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+change-loop: the run does not ask for the approval now (it asks for agent): nothing was written or run
+exit 3
