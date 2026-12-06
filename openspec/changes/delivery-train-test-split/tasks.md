@@ -17,8 +17,10 @@ is under 8 and no suite file runs while `/var/tmp/devkit-suite/whole-suite.lock`
 
 ## Plan approval
 
-Pending: the coordinator session approves for the owner (its go message: lean gates; sibling lines edit
-`train-loop.mjs` and its tests, so it orders the implementers).
+Approved on 2026-12-06 by the coordinator session, to which the owner delegated the plan approval. Its words:
+`Plan approved by the coordinator (plan approval delegated by the owner), and you go first in the order`.
+Condition: keep `delivery-train-fixtures.mjs` unedited if a helper can stay with the single part that uses it; if a
+helper really is shared by two parts, ask the coordinator before moving it (it schedules the two whole-suite runs).
 
 | Id | Slug | Tasks |
 |---|---|---|
