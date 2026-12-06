@@ -6,7 +6,7 @@
 ### Requirement: A verdict file is read from its first Verdict line
 **Reason**: it names the plan-audit reader of the conduct checker, and its scenario "The plan audit"
 asserts that reader; the conduct checker, its dependency rows and its only reader of `audit.md` are
-removed with `conduct-check.mjs` (ADR [coordination-cleanup]). OpenSpec cannot drop a scenario under
+removed with `conduct-check.mjs` (ADR 0049). OpenSpec cannot drop a scenario under
 MODIFIED, so the requirement is replaced by "A verdict file is read from its first Verdict line by
 every checker" below.
 **Migration**: none; the delivery checker, the `devkit-reviews` check and the hook on

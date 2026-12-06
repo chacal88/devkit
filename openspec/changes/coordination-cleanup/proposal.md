@@ -3,7 +3,7 @@
 
 Change: `coordination-cleanup` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (source: [requirements.md](requirements.md); decisions: [decisions.md](decisions.md), the record
-`docs/adr/coordination-cleanup.md`, cited ADR [coordination-cleanup]; the how: [design.md](design.md);
+`docs/adr/0049-coordination-cleanup.md`, cited ADR 0049; the how: [design.md](design.md);
 release: [release.md](release.md)). Plan base: the branch at `e6493c37`, opened on `origin/main` at
 `34c1fdf5` (train 49); no fetch was made for this plan.
 
@@ -29,7 +29,7 @@ loop still imports.
   44 live tests move to `delivery-row.test.mjs` and `delivery-row-release.test.mjs` with their
   assertions unchanged; 92 tests of the removed code are deleted, each listed in `design.md` D-6 with
   the invariant it kept and why it no longer exists. No compatibility layer
-  (ADR [coordination-cleanup], decisions 1 to 3).
+  (ADR 0049, decisions 1 to 3).
 - **BREAKING (for an older installed kit)** the `devkit-kit conduct-check` subcommand is removed from
   `plugins/compozy/kit/templates/bin/devkit-kit` and `.compozy/bin/devkit-kit`; the kit manifest is
   re-rendered: the resolver's hash and, because `origin/main` `4cdd24e1` carries them stale, the
@@ -45,7 +45,7 @@ loop still imports.
 - The `devkit-panel` description in `plugins/panel/.claude-plugin/plugin.json` and
   `.claude-plugin/marketplace.json` (and the generated `docs/catalog.md`) says read-only panels and
   names no button that fills the prompt.
-- `deliver-check.mjs` stays whole (ADR [coordination-cleanup], decision 4); the documents say what it
+- `deliver-check.mjs` stays whole (ADR 0049, decision 4); the documents say what it
   still serves.
 - Documents (D-11): `docs/coordination-design.md`, `docs/openspec-flow.md`, `docs/compozy-kit.md`,
   `CONTRIBUTING.md`, the READMEs of the openspec, compozy and panel packs; dated Notes in ADRs 0006,
@@ -120,7 +120,7 @@ None.
   repository's `.compozy/bin/devkit-kit` and `.compozy/kit-manifest.json` re-rendered.
 - Repository: `scripts/check.py`, `docs/catalog.md` (generated), `.claude-plugin/marketplace.json`,
   `CONTRIBUTING.md`, `docs/coordination-design.md`, `docs/openspec-flow.md`, `docs/compozy-kit.md`, five
-  ADR Notes, the new ADR [coordination-cleanup] (numbered at the merge).
+  ADR Notes, the new ADR 0049 (numbered at the merge).
 - Consumer projects: none. Their CI downloads `guard.mjs`, `deliver-check.mjs` and `merge-setup.mjs`
   (`plugins/openspec/skills/devkit/templates/devkit-reviews.yml:20-23`), none of which names the
   deleted file (`design.md` D-9).
@@ -131,4 +131,4 @@ None.
   the panel pack's `plugin test`; the two whole-suite runs CONTRIBUTING.md asks of a fixtures-module
   change; `openspec validate coordination-cleanup --type change --strict`.
 - Decisions cited: ADR 0010 (decision 7), ADR 0024, ADR 0034, ADR 0042, ADR 0044, ADR 0046 (the
-  `train head` row, handed by the loop since this change adds a record), ADR [coordination-cleanup].
+  `train head` row, handed by the loop since this change adds a record), ADR 0049.

@@ -5,7 +5,7 @@
 
 ### Requirement: The conductor numbers a noted change only through the release step
 **Reason**: "the conductor" here is the conduct checker, removed with `conduct-check.mjs`
-(ADR [coordination-cleanup]); its rows now come from the change loop's delivery row, and the word
+(ADR 0049); its rows now come from the change loop's delivery row, and the word
 would read as the roadmap conductor of ADR 0044. OpenSpec cannot rename and reword a requirement in
 one MODIFIED block, so it is replaced by "The delivery row numbers a noted change only through the
 release step" below.
