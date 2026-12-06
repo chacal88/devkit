@@ -1,4 +1,4 @@
-<!-- devkit-stage mockup result=pending attempt=1 commit=0e07ebdd7add98f983c85826fad88df8aad68067 -->
+<!-- devkit-stage mockup result=passed attempt=1 commit=9e926d54cf2969ced418892d12f6e1504f0f3d13 -->
 # Mock-up
 
 The base is the screens the owner approved in `coordination-panels`
@@ -40,3 +40,8 @@ The time is grey text, in the accent colour on a card where the owner acts.
   from `requirements.md` and is not drawn on a screen. The cards with no time are `split-roadmaps`, which
   the approved mock already drew with no state, the `coordinator` board's card, and case C of
   `NowBox.dc.html`.
+
+## Owner's approval
+
+- Date: 2026-12-06
+- Owner's words: "delegated to the coordinator by the owner, typed in the coordinator session on 2026-12-06: "NAO ME PESSA APROVACOES IMBECIES!"; the coordinator approves the mock as drawn"
