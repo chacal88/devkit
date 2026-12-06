@@ -1,5 +1,3 @@
-commit 54f7885baa9159bf15c6e82eff9c56ddfef6789e
-$ claude plugin validate .
 Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/.claude-plugin/marketplace.json
 
 Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/panel/hooks/hooks.json
@@ -17,4 +15,3 @@ Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/evidence-variant-nee
   ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
 
 ✔ Validation passed
-exit 0
