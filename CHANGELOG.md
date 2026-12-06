@@ -1,5 +1,60 @@
 # Changelog
 
+## 0.67.7 — the implementer commits the base merge of a train hand-off and ends with a stated line
+
+- **devkit-openspec** 0.62.6: the loop's `fix-train-head` and `rejoin-train` briefs and their `ship-change`
+  rows ask `devkit-core:tdd-implementer` to commit the merge of the base it makes, once its conflicts
+  are resolved, and only it: no other commit, no push, every other fix left uncommitted for the
+  loop's `commit` step. A merge it cannot commit ends in
+  `Outcome: failure — the merge is not committed: <why>`, never routed around, and the last line is
+  `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`. A
+  test shows the loop reads a `failure` line followed by a sentence as a failure and a `success`
+  line followed by one as none.
+- **devkit-core** 0.20.5: `tdd-implementer` states the form of its `Outcome:` line, and that in a hand-off
+  that has it merge the base (`resolve-base-conflict`, `rejoin-train`, `fix-train-head`) it commits
+  that merge and makes no other commit, never pushing; the commits other hand-offs ask for (on the
+  support branch, and through the `resolve-release-conflict` command) stay as they were.
+- **devkit-compozy** 0.8.2: the kit's `tdd-implementer` agent is regenerated from the core one.
+
+## 0.67.6 — the planner and the verifier prove each variant a criterion names
+
+- **devkit-core** 0.20.4: the `change-planner` agent treats each alternative an acceptance criterion names
+  (a change or an archive, a list of states, types or sources) as a variant and names in the plan's
+  test table, for each variant, the test or the real run that covers it; one test serves several
+  variants only when it asserts each, and a variant no test can cover takes a real run or a named
+  command, never reading the code. The `pr-verifier` agent proves each variant with a test or a run
+  that exercises it: a variant left to reading that the environment could have proven makes the
+  criterion's row `fail:` and the outcome `defect-found`, and a variant the environment cannot
+  produce reads `no proof: <variant>: <reason>`. A criterion keeps one row, with the worst result of
+  its variants in the last cell.
+- **devkit-compozy** 0.8.1: the generated `change-planner` and `pr-verifier` seats carry the agents' new
+  text.
+- Repository: tests in `deliver-check-records.test.mjs`.
+
+## 0.67.5 — a train's own pull request passes the hook on its record, in every folder of the clone
+
+- **devkit-openspec** 0.62.5: with no live train claim and outside a tick, the `gh pr create` hook judges a
+  `train/<n>` pull request by the train's record, not by the changes active on the base. It lets the
+  pull request through when the branch `train/<n>` holds `openspec/trains/<n>.md` recording train `<n>`,
+  whatever changes are active, and refuses it with a message that names the missing, foreign or
+  unreadable record otherwise. The loop's `open-train-pr` command run at the root checkout with several
+  active change folders now gets the same verdict as in the train's worktree, where it already passed. A
+  `train/<n>` pull request with no active change and no record, which passed before, is now refused. The
+  tick's session that holds the train's live claim, and the refusals to other sessions, agents and ticks
+  without the claim, are unchanged. `guard.mjs` reads the record with `deliver-check.mjs`'s reader
+  through a dynamic import, so it keeps no static import and consumer CI downloads the same three files.
+- Repository: `docs/openspec-flow.md` states the rule in "The conductor" and in the gate table.
+
+## 0.67.4 — the roadmap boards survive a roadmap line whose change cannot be read
+
+- **devkit-openspec** 0.62.4: `roadmap-loop.mjs status --board`, `/devkit status` and the `next` of a run
+  that records no task no longer stop with exit 3 when one open line of a roadmap cannot be read here
+  (its next step fails with a usage error of the change loop or of the stage checker). Every roadmap's
+  board is printed, and that line sits under Stuck in the JSON board and under Blocked in the text
+  board, with a reason that names it and carries the error, in English and Brazilian Portuguese. The
+  line keeps its place in the run, and no run starts anything on it. Any other error still stops the
+  command. The devkit panel's roadmap view draws every board again instead of its failed-read line.
+
 ## 0.67.3 — a branch opened before the reviews workflow reached the base is updated instead of stopped
 
 - **devkit-openspec** 0.62.3: in `merge` mode, when the reviews workflow

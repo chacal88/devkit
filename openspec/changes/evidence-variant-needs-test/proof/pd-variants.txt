@@ -1,0 +1,16 @@
+docs/changes/label-kinds/design.md:13:- `label(kind)` returns `'D'` when `kind === 'draft'` and `'?'` otherwise.
+docs/changes/label-kinds/design.md:19:1. In `src/label.mjs`, add a `'published' -> 'P'` branch to `label`. Keep `'draft' -> 'D'` and the `'?'` fallback for any other value. The implementer chooses the form (a chained conditional or a small lookup map). The contract stays the same: `label(kind: string) => string`, a named ES module export.
+docs/changes/label-kinds/design.md:26:| `'draft'`     | `'D'`  |
+docs/changes/label-kinds/design.md:27:| `'published'` | `'P'`  |
+docs/changes/label-kinds/design.md:32:AC-1 names two alternatives (a draft or a published item), so it has two variants. Each one gets its own test that asserts it.
+docs/changes/label-kinds/design.md:36:| AC-1a: a draft gives `D` | `src/label.test.mjs`, test `label gives D for a draft`, asserts `label('draft') === 'D'` |
+docs/changes/label-kinds/design.md:37:| AC-1b: a published item gives `P` | `src/label.test.mjs`, test `label gives P for a published item`, asserts `label('published') === 'P'` |
+docs/changes/label-kinds/design.md:44:- **Return `'P'` for every kind that isn't a draft.** Rejected because it silently changes the label for unknown kinds, which is out of scope.
+docs/changes/label-kinds/design.md:49:- The kind string for a published item is `'published'`, in the same style as the existing `'draft'`. If callers use another spelling, the branch and AC-1b's test change together.
+docs/changes/label-kinds/proposal.md:10:`label` in `src/label.mjs` returns `D` for a draft and `?` for everything else, so a published item has no label of its own.
+docs/changes/label-kinds/proposal.md:14:- `label('published')` returns `P`.
+docs/changes/label-kinds/proposal.md:15:- `label('draft')` still returns `D`.
+docs/changes/label-kinds/proposal.md:20:- No new kinds besides `published`.
+docs/changes/label-kinds/proposal.md:38:- AC-1: label gives D for a draft or P for a published item.
+docs/changes/label-kinds/tasks.md:15:- [ ] 2.1 Write the tests first in `src/label.test.mjs`: `label gives D for a draft` (AC-1a), `label gives P for a published item` (AC-1b) and `label gives ? for an unknown kind` (regression guard), as listed in the design.md test table. Check: run `node --test` and expect it to fail, with only the AC-1b test failing. This is the red half, not a gate.
+docs/changes/label-kinds/tasks.md:16:- [ ] 2.2 Add the `'published' -> 'P'` branch to `label` in `src/label.mjs`, keeping `'draft' -> 'D'` and the `'?'` fallback. Check: `node --test` exits 0 with all three tests passing.

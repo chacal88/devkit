@@ -312,6 +312,7 @@ export const MESSAGES = {
     'line.duplicate': '{id} is also on the roadmap {name}: it stays blocked until only one of them lists it',
     'line.after-roadmap': '{id} waits for {after}, but that roadmap does not exist: it stays blocked',
     'line.after-missing': '{id} waits for {after}, but that roadmap does not list it: it stays blocked',
+    'line.unreadable': '{id} cannot be read here ({error}): it stays blocked until it can be read',
     'line.after-malformed': '{id} waits for {after}, which names no change in a form the roadmap can read: it stays blocked',
     'roadmap-drafted': 'I wrote a draft roadmap with {list}, not committed. Review it, deliver it as this project does, then call /devkit roadmap again.',
     'roadmap-drafted-empty': 'I wrote a draft roadmap with no change in it, not committed: add one line per change, deliver it, then call /devkit roadmap again.',
@@ -636,6 +637,7 @@ export const MESSAGES = {
     'line.duplicate': '{id} também está no roadmap {name}: fica bloqueada até que só um deles a liste',
     'line.after-roadmap': '{id} espera {after}, mas esse roadmap não existe: fica bloqueada',
     'line.after-missing': '{id} espera {after}, mas esse roadmap não lista essa change: fica bloqueada',
+    'line.unreadable': '{id} não pode ser lida aqui ({error}): fica bloqueada até poder ser lida',
     'line.after-malformed': '{id} espera {after}, que não nomeia uma change numa forma que o roadmap saiba ler: fica bloqueada',
     'roadmap-drafted': 'Escrevi um rascunho de roadmap com {list}, sem commit. Revise, entregue como este projeto entrega e chame /devkit roadmap de novo.',
     'roadmap-drafted-empty': 'Escrevi um rascunho de roadmap sem nenhuma change, sem commit: acrescente uma linha por change, entregue e chame /devkit roadmap de novo.',
@@ -1085,15 +1087,21 @@ export function inDelivery(report, flow, archiving) {
 // The steps that wait on the pull request of a delivery train (delivery-train D-2).
 const TRAIN_WAITS = ['on-train', 'wait-train'];
 
+// implementer-hand-off-end D-1: what the implementer commits in a train hand-off that merges the base, and its last line.
+const mergeEnd = (base) => `when you merge origin/${base} into the branch, commit that merge once its conflicts are resolved, and only it: `
+  + 'make no other commit, never push, and leave every other fix uncommitted for the loop\'s `commit` step; '
+  + 'a merge you cannot commit (the host refuses the commit, a conflict you cannot resolve) ends in `Outcome: failure — the merge is not committed: <why>`, '
+  + 'and a refusal is never routed around; your last line is `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`';
+
 // The brief of `rejoin-train` (delivery-train D-7): the change left a train; its own cycle merges the base and fixes what the record says.
 const rejoinBrief = (detail) => {
   const held = detail.why === 'held';
   const how = held ? `on the owner's request (${detail.held})` : `(${detail.why === 'red' ? 'the suite failed with it' : 'it conflicts with the train'})`;
   const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, `;
   // A held change (train-draft-boarding D-8) has no failure and no paths, and only a new head ends its entry.
-  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit`;
+  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit (the loop's \`commit\` step makes it); ${mergeEnd(detail.base)}`;
   return `train ${detail.train} took this change off ${how}: ${merge}`
-    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}`;
+    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}; ${mergeEnd(detail.base)}`;
 };
 
 // The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
@@ -1105,7 +1113,7 @@ const trainHeadBrief = (detail, id) => {
       + `${record}. The usual cause is a test that reads text the join rewrites: fix it test first so it holds on both heads, within the approved tasks. `
       + `When the output shows the failure comes from what origin/${detail.base} brought, ${merge} instead, and keep every test green`
     : `this branch conflicts with origin/${detail.base} on the simulated train head in ${(detail.paths ?? []).join(', ')}; ${record}: ${merge}, resolve those paths, and keep every test green`
-  }; the evidence is recorded again after you`;
+  }; the evidence is recorded again after you; ${mergeEnd(detail.base)}`;
 };
 // The hand-offs whose brief is written from the row's facts; every other one names its step and carries them as JSON.
 const BRIEFS = { 'rejoin-train': rejoinBrief, 'fix-train-head': trainHeadBrief };

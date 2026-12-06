@@ -1,0 +1,55 @@
+# sh real-run.sh plugins/openspec/hooks/guard.mjs train (the plan base guard.mjs, unedited) at e32690c234c41cf05aeec6671a670e72b6ea4d57
+# setup in /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y (outside the repository), real git: git version 2.50.1 (Apple Git-155)
++ git init -q -b main /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/clone
++ cd /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/clone
++ mkdir -p openspec/changes/item-g openspec/changes/item-k
++ printf 'schema: devkit\n'
++ printf 'schema: devkit\n'
++ printf 'schema: devkit\n'
++ git add -A
++ git commit -q -m initial
++ git switch -q -c train/3
++ mkdir -p openspec/changes/archive openspec/trains
++ mv openspec/changes/item-g openspec/changes/archive/2026-12-06-item-g
++ mv openspec/changes/item-k openspec/changes/archive/2026-12-06-item-k
++ printf '<!-- devkit-train n=3 base=main result=passed -->\n\n## Boarded\n\n| Order | Kind | Change | Pull request | Head | Boarded at |\n| --- | --- | --- | --- | --- | --- |\n| 1 | change | `item-g` | #81 | `1111111111111111111111111111111111111111` | 2026-12-06T10:00:00Z |\n'
++ git add -A
++ git commit -q -m 'train 3'
++ git switch -q main
++ git switch -q -c train/4
++ mkdir -p openspec/changes/archive
++ mv openspec/changes/item-g openspec/changes/archive/2026-12-06-item-g
++ mv openspec/changes/item-k openspec/changes/archive/2026-12-06-item-k
++ git add -A
++ git commit -q -m 'train 4'
++ git switch -q main
++ git worktree add -q /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/wt3 train/3
++ git worktree add -q /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/wt4 train/4
++ ls /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/clone/.git/devkit
+ls: /private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/clone/.git/devkit: No such file or directory
++ set +x
+## clone, train/3
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.
+# exit 2
+## train/3 worktree, train/3
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: 
+# exit 0
+## clone, train/4
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.
+# exit 2
+## train/4 worktree, train/4
+
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.Kkj48Y/wt4","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+stdout: 
+stderr: 
+# exit 0
+# exit 0

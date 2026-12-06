@@ -1,0 +1,23 @@
+## Implementation — demo, step: fix-train-head
+
+Surfaces touched: root `greet` module
+
+Tasks: none (no phase; `tasks.md` is unchanged)
+
+### Diff
+- Merge commit `8fead7e` (`origin/main` into `demo`) brought in the base's `greet.test.mjs`, which now expects `'hello, friend'`. The merge had no conflicts.
+- `greet.mjs` is modified and left uncommitted for the loop's `commit` step. `greet` now returns `'hello, friend'`.
+
+### Bugs fixed along the way
+- { task: "train head red", root_cause: "origin/main changed the greet test to expect 'hello, friend', and the branch's greet still returned 'hello'. The failure came from what the base brought, not from the join rewriting text.", fix: "Merged origin/main into the branch and changed greet to return 'hello, friend'." }
+
+### Validation
+Command: `node --test`
+Result: green. After the merge and before the `greet.mjs` change, the base's test failed (`'hello'` vs `'hello, friend'`). After the change, 1 test passed and 0 failed.
+
+I did not write a new test. The base's test was the red, and I watched it fail on the merged tree before changing `greet.mjs`.
+
+### Phase gate
+Nothing to confirm. I did not edit `tasks.md` or `evidence.md`. I did not push.
+
+Outcome: success — merged origin/main (commit 8fead7e) and updated `greet.mjs` to return `'hello, friend'`; `node --test` is green, with the `greet.mjs` change uncommitted for the `commit` step.

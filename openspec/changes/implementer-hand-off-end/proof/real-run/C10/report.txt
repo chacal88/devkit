@@ -1,0 +1,22 @@
+## Implementation: demo, resolve-base-conflict
+
+Surfaces touched: shared.txt
+Tasks: none
+
+### Diff
+- `shared.txt`: resolved the conflict by keeping both added lines (`branch line`, then `base line`).
+- The merge also brought in the base's changes to `openspec/changes/demo/evidence.md` and `openspec/changes/demo/proof/train-head.txt`, which merged cleanly.
+
+Only `shared.txt` conflicted, so I used `git merge origin/main`, not the release-merge script. The merge is committed as e26d675. I made no other commit, did not push, and the tree is clean.
+
+### Bugs fixed along the way
+none
+
+### Validation
+Command: `node --test`
+Result: green. 1 test passed, 0 failed.
+
+### Phase gate
+Not applicable. This hand-off has no phase and no `tasks.md` changes.
+
+Outcome: success

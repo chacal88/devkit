@@ -1,0 +1,21 @@
+## Implementation — demo, train-head fix
+
+Surfaces touched: root `greet` module
+
+Tasks: no phase. This was a train-head fix. I didn't tick any task in `tasks.md`.
+
+### Diff
+- Merge commit 40b3c8f ("Merge remote-tracking branch 'origin/main' into demo"). It merged cleanly and brought in the base's `greet.test.mjs` change.
+- `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C3/demo/greet.mjs`: `greet` now returns `'hello, friend'`. This is uncommitted, for the loop's `commit` step.
+
+### Bugs fixed along the way
+- { task: "train head", root_cause: "origin/main (31dd78f) changed the test to expect 'hello, friend', but the branch's greet still returned 'hello'. The failure came from what origin/main brought, not from a test reading text the join rewrites.", fix: "Merged origin/main with `git merge origin/main`, since no release files conflicted. The base's test then failed (red). Changed greet to return 'hello, friend' (green)." }
+
+### Validation
+Command: `node --test`
+Result: green. After the merge the base's test failed (pass 0, fail 1). After the fix: pass 1, fail 0.
+
+### Phase gate
+Nothing to confirm. The evidence is recorded again after this step.
+
+Outcome: success — merged origin/main (committed) and updated greet to return 'hello, friend', so `node --test` is green; the greet.mjs change is left uncommitted.
