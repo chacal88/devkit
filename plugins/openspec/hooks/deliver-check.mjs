@@ -15,7 +15,7 @@ import { mergeSetup, WORKFLOW_PATH, readRepoSettings, requiredChecks, makeGh, gh
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, asksLiteApproval, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -731,7 +731,7 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
   const withoutRow = commands.filter((c) => !passing.some((cells) => cells.some((cell) => cell.includes(`\`${c}\``))));
   const byTrain = withoutRow.filter((c) => trainParts.includes(c));
   const missingGates = withoutRow.filter((c) => !trainParts.includes(c));
-  const simulated = trainHead ? judgedTrainHead(root, text ?? '', trainHead, facts) : null;
+  const simulated = trainHead ? judgedTrainHead(root, id, text ?? '', trainHead, facts) : null;
   const details = { unticked, missingGates, evidence, ...(trainParts.length ? { trainParts: byTrain } : {}), ...(simulated ? { trainHead: simulated } : {}) };
   if (noCommand.length) {
     return item(1, 'tasks', 'blocked', `gate task ${noCommand.join(', ')} names no command in backticks after "Gate:"`, details);
@@ -812,20 +812,37 @@ export function trainHeadRow(text, command) {
   return { row, paths, ranOn: ran ? { baseSha: ran[1], branchHead: ran[2] } : null };
 }
 
+// Whether every sha resolves to a commit.
+const resolvesAll = (root, shas) => shas.every((sha) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${sha}^{commit}`]));
+
 // Whether the branch has merged, since a failing run, the base commit the run was joined onto: `head` holds it and the branch head the run joined did not.
 // False without recorded commits, or when one of them does not resolve.
 function mergedSince(root, ranOn, head) {
   if (!ranOn || !head) return false;
   const { baseSha, branchHead } = ranOn;
-  if (![baseSha, branchHead].every((sha) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${sha}^{commit}`]))) return false;
+  if (!resolvesAll(root, [baseSha, branchHead])) return false;
   const holds = (commit) => gitOk(root, ['merge-base', '--is-ancestor', baseSha, commit]);
   return holds(head) && !holds(branchHead);
 }
 
+// Whether the branch has changed, since a failing run, only under `openspec/` (train-head-step-nits H-4): the paths from the branch head the run
+// joined to `head`, the change's own evidence.md and proof/ files apart (the verifier commits them after the run), are some and all under it.
+// False without recorded commits, or when one of them does not resolve.
+function openspecOnlySince(root, ranOn, head, id) {
+  if (!ranOn || !head) return false;
+  const { baseSha, branchHead } = ranOn;
+  if (!resolvesAll(root, [baseSha, branchHead])) return false;
+  const own = `openspec/changes/${id}/`;
+  const paths = git(root, ['diff', '--name-only', '-z', '--no-renames', branchHead, head]).split('\0').filter(Boolean)
+    .filter((path) => path !== `${own}evidence.md` && !path.startsWith(`${own}proof/`));
+  return paths.length > 0 && paths.every((path) => path.startsWith('openspec/'));
+}
+
 // Item 1's view of the simulated train head: the row of `text` for the command of `trainHead`, a failing one the branch has outgrown set aside as missing.
-function judgedTrainHead(root, text, { command, base, adrs }, facts) {
+function judgedTrainHead(root, id, text, { command, base, adrs }, facts) {
   const { row, paths = [], ranOn } = trainHeadRow(text, command);
   if (mergedSince(root, ranOn, facts.head)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'merged-base' };
+  if (openspecOnlySince(root, ranOn, facts.head, id)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'openspec-only' };
   return { command, row, paths, base, adrs };
 }
 
@@ -847,10 +864,11 @@ function gatesSection(text) {
   return kept.join('\n');
 }
 
-// Cells of every markdown table row in the text.
+// Cells of every markdown table row in the text. A `\|` is no cell border: it stays in its cell, read as `|` (train-head-step-nits
+// H-7), and a row ending in one has no closing pipe.
 function tableRows(text) {
   return text.split(/\r?\n/).filter((l) => l.trim().startsWith('|'))
-    .map((l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim()));
+    .map((l) => l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.replaceAll('\\|', '|').trim()));
 }
 
 // The [blocking] / [important] findings of a verdict text, by disposition: { fixed, refuted, undisposed }. A "fixed in <sha>"
@@ -3087,8 +3105,24 @@ function archiveNext(state) {
 // (release-at-merge D-9): `release` is the hash of release.md and `recordedRelease` the value of the "- Release note:" line, both present
 // only when either is not null, and `ok` needs them equal; a change with no note keeps the four keys. A caller that does not say `release`
 // gets the project's own setting (D-22): every reader of the approval checks the note.
-export function approvalState(dir, { release } = {}) {
+// With `byPlan` (the short script's flow from version 3, lite-plan-approval D-3) there is no readiness to link: `ok` needs "- Status: APPROVED" and a
+// "- Plan:" equal to the plan digest now, before and after the start, and the release note covered as above; the answer carries `plan` and
+// `recordedPlan` and a null `recorded` and `readiness`. The default call is unchanged.
+export function approvalState(dir, { release, byPlan = false } = {}) {
   const withNote = release ?? namesReleaseTag(changeRoot(dir));
+  if (byPlan) {
+    const file = join(dir, 'approval.md');
+    const status = readValue(file, 'Status');
+    const plan = planDigest(dir);
+    const recordedPlan = readValue(file, 'Plan')?.toLowerCase() ?? null;
+    const note = withNote ? releaseNoteHash(dir) : null;
+    const recordedNote = withNote ? readValue(file, 'Release note')?.toLowerCase() ?? null : null;
+    return {
+      status, recorded: null, readiness: null, plan, recordedPlan,
+      ...(note !== null || recordedNote !== null ? { release: note, recordedRelease: recordedNote } : {}),
+      ok: status === 'APPROVED' && recordedPlan !== null && recordedPlan === plan && note === recordedNote,
+    };
+  }
   const readinessFile = join(dir, 'readiness.md');
   // The bytes of readiness.md with the numbers of the change's own records masked (ownNumbers), so the numbering is no new readiness round.
   const root = changeRoot(dir);
@@ -3106,6 +3140,14 @@ export function approvalState(dir, { release } = {}) {
     ...(note !== null || recordedNote !== null ? { release: note, recordedRelease: recordedNote } : {}),
     ok: status === 'APPROVED' && readiness !== null && recorded === readiness && covered,
   };
+}
+
+// Why a `byPlan` approval is not ok (lite-plan-approval D-3), or null when it is: the loop's, the checker's and the conductor's reason.
+export function planApprovalReason(a) {
+  if (a.status !== 'APPROVED' || a.recordedPlan === null) return 'no recorded owner approval';
+  if (a.recordedPlan !== a.plan) return 'plan changed after approval';
+  if ((a.release ?? null) !== (a.recordedRelease ?? null)) return 'release note changed after approval';
+  return null;
 }
 
 // An approval of the current readiness whose recorded release note is not the current one (row A1, release-at-merge D-8; D-22: the
@@ -3292,6 +3334,11 @@ export function nextStep(state) {
         file: `openspec/changes/${state.id}/approval.md`,
       });
     }
+  }
+  // The short script's approval (lite-plan-approval D-5): `state.approval` is set here only for a flow 3 `devkit-lite` change; no started exemption.
+  if (!state.needsReadiness && state.approval && !state.approval.ok) {
+    const release = state.approval.release != null ? { release: state.approval.release } : {};
+    return step('stop-plan-approval', planApprovalReason(state.approval), { readiness: null, ...release, plan: state.plan?.plan ?? null, file: `openspec/changes/${state.id}/approval.md` });
   }
   if (merge && state.setup && !state.setup.ok) {
     const noted = Boolean(state.release?.applies && state.release.noted);
@@ -3646,6 +3693,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     bodyItem(id, fetched, acceptance.details.ids),
   ];
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
+  const byPlan = !needsReadiness && asksLiteApproval(root, dir); // the short script's approval from flow version 3 (lite-plan-approval D-5)
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
   const changeOnly = openspecOnly(fetched.pr);
@@ -3654,9 +3702,9 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     branchOk: selected?.name === id && Boolean(branch) && !defaultBranches(root).includes(branch),
     needsReadiness,
     readiness: needsReadiness ? readValue(join(dir, 'readiness.md'), 'Status') : null,
-    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : null,
-    // The plan the approval records against the plan files now (D-7); null for a flow with no readiness.
-    plan: needsReadiness ? planRevision(dir) : null,
+    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : byPlan ? approvalState(dir, { release: releaseFacts(root, id, facts).applies, byPlan: true }) : null,
+    // The plan the approval records against the plan files now (D-7); null for a flow with neither a readiness nor the short script's approval.
+    plan: needsReadiness || byPlan ? planRevision(dir) : null,
     started: existsSync(join(dir, 'tasks.md')) && parseTasks(readFileSync(join(dir, 'tasks.md'), 'utf8')).some((t) => t.done),
     phases: readPhases(join(dir, 'tasks.md')),
     reviewMd: readReviewMd(join(dir, 'review.md')),

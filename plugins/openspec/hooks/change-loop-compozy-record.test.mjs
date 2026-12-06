@@ -71,6 +71,83 @@ test('change-loop compozy record-approval: refused while the readiness review is
   assert.equal(readFileSync(changeFile(stale, 'approval.md'), 'utf8'), old, 'byte for byte');
 });
 
+// lite-plan-approval T9 (D-7). Invariant (AC-3, AC-6): on a `devkit-lite` change that follows flow version 3 the CompozyOS record steps treat the approval as the full
+// script's, with the plan digest and no readiness: `record-approval` writes approval.md without a `- Readiness:` line and approvalState (byPlan) reads it as ok,
+// `record-answer --gate approval` sets the notes the planner revises from, and `accept-decisions` accepts the listed records after a current approval and refuses
+// with the plan's reason otherwise. Layer: the loop's record steps (`recordApproval`, `approvalText`, `acceptDecisions`). Suite: change-loop-compozy-record.
+const LITE_DIR = 'openspec/changes/feat';
+function liteApprovalPlan({ approval = null, records = {}, noted = false } = {}) {
+  const root = gitRepo({ config: `schema: devkit-lite\n${noted ? 'devkit:\n  release_tag: package.json\n' : ''}`, files: { 'package.json': '{ "name": "x", "version": "1.0.0" }\n' } });
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const listed = Object.keys(records);
+  put(root, {
+    [`${LITE_DIR}/.openspec.yaml`]: 'schema: devkit-lite\nx-devkit-flow: 3\n',
+    [`${LITE_DIR}/requirements.md`]: `${head('requirements', c0)}# requirements\n`,
+    [`${LITE_DIR}/proposal.md`]: `${head('proposal', c0)}# proposal\n`,
+    [`${LITE_DIR}/specs/s/spec.md`]: `${head('specs', c0)}# specs\n`,
+    [`${LITE_DIR}/tasks.md`]: `${head('tasks', c0)}# Tasks\n\n- [ ] 1.1 a\n`,
+    ...(listed.length ? { [`${LITE_DIR}/decisions.md`]: `# Decisions\n\n${listed.map((p) => `- ADR: \`${p}\` — a record`).join('\n')}\n` } : {}),
+    ...(noted ? { [`${LITE_DIR}/release.md`]: '# Release note\n\npacks: []\n' } : {}),
+    ...records,
+  });
+  commitAll(root, 'change files');
+  const dir = join(root, LITE_DIR);
+  if (approval !== null) {
+    const plan = approval === 'current' ? DC.planDigest(dir) : 'sha256:000000000000';
+    put(root, { [`${LITE_DIR}/approval.md`]: `${head('approval', c0)}# Plan approval: feat\n\n- Status: APPROVED\n- Plan: ${plan}\n- Date: 2026-12-06\n- Owner's words: "go"\n` });
+  }
+  return { root, dir };
+}
+const ADR_PATH = `${ADR_FOLDER}/0001-a.md`;
+
+test('lite-plan-approval T9 record-approval: a flow 3 lite change gets approval.md with the plan digest and no readiness line, read back as ok by plan', () => {
+  const { root, dir } = liteApprovalPlan();
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'approval');
+  const r = step(root, ['record-approval', '--change', 'feat', '--words', 'Looks good, go ahead']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const sha = git(root, 'rev-parse', 'HEAD').trim();
+  assert.equal(readFileSync(join(dir, 'approval.md'), 'utf8'), `<!-- devkit-stage approval result=passed attempt=1 commit=${sha} -->\n# Plan approval: feat\n\n- Status: APPROVED\n- Plan: ${DC.planDigest(dir)}\n- Date: ${today()}\n- Owner's words: "\`Looks good, go ahead\`"\n`);
+  assert.equal(approvalState(dir, { byPlan: true }).ok, true);
+  assert.doesNotMatch(readFileSync(join(dir, 'approval.md'), 'utf8'), /Readiness/);
+  const again = step(root, ['record-approval', '--change', 'feat', '--words', 'x']);
+  assert.equal(again.code, 3, 'the run no longer asks for the approval');
+});
+
+test('lite-plan-approval T9 record-approval: a project that names a release note gets its hash recorded beside the plan, and a replaced approval raises the attempt', () => {
+  const { root, dir } = liteApprovalPlan({ noted: true, approval: 'stale' });
+  utimesSync(join(dir, 'approval.md'), 1, 1);
+  const r = step(root, ['record-approval', '--change', 'feat', '--words', 'go']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const text = readFileSync(join(dir, 'approval.md'), 'utf8');
+  assert.match(text.split('\n')[0], /attempt=2 /, 'one more than the replaced header');
+  assert.match(text, new RegExp(`\\n- Status: APPROVED\\n- Plan: ${DC.planDigest(dir)}\\n- Release note: ${DC.releaseNoteHash(dir)}\\n- Date: `));
+  assert.equal(approvalState(dir, { byPlan: true }).ok, true);
+});
+
+test('lite-plan-approval T9 record-answer: the owner\'s notes on a flow 3 lite plan are recorded and the planner revises from them', () => {
+  const { root } = liteApprovalPlan();
+  assert.equal(step(root, ['record-answer', '--change', 'feat', '--gate', 'approval', '--answer', 'drop the export']).code, 0);
+  assert.equal(readRec(root).answers.approvalNotes, 'drop the export');
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.agent], ['agent', 'change-planner']);
+});
+
+test('lite-plan-approval T9 accept-decisions: a current plan approval accepts the listed records; no approval or a stale one refuses with the plan\'s reason and changes no file', () => {
+  const records = { [ADR_PATH]: adrRecord('Status: proposed') };
+  const ok = liteApprovalPlan({ approval: 'current', records });
+  const done = step(ok.root, ['accept-decisions', 'feat']);
+  assert.equal(done.code, 0, done.stdout + done.stderr);
+  assert.match(readFileSync(join(ok.root, ADR_PATH), 'utf8'), /Status: accepted/i);
+  for (const [label, approval, reason] of [['none', null, 'no recorded owner approval'], ['stale', 'stale', 'plan changed after approval']]) {
+    const t = liteApprovalPlan({ approval, records });
+    const before = treeOf(t.root);
+    const r = step(t.root, ['accept-decisions', 'feat']);
+    assert.equal(r.code, 3, label);
+    assert.match(r.stdout + r.stderr, new RegExp(reason), label);
+    assert.equal(treeOf(t.root), before, `${label}: no file changed`);
+  }
+});
+
 test('change-loop compozy record-answer: a grill answer is appended while the grill is on, refused for another gate, and the record is kept', () => {
   const root = planChange({ have: [] });
   assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');

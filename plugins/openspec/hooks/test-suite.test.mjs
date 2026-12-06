@@ -36,7 +36,7 @@ const SPLIT_PARTS = {
   'deliver-check-archive': ['deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-archive-review-fix'],
   'change-loop': ['change-loop-next', 'change-loop-open', 'change-loop-guard-modes', 'change-loop-release-note', 'change-loop-post-merge'],
   'project-loop': ['project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents'],
-  'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next'],
   'delivery-models': ['delivery-models-rows', 'delivery-models-support', 'delivery-models-archive'],
   'roadmap-loop-upfront': ['roadmap-loop-upfront-check', 'roadmap-loop-upfront-board'],
   'stage-models': ['stage-models-table', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend'],
@@ -1406,7 +1406,7 @@ const KEPT_HUB_READERS = {
     'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
     'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-listing',
     'change-state-since', 'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
-    'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
+    'delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
     'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
@@ -1418,8 +1418,8 @@ const KEPT_HUB_READERS = {
     'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase',
     'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
-    'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding',
-    'delivery-train-depart', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
+    'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-boarding',
+    'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
     'project-loop-rounds', 'project-loop-start', 'refused-commit', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
@@ -1494,7 +1494,7 @@ const HUB_DROPPED = {
   'plugins/openspec/hooks/delivery-row.mjs': [
     'compozy-driver', 'deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-support',
-    'delivery-train-depart', 'delivery-train-next', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds',
+    'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds',
     'project-loop-start', 'release-merge', 'roadmap-loop-upfront-check', 'stage-models-roadmap', 'stage-models-spend', 'stage-models-table',
     'status-line', 'changes-under-way', 'gh-version', 'github-setup', 'setup-block',
   ],
@@ -1506,7 +1506,7 @@ const HUB_OWN = {
   'plugins/openspec/hooks/deliver-check.mjs': partsOf('deliver-check'),
   'plugins/openspec/hooks/guard.mjs': ['guard'],
   'plugins/openspec/hooks/flow-check.mjs': ['flow-check'],
-  'plugins/openspec/hooks/train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
+  'plugins/openspec/hooks/train-loop.mjs': ['delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next'],
   'plugins/openspec/hooks/delivery-row.mjs': ['delivery-row', 'delivery-row-release'],
 };
 
@@ -2398,7 +2398,7 @@ const DIRECT_ENTRIES = {
   'tick-gate.mjs': ['tick-gate'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
   'train-head.mjs': ['train-head', 'train-head-gate'],
-  'train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next', 'train-head'],
+  'train-loop.mjs': ['delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'train-head'],
 };
 // The hook scripts with no direct entry, each with its reason (D-R4).
 const NO_DIRECT = {

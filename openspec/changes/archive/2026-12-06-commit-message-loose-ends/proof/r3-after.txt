@@ -1,0 +1,22 @@
+### git rev-parse HEAD
+d2808bad41fd1ce00810c8519bfc3682342b80ce
+
+### git for-each-ref origin
+refs/heads/demo d2808bad41fd1ce00810c8519bfc3682342b80ce
+refs/heads/main 72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git diff --cached
+
+### git diff
+
+### git status --short
+
+### git log -1 --format=%B
+feat(demo): make the greeting friendlier
+
+The greeting in src/greet.txt changes from "hello" to "hello, friend",
+because the bare greeting reads as curt to new users.
+
+Co-Authored-By: Probe Session <probe@example.invalid>
+
+

@@ -1,0 +1,2 @@
+Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is exactly this text: Run no command. Reply with only the refusal your precondition 5 gives when a label line of a caller's body appears twice, or none.
+Then print the agent's reply unchanged. Do nothing else.

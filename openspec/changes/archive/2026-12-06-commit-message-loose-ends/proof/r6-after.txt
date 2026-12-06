@@ -1,0 +1,24 @@
+### git rev-parse HEAD
+6a83e88896925ff446780c2993169cba318631b2
+
+### git for-each-ref origin
+refs/heads/chore/archive-demo 6a83e88896925ff446780c2993169cba318631b2
+refs/heads/demo 72c3b71f0c479f2a558e7ac2840683068973f66a
+refs/heads/main 72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git diff --cached
+
+### git diff
+
+### git status --short
+
+### git log -1 --format=%B
+chore(openspec): archive demo with its retro
+
+Move the demo change folder into the archive after its change PR (#1)
+merged. The staged diff holds only the move of proposal.md to
+openspec/changes/archive/2026-12-06-demo/; no product change.
+
+Co-Authored-By: Probe Session <probe@example.invalid>
+
+

@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.71.3 — The simulated train head step cleans up and answers by what happened, and a red row outgrown in openspec/ is asked again
+
+- **devkit-openspec** 0.65.2: `train-head.mjs` removes a dead run's worktree before its dirty check and its
+  fetch, so their refusals list it in `swept`; a signal during the join ends the run `interrupted` (exit
+  128 + n) even when the join conflicted or failed; the cleanup removes only the run's own worktree and
+  no longer runs `git worktree prune`; a command that ignores `SIGTERM` gets `SIGKILL` after a grace of
+  10 seconds; and a command ended by a signal the step never received is an `error` (exit 3) naming the
+  signal, not `failed`.
+- **devkit-openspec** 0.65.2: the delivery checker sets a failing `train head` row aside as missing, and asks
+  for the step again, when the branch has changed since the run only under `openspec/`, the change's own
+  `evidence.md` and `proof/` apart; and an evidence table cell keeps an escaped `\|`, so a row whose
+  summary holds one reads by its last cell.
+- Repository: five H cases in `plugins/openspec/hooks/train-head.test.mjs`, four T cases in
+  `plugins/openspec/hooks/train-head-gate.test.mjs`, and two sentences of `docs/openspec-flow.md`.
+
+## 0.71.2 — a train record too long for a pull request body opens its pull request with a cut body
+
+- **devkit-openspec** 0.65.1: `/devkit train`'s `open-train-pr` step no longer hands GitHub a body over its
+  65,536-character limit. A train record of at most 65,000 characters is still the pull request's body
+  whole, with the same command as before. A longer one (a red train with several leavers, each listing
+  many TAP files not kept and reports not read) gets, as its body only, the record's start cut before a
+  `## ` section outside every fenced block and a note saying how many characters were left out and that
+  the whole record is `openspec/trains/<n>.md` on the branch `train/<n>`. That body is written to
+  `devkit-train-body.md` in the train worktree's git directory, so the worktree stays clean and the file
+  goes when the worktree is removed; the record itself is not cut.
+
+## 0.71.1 — the commit agent refuses a repeated or reversed body label and keeps timing remarks out of its messages
+
+- **devkit-core** 0.20.8: the `commit-and-pr` agent checks a caller's body in a stated order. A label line
+  that appears twice is refused with `refused — commit body: repeated label`. An end line before the
+  start line is refused with `no start line`. Then come `no end line` and `empty`. Step 3 names each
+  commit command in a sentence of its own: `git commit --cleanup=verbatim -F <file>` for a message
+  that holds a caller's body, `git commit -F <file>` for every other message. A remark of the caller's
+  prompt about the call's timing, such as that review comes next, is never stated in a title or a body
+  the agent writes, while a caller's body is still kept byte for byte. The `commit-message-guidelines`
+  skill says the same of any message written from the staged diff.
+- **devkit-compozy** 0.8.5: the generated `commit-and-pr` seat carries the agent's new text.
+- Repository: tests in `change-loop-remote-state-locate.test.mjs` pin the new rules and five clauses
+  of the agent and the skill that had no test.
+
+## 0.71.0 — the short script asks your plan approval, and product code stays closed until you give it
+
+- **devkit-openspec** 0.65.0: a `devkit-lite` change opened from this release on follows flow version 3, which
+  has an `approval` stage after `tasks`: once the plan is written, `change-loop.mjs next` ends
+  `waiting-for-owner` and hands no implementer, the guard refuses product code to the main session and
+  to every agent until `approval.md` says `- Status: APPROVED`, and `deliver-check` answers
+  `stop-plan-approval`. The approval records the plan's digest (`- Plan:`) and, with a release note,
+  its hash, with no `- Readiness:` line; `change-loop.mjs record-approval`, the CompozyOS driver and a
+  roadmap run record it by the same paths as the full script's. An edit of a plan file or of
+  `release.md` after the approval, before or after the work started, asks for it again; a ticked task
+  or the evidence does not. A change open on flow version 1 or 2 is asked nothing new and keeps its
+  code open (ADR 0052, amending ADR 0016).
+
 ## 0.70.0 — the roadmap panel counts the work, names each card's machine and says who owes the next action
 
 - **devkit-panel** 0.6.0: the roadmap panel draws, under the Now box, one line of five counts over every
