@@ -1,0 +1,5 @@
+docs(proof): add c6.txt
+
+Add the proof file for change case-6.
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+

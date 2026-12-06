@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.66.2 — the commit agent writes the message from the staged diff
+
+- **devkit-core** 0.20.2: `commit-and-pr` reads the whole staged list and the staged content before it
+  writes a commit message, and every statement of the title or body about what changed is found in the
+  staged diff: the change's `proposal.md` gives the why only, and the change id and the branch name
+  give the title's scope only. A log under a `proof/` folder may be named without being described. A
+  commit that stages only the change's own folder (its evidence, logs or plan) says so, is neither
+  `feat` nor `fix` and claims no product change. A caller can hand a complete body between the lines
+  `Commit body (from the caller):` and `End of commit body (from the caller).`, before the attribution
+  block: it is committed byte for byte (`--cleanup=verbatim`), followed only by the attribution lines,
+  and a missing label line or an empty body is refused with nothing committed. A why summary without
+  those lines is motivation only. The `commit-message-guidelines` skill gains the section
+  `Write from the staged diff`.
+- **devkit-compozy** 0.7.3: the kit's `commit-and-pr` agent is regenerated from the core one.
+
+## 0.66.1 — the commit agent separates the attribution trailers and checks them
+
+- **devkit-core** 0.20.1: the `commit-and-pr` agent ends a commit message with the attribution lines of
+  trailer form (`Token: value`) as its last paragraph, after a blank line, one per line, so git reads
+  each as a trailer; a line not of that form goes byte for byte in a paragraph of its own before them,
+  and a footer such as `BREAKING CHANGE:` goes before them too. It writes the message to a temporary
+  file outside the repository, checks it with `git interpret-trailers --parse --no-divider` before
+  `git commit -F`, and fixes the message when a line is missing; after the commit it reads
+  `git log -1 --format='%(trailers)'`, and when a line is missing it neither pushes nor amends and
+  returns `refused` with the commit's sha and the lines. With `Attribution (from the caller): none` it
+  writes no trailer and runs no check. The `commit-message-guidelines` skill states the same shape.
+- **devkit-compozy** 0.7.2: the generated `commit-and-pr` seat carries the agent's new text.
+- Repository: `docs/openspec-flow.md` states the shape in its Attribution paragraph; tests in
+  `change-loop-remote-state-locate.test.mjs`.
+
 ## 0.66.0 — a red train names its failing tests and keeps their TAP beside its record
 
 - **devkit-openspec** 0.61.0: each suite run of a train's departure gets an empty folder in

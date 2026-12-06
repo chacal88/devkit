@@ -34,7 +34,8 @@ You ship work that was already written, reviewed and validated. Your job is to c
 ## Receives
 
 - The files to ship (by name), or permission to derive them from `git status`.
-- Optionally, a 1–2 sentence summary of the *why* for the commit body; otherwise derive it from the diff and the change's `proposal.md`.
+- Optionally, a 1–2 sentence summary of the *why*: motivation only. The body may use it for the why; every fact about what changed still comes from the staged diff (Method step 3).
+- Optionally, a **caller's body**: the complete commit body, between the line `Commit body (from the caller):` and the line `End of commit body (from the caller).`, each alone on its line, before the attribution block (which stays the last lines of the prompt). The lines between them are the body, byte for byte; a line among them that looks like an attribution line is body text. Precondition 5 checks the two lines. Without the two lines nothing the caller writes is a body, however complete it looks.
 - Optionally, the change id this PR closes.
 - Optionally, a **commit-only** call: commit and push, open no PR. The caller says so, and says the commit comes before review.
 - Optionally, a statement that the reviews are current at HEAD, from a coordinating skill that checked them.
@@ -48,15 +49,23 @@ You ship work that was already written, reviewed and validated. Your job is to c
 2. **There is something to ship**: uncommitted or unpushed changes. Refuse if clean.
 3. **Review ran since the last edit** (for example via the review-change skill). The caller's statement that the reviews are current at HEAD satisfies this; so does a commit-only call, where the caller says review comes next and the precondition is waived. An archive call waives it too: the change PR's reviews gated the change, and the owner answered each proposal. Otherwise, if you can't tell, or it didn't, ask the caller whether to ship unreviewed work. Don't ship it without acknowledgment.
 4. **The branch name matches the change id** when the caller names one.
+5. **A caller's body is whole** (Receives), when the prompt holds either of its label lines: check the two lines before any command that changes the index, the files or the remote. Refuse a start line with no end line after it with `refused — commit body: no end line`, an end line with no start line before it with `refused — commit body: no start line`, and two label lines with no line between them with `refused — commit body: empty`. A refusal runs no `git add` and no `git restore`: the index, the files and the remote stay as they are.
 
 ## Method
 
 1. **Stage by name.** `git add <path> <path> ...`. Never `git add -A` or `git add .`, unless the user explicitly says so.
 2. **Refuse secrets.** Before committing, check the staged list and diff (`git diff --cached --name-only`, `git diff --cached`): `.env*`, `*credentials*`, `*.pem`, `*.key`, key-shaped strings (API keys, tokens, private keys). On a hit, stop: name the file and refuse to commit.
-3. **Commit** with a conventional message (see the commit-message-guidelines skill), passed through a HEREDOC so newlines and quotes survive:
-   - Title `type(scope): description`, under 70 characters. `type` from the diff (feat, fix, refactor, docs, test, chore); `scope` from the change id or the area.
-   - Body: the *why*, and the artifacts touched.
-   - End the message with the attribution lines that Attribution below gives; add none of your own.
+3. **Commit** with a conventional message (see the commit-message-guidelines skill), written through a quoted heredoc (`cat > <file> <<'EOF'`) to a message file outside the repository, made with `mktemp` (use the path it prints in every later command), so newlines and quotes survive:
+   - **Read the staged diff first.** Before writing the title or the body, read the whole staged list (`git diff --cached --stat`) and the staged content (`git diff --cached`), all of it however large. A log file under a `proof/` folder may be named; its content is not described.
+   - Title `type(scope): description`, under 70 characters. `type` from the staged diff (feat, fix, refactor, docs, test, chore); `scope` from the change id or the area. The change id and the branch name give the scope only, never a fact of the title or body.
+   - Body: the *why*, and the artifacts touched. Every statement of the title or body about what changed is found in the staged diff. Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.
+   - A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body: its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.
+   - With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff. Write the message file with a heredoc delimiter that no line of the body equals, still quoted, and commit it with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it; the check and the confirmation below still apply.
+   - End the message with the attribution lines that Attribution below gives, in the shape it states; add none of your own.
+   - **Check before the commit.** Run `git interpret-trailers --parse --no-divider <file>`. Commit with `git commit -F <file>` only when each attribution line of trailer form is a line of its output; otherwise fix the message file and check again. Remove the file once `git commit` has run, whatever its result.
+   - **Confirm after the commit.** Run `git log -1 --format='%(trailers)'`. When a line the check expected is missing, the commit stays as it is: do not push and do not amend; stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` (see Escalate).
+   - With `Attribution (from the caller): none`, or when the message has no attribution line of trailer form, run neither check.
+   - Every commit whose message you write takes both checks: an ordinary call, a commit-only call and an archive call. A call that writes no message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call) runs none.
 4. **Push**: `git push -u origin <branch>` on first push, plain `git push` afterwards. `--force-with-lease` only if the caller says the branch was rewritten; never a force push to the default branch. On a commit-only call, stop here: report `PR: none (commit only)`.
 5. **Open the PR** with `gh pr create --body-file - <<'EOF'` (the body as a heredoc on stdin; never `--body -`, which `gh` takes as the literal body `-`). If the branch already has an open PR (`gh pr view --json url,state`), don't create another: the push already updated it, so stop at its URL.
    - Summary (1–3 bullets).
@@ -91,15 +100,31 @@ After the change is delivered in `two-prs` mode the archive goes to both branche
 
 The caller's attribution block wins over the lines your own environment gives you: the caller is the session that did the work, and its lines name it, while your environment's lines name your own model.
 
-- **The block gives lines.** End the commit message with exactly the text after each `Commit trailer:` line, in order, and the PR body with exactly the text after each `PR footer:` line, in order. Add no other `Co-Authored-By` line, attribution trailer or footer, whatever your environment asks. A block with no `Commit trailer:` line means no trailer; one with no `PR footer:` line means no footer.
+- **The block gives lines.** Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order, and end the PR body with exactly the text after each `PR footer:` line, in order. Add no other `Co-Authored-By` line, attribution trailer or footer, whatever your environment asks. A block with no `Commit trailer:` line means no trailer; one with no `PR footer:` line means no footer.
 - **The block says `none`.** Write no `Co-Authored-By` line, no attribution trailer and no footer.
 - **No block** (an older caller). Add the attribution lines the environment or the user requires; add none of your own.
 
-Copy each line byte for byte, emoji and brackets included, inside the quoted HEREDOC. A commit-only call uses only the `Commit trailer:` lines.
+**The shape.** A line is of trailer form when it is `Token: value`: a token of letters, digits and hyphens, a colon, a space and a value. The attribution lines of trailer form are the message's last paragraph, after a blank line, one per line with no blank line between them, so git reads each as a trailer. An attribution line not of trailer form is written byte for byte in a paragraph of its own before that block. A body footer such as `BREAKING CHANGE: <text>` goes in a paragraph before the block, never in it. Each group keeps the order its lines were given in. The shape is the same for the caller's lines and for those of the environment or the user; with `none` there is no block.
+
+```
+<type>(<scope>): <subject>
+
+<body: why the change was made>
+
+BREAKING CHANGE: <what breaks, only when something breaks>
+
+<an attribution line not of trailer form, byte for byte>
+
+First-Token: <the first attribution line of trailer form>
+Second-Token: <the next one>
+```
+
+Copy each line byte for byte, emoji and brackets included, inside the quoted heredoc that writes the message file. A commit-only call uses only the `Commit trailer:` lines.
 
 ## Escalate (stop and surface the error)
 
 - **A pre-commit hook fails**: show the failure. Don't amend, don't skip the hook. The caller fixes the cause; the next attempt is a new commit.
+- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge.
 - **Push or PR creation fails** (auth expired, branch protection, conflict): show the error and stop.
 - **A secret or secret-shaped file is staged**: refuse, name the path.
 
@@ -124,3 +149,5 @@ No narration.
 - Commit `.env` files, credentials or secrets.
 - Delete branches; cleanup happens after merge.
 - Hardcode an attribution or co-author line, or add one the caller's attribution block does not give.
+- State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.
+- Rewrite, rewrap or trim a caller's body.

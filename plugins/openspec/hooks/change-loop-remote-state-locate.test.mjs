@@ -494,6 +494,234 @@ test('commit-attribution AC-1 T20 the request, the ship-change skill and the age
   }
 });
 
+// ================================================================ commit-trailer-block (T1 to T14)
+
+// Invariant: the commit agent's text states the trailer block's shape (trailer form, the last paragraph after a blank line, one line each, other lines and body footers before it) and its two checks (git interpret-trailers on the message file before git commit -F, git log %(trailers) after it, refused with no push and no amend on a miss; none, a message with no attribution line of trailer form and message-less calls exempt), places the caller's lines as that shape states, and the commit skill and the flow page state the shape, the flow page scoping the refusal to the call that made the commit. Layer: the Markdown the agent runs on, read as text; git's reading of each shape is proven on real git in proof/git-probe.txt and the real run (tasks 1.7, 1.8). Suite: change-loop-remote-state-locate (commit-attribution's section).
+
+const AGENT_MD = () => readRepo('plugins', 'core', 'agents', 'commit-and-pr.md');
+const ATTRIBUTION = () => section(AGENT_MD(), '## Attribution', '## Escalate');
+const STEP_3 = () => section(AGENT_MD(), '3. **Commit**', '4. **Push**');
+const ESCALATE = () => section(AGENT_MD(), '## Escalate', '## Returns');
+const TRAILER_FORM = /^[A-Za-z0-9-]+: \S/;
+// The lines of the last paragraph when every one is of trailer form, else [] (git's rule for a paragraph of trailers only).
+const lastBlock = (text) => {
+  const last = text.replace(/\n+$/, '').split(/\n[ \t]*\n/).pop().split('\n');
+  return last.every((line) => TRAILER_FORM.test(line)) ? last : [];
+};
+// The fenced example after "**The shape.**" in the Attribution section.
+const EXAMPLE = () => {
+  const after = ATTRIBUTION().split('**The shape.**')[1] ?? '';
+  return (after.split('```\n')[1] ?? '');
+};
+const BLOCK = ['First-Token: <the first attribution line of trailer form>', 'Second-Token: <the next one>'];
+const OTHER_LINE = '<an attribution line not of trailer form, byte for byte>';
+const includesAll = (text, label, parts) => {
+  for (const part of parts) assert.ok(text.includes(part), `${label}: ${part}`);
+};
+const lineStarting = (md, start) => md.split('\n').find((line) => line.startsWith(start)) ?? '';
+
+test('commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each', () => {
+  includesAll(ATTRIBUTION(), 'Attribution', [
+    '`Token: value`',
+    'a token of letters, digits and hyphens, a colon, a space and a value',
+    "the message's last paragraph, after a blank line, one per line with no blank line between them, so git reads each as a trailer",
+  ]);
+});
+
+test('commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines', () => {
+  assert.deepEqual(lastBlock(EXAMPLE()), BLOCK, 'the last paragraph of the example');
+  assert.ok(EXAMPLE().includes(`\n\n${BLOCK[0]}\n${BLOCK[1]}`), 'a blank line before the block');
+});
+
+test('commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape', () => {
+  assert.deepEqual(lastBlock(EXAMPLE().replace('\n\nFirst-Token', '\nFirst-Token')), [], 'glued to the line above');
+  const split = lastBlock(EXAMPLE().replace('\nSecond-Token', '\n\nSecond-Token'));
+  assert.deepEqual(split, [BLOCK[1]], 'split by a blank line');
+  assert.notDeepEqual(split, BLOCK);
+  includesAll(ATTRIBUTION(), 'Attribution', ['no blank line between them']);
+});
+
+test("commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's", () => {
+  includesAll(ATTRIBUTION(), 'Attribution', [
+    "The shape is the same for the caller's lines and for those of the environment or the user",
+    '**The block gives lines.**',
+    '**No block**',
+  ]);
+  includesAll(STEP_3(), 'step 3', ['End the message with the attribution lines that Attribution below gives, in the shape it states; add none of your own.']);
+});
+
+test('commit-trailer-block AC-4 T5 none writes no block and runs neither check', () => {
+  includesAll(ATTRIBUTION(), 'Attribution', ['with `none` there is no block']);
+  includesAll(STEP_3(), 'step 3', ['With `Attribution (from the caller): none`, or when the message has no attribution line of trailer form, run neither check.']);
+});
+
+test('commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept', () => {
+  includesAll(ATTRIBUTION(), 'Attribution', [
+    'An attribution line not of trailer form is written byte for byte in a paragraph of its own before that block',
+    'Each group keeps the order its lines were given in',
+  ]);
+  const example = EXAMPLE();
+  assert.ok(example.includes(`${OTHER_LINE}\n\n`), 'a blank line after the other line');
+  assert.ok(example.indexOf(OTHER_LINE) < example.indexOf(BLOCK[0]), 'the other line comes before the block');
+});
+
+test('commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it', () => {
+  includesAll(ATTRIBUTION(), 'Attribution', ['A body footer such as `BREAKING CHANGE: <text>` goes in a paragraph before the block, never in it']);
+  const example = EXAMPLE();
+  const footer = example.indexOf('BREAKING CHANGE:');
+  assert.ok(footer >= 0 && footer < example.indexOf(BLOCK[0]), 'the footer comes before the block');
+  assert.ok(!lastBlock(example).some((line) => line.startsWith('BREAKING CHANGE')), 'the block holds no footer');
+});
+
+test('commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message', () => {
+  const step = STEP_3();
+  includesAll(step, 'step 3', [
+    'a message file outside the repository, made with',
+    '`mktemp`',
+    'quoted heredoc',
+    'Run `git interpret-trailers --parse --no-divider <file>`.',
+    'Commit with `git commit -F <file>` only when each attribution line of trailer form is a line of its output; otherwise fix the message file and check again.',
+    'Remove the file once `git commit` has run',
+  ]);
+  assert.ok(step.indexOf('git interpret-trailers') < step.indexOf('git commit -F'), 'the check comes before the commit');
+  assert.ok(!step.includes('HEREDOC'), 'the message no longer goes straight into git commit');
+  includesAll(ATTRIBUTION(), 'Attribution', ['inside the quoted heredoc that writes the message file']);
+});
+
+test('commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines', () => {
+  includesAll(STEP_3(), 'step 3', [
+    "Run `git log -1 --format='%(trailers)'`.",
+    'do not push and do not amend',
+    'stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>`',
+  ]);
+  includesAll(ESCALATE(), 'Escalate', ['**The confirmation after the commit misses a trailer**', "Don't push, don't amend"]);
+  includesAll(section(AGENT_MD(), '## Never'), 'Never', ['`git commit --amend`']);
+});
+
+test('commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not', () => {
+  includesAll(STEP_3(), 'step 3', [
+    'Every commit whose message you write takes both checks: an ordinary call, a commit-only call and an archive call.',
+    'A call that writes no message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call) runs none.',
+  ]);
+});
+
+test('commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation', () => {
+  const skill = lineStarting(readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md'), '- **Attribution trailers**');
+  includesAll(skill, 'the skill', ["the message's last paragraph, after a blank line", 'one per line with no blank line between them', '`BREAKING CHANGE:`']);
+  const flow = lineStarting(readRepo('docs', 'openspec-flow.md'), '**Attribution.**');
+  includesAll(flow, 'the flow page', [
+    "as the message's last paragraph, after a blank line",
+    '`git interpret-trailers --parse --no-divider`',
+    "`git log -1 --format='%(trailers)'`",
+  ]);
+});
+
+test("commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body", () => {
+  const bullet = lineStarting(ATTRIBUTION(), '- **The block gives lines.**');
+  includesAll(bullet, 'the bullet', [
+    "Write in the commit message exactly the text after each `Commit trailer:` line, placed as **The shape** below states, each group in the block's order,",
+    'and end the PR body with exactly the text after each `PR footer:` line, in order.',
+  ]);
+  assert.ok(!bullet.includes('End the commit message with exactly the text after each `Commit trailer:` line'), 'the message no longer ends with every caller line in the block order');
+});
+
+test('commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check', () => {
+  const bullet = lineStarting(STEP_3(), '   - With `Attribution (from the caller): none`');
+  includesAll(bullet, 'the exemption bullet of step 3', ['or when the message has no attribution line of trailer form, run neither check.']);
+});
+
+test('commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit', () => {
+  const flow = lineStarting(readRepo('docs', 'openspec-flow.md'), '**Attribution.**');
+  includesAll(flow, 'the flow page', ['a call that finds a line missing after its own commit pushes nothing and amends nothing.']);
+  assert.ok(!flow.includes('pushes no commit that misses one'), 'a later push runs no check, so the page promises nothing about it');
+});
+
+// ================================================================ commit-message-from-diff (AC-4, AC-5; M1 to M7)
+// Invariant: the commit agent's text says where a message's facts come from (the staged diff), what the proposal and the change id give
+// (the why, the scope), what a commit of the change's own folder may claim, and how a caller's body is told apart, kept or refused; the
+// commit-message-guidelines skill says the same. Layer: plugins/core/agents/commit-and-pr.md and its skill. Suite: change-loop-remote-state-locate.
+const cmAgent = () => readRepo('plugins', 'core', 'agents', 'commit-and-pr.md');
+const cmReceives = () => section(cmAgent(), '## Receives', '## Preconditions');
+const cmPre = () => section(cmAgent(), '\n## Preconditions', '\n## Method');
+const cmStep3 = () => section(cmAgent(), '\n3. **Commit**', '\n4. ');
+const cmNever = () => section(cmAgent(), '\n## Never');
+const cmSkillMd = () => readRepo('plugins', 'core', 'skills', 'commit-message-guidelines', 'SKILL.md');
+const cmSkill = () => section(cmSkillMd(), '\n## Write from the staged diff', '\n## Instructions for AI assistants');
+const cmHolds = (text, ...strings) => { for (const s of strings) assert.ok(text.includes(s), s); };
+
+test('commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title', () => {
+  const step = cmStep3();
+  cmHolds(step,
+    '- **Read the staged diff first.**',
+    '`git diff --cached --stat`',
+    '`git diff --cached`',
+    'A log file under a `proof/` folder may be named; its content is not described.');
+  assert.ok(step.indexOf('**Read the staged diff first.**') < step.indexOf('- Title'), 'the read comes before the title');
+  const old = "otherwise derive it from the diff and the change's `proposal.md`";
+  assert.ok(!cmReceives().includes(old), old);
+});
+
+test('commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope', () => {
+  cmHolds(cmStep3(),
+    'Every statement of the title or body about what changed is found in the staged diff.',
+    "Read the change's `proposal.md` for the why only: what it promises and the staged diff does not hold is left out.",
+    'The change id and the branch name give the scope only, never a fact of the title or body.');
+  cmHolds(cmNever(), "State in the title or body a change the staged diff does not hold, or take a fact of what changed from the change id, the branch name or `proposal.md`.");
+});
+
+test("commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change", () => {
+  cmHolds(cmStep3(),
+    "A commit that stages only files of the change's own folder (`openspec/changes/<id>/`: its evidence, its `proof/` logs, its plan) says that it records those files and nothing more, in the title as in the body",
+    'its type is neither `feat` nor `fix`, and neither the title nor the body claims a product change.');
+});
+
+test("commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines", () => {
+  cmHolds(cmReceives(),
+    '`Commit body (from the caller):`',
+    '`End of commit body (from the caller).`',
+    'before the attribution block (which stays the last lines of the prompt)',
+    'The lines between them are the body, byte for byte',
+    'a line among them that looks like an attribution line is body text');
+  cmHolds(cmStep3(),
+    "With a caller's body (Receives), the body is that text, byte for byte, followed only by the attribution lines that Attribution below gives",
+    'git commit --cleanup=verbatim -F <file>',
+    'a heredoc delimiter that no line of the body equals',
+    'the check and the confirmation below still apply');
+  cmHolds(cmNever(), "Rewrite, rewrap or trim a caller's body.");
+});
+
+test("commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused", () => {
+  const agent = cmAgent();
+  assert.ok(agent.indexOf('\n## Preconditions') < agent.indexOf('\n## Method'), 'the check precedes every step');
+  cmHolds(cmPre(),
+    "5. **A caller's body is whole** (Receives)",
+    'before any command that changes the index, the files or the remote',
+    '`refused — commit body: no end line`',
+    '`refused — commit body: no start line`',
+    '`refused — commit body: empty`',
+    'A refusal runs no `git add` and no `git restore`');
+});
+
+test('commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only', () => {
+  cmHolds(cmReceives(),
+    'a 1–2 sentence summary of the *why*: motivation only',
+    'Without the two lines nothing the caller writes is a body, however complete it looks.');
+});
+
+test('commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff', () => {
+  const added = cmSkill();
+  const skill = cmSkillMd();
+  const at = (heading) => skill.indexOf(heading);
+  assert.ok(at('\n## Rules for both') < at('\n## Write from the staged diff'), 'the section follows the rules for both');
+  assert.ok(at('\n## Write from the staged diff') < at('\n## Instructions for AI assistants'), 'the section precedes the instructions');
+  cmHolds(added,
+    '`git diff --cached --stat`',
+    'Every statement about what changed is found in the staged diff.',
+    '**A commit of records only** (evidence, logs, plan files) says so and claims no product change.',
+    'what it promises and the staged diff does not hold stays out of the message',
+    'never a fact');
+});
+
 // ---------------------------------------------------------------- roadmap-sessions-upfront, phase 5: the held state through changeState (design D-6, D-11)
 
 // Class M (helper-conductor D-15, D-3): a held change's reason is the hold the drive recorded in the run file (S13); the queue entry, the place and the dependency that the

@@ -1,0 +1,4 @@
+docs(proof): add c3.txt
+
+Add the c3.txt file for change case-3.
+
