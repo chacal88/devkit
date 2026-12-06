@@ -1,0 +1,145 @@
+start plugins/openspec/hooks/train-head-gate.test.mjs
+=== plugins/openspec/hooks/train-head-gate.test.mjs
+✔ train-head-gate T1 trainHeadSetting reads the key; no key, an empty value and a null block give none (4.199366ms)
+✔ train-head-gate T2 an unclosed quote and a value holding a pipe are problems naming delivery-train-head, the unclosed quote first (1.085429ms)
+✔ train-head-gate T3 the key changes neither the train nor the live reader; readTrainHeadSetting reads the file, and a missing file is none (1.786064ms)
+✔ train-head-gate T4 addedAdrs: the records the branch adds directly under a records folder count, numbered or not; every other path does not (47.567224ms)
+✔ train-head-gate T5 addedAdrs is empty with no base, no origin/<base>, no head, a head in the base and a record the base added and the branch merged (65.278603ms)
+✔ train-head-gate T5 addedAdrs is empty when origin/<base> is an unrelated history, though the branch adds a record (18.786432ms)
+✔ train-head-gate T6 trainHeadOf: null without a train, without the key or without an added record; the command, the records and the base with all three (30.730351ms)
+✔ train-head-gate T6 trainHeadOf refuses an unclosed value and a value holding a pipe, each only with the train on, naming the setting and the value (23.138401ms)
+✔ train-head-gate T7 trainHeadRow reads pass, red and conflict with its paths (2.067311ms)
+✔ train-head-gate T7 trainHeadRow: another first cell, another command or another last cell makes no train-head row (0.775392ms)
+✔ train-head-gate T7 trainHeadRow: a passing row wins over a failing one, and of two failing rows the last in file order is read (0.553393ms)
+✔ train-head-gate T7 trainHeadRow: an empty text and a text with no table are missing, and a row with no closing pipe is read (0.517769ms)
+✔ train-head-gate T7 trainHeadRow: ranOn needs both shas, each 7 to 40 lowercase hex digits (0.425759ms)
+✔ train-head-gate T7 trainHeadRow reads a row of a Gates section at the second and the third heading level (0.326537ms)
+✔ train-head-gate T7 trainHeadRow: a row in another section's table is not read, and with no Gates heading there is no row (0.348875ms)
+✔ train-head-gate T7 trainHeadRow: a fenced row inside Gates is not read, and a Gates heading inside a fence opens no section (0.347868ms)
+✔ train-head-gate T7 trainHeadRow: a heading that only starts with Gates is no Gates section, and two Gates sections are both read (0.330298ms)
+✔ train-head-gate T7 S1 a deeper heading does not end the Gates section (0.305098ms)
+✔ train-head-gate T7 S2 a heading of a higher level ends the Gates section (0.26611ms)
+✔ train-head-gate T7 S3 a heading inside a fence ends no section (0.332342ms)
+✔ train-head-gate T7 S4 the Gates heading is read in any case (0.295235ms)
+✔ train-head-gate T7 S5 the Gates heading is read with leading spaces (0.24414ms)
+✔ train-head-gate T7 S6 a text with CRLF line ends is read (0.249458ms)
+✔ train-head-gate T7 F1 an indented fence hides its row (0.291261ms)
+✔ train-head-gate T7 F2 a fence opened with a language hides its row (0.240858ms)
+✔ train-head-gate T7 F3 a longer closing run closes a fence, and a later opening line with no closing line opens none (0.2991ms)
+✔ train-head-gate T7 F4 a tilde fence hides its row (0.245342ms)
+✔ train-head-gate T7 F5 a shorter run does not close a longer fence (0.348171ms)
+✔ train-head-gate T7 F6 a run of the other character does not close a fence (0.413575ms)
+✖ train-head-step-nits AC-7 T14 a train head row whose summary holds an escaped pipe reads by its last cell (2.621594ms)
+✔ train-head-gate T8 tasksItem: a missing row is open with its reason, a passing one is met (35.706537ms)
+✔ train-head-gate T8 tasksItem: the row of the simulated head never stands for the gate row of the change itself; without a simulated head the details are as before (25.850011ms)
+✔ train-head-gate T8 tasksItem: a failing row whose base commit the branch merged after the run is set aside (47.072863ms)
+✔ train-head-gate T8 tasksItem: a failing row is read as written on a rerun on the same base, an unmerged base, a sha that does not resolve or no recorded commits (66.372652ms)
+✖ train-head-step-nits AC-4 T1 a failing row is set aside when the branch changed only openspec/ since the run (27.978537ms)
+✔ train-head-step-nits AC-4 T2 a failing row is read as written when the branch also changed a path outside openspec/ (42.018763ms)
+✔ train-head-step-nits AC-4 T3 a failing row is read as written when nothing but the run's own evidence changed (75.745418ms)
+✔ train-head-gate T9 nextStep: a red row and a conflict row in current evidence are fix-train-head, each with its detail (2.179077ms)
+✔ train-head-gate T9 nextStep: fix-train-head comes after fix-defect and before verify, and only on current evidence (0.606662ms)
+✔ train-head-gate T9 nextStep: with everything else met a missing or set-aside row is verify carrying the step, never open-pr or boarded (1.317463ms)
+✔ train-head-gate T9 nextStep: a verify of a change that needs no simulated head carries none, in a train project too (0.298428ms)
+✔ train-head-gate J1 nextStep: a draft pull request of a change that needs the row and has none is verify carrying the step, never draft-pr (0.261677ms)
+✔ train-head-gate J2 nextStep: a draft pull request of a change whose row passed is draft-pr (0.239438ms)
+✔ train-head-gate J5 nextStep: a draft pull request of a change whose row is red in current evidence is fix-train-head, never draft-pr (0.430697ms)
+✔ train-head-gate J6 nextStep: a change the owner held off a train that needs the row and has none is verify carrying the step, never rejoin-train (0.255107ms)
+✔ train-head-gate J7 nextStep: a change the owner held off a train whose row passed is rejoin-train with the owner's reason (0.216707ms)
+✔ train-head-gate T10 collectState asks the row of a change that adds a record in a train project with the key, and of no other (140.152982ms)
+✔ train-head-gate T11 the passing row stays current while the base moves alone, and goes stale with a product commit (240.598484ms)
+✔ train-head-gate T11 a base merge that changes the own lines of the change stales the passing row (81.01876ms)
+✔ train-head-gate T16 CI: for a change that needs the row, a train head row stands for no gate row (141.843255ms)
+✔ train-head-gate T16 CI asks for no train head row (141.666665ms)
+✔ train-head-gate T16 CI judges as before with no key, no train or no added record (406.194126ms)
+✔ train-head-ci-refused-value AC-1 T1 CI fails on a refused value with the train on, with and without an added record, item 1 naming the setting and the value (628.631532ms)
+✔ train-head-ci-refused-value AC-1 T2 CI puts the refusal first, joined with item 1's other reasons (120.869832ms)
+✔ train-head-ci-refused-value AC-2 T3 CI judges a refused value as before with the train off (278.343123ms)
+✔ train-head-ci-refused-value AC-1 AC-2 T4 trainHeadRefusal gives the refusal only with the train on, for a devkit script and a refused value (18.677313ms)
+✔ train-head-gate T16 CI reads the settings the branch declares, which the default branch does not hold (147.838489ms)
+✔ train-head-gate T16 ciTrainHeadApart is true only with the train on for a devkit script, an accepted key and an added record (46.554539ms)
+✔ train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict (3.545215ms)
+✔ train-head-gate T12 the ship-change row of fix-train-head names the saved output and the row, and in its red half the usual cause and the merge of the base (0.455471ms)
+✔ implementer-hand-off-end AC-1 AC-2 AC-3 T1 the loop's rejoin-train brief ends with the merge sentence for a red, a conflict and a held entry (0.837428ms)
+✔ implementer-hand-off-end AC-1 T2 the hand-offs outside the two train steps carry no merge sentence (0.759581ms)
+✔ implementer-hand-off-end AC-1 AC-2 AC-3 T3 the ship-change row of rejoin-train ends with the merge commit, the last line and the refusal (0.483084ms)
+✔ train-head-gate T13a this repository declares its own files' tests as the run on the simulated train head (1.028303ms)
+✔ train-head-gate T13b the ADRs line names the record, amending 0022, and ADR 0022 says it is amended (0.971986ms)
+✔ train-head-gate T14 pr-verifier and its copies run the step the hand-off names and record its row by the answer (1.054543ms)
+✔ train-head-gate T14 the rows pr-verifier writes are the rows the delivery checker reads (1.098085ms)
+✔ train-head-gate T14 the flow page's delivery train section states the simulated train head (2.755664ms)
+✔ train-head-gate T14 pr-verifier and its copies put each train head row in the Gates table (0.484339ms)
+✔ train-head-gate T14 the flow page says that a row outside a Gates section or inside a fence is not read (1.341595ms)
+✔ train-head-gate T14 the ship-change verify row hands next.trainHead in the words that trigger the verifier's bullet (0.573089ms)
+✔ train-head-gate T15 classifyJoin: a join that names an error is an error, with its text and every path it names (0.378077ms)
+✔ train-head-gate T15 classifyJoin: a join that names paths and no error is a conflict, of the product paths, or of every path when all are release files (0.244149ms)
+✔ train-head-gate T15 classifyJoin: with no JSON the first stderr line is the error, and an answer that names nothing has a text of its own (0.308957ms)
+ℹ tests 74
+ℹ suites 0
+ℹ pass 72
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3140.786172
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/train-head-gate.test.mjs:252:1
+✖ train-head-step-nits AC-7 T14 a train head row whose summary holds an escaped pipe reads by its last cell (2.621594ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   paths: [],
+  +   row: 'missing'
+  -   row: 'pass'
+    }
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head-gate.test.mjs:254:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { row: 'missing', paths: [] },
+    expected: { row: 'pass' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/train-head-gate.test.mjs:358:1
+✖ train-head-step-nits AC-4 T1 a failing row is set aside when the branch changed only openspec/ since the run (27.978537ms)
+  AssertionError [ERR_ASSERTION]: conflict
+  + actual - expected
+  
+    {
+      adrs: [
+        'docs/adr/x.md'
+      ],
+      base: 'main',
+      command: 'node pin.test.mjs',
+  +   paths: [
+  +     'src/a.txt'
+  +   ],
+  +   row: 'conflict'
+  -   paths: [],
+  -   row: 'missing',
+  -   setAside: 'openspec-only'
+    }
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head-gate.test.mjs:362:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { command: 'node pin.test.mjs', row: 'conflict', paths: [ 'src/a.txt' ], base: 'main', adrs: [ 'docs/adr/x.md' ] },
+    expected: { command: 'node pin.test.mjs', row: 'missing', paths: [], base: 'main', adrs: [ 'docs/adr/x.md' ], setAside: 'openspec-only' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/train-head-gate.test.mjs: FAIL 3.2s
+FAIL 3.2s plugins/openspec/hooks/train-head-gate.test.mjs
+suite: 1 files, 74 tests, 72 pass, 2 fail, 3.2s, concurrency 3
+exit: 1
