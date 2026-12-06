@@ -104,6 +104,10 @@ other error of that path.
   item), and `--ci` exits 1.
 - `collectState`'s call of `tasksItem` is not edited: locally `trainHeadOf` throws before any item
   is built.
+- The refusal follows the local checker (`trainHeadOf` throws before it reads added records), so it
+  covers every change on a devkit script with the train on, whether or not the branch adds an ADR.
+  ADR 0046 decision 1's "no new refusal" for a change that adds no ADR does not contradict this:
+  decision 1 speaks of the simulated-head row, not of a refused configuration.
 
 The two comments that state D-14's reading are rewritten: above `trainHeadOf`, `// With the train on,
 a refused value is a ShipConfigError.` becomes `// With the train on, a refused value is a
