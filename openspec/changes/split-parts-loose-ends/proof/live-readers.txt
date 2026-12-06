@@ -1,0 +1,59 @@
+# with change-loop-remote-state-budget.test.mjs taken out of delivery.live
+# node scripts/test-suite.mjs --test-name-pattern="^split-parts-loose-ends AC-4" plugins/openspec/hooks/guard.test.mjs at 822dccabce326eb1dc74b8682ee8a81457294363
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✖ split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository's delivery.live command (89.585505ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1110.415166
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:2349:1
+✖ split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository's delivery.live command (89.585505ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/plugins/openspec/hooks/guard.test.mjs:2360:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 1.4s
+FAIL 1.4s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 1.4s, concurrency 6
+# exit 1
+
+# delivery.live restored
+# node scripts/test-suite.mjs --test-name-pattern="^split-parts-loose-ends AC-4" plugins/openspec/hooks/guard.test.mjs at 822dccabce326eb1dc74b8682ee8a81457294363
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository's delivery.live command (47.484941ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1195.431442
+=== plugins/openspec/hooks/guard.test.mjs: pass 1.5s
+pass 1.5s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 1.6s, concurrency 6
+# exit 0

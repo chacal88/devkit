@@ -609,9 +609,7 @@
     ],
     "plugins/openspec/hooks/change-loop-remote-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-remote-jira.test.mjs",
-      "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
-      "plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs",
-      "plugins/openspec/hooks/change-loop-remote-worker.test.mjs"
+      "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop-remote-state-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",

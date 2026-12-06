@@ -1,0 +1,16 @@
+# node scripts/test-suite.mjs --test-name-pattern="^split-parts-loose-ends AC-3" plugins/openspec/hooks/guard.test.mjs at 822dccabce326eb1dc74b8682ee8a81457294363
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it (296.503629ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1065.320866
+=== plugins/openspec/hooks/guard.test.mjs: pass 1.3s
+pass 1.3s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 1.3s, concurrency 6
+# exit 0
