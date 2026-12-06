@@ -9,8 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { DEVKIT_REVIEWS_CHECK, WORKFLOW_PATH, RULESET_NAME, MERGE_METHODS, mergeSetup, requiredChecks } from './merge-setup.mjs';
 import * as M from './merge-setup.mjs';
 import { makeGh } from './deliver-check.mjs';
-import { fakeGh, gitRepo, put, commitAll, git } from './test-fixtures.mjs';
-import { noteRepo, ciProve, stepCommit } from './deliver-check-fixtures.mjs';
+import { fakeGh, gitRepo, put, commitAll, git, shipRepo, check } from './test-fixtures.mjs';
+import { noteRepo, ciProve, stepCommit, prJson, PR_BODY, conversation, head } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -286,6 +286,23 @@ test('release-note AC-9 boundary: deliver-check --ci and guard.mjs ci run from t
     const j = JSON.parse(r.stdout);
     assert.deepEqual([j.mode, j.change, j.pass], ['ci', 'feat', true], basename(args[0]));
   }
+});
+
+// Invariant: the base-merge answer needs no file beyond the three a consumer's CI downloads (AC-7). Layer: the consumer download boundary. Suite: merge-setup.test.mjs.
+test('merge-setup-at-base T12 deliver-check.mjs gives update-branch for a workflow only the base holds, run from the three downloaded files (AC-1, AC-7)', () => {
+  const dir = tmpFolder('devkit-downloaded-');
+  for (const n of ['deliver-check.mjs', 'guard.mjs', 'merge-setup.mjs']) copyFileSync(join(here, n), join(dir, n));
+  const t = shipRepo({ ship: 'merge' });
+  git(t.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(t.root, 'rm', '-q', WORKFLOW_PATH);
+  commitAll(t.root, 'drop the workflow');
+  t.gh.set('pr-view', { stdout: prJson({ headRefOid: head(t.root), body: PR_BODY }) });
+  t.gh.set('pr-checks', { stdout: [check('build', 'pass')] });
+  t.gh.set('api-graphql', { stdout: conversation({}) });
+  const r = spawnNodeSync('node', [join(dir, 'deliver-check.mjs'), 'feat', '--json'], { cwd: t.root, encoding: 'utf8', env: { ...t.env, DEVKIT_HOST: 'cli', CLAUDE_CODE_ENTRYPOINT: '' } });
+  assert.doesNotMatch(r.stderr, /ERR_MODULE_NOT_FOUND|Cannot find module/);
+  const j = JSON.parse(r.stdout);
+  assert.deepEqual([j.next.step, j.next.number], ['update-branch', 12], r.stdout);
 });
 
 test('guard.mjs ci with deliver-check.mjs but without merge-setup.mjs fails closed naming the missing files', () => {
