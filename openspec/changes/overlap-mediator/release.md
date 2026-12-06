@@ -11,8 +11,10 @@ packs:
   a requirement, a test file or a message key, and its `- Siblings:` line names the first shared path
   or item. The new verb `overlaps --change <id>` gives the groups of changes that share an edit and
   says which one needs a mediator; `overlap-record --change <id> --group <key> --file <text>` keeps the
-  mediator's map in the run file's new `overlaps` field, one entry per group, removed when a member
-  merges and fewer than two remain. The new agent `overlap-mediator` (haiku; Read, Glob and Grep only)
+  mediator's map in a file of its own beside the run file (`roadmap-overlaps.json`, or
+  `roadmap-overlaps-<name>.json` for a named roadmap), one entry per group, under its own lock; an
+  entry stays as the prior map of a group that changed until that group's new map is recorded, and
+  goes when a member merges and no group needs it. The run file gains no field. The new agent `overlap-mediator` (haiku; Read, Glob and Grep only)
   proposes a landing order, the shared helper one member owns and what moved when a plan changed; it
   writes no file, and no approval, retro answer or order is ever taken from it. A tick's session runs
   the check at the start of a drive and after each planner hand-off, and its hand-off lock lets the

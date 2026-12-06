@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=17cae069959ca6a34d121ef62f3cb78817a7b728 -->
+<!-- devkit-stage specs result=passed attempt=2 commit=28c52862961a89b589aa290026ca4147105ac1c2 -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -22,7 +22,7 @@ owner's, never one taken from the run's overlap map.
 - **THEN** `a`'s `approval.md` names `b`, that requirement as the first shared item and the order
 
 #### Scenario: The overlap map sets no order
-- **WHEN** the run file holds an overlap entry for `a` and `b` whose map proposes `b first`, and the owner gave no order when approving `a`'s plan
+- **WHEN** the run's overlaps file holds an entry for `a` and `b` whose map proposes `b first`, and the owner gave no order when approving `a`'s plan
 - **THEN** `a`'s `approval.md` states the order "the second to reach its pull request merges the base first"
 
 ## ADDED Requirements
@@ -61,7 +61,7 @@ mediator SHALL run on `haiku`, hold no tool that writes, edits or runs commands,
 agent. A change in no group SHALL get no mediator.
 
 #### Scenario: Two overlapping changes
-- **WHEN** `a` and `b` share a function, `a`'s drive starts, and the run file holds no map for them
+- **WHEN** `a` and `b` share a function, `a`'s drive starts, and the run's overlaps file holds no map for them
 - **THEN** one mediator is started for the group of `a` and `b`, and the drive of `b` that follows the recorded map starts none
 
 #### Scenario: No overlap
@@ -80,28 +80,49 @@ agent. A change in no group SHALL get no mediator.
 - **WHEN** a tick's session that holds `a`'s claim hands the mediator with the brief of `c`
 - **THEN** the hand-off is refused, naming `a`
 
-### Requirement: The overlap map is kept in the run file, one entry per group
-The mediator's map SHALL be written into the run file of the roadmap only through the run's command,
-under the run file's lock, one entry per group. When a member's plan changes, the next mediator SHALL
-be given the recorded map and report what moved, and its map SHALL replace the entry. A member that
-merged or was archived SHALL leave its group, and the entry of a group left with fewer than two
-members SHALL be removed.
+### Requirement: The overlap map is kept in a file beside the run file, one entry per group
+The mediator's map SHALL be written into the run's overlaps file (`roadmap-overlaps.json`, or
+`roadmap-overlaps-<name>.json`, beside the run file) only through the run's command, under its own
+lock, one entry per group. The run file SHALL hold no overlap field. When a member's plan changes,
+the next mediator SHALL be given the recorded map; a member that merged or was archived SHALL leave
+its group.
 
 #### Scenario: The map is recorded
 - **WHEN** the mediator of the group of `a` and `b` returns its map and the tick's session records it
-- **THEN** the run file holds one overlap entry for `a` and `b` with that map
+- **THEN** the run's overlaps file holds one entry for `a` and `b` with that map
+
+#### Scenario: The run file holds no overlap field
+- **WHEN** the map of the group of `a` and `b` is recorded, and the run file is read, including a run file that an earlier build wrote with an `overlaps` key
+- **THEN** the run read holds only the fields of the closed list and no `overlaps` field, and the overlaps file beside it holds the entry
+
+#### Scenario: The overlaps file is no run
+- **WHEN** the folder of the run files holds `roadmap-overlaps.json` and `roadmap-overlaps-x.json` and no named run file
+- **THEN** the run files listed are the default run's only
 
 #### Scenario: A sibling's plan changes
 - **WHEN** `b`'s tasks name a new shared function after the map was recorded, and `a`'s next drive starts
 - **THEN** one mediator is started with the recorded map and the names of the members whose plan moved, and the entry holds its new map once recorded
 
-#### Scenario: A sibling merges
-- **WHEN** `b`'s pull request merged and `a`'s next drive starts, `a` and `b` being the only members
-- **THEN** the run file holds no overlap entry for them and no mediator is started
-
 #### Scenario: A map for a group that does not exist
 - **WHEN** the tick's session records a map for a group key that is not a current group of the change it names
-- **THEN** the command exits 3 and the run file is unchanged
+- **THEN** the command exits 3 and the overlaps file and the run file are unchanged
+
+### Requirement: A superseded overlap entry is kept until its group's new map is recorded
+An entry of the overlaps file whose key is no current group SHALL be kept while a current group with
+no entry of its own holds two or more of its members, and given to that group's mediator as the prior
+map. It SHALL be removed when that group's map is recorded, or when no such group remains.
+
+#### Scenario: A group changes and its mediator fails
+- **WHEN** the map of `a` and `b` is recorded, `c`'s tasks then name the shared function, and the mediator of the new group of `a`, `b` and `c` ends without its outcome line
+- **THEN** the overlaps file still holds the entry of `a` and `b`, and `a`'s next drive starts one mediator again with that entry's map as the prior map
+
+#### Scenario: A changed group's map is recorded
+- **WHEN** the entry of `a` and `b` is kept as the prior map of the group of `a`, `b` and `c`, and that group's map is recorded
+- **THEN** the overlaps file holds the entry of `a`, `b` and `c` and no entry of `a` and `b`
+
+#### Scenario: A sibling merges
+- **WHEN** `b`'s pull request merged and `a`'s next drive starts, `a` and `b` being the only members
+- **THEN** the run's overlaps file holds no entry for them and no mediator is started
 
 ### Requirement: The mediator's proposal decides nothing
 No plan approval, retro answer, request answer, delegation or other gate file SHALL be written from
@@ -113,7 +134,7 @@ session only; the planner and the owner's approval decide what a plan takes from
 - **THEN** the write is refused
 
 #### Scenario: A recorded map and a delegated approval
-- **WHEN** the run file holds a map proposing `b first` and the tick's sweep records `a`'s delegated plan approval
+- **WHEN** the run's overlaps file holds a map proposing `b first` and the tick's sweep records `a`'s delegated plan approval
 - **THEN** the recorded words are the standing answer's, and the siblings line's order is the default rule
 
 ### Requirement: A mediator's failure blocks no change

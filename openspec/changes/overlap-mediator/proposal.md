@@ -1,8 +1,16 @@
-<!-- devkit-stage proposal result=passed attempt=1 commit=17cae069959ca6a34d121ef62f3cb78817a7b728 -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=28c52862961a89b589aa290026ca4147105ac1c2 -->
 # Proposal
 
 Change: `overlap-mediator` · Date: 2026-12-06 · Owner: Kaue (chacal88) · Script: `devkit-lite` ·
-PRD / tech spec: n/a (`requirements.md`; the how is in `tasks.md`, H-1 to H-12; `release.md`).
+PRD / tech spec: n/a (`requirements.md`; the how is in `tasks.md`, H-1 to H-13; `release.md`).
+
+**Revision after review round 1.** This revision (the overlap map leaves the run file for a file of
+its own beside it) is approved by delegation of the owner to the coordinator, session message of
+2026-12-06. It is not a typed owner approval.
+
+**Review round 1.** The ADR finding (a run-file field outside the closed list of ADR 0013 decision 4
+and ADR 0044 decision 8) is resolved by the file split, not by an ADR: the run file keeps its closed
+list, and no record is written, amended or owed.
 
 ## Why
 
@@ -25,14 +33,19 @@ order, names the change that owns a helper both need, or tells a change that a s
   The `- Siblings:` line keeps its form, its first item now the first shared path or item.
 - **The overlap check.** A new verb, `overlaps --change <id>`, groups the queued changes that share an
   entry of the four sets (two or more changes per group), says which group of `<id>` needs a mediator
-  (new, or a member's plan moved) and removes the run-file entry of a group that no longer exists (a
-  member merged or archived).
+  (new, or a member's plan moved) and removes from the overlaps file the entry of a group that no
+  longer exists (a member merged or archived) once no current group holds two of its members; an
+  entry a changed group still needs is kept as that group's `prior` until its new map is recorded.
 - **The mediator.** A new read-only agent, `plugins/openspec/agents/overlap-mediator.md`
   (`model: haiku`, tools Read, Glob and Grep only), returns as text the group's overlap map, a
   proposed landing order (or which members board one train), the shared helper one member owns and
   the others reuse, and what moved for each member when a plan changed.
-- **The map in the run file.** A new run-file field, `overlaps`, holds one entry per group, written
-  only by the new verb `overlap-record --change <id> --group <key> --file <text>`.
+- **The map in a file beside the run file.** The overlaps file, `roadmap-overlaps.json` for the
+  default roadmap and `roadmap-overlaps-<name>.json` for a named one, in the run file's folder
+  (`<git common dir>/devkit/`), holds one entry per group. `plugins/openspec/hooks/run-file.mjs` is its
+  one reader and writer (`overlapFilePath`, `readOverlaps`, `updateOverlaps`, under its own lock); only
+  the verbs `overlaps` and `overlap-record --change <id> --group <key> --file <text>` call them. The run
+  file gains no field: it keeps the closed list of ADR 0013 decision 4 and ADR 0044 decision 8.
 - **The tick starts it.** The `devkit` skill's tick part runs `overlaps` at the start of a drive and
   after each planner hand-off, and hands one mediator per group that needs one; the hand-off lock of
   a tick lets that agent through for the claimed change only.
@@ -42,7 +55,11 @@ order, names the change that owns a helper both need, or tells a change that a s
 Non-goals: plan approval, the review bench, `record-delegated` and the retro are unchanged; the board,
 the panels and `/devkit status` do not show the map; the CompozyOS driver gets no mediator seat (the
 agent is not a role of a script, so `PACKS` and the kit's agents are unchanged); no reply text or
-message key is added; ADR 0044 and `CLAUDE.md` are not edited.
+message key is added; ADR 0013, ADR 0044 and `CLAUDE.md` are not edited, and the run file gains no
+field. No lock spans the overlap check and the record: `overlaps` reads the queue and the map
+outside the overlaps file's lock and `overlap-record` writes after it, so a concurrent tick may
+record a map for a group another tick has just changed; the map is advice and the next check
+recomputes it (review round 1, finding F3 of the code-quality reviewer, kept as is).
 
 ## Decisions
 
@@ -60,14 +77,21 @@ These five decisions are taken in this proposal; no decision record is added.
    none. It returns, as text: the group's overlap map, a proposed landing order (or which members board
    one train), the shared helper one member owns and the others reuse, and, when a member's plan
    changed, what moved for each other member.
-3. **The conductor keeps the map in the run file.** The tick's session writes the mediator's map into
-   the run file of the roadmap through the run's command, under the run file's lock, one entry per
-   group (ADR 0044 decisions 4 and 7). A member's plan change recalculates the entry and the mediator
-   reports only what moved; a member's merge recalculates the group without it and removes the entry
-   when fewer than two members remain. The entry is how one change learns about a sibling: it travels
-   by file, never by message. This adds one field to the run file beside the ones ADR 0044 decision 8
-   lists. No record is added or accepted by this change: the record for that field is owed and is
-   proposed at the retro as the roadmap line `overlap-mediator-adr`.
+3. **The conductor keeps the map in a file beside the run file.** The tick's session writes the
+   mediator's map into the overlaps file of the roadmap's run (`roadmap-overlaps.json`, or
+   `roadmap-overlaps-<name>.json` beside `roadmap-run-<name>.json`) through the run's command
+   (`overlap-record`), under that file's own lock (`roadmap-overlaps.lock`, or
+   `roadmap-overlaps-<name>.lock`), one entry per group (ADR 0044 decisions 4 and 7: the state is in
+   the files, and the entry travels by file, never by message). The name keeps the `roadmap-run-`
+   prefix out, so `runFiles` never lists the overlaps file as a run. The run file keeps the closed
+   field list of ADR 0013 decision 4 as its helper-conductor Note and ADR 0044 decision 8 amend it:
+   the overlaps file is not the run's bookkeeping but advice about the queued plans, recomputed by
+   the commands from the change folders, and no tick, gate or hook reads it. A member's plan change
+   recalculates the entry and the mediator reports only what moved; a member's merge recalculates the
+   group without it. An entry whose key is no current group is kept while a current group with no
+   entry of its own holds two or more of its members (it is that group's `prior`, so a mediator that
+   fails loses nothing); `overlap-record` of that group drops it, and `overlaps` drops it once no such
+   group remains (review round 1, finding F2 of the code-quality reviewer).
 4. **The mediator decides nothing.** Its proposal goes to the tick's session, never to the owner's
    typed session. No code path records a plan approval, a retro answer, a request answer, a delegation
    or a gate file from it; the order a plan approval states stays ADR 0044 decision 6's: the owner's,
@@ -91,6 +115,13 @@ These five decisions are taken in this proposal; no decision record is added.
 The roadmap behaviour lives in the existing capability `roadmap-conductor` (no `roadmap` capability
 exists); AC-7's spec delta is written there.
 
+AC-4 is read with the revision after review round 1 (`requirements.md` is left as the grill wrote
+it): "the run file" of AC-4 is the run's overlaps file beside the run file, in the same folder and
+written through the same run's command (`overlap-record`); the run file itself holds no overlap
+field. A sibling's plan change updates the group's entry; a sibling's merge removes the entry once no
+current group holds two of its members, and an entry a changed group still needs stays as its
+`prior` until that group's map is recorded.
+
 ## Capabilities
 
 ### New Capabilities
@@ -101,17 +132,24 @@ None.
 
 - `roadmap-conductor`: the requirement "Siblings on the same file get an order with their approval"
   also counts shared functions, spec requirements, test files and message keys; new requirements for
-  the overlap groups, the one read-only mediator per group, the map in the run file, a proposal that
-  decides nothing and a mediator failure that blocks nothing.
+  the overlap groups, the one read-only mediator per group, the map in a file beside the run file
+  (the run file holding no overlap field), a proposal that decides nothing and a mediator failure
+  that blocks nothing.
 
 ## Impact
 
 - `plugins/openspec/hooks/roadmap-loop.mjs`: the edit-set reader, `siblings`, the two new verbs and
-  the tick's hand-off lock. `plugins/openspec/hooks/run-file.mjs`: the `overlaps` field.
+  the tick's hand-off lock. `plugins/openspec/hooks/run-file.mjs`: the overlaps file's path, reader
+  and writer (`overlapFilePath`, `readOverlaps`, `updateOverlaps`); `emptyRun` and `readRun` keep
+  their closed field list.
+- Runtime state: one new file per roadmap run that has an overlapping group,
+  `<git common dir>/devkit/roadmap-overlaps[-<name>].json`, with its lock beside it; no run file
+  changes shape.
 - `plugins/openspec/agents/overlap-mediator.md` (new); `plugins/openspec/skills/devkit/SKILL.md` (the
   tick part); `plugins/openspec/skills/ship-change/SKILL.md` (one row).
 - `docs/roles.md`, `docs/openspec-flow.md`, `plugins/openspec/README.md`, `docs/catalog.md` (generated),
-  `scripts/test-map.json`; one new test file and three edited tests (listed in `tasks.md`).
+  `scripts/test-map.json`; one new test file and two edited tests (listed in `tasks.md`);
+  `roadmap-loop-followups.test.mjs` returns to its text on `origin/main`.
 - Release: devkit-openspec, minor (`release.md`).
 - Dependencies: none open. `roadmap-run-preopens-sessions` is in flight on `roadmap-loop.mjs`; the
-  functions this change edits there are listed in `tasks.md` (H-11) for the coordinator's order.
+  functions this change edits there are listed in `tasks.md` (H-12) for the coordinator's order.
