@@ -347,7 +347,11 @@ Tests: in `plugins/openspec/hooks/guard.test.mjs`'s `scripts/check.py` section, 
 `conduct-check`; the message at `:147` becomes
 `devkit-kit: unknown subcommand '${subcmd}' (expected deliver-check, screens-check, change-loop, roadmap-loop, compozy-driver or review-round)`.
 `.compozy/bin/devkit-kit` and the hash in `.compozy/kit-manifest.json` are re-rendered by
-`node plugins/compozy/kit/scripts/install-kit.mjs .`, never edited by hand.
+`node plugins/compozy/kit/scripts/install-kit.mjs .`, never edited by hand. On the base merged after
+phase 2 (`origin/main` `4cdd24e1`) the manifest is stale on its own: the digests of
+`agents/commit-and-pr/AGENT.md` and `agents/pr-verifier/AGENT.md` do not match those files (which equal
+their templates), and `pack` reads `0.6.4` against the pack's `0.7.3`. The same re-render corrects all
+three.
 `plugins/compozy/kit/scripts/devkit-kit.test.mjs`: the stub comment `:37`, the stubs `:55` and `:75`
 go; the test at `:114` runs `['deliver-check', 'arg1']`, its assertions unchanged; `SEVEN` (`:223`)
 becomes `SIX` without `conduct-check`, and the test at `:311` is renamed
@@ -539,7 +543,7 @@ mutation reverted (`git diff --stat` empty for the mutated file afterwards). All
 | G-12 | parity `NOT_IDS` with `deliver-check.mjs#locateChange` | new: positive; five negatives: extra name in `grammar.ts`; changed name in `locateChange`; missing anchor; missing `NOT_IDS`; missing `deliver-check.mjs` (named, no longer silent) | in `check.py`, return before the `NOT_IDS` comparison: the four negatives that only the `NOT_IDS` comparison reports fail (extra name, changed name, missing anchor, missing `NOT_IDS`); the fifth, missing `deliver-check.mjs`, still fails through `SECTION_RE`'s "not found" and is proven by its own mutation: delete the new "not found" branch of the `NOT_IDS` comparison and assert that the test, which checks for a problem line naming `NOT_IDS`, fails |
 | G-13 | a tree with no `grammar.ts` gives no parity problem (unchanged early return) | new: negative tree without the panel | delete the early return: `grammar.read_text` raises `FileNotFoundError`, `scripts/check.py` exits non-zero with a traceback, and the test fails |
 | G-14 | the three downloaded files name neither `conduct-check.mjs` nor `delivery-row.mjs` as a module (new test in `release-note.test.mjs`, beside `:818`: `coordination-cleanup AC-8: the three files consumer CI downloads import neither the deleted conductor nor the delivery row`; static and dynamic specifiers; `guard.mjs`'s dynamic set pinned as `./change-loop.mjs`, `./deliver-check.mjs`, `./roadmap-loop.mjs`) | same | add `const m = await import('./delivery-row.mjs');` inside an async function of `merge-setup.mjs`, run the test, revert |
-| G-15 | `devkit-kit conduct-check` is an unknown subcommand (new test in `devkit-kit.test.mjs`: `compozy-resolver subcommands: conduct-check is unknown and exits 3`) | same; plus the renamed six-name test | add `conduct-check` back to the template's `case` |
+| G-15 | `devkit-kit conduct-check` is an unknown subcommand (new test in `devkit-kit.test.mjs`: `compozy-resolver subcommands: conduct-check is unknown and exits 3`) | same; plus the renamed six-name test (it pins that the message names the six, and passes under this mutation) | add `conduct-check` back to the template's `case`: the G-15 test fails |
 | G-16 | `change-loop.mjs` never names `conduct-check` in an answer (`change-loop-next.test.mjs:113` `refusedWords`) and the CompozyOS loop text never names it (`change-loop-compozy.test.mjs:221-222`) | existing, unchanged | not mutated: both pin absence and stay as they are |
 | G-17 | the panel runs no checker and no tool (`panel.test.tsx:461`) | existing, unchanged | not mutated (unchanged guard) |
 | G-18 | the D9 overrides section of the delivery row and the loop's step agents match `actorOf` (`change-loop-next.test.mjs:560`, `:584`) | existing, retargeted | delete the `the overrides (design D9)` comment: `:560` fails |

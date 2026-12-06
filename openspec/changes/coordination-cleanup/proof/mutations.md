@@ -57,3 +57,21 @@ the same before the first mutation and after the last.
 - Red before the change: with `check.py` still reading the deleted conductor, seven of the eleven parity
   tests failed (the positive, the two `CHANGE_ID_RE` ones and four `NOT_IDS` ones); the other four pin
   behaviour the old check already had.
+
+## Phase 3: G-15
+
+The mutation was written into `plugins/compozy/kit/templates/bin/devkit-kit`, the test file run alone
+(`node scripts/test-suite.mjs plugins/compozy/kit/scripts/devkit-kit.test.mjs`,
+`TMPDIR=/private/var/tmp/devkit-suite`), and the original bytes written back. The file hashes the same
+before and after (`sha256 2aa87aad7838acd0...`).
+
+| Id | Mutation | File run | Failing test(s) | Exit |
+| --- | --- | --- | --- | --- |
+| G-15 | add `conduct-check` back to the template's `case` | `devkit-kit.test.mjs` | `compozy-resolver subcommands: conduct-check is unknown and exits 3` | 1 (1 failing in the file) |
+
+- Control, unmutated: `suite: 1 files, 30 tests, 30 pass, 0 fail`.
+- The renamed `lists all six` test passes under this mutation: it pins that the message names the six
+  subcommands, not the `case`.
+- Red before the change: against the old template the G-15 test failed (`no conduct-check found` in
+  place of `unknown subcommand`); 29 of 30 passed.
+

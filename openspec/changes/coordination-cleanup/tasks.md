@@ -144,19 +144,20 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 
 ## 3. The CompozyOS kit without `conduct-check` (phase 3)
 
-- [ ] 3.1 `plugins/compozy/kit/templates/bin/devkit-kit`: `:8`, `:15`, `:145`, `:147` as D-10 says.
+- [x] 3.1 `plugins/compozy/kit/templates/bin/devkit-kit`: `:8`, `:15`, `:145`, `:147` as D-10 says.
   Check: `grep -n "conduct" plugins/compozy/kit/templates/bin/devkit-kit` prints nothing (AC-5).
-- [ ] 3.2 Re-render the repository's kit: `node plugins/compozy/kit/scripts/install-kit.mjs .`. Check:
+- [x] 3.2 Re-render the repository's kit: `node plugins/compozy/kit/scripts/install-kit.mjs .`. Check:
   `diff plugins/compozy/kit/templates/bin/devkit-kit .compozy/bin/devkit-kit` prints nothing;
   `shasum -a 256 .compozy/bin/devkit-kit` equals the `bin/devkit-kit` entry of
   `.compozy/kit-manifest.json`; `git diff origin/main --stat -- .compozy` shows only those two files
-  (AC-5).
-- [ ] 3.3 `plugins/compozy/kit/scripts/devkit-kit.test.mjs` as D-10 says, with G-15 and its mutation
+  (the manifest also takes the two agent digests and the `pack` version the merged base left stale,
+  `design.md` D-10) (AC-5).
+- [x] 3.3 `plugins/compozy/kit/scripts/devkit-kit.test.mjs` as D-10 says, with G-15 and its mutation
   (into `proof/mutations.md`). Check: run alone, it passes; the mutation row shows exit 1 (AC-4, AC-5).
-- [ ] 3.4 `docs/compozy-kit.md:28` and `plugins/compozy/README.md:22` (D-10). Check:
+- [x] 3.4 `docs/compozy-kit.md:28` and `plugins/compozy/README.md:22` (D-10). Check:
   `grep -n "conduct-check" docs/compozy-kit.md plugins/compozy/README.md` prints nothing;
   `change-loop-declared-ends.test.mjs` run alone passes (AC-7).
-- [ ] 3.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green; covers AC-5.
+- [x] 3.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green; covers AC-5.
 
 ## 4. The panel pack without the old pane (phase 4)
 

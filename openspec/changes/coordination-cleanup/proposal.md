@@ -31,8 +31,9 @@ loop still imports.
   the invariant it kept and why it no longer exists. No compatibility layer
   (ADR [coordination-cleanup], decisions 1 to 3).
 - **BREAKING (for an older installed kit)** the `devkit-kit conduct-check` subcommand is removed from
-  `plugins/compozy/kit/templates/bin/devkit-kit` and `.compozy/bin/devkit-kit`; the kit manifest's
-  hash is re-rendered.
+  `plugins/compozy/kit/templates/bin/devkit-kit` and `.compozy/bin/devkit-kit`; the kit manifest is
+  re-rendered: the resolver's hash and, because `origin/main` `4cdd24e1` carries them stale, the
+  digests of the `commit-and-pr` and `pr-verifier` agents and the recorded `pack` version.
 - The old pane leaves the panel pack: `pane.tsx`, `commands.ts`, `conducted.ts`, `report.test.tsx`,
   `detail.ts`, `steps.ts`, `report.ts`, `sessions.ts` and seven old fixtures, with the dead members of
   `grammar.ts`, `look.ts`, `i18n.ts`, `project.ts` and `types/index.d.ts` and the comments of kept
