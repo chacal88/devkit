@@ -891,21 +891,6 @@ for a change with no note SHALL be read as before.
 - **WHEN** a change with no `release.md` has an approval with no note line
 - **THEN** the approval is read exactly as before this rule
 
-### Requirement: Every reader of the plan approval checks the release note
-Every reader of the plan approval (the delivery checker, the conductor's planning row and the loop's
-acceptance of the decision records) SHALL apply the release note's hash as the delivery checker
-does, the project's `devkit.release_tag` read by the approval reader itself, so no caller can leave
-the note out. The stage checker's test of a plan revised after the start is the one exception (the
-next requirement).
-
-#### Scenario: The conductor and the acceptance of the records
-- **WHEN** `release.md` changed after the approval and no task is ticked
-- **THEN** the conductor's planning row answers `approve` with the reason `release note changed after approval`, and the acceptance of the decision records is refused with that reason
-
-#### Scenario: A folder outside a project's layout
-- **WHEN** the approval reader is given a change folder that is not under `openspec/changes/` or `openspec/changes/archive/` of a project
-- **THEN** it reads no release setting and the approval it returns has no note keys
-
 ### Requirement: A plan revised with its note after the start goes back to the readiness review
 The stage checker's test of whether the owner approved the current readiness review, which decides
 that a plan revised after the work started goes back to its gates, SHALL read the plan approval
@@ -1384,3 +1369,18 @@ hooks' git seam on every run, and SHALL import no file outside the three files c
 #### Scenario: The three downloaded files alone
 - **WHEN** `deliver-check.mjs`, `guard.mjs` and `merge-setup.mjs` are copied alone into a folder and that `deliver-check.mjs` runs on a repository holding a marked unpushed commit
 - **THEN** it runs with no module-not-found error and answers `blocked` with `why` `refused-commit`, and its import and re-export lines name only Node built-ins, `./guard.mjs` and `./merge-setup.mjs`
+
+### Requirement: Every reader of the plan approval applies the release note
+Every reader of the plan approval (the delivery checker and the loop's acceptance of the decision
+records) SHALL apply the release note's hash as the delivery checker does, the project's
+`devkit.release_tag` read by the approval reader itself, so no caller can leave the note out. The
+stage checker's test of a plan revised after the start is the one exception (the requirement "A plan
+revised with its note after the start goes back to the readiness review").
+
+#### Scenario: The acceptance of the records
+- **WHEN** `release.md` changed after the approval and no task is ticked
+- **THEN** the acceptance of the decision records is refused with the reason `release note changed after approval`
+
+#### Scenario: A folder outside a project's layout
+- **WHEN** the approval reader is given a change folder that is not under `openspec/changes/` or `openspec/changes/archive/` of a project
+- **THEN** it reads no release setting and the approval it returns has no note keys
