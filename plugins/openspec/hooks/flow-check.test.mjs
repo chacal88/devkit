@@ -17,7 +17,7 @@ import { collectState, nextStep, approvalState } from './deliver-check.mjs';
 import { conductState } from './conduct-check.mjs';
 import { REL_CONFIG, NOTE_TEXT, DECISIONS, ADR_FEAT, releaseLayout, stepCommit } from './deliver-check-fixtures.mjs';
 import { captureOf, shapeOf, typesTable, keysTable } from './panel-capture-fixtures.mjs';
-import { project, addChange, launchTrain, boardedOf } from './delivery-train-fixtures.mjs';
+import { project, addChange, launchTrain, boardedOf, prove, headOf, CHECK, GREEN, PENDING } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, fakeGitActive, realGit, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -1605,6 +1605,191 @@ test('flow-check delivery train: a draft change waits for the owner, and a draft
   assert.deepEqual(read(), ['waiting-for-owner', 'draft-pr', number]);
   const carried = launchTrain(p, 4, { boarded: [boardedOf(p, 'feat')] });
   assert.deepEqual(read(), ['waiting-on-github', 'on-train', carried.number]);
+});
+
+// ---- an openspec/-only pull request of a conducted run boards no train (flow-readout-openspec-only)
+
+// A run file recording a task in the clone of `root`: what makes the run conducted.
+const conduct = (root, text = '{"version":1,"task":{}}') => {
+  const dir = join(root, '.git', 'devkit');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'roadmap-run.json'), text);
+};
+
+// The predicate on one pull request, with a `gh` that answers every call with `answer` and records what it was asked.
+const askOpenspecOnly = ({ trainOn = true, run = '{"version":1,"task":{}}', pr = { state: 'OPEN', number: 12 }, answer = { status: 0, stdout: 'openspec/changes/feat/tasks.md\nopenspec/roadmap.md\n', stderr: '' } } = {}) => {
+  const root = gitRepo();
+  if (run !== null) conduct(root, run);
+  const calls = [];
+  const gh = (args) => { calls.push(args); return answer; };
+  return { only: DC.openspecOnlyOf(gh, root, { trainOn })(pr), calls };
+};
+const listing = (...files) => ({ status: 0, stdout: files.map((f) => `${f}\n`).join(''), stderr: '' });
+
+// Invariant (T1 to T8): a pull request is openspec/-only exactly when the project has a train, the run is conducted, the pull request is open
+// with a number and its file list is read, not empty and under openspec/ throughout. Layer: deliver-check.mjs#openspecOnlyOf. Suite: flow-check.test.mjs.
+test('flow-check openspec-only predicate: an open pull request of openspec/ files only, in a conducted run of a train project, is openspec-only and its files are asked once', () => {
+  const { only, calls } = askOpenspecOnly();
+  assert.equal(only, true);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][1], 'repos/{owner}/{repo}/pulls/12/files');
+});
+
+test('flow-check openspec-only predicate: with no delivery train it is never openspec-only and GitHub is not asked', () => {
+  assert.deepEqual(askOpenspecOnly({ trainOn: false }), { only: false, calls: [] });
+});
+
+test('flow-check openspec-only predicate: outside a conducted run it is never openspec-only and GitHub is not asked', () => {
+  assert.deepEqual(askOpenspecOnly({ run: null }), { only: false, calls: [] }, 'no run file');
+  assert.deepEqual(askOpenspecOnly({ run: '{"version":1,"task":null}' }), { only: false, calls: [] }, 'a run file with no task');
+});
+
+test('flow-check openspec-only predicate: a pull request that is not open is not openspec-only', () => {
+  for (const pr of [{ state: 'MERGED', number: 12 }, { state: 'CLOSED', number: 12 }, null]) {
+    assert.equal(askOpenspecOnly({ pr }).only, false, JSON.stringify(pr));
+  }
+});
+
+test('flow-check openspec-only predicate: a pull request with no number is not openspec-only', () => {
+  assert.deepEqual(askOpenspecOnly({ pr: { state: 'OPEN' } }), { only: false, calls: [] });
+});
+
+test('flow-check openspec-only predicate: a file outside openspec/ makes it not openspec-only', () => {
+  for (const outside of ['src/a.ts', 'openspec-x/a.md']) {
+    assert.equal(askOpenspecOnly({ answer: listing('openspec/roadmap.md', outside) }).only, false, outside);
+  }
+});
+
+test('flow-check openspec-only predicate: an empty file list is not openspec-only', () => {
+  assert.equal(askOpenspecOnly({ answer: listing() }).only, false);
+});
+
+test('flow-check openspec-only predicate: an unreadable file list is not openspec-only', () => {
+  assert.equal(askOpenspecOnly({ answer: { status: 1, stdout: 'openspec/roadmap.md\n', stderr: 'HTTP 502' } }).only, false);
+});
+
+// A change of a train project that has passed every stage up to its delivery. `openspecOnly` takes its one file outside openspec/ off the
+// branch, proves it again at the new head and pushes. `read` is the readout as [state or stage, reason code, params].
+const trainChange = ({ model, openspecOnly = true } = {}) => {
+  const p = project(model === undefined ? {} : { model });
+  const { wt, number } = addChange(p, 'docs', { staged: true });
+  if (openspecOnly) {
+    git(wt, 'rm', '-q', '-f', 'src/docs.txt');
+    git(wt, 'commit', '-q', '-m', 'only openspec');
+    prove(wt, 'docs', [], null, { staged: true });
+    git(wt, 'push', '-q', 'origin', 'docs');
+  }
+  const read = ({ gh } = {}) => {
+    const { facts, flow } = collectFlow(wt, 'docs', { env: p.env, openspec: fakeOpenspec(wt, 'docs', 'devkit-lite'), ...(gh ? { gh } : {}) });
+    const { end, next } = computeFlow(facts, flow, {});
+    return end ? [end.state, end.reasonCode, end.params] : [next.stage, next.reasonCode, next.params];
+  };
+  const short = (opts) => { const [where, code, params] = read(opts); return [where, code, params.number]; };
+  return { p, wt, number, read, short };
+};
+
+// Invariant: a pull request the checker calls openspec/-only boards no train in the readout either: it reads the path of a project with no
+// train, and a draft changes no step of it. Layer: flow-check.mjs#readDelivery through `collectFlow` and `computeFlow`, on real git and the
+// simulated GitHub. Suite: flow-check.test.mjs.
+test('flow-check delivery train: an openspec/-only pull request of a conducted run reads the path of a project with no train, draft or not', (t) => {
+  realGit(t);
+  const { p, number, read } = trainChange();
+  const either = () => {
+    const readAt = (isDraft) => {
+      p.sim.setPr(number, { isDraft });
+      assert.equal(p.state('docs').openspecOnly, true, 'the checker reads it openspec/-only');
+      return read();
+    };
+    const ready = readAt(false);
+    assert.deepEqual(readAt(true), ready, 'a draft reads the same');
+    return [ready[0], ready[1], ready[2].number];
+  };
+  conduct(p.t.main);
+  assert.deepEqual(either(), ['delivery', 'enable-auto-merge', number]);
+  p.sim.setAutoMerge(number, 'merge');
+  assert.deepEqual(either(), ['waiting-on-github', 'auto-merge-on', number]);
+  p.sim.setAutoMerge(number, null);
+  p.sim.setChecks(number, PENDING);
+  assert.deepEqual(either(), ['waiting-on-github', 'checks-pending', undefined]);
+  p.sim.setChecks(number, [CHECK('check', 'fail'), CHECK('devkit-reviews', 'pass')]);
+  assert.deepEqual(either(), ['implementation', 'check-failing', undefined]);
+  p.sim.setChecks(number, GREEN);
+  const carried = launchTrain(p, 4, { boarded: [boardedOf(p, 'docs')] });
+  assert.deepEqual(either(), ['delivery', 'enable-auto-merge', number], 'an open train carries it');
+  p.sim.close(carried.number);
+  // A record with nothing boarded is refused, so the train that left it off carries another change.
+  launchTrain(p, 5, { boarded: [{ id: 'x', number: 1, head: '3'.repeat(40) }], left: [{ id: 'docs', number, head: headOf(p, 'docs'), why: 'red' }], failures: { docs: 'red' } }, { closed: true });
+  assert.deepEqual(either(), ['delivery', 'enable-auto-merge', number], 'a closed train lists it as left');
+  // The control: the same trains read as left once the run is not conducted.
+  rmSync(join(p.t.main, '.git', 'devkit', 'roadmap-run.json'));
+  p.sim.setPr(number, { isDraft: false });
+  assert.deepEqual(read().slice(0, 2), ['implementation', 'left-train']);
+});
+
+test('flow-check delivery train: under trunk an openspec/-only pull request of a conducted run reads owner-merges, draft or not', (t) => {
+  realGit(t);
+  const { p, number, short } = trainChange({ model: 'trunk' });
+  conduct(p.t.main);
+  for (const isDraft of [false, true]) {
+    p.sim.setPr(number, { isDraft });
+    assert.deepEqual(short(), ['waiting-for-owner', 'owner-merges', number], `draft: ${isDraft}`);
+  }
+});
+
+test('flow-check delivery train: outside a conducted run an openspec/-only pull request keeps the train readout', (t) => {
+  realGit(t);
+  const { p, number, short } = trainChange();
+  const check = (why) => {
+    p.sim.setPr(number, { isDraft: false });
+    assert.equal(p.state('docs').openspecOnly, undefined, why);
+    assert.deepEqual(short(), ['waiting-for-owner', 'boarded', undefined], why);
+    p.sim.setPr(number, { isDraft: true });
+    assert.deepEqual(short(), ['waiting-for-owner', 'draft-pr', number], why);
+  };
+  check('no run file');
+  conduct(p.t.main, '{"version":1,"task":null}');
+  check('a run file with no task');
+});
+
+test('flow-check delivery train: in a conducted run a pull request with a file outside openspec/ keeps the train readout', (t) => {
+  realGit(t);
+  const { p, number, short } = trainChange({ openspecOnly: false });
+  conduct(p.t.main);
+  assert.equal(p.state('docs').openspecOnly, undefined);
+  assert.deepEqual(short(), ['waiting-for-owner', 'boarded', undefined]);
+  p.sim.setPr(number, { isDraft: true });
+  assert.deepEqual(short(), ['waiting-for-owner', 'draft-pr', number]);
+  const carried = launchTrain(p, 4, { boarded: [boardedOf(p, 'docs')] });
+  assert.deepEqual(short(), ['waiting-on-github', 'on-train', carried.number]);
+});
+
+test('flow-check delivery train: in a conducted run an empty or unreadable file list keeps the train readout', (t) => {
+  realGit(t);
+  const { p, wt, short } = trainChange();
+  conduct(p.t.main);
+  const real = makeGh(wt, p.env);
+  for (const [why, answer] of [['an empty list', { status: 0, stdout: '', stderr: '' }], ['an unreadable list', { status: 1, stdout: '', stderr: 'HTTP 502' }]]) {
+    let asked = 0;
+    const gh = (args) => {
+      if (args[0] !== 'api' || !/\/pulls\/\d+\/files$/.test(args[1])) return real(args);
+      asked += 1;
+      return answer;
+    };
+    assert.deepEqual(short({ gh }), ['waiting-for-owner', 'boarded', undefined], why);
+    assert.ok(asked > 0, `${why}: the readout asked for the files`);
+  }
+});
+
+// Invariant: where a train boards the pull request, auto-merge is turned off before a draft is read as the owner's wait (train-draft-boarding
+// D-2). Layer: flow-check.mjs#readDelivery through `collectFlow` and `computeFlow`. Suite: flow-check.test.mjs.
+test('flow-check delivery train: a draft with auto-merge on reads disable-auto-merge first', (t) => {
+  realGit(t);
+  const { p, number, short } = trainChange({ openspecOnly: false });
+  p.sim.setAutoMerge(number, 'merge');
+  for (const isDraft of [false, true]) {
+    p.sim.setPr(number, { isDraft });
+    assert.deepEqual(short(), ['delivery', 'disable-auto-merge', number], `draft: ${isDraft}`);
+  }
 });
 
 // ---- the openspec preflight
