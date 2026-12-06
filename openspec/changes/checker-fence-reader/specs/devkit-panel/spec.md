@@ -1,3 +1,6 @@
+<!-- devkit-stage specs result=passed attempt=1 commit=499c8ab2f0ba32ba7a1af7fc25d37eda250b489f -->
+# Spec Delta
+
 ## MODIFIED Requirements
 
 ### Requirement: The stage detail shows the current stage
