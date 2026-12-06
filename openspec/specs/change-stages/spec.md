@@ -60,8 +60,8 @@ naming its own stage with `result=pending`. A written stage file SHALL keep that
 - **THEN** the checker reports the stage as pending with the reason that its file has no stage header
 
 ### Requirement: Today's flow reads a change written with the header
-A stage header SHALL change no step that `deliver-check`, `conduct-check` and the hooks give for the
-same change: they ignore the header line.
+A stage header SHALL change no step that `deliver-check`, the change loop's delivery row and the hooks
+give for the same change: they ignore the header line.
 
 #### Scenario: deliver-check gives the same step
 - **WHEN** `deliver-check` runs over a change folder twice, once with and once without a stage header on every stage file

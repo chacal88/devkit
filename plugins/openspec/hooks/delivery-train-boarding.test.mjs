@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { put, commitAll } from './test-fixtures.mjs';
-import { deliveryRow } from './conduct-check.mjs';
+import { deliveryRow } from './delivery-row.mjs';
 import * as guard from './guard.mjs';
 import * as deliver from './deliver-check.mjs';
 import * as release from './release-merge.mjs';

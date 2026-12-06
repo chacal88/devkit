@@ -1,0 +1,163 @@
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✖ roadmap-named-nits AC-1 N1 parseRoadmap keeps a malformed after token on the item and out of after (1.920708ms)
+✔ roadmap-named-nits AC-1 N2 parseRoadmap gives a line with only well-formed tokens no afterMalformed field (0.193416ms)
+✔ roadmap-named-nits AC-1 N3 parseRoadmap reads an empty token and an unclosed list as no malformed token (0.176917ms)
+✖ roadmap-named-nits AC-1 N4 crossProblems names a malformed token after-malformed (0.29725ms)
+✔ roadmap-named-nits AC-1 N5 crossProblems gives no after-malformed to well-formed tokens (0.099667ms)
+✖ roadmap-named-nits AC-1 N6 crossProblems: a duplicate wins over a malformed token, and a malformed token over an unresolved qualified one (0.179584ms)
+✖ roadmap-named-nits AC-1 N7 a run blocks a line with a malformed token, says so once and never starts it (24.151ms)
+✖ roadmap-named-nits AC-1 N8 a run of a line with only well-formed tokens says no after-malformed line (16.471417ms)
+✖ roadmap-named-nits AC-1 N9 line.after-malformed names the line and the token in both languages (0.095125ms)
+✖ roadmap-named-nits AC-2 R1 stateEntries reads each run file once per call whatever the number of ids, with the same entries (28.633167ms)
+✖ roadmap-named-nits AC-2 R2 runFileOfChange reads no run file with an index and reads them as before without one (12.423334ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 3
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.969833
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1438:1
+✖ roadmap-named-nits AC-1 N1 parseRoadmap keeps a malformed after token on the item and out of after (1.920708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   'Alpha/x',
+  -   'a b'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1441:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ 'Alpha/x', 'a b' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1457:1
+✖ roadmap-named-nits AC-1 N4 crossProblems names a malformed token after-malformed (0.29725ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   params: {
+  -     after: 'Alpha/x'
+  -   },
+  -   why: 'after-malformed'
+  - }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1459:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { why: 'after-malformed', params: { after: 'Alpha/x' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1466:1
+✖ roadmap-named-nits AC-1 N6 crossProblems: a duplicate wins over a malformed token, and a malformed token over an unresolved qualified one (0.179584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      params: {
+  +     after: 'beta/x'
+  -     after: 'Alpha/y'
+      },
+  +   why: 'after-roadmap'
+  -   why: 'after-malformed'
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1470:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { why: 'after-roadmap', params: { after: 'beta/x' } },
+    expected: { why: 'after-malformed', params: { after: 'Alpha/y' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1472:1
+✖ roadmap-named-nits AC-1 N7 a run blocks a line with a malformed token, says so once and never starts it (24.151ms)
+  Error [LoopUsageError]: unknown reply key line.after-malformed
+      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
+      at say (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:549:30)
+      at LINE_TEXT (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:907:36)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1475:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1482:1
+✖ roadmap-named-nits AC-1 N8 a run of a line with only well-formed tokens says no after-malformed line (16.471417ms)
+  Error [LoopUsageError]: unknown reply key line.after-malformed
+      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
+      at say (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:549:30)
+      at LINE_TEXT (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:907:36)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1485:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1489:1
+✖ roadmap-named-nits AC-1 N9 line.after-malformed names the line and the token in both languages (0.095125ms)
+  Error [LoopUsageError]: unknown reply key line.after-malformed
+      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1490:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1500:1
+✖ roadmap-named-nits AC-2 R1 stateEntries reads each run file once per call whatever the number of ids, with the same entries (28.633167ms)
+  AssertionError [ERR_ASSERTION]: reads per run file: {"/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run.json":7,"/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run-alpha.json":5}
+  + actual - expected
+  
+    {
+  +   '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run-alpha.json': 5,
+  +   '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run.json': 7
+  -   '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run-alpha.json': 1,
+  -   '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run.json': 1
+    }
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1513:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run.json': 7, '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run-alpha.json': 5 },
+    expected: { '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run.json': 1, '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run-alpha.json': 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-named.test.mjs:1518:1
+✖ roadmap-named-nits AC-2 R2 runFileOfChange reads no run file with an index and reads them as before without one (12.423334ms)
+  TypeError [Error]: RUN.runIndexOf is not a function
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1524:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+=== plugins/openspec/hooks/roadmap-named.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 11 tests, 3 pass, 8 fail, 0.2s, concurrency 10

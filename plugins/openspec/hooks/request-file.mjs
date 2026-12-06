@@ -1,7 +1,7 @@
 // The request files of a conducted roadmap run (helper-conductor D-17, D-19): `openspec/changes/<id>/requests/<n>-<slug>.md`
 // written by a helper through `roadmap-loop.mjs request`, and the answer beside it, `<n>-<slug>.answer.md`, written through
 // `roadmap-loop.mjs answer` only. `<n>` counts from 1 in the folder and `<slug>` is the gate id. Runs nothing when imported;
-// the CLI verbs that call it are a later task's.
+// the CLI verbs that call it are a later task's. Each number is first claimed by an empty `requests/.<n>.claim`, which no reader lists.
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,6 +27,7 @@ const ANSWER_HEADER = /^<!-- devkit-answer by=(owner|delegated) line=(\d+|none) 
 const TITLE = /^# Request(?: \d+)?:\s*(\S.*?)\s*$/;
 const REQUEST_FILE = /^(\d+)-([\w-]+)\.md$/;
 const ANSWER_FILE = /^(\d+)-([\w-]+)\.answer\.md$/;
+const CLAIM_FILE = /^\.(\d+)\.claim$/;
 
 // The sections of a request text: `{ sections: { <heading>: <text> }, headings, open }`, where `open` says whether a fence is left
 // unclosed. A line inside a fenced block (``` or ~~~) is no heading.
@@ -109,11 +110,29 @@ export function writeRequest({ change, gate, file, now = new Date() }) {
   if (!title) throw new RequestError('missing-heading', 'the draft lacks its title line, `# Request: <one line>`', { heading: '# Request' });
   const shaped = shapeOf(lines.slice(1), { gate, at: now.toISOString(), title: title[1] });
   if (!shaped.ok) throw refusalOf(shaped);
-  const n = 1 + Math.max(0, ...entriesOf(change).map((name) => Number(name.match(/^(\d+)-/)?.[1] ?? 0)));
-  const out = join(requestsDir(change), `${n}-${gate}.md`);
-  mkdirSync(requestsDir(change), { recursive: true });
-  writeFileSync(out, `<!-- devkit-request gate=${gate} at=${shaped.at} -->\n# Request ${n}: ${shaped.title}\n${lines.slice(1).join('\n').replace(/\s+$/, '')}\n`);
-  return { n, file: out };
+  const dir = requestsDir(change);
+  mkdirSync(dir, { recursive: true });
+  // Each number is claimed first by an exclusive create of `.<n>.claim` (one claim across every gate), then the request is created
+  // exclusively too; `EEXIST` on either takes the next number. The claim is never removed, so a freed number is never taken again.
+  for (let n = nextNumber(change); ; n += 1) {
+    if (!createExclusive(join(dir, `.${n}.claim`), '')) continue;
+    const out = join(dir, `${n}-${gate}.md`);
+    const text = `<!-- devkit-request gate=${gate} at=${shaped.at} -->\n# Request ${n}: ${shaped.title}\n${lines.slice(1).join('\n').replace(/\s+$/, '')}\n`;
+    if (createExclusive(out, text)) return { n, file: out };
+  }
+}
+
+// Creates `file` only when it is absent; false when it exists (`EEXIST`), any other error is thrown as it is.
+function createExclusive(file, text) {
+  try { writeFileSync(file, text, { flag: 'wx' }); return true; } catch (e) {
+    if (e?.code === 'EEXIST') return false;
+    throw e;
+  }
+}
+
+// The number after every request and every claim of the folder; other entries count for nothing.
+function nextNumber(change) {
+  return 1 + Math.max(0, ...entriesOf(change).map((name) => Number(name.match(/^(\d+)-/)?.[1] ?? name.match(CLAIM_FILE)?.[1] ?? 0)));
 }
 
 function refusalOf(shaped) {

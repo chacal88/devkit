@@ -11,7 +11,6 @@ import { mkdirSync, cpSync, writeFileSync, chmodSync, rmSync as fsRm, existsSync
 import * as deliver from './deliver-check.mjs';
 import { nextStep, collectState } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
-import { conductState } from './conduct-check.mjs';
 import { decide } from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { classifyLines } from './roadmap-loop.mjs';
@@ -377,7 +376,7 @@ export function pm({ ship = 'merge', branch = 'main', onDefault = 'active', arch
   return t;
 }
 
-// ---------------------------------------------------------------- from conduct-check.test.mjs
+// ---------------------------------------------------------------- the round harness of the delivery-row tests
 
 export const CONFIG = 'schema: devkit-lite\nship:\n  devkit-lite: pr\n  devkit: pr\n';
 export const cleanEnv = { ...process.env, DEVKIT_BRANCH: '', DEVKIT_CHANGE: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', DEVKIT_BYPASS: '', DEVKIT_HOST: 'cli' };
@@ -420,7 +419,6 @@ export function roundRepo({ roadmap, config = CONFIG, files = {}, changes = {} }
       return sha;
     },
     originSha: () => git(main, 'rev-parse', 'origin/main'),
-    state: (opts = {}, root = main) => conductState(root, { env: cleanEnv, ghFor: t.ghFor, ...opts }),
   };
   return t;
 }
@@ -924,7 +922,7 @@ export const pinLine = (flow) => (flow === null ? '' : `x-devkit-flow: ${flow}\n
 export const addOpen = (root, id, flow = null) => { put(root, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\n${pinLine(flow)}` }); commitAll(root, `open ${id}`); };
 
 // The merge-mode project of the delivery tests: its settings, its required workflow file and the gh answers of a repository whose
-// branch rules require `check` and `devkit-reviews` (shared by conduct-check.test.mjs and the change loop's tests).
+// branch rules require `check` and `devkit-reviews` (shared by the delivery-row tests and the change loop's tests).
 export const MERGE_CONFIG = 'schema: devkit-lite\nship:\n  devkit-lite: merge\n  devkit: merge\nmerge_method: squash\n';
 export const MERGE_FILES = { '.github/workflows/devkit-reviews.yml': 'name: devkit-reviews\n' };
 export function presetMerge(g) {
