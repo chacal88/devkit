@@ -204,7 +204,7 @@ merge-check command):
 - [x] 2.7 Conductor: `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-post-merge.test.mjs` green under the suite rules (the pathspec commit and the partial-commit refusal on real git), its output saved under `openspec/changes/merge-check-record-per-clone/proof/`, and `openspec validate merge-check-record-per-clone --type change --strict` exit 0, its output saved there too.
 - [x] 2.8 Conductor: merge `origin/main` again when it moved since 1.1, then run 2.6's command again when that merge added a merge commit (the new merge has no record yet), and repeat 2.7.
 - [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green under the suite rules, its `selected` lines and its `suite:` line saved under `openspec/changes/merge-check-record-per-clone/proof/`; covers AC-1, AC-2, AC-4, AC-6.
-- [ ] 2.10 Conductor: hand the proof to `devkit-core:pr-verifier`, which writes `evidence.md` with one `pass` row per gate part (the `--own-files --direct` run of 1.5, the `--own-files` run of 2.9, each `check.py`, the real-git run and the validate run of 2.7) and one row per acceptance criterion (AC-1 to AC-6, AC-1 also citing the real run of 2.6), committed before the first review round.
+- [x] 2.10 Conductor: hand the proof to `devkit-core:pr-verifier`, which writes `evidence.md` with one `pass` row per gate part (the `--own-files --direct` run of 1.5, the `--own-files` run of 2.9, each `check.py`, the real-git run and the validate run of 2.7) and one row per acceptance criterion (AC-1 to AC-6, AC-1 also citing the real run of 2.6), committed before the first review round.
 
 ## Workflow follow-up
 
