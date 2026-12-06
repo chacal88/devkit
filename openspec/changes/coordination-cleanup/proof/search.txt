@@ -103,3 +103,33 @@ $ git grep -n -w -I --untracked -E -e 'OWNER_RUN_RE|paneColor|PANE_COLOR|parseWo
 (exit 1; 0 files; not allowed: none)
 
 Unexpected hits: none
+
+## Run again on 2026-12-05, merged tree at cb38690d, with the corrected exclusion list of D-12
+
+### S-1
+$ git grep -n -I --untracked -E -e 'conduct-check|conductState|selectDispatch|sessionPrefixes' -- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+docs/coordination-design.md:359:  `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`)
+docs/coordination-design.md:360:  removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept
+docs/coordination-design.md:507:`conduct-check.mjs`; it ran after round 21 so that no driver still read the script it removed.
+docs/coordination-design.md:573:| `conduct-check.mjs` | removed in round 24 (`coordination-cleanup`); its delivery row is `delivery-row.mjs` |
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:315:test('compozy-resolver subcommands: conduct-check is unknown and exits 3', () => {
+plugins/compozy/kit/scripts/devkit-kit.test.mjs:316:  const r = run(['conduct-check']);
+plugins/openspec/hooks/change-loop-compozy.test.mjs:221:  assert.doesNotMatch(md.slice(0, roadmapAt), /conduct-check|CronCreate|wake_when_done/);
+plugins/openspec/hooks/change-loop-compozy.test.mjs:222:  assert.doesNotMatch(md.slice(roadmapAt), /conduct-check|wake_when_done/);
+plugins/openspec/hooks/change-loop-next.test.mjs:113:  const refusedWords = ['flow-check', 'deliver-check', 'conduct-check', 'change-loop', 'roadmap-loop', 'load_limit', 'devkit-core', 'devkit-openspec', 'devkit-lite', ' [cut]
+plugins/openspec/hooks/release-note.test.mjs:828:    for (const gone of ['./conduct-check.mjs', './delivery-row.mjs']) assert.ok(!named.includes(gone), `${file} imports ${gone}`);
+plugins/panel/hooks/fixtures/proposal.ts:5:export const PROPOSAL_TEXT = "# Proposal\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88) · PRD / tech spec: n/a\n(requirements.md holds the grill and [cut]
+plugins/panel/hooks/panel.test.tsx:6:// (`conduct-check`, `deliver-check`, a tool, the prompt, the transcript); it reads on open, on Refresh, at a main-loop turn's end and
+plugins/panel/hooks/panel.test.tsx:461:test('AC-12 AC-9 no conduct-check, no deliver-check, no tool call, no prompt and no transcript on any trigger or press', async ($, on) => {
+(exit 0; 7 files; not allowed: none)
+
+### S-2
+$ git grep -n -I --untracked -E -e '(^|[^A-Za-z0-9_-])(pane\.tsx|commands\.ts|conducted\.ts|report\.test\.tsx|detail\.ts|steps\.ts|report\.ts|sessions\.ts|change\.ts|deliver\.ts|deliver-open\.ts|messages\.ts|tasks\.ts|worktrees\.ts)([^A-Za-z0-9_]|$)' -- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+plugins/panel/hooks/fixtures/proposal.ts:5:export const PROPOSAL_TEXT = "# Proposal\n\nChange: `panel-conduct-view` · Date: 2026-11-11 · Owner: Kaue (chacal88) · PRD / tech spec: n/a\n(requirements.md holds the grill and [cut]
+(exit 0; 1 files; not allowed: none)
+
+### S-3
+$ git grep -n -w -I --untracked -E -e 'OWNER_RUN_RE|paneColor|PANE_COLOR|parseWorktrees|checkerVersionOk|MIN_CHECKER|dirNames|RoundReport|ChangeRow|DeliverDetails|DeliverItem|TaskSection|TaskSections|DeliverReport|SessionRow|ChangeEntry|Conducted|DetailSubject|StepKey|STEP_KEYS|WordKey|WORD_KEYS|TagKey|UiText|STEP_IDS|ITEM_NAMES|uiText' -- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'
+(exit 1; 0 files; not allowed: none)
+
+Unexpected hits: none

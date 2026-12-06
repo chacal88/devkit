@@ -71,6 +71,16 @@ verifier after this file was written (under AC-7).
 - `openspec validate coordination-cleanup --type change --strict`: valid, exit 0
   (`proof/verify-checks.txt`).
 
+### Review round 1 fix
+
+| Item | Command or proof | Result |
+| --- | --- | --- |
+| fix scope | `git show --stat d6fd370d`, `git show --stat cb38690d` | pass: `d6fd370d` changes 5 files (`docs/openspec-flow.md`, the comments in `plugins/openspec/hooks/deliver-check.mjs` and `plugins/openspec/hooks/release-merge.mjs`, the pinned phrase in `plugins/openspec/hooks/deliver-check-cli.test.mjs`, the panel tests restored in `plugins/panel/hooks/model.test.tsx`); `cb38690d` merges `origin/main` (kit manifest re-rendered by `node plugins/compozy/kit/scripts/install-kit.mjs .`; the T11 sample of `plugins/openspec/hooks/refused-commit.test.mjs` renamed from `./conduct-check.mjs` to `./delivery-row.mjs`) |
+| evidence gate after the merge | `node scripts/test-suite.mjs --own-files` | pass: `selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/hooks/conduct-check-fixtures.mjs, plugins/openspec/hooks/conduct-check.mjs`; `suite: 87 files, 5111 tests, 5107 pass, 0 fail, 439.2s, concurrency 10`; exit 0; the same run then ran `python3 scripts/check.py` (`all checks passed`, exit 0), `python3 scripts/gen-catalog.py --check` (exit 0), `node plugins/compozy/kit/scripts/gen-agents.mjs --check` (`21 CompozyOS agents are up to date`, exit 0) and `claude plugin validate .` (`Validation passed`, exit 0); gate exit 0 (`proof/gate-round-1-fix.txt`, head `cb38690d`, fake git) |
+| panel pack tests | `claude plugin test plugins/panel` | pass: 353 pass, 0 fail, 353 tests across 3 files (348 before; five restored tests) (`proof/verify-panel-round-1.txt`) |
+| mutation proofs of the restored tests | four mutations in `plugins/panel/hooks/project.ts` and `plugins/panel/hooks/lines.ts` | pass: each mutation makes exactly one test fail; the sources were restored and `git status` shows no product file modified by them (`proof/mutations-round-1.txt`) |
+| searches S-1 to S-3 of D-12 on the merged tree | `git grep` of S-1, S-2, S-3 | pass: run again at `cb38690d` with the corrected exclusion list; S-1 7 files, S-2 1 file (`plugins/panel/hooks/fixtures/proposal.ts`), S-3 0 files; `Unexpected hits: none` (last section of `proof/search.txt`) |
+
 ### Deviations from the approved plan
 
 All four are in `proof/deviations.md`.
