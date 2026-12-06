@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.67.9 — A departure refuses a forgotten --leave reason and a number given twice to its API
+
+- **devkit-openspec** 0.62.8: `train-loop.mjs depart --leave <n> --why <option>`, where the argument after
+  `--why` is `--update`, `--lang`, `--leave` or `--why`, no longer reads the option as the reason: the
+  departure is refused (exit 2, `train-refused`) with `--leave <n>: --why has no reason (the next argument
+  is the option <option>)`, before any gh call or lock. A reason that starts with `--` but is no option
+  of `depart` stays valid. The exported `depart()` refuses a `leave` list that names one number twice
+  with the command line's text `--leave <n> is given twice`.
+- Repository: two tests beside T22 in `plugins/openspec/hooks/delivery-train-after.test.mjs`.
+
 ## 0.67.8 — The tasks templates point a forced-failure real run to a recipe that works
 
 - **devkit-openspec** 0.62.7: the `tasks.md` templates of `devkit` and `devkit-lite` carry one comment line
