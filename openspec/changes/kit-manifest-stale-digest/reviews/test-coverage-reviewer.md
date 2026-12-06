@@ -1,20 +1,20 @@
 Verdict: approved
-Commit: 1fd1adfe48e6ab1658c0b721cab3b497aed5dae3
+Commit: df0652286cfaf89f815d1573d04c656ba9f4da5e
 
-## Coverage analysis — kit-manifest-stale-digest
+## Coverage analysis — kit-manifest-stale-digest (round 2)
 
 ### Findings
-- [nit] plugins/compozy/kit/scripts/gen-agents.mjs main (err.write of the two run: lines) — The case where template problems and kit problems occur together (both repair lines on stderr, problems merged on stdout) has no test; a break there would stay green. Low risk, both halves are tested alone.
-- [praise] plugins/compozy/kit/scripts/gen-agents.test.mjs:361-480 — Every spec scenario has a test, each problems.push is mutation-proven red (proof/mutations.txt L1-L7), and the repair scenario runs the real installer.
+- [nit] plugins/compozy/kit/scripts/gen-agents.mjs main (err.write of the two run: lines) — Template problems plus kit problems together (both repair lines on stderr, merged stdout) have no test; low risk, both halves tested alone.
+- [praise] plugins/compozy/kit/scripts/gen-agents.test.mjs:57-71 — copyOfKit() now starts consistent (agents = templates, all digests recomputed), so AC-2 whole-output tests no longer depend on the real repo's state; real-repo guards (AC-3) still go red on drift.
 
-In-scope surfaces: plugins/compozy/kit/scripts (gen-agents.mjs), docs/compozy-kit.md
+In-scope surfaces: plugins/compozy/kit/scripts (gen-agents.test.mjs), .compozy/kit-manifest.json
 Blocking gaps (8-10 without a plan): 0
-Seams checked: main wiring of installedKitProblems into --check exit code and message → caught by AC-1/AC-2 tests (exit 1 and named file and installer line) and AC-3 (exact stdout on this repo); no-.compozy root skip → AC-4; installer repairs → AC-1 repair test (real installer run); manifest missing/unreadable → AC-1 manifest test; stale digest, missing file, differing agent, missing agent, missing entry → one test each, all mutation-checked (mutation runs: read from the author's proof, none run by me).
+Seams checked: copyOfKit consistent baseline -> each AC-2 test now isolates its own corruption; real-repo drift -> caught by the AC-3 real-repo guards (coordinator-verified: corrupted real digest leaves AC-2 green, fails only the two guards); manifest refresh -> `gen-agents.mjs --check` exits 0 on this repo (mutation runs: 0).
+Ran scripts/test-suite.mjs on gen-agents.test.mjs: 34 tests, 34 pass.
 
 ### Well covered
-- Each of the seven problem branches dies on mutation, per proof/mutations.txt.
-- This repository passing, with the exact success line, is pinned by AC-3.
-- The check writes nothing (stale-digest test asserts no file changes).
+- Fixture isolation from repo state; the helper's recompute covers every manifest entry, not only agents.
+- Manifest refresh is checked by the real-repo guard and the --check run.
 
 ### Summary
 - 1 findings (0 blocking, 0 important, 1 nit) + 1 praise; open: F1; fixed: none; refuted: none

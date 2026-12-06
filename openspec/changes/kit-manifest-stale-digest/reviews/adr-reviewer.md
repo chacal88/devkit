@@ -1,13 +1,13 @@
 Verdict: approved
-Commit: 1fd1adfe48e6ab1658c0b721cab3b497aed5dae3
+Commit: df0652286cfaf89f815d1573d04c656ba9f4da5e
 
 ## ADR review — kit-manifest-stale-digest
 
 ### Findings
 
-ADRs reviewed: ADR 0024 (`docs/adr/0024-compozy-runs-the-short-loop.md`), ADR 0036 (`docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md`), ADR 0041 (`docs/adr/0041-git-seam-tests.md`), ADR 0043 (`docs/adr/0043-compozy-driver-gaps.md`), ADR 0049 (`docs/adr/0049-coordination-cleanup.md`).
+ADRs reviewed: ADR 0024 (`docs/adr/0024-compozy-runs-the-short-loop.md`), ADR 0036 (`docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md`), ADR 0041 (`docs/adr/0041-git-seam-tests.md`).
 
-ADR review — pass. The change keeps `gen-agents.mjs --check` a whole check (ADR 0036 decision 4), spawns no git outside the seam (ADR 0041), keeps agents generated from the Claude agent files (ADR 0024 decision 2), and carries its release note. No ADR is contradicted and no open decision is touched.
+ADR review — pass. Round 1 had no findings. The own commits (manifest refresh, copyOfKit() starting consistent, evidence) keep the whole `gen-agents.mjs --check` intact, add no file to the suite folders (so no test-map change is needed), spawn no git outside the seam, and keep agents generated from the templates. No ADR is contradicted and no open decision is touched.
 
 ### Summary
 - 0 findings (0 blocking, 0 important, 0 nit) + 0 praise; open: none; fixed: none; refuted: none

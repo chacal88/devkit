@@ -1,17 +1,19 @@
 Verdict: approved
-Commit: 1fd1adfe48e6ab1658c0b721cab3b497aed5dae3
+Commit: df0652286cfaf89f815d1573d04c656ba9f4da5e
 
 ## Spec review — kit-manifest-stale-digest
 
 ### Findings
-- [nit] plugins/compozy/kit/scripts/gen-agents.mjs (main, success line) — The success output adds a line '.compozy/: N files match kit-manifest.json and M agents match their templates' that no scenario asks for; scenario 'This repository as merged' only requires exit 0 (and a test pins the line). Harmless, but add it to the spec or drop it.
+- [nit] plugins/compozy/kit/scripts/gen-agents.mjs:259 — The success line '.compozy/: N files match kit-manifest.json and M agents match their templates' is asked by no scenario; add it to the spec or drop it.
 
-In-scope specs: openspec/changes/kit-manifest-stale-digest/specs/compozy-kit-setup/spec.md (ADDED requirement), openspec/specs/compozy-kit-setup/spec.md (baseline, including 'The kit's agents are generated from the Claude agents').
+In-scope specs: openspec/changes/kit-manifest-stale-digest/specs/compozy-kit-setup/spec.md (ADDED requirement), openspec/specs/compozy-kit-setup/spec.md (baseline).
 
 ### Coverage
 | Requirement | Status |
 |---|---|
-| The agents' check holds the installed kit to its manifest and templates | covered (all 7 scenarios have a test: stale digest, missing file, differing agent, missing agent or entry, repair repairs, no .compozy/, this repository) |
+| The agents' check holds the installed kit to its manifest and templates | covered (7 scenarios; the check exits 0 on this repository after the merge, 28 files and 21 agents match) |
+
+The round's own commits: .compozy/kit-manifest.json is regenerated to the merged templates (pack 0.8.2, four digests), which is the 'This repository as merged' scenario; copyOfKit() in the test starts its copies consistent, which adds no behaviour beyond the spec. No scope creep, no gap.
 
 ### Summary
 - 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: none
