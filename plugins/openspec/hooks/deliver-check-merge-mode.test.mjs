@@ -411,6 +411,118 @@ test('merge mode: auto-merge already on with an unresolved thread or a failing c
 });
 function on0() { return { autoMergeRequest: { enabledAt: '2026-11-09T00:00:00Z' } }; }
 
+// ---- merge-setup-at-base: a workflow only the base holds updates the branch, where the rule allows it
+
+const WF_LINE = '.github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it';
+const AT_BASE = { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true };
+const MUST_MERGE = 'the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml';
+
+// Invariant: the change phase's setup row gives update-branch for a workflow only the base holds. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T6 the workflow only on the base gives update-branch with the PR number, before any work (AC-1, AC-6)', () => {
+  const n = nextStep(metState({ setup: AT_BASE }));
+  assert.deepEqual([n.step, n.number], ['update-branch', 12]);
+  assert.match(n.reason, /origin\/main/);
+  const early = nextStep(withItem(1, 'open', {}, { setup: AT_BASE, phases: [{ n: 1, open: ['1.1'], gate: null }] }));
+  assert.deepEqual([early.step, early.number], ['update-branch', 12]);
+});
+
+// Invariant: without an open PR the stop stays and names the base merge. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-4)', () => {
+  const cases = {
+    'no PR': withItem(5, 'open', { none: true }, { setup: AT_BASE, pr: null }),
+    'a CLOSED PR': metState({ setup: AT_BASE, pr: prOf({ state: 'CLOSED' }) }),
+  };
+  for (const [label, s] of Object.entries(cases)) {
+    const n = nextStep(s);
+    assert.equal(n.step, 'stop-merge-setup', label);
+    assert.deepEqual(n.missing, [WF_LINE], label);
+    assert.ok(n.reason.endsWith(`; ${MUST_MERGE}`), `${label}: ${n.reason}`);
+  }
+  const plain = nextStep(withItem(5, 'open', { none: true }, { setup: { ...AT_BASE, atBase: undefined }, pr: null }));
+  assert.equal(plain.step, 'stop-merge-setup');
+  assert.doesNotMatch(plain.reason, /must merge/);
+});
+
+// Invariant: a train project never gets update-branch (ADR 0022 decision 2). Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2)', () => {
+  const n = nextStep(metState({ setup: AT_BASE, train: { left: null, onTrain: null } }));
+  assert.equal(n.step, 'stop-merge-setup');
+  assert.ok(n.reason.endsWith(`; ${MUST_MERGE}`), n.reason);
+});
+
+// Invariant: a change with a release note keeps the stop (D-3). Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3)', () => {
+  const n = nextStep(metState({ setup: AT_BASE, release: { applies: true, noted: true, base: 'main' } }));
+  assert.equal(n.step, 'stop-merge-setup');
+  assert.ok(n.reason.endsWith(`; ${MUST_MERGE}`), n.reason);
+  assert.equal(nextStep(metState({ setup: AT_BASE, release: { applies: false } })).step, 'update-branch');
+});
+
+// Invariant: update-branch only on a PR the local head holds, with nothing uncommitted and no conflict (D-4). Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4)', () => {
+  const cases = {
+    ahead: withItem(5, 'open', { ahead: true }, { setup: AT_BASE }),
+    uncommitted: withItem(5, 'open', { uncommitted: ['openspec/changes/feat/x.md'] }, { setup: AT_BASE }),
+    conflict: withItem(5, 'blocked', { conflict: true }, { setup: AT_BASE }),
+  };
+  for (const [label, s] of Object.entries(cases)) {
+    const n = nextStep(s);
+    assert.equal(n.step, 'stop-merge-setup', label);
+    assert.ok(n.reason.endsWith(`; ${MUST_MERGE}`), `${label}: ${n.reason}`);
+  }
+  const control = nextStep(withItem(5, 'open', { behind: true }, { setup: AT_BASE }));
+  assert.deepEqual([control.step, control.number], ['update-branch', 12]);
+});
+
+// A merge-mode repository whose workflow only origin/main holds: the branch commit drops it, `base` says where origin/main stands.
+// base: 'file' (origin/main holds the workflow), 'none' (no origin/main ref), 'branch' (origin/main at the branch head, without the file).
+function atBaseRepo({ base = 'file', pr = true } = {}) {
+  const t = shipRepo({ ship: 'merge' });
+  if (base === 'file') git(t.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  git(t.root, 'rm', '-q', '.github/workflows/devkit-reviews.yml');
+  commitAll(t.root, 'drop the workflow');
+  if (base === 'branch') git(t.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  if (pr) t.gh.set('pr-view', { stdout: prJson({ headRefOid: head(t.root), body: PR_BODY }) });
+  t.gh.set('pr-checks', { stdout: [check('build', 'pass')] });
+  t.gh.set('api-graphql', { stdout: conversation({}) });
+  return t;
+}
+
+// Invariant: the collector reads the base locally and the CLI reports update-branch with the two-key setup object. Layer: collectState and the CLI, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T11 through the collector and the CLI: update-branch, and the stop in the cases that keep it (AC-1, AC-3, AC-4, AC-6)', () => {
+  const t = atBaseRepo();
+  const s = collectState(t.root, 'feat', { env: t.env });
+  assert.equal(s.setup.atBase, true);
+  const n = nextStep(s);
+  assert.deepEqual([n.step, n.number], ['update-branch', 12]);
+  const j = JSON.parse(runCli(t, ['feat', '--json']).out);
+  assert.deepEqual([j.next.step, j.next.number], ['update-branch', 12]);
+  assert.deepEqual(j.merge.setup, { ok: false, missing: [WF_LINE] });
+  assert.match(runCli(t, ['feat']).out, /^next: update-branch PR #12$/m);
+  assert.deepEqual(noMergeCall(t), []);
+  for (const base of ['none', 'branch']) {
+    const u = atBaseRepo({ base });
+    const m = nextStep(collectState(u.root, 'feat', { env: u.env }));
+    assert.equal(m.step, 'stop-merge-setup', base);
+    assert.doesNotMatch(m.reason, /must merge/, base);
+  }
+  const v = atBaseRepo({ pr: false });
+  const stop = nextStep(collectState(v.root, 'feat', { env: v.env }));
+  assert.equal(stop.step, 'stop-merge-setup');
+  const human = runCli(v, ['feat']);
+  assert.equal(human.code, 2, human.out + human.err);
+  assert.ok(human.out.split('\n').some((l) => l.startsWith('next: stop-merge-setup: ') && l.endsWith(MUST_MERGE)), human.out);
+});
+
+// Invariant: --watch waits at stop-merge-setup only; update-branch starts no watch. Layer: the CLI's --watch, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-at-base T13 --watch with a check pending at update-branch starts no gh pr checks --watch (AC-1)', () => {
+  const t = atBaseRepo();
+  t.gh.set('pr-checks', { exit: 8, stdout: [check('build', 'pass'), check('e2e', 'pending')] });
+  const j = JSON.parse(runCli(t, ['feat', '--json', '--watch=1']).out);
+  assert.equal(j.next.step, 'update-branch');
+  assert.deepEqual(t.gh.calls().filter((c) => c.includes('--watch')), []);
+});
+
 // ---------------------------------------------------------------- jira-entry-followups: the round marks the Commit line from git (AC-1, AC-2)
 
 const ROUND_CLI = join(here, '..', '..', 'core', 'skills', 'review-change', 'scripts', 'review-round.mjs');
