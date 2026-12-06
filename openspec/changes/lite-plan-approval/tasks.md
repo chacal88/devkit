@@ -44,7 +44,7 @@ get its implementer at once, so neither half is green alone.
 - [x] 3.2 Conductor: run cases 1 to 3 of D-11 (open on flow 3, `next` stops, the guard refuses the main session, `tdd-implementer`, `e2e-tester` and a Bash redirect by hook payload, and in a `claude -p` host run with this worktree's plugins); outputs in `real-run/out/`. Check: each output shows the stop or the refusal D-11 names.
 - [x] 3.3 Conductor: run cases 4 and 5 (the session's `ship-change` record and `record-approval`, the implementer handed and the writes allowed after; the stale edits, a `release.md` edit both before the first tick and after it, the tick and the evidence write). Check: `approval.md` has `- Plan:` and no `- Readiness:`, and the outputs match D-11.
 - [x] 3.4 Conductor: run cases 6 to 9 (flows 2 and unpinned, the `deliver-check --json` call of `ship-change`, the CompozyOS calls, the roadmap helper with a delegation). Check: the outputs match D-11; the `pr-verifier` copies `real-run/out/` into `proof/` and `evidence.md` holds a row per case before the first review round.
-- [ ] 3.5 Gate: `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate .` green; covers AC-1 to AC-9.
+- [x] 3.5 Gate: `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate .` green; covers AC-1 to AC-9.
 
 ## Workflow follow-up
 
