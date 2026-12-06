@@ -1002,7 +1002,7 @@ function parseArgs(argv, { values = [], flags = [] }) {
 const DEPART_OPTIONS = ['--update', '--lang', '--leave', '--why'];
 
 // The command line of `depart`: { lang, update, leave: [{ number, why }] }, or { lang, refused } with the first `--leave`
-// or `--why` out of place, in argument order. An unknown option, or a flag with no value, is a usage error.
+// or `--why` out of place (a `--why` followed by an option of `depart` has no reason), in argument order. An unknown option, or a flag with no value, is a usage error.
 function parseDepart(argv) {
   const leave = [];
   let lang;
