@@ -7,7 +7,7 @@
 
 ## Assumptions
 
-- Classification: domain=process type=bug flags=[contract] (confirmed). Script `devkit-lite`, reason `small`: one
+- Classification: domain=process type=bug flags=[] (confirmed). Script `devkit-lite`, reason `small`: one
   record moves, in `plugins/openspec/hooks/change-loop.mjs`, with its tests.
 - The green result of the post-merge check is recorded in the change folder,
   `openspec/changes/<id>/merge-check.json`, and committed by the `merge-check` step itself, by name
