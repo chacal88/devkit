@@ -1,0 +1,1 @@
+Plan the change label-kinds: src/label.mjs gives D for a draft; extend it. Acceptance criteria, already gathered, keep them as they are: - AC-1: label gives D for a draft or P for a published item. Write the plan under docs/changes/label-kinds/ and stop.
