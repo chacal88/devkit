@@ -25,3 +25,8 @@ ok 1 - round-29 AC-4 an alpha change whose action cannot be read stays under "Ou
 # tests 1
 # pass 1
 # fail 0
+
+## How the docker run was made
+- base version: `git show HEAD~1:plugins/openspec/hooks/roadmap-named.test.mjs` (the version before the change's test commit) written to `plugins/openspec/hooks/roadmap-named-base.test.mjs` for the run, then deleted.
+- command: `docker run --rm --user 0 -v <worktree>:/w -v <host openspec package>:/opt/openspec:ro -w /w -e TMPDIR=/tmp node:22-alpine sh -c '<apk add git; openspec shim; node --test --test-name-pattern="action cannot be read" <file>>'`.
+- the `fatal: not a git repository: (null)` line comes from `git config --global` inside the container, before any test; it does not affect the runs.
