@@ -184,14 +184,14 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 
 ## 5. Documents, records, proofs and the evidence gate (phase 5)
 
-- [ ] 5.1 `docs/coordination-design.md` as D-12 says (Tense, the grouped child sessions sentence of
+- [x] 5.1 `docs/coordination-design.md` as D-12 says (Tense, the grouped child sessions sentence of
   `:163-166`, D-8 sentence, ticket-lock row, section 10, section 11, the table under
   `## What stays shipped until its round`). Check: run alone
   `change-loop-compozy.test.mjs`, `change-loop-declared-ends.test.mjs`,
   `change-loop-remote-state-budget.test.mjs`, `delivery-models-archive.test.mjs`,
   `project-loop-documents.test.mjs`, `roadmap-loop-followups.test.mjs`,
   `roadmap-loop-upfront-board.test.mjs`, `stage-models-spend.test.mjs`: all pass (AC-7).
-- [ ] 5.2 `docs/openspec-flow.md` as D-12 says (`:200`, `:234`, the section renamed and trimmed, the
+- [x] 5.2 `docs/openspec-flow.md` as D-12 says (`:200`, `:234`, the section renamed and trimmed, the
   kept lines verbatim but for the override 4 bullet, whose "the conductor" becomes "the delivery row",
   and the fetch rule of `:279` kept as the section's first paragraph, worded for `deliver-check`).
   Check: run alone each reader of the page that `design.md` lists, all passing,
@@ -207,24 +207,24 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
     `stage-models-spend`, `status-line`, `test-suite`, `tick-gate`, `train-head-gate`.
 
   `grep -n "conduct-check\|the conductor first" docs/openspec-flow.md` prints nothing (AC-7).
-- [ ] 5.3 The five ADR Notes and ADR 0024's `Amended by` line (D-12); no Status line changes. Check:
+- [x] 5.3 The five ADR Notes and ADR 0024's `Amended by` line (D-12); no Status line changes. Check:
   `git diff origin/main -- docs/adr ':!docs/adr/coordination-cleanup.md'` shows only added Note
   paragraphs and the one header line (the new record is the decisions stage's, not this task's), and
   the ADR readers of D-12's file list run alone pass (AC-7).
-- [ ] 5.4 `python3 scripts/check.py`. Check: exit 0 (AC-7).
+- [x] 5.4 `python3 scripts/check.py`. Check: exit 0 (AC-7).
 - [ ] 5.5 The searches S-1 to S-4 of D-12, each run from the worktree root with the exact command
   written there (`git grep ... --untracked ...` with the full exclusion list), into
   `proof/search.txt`: each command, its whole output, and for each hit the allowed entry it matches;
   then `proof/consumer-ci.txt` of 2.6 re-run on this tree. Check: S-1 hits only the six allowed files
   of D-12 on the named lines, S-2 only `plugins/panel/hooks/fixtures/proposal.ts`, S-3 nothing, S-4
   only `plugins/panel/hooks/register.tsx:16`; any other hit fails the task (AC-1, AC-2, AC-8).
-- [ ] 5.6 Real runs R-1 (again, on the final tree), R-3, R-4, R-5 and R-6 of D-14, each into its proof
+- [x] 5.6 Real runs R-1 (again, on the final tree), R-3, R-4, R-5 and R-6 of D-14, each into its proof
   file. Check: as 1.3 (every run `exit: 0`, the expected values of each case, the three pairs equal); R-3 and R-4 exit 0; R-5's `--check` exits 0 and the two hashes
   are equal; R-6 shows exit 1 with the `NOT_IDS` line, then exit 0 (AC-3, AC-5, AC-6, AC-4).
-- [ ] 5.7 Compare the file list of `design.md` (20 removed, 4 new, 51 edited) with
+- [x] 5.7 Compare the file list of `design.md` (20 removed, 4 new, 51 edited) with
   `git diff origin/main --stat` and `git status --short` into `proof/files.txt`. Check: every
   difference is named and explained; an unexplained one stops the task.
-- [ ] 5.8 The two whole-suite runs CONTRIBUTING.md asks of a change to a fixtures module, before the
+- [x] 5.8 The two whole-suite runs CONTRIBUTING.md asks of a change to a fixtures module, before the
   first review round: `node scripts/test-suite.mjs` once with no `TMPDIR` override in the machine's
   default environment, once from this Claude Code session with its `DEVKIT_*` and
   `CLAUDE_PLUGIN_OPTION_*` settings left set; under the whole-suite lock, holder id

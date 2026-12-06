@@ -9,6 +9,10 @@
 
 ## Context
 
+Note (coordination-cleanup, 2026-12-05): round 24 removed `conduct-check.mjs`, and with the file its
+child-session rows, session prefixes and dispatch (ADR [coordination-cleanup]); the Decision is
+unchanged as a record.
+
 Note (roadmap-sessions-upfront, 2026-11-22): a roadmap run keeps one session cron while it lasts and
 deletes it at its end ([ADR 0021](0021-a-roadmap-run-opens-every-change-at-its-start.md)); decision 3 still holds for one change. Decisions 1, 2
 and 4 are unchanged.

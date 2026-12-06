@@ -1,0 +1,295 @@
+Task 5.7: the file list of design.md (20 removed, 4 new, 51 edited) against `git diff <base> --name-status --no-renames`
+plus the untracked files of `git status --short`, on the working tree.
+Comparison base: d6be94513163fcb4b1993437356a82431c47b23b (origin/main as merged into the branch, the merge base of HEAD and origin/main).
+origin/main moved to f46dd08d042567cb039b1aaccc856cfd9811d514 while the phase ran (later trains, fetched by another session);
+a plain `git diff origin/main` would also show what those trains added, which is not this change.
+
+## Removed: 20 listed, 20 found
+listed and not found: none
+found and not listed: none
+  D plugins/openspec/hooks/conduct-check-fixtures.mjs
+  D plugins/openspec/hooks/conduct-check-release.test.mjs
+  D plugins/openspec/hooks/conduct-check-rows.test.mjs
+  D plugins/openspec/hooks/conduct-check-sessions.test.mjs
+  D plugins/openspec/hooks/conduct-check.mjs
+  D plugins/panel/hooks/commands.ts
+  D plugins/panel/hooks/conducted.ts
+  D plugins/panel/hooks/detail.ts
+  D plugins/panel/hooks/fixtures/change.ts
+  D plugins/panel/hooks/fixtures/deliver-open.ts
+  D plugins/panel/hooks/fixtures/deliver.ts
+  D plugins/panel/hooks/fixtures/messages.ts
+  D plugins/panel/hooks/fixtures/sessions.ts
+  D plugins/panel/hooks/fixtures/tasks.ts
+  D plugins/panel/hooks/fixtures/worktrees.ts
+  D plugins/panel/hooks/pane.tsx
+  D plugins/panel/hooks/report.test.tsx
+  D plugins/panel/hooks/report.ts
+  D plugins/panel/hooks/sessions.ts
+  D plugins/panel/hooks/steps.ts
+
+## New: 4 listed, 5 found
+listed and not found: none
+found and not listed: docs/adr/coordination-cleanup.md
+  A docs/adr/coordination-cleanup.md
+  A plugins/openspec/hooks/delivery-row-fixtures.mjs
+  A plugins/openspec/hooks/delivery-row-release.test.mjs
+  A plugins/openspec/hooks/delivery-row.mjs
+  A plugins/openspec/hooks/delivery-row.test.mjs
+
+## Edited: 51 listed, 51 found
+listed and not found: none
+found and not listed: none
+  M .claude-plugin/marketplace.json
+  M .compozy/bin/devkit-kit
+  M .compozy/kit-manifest.json
+  M CONTRIBUTING.md
+  M docs/adr/0006-phases-as-child-sessions.md
+  M docs/adr/0009-compozy-loop-as-a-second-driver.md
+  M docs/adr/0010-openspec-as-the-harness.md
+  M docs/adr/0024-compozy-runs-the-short-loop.md
+  M docs/adr/0042-coordination-panels.md
+  M docs/catalog.md
+  M docs/compozy-kit.md
+  M docs/coordination-design.md
+  M docs/openspec-flow.md
+  M plugins/compozy/README.md
+  M plugins/compozy/kit/scripts/devkit-kit.test.mjs
+  M plugins/compozy/kit/templates/bin/devkit-kit
+  M plugins/openspec/README.md
+  M plugins/openspec/hooks/change-loop-fixtures.mjs
+  M plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+  M plugins/openspec/hooks/change-loop-next.test.mjs
+  M plugins/openspec/hooks/change-loop-release-note.test.mjs
+  M plugins/openspec/hooks/change-loop.mjs
+  M plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+  M plugins/openspec/hooks/deliver-check.mjs
+  M plugins/openspec/hooks/delivery-models-archive.test.mjs
+  M plugins/openspec/hooks/delivery-models-rows.test.mjs
+  M plugins/openspec/hooks/delivery-train-after.test.mjs
+  M plugins/openspec/hooks/delivery-train-archives.test.mjs
+  M plugins/openspec/hooks/delivery-train-boarding.test.mjs
+  M plugins/openspec/hooks/flow-check.mjs
+  M plugins/openspec/hooks/flow-check.test.mjs
+  M plugins/openspec/hooks/guard.mjs
+  M plugins/openspec/hooks/guard.test.mjs
+  M plugins/openspec/hooks/release-merge.mjs
+  M plugins/openspec/hooks/release-note.test.mjs
+  M plugins/openspec/hooks/release-tags.test.mjs
+  M plugins/openspec/hooks/roadmap-named.test.mjs
+  M plugins/openspec/hooks/test-fixtures.mjs
+  M plugins/openspec/hooks/test-suite.test.mjs
+  M plugins/openspec/hooks/train-head-gate.test.mjs
+  M plugins/openspec/hooks/version-pin.test.mjs
+  M plugins/panel/.claude-plugin/plugin.json
+  M plugins/panel/README.md
+  M plugins/panel/hooks/grammar.ts
+  M plugins/panel/hooks/i18n.ts
+  M plugins/panel/hooks/lines.ts
+  M plugins/panel/hooks/look.ts
+  M plugins/panel/hooks/project.ts
+  M plugins/panel/types/index.d.ts
+  M scripts/check.py
+  M scripts/test-map.json
+
+## Differences, each explained
+
+- `docs/adr/coordination-cleanup.md` (added, not in the list): the change's own decision record, written by the
+  decisions stage (tasks.md header and task 5.3 name it); the delivery numbers it.
+- `plugins/panel/hooks/project.ts` is in the edited list; phase 5 adds a reword of its header comment
+  (`deviations.md`, 2).
+
+No file listed by design.md is missing, and no other file differs outside the change's own folder.
+
+## The change's own folder (not counted by design.md): 48 files
+
+  A openspec/changes/coordination-cleanup/.openspec.yaml
+  A openspec/changes/coordination-cleanup/approval.md
+  A openspec/changes/coordination-cleanup/decisions.md
+  A openspec/changes/coordination-cleanup/design.md
+  A openspec/changes/coordination-cleanup/proof/consumer-ci.txt
+  A openspec/changes/coordination-cleanup/proof/deviations.md
+  A openspec/changes/coordination-cleanup/proof/files.txt
+  A openspec/changes/coordination-cleanup/proof/gate-phase-1.txt
+  A openspec/changes/coordination-cleanup/proof/gate-phase-2.txt
+  A openspec/changes/coordination-cleanup/proof/gate-phase-3.txt
+  A openspec/changes/coordination-cleanup/proof/gate-phase-4.txt
+  A openspec/changes/coordination-cleanup/proof/gen-catalog.txt
+  A openspec/changes/coordination-cleanup/proof/kit.txt
+  A openspec/changes/coordination-cleanup/proof/mutations.md
+  A openspec/changes/coordination-cleanup/proof/next-adr-clash-base.txt
+  A openspec/changes/coordination-cleanup/proof/next-adr-clash-branch.txt
+  A openspec/changes/coordination-cleanup/proof/next-diff.txt
+  A openspec/changes/coordination-cleanup/proof/next-first-base.txt
+  A openspec/changes/coordination-cleanup/proof/next-first-branch.txt
+  A openspec/changes/coordination-cleanup/proof/next-implement-base.txt
+  A openspec/changes/coordination-cleanup/proof/next-implement-branch.txt
+  A openspec/changes/coordination-cleanup/proof/panel-members.txt
+  A openspec/changes/coordination-cleanup/proof/parity-mutation.txt
+  A openspec/changes/coordination-cleanup/proof/phase-2-alone.txt
+  A openspec/changes/coordination-cleanup/proof/phase-5-alone.txt
+  A openspec/changes/coordination-cleanup/proof/resolve.txt
+  A openspec/changes/coordination-cleanup/proof/scratch-project.sh
+  A openspec/changes/coordination-cleanup/proof/search.txt
+  A openspec/changes/coordination-cleanup/proof/sweep-absence.mjs
+  A openspec/changes/coordination-cleanup/proof/sweep-absence.txt
+  A openspec/changes/coordination-cleanup/proof/sweep-adr-notes.mjs
+  A openspec/changes/coordination-cleanup/proof/sweep-adr-notes.txt
+  A openspec/changes/coordination-cleanup/proof/sweep-phase-4-5.py
+  A openspec/changes/coordination-cleanup/proof/sweep-phase-4-5.txt
+  A openspec/changes/coordination-cleanup/proof/validate.txt
+  A openspec/changes/coordination-cleanup/proof/whole-suite-default.txt
+  A openspec/changes/coordination-cleanup/proof/whole-suite-session.txt
+  A openspec/changes/coordination-cleanup/proposal.md
+  A openspec/changes/coordination-cleanup/readiness.md
+  A openspec/changes/coordination-cleanup/release.md
+  A openspec/changes/coordination-cleanup/requirements.md
+  A openspec/changes/coordination-cleanup/specs/change-coordination/spec.md
+  A openspec/changes/coordination-cleanup/specs/change-delivery/spec.md
+  A openspec/changes/coordination-cleanup/specs/change-stages/spec.md
+  A openspec/changes/coordination-cleanup/specs/coordination-locks/spec.md
+  A openspec/changes/coordination-cleanup/specs/devkit-panel/spec.md
+  A openspec/changes/coordination-cleanup/specs/verdict-files/spec.md
+  A openspec/changes/coordination-cleanup/tasks.md
+
+This file (`proof/files.txt`) is listed once it exists.
+
+## `git diff <base> --stat` (tracked files)
+
+ .claude-plugin/marketplace.json                                                          |    2 +-
+ .compozy/bin/devkit-kit                                                                  |    9 +-
+ .compozy/kit-manifest.json                                                               |    8 +-
+ CONTRIBUTING.md                                                                          |    4 +-
+ docs/adr/0006-phases-as-child-sessions.md                                                |    4 +
+ docs/adr/0009-compozy-loop-as-a-second-driver.md                                         |    4 +
+ docs/adr/0010-openspec-as-the-harness.md                                                 |    4 +
+ docs/adr/0024-compozy-runs-the-short-loop.md                                             |    4 +
+ docs/adr/0042-coordination-panels.md                                                     |    4 +
+ docs/adr/coordination-cleanup.md                                                         |   94 ++
+ docs/catalog.md                                                                          |    2 +-
+ docs/compozy-kit.md                                                                      |    4 +-
+ docs/coordination-design.md                                                              |   48 +-
+ docs/openspec-flow.md                                                                    |   68 +-
+ openspec/changes/coordination-cleanup/.openspec.yaml                                     |    5 +
+ openspec/changes/coordination-cleanup/approval.md                                        |    9 +
+ openspec/changes/coordination-cleanup/decisions.md                                       |    4 +
+ openspec/changes/coordination-cleanup/design.md                                          |  858 ++++++++++++++
+ openspec/changes/coordination-cleanup/proof/consumer-ci.txt                              |   24 +
+ openspec/changes/coordination-cleanup/proof/gate-phase-1.txt                             | 2663 ++++++++++++++++++++++++++++++++++++++++++
+ openspec/changes/coordination-cleanup/proof/gate-phase-2.txt                             | 6169 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ openspec/changes/coordination-cleanup/proof/gate-phase-3.txt                             | 6194 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ openspec/changes/coordination-cleanup/proof/gate-phase-4.txt                             | 6556 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ openspec/changes/coordination-cleanup/proof/mutations.md                                 |   77 ++
+ openspec/changes/coordination-cleanup/proof/next-adr-clash-base.txt                      |   50 +
+ openspec/changes/coordination-cleanup/proof/next-adr-clash-branch.txt                    |   50 +
+ openspec/changes/coordination-cleanup/proof/next-diff.txt                                |   28 +
+ openspec/changes/coordination-cleanup/proof/next-first-base.txt                          |   37 +
+ openspec/changes/coordination-cleanup/proof/next-first-branch.txt                        |   37 +
+ openspec/changes/coordination-cleanup/proof/next-implement-base.txt                      |   44 +
+ openspec/changes/coordination-cleanup/proof/next-implement-branch.txt                    |   44 +
+ openspec/changes/coordination-cleanup/proof/panel-members.txt                            |  297 +++++
+ openspec/changes/coordination-cleanup/proof/phase-2-alone.txt                            |   32 +
+ openspec/changes/coordination-cleanup/proof/resolve.txt                                  |   58 +
+ openspec/changes/coordination-cleanup/proof/scratch-project.sh                           |   89 ++
+ openspec/changes/coordination-cleanup/proof/sweep-absence.mjs                            |   37 +
+ openspec/changes/coordination-cleanup/proof/sweep-absence.txt                            |    7 +
+ openspec/changes/coordination-cleanup/proof/sweep-adr-notes.mjs                          |   14 +
+ openspec/changes/coordination-cleanup/proof/sweep-adr-notes.txt                          |   60 +
+ openspec/changes/coordination-cleanup/proof/sweep-phase-4-5.py                           |  106 ++
+ openspec/changes/coordination-cleanup/proof/sweep-phase-4-5.txt                          |  239 ++++
+ openspec/changes/coordination-cleanup/proposal.md                                        |  132 +++
+ openspec/changes/coordination-cleanup/readiness.md                                       |   83 ++
+ openspec/changes/coordination-cleanup/release.md                                         |   28 +
+ openspec/changes/coordination-cleanup/requirements.md                                    |   44 +
+ openspec/changes/coordination-cleanup/specs/change-coordination/spec.md                  |   58 +
+ openspec/changes/coordination-cleanup/specs/change-delivery/spec.md                      |   29 +
+ openspec/changes/coordination-cleanup/specs/change-stages/spec.md                        |   16 +
+ openspec/changes/coordination-cleanup/specs/coordination-locks/spec.md                   |   34 +
+ openspec/changes/coordination-cleanup/specs/devkit-panel/spec.md                         |   46 +
+ openspec/changes/coordination-cleanup/specs/verdict-files/spec.md                        |   37 +
+ openspec/changes/coordination-cleanup/tasks.md                                           |  251 ++++
+ plugins/compozy/README.md                                                                |    2 +-
+ plugins/compozy/kit/scripts/devkit-kit.test.mjs                                          |   18 +-
+ plugins/compozy/kit/templates/bin/devkit-kit                                             |    9 +-
+ plugins/openspec/README.md                                                               |    4 +-
+ plugins/openspec/hooks/change-loop-fixtures.mjs                                          |    2 +-
+ plugins/openspec/hooks/change-loop-guard-modes.test.mjs                                  |    2 +-
+ plugins/openspec/hooks/change-loop-next.test.mjs                                         |    6 +-
+ plugins/openspec/hooks/change-loop-release-note.test.mjs                                 |    4 +-
+ plugins/openspec/hooks/change-loop.mjs                                                   |   14 +-
+ plugins/openspec/hooks/conduct-check-rows.test.mjs                                       |  992 ----------------
+ plugins/openspec/hooks/conduct-check-sessions.test.mjs                                   |  526 ---------
+ plugins/openspec/hooks/conduct-check.mjs                                                 |  869 --------------
+ plugins/openspec/hooks/deliver-check-archive-summary.test.mjs                            |    2 +-
+ plugins/openspec/hooks/deliver-check.mjs                                                 |    4 +-
+ plugins/openspec/hooks/delivery-models-archive.test.mjs                                  |    2 +-
+ plugins/openspec/hooks/delivery-models-rows.test.mjs                                     |    2 +-
+ plugins/openspec/hooks/{conduct-check-fixtures.mjs => delivery-row-fixtures.mjs}         |   83 +-
+ plugins/openspec/hooks/{conduct-check-release.test.mjs => delivery-row-release.test.mjs} |   79 +-
+ plugins/openspec/hooks/delivery-row.mjs                                                  |  285 +++++
+ plugins/openspec/hooks/delivery-row.test.mjs                                             |  562 +++++++++
+ plugins/openspec/hooks/delivery-train-after.test.mjs                                     |   29 +-
+ plugins/openspec/hooks/delivery-train-archives.test.mjs                                  |   41 +-
+ plugins/openspec/hooks/delivery-train-boarding.test.mjs                                  |    2 +-
+ plugins/openspec/hooks/flow-check.mjs                                                    |    4 +-
+ plugins/openspec/hooks/flow-check.test.mjs                                               |   37 +-
+ plugins/openspec/hooks/guard.mjs                                                         |    4 +-
+ plugins/openspec/hooks/guard.test.mjs                                                    |   85 +-
+ plugins/openspec/hooks/release-merge.mjs                                                 |    2 +-
+ plugins/openspec/hooks/release-note.test.mjs                                             |   17 +-
+ plugins/openspec/hooks/release-tags.test.mjs                                             |    4 +-
+ plugins/openspec/hooks/roadmap-named.test.mjs                                            |   33 -
+ plugins/openspec/hooks/test-fixtures.mjs                                                 |    6 +-
+ plugins/openspec/hooks/test-suite.test.mjs                                               |   23 +-
+ plugins/openspec/hooks/train-head-gate.test.mjs                                          |    2 +-
+ plugins/openspec/hooks/version-pin.test.mjs                                              |   48 -
+ plugins/panel/.claude-plugin/plugin.json                                                 |    2 +-
+ plugins/panel/README.md                                                                  |    2 +-
+ plugins/panel/hooks/commands.ts                                                          |   26 -
+ plugins/panel/hooks/conducted.ts                                                         |  122 --
+ plugins/panel/hooks/detail.ts                                                            |  104 --
+ plugins/panel/hooks/fixtures/change.ts                                                   |  140 ---
+ plugins/panel/hooks/fixtures/deliver-open.ts                                             |   10 -
+ plugins/panel/hooks/fixtures/deliver.ts                                                  |   10 -
+ plugins/panel/hooks/fixtures/messages.ts                                                 |   29 -
+ plugins/panel/hooks/fixtures/sessions.ts                                                 |   37 -
+ plugins/panel/hooks/fixtures/tasks.ts                                                    |   10 -
+ plugins/panel/hooks/fixtures/worktrees.ts                                                |    5 -
+ plugins/panel/hooks/grammar.ts                                                           |    9 +-
+ plugins/panel/hooks/i18n.ts                                                              |  551 +--------
+ plugins/panel/hooks/lines.ts                                                             |    4 +-
+ plugins/panel/hooks/look.ts                                                              |    7 +-
+ plugins/panel/hooks/pane.tsx                                                             | 1242 --------------------
+ plugins/panel/hooks/project.ts                                                           |   89 +-
+ plugins/panel/hooks/report.test.tsx                                                      | 1109 ------------------
+ plugins/panel/hooks/report.ts                                                            |  216 ----
+ plugins/panel/hooks/sessions.ts                                                          |  118 --
+ plugins/panel/hooks/steps.ts                                                             |  369 ------
+ plugins/panel/types/index.d.ts                                                           |  184 +--
+ scripts/check.py                                                                         |   27 +-
+ scripts/test-map.json                                                                    |  182 ++-
+ 112 files changed, 25893 insertions(+), 7320 deletions(-)
+
+## `git status --short`
+
+ M docs/adr/0006-phases-as-child-sessions.md
+ M docs/adr/0009-compozy-loop-as-a-second-driver.md
+ M docs/adr/0010-openspec-as-the-harness.md
+ M docs/adr/0024-compozy-runs-the-short-loop.md
+ M docs/adr/0042-coordination-panels.md
+ M docs/coordination-design.md
+ M docs/openspec-flow.md
+ M openspec/changes/coordination-cleanup/proof/consumer-ci.txt
+ M openspec/changes/coordination-cleanup/proof/next-diff.txt
+ M openspec/changes/coordination-cleanup/tasks.md
+ M plugins/panel/hooks/project.ts
+?? openspec/changes/coordination-cleanup/proof/deviations.md
+?? openspec/changes/coordination-cleanup/proof/files.txt
+?? openspec/changes/coordination-cleanup/proof/gen-catalog.txt
+?? openspec/changes/coordination-cleanup/proof/kit.txt
+?? openspec/changes/coordination-cleanup/proof/parity-mutation.txt
+?? openspec/changes/coordination-cleanup/proof/phase-5-alone.txt
+?? openspec/changes/coordination-cleanup/proof/search.txt
+?? openspec/changes/coordination-cleanup/proof/validate.txt
+?? openspec/changes/coordination-cleanup/proof/whole-suite-default.txt
+?? openspec/changes/coordination-cleanup/proof/whole-suite-session.txt

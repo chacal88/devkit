@@ -1,6 +1,6 @@
-// Where the panel is on and which checker runs (design D3, D4), and the change
-// folders (design D5). The readers take the slice of `$` they use, so a test
-// hands them a disk in memory.
+// Where the panel is on and which checker runs (design D3, D4), and what the
+// project's configuration and the branch say. The readers take the slice of `$`
+// they use, so a test hands them a disk in memory.
 
 import type { EngineInterface } from 'claude-code'
 

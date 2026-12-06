@@ -1,0 +1,13 @@
+R-5 (design.md D-14).
+
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+exit: 0
+
+$ shasum -a 256 .compozy/bin/devkit-kit
+2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2  .compozy/bin/devkit-kit
+exit: 0
+
+$ grep 'bin/devkit-kit' .compozy/kit-manifest.json
+"bin/devkit-kit": "sha256:2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2",
+the two hashes are equal: yes
