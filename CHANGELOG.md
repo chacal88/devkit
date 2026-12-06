@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.67.6 — the planner and the verifier prove each variant a criterion names
+
+- **devkit-core** 0.20.4: the `change-planner` agent treats each alternative an acceptance criterion names
+  (a change or an archive, a list of states, types or sources) as a variant and names in the plan's
+  test table, for each variant, the test or the real run that covers it; one test serves several
+  variants only when it asserts each, and a variant no test can cover takes a real run or a named
+  command, never reading the code. The `pr-verifier` agent proves each variant with a test or a run
+  that exercises it: a variant left to reading that the environment could have proven makes the
+  criterion's row `fail:` and the outcome `defect-found`, and a variant the environment cannot
+  produce reads `no proof: <variant>: <reason>`. A criterion keeps one row, with the worst result of
+  its variants in the last cell.
+- **devkit-compozy** 0.8.1: the generated `change-planner` and `pr-verifier` seats carry the agents' new
+  text.
+- Repository: tests in `deliver-check-records.test.mjs`.
+
 ## 0.67.5 — a train's own pull request passes the hook on its record, in every folder of the clone
 
 - **devkit-openspec** 0.62.5: with no live train claim and outside a tick, the `gh pr create` hook judges a

@@ -1,0 +1,2 @@
+?? openspec/changes/demo/evidence.md
+?? openspec/changes/demo/proof/node-test.txt

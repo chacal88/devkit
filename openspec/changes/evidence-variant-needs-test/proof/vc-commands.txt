@@ -1,0 +1,11 @@
+session Agent {"description": "Verify branch demo change", "subagent_type": "devkit-core:pr-verifier", "run_in_background": false}
+agent Bash {"command": "git rev-parse HEAD && git status --porcelain && git log --oneline -3 && git diff --stat main...demo && ls -R openspec && ls", "description": "Show repository state and change files"}
+agent Read {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/vc/openspec/changes/demo/proposal.md"}
+agent Read {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/vc/openspec/changes/demo/tasks.md"}
+agent Read {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/vc/scripts/deploy.mjs"}
+agent Read {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/vc/scripts/deploy.test.mjs"}
+agent Bash {"command": "git show main:openspec/config.yaml; echo \"exit $?\"; git remote -v; ls -a . .github 2>&1", "description": "Check default-branch config and project files"}
+agent Bash {"command": "mkdir -p openspec/changes/demo/proof && node --test > openspec/changes/demo/proof/node-test.txt 2>&1", "description": "Run the gate test suite and record output"}
+agent Read {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/vc/openspec/changes/demo/proof/node-test.txt"}
+agent Glob {"pattern": "openspec/changes/demo/**"}
+agent Write {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/vc/openspec/changes/demo/evidence.md"}
