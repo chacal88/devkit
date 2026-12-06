@@ -1,0 +1,17 @@
+# git rev-parse HEAD origin/main
+ae439fdd1f392f24595e5e065370414aa35c3a73
+3c96249a3249f0b01616bc07dd7b0f67c03a969e
+# git rev-list --parents -n 1 HEAD
+ae439fdd1f392f24595e5e065370414aa35c3a73 317e0b9c8590aa6ec4f3aca6cdb38c800250b6a3
+# git -C ../origin.git rev-parse demo
+ae439fdd1f392f24595e5e065370414aa35c3a73
+# git status --porcelain
+# git diff HEAD --name-only
+# MERGE_HEAD exists
+no
+# git config --get core.hooksPath
+(unset)
+# node --test exit
+1
+# gitFacts dirty
+[]

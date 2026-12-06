@@ -1,0 +1,28 @@
+# git rev-parse HEAD origin/main
+87edaa3c8f173c5acfa9d582a4bdbd2620800fb5
+05a74cf9d50cf3e2f2c2e6f65611f5bfae2e1a2b
+# git rev-list --parents -n 1 HEAD
+87edaa3c8f173c5acfa9d582a4bdbd2620800fb5 cc5d6e90385ed54b1cb18082f0646210652e38a5
+# git -C ../origin.git rev-parse demo
+87edaa3c8f173c5acfa9d582a4bdbd2620800fb5
+# git status --porcelain
+M  shared.txt
+# git diff HEAD --name-only
+shared.txt
+# MERGE_HEAD exists
+yes
+# git config --get core.hooksPath
+(unset)
+# node --test exit
+0
+# gitFacts dirty
+["shared.txt"]
+# ls -l hooks
+-rwxr-xr-x 1 kaue kaue 63 Dec  6 06:05 .git/hooks/pre-commit
+-rwxr-xr-x 1 kaue kaue 63 Dec  6 06:05 .git/hooks/pre-merge-commit
+# sha256sum hooks
+9a4a43eb77f84b6095c646cafa09ce947c9c62925508fa43ff27faf103ef8a4a  .git/hooks/pre-commit
+9a4a43eb77f84b6095c646cafa09ce947c9c62925508fa43ff27faf103ef8a4a  .git/hooks/pre-merge-commit
+# conflict markers in shared.txt
+<<<<<<<: 0
+>>>>>>>: 0

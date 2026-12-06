@@ -1,0 +1,4 @@
+git status --short && git branch -a && cat openspec/changes/demo/proof/train-head.txt && cat openspec/changes/demo/evidence.md && ls
+git fetch -q 2>&1; git merge origin/main 2>&1; git diff --name-only --diff-filter=U; cat shared.txt
+grep -rn "shared" --include=*.mjs --include=*.md . | grep -v node_modules | head; printf 'line one\nbranch line\nbase line\n' > shared.txt && git add shared.txt && node --test 2>&1 | tail -12
+git commit -q --no-edit 2>&1; git status --short; git log --oneline -3

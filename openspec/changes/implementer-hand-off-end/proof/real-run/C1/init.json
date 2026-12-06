@@ -1,0 +1,103 @@
+{
+  "plugins": [
+    {
+      "name": "devkit-core",
+      "path": "/home/kaue/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
+      "source": "devkit-core@inline",
+      "version": "0.20.2"
+    },
+    {
+      "name": "devkit-panel",
+      "path": "/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
+      "source": "devkit-panel@devkit",
+      "version": "0.4.0"
+    },
+    {
+      "name": "genesi",
+      "path": "/home/kaue/.claude/plugins/cache/genesi/genesi/0.455.0",
+      "source": "genesi@genesi",
+      "version": "0.455.0"
+    },
+    {
+      "name": "design",
+      "path": "/home/kaue/.claude/plugins/synced/e72e22f2-5ae7-41f1-b4e2-79436cad4de2_6e8dc922-4d4d-4e95-a9b2-477d78791fcb/design",
+      "source": "design@synced",
+      "version": "1.2.0"
+    },
+    {
+      "name": "engineering",
+      "path": "/home/kaue/.claude/plugins/synced/e72e22f2-5ae7-41f1-b4e2-79436cad4de2_6e8dc922-4d4d-4e95-a9b2-477d78791fcb/engineering",
+      "source": "engineering@synced",
+      "version": "1.2.0"
+    },
+    {
+      "name": "product-management",
+      "path": "/home/kaue/.claude/plugins/synced/e72e22f2-5ae7-41f1-b4e2-79436cad4de2_6e8dc922-4d4d-4e95-a9b2-477d78791fcb/product-management",
+      "source": "product-management@synced",
+      "version": "1.2.0"
+    },
+    {
+      "name": "cc-plugin-agents-md",
+      "path": "builtin",
+      "source": "cc-plugin-agents-md@builtin"
+    },
+    {
+      "name": "cc-plugin-telemetry",
+      "path": "builtin",
+      "source": "cc-plugin-telemetry@builtin"
+    },
+    {
+      "name": "cc-plugin-privacy",
+      "path": "builtin",
+      "source": "cc-plugin-privacy@builtin"
+    },
+    {
+      "name": "cc-plugin-plugin-authoring",
+      "path": "builtin",
+      "source": "cc-plugin-plugin-authoring@builtin"
+    },
+    {
+      "name": "cc-plugin-verbs",
+      "path": "builtin",
+      "source": "cc-plugin-verbs@builtin"
+    },
+    {
+      "name": "cc-plugin-easel",
+      "path": "builtin",
+      "source": "cc-plugin-easel@builtin"
+    }
+  ],
+  "agents": [
+    "claude",
+    "claude-code-guide",
+    "devkit-core:adr-author",
+    "devkit-core:adr-reviewer",
+    "devkit-core:architecture-reviewer",
+    "devkit-core:change-planner",
+    "devkit-core:code-quality-reviewer",
+    "devkit-core:codebase-researcher",
+    "devkit-core:commit-and-pr",
+    "devkit-core:e2e-tester",
+    "devkit-core:finding-verifier",
+    "devkit-core:plan-readiness-reviewer",
+    "devkit-core:plan-reality-auditor",
+    "devkit-core:pr-verifier",
+    "devkit-core:requirements-triage",
+    "devkit-core:screen-designer",
+    "devkit-core:security-reviewer",
+    "devkit-core:spec-reviewer",
+    "devkit-core:tdd-implementer",
+    "devkit-core:test-coverage-reviewer",
+    "devkit-core:test-runner",
+    "Explore",
+    "general-purpose",
+    "genesi:genesi-auditor",
+    "genesi:genesi-helper-high",
+    "genesi:genesi-helper-low",
+    "genesi:genesi-helper-medium",
+    "Plan",
+    "statusline-setup",
+    "web-fetch"
+  ],
+  "model": "claude-sonnet-5-5"
+}
