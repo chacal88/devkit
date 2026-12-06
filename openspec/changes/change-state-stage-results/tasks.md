@@ -38,13 +38,19 @@ session's scratchpad, never into the tree; end every task with `git status --sho
 
 ## 1. The state command carries each stage's result (phase 1, test-first)
 
-- [ ] 1.1 Conductor: before the implementer starts, run `git diff HEAD...origin/main --stat --
+- [x] 1.1 Conductor: before the implementer starts, run `git diff HEAD...origin/main --stat --
   plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/flow-check.mjs plugins/panel
   docs/openspec-flow.md openspec/specs/change-state openspec/specs/devkit-panel docs/adr`. When it lists
   a path, merge `origin/main`, commit the merge, and move design.md's line numbers and test table in the
   same commit (CLAUDE.md). Record the coordinator's order for `change-state-other-machine` and
   `panels-board-extras` (design D-10) in this task's line. Check: the command's output and the order are
   quoted here when the task is ticked.
+  Done (2026-12-06): `git diff 85897096 HEAD --stat` over those paths listed 18 files (`change-loop.mjs`
+  +32/-32, `flow-check.mjs` 7, panel `model.ts`, `reads.ts`, `register.tsx`, `roadmap-panel.ts`, `rows.tsx`,
+  `text.ts`, their tests, `docs/openspec-flow.md`, specs `change-state` and `devkit-panel`, ADR 0052): the
+  merge of `origin/main` (panels-board-extras PR 351 and others) is committed; every line number above is a
+  hint, the implementer re-locates each edit by name. Order (coordinator): `panels-board-extras` first (landed),
+  this change second, `change-state-other-machine` third.
 - [ ] 1.2 Write the openspec tests of design.md's table: N1 to N7 in
   `plugins/openspec/hooks/change-state-stages.test.mjs`, F1 to F3 in
   `plugins/openspec/hooks/flow-check.test.mjs`, B1 and B2 in `plugins/openspec/hooks/roadmap-board.test.mjs`,
