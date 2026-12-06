@@ -11,7 +11,7 @@ import { decideRow } from './delivery-models-fixtures.mjs';
 import { actorOf } from './delivery-row.mjs';
 import { state, open, acRow, ownReviews, ciRepo, ciProve, gateRow, runCi } from './deliver-check-fixtures.mjs';
 import * as guard from './guard.mjs';
-import { addedAdrs, trainHeadOf, trainHeadRow, gitFacts, tasksItem, nextStep, collectState, renderHuman, ciTrainHeadApart, ShipConfigError } from './deliver-check.mjs';
+import { addedAdrs, trainHeadOf, trainHeadRow, gitFacts, tasksItem, nextStep, collectState, renderHuman, ciTrainHeadApart, trainHeadRefusal, ShipConfigError } from './deliver-check.mjs';
 import { classifyJoin } from './train-head.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -477,6 +477,9 @@ const ciConfig = ({ train = `"${SUITE}"`, key = `"${CI_GATE}"` } = {}) => config
 const SIMULATED_ONLY = `| train head | \`${CI_GATE}\` | pass: ok |\n`;
 const WITH_OWN = `${gateRow(CI_GATE, 'pass: ok')}`;
 const NO_OWN_ROW = `no passing row in evidence.md for \`${CI_GATE}\``;
+// The words of trainHeadProblemText, copied so a change of them fails here.
+const REFUSED_QUOTE = 'devkit.delivery.train_head: "node -e 0" opens a quote it never closes';
+const REFUSED_PIPE = 'devkit.delivery.train_head: "node -e 0 | cat" holds a "|", which a cell of the evidence table cannot hold';
 
 // A pull request of `feat` on ship/feat, proven by `rows`: origin/main is the branch point, which holds `config`; the branch commits `files`.
 function pullRequest({ config = ciConfig(), files = { 'docs/adr/x.md': '# x\n' }, rows = SIMULATED_ONLY } = {}) {
@@ -511,12 +514,50 @@ test('train-head-gate T16 CI judges as before with no key, no train or no added 
   }
 });
 
-test('train-head-gate T16 CI judges a refused value as without the key, with and without an added record, and names it nowhere', () => {
-  for (const files of [{ 'docs/adr/x.md': '# x\n' }, { 'src/a.ts': 'b\n' }]) {
-    const r = ci(pullRequest({ config: ciConfig({ key: `"${CI_GATE}` }), files }));
+test('train-head-ci-refused-value AC-1 T1 CI fails on a refused value with the train on, with and without an added record, item 1 naming the setting and the value', () => {
+  const keys = [['"node -e 0', REFUSED_QUOTE], ['"node -e 0 | cat"', REFUSED_PIPE]];
+  const branches = [{ 'docs/adr/x.md': '# x\n' }, { 'src/a.ts': 'b\n' }];
+  for (const [key, words] of keys) {
+    for (const files of branches) {
+      const r = ci(pullRequest({ config: ciConfig({ key }), files, rows: WITH_OWN }));
+      assert.equal(r.code, 1, r.out + r.err);
+      const item = tasksOfCi(r);
+      assert.equal(item.status, 'open');
+      assert.equal(item.reason, words);
+    }
+  }
+  const text = runCi(pullRequest({ config: ciConfig({ key: `"${CI_GATE}` }), rows: WITH_OWN }), [], { GITHUB_BASE_REF: 'main' });
+  const lines = text.out.split('\n');
+  assert.ok(lines.includes(`  1 open     tasks and gates: ${REFUSED_QUOTE}`), text.out);
+  assert.equal(lines.filter(Boolean).at(-1), 'fail: item 1');
+});
+
+test('train-head-ci-refused-value AC-1 T2 CI puts the refusal first, joined with item 1\'s other reasons', () => {
+  const r = ci(pullRequest({ config: ciConfig({ key: `"${CI_GATE}` }), rows: '' }));
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.equal(tasksOfCi(r).reason, `${REFUSED_QUOTE}; ${NO_OWN_ROW}`);
+});
+
+test('train-head-ci-refused-value AC-2 T3 CI judges a refused value as before with the train off', () => {
+  for (const key of [`"${CI_GATE}`, `"${CI_GATE} | cat"`]) {
+    const r = ci(pullRequest({ config: ciConfig({ train: null, key }), rows: WITH_OWN }));
     assert.equal(r.code, 0, r.out + r.err);
     assert.doesNotMatch(r.out + r.err, /devkit\.delivery\.train_head/);
   }
+});
+
+test('train-head-ci-refused-value AC-1 AC-2 T4 trainHeadRefusal gives the refusal only with the train on, for a devkit script and a refused value', () => {
+  const root = branched();
+  const refusal = (config, schema = 'devkit-lite') => {
+    put(root, { 'openspec/config.yaml': config });
+    return trainHeadRefusal(root, schema);
+  };
+  assert.equal(refusal(ciConfig({ key: `"${CI_GATE}` })), REFUSED_QUOTE);
+  assert.equal(refusal(ciConfig({ key: `"${CI_GATE} | cat"` })), REFUSED_PIPE);
+  assert.equal(refusal(ciConfig()), null, 'an accepted value');
+  assert.equal(refusal(ciConfig({ key: null })), null, 'no key');
+  assert.equal(refusal(ciConfig({ train: null, key: `"${CI_GATE}` })), null, 'no train');
+  assert.equal(refusal(ciConfig({ key: `"${CI_GATE}` }), 'spec-driven'), null, 'not a devkit script');
 });
 
 test('train-head-gate T16 CI reads the settings the branch declares, which the default branch does not hold', () => {
@@ -686,6 +727,7 @@ test('train-head-gate T14 the flow page\'s delivery train section states the sim
     ['the setting aside', /a `fail` or `conflict` row is set aside once the branch has merged the base commit the run was joined onto/],
     ['the tail of the row', /`\(base <sha>, branch <sha>\)`/],
     ['what CI does with the row', /`devkit-reviews` asks for no `train head` row; for a change that needs one, such a row stands for no gate row there either\./],
+    ['what CI does with a refused value', /is then refused with exit 3, and `devkit-reviews` fails on it, its item 1 naming the setting and the value\./],
   ]) assert.match(section, re, `the delivery train section names ${what}`);
   const rows = flow.slice(flow.indexOf('\n**In a project with a delivery train.**'), flow.indexOf('\n### After the merge: the archive steps\n'));
   assert.match(rows, /^\| TH1 \|.*`verify`.*\|$/m);
