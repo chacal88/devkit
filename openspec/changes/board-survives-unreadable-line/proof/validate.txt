@@ -1,0 +1,2 @@
+Change 'board-survives-unreadable-line' is valid
+exit 0

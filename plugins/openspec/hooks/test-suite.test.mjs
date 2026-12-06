@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, readFileSync, readdirSync, symlinkSync, realpathSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { spawn, spawnSync } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -860,8 +860,9 @@ const SELECT_SUITE = ['a', 'b', 'c', 'slow', 'slow2'].map((name) => `${HOOKS}/${
 const [TA, TB, TC, TSLOW, TSLOW2] = SELECT_SUITE;
 const modPath = (name) => `${HOOKS}/${name}.mjs`;
 // `map` is merged over an empty map whose slow tests are `slow` and `slow2`; `tier`, when given, is passed through (fast-suite D-14).
-const pick = ({ own, map = {}, suite = SELECT_SUITE, exists = () => true, uses = new Map(), tier }) =>
-  suiteScript.selectTests({ own, map: { slow: [TSLOW, TSLOW2], shared: {}, files: {}, direct: {}, ...map }, suite, exists, uses, tier });
+// `base`, when given, is the reader of the base map and the name search (own-files-deleted-path D-1), passed through.
+const pick = ({ own, map = {}, suite = SELECT_SUITE, exists = () => true, uses = new Map(), tier, base }) =>
+  suiteScript.selectTests({ own, map: { slow: [TSLOW, TSLOW2], shared: {}, files: {}, direct: {}, ...map }, suite, exists, uses, tier, base });
 const noCover = (...paths) => `no entry of scripts/test-map.json covers ${paths.join(', ')}`;
 
 test('selective-tests-by-map-2 AC-1 T-1 S4 an exact key selects its fast and its slow tests, each with the own path that selected it; a test no key links is not selected', () => {
@@ -932,6 +933,182 @@ test('selective-tests-by-map-2 AC-4 T-9 a path that selects nothing beside a map
   const files = { [modPath('m')]: [TA] };
   assert.deepEqual(pick({ own: ['docs/guide.md', modPath('m'), 'openspec/changes/x/tasks.md'], map: { files } }), { kind: 'files', files: [{ file: TA, by: [modPath('m')] }] });
   assert.deepEqual(pick({ own: ['docs/guide.md', modPath('m'), modPath('new')], map: { files } }), { kind: 'whole', reason: noCover(modPath('new')) });
+});
+
+// ---------------------------------------------------------------- own-files-deleted-path: the rule DP of selectTests (D-1, D-8 layer A)
+// Invariant: DP applies only to an own path absent from disk that no current entry covers (S4 with an empty list, or S7): it takes the tests
+// the base map names for it (its exact key, else its longest folder key; the `direct` entry in the direct tier), then the suite tests that
+// name it at the base, then the whole suite; `deleted` is set only when a path resolved, and every other rule keeps its result. Layer: the
+// pure function `selectTests` of scripts/test-suite.mjs, driven by a stub reader. Suite: test-suite.
+
+const OLD = modPath('old');
+const gone = (...paths) => (path) => !paths.includes(path);
+// A stub of the base reader `{ ref, map(), named() }` that counts its calls; `named` maps a path to the tests that name it, `fail` makes every search fail.
+const reader = ({ map, mapError, named = {}, fail } = {}) => {
+  const calls = { map: 0, named: [] };
+  return {
+    ref: 'origin/main',
+    calls,
+    map: () => { calls.map += 1; return mapError ? { error: mapError } : { map }; },
+    named: (path) => { calls.named.push(path); return fail ? { error: fail } : { tests: named[path] ?? [] }; },
+  };
+};
+const byEntry = (path, key) => ({ path, rule: 'entry', key, ref: 'origin/main' });
+const byName = (path) => ({ path, rule: 'named', ref: 'origin/main' });
+const noBase = (path) => `${noCover(path)} (deleted, and no entry or test at origin/main names: ${path})`;
+
+test('own-files-deleted-path DP-1 G1 a deleted uncovered path takes its base entry; the same path on disk gives today\'s whole suite and the reader is not called', () => {
+  const base = reader({ map: { files: { [OLD]: [TA] } } });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base }),
+    { kind: 'files', files: [{ file: TA, by: [OLD] }], deleted: [byEntry(OLD, OLD)] });
+  const onDisk = reader({ map: { files: { [OLD]: [TA] } } });
+  assert.deepEqual(pick({ own: [OLD], base: onDisk }), { kind: 'whole', reason: noCover(OLD) });
+  assert.deepEqual([onDisk.calls.map, onDisk.calls.named], [0, []]);
+});
+
+test('own-files-deleted-path DP-2 G2 a deleted path under a current folder key with tests keeps S4 and the reader is not called; under a key with an empty list DP takes it', () => {
+  const sub = `${HOOKS}/sub/`;
+  const path = `${sub}x.mjs`;
+  const covered = reader({ map: { files: { [path]: [TC] } } });
+  assert.deepEqual(pick({ own: [path], map: { files: { [sub]: [TB] } }, exists: gone(path), base: covered }), { kind: 'files', files: [{ file: TB, by: [path] }] });
+  assert.deepEqual([covered.calls.map, covered.calls.named], [0, []]);
+  const empty = reader({ map: { files: { [sub]: [TC] } } });
+  assert.deepEqual(pick({ own: [path], map: { files: { [sub]: [] } }, exists: gone(path), base: empty }),
+    { kind: 'files', files: [{ file: TC, by: [path] }], deleted: [byEntry(path, sub)] });
+});
+
+test('own-files-deleted-path DP-3 the exclusions S2, S5 and S6 keep their result and never read the base; a deleted markdown file under plugins/ is taken', () => {
+  const deadTest = `${HOOKS}/dead${TEST_EXT}`;
+  const base = reader({ map: { files: {} }, named: { [deadTest]: [TA], 'openspec/x.md': [TA], 'README.md': [TA] } });
+  const own = [deadTest, 'openspec/x.md', 'README.md'];
+  assert.deepEqual(pick({ own, exists: gone(...own), base }), { kind: 'none', count: 3 });
+  assert.deepEqual([base.calls.map, base.calls.named], [0, []]);
+  const panel = 'plugins/panel/README.md';
+  const taken = reader({ map: { files: { [panel]: [TA] } } });
+  assert.deepEqual(pick({ own: [panel], exists: gone(panel), base: taken }),
+    { kind: 'files', files: [{ file: TA, by: [panel] }], deleted: [byEntry(panel, panel)] });
+});
+
+test('own-files-deleted-path DP-4 with no base reader a deleted uncovered path gives today\'s whole suite', () => {
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD) }), { kind: 'whole', reason: noCover(OLD) });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base: null }), { kind: 'whole', reason: noCover(OLD) });
+});
+
+test('own-files-deleted-path DP-5 the base key is the exact one, else the longest folder key, and the line names the key used', () => {
+  const files = { 'plugins/x/': [TA], 'plugins/x/deep/': [TB], 'plugins/x/deep/f.json': [TC] };
+  const one = (path) => {
+    const base = reader({ map: { files } });
+    return pick({ own: [path], exists: gone(path), base });
+  };
+  assert.deepEqual(one('plugins/x/deep/f.json'), { kind: 'files', files: [{ file: TC, by: ['plugins/x/deep/f.json'] }], deleted: [byEntry('plugins/x/deep/f.json', 'plugins/x/deep/f.json')] });
+  assert.deepEqual(one('plugins/x/deep/g.json'), { kind: 'files', files: [{ file: TB, by: ['plugins/x/deep/g.json'] }], deleted: [byEntry('plugins/x/deep/g.json', 'plugins/x/deep/')] });
+  assert.deepEqual(one('plugins/x/h.json'), { kind: 'files', files: [{ file: TA, by: ['plugins/x/h.json'] }], deleted: [byEntry('plugins/x/h.json', 'plugins/x/')] });
+});
+
+test('own-files-deleted-path DP-6 only the tests still in the suite are kept; an entry whose tests are all gone goes to the name search', () => {
+  const dead = `${HOOKS}/dead${TEST_EXT}`;
+  const partly = reader({ map: { files: { [OLD]: [TA, dead] } } });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base: partly }),
+    { kind: 'files', files: [{ file: TA, by: [OLD] }], deleted: [byEntry(OLD, OLD)] });
+  const allGone = reader({ map: { files: { [OLD]: [dead] } }, named: { [OLD]: [TB] } });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base: allGone }),
+    { kind: 'files', files: [{ file: TB, by: [OLD] }], deleted: [byName(OLD)] });
+  assert.deepEqual(allGone.calls.named, [OLD]);
+});
+
+test('own-files-deleted-path DP-7 the direct tier takes the base direct entry of an exact key only; every other case takes the files list; a direct entry whose tests are all gone goes to the name search', () => {
+  const map = { files: { [OLD]: [TA, TB], 'plugins/x/': [TA, TB] }, direct: { [OLD]: [TA], 'plugins/x/': [TA] } };
+  const folded = 'plugins/x/f.json';
+  const withTier = (tier, path, base = map) => pick({ own: [path], tier, exists: gone(path), base: reader({ map: base }) });
+  assert.deepEqual(withTier('direct', OLD), { kind: 'files', files: [{ file: TA, by: [OLD] }], deleted: [byEntry(OLD, OLD)] }, 'direct, exact key, direct entry');
+  assert.deepEqual(withTier('full', OLD), { kind: 'files', files: [{ file: TA, by: [OLD] }, { file: TB, by: [OLD] }], deleted: [byEntry(OLD, OLD)] }, 'the full tier');
+  assert.deepEqual(withTier('direct', folded), { kind: 'files', files: [{ file: TA, by: [folded] }, { file: TB, by: [folded] }], deleted: [byEntry(folded, 'plugins/x/')] }, 'a folder key');
+  assert.deepEqual(withTier('direct', OLD, { files: map.files }), { kind: 'files', files: [{ file: TA, by: [OLD] }, { file: TB, by: [OLD] }], deleted: [byEntry(OLD, OLD)] }, 'no direct entry');
+  const dead = `${HOOKS}/dead${TEST_EXT}`;
+  const base = reader({ map: { files: map.files, direct: { [OLD]: [dead] } }, named: { [OLD]: [TC] } });
+  assert.deepEqual(pick({ own: [OLD], tier: 'direct', exists: gone(OLD), base }), { kind: 'files', files: [{ file: TC, by: [OLD] }], deleted: [byName(OLD)] }, 'a direct entry with every test gone');
+});
+
+test('own-files-deleted-path DP-8 a base map that cannot be read, is not JSON, has no files object or holds no array for the key goes to the name search', () => {
+  const named = { [OLD]: [TB] };
+  const unusable = [
+    reader({ mapError: 'cannot read at origin/main: fatal', named }),
+    reader({ mapError: 'not JSON: Unexpected token', named }),
+    reader({ map: { files: 5 }, named }),
+    reader({ map: { files: [OLD] }, named }),
+    reader({ map: { files: { [OLD]: 'x' } }, named }),
+    reader({ map: null, named }),
+  ];
+  for (const base of unusable) {
+    assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base }), { kind: 'files', files: [{ file: TB, by: [OLD] }], deleted: [byName(OLD)] });
+    assert.deepEqual(base.calls.named, [OLD]);
+  }
+});
+
+test('own-files-deleted-path DP-9 the name search keeps only the tests still in the suite; one that finds none leaves the path unresolved', () => {
+  const base = reader({ map: {}, named: { [OLD]: [TA, 'plugins/other/x.test.mjs'] } });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base }), { kind: 'files', files: [{ file: TA, by: [OLD] }], deleted: [byName(OLD)] });
+  const outside = reader({ map: {}, named: { [OLD]: ['plugins/other/x.test.mjs'] } });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base: outside }), { kind: 'whole', reason: noBase(OLD) });
+  const none = reader({ map: {} });
+  assert.deepEqual(pick({ own: [OLD], exists: gone(OLD), base: none }), { kind: 'whole', reason: noBase(OLD) });
+});
+
+test('own-files-deleted-path DP-10 when neither finds anything the reason names the path, says no entry or test names it, and carries no deleted list', () => {
+  const result = pick({ own: [OLD, modPath('old2')], exists: gone(OLD, modPath('old2')), base: reader({ map: { files: {} } }) });
+  assert.deepEqual(result, { kind: 'whole', reason: `${noCover(OLD, modPath('old2'))} (deleted, and no entry or test at origin/main names: ${OLD}, ${modPath('old2')})` });
+  assert.ok(!('deleted' in result));
+});
+
+test('own-files-deleted-path DP-11 a git failure in the name search gives the failure form; later searches are skipped; a base entry still resolves a later path', () => {
+  const first = modPath('a-old');
+  const second = modPath('b-old');
+  const third = modPath('c-old');
+  const base = reader({ map: { files: { [third]: [TA] } }, fail: "error: 'refs/remotes/origin/main:x': unable to read abc" });
+  const result = pick({ own: [first, second, third], exists: gone(first, second, third), base });
+  assert.deepEqual(result, {
+    kind: 'whole',
+    reason: `${noCover(first, second)} (deleted, and git failed searching origin/main for ${first}, ${second}: error: 'refs/remotes/origin/main:x': unable to read abc)`,
+    deleted: [byEntry(third, third)],
+  });
+  assert.deepEqual(base.calls.named, [first], 'the search ran once and was skipped after it failed');
+});
+
+test('own-files-deleted-path DP-12 a resolved path is not named in the reason; the parenthesis names only the unresolved deleted paths', () => {
+  const unresolved = modPath('gone2');
+  const kept = modPath('new');
+  const base = reader({ map: { files: { [OLD]: [TA] } } });
+  assert.deepEqual(pick({ own: [unresolved, kept, OLD], exists: gone(unresolved, OLD), base }), {
+    kind: 'whole',
+    reason: `${noCover(unresolved, kept)} (deleted, and no entry or test at origin/main names: ${unresolved})`,
+    deleted: [byEntry(OLD, OLD)],
+  });
+  assert.deepEqual(pick({ own: [kept, OLD], exists: gone(OLD), base: reader({ map: { files: { [OLD]: [TA] } } }) }), {
+    kind: 'whole',
+    reason: noCover(kept),
+    deleted: [byEntry(OLD, OLD)],
+  });
+});
+
+test('own-files-deleted-path DP-13 the old side of a rename is taken by DP and the new side by S4', () => {
+  const fresh = modPath('fresh');
+  const base = reader({ map: { files: { [OLD]: [TA] } } });
+  assert.deepEqual(pick({ own: [OLD, fresh], map: { files: { [fresh]: [TB] } }, exists: gone(OLD), base }), {
+    kind: 'files',
+    files: [{ file: TA, by: [OLD] }, { file: TB, by: [fresh] }],
+    deleted: [byEntry(OLD, OLD)],
+  });
+});
+
+test('own-files-deleted-path DP-14 S8 runs after DP: a deleted fixtures module resolved by DP also selects the scanners; a deleted module does not', () => {
+  const fixtures = `${HOOKS}/x-fixtures.mjs`;
+  const map = { scanners: [TC] };
+  const scanned = reader({ map: { files: { [fixtures]: [TA] } } });
+  assert.deepEqual(pick({ own: [fixtures], map, exists: gone(fixtures), base: scanned }),
+    { kind: 'files', files: [{ file: TA, by: [fixtures] }, { file: TC, by: [fixtures] }], deleted: [byEntry(fixtures, fixtures)] });
+  const module = reader({ map: { files: { [OLD]: [TA] } } });
+  assert.deepEqual(pick({ own: [OLD], map, exists: gone(OLD), base: module }),
+    { kind: 'files', files: [{ file: TA, by: [OLD] }], deleted: [byEntry(OLD, OLD)] });
 });
 
 // A folder of plain files (path relative to it -> text), for the functions that read the tree.
@@ -2479,4 +2656,201 @@ test('train-failure-record AC-9 a test file does not see DEVKIT_TRAIN_REPORT_DIR
     assert.equal(out.code, 0, either(out));
     assert.deepEqual(JSON.parse(readFileSync(join(marks, 'seen.json'), 'utf8')), { has: false }, `set to ${JSON.stringify(value)}`);
   }
+});
+
+// ---------------------------------------------------------------- own-files-deleted-path: the base reader (D-3, D-8 layer B)
+// Invariant: `baseReader` reads the tip of `origin/<base>`, never the working tree or the merge base, and maps git's answers to `{ map }`,
+// `{ tests }` or `{ error }`: any line on standard error, whatever git's status, is a failed search. Layer: `baseReader` of
+// scripts/test-suite.mjs on fixture repositories made with real git. Suite: test-suite.
+
+// The seam with no runner installed, which `git-seam-tests S-1` and `S-2` pin to be exactly this (the test file does not import guard.mjs).
+const REAL_SEAM = {
+  execGit: (args, options) => execFileSync('git', args, options),
+  spawnGit: (args, options) => spawnSync('git', args, options),
+};
+const DP_MAP = 'scripts/test-map.json';
+
+// A repository whose `origin/main` is at its one commit, on branch `main`.
+function baseRepo(content) {
+  const root = tmpFolder('devkit-base-repo-');
+  gitIn(root, 'init', '-q', '-b', 'main');
+  for (const [path, text] of Object.entries(content)) {
+    mkdirSync(dirname(join(root, path)), { recursive: true });
+    writeFileSync(join(root, path), text);
+  }
+  gitIn(root, 'add', '-A');
+  gitIn(root, 'commit', '-q', '-m', 'base');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  return root;
+}
+
+test('own-files-deleted-path DP-15 map() reads the map at the tip of origin/main, not the merge base or the working tree; an absent or not-JSON map is an error', () => {
+  const root = baseRepo({ [DP_MAP]: '{"files":{"merge-base":["a"]}}\n' });
+  gitIn(root, 'switch', '-q', '-c', 'feature');
+  commitOnBranch(root, { [DP_MAP]: '{"files":{"working-tree":["a"]}}\n' });
+  gitIn(root, 'switch', '-q', 'main');
+  commitOnBranch(root, { [DP_MAP]: '{"files":{"tip":["a"]}}\n' });
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'HEAD');
+  gitIn(root, 'switch', '-q', 'feature');
+  const reader = suiteScript.baseReader(root, 'main', REAL_SEAM);
+  assert.equal(reader.ref, 'origin/main');
+  assert.deepEqual(reader.map(), { map: { files: { tip: ['a'] } } });
+  assert.equal(reader.map(), reader.map(), 'the read is memoized');
+
+  const absent = suiteScript.baseReader(baseRepo({ 'x.txt': 'x\n' }), 'main', REAL_SEAM).map();
+  assert.match(absent.error, /^cannot read at origin\/main: fatal: /);
+  assert.ok(!('map' in absent));
+  const broken = suiteScript.baseReader(baseRepo({ [DP_MAP]: '{' }), 'main', REAL_SEAM).map();
+  assert.match(broken.error, /^not JSON: /);
+});
+
+test('own-files-deleted-path DP-16 named() finds the suite tests whose text at the base holds the full path, and only those', () => {
+  const gonePath = 'plugins/x/gone.mjs';
+  const root = baseRepo({
+    [`${HOOKS}/a${TEST_EXT}`]: `// ${gonePath}\n`,
+    [`${HOOKS}/b${TEST_EXT}`]: '// gone.mjs\n',
+    [`${HOOKS}/c-fixtures.mjs`]: `// ${gonePath}\n`,
+    [`plugins/other/d${TEST_EXT}`]: `// ${gonePath}\n`,
+    'notes/old.txt': `${gonePath}\n`,
+  });
+  gitIn(root, 'switch', '-q', '-c', 'feature');
+  commitOnBranch(root, { [`${HOOKS}/e${TEST_EXT}`]: `// ${gonePath}\n` });
+  const reader = suiteScript.baseReader(root, 'main', REAL_SEAM);
+  assert.deepEqual(reader.named(gonePath), { tests: [`${HOOKS}/a${TEST_EXT}`] }, 'a comment counts; a basename, a fixtures module, a test outside the suite folders and a test added on the branch do not');
+  assert.deepEqual(reader.named('plugins/none.mjs'), { tests: [] });
+});
+
+test('own-files-deleted-path DP-17 named() turns a git failure into an error whatever git\'s status: an unreadable object with no other hit (1), with another hit (0), an unknown ref (128)', () => {
+  const gonePath = 'plugins/x/gone.mjs';
+  const root = baseRepo({ [`${HOOKS}/a${TEST_EXT}`]: `// ${gonePath}\n`, 'notes/old.txt': 'old notes\n' });
+  const sha = gitIn(root, 'rev-parse', 'refs/remotes/origin/main:notes/old.txt');
+  rmSync(join(root, '.git', 'objects', sha.slice(0, 2), sha.slice(2)), { force: true });
+  const reader = suiteScript.baseReader(root, 'main', REAL_SEAM);
+  const firstError = (needle) => spawnSync('git', ['-C', root, 'grep', '-I', '-l', '-z', '-F', '-e', needle, 'refs/remotes/origin/main'], { encoding: 'utf8' })
+    .stderr.split('\n').find((line) => line.trim() !== '').trim();
+
+  const noHit = reader.named('plugins/none.mjs');
+  assert.deepEqual(Object.keys(noHit), ['error']);
+  assert.equal(noHit.error, firstError('plugins/none.mjs'));
+  assert.match(noHit.error, /^error: .*unable to read /);
+
+  const hit = reader.named(gonePath);
+  assert.deepEqual(Object.keys(hit), ['error'], 'git found a test and still failed: the search was not complete');
+  assert.equal(hit.error, firstError(gonePath));
+
+  const unknown = suiteScript.baseReader(root, 'nope', REAL_SEAM).named(gonePath);
+  assert.deepEqual(Object.keys(unknown), ['error']);
+  assert.match(unknown.error, /^fatal: /);
+});
+
+// ---------------------------------------------------------------- own-files-deleted-path: the script on a deleted path (D-8 layer C)
+// Invariant: `--own-files` prints a `deleted` line for each deleted own path a base rule took, runs only what the rule selects, and runs the
+// whole suite, naming the unresolved paths and why, only when the rule resolves nothing; every other path keeps its result. Layer: the
+// script, run in a synthetic git tree. Suite: test-suite.
+
+const DP_SUB = `${HOOKS}/sub`;
+const deletedOf = (out) => out.stdout.split('\n').filter((line) => line.startsWith('deleted '));
+const tierOf = (out) => out.stdout.split('\n').filter((line) => line.startsWith('tier: ') || line.startsWith('deleted ') || line.startsWith('selected '));
+const entryLine = (path, key = path) => `deleted ${path}: the entry ${key} of scripts/test-map.json at origin/main`;
+// A commit on the tree's branch that removes `gone` (paths) and writes `content` (path -> text).
+function changeOnBranch(root, { gone = [], content = {} }) {
+  for (const path of gone) rmSync(join(root, path), { force: true });
+  commitOnBranch(root, content, 'change');
+}
+// The tree whose base map holds the map's own key and whose branch deletes E_MOD, dropping its key from the map (B-1: the map is an own path).
+const dropModTree = () => {
+  const root = tree(eFiles(eMap({ [DP_MAP]: [E_A] })));
+  const branch = eMap({ [DP_MAP]: [E_A] });
+  delete branch.files[E_MOD];
+  changeOnBranch(root, { gone: [E_MOD], content: { [DP_MAP]: JSON.stringify(branch) } });
+  return root;
+};
+
+test('own-files-deleted-path DP-18 a deleted mapped module whose key left the map runs its base entry\'s tests, with the deleted line, and not the whole suite', async () => {
+  const root = dropModTree();
+  const out = await run(root, ['--own-files']);
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(deletedOf(out), [entryLine(E_MOD)]);
+  assert.deepEqual(selectedLines(out), [`selected ${E_A} by ${E_MOD}, ${DP_MAP}`]);
+  assert.deepEqual(startLines(out), [E_A]);
+  assert.ok(out.stdout.indexOf('deleted ') < out.stdout.indexOf('selected '), 'the deleted line comes first');
+});
+
+test('own-files-deleted-path DP-19 in --direct the base direct entry of the exact key is run, not the files list', async () => {
+  const baseMap = { ...eMap({ [DP_MAP]: [E_A], [E_MOD]: [E_A, E_B] }), direct: { [E_MOD]: [E_A] } };
+  const root = tree(eFiles(baseMap));
+  const branch = eMap({ [DP_MAP]: [E_A] });
+  delete branch.files[E_MOD];
+  changeOnBranch(root, { gone: [E_MOD], content: { [DP_MAP]: JSON.stringify({ ...branch, direct: {} }) } });
+  const out = await run(root, ['--own-files', '--direct']);
+  assert.equal(out.code, 0, either(out));
+  const lines = tierOf(out);
+  assert.match(lines[0], /^tier: direct /);
+  assert.deepEqual(lines.slice(1), [entryLine(E_MOD), `selected ${E_A} by ${E_MOD}, ${DP_MAP}`]);
+  assert.deepEqual(startLines(out), [E_A], 'b, which the files list names, does not start');
+});
+
+test('own-files-deleted-path DP-20 a deleted file no entry covers runs the suite tests that name it at the base, with the named-by-tests line', async () => {
+  const root = tree(eFiles(eMap(), { 'scripts/gone.py': 'print("gone")\n', [E_B]: `${probe({ name: 'suite-speed probe beta' })}// scripts/gone.py\n` }));
+  changeOnBranch(root, { gone: ['scripts/gone.py'] });
+  const out = await run(root, ['--own-files']);
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(deletedOf(out), ['deleted scripts/gone.py: named by tests at origin/main']);
+  assert.deepEqual(selectedLines(out), [`selected ${E_B} by scripts/gone.py`]);
+  assert.deepEqual(startLines(out), [E_B]);
+});
+
+test('own-files-deleted-path DP-21 a deleted file nothing names runs the whole suite and the reason says no entry or test names it', async () => {
+  const root = tree(eFiles(eMap(), { 'scripts/gone.py': 'print("gone")\n' }));
+  changeOnBranch(root, { gone: ['scripts/gone.py'] });
+  const out = await run(root, ['--own-files']);
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(selectedLines(out), ['selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and no entry or test at origin/main names: scripts/gone.py)']);
+  assert.deepEqual(deletedOf(out), []);
+  assert.deepEqual(startLines(out).sort(), E_ALL);
+});
+
+test('own-files-deleted-path DP-22 an unreadable object at the base is a git failure: the whole suite runs and the reason carries git\'s first error line', async () => {
+  const root = tree(eFiles(eMap(), { 'scripts/gone.py': 'print("unreadable")\n' }));
+  const sha = gitIn(root, 'rev-parse', 'refs/remotes/origin/main:scripts/gone.py');
+  changeOnBranch(root, { gone: ['scripts/gone.py'] });
+  rmSync(join(root, '.git', 'objects', sha.slice(0, 2), sha.slice(2)), { force: true });
+  const out = await run(root, ['--own-files']);
+  assert.equal(out.code, 0, either(out));
+  const [line] = selectedLines(out);
+  const head = 'selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and git failed searching origin/main for scripts/gone.py: ';
+  assert.ok(line.startsWith(head), line);
+  assert.ok(line.slice(head.length).startsWith(`error: 'refs/remotes/origin/main:scripts/gone.py': unable to read ${sha}`), line);
+  assert.deepEqual(startLines(out).sort(), E_ALL);
+});
+
+test('own-files-deleted-path DP-23 a deleted suite test, openspec/ path, root markdown file, path under a current folder key, and a train branch keep today\'s result and print no deleted line', async () => {
+  // (a) a deleted suite test: the map, which lost it from every list, is an own path
+  const a = tree(eFiles(eMap({ [DP_MAP]: [E_A] })));
+  changeOnBranch(a, { gone: [E_C], content: { [DP_MAP]: JSON.stringify(eMap({ [DP_MAP]: [E_A], [E_CHECK]: [E_A] })) } });
+  const outA = await run(a, ['--own-files']);
+  assert.equal(outA.code, 0, either(outA));
+  assert.deepEqual(selectedLines(outA), [`selected ${E_A} by ${DP_MAP}`]);
+  assert.deepEqual(deletedOf(outA), []);
+  // (b) a deleted openspec/ file and (c) a deleted root markdown file
+  for (const path of ['openspec/x.md', 'NOTES.md']) {
+    const root = tree(eFiles(eMap(), { [path]: '# x\n' }));
+    changeOnBranch(root, { gone: [path] });
+    const out = await run(root, ['--own-files']);
+    assert.equal(out.code, 0, either(out));
+    assert.deepEqual(selectedLines(out), ['selected no test file: 1 own files, none maps to a test'], path);
+    assert.deepEqual(deletedOf(out), [], path);
+  }
+  // (d) a deleted path under a current folder key
+  const d = tree(eFiles(eMap({ [`${DP_SUB}/`]: [E_B] }), { [`${DP_SUB}/one.mjs`]: 'export const one = 1;\n', [`${DP_SUB}/two.mjs`]: 'export const two = 2;\n' }));
+  changeOnBranch(d, { gone: [`${DP_SUB}/one.mjs`] });
+  const outD = await run(d, ['--own-files']);
+  assert.equal(outD.code, 0, either(outD));
+  assert.deepEqual(selectedLines(outD), [`selected ${E_B} by ${DP_SUB}/one.mjs`]);
+  assert.deepEqual(deletedOf(outD), []);
+  // (e) the DP-18 tree on a train branch
+  const outE = await run(dropModTree(), ['--own-files'], { env: { GITHUB_HEAD_REF: 'train/7' } });
+  assert.equal(outE.code, 0, either(outE));
+  assert.deepEqual(selectedLines(outE), ['selected the whole suite: train/7 is a train branch']);
+  assert.deepEqual(deletedOf(outE), []);
 });

@@ -1,0 +1,71 @@
+present plugins/core/agents/change-planner.md | AC-1 variant per alternative
+present plugins/core/agents/change-planner.md | AC-1 combination
+present plugins/core/agents/change-planner.md | AC-1 table: test or real run
+present plugins/core/agents/change-planner.md | AC-1 one test, several variants
+present plugins/core/agents/change-planner.md | AC-1 shared-test row says it asserts each
+present plugins/core/agents/change-planner.md | AC-1 no test: real run or command, never reading
+present plugins/core/agents/change-planner.md | AC-1 cross-check
+present plugins/core/agents/change-planner.md | AC-1 cross-check of a shared test
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 variant per alternative
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 combination
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 table: test or real run
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 one test, several variants
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 shared-test row says it asserts each
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 no test: real run or command, never reading
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 cross-check
+present plugins/compozy/kit/templates/agents/change-planner/AGENT.md | AC-1 cross-check of a shared test
+present .compozy/agents/change-planner/AGENT.md | AC-1 variant per alternative
+present .compozy/agents/change-planner/AGENT.md | AC-1 combination
+present .compozy/agents/change-planner/AGENT.md | AC-1 table: test or real run
+present .compozy/agents/change-planner/AGENT.md | AC-1 one test, several variants
+present .compozy/agents/change-planner/AGENT.md | AC-1 shared-test row says it asserts each
+present .compozy/agents/change-planner/AGENT.md | AC-1 no test: real run or command, never reading
+present .compozy/agents/change-planner/AGENT.md | AC-1 cross-check
+present .compozy/agents/change-planner/AGENT.md | AC-1 cross-check of a shared test
+present plugins/core/agents/pr-verifier.md | AC-2 variant per alternative
+present plugins/core/agents/pr-verifier.md | AC-2 combination
+present plugins/core/agents/pr-verifier.md | AC-2 own proof: test or run
+present plugins/core/agents/pr-verifier.md | AC-2 reading code, diff, agent text
+present plugins/core/agents/pr-verifier.md | AC-2 file text: command
+present plugins/core/agents/pr-verifier.md | AC-3 fail: variant, only by reading, defect-found
+present plugins/core/agents/pr-verifier.md | AC-3 environment could have proven
+present plugins/core/agents/pr-verifier.md | AC-3 no proof: variant, reason, not a failure
+present plugins/core/agents/pr-verifier.md | AC-3 environment cannot produce
+present plugins/core/agents/pr-verifier.md | AC-3 worst result, pass only when all proven
+present plugins/core/agents/pr-verifier.md | AC-3 one row
+present plugins/core/agents/pr-verifier.md | AC-3 failing last cell (Method)
+present plugins/core/agents/pr-verifier.md | AC-3 no proof last cell (Method)
+present plugins/core/agents/pr-verifier.md | AC-3 failing last cell (Delivers)
+present plugins/core/agents/pr-verifier.md | AC-3 no proof last cell (Delivers)
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 variant per alternative
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 combination
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 own proof: test or run
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 reading code, diff, agent text
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-2 file text: command
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 fail: variant, only by reading, defect-found
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 environment could have proven
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 no proof: variant, reason, not a failure
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 environment cannot produce
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 worst result, pass only when all proven
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 one row
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 failing last cell (Method)
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 no proof last cell (Method)
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 failing last cell (Delivers)
+present plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md | AC-3 no proof last cell (Delivers)
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 variant per alternative
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 combination
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 own proof: test or run
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 reading code, diff, agent text
+present .compozy/agents/pr-verifier/AGENT.md | AC-2 file text: command
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 fail: variant, only by reading, defect-found
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 environment could have proven
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 no proof: variant, reason, not a failure
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 environment cannot produce
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 worst result, pass only when all proven
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 one row
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 failing last cell (Method)
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 no proof last cell (Method)
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 failing last cell (Delivers)
+present .compozy/agents/pr-verifier/AGENT.md | AC-3 no proof last cell (Delivers)
+69 checked, 0 missing
+head: 91b97d23f738c9078edb809504a22d45377cb2f5
