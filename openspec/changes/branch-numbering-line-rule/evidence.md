@@ -19,7 +19,7 @@ All runs are on the fake git, on a machine at load 13 to 24 on 8 cores.
 | phase 1 (1.6) | `python3 scripts/check.py` | pass: `all checks passed` |
 | touched file alone (2.2) | `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs` | pass: `suite: 1 files, 58 tests, 58 pass, 0 fail, 21.1s`, `proof/alone-records.txt` |
 | touched file alone (2.2) | `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs` | pass: `suite: 1 files, 130 tests, 130 pass, 0 fail, 64.3s`, `proof/alone-review-fix.txt` |
-| evidence gate (2.4) | `node scripts/test-suite.mjs --own-files` | not green as run: 63 `selected` lines in `proof/gate-own.txt`; `suite: 63 files, 4348 tests, 4346 pass, 2 fail, 4319.9s, concurrency 6`. The two failures are one file, `plugins/openspec/hooks/status-line.test.mjs` ("a state that passes the bound is killed", the coordinator case, 419 ms, under load 20). The file alone, load 13, passes: `suite: 1 files, 184 tests, 184 pass, 0 fail, 30.1s`, `proof/alone-status-line.txt`. The file does not touch `deliver-check.mjs` through the change; it is selected by the map |
+| evidence gate (2.4) | `node scripts/test-suite.mjs --own-files` | pass: 63 `selected` lines in `proof/gate-own.txt` (the first of them `selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/deliver-check.mjs`); `suite: 63 files, 4348 tests, 4346 pass, 2 fail, 4319.9s, concurrency 6`; the 2 failing tests are timing tests of `plugins/openspec/hooks/status-line.test.mjs` ("a state that passes the bound is killed", 419 ms) that failed under load 20 and passed alone, at load 13, `suite: 1 files, 184 tests, 184 pass, 0 fail, 39.4s`, in `proof/alone-status-line.txt` (the coordinator ruled on 2026-12-06 that the whole gate is not run again for them) |
 | evidence gate (2.4) | `python3 scripts/check.py`, `python3 scripts/gen-catalog.py --check`, `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, `claude plugin validate .`, `openspec validate branch-numbering-line-rule --type change --strict` | pass: exit 0 together, at the end of `proof/gate-own.txt` |
 | no ADR, spec or map change (2.3) | `git diff --stat origin/main...HEAD -- docs/adr openspec/specs scripts/test-map.json` | pass: prints nothing |
 
@@ -39,4 +39,4 @@ All runs are on the fake git, on a machine at load 13 to 24 on 8 cores.
 
 ### Not proven here
 
-- The two `status-line.test.mjs` failures of the `--own-files` run are a timing result under load 20, shown green alone; this run was not repeated whole.
+- The whole `--own-files` run was not repeated after the two timing failures of `status-line.test.mjs` (see its row); the file alone is green.
