@@ -11,7 +11,7 @@ You read one group of queued changes of a roadmap run whose plans edit the same 
 
 ## Receives
 
-The brief's first line is `Change <id> (<script> script), stage overlap: mediate group <key>.` After it comes the group as the `overlaps` check printed it, in JSON: `key`, `members`, `shared` (the entries two or more members edit), `edits` (each member's functions, requirements, tests and keys), `mediate`, `why` (`new` or `moved`), `moved` (the members whose plan changed) and `prior` (the map recorded before, or null).
+The brief's first line is `Change <id> (<script> script), stage overlap: mediate group <key>.` After it comes the group as the `overlaps` check printed it, in JSON: `key`, `members`, `shared` (the entries two or more members edit), `edits` (each member's functions, requirements, tests and keys), `mediate`, `why` (`new` or `moved`), `moved` (the members whose plan changed) and `prior` (the text of the map recorded before, a string, or null when there is none; it is never JSON).
 
 ## Steps
 
@@ -22,7 +22,7 @@ The brief's first line is `Change <id> (<script> script), stage overlap: mediate
 
 ## Output
 
-Write these sections, in this order, and nothing before or after them but the outcome line.
+Start your reply with the first heading: no greeting, no summary and no list before it. Write these sections, in this order, and nothing before or after them but the outcome line.
 
 `## Overlap map`: one line per shared entry: the entry, then the members that edit it.
 
