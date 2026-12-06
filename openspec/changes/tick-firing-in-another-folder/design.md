@@ -73,15 +73,18 @@ worktree (D-5), so the host's rule never produces that pair; the AC-1 test pins 
 consequence of the rule, not as a new case. A subfolder of the root is the root's own folder and
 passes as before (AC-6 test).
 
-**D-8 No new ADR.** ADR 0044 decision 2 says the prompt hook recognises only the tick's envelope and
-that every other prompt passes with no output; its amendment of ADR 0004 says the hook acts only on its
-own envelope. This change still acts only on that envelope; it changes what the hook does with its
-envelope in the wrong folder, from silence to a block. The amendment's premise that the envelope
-"exists only in a project where a run installed the task" was disproved by the real run, and ADR 0004's
-note of 2026-11-23 says every other hook "still blocks nothing outside a devkit project". ADR 0004 is an
-accepted record and this change does not edit it: its Context stays as written, the Decision is
-unchanged, and the retro proposes a roadmap line to bring that Context note up to date. ADR 0044 lists
-no rejected alternative about a firing in another folder.
+**D-8 One new ADR, proposed.** ADR 0044 decision 2 says the prompt hook recognises only the tick's envelope,
+that every other prompt passes with no output, and that it blocks only when no run file has an item ready; its
+amendment of ADR 0004 says the hook acts only on its own envelope. This change still acts only on that envelope;
+it changes what the hook does with its envelope in the wrong folder, from silence to a block. The amendment's
+premise that the envelope "exists only in a project where a run installed the task" was disproved by the real
+run, and ADR 0004's note of 2026-11-23 says every other hook "still blocks nothing outside a devkit project".
+The first review round (`adr-reviewer`, F1 and F2, both confirmed by the verifiers) found that this contradicts
+two accepted records, so the change records the rule in a new ADR,
+[tick-firing-in-another-folder](../../../docs/adr/tick-firing-in-another-folder.md), status `proposed`, which
+amends ADR 0004's note and ADR 0044 decision 2 and records the disproved premise. It carries no number: the
+delivery numbers it at the merge (ADR 0034, `devkit.release_tag`). The accepted records are not edited, and the
+owner accepts the new one. `decisions.md` lists it.
 
 **D-9 No map edit.** No file is added or moved, and the test file already imports `guard.mjs` (the
 new `findRoot` import joins that line), so `scripts/test-map.json` is unchanged: `tick-gate.mjs` maps
@@ -141,7 +144,7 @@ refused there", "reads the run files before the model" over every `*.test.mjs`).
 | Name the session's project root instead of its folder | AC-2 names the folder it fired in; a folder in no project has no root to name. |
 | Fold the D-33 branch's other-folder case into the new block | The requirements keep that branch unchanged; a later line can decide it (D-6). |
 | A MODIFIED requirement for "An empty tick is refused before the model" | It would restate ten scenarios to change one clause; the ADDED requirement states its precedence, as D-33's requirement already does. |
-| A new ADR | The change stays inside ADR 0044 decision 2 (D-8); ADR 0004 is not edited; the retro proposes a roadmap line for its Context. |
+| No new ADR; a retro roadmap line only | The first review round refused it: the code would contradict two accepted records (D-8). |
 
 ## Implementation plan
 

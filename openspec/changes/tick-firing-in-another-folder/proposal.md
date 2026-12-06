@@ -36,9 +36,10 @@ real run found this in round 5.
 - `docs/openspec-flow.md`: one sentence in the paragraph **The conductor**.
 - `plugins/openspec/README.md`: the row of `hooks/tick-gate.mjs` says a prompt naming another
   project "passes untouched", which this change makes false; the sentence is corrected.
+- `docs/adr/tick-firing-in-another-folder.md`: a new record, status `proposed`, no number (the delivery numbers it at the merge); written by the `adr-author` after the first review round, listed by `decisions.md`.
 - `docs/adr/0004-devkit-per-project.md` is not edited (an accepted record). Its 2026-11-23 note says
   every other hook "still blocks nothing outside a devkit project"; this change makes that Context
-  untrue for the tick's prompt hook, so the retro proposes a roadmap line to update it. The Decision
+  untrue for the tick's prompt hook, so the new ADR below records the exception. The Decision
   is unchanged.
 
 Non-goals: the scheduled task's creation, its stored prompt and the task id rules; the D-33 branch,
@@ -101,4 +102,8 @@ None.
   its envelope) and its amendment of ADR 0004 (the hook acts only on its own envelope).
 - ADR 0004 (`docs/adr/0004-devkit-per-project.md`), opt-in per project.
 - ADR 0034 (release note at the merge), ADR 0036 and ADR 0037 (the selective gates).
-- No new ADR: the change stays inside ADR 0044 decision 2 (design D-8).
+- One new ADR, status `proposed`, `docs/adr/tick-firing-in-another-folder.md`: it amends ADR 0004's note of 2026-11-23 and ADR 0044 decision 2 and records that the real run disproved the envelope-only-in-the-project premise (design D-8). The owner accepts it; the accepted records are not edited.
+
+## Plan revision
+
+Revision 2 (after review round 1): the plan gains the proposed ADR above and drops "no new ADR" (design D-8). The coordinator approved it through the owner's delegation, in the words `siga com a opção 1, o ADR novo` (2026-12-06). The owner's acceptance of the ADR is still to come and is not recorded here.

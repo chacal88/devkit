@@ -5,7 +5,7 @@
 // and with a PATH whose `git` and `gh` exit 1, so the hook is shown to start neither. Every fixture is a folder of the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, chmodSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, chmodSync, existsSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname, basename } from 'node:path';
@@ -445,6 +445,17 @@ for (const form of ['envelope', 'real firing', 'stored prompt']) {
       assert.ok(!out.reason.includes('\n') && out.reason.includes('/devkit roadmap'), schema);
     }
     assert.deepEqual(fire(world, promptOf(world.main), { cwd: world.wt1 }).out, MISMATCH(world.wt1, world.main), 'a linked worktree');
+  });
+
+  // Invariant: the folder comparison is by real path, so a firing from a symlinked alias of the project root is no mismatch and gets the normal tick note. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch AC-1 hook (${form}): a firing from a symlinked alias of the project root with something ready gets the tick note, not the folder-mismatch block`, () => {
+    const world = repo();
+    world.put(runOn());
+    const alias = join(world.base, 'alias-of-main');
+    symlinkSync(world.main, alias);
+    const { out } = fire(world, promptOf(world.main), { cwd: alias, session: 'sess-alias' });
+    assert.equal(out.decision, undefined, JSON.stringify(out));
+    assert.ok(out.hookSpecificOutput.additionalContext.startsWith('devkit tick note: session sess-alias. Run: '), out.hookSpecificOutput.additionalContext);
   });
 
   // Invariant: a firing of an opted-in root from a folder in no project is refused naming that folder, from the payload's cwd or the hook's own. Layer: `gate`. Suite: the hook's tests.

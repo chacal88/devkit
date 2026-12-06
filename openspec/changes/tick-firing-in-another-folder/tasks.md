@@ -94,6 +94,8 @@ scratchpad, never into the tree; end every task with `git status --short`.
   TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/tick-gate.test.mjs`, saved as `proof/tick-gate-alone.txt`. Check: every test
   passes, F1 to F6 among them.
+- [x] 2.3 The proposed ADR (design D-8): `docs/adr/tick-firing-in-another-folder.md` exists with the status `proposed`, `decisions.md` lists it, and `python3 scripts/check.py` passes; ADR 0004 and ADR 0044 are unedited (`git diff origin/main --stat -- docs/adr` names only the new file).
+- [x] 2.4 Review round 1 nits: the `session` local in `gate` and a symlinked-alias test in `tick-gate.test.mjs`; the file alone passes (`proof/tick-gate-nits.txt`).
 - [x] 2.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
   green (AC-1 to AC-6), saved as `proof/gate-own-files.txt`; its `selected` lines and `suite:` line are
   one `pass` row of `evidence.md` (the evidence gate, after the last base merge).
