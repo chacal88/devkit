@@ -1,4 +1,4 @@
-# ADR [coordination-cleanup]: The old coordination leaves without a compatibility layer, its delivery row moves to its own module, and the delivery checker stays whole
+# ADR 0049: The old coordination leaves without a compatibility layer, its delivery row moves to its own module, and the delivery checker stays whole
 
 - Status: accepted
 - Accepted by: the owner, on 2026-12-05, in the approval of the plan of change coordination-cleanup (openspec/changes/coordination-cleanup/approval.md)

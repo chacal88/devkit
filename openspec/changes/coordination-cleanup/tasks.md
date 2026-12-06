@@ -3,8 +3,8 @@
 
 Change: `coordination-cleanup` · Date: 2026-12-05 · Owner: Kaue (chacal88) · Base: `origin/main` at
 `34c1fdf5` (train 49), branch opened at `e6493c37` · PRD / tech spec: n/a (`proposal.md`,
-`design.md` D-1 to D-15, `decisions.md`, `release.md`, the record `docs/adr/coordination-cleanup.md`
-cited ADR [coordination-cleanup], spec deltas under `specs/`).
+`design.md` D-1 to D-15, `decisions.md`, `release.md`, the record `docs/adr/0049-coordination-cleanup.md`
+cited ADR 0049, spec deltas under `specs/`).
 
 Every name, text, test and line is in `design.md`; the implementer copies them and makes no design
 choice. A case the design does not settle stops the task and goes to the coordinator; a moved test that
@@ -208,7 +208,7 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 
   `grep -n "conduct-check\|the conductor first" docs/openspec-flow.md` prints nothing (AC-7).
 - [x] 5.3 The five ADR Notes and ADR 0024's `Amended by` line (D-12); no Status line changes. Check:
-  `git diff origin/main -- docs/adr ':!docs/adr/coordination-cleanup.md'` shows only added Note
+  `git diff origin/main -- docs/adr ':!docs/adr/0049-coordination-cleanup.md'` shows only added Note
   paragraphs and the one header line (the new record is the decisions stage's, not this task's), and
   the ADR readers of D-12's file list run alone pass (AC-7).
 - [x] 5.4 `python3 scripts/check.py`. Check: exit 0 (AC-7).

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pack": "0.7.4",
+  "pack": "0.8.0",
   "inputs": {
     "__TIMEZONE__": "America/Sao_Paulo",
     "__SCREEN_MAP__": "",

@@ -6,7 +6,7 @@
 ### Requirement: Every reader of the plan approval checks the release note
 **Reason**: it names the conductor's planning row as a reader, and its scenario "The conductor and the
 acceptance of the records" asserts that row; the conductor's planning rows are removed with
-`conduct-check.mjs` (ADR [coordination-cleanup]). OpenSpec cannot drop a scenario under MODIFIED, so
+`conduct-check.mjs` (ADR 0049). OpenSpec cannot drop a scenario under MODIFIED, so
 the requirement is replaced by "Every reader of the plan approval applies the release note" below.
 **Migration**: none; the delivery checker and the loop's acceptance of the decision records keep the
 rule, and the scenario "A folder outside a project's layout" is kept word for word.
