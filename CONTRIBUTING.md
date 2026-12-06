@@ -32,6 +32,8 @@ A change to a checker that judges what a script writes lists in its design every
 
 A plan that edits a file only when a measurement moves names every measurement that can fire that edit, in its "What Changes" text and its Impact list; when one fires, the commit that makes the edit restates both.
 
+A change that deletes a test file lists, for every kept symbol the file covered, the test that covers it afterwards, or the invariant it drops and why. A removal change merges the base before its first review round, because the removed names can return from it.
+
 ## Adding or changing an asset
 
 1. Read [docs/conventions.md](docs/conventions.md): naming, frontmatter, and what an agent or skill body must contain.

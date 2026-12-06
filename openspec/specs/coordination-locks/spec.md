@@ -236,31 +236,6 @@ use. Outside a run every hand-off SHALL be allowed, as today.
 - **WHEN** a subagent hands work to another agent during a run
 - **THEN** the hand-off is allowed
 
-### Requirement: A lock never traps
-Every lock of this capability SHALL allow the action when it cannot read the session's record, the
-checkers, git or GitHub, in a project that has not opted in to devkit, and when the session was
-started with `DEVKIT_BYPASS=1`.
-
-#### Scenario: An error while deciding
-- **WHEN** the checker fails or the session's record cannot be read while a lock decides
-- **THEN** the action is allowed
-
-#### Scenario: A project that has not opted in
-- **WHEN** the project's schema is not `devkit` or `devkit-lite`
-- **THEN** no lock of this capability refuses anything
-
-#### Scenario: Bypass
-- **WHEN** the session was started with `DEVKIT_BYPASS=1`
-- **THEN** no lock of this capability refuses anything
-
-#### Scenario: The entry cannot read
-- **WHEN** a skill named `devkit-session` is called and the session's record cannot be read
-- **THEN** no lock refuses the call, because no lock decides a skill call
-
-#### Scenario: A skill call
-- **WHEN** any session calls any skill
-- **THEN** no lock of this capability refuses the call
-
 ### Requirement: Lock decisions can be recorded
 When the session was started with `DEVKIT_HOOK_LOG` naming a file, each decision of the two stop locks,
 of the hand-off lock and of the tick's prompt hook SHALL be appended to it as one JSON line; without it
@@ -722,3 +697,24 @@ nothing changed.
 #### Scenario: A train claim with no end
 - **WHEN** a tick's session holds the live train claim, the train's wait is not recorded, nothing of the train runs in the background, and the session tries to stop
 - **THEN** the stop is refused once, naming the train loop's next call and the call that records the train's end and releases its claim
+
+### Requirement: A lock never traps a session
+Every lock of this capability SHALL allow the action when it cannot read the session's record, the
+checkers, git or GitHub, in a project that has not opted in to devkit, and when the session was
+started with `DEVKIT_BYPASS=1`.
+
+#### Scenario: An error while deciding
+- **WHEN** the checker fails or the session's record cannot be read while a lock decides
+- **THEN** the action is allowed
+
+#### Scenario: A project that has not opted in
+- **WHEN** the project's schema is not `devkit` or `devkit-lite`
+- **THEN** no lock of this capability refuses anything
+
+#### Scenario: Bypass
+- **WHEN** the session was started with `DEVKIT_BYPASS=1`
+- **THEN** no lock of this capability refuses anything
+
+#### Scenario: A skill call
+- **WHEN** any session calls any skill
+- **THEN** no lock of this capability refuses the call
