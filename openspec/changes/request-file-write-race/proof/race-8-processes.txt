@@ -1,0 +1,17 @@
+printed numbers: 1 2 3 4 5 6 7 8 | distinct: 8
+.1.claim
+.2.claim
+.3.claim
+.4.claim
+.5.claim
+.6.claim
+.7.claim
+.8.claim
+1-decision.md
+2-merge.md
+3-grill.md
+4-decision.md
+5-grill.md
+6-merge.md
+7-merge.md
+8-merge.md
