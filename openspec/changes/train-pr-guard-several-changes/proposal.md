@@ -33,7 +33,7 @@ active change folders) is still open.
   static import of a pack module (helper-conductor D-39 point 1), no ESM cycle is formed at load, and
   consumer CI keeps downloading the same three files (`guard.mjs`, `deliver-check.mjs`,
   `merge-setup.mjs`; `plugins/openspec/skills/devkit/templates/devkit-reviews.yml` lines 21 to 23).
-  `guardBash` becomes `async` for this one `await`. If that import fails, the guard refuses (fails
+  `guardBash` stays a plain function: only a command with a train head returns a promise, which the unawaited dispatch line leaves pending until the import and the read are done. If that import fails, the guard refuses (fails
   closed). The coordinator's fallback, a new module `train-record.mjs`, is not taken: guard and
   deliver-check would import a fourth file that consumer CI does not download (tasks.md H-2).
 - Unchanged: a live claim held by this session with no agent role passes. A live claim of another
@@ -78,7 +78,7 @@ None.
 ## Impact
 
 - Surfaces: `plugins/openspec` only. `plugins/openspec/hooks/guard.mjs` (the `gh pr create` loop of
-  `guardBash`, its dispatch line, one comment) and `plugins/openspec/hooks/guard.test.mjs` (one test
+  `guardBash`, one comment; the dispatch line is not edited) and `plugins/openspec/hooks/guard.test.mjs` (one test
   rewritten, new tests). `docs/openspec-flow.md` (two sentences). No skill, agent, schema, template or
   manifest is edited. `deliver-check.mjs` and `train-loop.mjs` are not edited.
 - Tests: no test file is added or moved, so `scripts/test-map.json` is not edited. `guard.mjs`'s and

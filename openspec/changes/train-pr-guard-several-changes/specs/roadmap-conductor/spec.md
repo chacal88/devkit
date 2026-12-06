@@ -36,6 +36,10 @@ record. The verdict SHALL NOT depend on the folder the command runs in.
 - **WHEN** the same command runs while the branch `train/3` does not exist, or exists and holds no `openspec/trains/3.md`
 - **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, and the message does not name several active OpenSpec changes
 
+#### Scenario: No record and no active change
+- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while no change folder is active on `main` and the branch `train/3` holds no `openspec/trains/3.md`
+- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, where it let it through before
+
 #### Scenario: A record of another train
 - **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` records train 4
 - **THEN** the hook refuses it with a message saying that the file is the record of train 4

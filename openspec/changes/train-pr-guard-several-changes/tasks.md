@@ -21,15 +21,26 @@ whole-suite run is made by this change.
   `liveTrainClaim(root)`, the holder with no role `continue`s, and a live claim or `inTick(input)` is
   refused with the existing text. Today the rest falls through to `changeAt(root)` and `prViolation`.
   After this change, a train head that reaches past the two existing lines (so no live claim and not in
-  a tick) is judged by H-4 alone and never reaches `changeAt` or `prViolation`: it `continue`s when H-4
-  finds no problem and is refused with H-3's text otherwise. The two existing lines and the comment's
+  a tick) is judged by H-4 alone and never reaches `changeAt` or `prViolation`. The loop does not wait
+  for H-4: it records the head in a list `trainHeads` and `continue`s, and after the loop `guardBash`
+  returns `judgeTrainHeads(trainHeads)` when the list is not empty (H-2). So every other segment is
+  judged in order and synchronously as today, and the train head's verdict comes after the loop's: a
+  command that holds a train head and a segment another rule refuses is refused by the other rule
+  first. The two existing lines and the comment's
   reference to D-39 stay. The comment above them gains one clause: outside a conducted train the
   train's pull request is judged by its record (this change).
 - **H-2 The import.** `parseTrainRecord` (`plugins/openspec/hooks/deliver-check.mjs` line 1402) is
   reused unchanged, reached by `await import('./deliver-check.mjs')` inside the train branch only, as
-  `ci()` already does (`guard.mjs` lines 2203 to 2216). `guardBash` becomes an `async function`. The
-  dispatch line (`guard.mjs` line 2236) is not edited and stays unawaited, as its comment requires. An
-  unhandled rejection exits 1, as an uncaught throw does today. No static import is added to
+  `ci()` already does (`guard.mjs` lines 2203 to 2216). `guardBash` stays a plain `function`: it
+  returns `undefined` on every path but one, and a promise only when `trainHeads` is not empty, that
+  is `judgeTrainHeads(trainHeads)`, an `async function` that awaits `trainRecordProblem` (async, H-4)
+  for each head and calls `block` on the first problem. Its callers, every one (searched in
+  `plugins`, `scripts`, `docs` and `.compozy`): the dispatch line `else if (mode === 'bash')
+  guardBash(readStdin())` (`guard.mjs` line 2236) is the only one, and the tests reach it through the
+  spawned process, never by import (`guardBash` is not exported). That line is not edited and stays
+  unawaited, as its comment requires: the promise it drops is the one whose pending import keeps the
+  process alive, so the hook's exit path waits for it (node exits when the loop drains, or at
+  `block`'s `process.exit(2)`). An unhandled rejection exits 1, as an uncaught throw does today. No static import is added to
   `guard.mjs`. The dynamic import runs after both modules have loaded, so no ESM cycle is evaluated
   half-way. Rejected: a static `import { parseTrainRecord } from './deliver-check.mjs'`. It contradicts
   the rule that `guard.mjs` imports no module of the pack (helper-conductor D-39 point 1; the comment at
@@ -123,7 +134,7 @@ the exit codes are equal and the stderr texts identical between the two folders,
 
 | Risk | P × I | Mitigation |
 |---|---|---|
-| `guardBash` turned `async` changes the order of an exit for another segment | LOW × MEDIUM | `block` calls `process.exit(2)` synchronously as before; only the train branch awaits; the whole of `guard.test.mjs` runs alone in 1.6 |
+| The deferred train verdict changes the order of an exit for another segment | LOW × MEDIUM | `guardBash` stays synchronous for every other branch; only a command with a train head returns a promise, judged after the loop; `block` calls `process.exit(2)` as before; 1.11 runs the real hook on a command another rule refuses; the whole of `guard.test.mjs` runs alone in 1.6 |
 | The dynamic import fails under the fake git preload or a symlinked plugin path | LOW × MEDIUM | `ci()` already imports the same file the same way and its symlink test passes (line 286); H-2 stops the work rather than widening it |
 | A train branch deleted locally while its worktree is kept is refused M-absent | LOW × LOW | the loop gives `open-train-pr` only with the train's worktree on its branch (`train-loop.mjs` lines 906 to 912); the refusal names the record, and the train's drive ends blocked as for any refusal |
 | A sibling change edits `guardBash` before this one merges | LOW × MEDIUM | the conductor merges `origin/main` before the readiness round (Workflow follow-up) |
@@ -148,16 +159,16 @@ Estimate: optimistic 3 h, likely 4 h, pessimistic 6 h.
 
 ## 1. The train's pull request judged by its record (phase 1, test-first)
 
-- [ ] 1.1 Write T0 to T7 and H-5's fixture in `plugins/openspec/hooks/guard.test.mjs`, in the
+- [x] 1.1 Write T0 to T7 and H-5's fixture in `plugins/openspec/hooks/guard.test.mjs`, in the
   "conductor train pr" section. Rewrite line 2689's test as T0 and leave K1 to K4 unedited (AC-1 to
   AC-5). Check: `git diff --stat -- plugins` lists only `guard.test.mjs`, and `git diff` on it changes
   no line of K1 to K4.
-- [ ] 1.2 The red run, before any edit of `guard.mjs` (expected to fail; no gate): `env
+- [x] 1.2 The red run, before any edit of `guard.mjs` (expected to fail; no gate): `env
   TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^conductor train pr"
   plugins/openspec/hooks/guard.test.mjs`. Save its output, headed `# <command> at <git rev-parse HEAD>`
   and ended `# exit <code>`, as `openspec/changes/train-pr-guard-several-changes/proof/red.txt`.
   Check: it ends `# exit 1`; T0, T1, T2, T3, T4 and T7 fail; T5, T6 and K1 to K4 pass.
-- [ ] 1.3 The real run before the edit (AC-5, the defect). Run the worktree's own
+- [x] 1.3 The real run before the edit (AC-5, the defect). Run the worktree's own
   `plugins/openspec/hooks/guard.mjs bash` with real git in a fresh temporary folder outside the
   repository (`mktemp -d`). The folder holds a clone `clone` made by `git init -q -b main`, holding
   `openspec/config.yaml` (`schema: devkit`) and two active changes `item-g` and `item-k` (each a
@@ -173,29 +184,44 @@ Estimate: optimistic 3 h, likely 4 h, pessimistic 6 h.
   `openspec/changes/train-pr-guard-several-changes/proof/real-run-before.txt`. Check: both `clone`
   runs exit 2 with `several active OpenSpec changes (item-g, item-k)`, and both worktree runs exit 0
   (the verdicts differ).
-- [ ] 1.4 The rule in `plugins/openspec/hooks/guard.mjs` as H-1 to H-4 state (AC-1 to AC-4): the
-  `async` `guardBash`, the dynamic import in the train branch, `trainRecordProblem` and the four
+- [x] 1.4 The rule in `plugins/openspec/hooks/guard.mjs` as H-1 to H-4 state (AC-1 to AC-4): the
+  `trainHeads` list and `judgeTrainHeads` (`guardBash` stays sync), the dynamic import in the train branch, `trainRecordProblem` and the four
   messages. Check: `env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^conductor train
   pr" plugins/openspec/hooks/guard.test.mjs` passes every test it selects; `git diff --
-  plugins/openspec/hooks/guard.mjs` adds no `import ... from` line.
-- [ ] 1.5 The two sentences of `docs/openspec-flow.md` as H-6 states (AC-1, AC-2, AC-5). Check:
+  plugins/openspec/hooks/guard.mjs` adds no `import ... from` line and does not make `guardBash` `async`.
+- [x] 1.5 The two sentences of `docs/openspec-flow.md` as H-6 states (AC-1, AC-2, AC-5). Check:
   `python3 scripts/check.py` passes; `git diff -- docs/openspec-flow.md` changes only lines 310 and 370.
-- [ ] 1.6 The touched test file alone: `env TMPDIR=/var/tmp/devkit-suite node --test
+- [x] 1.6 The touched test file alone: `env TMPDIR=/var/tmp/devkit-suite node --test
   plugins/openspec/hooks/guard.test.mjs`. Save its output, headed as in 1.2, as
   `openspec/changes/train-pr-guard-several-changes/proof/guard-test-alone.txt`. Check: it ends `#
   exit 0` with `fail 0`. No other test file is touched, so no other lone run is owed (`deliver-check.mjs`
   and `train-loop.mjs` are not edited).
-- [ ] 1.7 The real run after the edit (AC-5, AC-1, AC-2): the four runs of 1.3, on a setup built the
+- [x] 1.7 The real run after the edit (AC-5, AC-1, AC-2): the four runs of 1.3, on a setup built the
   same way, with the edited `guard.mjs`. Save them as
   `openspec/changes/train-pr-guard-several-changes/proof/real-run-after.txt`. Check: both `train/3`
   runs exit 0; both `train/4` runs exit 2 with the same stderr, M-absent for `train/4`; no run prints
   `several active OpenSpec changes`.
-- [ ] 1.8 The scope check: run `git diff --name-only origin/main` and `git status --short`, with their
+- [x] 1.8 The scope check: run `git diff --name-only origin/main` and `git status --short`, with their
   commands, and save them as `openspec/changes/train-pr-guard-several-changes/proof/scope.txt`. Check:
   outside `openspec/changes/train-pr-guard-several-changes/` the only paths are
   `plugins/openspec/hooks/guard.mjs`, `plugins/openspec/hooks/guard.test.mjs` and
   `docs/openspec-flow.md`, and `scripts/test-map.json` is not among them (no test file added or moved).
-- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files && python3 scripts/check.py`
+- [x] 1.10 The spec delta states the refusal of a train head with no record, no live claim and no
+  active change as its own scenario (the coordinator's requirement). Check:
+  `specs/roadmap-conductor/spec.md` has the scenario "No record and no active change".
+- [x] 1.11 A real hook run of a refusal for an unrelated rule, before and after the edit. Same
+  temporary-folder method as 1.3 (real git, no claim, no tick, the variables unset): in `clone`, pipe
+  `{"cwd":"<clone>","tool_name":"Bash","tool_input":{"command":"git push origin main"},"session_id":"S-proof"}`
+  into `guard.mjs bash` and keep the exit code and stderr (if `git push origin main` is not refused
+  there, use another refusal the guard gives today, found by running it, and say which). Run it once
+  with `guard.mjs` of the plan base (`git show HEAD:plugins/openspec/hooks/guard.mjs` copied beside
+  its `deliver-check.mjs` and `merge-setup.mjs` in a scratch folder) and once with the edited file.
+  Add a third run of the same kind: one command holding both the refused unrelated segment and
+  `gh pr create --head train/3`, which must exit 2 with the unrelated message in both runs. Save
+  everything as `openspec/changes/train-pr-guard-several-changes/proof/real-run-unrelated.txt`. Check:
+  exit code and stderr of the unrelated refusals are identical before and after; the real-run-after
+  run of 1.7 for `train/3` exits 0 after its import resolved (the process waited for the promise).
+- [x] 1.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files && python3 scripts/check.py`
   green (AC-1 to AC-5). Run it as a background command of the tool and only while
   `/var/tmp/devkit-suite/whole-suite.lock` does not exist. Its `selected` lines and `suite:` line are
   their own `pass` row in `evidence.md`.

@@ -1,7 +1,7 @@
 // The guard's own tests. Run by `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, cpSync, symlinkSync, readFileSync, existsSync, readdirSync, realpathSync } from 'node:fs';
+import { mkdirSync, writeFileSync, cpSync, symlinkSync, readFileSync, existsSync, readdirSync, realpathSync, renameSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { spawnSync, execFileSync } from 'node:child_process';
@@ -2686,13 +2686,123 @@ test("conductor train pr: train/<n>'s pull request is refused to another session
   }
 });
 
-test("conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none", () => {
-  const two = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
-  const one = lkProject(['[ ] item-g'], { 'item-g': {} });
-  const none = lkProject([], {});
-  assert.match(prAs(two, TRAIN_PR).err, /several active OpenSpec changes \(item-g, item-k\)/);
-  assert.match(prAs(one, TRAIN_PR).err, /review not approved/);
-  assert.equal(prAs(none, TRAIN_PR).code, 0);
+// The smallest record parseTrainRecord reads, written inline so this file loads no delivery module.
+const TRAIN_RECORD = (n) => [
+  `<!-- devkit-train n=${n} base=main result=passed -->`, '', '## Boarded', '',
+  '| Order | Kind | Change | Pull request | Head | Boarded at |', '| --- | --- | --- | --- | --- | --- |',
+  `| 1 | change | \`item-g\` | #81 | \`${'1'.repeat(40)}\` | 2026-12-06T10:00:00Z |`, '',
+].join('\n');
+// Creates train/<n> from main holding `files`, with every active change folder moved to the archive when `archive` is set, and switches back to main.
+function trainBranchWith(root, n, files, { archive = false } = {}) {
+  gitIn(root, 'switch', '-c', `train/${n}`);
+  put(root, files);
+  if (archive) {
+    const changes = join(root, 'openspec/changes');
+    mkdirSync(join(changes, 'archive'), { recursive: true });
+    for (const id of readdirSync(changes)) if (id !== 'archive') renameSync(join(changes, id), join(changes, 'archive', `2026-12-06-${id}`));
+  }
+  commitAll(root, `train ${n}`);
+  gitIn(root, 'switch', 'main');
+}
+const RECORD_FILE = { 'openspec/trains/3.md': TRAIN_RECORD(3) };
+const NEEDS_RECORD = /the pull request of train\/3 needs its train record: /;
+const noSeveral = (r, what) => assert.doesNotMatch(r.err, /several active OpenSpec changes/, what);
+const activeSets = { two: { 'item-g': {}, 'item-k': {} }, one: { 'item-g': {} }, none: {} };
+const projectOf = (changes) => lkProject(Object.keys(changes).map((n) => `[ ] ${n}`), changes);
+
+test("conductor train pr: with no live train claim, a session that is no tick's opens train/<n>'s pull request on its record, with two, one or no active change", () => {
+  for (const [label, changes] of Object.entries(activeSets)) {
+    const root = projectOf(changes);
+    trainBranchWith(root, 3, RECORD_FILE);
+    assert.equal(prAs(root, TRAIN_PR).code, 0, `${label} active`);
+  }
+});
+
+test('conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change', () => {
+  for (const label of ['two', 'none']) {
+    const missing = projectOf(activeSets[label]);
+    const bare = projectOf(activeSets[label]);
+    trainBranchWith(bare, 3, { 'other.txt': 'x\n' });
+    for (const [what, root] of [['no branch', missing], ['no record', bare]]) {
+      const r = prAs(root, TRAIN_PR);
+      assert.equal(r.code, 2, `${what}, ${label} active`);
+      assert.match(r.err, /the pull request of train\/3 needs its train record: the branch train\/3 holds no openspec\/trains\/3\.md/, `${what}, ${label}`);
+      noSeveral(r, `${what}, ${label}`);
+    }
+  }
+});
+
+test("conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number", () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, { 'openspec/trains/3.md': TRAIN_RECORD(4) });
+  const r = prAs(root, TRAIN_PR);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /the pull request of train\/3 needs its train record: openspec\/trains\/3\.md on train\/3 is the record of train 4/);
+  noSeveral(r, 'another train');
+});
+
+test('conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason', () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, { 'openspec/trains/3.md': TRAIN_RECORD(3).split('\n').slice(1).join('\n') });
+  const r = prAs(root, TRAIN_PR);
+  assert.equal(r.code, 2);
+  assert.match(r.err, /the pull request of train\/3 needs its train record: openspec\/trains\/3\.md on train\/3 cannot be read \(the train record does not start with the <!-- devkit-train n=<n> base=<base> result=<result> --> line\)/);
+  noSeveral(r, 'unreadable');
+});
+
+test('conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train\'s pull request naming the reader', () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  const lone = join(tmpFolder('devkit-lone-'), 'guard.mjs');
+  cpSync(guard, lone);
+  const input = { cwd: root, tool_name: 'Bash', tool_input: { command: TRAIN_PR }, session_id: 'S-w' };
+  const r = spawnSync('node', [lone, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /the pull request of train\/3 needs its train record: deliver-check\.mjs, which reads it, could not be loaded beside guard\.mjs \(/);
+  assert.doesNotMatch(r.stderr, /several active OpenSpec changes/);
+});
+
+test('conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal', () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  for (const head of ['--head feat', '--head=train/x']) {
+    const r = prAs(root, `gh pr create --base main ${head} --title t --body b`);
+    assert.equal(r.code, 2, head);
+    assert.match(r.err, /several active OpenSpec changes \(item-g, item-k\)/, head);
+  }
+});
+
+test("conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to a tick's session with no claim", () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  const tick = tickWith(root);
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  const other = prAs(root, TRAIN_PR, undefined, undefined, 'S-other');
+  assert.equal(other.code, 2, 'another session while the claim is live');
+  assert.match(other.err, TRAIN_REFUSAL);
+  putClaims(root, {}, 'default', trainOf(null));
+  const ticked = prAs(root, TRAIN_PR, tick);
+  assert.equal(ticked.code, 2, "a tick's session with no claim");
+  assert.match(ticked.err, TRAIN_REFUSAL);
+});
+
+test("conductor train pr: the root checkout and the train's worktree give the same verdict on the same input", () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE, { archive: true });
+  trainBranchWith(root, 4, {}, { archive: true });
+  const wts = tmpFolder('devkit-trainwt-');
+  const verdicts = {};
+  for (const n of [3, 4]) {
+    const wt = join(wts, `train-${n}`);
+    gitIn(root, 'worktree', 'add', wt, `train/${n}`);
+    const command = `gh pr create --base main --head train/${n} --title t --body-file x`;
+    verdicts[n] = [prAs(root, command), prAs(wt, command)];
+    assert.equal(verdicts[n][0].code, verdicts[n][1].code, `train/${n} exit codes`);
+    assert.equal(verdicts[n][0].err, verdicts[n][1].err, `train/${n} messages`);
+  }
+  assert.equal(verdicts[3][0].code, 0, 'train/3 has a record');
+  assert.equal(verdicts[4][0].code, 2, 'train/4 has none');
+  assert.match(verdicts[4][0].err, /the pull request of train\/4 needs its train record: the branch train\/4 holds no openspec\/trains\/4\.md/);
 });
 
 test("conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included", () => {
