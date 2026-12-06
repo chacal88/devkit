@@ -28,3 +28,12 @@ page, so the check of task 5.5 could not pass as written. The approver of the pl
 the plan rather than record a deviation only: `design.md` D-12 and `tasks.md` 5.5 now name the page,
 seven files instead of six. No behaviour, test or page text changes. `proof/search.txt` is the run
 made before the correction and shows the same four hits.
+
+## 4. The exclusion list of the D-12 searches
+
+On 2026-12-05 readiness attempt 8 failed: on the merged tree S-1 also hit the gate record of another
+change still in flight (`openspec/changes/flow-readout-openspec-only/proof/own-files.txt`). The
+approver of the plan chose to leave the whole `openspec/changes/` tree out of the searches of D-12,
+since change folders are records of what a change did. `design.md` D-12 and `proposal.md` say so;
+S-1 to S-3 were run again on the merged tree into `proof/search.txt`, with no unexpected hit. No
+product or test changes.

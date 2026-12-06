@@ -513,11 +513,12 @@ and `.claude-plugin/marketplace.json` (same text):
   `grouped child sessions` and `open until that test`).
 - The search of AC-1 and AC-2 (`proof/search.txt`). Every command below runs from the worktree root
   and searches the working tree, untracked files included (the implementer does not commit, so the new
-  files are untracked), outside the paths of AC-1 and outside this change's folder, the roadmaps'
-  ticked history lines and the canonical specs (their deltas apply at the archive; the search after it
-  is a Workflow follow-up). `X` below stands for the exclusion list, written out in full in each
-  command:
-  `-- . ':!openspec/changes/archive/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/changes/coordination-cleanup/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'`
+  files are untracked), outside the paths of AC-1 and outside the whole `openspec/changes/` tree
+  (change folders are records of what a change did, the ones in flight included, this one among them),
+  the roadmaps' ticked history lines and the canonical specs (their deltas apply at the archive; the
+  search after it is a Workflow follow-up). `X` below stands for the exclusion list, written out in
+  full in each command:
+  `-- . ':!openspec/changes/' ':!openspec/trains/' ':!CHANGELOG.md' ':!docs/adr/' ':!openspec/roadmap.md' ':!openspec/roadmaps/' ':!openspec/specs/'`
   - S-1 (AC-2, the conductor):
     `git grep -n -I --untracked -E -e 'conduct-check|conductState|selectDispatch|sessionPrefixes' X`.
     Allowed after phase 5: `plugins/openspec/hooks/change-loop-next.test.mjs` (the `refusedWords`

@@ -75,9 +75,11 @@ the change loop, the roadmap loop, the train loop or the new panels; any edit of
 - AC-7 `design-docs-finished` — no document in scope says a removed thing exists, ships or stays until round 24, and the stale claims found (the panel reading `conduct-check`, the ticket lock marked as existing, a session per change in section 10) are corrected; `python3 scripts/check.py` passes.
 - AC-8 `consumer-ci-unaffected` — the three files consumer CI downloads keep their names and none imports the deleted file.
 
-How the search of AC-1 and AC-2 is read before the merge (the planner's reading, `design.md` D-12):
-it also leaves out this change's own folder, the ticked history lines of `openspec/roadmap.md` and
-`openspec/roadmaps/`, and the canonical `openspec/specs/` (their deltas apply at the archive; the
+How the search of AC-1 and AC-2 is read before the merge (the planner's reading, `design.md` D-12,
+widened by the plan's approver on 2026-12-05): AC-1 and AC-2 mean that no live product, test or
+document outside change records names the removed pieces. Change folders are records of what a change
+did, the ones in flight included, so the search leaves out the whole `openspec/changes/` tree. It also
+leaves out the ticked history lines of `openspec/roadmap.md` and `openspec/roadmaps/`, and the canonical `openspec/specs/` (their deltas apply at the archive; the
 search over `openspec/specs/` after the archive is a Workflow follow-up); the negative guard tests that
 assert the removed name is absent and one captured proposal text in a panel fixture are listed hits.
 Removed files are matched on a path boundary, distinctive member names as whole words, generic member
