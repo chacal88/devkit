@@ -1,0 +1,50 @@
+scratch /var/tmp/devkit-refused-proof.botfsb
+head under test 2011fab6b39a69f13558ef6e3a790cd84413ef16
+base loop B=2f9ea4b7058689479ef1a1f54a82f7557d21acff
+deviation from D-11 setup: the scratch origin's main is set to the worktree's origin/main (the local main of the clone source is behind the merged base)
+R1 agent exit 0
+next R1 en exit 2
+next R1 pt-BR exit 2
+next R1 base exit 0
+R2 agent exit 0
+next R2 en exit 2
+next R2 base exit 0
+R3 agent exit 0
+next R3 en exit 2
+next R3 base exit 2
+R4 agent exit 0
+next R4 en exit 0
+next R4 base exit 0
+guard refusals during the real runs (devkit-openspec hook; each blocked the whole command, nothing ran): (1) a setup commit of R3 written with --no-verify, a flag D-11 does not have: the flag was dropped and D-11's command run; (2) R5's setup 'git reset --hard HEAD~1' of D-11: not run and not run another way; R5 (a) and (b) were built instead by adding the refused commit to a fresh clone, which discards nothing (deviation from D-11 below)
+R5 deviation: a fresh trunk clone; R1's refused commit 16861b1b0efc155ce230ae25796ffb758e452d84 fetched into it without a ref (b: no branch reaches it, as a rewritten-away commit), then 'git branch side 16861b1b0efc155ce230ae25796ffb758e452d84' (a: only another branch reaches it); R1's marker copied byte for byte
+next R5b en exit 0
+next R5b base exit 0
+R5b marker bytes unchanged
+next R5a en exit 0
+next R5a base exit 0
+R5a marker bytes unchanged
+next R5c en exit 0
+next R5c base exit 0
+R5c marker bytes unchanged
+R6 agent exit 0
+next R6 en exit 0
+next R6 base exit 0
+R8 agent exit 0
+next R8 en exit 0
+next R8 base exit 0
+R7 agent exit 0
+next R7 en exit 2
+next R7 base exit 2
+
+Conditions (file that shows each):
+R1 met: Outcome refused naming both lines (run-R1.jsonl); marker in the common directory named the full HEAD, both lines one per line in the block's order, none under .git/worktrees/ (R1-marker.txt); the scratch origin's branch at the config commit (R1-remote.txt); one commit entry, no amend (R1-reflog.txt); next en and pt-BR end blocked, refused-commit, exit 2, naming the 7 characters (next-R1-en.json, next-R1-pt-BR.json); the base's loop gives conductor-task (next-R1-base.json)
+R2 met: refused (run-R2.jsonl); marker with the Opus line (R2-marker.txt); no pr create (gh-calls.log); next blocked refused-commit (next-R2-en.json)
+R3 met: archive call refused (run-R3.jsonl); marker naming the archive branch's HEAD (R3-marker.txt, R3-trailers.txt); no pr create; next from the archive worktree blocked refused-commit (next-R3-en.json), the base's loop gives archive-failed (next-R3-base.json)
+R4 met: shipped (run-R4.jsonl); no marker (R4-marker.txt); the scratch origin holds the commit (R4-remote.txt); next equal to the base's loop in kind and step (next-R4-en.json, next-R4-base.json)
+R5 met: rewritten-away (b), other branch (a) and pushed (c) markers hold nothing; next equal to the base's loop in kind and step, not refused-commit (next-R5{a,b,c}-*.json); marker bytes unchanged (R5-marker.txt). Setup of a and b deviates from D-11 (above)
+R6 met: refused with "(marker not written: ... Permission denied)" (run-R6.jsonl); folder empty (R6-marker.txt); next not refused-commit and equal to the base's loop: the declared limit (next-R6-en.json, next-R6-base.json)
+R7 met: support-branch commit refused (run-R7.jsonl); marker naming its HEAD (R7-marker.txt, R7-trailers.txt); next from the change worktree blocked refused-commit naming it (next-R7-en.json); the base's loop there ends pr-problem (next-R7-base.json), not refused-commit
+R8 met: shipped under a none block with the hook (run-R8.jsonl); no trailer, no marker (R8-trailers.txt, R8-marker.txt); no git interpret-trailers and no %(trailers) among the agent's commands; next equal to the base's loop (next-R8-*.json)
+No run was denied a permission (permission_denials empty in every stream); no case was run with broader permissions.
+The run-*.jsonl files keep the assistant, user and result lines and a reduced init line; hook, status and rate-limit lines and thinking blocks were removed after the runs.
+conditions not met: 0

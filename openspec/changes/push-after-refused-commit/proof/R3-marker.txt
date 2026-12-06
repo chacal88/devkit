@@ -1,0 +1,6 @@
+total 4
+-rw-r--r-- 1 kaue kaue 56 Dec  5 23:09 a1682cb02b554ce745e165e5e66b7372422c3469
+== a1682cb02b554ce745e165e5e66b7372422c3469
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+-- worktree dirs:
+ls: cannot access '/var/tmp/devkit-refused-proof.botfsb/R3/main/.git/worktrees/*/devkit-refused': No such file or directory
