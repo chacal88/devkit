@@ -23,3 +23,25 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: change-state-time, round 2
+
+Path: agents · range `5cd90fd80310e7dffa28f77b5cfc852bac15586e..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 5ba38ff |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
