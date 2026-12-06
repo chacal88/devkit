@@ -174,11 +174,11 @@ use `plan-only` in another sense and are not touched.
 
 ## 2. Evidence gate
 
-- [ ] 2.1 Scope check: `git diff --name-only $(git merge-base HEAD origin/main)` together with
+- [x] 2.1 Scope check: `git diff --name-only $(git merge-base HEAD origin/main)` together with
   `git status --short` lists only `plugins/openspec/hooks/deliver-check.mjs`,
   `plugins/openspec/hooks/deliver-check-cli.test.mjs`, `docs/openspec-flow.md` and files under
   `openspec/changes/setup-pr-plan-only-seeds/` (AC-4); save the output as `proof/scope.txt`.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate setup-pr-plan-only-seeds --type change --strict`
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate setup-pr-plan-only-seeds --type change --strict`
   exits 0 on each part (AC-1 to AC-4); on this machine the first part runs as
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3`, once, under
   the rules above. The pr-verifier records the `--own-files` part as its own `pass` row in
