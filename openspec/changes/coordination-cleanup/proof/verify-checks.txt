@@ -80,7 +80,7 @@ M	docs/adr/0009-compozy-loop-as-a-second-driver.md
 M	docs/adr/0010-openspec-as-the-harness.md
 M	docs/adr/0024-compozy-runs-the-short-loop.md
 M	docs/adr/0042-coordination-panels.md
-A	docs/adr/coordination-cleanup.md
+A	docs/adr/0049-coordination-cleanup.md
 M	docs/catalog.md
 M	docs/compozy-kit.md
 M	docs/coordination-design.md
@@ -282,14 +282,14 @@ exit: 0
 $ git diff origin/main --stat -- openspec/config.yaml CLAUDE.md
 exit: 0
 
-$ git diff -U0 origin/main -- docs/adr ':(exclude)docs/adr/coordination-cleanup.md'
+$ git diff -U0 origin/main -- docs/adr ':(exclude)docs/adr/0049-coordination-cleanup.md'
 diff --git a/docs/adr/0006-phases-as-child-sessions.md b/docs/adr/0006-phases-as-child-sessions.md
 index 07fabf41..be62978b 100644
 --- a/docs/adr/0006-phases-as-child-sessions.md
 +++ b/docs/adr/0006-phases-as-child-sessions.md
 @@ -11,0 +12,4 @@
 +Note (coordination-cleanup, 2026-12-05): round 24 removed `conduct-check.mjs`, and with the file its
-+child-session rows, session prefixes and dispatch (ADR [coordination-cleanup]); the Decision is
++child-session rows, session prefixes and dispatch (ADR 0049); the Decision is
 +unchanged as a record.
 +
 diff --git a/docs/adr/0009-compozy-loop-as-a-second-driver.md b/docs/adr/0009-compozy-loop-as-a-second-driver.md
@@ -308,17 +308,17 @@ index fbae5369..796eda97 100644
 @@ -16,0 +17,4 @@
 +Note (coordination-cleanup, 2026-12-05): decision 7's table is closed: `conduct-check.mjs` and the
 +old pane are removed in round 24, the delivery row is `delivery-row.mjs`, and `deliver-check.mjs`
-+stays (ADR [coordination-cleanup], decision 4).
++stays (ADR 0049, decision 4).
 +
 diff --git a/docs/adr/0024-compozy-runs-the-short-loop.md b/docs/adr/0024-compozy-runs-the-short-loop.md
 index 81d2bc90..b6bb3cd1 100644
 --- a/docs/adr/0024-compozy-runs-the-short-loop.md
 +++ b/docs/adr/0024-compozy-runs-the-short-loop.md
 @@ -4,0 +5 @@
-+- Amended by ADR [coordination-cleanup] (coordination-cleanup.md)
++- Amended by ADR 0049 (coordination-cleanup.md)
 @@ -10,0 +12,3 @@
 +Note (coordination-cleanup, 2026-12-05): in decision 1, "through `conduct-check`, `deliver-check`"
-+reads "through `delivery-row.mjs`, `deliver-check`" (ADR [coordination-cleanup]).
++reads "through `delivery-row.mjs`, `deliver-check`" (ADR 0049).
 +
 diff --git a/docs/adr/0042-coordination-panels.md b/docs/adr/0042-coordination-panels.md
 index 884de3ee..638784d0 100644
