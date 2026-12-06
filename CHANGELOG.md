@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.66.3 — the flow readout follows the checker for a pull request of openspec files only
+
+- **devkit-openspec** 0.61.1: in a conducted run of a project with a delivery train, `flow-check` no longer
+  reads a pull request whose every file is under `openspec/` as boarded, a draft waiting for you, on a
+  train or taken off one: it reads the path of a project with no train, draft or not, as the delivery
+  checker already did. The checker and the readout now ask one shared predicate.
+
 ## 0.66.2 — the commit agent writes the message from the staged diff
 
 - **devkit-core** 0.20.2: `commit-and-pr` reads the whole staged list and the staged content before it
