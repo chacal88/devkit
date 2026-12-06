@@ -3,11 +3,13 @@
 // The header of the file before the split: change-coordinator, part 1 of 3 (suite-speed D-11; the other parts are change-loop-compozy.test.mjs and change-loop-remote.test.mjs): the loop, its commands and its locks (phase 1: settings, replies and the decision; phase 2: start, open, script, wait; phase 3: the locks). What the three parts share is in change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { writeFileSync, readFileSync, existsSync, readdirSync, utimesSync, chmodSync } from 'node:fs';
-import { join } from 'node:path';
+import { writeFileSync, readFileSync, existsSync, readdirSync, utimesSync, chmodSync, mkdirSync } from 'node:fs';
+import { join, dirname } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, nextOf, rowOf, run, head, planChange } from './test-fixtures.mjs';
 import { approvalState } from './deliver-check.mjs';
+import * as DC from './deliver-check.mjs';
+import { review } from './deliver-check-fixtures.mjs';
 import { fingerprint, collectFlow, computeFlow } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { exitCodeOf, main, HOOKS_DIR, MESSAGES, render } from './change-loop.mjs';
@@ -471,6 +473,130 @@ test('post-merge-validate 2: a plan edit made as a merge-defect fix leaves the p
   assert.deepEqual(entries(fix), [['readiness', 'passed', 'passed'], ['approval', 'passed', 'passed']]);
   assert.equal(approvalState(fix.dir).ok, true);
   assert.equal(approvalState(ordinary.dir).ok, true);
+});
+
+// ---------------------------------------------------------------- merge-check-record-per-clone
+
+// Invariant: a green check of a merge is a fact of the branch, committed in the change folder and read only as committed; red and
+// cannot-run stay per clone. Layer: the loop's merge-check command and record read, and the delivery checker's review record.
+// Suite: this file. Each test builds its repositories with pmvRepo, pmvMerge, pmvDelivered and pmvMergeDelivered.
+
+const MCR_PATH = 'openspec/changes/feat/merge-check.json';
+const MCR_AT = '2026-12-06T10:00:00.000Z';
+// The folder record of a green check of `merge`, as the command writes it.
+const mcrFolder = (merge, over = {}) => ({ version: 1, change: 'feat', merge, result: 'green', at: MCR_AT, ...over });
+// Commits `text` as the folder record of the worktree.
+const mcrCommit = (wt, text) => { put(wt, { [MCR_PATH]: text }); return commitAll(wt, 'merge check'); };
+// Writes the per-clone record of the worktree by hand.
+const mcrPerClone = (wt, record) => {
+  mkdirSync(dirname(pmvRecordFile(wt)), { recursive: true });
+  writeFileSync(pmvRecordFile(wt), `${JSON.stringify(record, null, 2)}\n`);
+};
+const mcrDir = (wt) => join(wt, 'openspec', 'changes', 'feat');
+
+test('merge-check-record-per-clone: parseMergeCheck takes a whole green folder record of the change and readMergeCheck reads the per-clone file as before', () => {
+  const parse = pmvExport('parseMergeCheck');
+  const readMergeCheck = pmvExport('readMergeCheck');
+  const whole = mcrFolder(PMV_SHA);
+  assert.deepEqual(parse(JSON.stringify(whole), 'feat', { folder: true }), whole);
+  const damaged = {
+    empty: '', truncated: JSON.stringify(whole).slice(0, 30), 'not JSON': 'green', array: '[]', 'version 2': JSON.stringify({ ...whole, version: 2 }),
+    'another change': JSON.stringify({ ...whole, change: 'other' }), 'short sha': JSON.stringify({ ...whole, merge: PMV_SHA.slice(0, 39) }),
+    'non-hex sha': JSON.stringify({ ...whole, merge: 'z'.repeat(40) }), red: JSON.stringify({ ...whole, result: 'red' }),
+    'cannot-run': JSON.stringify({ ...whole, result: 'cannot-run' }), 'unknown result': JSON.stringify({ ...whole, result: 'amber' }),
+  };
+  for (const [label, text] of Object.entries(damaged)) assert.equal(parse(text, 'feat', { folder: true }), null, label);
+  assert.equal(parse(JSON.stringify(whole), 'feat'), null, 'the per-clone shape needs reds and a fingerprint');
+  const file = join(tmpFolder('devkit-mcr-'), 'feat.json');
+  const text = `${JSON.stringify(pmvRec({ result: 'green', reds: 0 }), null, 2)}\n`;
+  writeFileSync(file, text);
+  assert.deepEqual(readMergeCheck(file, 'feat'), parse(text, 'feat'));
+  assert.deepEqual(readMergeCheck(file, 'feat'), pmvRec({ result: 'green', reds: 0 }));
+  assert.equal(readMergeCheck(join(dirname(file), 'missing.json'), 'feat'), null);
+});
+
+test('merge-check-record-per-clone: mergeCheckRecordOf reads green only from the folder record committed at HEAD for the merge the branch holds', () => {
+  const recordOf = pmvExport('mergeCheckRecordOf');
+  const r = pmvRepo();
+  const merge = pmvMerge(r, { 'docs/a.txt': 'a\n' });
+  const of = (m = merge) => recordOf(r.wt, mcrDir(r.wt), 'feat', m);
+  assert.equal(of(), null, 'no record at all');
+  put(r.wt, { [MCR_PATH]: JSON.stringify(mcrFolder(merge)) });
+  assert.equal(of(), null, 'a record only in the working tree is no record');
+  commitAll(r.wt, 'merge check');
+  assert.deepEqual(of(), mcrFolder(merge));
+  assert.equal(of('1'.repeat(40)), null, 'a record of another merge');
+  for (const [label, text] of [['empty', ''], ['truncated', '{"version":1,"change":"feat"'], ['of another change', JSON.stringify(mcrFolder(merge, { change: 'other' }))]]) {
+    mcrCommit(r.wt, text);
+    assert.equal(of(), null, label);
+  }
+});
+
+test('merge-check-record-per-clone: a per-clone green is never green, a per-clone red or cannot-run still reaches the loop', () => {
+  const recordOf = pmvExport('mergeCheckRecordOf');
+  const r = pmvRepo();
+  const first = pmvMerge(r, { 'docs/a.txt': 'a\n' });
+  const of = (m) => recordOf(r.wt, mcrDir(r.wt), 'feat', m);
+  mcrPerClone(r.wt, pmvRec({ merge: first, result: 'green', reds: 0 }));
+  assert.equal(of(first), null, 'a per-clone green is never read');
+  const red = pmvRec({ merge: first, result: 'red', reds: 2 });
+  mcrPerClone(r.wt, red);
+  assert.deepEqual(of(first), red, 'a per-clone red is returned as written');
+  const cannot = pmvRec({ merge: first, result: 'cannot-run', reds: 1, error: 'no CLI', errors: null });
+  mcrPerClone(r.wt, cannot);
+  assert.deepEqual(of(first), cannot, 'a per-clone cannot-run is returned as written');
+  mcrPerClone(r.wt, red);
+  mcrCommit(r.wt, JSON.stringify(mcrFolder(first)));
+  assert.deepEqual(of(first), mcrFolder(first), 'a committed green wins over a per-clone red of the same merge');
+  const second = pmvMerge(r, { 'docs/b.txt': 'b\n' }, 'origin moves again');
+  const newest = pmvRec({ merge: second, result: 'red', reds: 1 });
+  mcrPerClone(r.wt, newest);
+  assert.deepEqual(of(second), newest, 'a committed green of an older merge leaves the per-clone red of the newest');
+});
+
+test('merge-check-record-per-clone: next skips the check for a committed folder record of the merge and asks it when only the per-clone file says green', () => {
+  const baseline = deliveredChange();
+  const wanted = parsed(next(baseline.t.main, [], baseline.env)).action;
+  const d = pmvDelivered();
+  const merge = pmvMergeDelivered(d, pmvSpec('First').replace('so the change', 'so that the change'));
+  const asked = () => parsed(next(d.t.main, [], d.env)).action;
+  assert.equal(asked().step, 'merge-check', 'no record');
+  mcrPerClone(d.wt, pmvRec({ merge, result: 'green', reds: 0, fingerprint: fingerprint(d.wt, git(d.wt, 'rev-parse', 'HEAD')) }));
+  assert.equal(asked().step, 'merge-check', 'a per-clone green is not a green');
+  mcrCommit(d.wt, `${JSON.stringify(mcrFolder(merge))}\n`);
+  pmvHead(d);
+  const done = asked();
+  assert.notEqual(done.step, 'merge-check', 'the committed folder record of the merge');
+  assert.deepEqual([done.kind, done.end?.why], [wanted.kind, wanted.end.why], 'the action the change gives with no merge in its history');
+});
+
+test('merge-check-record-per-clone: a commit of the merge-check record alone leaves the evidence and every verdict current; a commit of a plan file does not', () => {
+  const root = gitRepo();
+  put(root, { 'openspec/changes/feat/proposal.md': '# Proposal\n', 'src/a.txt': 'a\n' });
+  const sha = commitAll(root, 'the change');
+  const reviews = 'openspec/changes/feat/reviews';
+  put(root, {
+    [`${reviews}/code-quality-reviewer.md`]: review('approved', sha),
+    [`${reviews}/test-coverage-reviewer.md`]: review('rejected', sha),
+    [`${reviews}/security-reviewer.md`]: `${review('approved', sha)}- [important] x\n`,
+  });
+  commitAll(root, 'the verdicts');
+  const evidence = DC.parseCommitLine(`Commit: ${sha}\n`);
+  const current = () => ({
+    evidence: DC.staleness(root, evidence, DC.gitFacts(root)),
+    verdicts: Object.fromEntries(DC.readReviews(root, 'feat', DC.gitFacts(root)).map((v) => [v.name, v.why])),
+  });
+  const allCurrent = { evidence: null, verdicts: { 'code-quality-reviewer': null, 'test-coverage-reviewer': null, 'security-reviewer': null } };
+  assert.deepEqual(current(), allCurrent);
+  mcrCommit(root, JSON.stringify(mcrFolder(sha)));
+  assert.deepEqual(current(), allCurrent, 'the record commit stales nothing');
+  put(root, { 'openspec/changes/feat/proposal.md': '# Proposal\n\nrevised\n' });
+  commitAll(root, 'the plan is revised');
+  const after = current();
+  assert.equal(after.evidence, null, 'the evidence follows openspec/ as before');
+  assert.equal(after.verdicts['code-quality-reviewer'], null);
+  assert.match(after.verdicts['test-coverage-reviewer'], /proposal\.md/, 'a rejected verdict is stale after a plan file');
+  assert.match(after.verdicts['security-reviewer'], /proposal\.md/, 'an approved verdict with an undisposed finding is stale after a plan file');
 });
 
 // ---------------------------------------------------------------- post-merge-validate, phase 3: skill, documents, roadmap (AC-10)
