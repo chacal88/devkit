@@ -40,7 +40,7 @@ export type Row =
   | { kind: 'title'; key: string; text: string; button?: { label: string; press: Press } }
   | { kind: 'caption'; key: string; text: string }
   | { kind: 'text'; key: string; text: string; strong?: boolean; size?: 'heading' }
-  | { kind: 'heading'; key: string; text: string; right?: string; pill?: { text: string; who: Who }; press?: Press; dim?: boolean }
+  | { kind: 'heading'; key: string; text: string; right?: string; pill?: { text: string; who: Who }; press?: Press; dim?: boolean; time?: string }
   | {
       kind: 'line'
       key: string
@@ -49,6 +49,7 @@ export type Row =
       strong?: boolean
       right?: string
       sub?: string
+      time?: { text: string; who: Who }
       marks?: StageMark[]
       tint?: boolean
       press?: Press
@@ -93,11 +94,11 @@ const rowText = (row: Row): string[] => {
       return row.text.split('\n')
     case 'heading': {
       const right = row.pill?.text ?? row.right
-      return [right === undefined ? row.text : `${row.text} · ${right}`]
+      return [[row.text, ...(row.time === undefined ? [] : [row.time]), ...(right === undefined ? [] : [right])].join(' · ')]
     }
     case 'line': {
       const head = `${row.glyph === undefined ? '' : `${row.glyph.char} `}${row.text}${row.right === undefined ? '' : ` · ${row.right}`}`
-      return [head, ...(row.sub === undefined ? [] : [`  ${row.sub}`]), ...(row.marks === undefined || row.marks.length === 0 ? [] : [`  ${marksText(row.marks)}`])]
+      return [head, ...(row.sub === undefined ? [] : [`  ${row.sub}${row.time === undefined ? '' : ` · ${row.time.text}`}`]), ...(row.marks === undefined || row.marks.length === 0 ? [] : [`  ${marksText(row.marks)}`])]
     }
     case 'wagons':
       return [row.chips.join(' · ')]
@@ -169,9 +170,20 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
               </Text>
             )}
             {row.pill !== undefined ? (
-              <Text size="caption" backgroundColor={WHO_COLOR[row.pill.who]} color={MOCK.white}>
-                {` ${row.pill.text} `}
-              </Text>
+              row.time !== undefined ? (
+                <Box flexDirection="row" alignItems="center" columnGap={1}>
+                  <Text size="caption" {...dim(isOnTint)}>
+                    {row.time}
+                  </Text>
+                  <Text size="caption" backgroundColor={WHO_COLOR[row.pill.who]} color={MOCK.white}>
+                    {` ${row.pill.text} `}
+                  </Text>
+                </Box>
+              ) : (
+                <Text size="caption" backgroundColor={WHO_COLOR[row.pill.who]} color={MOCK.white}>
+                  {` ${row.pill.text} `}
+                </Text>
+              )
             ) : (
               row.right !== undefined && (
                 <Text size="caption" {...dim(isOnTint)}>
@@ -213,6 +225,11 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
                 <Text size="caption" wrap="wrap" {...dim(onTint)}>
                   {row.sub}
                 </Text>
+                {row.time !== undefined && (
+                  <Text size="caption" color={row.time.who === 'owner' ? MOCK.accent : MOCK.body}>
+                    {` · ${row.time.text}`}
+                  </Text>
+                )}
               </Box>
             )}
             {row.marks !== undefined && row.marks.length > 0 && (

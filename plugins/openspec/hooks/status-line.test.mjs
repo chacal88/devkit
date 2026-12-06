@@ -2,7 +2,8 @@
 // run-status-bar, phase 2 (design D-1 to D-12, D-11 B-1 to B-46): the Claude Code status line command. The drawing functions
 // (`lineOfChange`, `countsLine`, `columns`, `inputOf`) are tested directly; the choice of line and the process behaviour run the
 // real `main` in fixture repositories, its `state` call pointed at a fixture script (`stateCommand`, D-9) that logs each run.
-// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and change-loop-remote-state-locate.test.mjs.
+// The `state` command itself is tested in change-state-stages.test.mjs and change-loop-remote-state-budget.test.mjs and
+// change-loop-remote-state-locate.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, realpathSync, symlinkSync, appendFileSync, chmodSync, mkdirSync } from 'node:fs';
@@ -587,6 +588,17 @@ test('run-status-bar AC-1 snippet: the README command starts the newest installe
 // ---------------------------------------------------------------- the change's line (D-5)
 
 const ofEntry = (over, lang = 'en') => lineOfChange(entry(over), lang);
+
+// Invariant (change-state-time AC-4, AC-7): the line reads no time, so an entry that carries `since` prints the line it prints with `since` null.
+test('change-state-time AC-4 line: an entry with a since prints the same line as with since null, running, waiting and blocked', () => {
+  const blocked = { state: 'blocked', stateIcon: ICON.blocked, reason: { code: 'no-progress', text: 'no progress in this stage' } };
+  const waiting = { state: 'waiting-on-github', stateIcon: ICON.github, stage: 'delivery', stageTitle: 'Delivery', stageIcon: ICON.ship, reason: { code: 'checks', text: 'the checks of its pull request' } };
+  for (const [name, over] of [['running', {}], ['waiting', waiting], ['blocked', blocked]]) {
+    for (const lang of ['en', 'pt-BR']) {
+      assert.equal(ofEntry({ ...over, since: '2026-12-06T08:00:00.000Z' }, lang), ofEntry({ ...over, since: null }, lang), `${name} ${lang}`);
+    }
+  }
+});
 
 // Invariant (B-20 to B-25): the icons, the title, the strip, the progress and the reason by state.
 test('run-status-bar AC-1 line: running has no state icon and no reason', () => {

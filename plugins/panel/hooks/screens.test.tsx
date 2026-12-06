@@ -24,7 +24,7 @@ import { parseBoard, parseFlow, parseState } from './model'
 import type { Board, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
 import { readProject } from './project'
-import { roadmapRows } from './roadmap-panel'
+import { roadmapRows, sinceLabel } from './roadmap-panel'
 import type { RoadmapCtx } from './roadmap-panel'
 import { rowsText } from './rows'
 import type { Row } from './rows'
@@ -1251,4 +1251,188 @@ test('D-10 a config value with a quote that never closes reads as its default, a
   expect(lines).toContain('Motor: Claude')
   expect(lines).toContain('Arquivos em português, conversa em português')
   expect(lines).toContain('Testes E2E: npm run e2e')
+})
+
+// ---------------------------------------------------------------- the time a state began (change-state-time D-7, D-9)
+// Invariants: `sinceLabel` turns a state's `since` and the pane's clock into one label (`agora`/`now` under a minute, then whole
+// minutes, hours, days) or none; a card under In progress and the change panel's Now box carry that label apart from their text, only
+// for a state of this clone that has a readable `since`; nothing else draws a time. Layer: `sinceLabel`, `roadmapRows`, `changeRows`,
+// `bandLine` and `stageRows`, called directly. Suite: `plugin test plugins/panel`.
+
+const T0 = Date.parse('2026-12-06T12:00:00.000Z')
+const SEC = 1000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+/** The `since` of a state that began `ms` before the pane's clock `T0`. */
+const ago = (ms: number): string => new Date(T0 - ms).toISOString()
+const CTX_T0: RoadmapCtx = { ...CTX, now: T0 }
+
+test('change-state-time D-7 sinceLabel gives none for a null since and for a string Date.parse cannot read', () => {
+  expect(sinceLabel(null, T0, PT_BR)).toBeUndefined()
+  expect(sinceLabel('not a time', T0, PT_BR)).toBeUndefined()
+  expect(sinceLabel('', T0, EN)).toBeUndefined()
+})
+
+test('change-state-time D-7 sinceLabel gives agora / now under a minute: 30 seconds, and a record a few milliseconds after the clock', () => {
+  expect(sinceLabel(ago(30 * SEC), T0, PT_BR)).toBe('agora')
+  expect(sinceLabel(ago(30 * SEC), T0, EN)).toBe('now')
+  expect(sinceLabel(new Date(T0 + 5).toISOString(), T0, PT_BR)).toBe('agora')
+  expect(sinceLabel(new Date(T0 + 5).toISOString(), T0, EN)).toBe('now')
+  expect(sinceLabel(ago(59 * SEC), T0, EN)).toBe('now')
+})
+
+test('change-state-time D-7 sinceLabel gives whole minutes from 60 seconds up to 59 minutes 59 seconds', () => {
+  expect(sinceLabel(ago(MINUTE), T0, PT_BR)).toBe('1 min')
+  expect(sinceLabel(ago(MINUTE), T0, EN)).toBe('1 min')
+  expect(sinceLabel(ago(12 * MINUTE), T0, PT_BR)).toBe('12 min')
+  expect(sinceLabel(ago(59 * MINUTE + 59 * SEC), T0, PT_BR)).toBe('59 min')
+  expect(sinceLabel(ago(59 * MINUTE + 59 * SEC), T0, EN)).toBe('59 min')
+})
+
+test('change-state-time D-7 sinceLabel gives whole hours from 60 minutes up to 23 hours 59 minutes', () => {
+  expect(sinceLabel(ago(HOUR), T0, PT_BR)).toBe('1 h')
+  expect(sinceLabel(ago(HOUR), T0, EN)).toBe('1 h')
+  expect(sinceLabel(ago(5 * HOUR), T0, PT_BR)).toBe('5 h')
+  expect(sinceLabel(ago(23 * HOUR + 59 * MINUTE), T0, PT_BR)).toBe('23 h')
+  expect(sinceLabel(ago(23 * HOUR + 59 * MINUTE), T0, EN)).toBe('23 h')
+})
+
+test('change-state-time D-7 sinceLabel gives whole days from 24 hours: 1 d at 24 hours, 2 d at 48 hours (the mock-up\'s format example)', () => {
+  expect(sinceLabel(ago(DAY), T0, PT_BR)).toBe('1 d')
+  expect(sinceLabel(ago(DAY), T0, EN)).toBe('1 d')
+  expect(sinceLabel(ago(48 * HOUR), T0, PT_BR)).toBe('2 d')
+  expect(sinceLabel(ago(48 * HOUR), T0, EN)).toBe('2 d')
+})
+
+/** The roadmap panel's line of `id` under In progress, from a board of that one line and the state given. */
+const progressLine = (id: string, state: StateEntry | undefined, text = PT_BR, line: Record<string, unknown> = {}): Extract<Row, { kind: 'line' }> | undefined => {
+  const v = viewOf(ONE({ inProgress: [{ id, phases: 6, ...line }] }), state === undefined ? {} : { [id]: state })
+  return rowsOfKind(roadmapRows(v, text, CTX_T0), 'line').find(l => l.text === id)
+}
+/** The text lines of the roadmap panel of that one line. */
+const progressText = (id: string, state: StateEntry | undefined, text = PT_BR): string[] => {
+  const v = viewOf(ONE({ inProgress: [{ id, phases: 6 }] }), state === undefined ? {} : { [id]: state })
+  return textOf(v, text, CTX_T0)
+}
+
+test('change-state-time D-9 a card of Claude at 30 seconds reads the stage, who acts and agora, as the mock draws coordination-panels', () => {
+  const state = stateOf('coordination-panels', { since: ago(30 * SEC) })
+  expect(progressLine('coordination-panels', state)?.time).toEqual({ text: 'agora', who: 'claude' })
+  expect(progressText('coordination-panels', state)).toContain('  implementação, fase 2 de 6 · Claude age · agora')
+})
+
+test('change-state-time D-9 a card of Claude at 12 minutes reads 12 min, as the mock draws compozy-driver-gaps', () => {
+  const state = stateOf('compozy-driver-gaps', { since: ago(12 * MINUTE) })
+  expect(progressLine('compozy-driver-gaps', state)?.time).toEqual({ text: '12 min', who: 'claude' })
+  expect(progressText('compozy-driver-gaps', state)).toContain('  implementação, fase 2 de 6 · Claude age · 12 min')
+})
+
+test('change-state-time D-9 a card waiting for the owner at 5 hours reads você age and 5 h, with who owner, as the mock draws helper-conductor', () => {
+  const state = stateOf('helper-conductor', { state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'prontidão, aprovação do plano' }, since: ago(5 * HOUR) })
+  expect(progressLine('helper-conductor', state)?.time).toEqual({ text: '5 h', who: 'owner' })
+  expect(progressText('helper-conductor', state)).toContain('  implementação, fase 2 de 6 · você age · 5 h')
+})
+
+test('change-state-time D-9 the same three cards in English read now, 12 min and 5 h', () => {
+  const claude = stateOf('coordination-panels', { stageTitle: 'Implementation', since: ago(30 * SEC) })
+  const gaps = stateOf('compozy-driver-gaps', { stageTitle: 'Implementation', since: ago(12 * MINUTE) })
+  const owner = stateOf('helper-conductor', { stageTitle: 'Implementation', state: 'waiting-for-owner', since: ago(5 * HOUR) })
+  expect(progressText('coordination-panels', claude, EN)).toContain('  implementation, phase 2 of 6 · Claude acts · now')
+  expect(progressText('compozy-driver-gaps', gaps, EN)).toContain('  implementation, phase 2 of 6 · Claude acts · 12 min')
+  expect(progressText('helper-conductor', owner, EN)).toContain('  implementation, phase 2 of 6 · you act · 5 h')
+})
+
+test('change-state-time D-9 a card whose state has a null since has no time key and the sub it had before', () => {
+  const line = progressLine('a', stateOf('a', { since: null }))
+  expect(line).toBeDefined()
+  expect(line !== undefined && 'time' in line).toBe(false)
+  expect(line?.sub).toBe('implementação, fase 2 de 6 · Claude age')
+})
+
+test('change-state-time D-9 a card whose state has a since Date.parse cannot read has no time key and the sub it had before', () => {
+  const line = progressLine('a', stateOf('a', { since: 'yesterday' }))
+  expect(line).toBeDefined()
+  expect(line !== undefined && 'time' in line).toBe(false)
+  expect(line?.sub).toBe('implementação, fase 2 de 6 · Claude age')
+})
+
+test('change-state-time D-9 a card on another machine carries no time, whatever its state says', () => {
+  const line = progressLine('s', stateOf('s', { since: ago(12 * MINUTE) }), PT_BR, { machine: 'avell' })
+  expect(line).toBeDefined()
+  expect(line !== undefined && 'time' in line).toBe(false)
+  expect(line?.sub).toBe('aberta em avell')
+})
+
+test('change-state-time D-9 a card whose state was never read carries no time', () => {
+  const line = progressLine('a', undefined)
+  expect(line).toBeDefined()
+  expect(line !== undefined && 'time' in line).toBe(false)
+  expect(line?.sub).toBeUndefined()
+})
+
+test('change-state-time D-9 the board\'s Now box carries no time, with the since of every state set', () => {
+  const v = viewOf(ONE({ inProgress: [{ id: 'a', phases: 6 }, { id: 'b', phases: 6 }] }), {
+    a: stateOf('a', { since: ago(12 * MINUTE) }),
+    b: stateOf('b', { state: 'waiting-for-owner', since: ago(5 * HOUR) }),
+  })
+  const box = rowsOfKind(roadmapRows(v, PT_BR, CTX_T0), 'box')[0]
+  expect(box).toBeDefined()
+  expect(box === undefined ? [] : flat(box.rows).filter(r => 'time' in r)).toEqual([])
+  expect(textOf(v, PT_BR, CTX_T0)).toContain('Agora · você age')
+})
+
+/** The change panel's Now box heading of the mock's compozy-driver-gaps with its state's fields changed. */
+const nowHeading = (fields: Partial<StateEntry>, text = PT_BR, lang: Lang = 'pt-BR'): Extract<Row, { kind: 'heading' }> | undefined => {
+  const v = changeView({ state: { at: AT, value: { ...GAPS, ...fields } } }, {}, lang)
+  return rowsOfKind(changeRows(v, text, CTX_T0), 'heading').find(h => h.key === 'now:caption')
+}
+const nowText = (fields: Partial<StateEntry>, text = PT_BR, lang: Lang = 'pt-BR'): string[] =>
+  changeText(changeView({ state: { at: AT, value: { ...GAPS, ...fields } } }, {}, lang), text, CTX_T0)
+
+test('change-state-time D-9 Now box case A: Claude running 12 minutes reads Agora · 12 min · Claude age, with the time left of the pill', () => {
+  expect(nowHeading({ since: ago(12 * MINUTE) })?.time).toBe('12 min')
+  expect(nowText({ since: ago(12 * MINUTE) })).toContain('Agora · 12 min · Claude age')
+})
+
+test('change-state-time D-9 Now box case B: waiting for the owner 5 hours reads Agora · 5 h · você age', () => {
+  const owner = { state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'A prontidão passou. Aprove o plano para a implementação começar.' }, since: ago(5 * HOUR) }
+  expect(nowHeading(owner)?.time).toBe('5 h')
+  expect(nowText(owner)).toContain('Agora · 5 h · você age')
+})
+
+test('change-state-time D-9 Now box case C: a null since reads Agora · Claude age with no time key', () => {
+  const heading = nowHeading({ since: null })
+  expect(heading).toBeDefined()
+  expect(heading !== undefined && 'time' in heading).toBe(false)
+  expect(nowText({ since: null })).toContain('Agora · Claude age')
+})
+
+test('change-state-time D-9 Now box: a since Date.parse cannot read draws no time', () => {
+  const heading = nowHeading({ since: 'yesterday' })
+  expect(heading).toBeDefined()
+  expect(heading !== undefined && 'time' in heading).toBe(false)
+  expect(nowText({ since: 'yesterday' })).toContain('Agora · Claude age')
+})
+
+test('change-state-time D-9 the Now box in English reads Now · 12 min · Claude acts, Now · 5 h · you act and Now · Claude acts', () => {
+  expect(nowText({ since: ago(12 * MINUTE) }, EN, 'en')).toContain('Now · 12 min · Claude acts')
+  expect(nowText({ state: 'waiting-for-owner', since: ago(5 * HOUR) }, EN, 'en')).toContain('Now · 5 h · you act')
+  expect(nowText({ since: null }, EN, 'en')).toContain('Now · Claude acts')
+})
+
+test('change-state-time D-9 the change panel draws a time on the Now box heading only: no stage row, agent row or other heading carries one', () => {
+  const v = changeView({ state: { at: AT, value: { ...GAPS, since: ago(12 * MINUTE) } } })
+  expect(flat(changeRows(v, PT_BR, CTX_T0)).filter(r => 'time' in r).map(r => r.key)).toEqual(['now:caption'])
+})
+
+test('change-state-time D-9 the band line gives what it gives with a null since, with since set', () => {
+  const own = (since: string | null) => ({ id: 'feat', state: { at: AT, value: stateOf('feat', { phase: 5, since }) }, phases: PHASES })
+  expect(bandLine(viewOf(FIXTURE, {}, { own: own(ago(12 * MINUTE)) }), PT_BR)).toEqual(bandLine(viewOf(FIXTURE, {}, { own: own(null) }), PT_BR))
+})
+
+test('change-state-time D-9 the stage detail rows give what they give with a null since, with since set, and carry no time', () => {
+  const withSince = stageRows(changeView({ state: { at: AT, value: { ...GAPS, since: ago(12 * MINUTE) } } }), PT_BR, CTX_T0)
+  const without = stageRows(changeView({ state: { at: AT, value: { ...GAPS, since: null } } }), PT_BR, CTX_T0)
+  expect(withSince).toEqual(without)
+  expect(flat(withSince).filter(r => 'time' in r)).toEqual([])
 })

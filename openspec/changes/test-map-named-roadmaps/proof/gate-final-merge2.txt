@@ -1,0 +1,22 @@
+ 11:19:58 up 4 days, 33 min,  6 users,  load average: 7.97, 8.57, 9.80
+8
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+✔ suite-speed AC-1 started through a symlinked folder or file, the script still runs (a bad argument exits 2 with the usage) (519.514869ms)
+✔ suite-speed AC-1 a bad argument exits 2 and runs nothing (2189.604993ms)
+✔ suite-speed AC-6 a failing test exits 1 and prints its name and file; the other files still run (1180.906499ms)
+✔ suite-speed AC-4 SIGTERM stops every running file, removes the run root and exits 143 (576.340695ms)
+✔ suite-socket-path AC-3 when no folder can hold the run root, the script exits 2 with the usage before any file runs (173.047645ms)
+✔ selective-tests-by-map-2 AC-4 AC-6 T-18 a branch of docs and openspec/ files only exits 0, says it selected no test file, starts none and leaves no run root (603.232227ms)
+✔ selective-tests-by-map-2 AC-9 T-23 a map that names a missing file exits 1 naming the entry and starts no file (238.071209ms)
+✔ selective-tests-by-map-2 AC-9 T-23 a missing or unreadable map file exits 1 before any file runs (411.35324ms)
+✔ selective-tests-by-map-2 AC-1 T-24 --own-files with a file argument or a value exits 2 and starts no file (426.363682ms)
+✔ loop-place-and-evidence-followups AC-4 --own-files with a pattern and a none selection exits 0 with its selected-no-test-file line (453.678287ms)
+✔ train-failure-record AC-9 a green run writes an empty report and exits 0; the report never changes the exit code (3452.701472ms)
+✔ guard run through a symlinked path still gates code (exit 2) (172.548184ms)
+✔ importing guard.mjs runs no mode: no exit, no output, even with DEVKIT_BYPASS=1 and argv ci (125.444294ms)
+suite: 4 files, 397 tests, 397 pass, 0 fail, 110.3s, concurrency 3
+all checks passed
+done

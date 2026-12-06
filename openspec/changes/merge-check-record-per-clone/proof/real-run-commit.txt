@@ -1,0 +1,3 @@
+chore(openspec): merge check of merge-check-record-per-clone
+
+openspec/changes/merge-check-record-per-clone/merge-check.json

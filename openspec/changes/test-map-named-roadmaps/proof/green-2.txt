@@ -1,0 +1,82 @@
+# git diff origin/main -- scripts/test-map.json; echo '# git status --short plugins/openspec/hooks/roadmap-named.test.mjs:'; git status --short plugins/openspec/hooks/roadmap-named.test.mjs at 20996c7bd8ee8b4b2528da11686e2acd0bac2b27
+# TMPDIR=/var/tmp
+# uptime:  11:04:02 up 4 days, 17 min,  6 users,  load average: 9.73, 8.40, 11.18
+# availableParallelism: 8
+# other suites running: 1947247 1947248 1968673 
+# STAY: no edit; the map's diff from origin/main and the status of roadmap-named.test.mjs
+diff --git a/scripts/test-map.json b/scripts/test-map.json
+index 94684f7f..2ce72db9 100644
+--- a/scripts/test-map.json
++++ b/scripts/test-map.json
+@@ -303,7 +303,6 @@
+       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
+       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
+       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+-      "plugins/openspec/hooks/deliver-check-records.test.mjs",
+       "plugins/openspec/hooks/flow-check.test.mjs",
+       "plugins/openspec/hooks/project-loop-start.test.mjs",
+       "plugins/openspec/hooks/release-note.test.mjs",
+@@ -1680,6 +1679,12 @@
+       "plugins/openspec/hooks/git-seam.test.mjs",
+       "plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs"
+     ],
++    "plugins/openspec/skills/devkit/templates/config.yaml": [
++      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
++      "plugins/openspec/hooks/guard.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
++    ],
+     "plugins/openspec/skills/ship-change/SKILL.md": [
+       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
+@@ -1925,6 +1930,12 @@
+       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
+       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+       "plugins/openspec/hooks/train-head.test.mjs"
++    ],
++    "plugins/openspec/skills/devkit/templates/config.yaml": [
++      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
++      "plugins/openspec/hooks/guard.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+     ]
+   }
+ }
+# git status --short plugins/openspec/hooks/roadmap-named.test.mjs:
+# exit 0
+# note: origin/main (5cd90fd8, train 66) is past this branch's base 0c9f6b57; its hunk at line 303 (deliver-check-records.test.mjs) is main's commit 54f7885b (evidence-variant-needs-test), not this change's; the conductor's base merge brings it.
+# git log --oneline 0c9f6b57..origin/main -- scripts/test-map.json
+b8e9f9a5 Merge remote-tracking branch 'origin/main' into evidence-variant-needs-test
+54f7885b fix(openspec): require a test for each variant a criterion names
+# git diff $(git merge-base HEAD origin/main) -- scripts/test-map.json at 20996c7bd8ee8b4b2528da11686e2acd0bac2b27
+diff --git a/scripts/test-map.json b/scripts/test-map.json
+index 6b8865ce..2ce72db9 100644
+--- a/scripts/test-map.json
++++ b/scripts/test-map.json
+@@ -1679,6 +1679,12 @@
+       "plugins/openspec/hooks/git-seam.test.mjs",
+       "plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs"
+     ],
++    "plugins/openspec/skills/devkit/templates/config.yaml": [
++      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
++      "plugins/openspec/hooks/guard.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
++    ],
+     "plugins/openspec/skills/ship-change/SKILL.md": [
+       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
+@@ -1924,6 +1930,12 @@
+       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
+       "plugins/openspec/hooks/delivery-train-next.test.mjs",
+       "plugins/openspec/hooks/train-head.test.mjs"
++    ],
++    "plugins/openspec/skills/devkit/templates/config.yaml": [
++      "plugins/openspec/hooks/deliver-check-cli.test.mjs",
++      "plugins/openspec/hooks/guard.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
++      "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+     ]
+   }
+ }
+# exit 0

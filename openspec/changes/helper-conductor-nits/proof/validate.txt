@@ -1,0 +1,13 @@
+$ openspec validate helper-conductor-nits --type change --strict
+Change 'helper-conductor-nits' is valid
+exit: 0
+
+$ claude plugin validate .     (run through the binary the owner's shell function wraps, /Users/kauesantos/.nvm/versions/node/v22.22.0/bin/claude, because the function reads an unset $__claude_bin in this tool shell)
+Validating marketplace manifest: /Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/.claude-plugin/marketplace.json
+
+⚠ Found 1 warning:
+
+  ❯ plugins[5] plugin.json → types: Unknown field 'types'. Claude Code ignores it at load time.
+
+✔ Validation passed with warnings
+exit: 0

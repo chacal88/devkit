@@ -1,0 +1,65 @@
+# git diff --name-only origin/main -- . ':(exclude)openspec/changes' at 822dccabce326eb1dc74b8682ee8a81457294363
+.claude-plugin/marketplace.json
+.compozy/agents/change-planner/AGENT.md
+.compozy/agents/pr-verifier/AGENT.md
+CHANGELOG.md
+CONTRIBUTING.md
+docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
+docs/adr/0050-own-files-deleted-path.md
+docs/openspec-flow.md
+openspec/roadmaps/coordinator.md
+openspec/trains/65.md
+openspec/trains/66.md
+plugins/compozy/.claude-plugin/plugin.json
+plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md
+plugins/core/.claude-plugin/plugin.json
+plugins/core/agents/change-planner.md
+plugins/core/agents/pr-verifier.md
+plugins/openspec/.claude-plugin/plugin.json
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+plugins/openspec/hooks/change-loop.mjs
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+plugins/openspec/hooks/deliver-check-records.test.mjs
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/delivery-train-archives.test.mjs
+plugins/openspec/hooks/git-fake.test.mjs
+plugins/openspec/hooks/guard.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/merge-setup.mjs
+plugins/openspec/hooks/merge-setup.test.mjs
+plugins/openspec/hooks/roadmap-board.test.mjs
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+plugins/openspec/hooks/roadmap-loop-fixtures.mjs
+plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/roadmap-loop.test.mjs
+plugins/openspec/hooks/status-line.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+scripts/test-map.json
+scripts/test-suite.mjs
+# exit 0
+
+# git status --short at 822dccabce326eb1dc74b8682ee8a81457294363
+ M openspec/changes/split-parts-loose-ends/.openspec.yaml
+ M openspec/changes/split-parts-loose-ends/requirements.md
+ M plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+ M plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+ M plugins/openspec/hooks/guard.test.mjs
+ M plugins/openspec/hooks/status-line.test.mjs
+ M scripts/test-map.json
+?? openspec/changes/split-parts-loose-ends/proof/
+?? openspec/changes/split-parts-loose-ends/proposal.md
+?? openspec/changes/split-parts-loose-ends/release.md
+?? openspec/changes/split-parts-loose-ends/tasks.md
+# exit 0
+
+# note: origin/main here is ahead of the plan base (no fetch, per the brief), so the first section lists the base's own movement too; the section below diffs the working tree against HEAD (822dccabce326eb1dc74b8682ee8a81457294363), the plan base
+# git diff --name-only HEAD -- . ':(exclude)openspec/changes' at 822dccabce326eb1dc74b8682ee8a81457294363
+plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/status-line.test.mjs
+scripts/test-map.json
+# exit 0

@@ -16,6 +16,8 @@ export type RoadmapCtx = { now: number; busy: boolean; unfolded: Readonly<Record
 /** How long after a read the next one is due (D-12), for a view that does not say. */
 const TICK_MS = 5 * 60_000
 const MINUTE_MS = 60_000
+const HOUR_MS = 60 * MINUTE_MS
+const DAY_MS = 24 * HOUR_MS
 /** The archived ids an unfolded list shows (D-7 #17). */
 const ARCHIVED_SHOWN = 20
 /** The glyph of a line in progress: green when Claude acts, the accent when the owner does, grey when its state was never read. */
@@ -37,6 +39,18 @@ export const footerLine = (v: PanelsView, text: PanelText, now: number, busy: bo
   if (v.refreshedAt === undefined) return text.footer.notRead
   const next = v.nextAt ?? v.refreshedAt + TICK_MS
   return text.footer.updated(Math.floor((now - v.refreshedAt) / MINUTE_MS), Math.max(0, Math.ceil((next - now) / MINUTE_MS)))
+}
+
+/** How long a state has lasted (change-state-time D-7): none for no or an unreadable `since`; `agora`/`now` under a minute, then whole minutes, hours, days. */
+export const sinceLabel = (since: string | null, now: number, text: PanelText): string | undefined => {
+  if (since === null) return undefined
+  const began = Date.parse(since)
+  if (Number.isNaN(began)) return undefined
+  const elapsed = now - began
+  if (elapsed < MINUTE_MS) return text.since.now
+  if (elapsed < HOUR_MS) return text.since.minutes(Math.floor(elapsed / MINUTE_MS))
+  if (elapsed < DAY_MS) return text.since.hours(Math.floor(elapsed / HOUR_MS))
+  return text.since.days(Math.floor(elapsed / DAY_MS))
 }
 
 /** The states of the view by id, without the time each was read. */
@@ -92,6 +106,7 @@ const inProgressRows = (
   v: PanelsView,
   states: Readonly<Record<string, StateEntry>>,
   text: PanelText,
+  now: number,
 ): Row[] => {
   const key = `${p}:line:${line.id}`
   if (line.machine !== null) {
@@ -109,6 +124,7 @@ const inProgressRows = (
   const phase = state.phase !== null && line.phases !== null ? `, ${text.roadmap.phase(state.phase, line.phases)}` : ''
   const stage = state.stageTitle === null ? '' : `${inlineTitle(state.stageTitle)}${phase} · `
   const marks = stageMarks(state.stages, state.stage)
+  const since = sinceLabel(state.since, now, text)
   rows.push({
     kind: 'line',
     key,
@@ -117,6 +133,7 @@ const inProgressRows = (
     strong: true,
     ...(done !== undefined && state.stages !== null ? { right: text.roadmap.stages(done, state.stages.length) } : {}),
     sub: `${stage}${text.now.who[who]}`,
+    ...(since !== undefined ? { time: { text: since, who } } : {}),
     ...(marks.length > 0 ? { marks } : {}),
     ...(who === 'owner' ? { tint: true } : {}),
     press,
@@ -149,7 +166,7 @@ const boardRows = (r: PanelsRoadmap, i: number, board: Board, v: PanelsView, sta
   const g = r.groups
   const n = g.inProgress.length
   rows.push(space(`${p}:in-progress`), { kind: 'heading', key: `${p}:in-progress:heading`, text: t.inProgress, right: r.places === null ? `${n}` : t.ofPlaces(n, r.places) })
-  for (const line of g.inProgress) rows.push(...inProgressRows(p, line, v, states, text))
+  for (const line of g.inProgress) rows.push(...inProgressRows(p, line, v, states, text, ctx.now))
 
   rows.push(space(`${p}:ready`), { kind: 'heading', key: `${p}:ready:heading`, text: t.ready, right: `${g.ready.length}` })
   g.ready.forEach((l, j) => rows.push({ kind: 'line', key: `${p}:ready:${l.id}`, glyph: pending(PENDING), text: l.id, ...(j === 0 ? { right: t.nextInLine } : {}) }))

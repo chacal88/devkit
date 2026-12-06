@@ -16,7 +16,7 @@ The answers below were given by the coordinator session on 2026-12-06 (a message
 
 ### `openspec/roadmaps/train.md` (followup)
 Roadmap line for the stale kit digests.
-- before: the Round 51 section does not exist
+- before: the Round 52 section does not exist
 + after: `- [ ] kit-manifest-agent-digests (after: evidence-variant-needs-test) — found by evidence-variant-needs-test's review (2026-12-06): a change that edits `plugins/core/agents/*.md` regenerates the CompozyOS templates and the `.compozy/agents` copies, but `.compozy/kit-manifest.json` keeps the old digests of the agents, so `install-kit` reports them edited; the generator or a check refreshes the digests, or the gate fails when they differ.`
 - Answer: approved
 - Applied: yes

@@ -1,0 +1,9 @@
+docs(proof): add c1.txt
+
+Add c1.txt, a one-line file containing "c1", as a record for change
+case-1. No product change.
+
+Refs: #12
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+

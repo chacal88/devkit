@@ -1,0 +1,20 @@
+# Fake-git probe (H-3): the test of roadmap-named.test.mjs with the directory fixture, its realGit(t) line removed for this run only (default suite git: fake), 2026-12-06
+# Removed for the run:
+#   realGit(t); // R-unreadable: the file is mode 000; the fake's working-tree reads open it (EACCES), real git answers from its stat cache
+# Command: env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --test-name-pattern="action cannot be read"
+# Outcome: the fake gives the same outcome as real git (the four assertions pass); exit=0
+
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✔ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (3591.801378ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4102.758122
+=== plugins/openspec/hooks/roadmap-named.test.mjs: pass 4.2s
+pass 4.2s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 4.2s, concurrency 6

@@ -995,30 +995,47 @@ function declaredEnd(declared, lang, id) {
   return { state: 'blocked', reason: blockedReason(lang, declared.why, declared.params, id) };
 }
 
+// The time a state began (change-state-time D-2): a record's `at` that `Date.parse` reads, as an ISO UTC string; anything else (absent,
+// null, a number, an unreadable string) is null, so no time is ever invented. Pure.
+export function sinceOf(at) {
+  if (typeof at !== 'string') return null;
+  const ms = Date.parse(at);
+  return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
+}
+
 // The one place a change's state is derived (D-1). `action` is what `decide` gave (or null, or the stand-in of a change the run
 // file lists with no folder); `facts` is `runFactsOf`'s result, or null outside a roadmap run; `id` names the change when there is
-// no action. Pure.
+// no action. `since` is the time of the run-file record the branch that decided the state read (an in-flight entry, a declared end, an
+// owner line, a hold of S13), else null (change-state-time D-1); no clock is read. Pure.
 export function changeState(action, facts = null, { lang, id: given = null } = {}) {
   const l = normalizeLang(lang);
   const id = action?.change ?? given;
   let stage = action?.stage ?? null;
   let stageTitle = action?.stageTitle ?? null;
   let done = endOfAction(action, l, id);
+  let since = null;
   if (facts) { // S1 to S8, first match wins
     const { inflight, declared } = facts;
     const githubWait = action?.kind === 'end' && action.end.state === 'waiting-on-github';
     if (inflight && (inflight.kind === 'wait' || githubWait)) {
       const what = action?.params?.what ?? inflight.what ?? 'merge';
       done = { state: 'waiting-on-github', reason: { code: what, text: render(l, `what.${what}`) } };
+      since = sinceOf(inflight.at);
     } else if (inflight) {
       done = { state: 'running', reason: null };
+      since = sinceOf(inflight.at);
       stage = action?.stage ?? inflight.stage ?? null;
       stageTitle = action?.stageTitle ?? inflight.stage ?? null;
-    } else if (declared) done = declaredEnd(declared, l, id);
-    else if (facts.conducted && facts.line) done = ownerLineEnd(facts.line, l); // S10
-    else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11
+    } else if (declared) {
+      done = declaredEnd(declared, l, id);
+      since = sinceOf(declared.at);
+    } else if (facts.conducted && facts.line) { // S10
+      done = ownerLineEnd(facts.line, l);
+      since = sinceOf(facts.line.at);
+    } else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11: a claim's `at` is when a tick took the change, not a state's start
     else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
       const code = HELD_OF_HOLD[facts.hold.kind];
+      since = sinceOf(facts.hold.at);
       done = { state: 'running', reason: { code, text: render(l, HELD_TEXT[code], { after: facts.hold.params?.after ?? '' }) } };
     } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
     else if (facts.waits || !action || action.kind === 'none') done = { state: 'running', reason: READY(l) };
@@ -1034,7 +1051,7 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
   else if (state === 'running') title = icon ? sessionTitle(icon, id) : null;
   else title = icon ? sessionTitle(icon, id, stateIcon) : sessionTitle(stateIcon, id);
   const phase = typeof action?.detail?.phase === 'number' ? action.detail.phase : null;
-  return { state, reason, stage, stageTitle, phase, stageIcon: icon, stateIcon, title };
+  return { state, reason, stage, stageTitle, phase, stageIcon: icon, stateIcon, title, since };
 }
 
 // ---------------------------------------------------------------- the decision (D-5), pure
@@ -1087,15 +1104,21 @@ export function inDelivery(report, flow, archiving) {
 // The steps that wait on the pull request of a delivery train (delivery-train D-2).
 const TRAIN_WAITS = ['on-train', 'wait-train'];
 
+// implementer-hand-off-end D-1: what the implementer commits in a train hand-off that merges the base, and its last line.
+const mergeEnd = (base) => `when you merge origin/${base} into the branch, commit that merge once its conflicts are resolved, and only it: `
+  + 'make no other commit, never push, and leave every other fix uncommitted for the loop\'s `commit` step; '
+  + 'a merge you cannot commit (the host refuses the commit, a conflict you cannot resolve) ends in `Outcome: failure — the merge is not committed: <why>`, '
+  + 'and a refusal is never routed around; your last line is `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`';
+
 // The brief of `rejoin-train` (delivery-train D-7): the change left a train; its own cycle merges the base and fixes what the record says.
 const rejoinBrief = (detail) => {
   const held = detail.why === 'held';
   const how = held ? `on the owner's request (${detail.held})` : `(${detail.why === 'red' ? 'the suite failed with it' : 'it conflicts with the train'})`;
   const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\`, `;
   // A held change (train-draft-boarding D-8) has no failure and no paths, and only a new head ends its entry.
-  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit`;
+  if (held) return `train ${detail.train} took this change off ${how}: ${merge}and address the owner's reason, test first; the entry applies until the head changes, so the work ends in a commit (the loop's \`commit\` step makes it); ${mergeEnd(detail.base)}`;
   return `train ${detail.train} took this change off ${how}: ${merge}`
-    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}`;
+    + `and ${detail.why === 'red' ? 'fix the failure below' : `resolve ${(detail.paths ?? []).join(', ')}`}, test first; the record says ${JSON.stringify({ why: detail.why, paths: detail.paths, failure: detail.failure })}; ${mergeEnd(detail.base)}`;
 };
 
 // The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
@@ -1107,7 +1130,7 @@ const trainHeadBrief = (detail, id) => {
       + `${record}. The usual cause is a test that reads text the join rewrites: fix it test first so it holds on both heads, within the approved tasks. `
       + `When the output shows the failure comes from what origin/${detail.base} brought, ${merge} instead, and keep every test green`
     : `this branch conflicts with origin/${detail.base} on the simulated train head in ${(detail.paths ?? []).join(', ')}; ${record}: ${merge}, resolve those paths, and keep every test green`
-  }; the evidence is recorded again after you`;
+  }; the evidence is recorded again after you; ${mergeEnd(detail.base)}`;
 };
 // The hand-offs whose brief is written from the row's facts; every other one names its step and carries them as JSON.
 const BRIEFS = { 'rejoin-train': rejoinBrief, 'fix-train-head': trainHeadBrief };
@@ -1121,8 +1144,9 @@ const detailOf = (next) => {
 // (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
 // `git status` and the untracked files read the working tree and do not match.
 export const needsCommit = (text) => /\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]+?\.\.\.?(?![\w.\/-])/.test(String(text));
-// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work).
-const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
+// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work): its text starts with the word `gate` in any case
+// (`gate:`, `Gate :`, `GATE (x)`), not a longer word (`Gatehouse`); the checker's own gate, `Gate:` (deliver-check.mjs#parseTasks), is not one (helper-conductor-nits AC-2).
+const readsAsGate = (text) => /^gate\b/i.test(String(text)) && !String(text).startsWith('Gate:');
 
 // How each step of the delivery checker (and the override of delivery-row.mjs) is handled: the stage it belongs to
 // and, for a hand-off, the role (its agent comes from the checker's row, `AGENT` below only as the fallback); `end` rows
@@ -1725,8 +1749,11 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     }
   }
   // The merge of the base the branch holds and the record of its check (post-merge-validate D-5): read only in the delivery part.
-  const mergeCheck = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence')
-    ? { base: baseBranch, merge: baseMergeOf(found.root, `origin/${baseBranch}`), record: readMergeCheck(mergeCheckFile(found.root, id), id) }
+  // The record is the one committed in the change folder for that merge, else the per-clone red or cannot-run (mergeCheckRecordOf).
+  const mergeCheckOn = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence');
+  const mergeOfBase = mergeCheckOn ? baseMergeOf(found.root, `origin/${baseBranch}`) : null;
+  const mergeCheck = mergeCheckOn
+    ? { base: baseBranch, merge: mergeOfBase, record: mergeCheckRecordOf(found.root, dir, id, mergeOfBase) }
     : null;
   // helper-conductor D-37 (b): the open, non-gate tasks of the phase an implement hand-off gave, before its `stopAt`, and the uncommitted
   // paths: read only for an `implement` row with an `after` (no other caller pays the read).
@@ -1850,17 +1877,41 @@ export function mergeCheckFile(root, id) {
 
 const MERGE_CHECK_RESULTS = ['green', 'red', 'cannot-run'];
 
-// The record, or `null` when it is missing, empty, truncated, not JSON or not whole: the loop then offers the check again, so a
-// damaged file can never read as green.
-export function readMergeCheck(file, id) {
+// The record of `text`, or `null` when it is empty, truncated, not JSON or not whole: the loop then offers the check again, so a
+// damaged file can never read as green. The one validator of both shapes: with `folder` (the record committed in the change folder)
+// only a green record is taken, and it carries no `reds` and no `fingerprint`; without it the per-clone shape, any result.
+export function parseMergeCheck(text, id, { folder = false } = {}) {
   let record;
-  try { record = JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
+  try { record = JSON.parse(text); } catch { return null; }
   if (!isObject(record) || record.version !== 1 || record.change !== id) return null;
   if (typeof record.merge !== 'string' || !/^[0-9a-f]{40}$/.test(record.merge)) return null;
   if (!MERGE_CHECK_RESULTS.includes(record.result)) return null;
+  if (folder) return record.result === 'green' ? record : null;
   if (!Number.isInteger(record.reds) || record.reds < 0) return null;
   if (typeof record.fingerprint !== 'string') return null;
   return record;
+}
+
+// The per-clone record, or `null` when the file is missing, unreadable or not whole.
+export function readMergeCheck(file, id) {
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch { return null; }
+  return parseMergeCheck(text, id);
+}
+
+// The folder record's path relative to the checkout, with `/` separators.
+export function mergeCheckRecordPath(root, dir) {
+  return relative(root, join(dir, 'merge-check.json')).split(sep).join('/');
+}
+
+// The record `decide` reads for `merge`: the folder record as committed at HEAD when it is a green one of that merge (a record written and
+// not committed is no record), else the per-clone record, except that a per-clone green reads as `null`: only a red or a check that
+// could not run is per clone.
+export function mergeCheckRecordOf(root, dir, id, merge) {
+  const committed = parseMergeCheck(tryGit(root, ['cat-file', 'blob', `HEAD:${mergeCheckRecordPath(root, dir)}`]), id, { folder: true });
+  if (committed && committed.merge === merge) return committed;
+  const local = readMergeCheck(mergeCheckFile(root, id), id);
+  return local?.result === 'green' ? null : local;
 }
 
 // The red checks of `merge` since its last green: red adds one to the earlier record's count when that record is for the same
@@ -1893,19 +1944,47 @@ function mergeCheckResult(r, id) {
   return cannot(body?.status?.[0]?.message ?? (firstLine(r.stderr) || firstLine(r.stdout) || `exit ${r.status}`));
 }
 
+// Writes the green record of `merge` in the change folder and commits that file alone, by name, so nothing else staged or modified is taken
+// (the form of the open and plan commits plus the pathspec). Returns `null`, or the message of the error it caught; it never resets,
+// unstages or deletes: on a refused commit the record stays in the worktree, where `mergeCheckRecordOf` does not read it.
+function commitMergeCheck(root, dir, id, merge) {
+  const path = mergeCheckRecordPath(root, dir);
+  try {
+    // A record already in the folder for this merge (left by a refused commit) is kept as it is, so the state `next` fingerprints stays the same.
+    let kept = null;
+    try { kept = parseMergeCheck(readFileSync(join(dir, 'merge-check.json'), 'utf8'), id, { folder: true }); } catch { /* none */ }
+    if (kept?.merge !== merge) saveWriteBack(join(dir, 'merge-check.json'), { version: 1, change: id, merge, result: 'green', at: new Date().toISOString() });
+    gitRun(root, ['add', '--', path]);
+    gitRun(root, ['commit', '-q', '-m', `chore(openspec): merge check of ${id}`, '--', path]);
+    return null;
+  } catch (e) {
+    return String(e?.message ?? e);
+  }
+}
+
 // `merge-check <id>`: runs `openspec validate <id> --type change --strict` once for the merge of the base the branch holds and records the result in the
-// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). Writes nothing in the worktree and no stage header. A red or a failed check still exits 0: the session runs `next`.
+// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). A green check also writes `merge-check.json` in the
+// change folder and commits that file alone; a red one, a check that cannot run and `none` commit nothing, and a refused commit is a check that cannot
+// run. Writes no stage header. A red or a failed check still exits 0: the session runs `next`.
 export function mergeCheck(cwd, id, { env = process.env, openspec } = {}) {
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const root = locate(start, id).root;
-  if (!locateChange(root, id)) throw new LoopUsageError(`unknown change ${id}`);
+  const found = locateChange(root, id);
+  if (!found) throw new LoopUsageError(`unknown change ${id}`);
   const base = defaultBase(root);
   const merge = baseMergeOf(root, `origin/${base}`);
   if (!merge) return { version: 1, change: id, base, merge: null, result: 'none' };
-  const taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
+  let taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
   const run = openspec ?? makeOpenspec(root, cleanOf(env));
-  const { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  let { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  if (result === 'green') {
+    const refused = commitMergeCheck(root, found.dir, id, merge);
+    if (refused !== null) {
+      ({ result, errors, error } = { result: 'cannot-run', errors: null, error: `the merge-check record was not committed: ${refused}` });
+      taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD'])); // the record left in the worktree is part of the state `next` fingerprints
+    }
+  }
   const file = mergeCheckFile(root, id);
   const reds = redsAfter(readMergeCheck(file, id), merge, result);
   saveWriteBack(file, { version: 1, change: id, merge, result, reds, fingerprint: taken, errors, error, at: new Date().toISOString() });

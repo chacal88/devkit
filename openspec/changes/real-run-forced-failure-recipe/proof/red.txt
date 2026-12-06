@@ -1,0 +1,58 @@
+start plugins/openspec/hooks/forced-failure-recipe.test.mjs
+=== plugins/openspec/hooks/forced-failure-recipe.test.mjs
+✖ forced-failure-recipe AC-1 CONTRIBUTING.md states the recipe and that chmod and chflags do not force a failure (16.984747ms)
+✖ forced-failure-recipe AC-2 the devkit and devkit-lite tasks templates carry one comment line pointing to the recipe (1.472026ms)
+✔ forced-failure-recipe AC-3 a text that loses any key phrase is reported (3.007026ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 335.806848
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/forced-failure-recipe.test.mjs:46:1
+✖ forced-failure-recipe AC-1 CONTRIBUTING.md states the recipe and that chmod and chflags do not force a failure (16.984747ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/real-run-forced-failure-recipe/plugins/openspec/hooks/forced-failure-recipe.test.mjs:48:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/forced-failure-recipe.test.mjs:52:1
+✖ forced-failure-recipe AC-2 the devkit and devkit-lite tasks templates carry one comment line pointing to the recipe (1.472026ms)
+  AssertionError [ERR_ASSERTION]: plugins/openspec/schemas/devkit/templates/tasks.md
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/real-run-forced-failure-recipe/plugins/openspec/hooks/forced-failure-recipe.test.mjs:56:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/forced-failure-recipe.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/forced-failure-recipe.test.mjs
+suite: 1 files, 3 tests, 1 pass, 2 fail, 0.5s, concurrency 6

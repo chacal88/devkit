@@ -1,0 +1,72 @@
+start plugins/openspec/hooks/deliver-check-records.test.mjs
+=== plugins/openspec/hooks/deliver-check-records.test.mjs
+✔ release-note AC-2 row N7: without origin/<base> the release is never judged and the reason names the fetch (410.691992ms)
+✔ release-note AC-12 row A1: a note changed after the approval asks the owner again, with no task ticked and with tasks ticked (774.670617ms)
+✔ release-note AC-12 row A1: a note added after an approval that recorded none asks the owner again (149.797301ms)
+✔ release-note AC-12 row A1: a change with no note keeps its approval object and its steps, with or without the key (415.810569ms)
+✔ release-note AC-12 approval: approvalState reads devkit.release_tag itself, and a folder outside a project gets no note keys (89.929884ms)
+✔ release-note AC-4 staleness: the step's commit leaves the evidence and the approved reviews current (505.967942ms)
+✔ release-note AC-5 staleness: a commit that numbers the ADR and also edits a sentence stales the records naming the file (200.787288ms)
+✔ release-note AC-5 staleness: a citation changed to another ADR's number stales the records, the masked text differs (387.501577ms)
+✔ release-note AC-4 staleness: a test literal renumbered by hand stales the evidence (270.040882ms)
+✔ release-note AC-4 staleness: a rejected review stays stale across the step's commit, an approved one does not (208.208059ms)
+✔ release-note AC-4 staleness: an approved review with an undisposed [important] finding is stale across the step's commit (244.050058ms)
+✔ release-note AC-4 staleness: an approved review with a refuted finding is current across the step's commit (121.655424ms)
+✔ release-note AC-4 staleness: a change with no note is judged as before, the same commit stales its records (99.58699ms)
+✔ release-note AC-4 staleness: the step run again after the base numbered another ADR renumbers the change's record and leaves the records current (2027.075623ms)
+✔ release-note AC-4 staleness: the step run on a merge by hand holding two records numbered 0002, the base citing its own in the step's form on the line of the change's, leaves the records current (1479.945473ms)
+✔ release-note AC-5 staleness: a citation a person changes on a merge by hand holding two records numbered 0002 still stales the records (1296.723848ms)
+✔ release-note AC-4 staleness: a consumer's step commit leaves tasks, acceptance and approved reviews current (705.198008ms)
+✔ release-note AC-5 staleness: a citation of the change's own record moved to another record's number on the base merge still stales (1234.246898ms)
+✔ branch-numbering-line-rule AC-1 AC-2 AC-3 AC-4 R1 releaseEditOf: the step's numbering of files that already quoted the number is no edit, any other change of them is one (952.127737ms)
+✔ branch-numbering-line-rule AC-1 AC-2 AC-4 R2 staleness: the step leaves the evidence and the reviews current over a file that quoted the number, a hand commit that also changes it stales them (1239.80873ms)
+✔ release-note AC-4 staleness: without the setting the same commit stales the records (127.442018ms)
+✔ coordinator-loop-fixes AC-1 T13 readDeclared: a missing file gives no steps and no error (1.045013ms)
+✔ coordinator-loop-fixes AC-1 T14 readDeclared: an empty file gives no steps and an error (1.43959ms)
+✔ coordinator-loop-fixes AC-1 T15 readDeclared: unparsable JSON, a non-object, version 2 and a non-array steps each give an error (4.624935ms)
+✔ coordinator-loop-fixes AC-1 T16 readDeclared: an entry with an unknown key is skipped, the others kept (2.151479ms)
+✔ coordinator-loop-fixes AC-7 T32 nextStep: FAIL (round 2/2) with a current rejection and a limit of 3 is fixed, not a deadlock (3.270847ms)
+✔ coordinator-loop-fixes AC-7 T33 nextStep: with a limit of 3 the rejected review, stale after the fix, runs as round 3 with its limit (1.992348ms)
+✔ coordinator-loop-fixes AC-7 T34 nextStep: FAIL (round 3/3) with a current rejection is the deadlock, after round 3 (1.924703ms)
+✔ coordinator-loop-fixes AC-7 T35 nextStep: with no roundLimit a review after round 1 carries no limit key, and the deadlock says round 2 (1.897728ms)
+✔ coordinator-loop-fixes AC-7 T37 collectState: the round limit counts only the review-scope rounds the owner authorized (398.202978ms)
+✔ coordinator-loop-fixes AC-7 T113 REVIEW_ROUNDS is the review ceiling of both shipped flows (1.573771ms)
+✔ coordinator-loop-fixes AC-7 T141 collectState: an uncommitted declared.json is no plan fix but still a dirty change folder (230.270826ms)
+✔ coordinator-loop-fixes AC-8 T51 planDigest: ticking a task ([x], [X], [ x]) leaves it equal (32.599692ms)
+✔ coordinator-loop-fixes AC-8 T52 planDigest: an edit of design.md, of proposal.md, of a spec delta, and a new task line each change it (27.464281ms)
+✔ coordinator-loop-fixes AC-8 T53 planDigest: evidence.md, review.md, reviews/x.md and declared.json leave it equal (5.466908ms)
+✔ coordinator-loop-fixes AC-8 T54 planDigest: a missing design.md and an empty one differ; no specs/ folder adds nothing (8.733874ms)
+✔ coordinator-loop-fixes AC-8 T55 planRevision: no - Plan: line gives changed false; an equal one false; a different one true (10.487031ms)
+✔ coordinator-loop-fixes AC-8 T56 nextStep: a started change whose approval records another plan stops for the approval, with its plan (8.692953ms)
+✔ coordinator-loop-fixes AC-8 T94 nextStep on a devkit-lite change: state.plan is null and no stop-plan-approval is given (120.605096ms)
+✔ coordinator-loop-fixes AC-9 T62 parseTasks: Conductor: at the start is marked; mid-sentence is not; a Gate: task is not (3.356205ms)
+✔ coordinator-loop-fixes AC-9 T63 readPhases: conductor lists the open marked ids; [] when none (32.530661ms)
+✔ coordinator-loop-fixes AC-9 T64 nextStep: a phase whose first open task is marked gives conductor-task with the leading marked ids (2.077169ms)
+✔ coordinator-loop-fixes AC-9 T65 nextStep: an unmarked task before a marked one gives implement with stopAt (3.419971ms)
+✔ coordinator-loop-fixes AC-9 T66 nextStep: no marked task gives implement with exactly { phase } (0.69591ms)
+✔ coordinator-loop-fixes AC-9 T67 an unticked marked task holds the gate and is listed unticked by tasksItem; ticked, the gate follows (41.853579ms)
+✔ coordinator-loop-fixes AC-18 T125 headInBase: a head equal to or behind origin/main is in the base; a head of its own, or no head, base or ref, is not (171.544284ms)
+✔ coordinator-loop-fixes AC-18 T126 ownFiles with the head in the base is null, as before; with the head ahead it is the own-files object (105.251191ms)
+✔ coordinator-loop-fixes AC-18 T131 prItem (merge): a merged pull request on a branch advanced into the base is met; a head of its own still blocks (230.891539ms)
+✔ coordinator-loop-fixes AC-12 T74 pr-verifier.md names the proof/ folder and no longer says "the only file you write" (1.123773ms)
+✔ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (117.06473ms)
+✔ evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant (22.72951ms)
+✔ evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record each variant in one row with the worst result (15.229951ms)
+✔ selective-tests-by-map-2 AC-4 T-27 ownDiffPaths is the committed diff off the base, the release files out (119.89884ms)
+✔ selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives the committed and the dirty paths together, release files out, sorted (1051.01569ms)
+✔ selective-tests-by-map-2 AC-4 T-27 branchOwnPaths of a head inside origin/<base> is the dirty paths only (1662.347024ms)
+✔ selective-tests-by-map-2 AC-4 T-27 branchOwnPaths gives its reason when no base branch, no origin/<base>, no commit or no merge base (2498.967006ms)
+✔ review-owner-rounds AC-3 the owner command reads declared.json as readDeclared does (19.466314ms)
+✔ review-owner-rounds AC-1 readReviewMd reads the section's own Consensus line, not the owner's words (53.624479ms)
+ℹ tests 58
+ℹ suites 0
+ℹ pass 58
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20903.474793
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: pass 21.1s
+pass 21.1s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 58 tests, 58 pass, 0 fail, 21.1s, concurrency 6
+records exit 0

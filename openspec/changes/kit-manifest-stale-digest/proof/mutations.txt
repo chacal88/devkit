@@ -1,0 +1,30 @@
+L1 removed (its problems.push, on the line holding: ${MANIFEST}: missing`)
+✖ kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it
+suite: 1 files, 9 tests, 8 pass, 1 fail, 8.9s, concurrency 3
+
+L2 removed (its problems.push, on the line holding: cannot be read (${e.message}))
+✖ kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it
+suite: 1 files, 9 tests, 8 pass, 1 fail, 9.0s, concurrency 3
+
+L3 removed (its problems.push, on the line holding: : missing, ${MANIFEST} records)
+✖ kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it
+suite: 1 files, 9 tests, 8 pass, 1 fail, 7.8s, concurrency 3
+
+L4 removed (its problems.push, on the line holding: records ${recorded}, the file is)
+✖ kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing
+✖ kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent
+suite: 1 files, 9 tests, 7 pass, 2 fail, 9.2s, concurrency 3
+
+L5 removed (its problems.push, on the line holding: is missing, its template is)
+✖ kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role
+suite: 1 files, 9 tests, 8 pass, 1 fail, 9.9s, concurrency 3
+
+L6 removed (its problems.push, on the line holding: differs from its template)
+✖ kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent
+✖ kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer
+suite: 1 files, 9 tests, 7 pass, 2 fail, 7.0s, concurrency 3
+
+L7 removed (its problems.push, on the line holding: has no entry for the agent)
+✖ kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role
+suite: 1 files, 9 tests, 8 pass, 1 fail, 8.5s, concurrency 3
+
