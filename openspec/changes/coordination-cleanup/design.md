@@ -3,7 +3,7 @@
 
 Change: `coordination-cleanup` · Date: 2026-12-05 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
 (why: [proposal.md](proposal.md); requirements: [requirements.md](requirements.md); record:
-`docs/adr/coordination-cleanup.md`, ADR [coordination-cleanup]; tasks: [tasks.md](tasks.md)). Plan
+`docs/adr/0049-coordination-cleanup.md`, ADR 0049; tasks: [tasks.md](tasks.md)). Plan
 base: the branch at `e6493c37` on `origin/main` `34c1fdf5` (train 49). Every line number below is read
 at that base; the implementer finds each passage by its quoted text, not by its number.
 
@@ -17,7 +17,7 @@ See proposal.md, Why. The facts that shape the approach, each read at the base:
   worktree: found.root }, { state, report: delivered })`, inside a `try` whose `catch` gives
   `{ error }`) and `:2049`. `listWorktrees` is `deliver-check.mjs:238`'s, re-exported. The train loop
   (`train-loop.mjs`) does not import it, and the CompozyOS kit only exposes it as a `devkit-kit`
-  subcommand (ADR [coordination-cleanup], decision 3).
+  subcommand (ADR 0049, decision 3).
 - `change-loop.mjs` never outputs a row's `actor`: `detailOf` (`:1109-1112`) drops `actor`, `agent`,
   `askable` and `blockedState`, and the loop reads `next.agent` for the hand-off.
 - Test files import the live part directly: 11 suite files import `actorOf`, `deliveryStep`,
@@ -92,7 +92,7 @@ mechanical resolution above); the imports of the dead part (`readFileSync`, `exi
 `parseRoadmap`, `readValue`, `schemaFile`, `readTrainSetting`, `listRoadmapsAt`, `afterIdOf`,
 `readRepoSettings`, `FlowUsageError`, and the other `deliver-check.mjs` names) are not carried.
 
-Alternatives: into `deliver-check.mjs` (rejected by ADR [coordination-cleanup] decision 3: it is the
+Alternatives: into `deliver-check.mjs` (rejected by ADR 0049 decision 3: it is the
 consumer CI boundary); keep `conduct-check.mjs` as a re-export shim (rejected, decision 2).
 
 ### D-2 `change-loop.mjs` imports
@@ -306,7 +306,7 @@ Kept, with its four comparisons on live copies:
 
 Why `deliver-check.mjs#locateChange` for `NOT_IDS`: it is the rule that turns an id into a change
 folder, which is what the panel's `isChangeId` guards; it lives in the same pack and file as the other
-two comparisons; and `deliver-check.mjs` stays whole (ADR [coordination-cleanup], decision 4). The
+two comparisons; and `deliver-check.mjs` stays whole (ADR 0049, decision 4). The
 other live copy, `plugins/compozy/skills/screen-design/scripts/screens-check.mjs:210`, is a CLI
 argument rule of another pack.
 
@@ -420,7 +420,7 @@ and `.claude-plugin/marketplace.json` (same text):
   `conduct-check.mjs` and `deliver-check.mjs` as the next-step oracle: round 24 (`coordination-cleanup`)
   removed `conduct-check.mjs`, whose delivery row moved to `delivery-row.mjs`, and kept
   `deliver-check.mjs` whole as the delivery checker the change loop asks, the `--ci` check and the file
-  consumer CI downloads (ADR [coordination-cleanup])." The ticket-lock row (`:391`) says
+  consumer CI downloads (ADR 0049)." The ticket-lock row (`:391`) says
   `(removed with the session per change, ADR 0044)` in place of `(exists, ADR 0021)`. Section 10's
   Claude bullet (`:453-466`) says that a roadmap run is conducted by one scheduled task with no session
   per change since ADR 0044, that the session per change of ADR 0014 and the run's ticket of ADR 0021
@@ -492,24 +492,24 @@ and `.claude-plugin/marketplace.json` (same text):
 - ADR Notes, each the first paragraph under `## Context`, `Note (coordination-cleanup, <the day of the
   edit>): ...`, Status lines unchanged:
   - 0006: the child-session rows, session prefixes and dispatch of `conduct-check.mjs` are removed
-    with the file in round 24 (ADR [coordination-cleanup]); the Decision is unchanged as a record.
+    with the file in round 24 (ADR 0049); the Decision is unchanged as a record.
   - 0009: the `devkit-kit conduct-check` subcommand is removed; the kit reaches the delivery checker
-    through the change loop's delivery row (ADR [coordination-cleanup]).
+    through the change loop's delivery row (ADR 0049).
   - 0010: decision 7's table is closed: `conduct-check.mjs` and the old pane are removed in round 24,
-    the delivery row is `delivery-row.mjs`, and `deliver-check.mjs` stays (ADR [coordination-cleanup],
+    the delivery row is `delivery-row.mjs`, and `deliver-check.mjs` stays (ADR 0049,
     decision 4). The Note must not contain `ADR 0001 let devkit coordinate`
     (`change-loop-compozy.test.mjs:356` slices at it).
   - 0024: decision 1's "through `conduct-check`, `deliver-check`" reads "through `delivery-row.mjs`,
-    `deliver-check`" (ADR [coordination-cleanup]); and the header gains
-    `- Amended by ADR [coordination-cleanup] (coordination-cleanup.md)` after the existing
+    `deliver-check`" (ADR 0049); and the header gains
+    `- Amended by ADR 0049 (coordination-cleanup.md)` after the existing
     `- Amended by ADR 0043 ...` line.
   - 0042: the old pane's files, fixtures and dead members its Consequences left to round 24 are
-    removed, and the pack's description says read-only panels (ADR [coordination-cleanup]).
+    removed, and the pack's description says read-only panels (ADR 0049).
 - `docs/coordination-design.md:163-166` ("Stages are subagents"): the sentence "The owner likes a parent
   session with grouped child sessions; that stays as an optional way to watch the work in the Claude
   driver if a live test shows it holds (open until that test)." becomes "The owner liked a parent
   session with grouped child sessions; that view and its code were removed in round 24
-  (`coordination-cleanup`, ADR [coordination-cleanup])." (no test reads it: searched for
+  (`coordination-cleanup`, ADR 0049)." (no test reads it: searched for
   `grouped child sessions` and `open until that test`).
 - The search of AC-1 and AC-2 (`proof/search.txt`). Every command below runs from the worktree root
   and searches the working tree, untracked files included (the implementer does not commit, so the new
@@ -844,7 +844,7 @@ that needs a harness revision, and a second panel real run).
   ran them (its tasks, phase gates).
 
 **Dependencies.** `coordination-panels` (archived; ADR 0042) and `compozy-driver` (archived; ADR 0024)
-delivered the replacements; ADR [coordination-cleanup] (decisions.md) holds the decisions; ADR 0034 the
+delivered the replacements; ADR 0049 (decisions.md) holds the decisions; ADR 0034 the
 release at merge; ADR 0046 the `train head` row.
 
 ## Authorized fourth readiness round
