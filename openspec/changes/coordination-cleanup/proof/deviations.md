@@ -19,3 +19,12 @@ header comment, which still said the module covers "the change folders (design D
 reworded to name what the module still holds: where the panel is on, which checker runs, and what the
 project's configuration and the branch say. Comment lines only. Decided by the approver of the plan.
 `project.ts` is already in the file list of `design.md`.
+
+## 3. The allowed list of search S-1 (D-12, task 5.5)
+
+On 2026-12-05, after phase 5 ran the searches, S-1 also hit four lines of
+`docs/coordination-design.md` that D-12 itself dictates, while its list of allowed files omitted the
+page, so the check of task 5.5 could not pass as written. The approver of the plan decided to correct
+the plan rather than record a deviation only: `design.md` D-12 and `tasks.md` 5.5 now name the page,
+seven files instead of six. No behaviour, test or page text changes. `proof/search.txt` is the run
+made before the correction and shows the same four hits.

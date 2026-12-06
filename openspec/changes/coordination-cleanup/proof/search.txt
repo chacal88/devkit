@@ -67,3 +67,9 @@ file was removed; none says it exists, ships or stays. D-12's claim "after phase
 files can remain" is false for this page. Task 5.5 is left unticked for the coordinator to decide.
 
 Unexpected hits: S-1 docs/coordination-design.md:359, S-1 docs/coordination-design.md:360, S-1 docs/coordination-design.md:507, S-1 docs/coordination-design.md:573
+
+## Closed, 2026-12-05
+
+The approver corrected the plan: D-12 and task 5.5 now list `docs/coordination-design.md` among the
+allowed files of S-1, for the four lines above (`proof/deviations.md`, point 3). With that list every
+hit of S-1 to S-4 is an allowed one.

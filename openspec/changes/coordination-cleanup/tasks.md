@@ -212,10 +212,10 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   paragraphs and the one header line (the new record is the decisions stage's, not this task's), and
   the ADR readers of D-12's file list run alone pass (AC-7).
 - [x] 5.4 `python3 scripts/check.py`. Check: exit 0 (AC-7).
-- [ ] 5.5 The searches S-1 to S-4 of D-12, each run from the worktree root with the exact command
+- [x] 5.5 The searches S-1 to S-4 of D-12, each run from the worktree root with the exact command
   written there (`git grep ... --untracked ...` with the full exclusion list), into
   `proof/search.txt`: each command, its whole output, and for each hit the allowed entry it matches;
-  then `proof/consumer-ci.txt` of 2.6 re-run on this tree. Check: S-1 hits only the six allowed files
+  then `proof/consumer-ci.txt` of 2.6 re-run on this tree. Check: S-1 hits only the seven allowed files
   of D-12 on the named lines, S-2 only `plugins/panel/hooks/fixtures/proposal.ts`, S-3 nothing, S-4
   only `plugins/panel/hooks/register.tsx:16`; any other hit fails the task (AC-1, AC-2, AC-8).
 - [x] 5.6 Real runs R-1 (again, on the final tree), R-3, R-4, R-5 and R-6 of D-14, each into its proof

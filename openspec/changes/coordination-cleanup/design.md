@@ -525,9 +525,11 @@ and `.claude-plugin/marketplace.json` (same text):
     `plugins/openspec/hooks/release-note.test.mjs` (G-14's test, which names `./conduct-check.mjs` as
     a specifier that must be absent), `plugins/compozy/kit/scripts/devkit-kit.test.mjs` (G-15's test
     name and argument), `plugins/panel/hooks/panel.test.tsx` (the comment `:6` and the test name
-    `:461`) and `plugins/panel/hooks/fixtures/proposal.ts` (captured text). Run at the base: 51 files
-    hit, each one deleted by this plan or edited by a named task (the file list), so after phase 5 only
-    the six allowed files can remain, each only on the lines named.
+    `:461`), `plugins/panel/hooks/fixtures/proposal.ts` (captured text) and
+    `docs/coordination-design.md` (the four lines this decision dictates, each saying the module was
+    removed: two of the section 8 sentence, the end of section 11 and the `conduct-check.mjs` table
+    row). Run at the base: 51 files hit, each one deleted by this plan or edited by a named task (the
+    file list), so after phase 5 only the seven allowed files can remain, each only on the lines named.
   - S-2 (AC-1, the removed panel files, matched on a path boundary so `stage-detail.ts` does not
     count):
     `git grep -n -I --untracked -E -e '(^|[^A-Za-z0-9_-])(pane\.tsx|commands\.ts|conducted\.ts|report\.test\.tsx|detail\.ts|steps\.ts|report\.ts|sessions\.ts|change\.ts|deliver\.ts|deliver-open\.ts|messages\.ts|tasks\.ts|worktrees\.ts)([^A-Za-z0-9_]|$)' X`.
