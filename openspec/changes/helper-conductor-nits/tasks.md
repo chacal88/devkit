@@ -463,7 +463,7 @@ helper of `test-suite.test.mjs` imports `writeFileSync` and `readFileSync` (read
   `plugins/` and no file under `docs/` or `scripts/`; output saved as `proof/diff-scope.txt` (AC-5).
 - [x] 2.7 Run `openspec validate helper-conductor-nits --type change --strict` and `claude plugin validate .`.
   Check: both exit 0, outputs saved as `proof/validate.txt` (AC-1, AC-2).
-- [ ] 2.8 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
+- [x] 2.8 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
   green, under the run rules above, output saved as `proof/gate-own-files.txt`; no
   `selected the whole suite` line. Each part is its own `pass` row in `evidence.md`, the own-files
   row with the run's `selected` lines and `suite:` line (AC-1, AC-2, AC-3, AC-4, AC-5).
