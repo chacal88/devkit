@@ -1,6 +1,7 @@
 # ADR [tick-firing-in-another-folder]: The tick's prompt hook refuses its own firing in a session outside the project its prompt names, when that project chose devkit
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-06, typed in the session of change tick-firing-in-another-folder, answering the ADR acceptance the coordinator had relayed (the coordinator also relayed `3 - aceito`, typed in its own session): the whole message, `aprovo`
 - Date: 2026-12-06
 - Change: tick-firing-in-another-folder
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
