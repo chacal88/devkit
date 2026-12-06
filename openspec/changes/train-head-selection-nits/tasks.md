@@ -21,14 +21,14 @@ with a comment naming invariant, layer and suite.
 
 ## 1. The map
 
-- [ ] 1.1 In `scripts/test-map.json`, add `delivery-train-after`, `delivery-train-archives`, `delivery-train-depart`, `delivery-train-next` `.test.mjs` to `files["plugins/openspec/hooks/train-head.mjs"]`, in sorted position. Leave `direct` as is.
+- [ ] 1.1 In `scripts/test-map.json`, add the `delivery-train-*` tests of the `train-loop.mjs` key (the seven after the last merge of the base) to `files["plugins/openspec/hooks/train-head.mjs"]`, in sorted position. Leave `direct` as is.
 - [ ] 1.2 Red first, then green with 1.1: in `test-suite.test.mjs`, one case beside the repository-map case (`selective-tests-by-map-2 AC-9 AC-2 T-16`) reads the repository's map and asserts `files[release-merge.mjs]` includes `train-head.test.mjs`, and every test of `files[train-loop.mjs]` is in `files[train-head.mjs]`.
 
 ## 2. One filter of a join's paths
 
 - [ ] 2.1 Red: in `train-head.test.mjs`, a case for `joinPaths` that expects the product paths when some are not release files, every path when all are release files, and `[]` for none. Green: export `joinPaths(conflicts)` from `train-head.mjs` (product = `!RELEASE_FILE.test(p)`; product if any, else all) and make `classifyJoin`'s conflict branch use it.
 - [ ] 2.2 In `train-loop.mjs`, `pathsDetail` takes `named = joinPaths(out?.conflicts ?? [])`; import `joinPaths` from `./train-head.mjs`; drop `RELEASE_FILE` from the `deliver-check.mjs` import if no other line uses it.
-- [ ] 2.3 Run `train-head`, `train-head-gate` and the four `delivery-train-*` files: the existing detail strings (H2, conflict detail cases) pass unedited.
+- [ ] 2.3 Run `train-head`, `train-head-gate` and the seven `delivery-train-*` files: the existing detail strings (H2, conflict detail cases) pass unedited.
 
 ## 3. H3 to behaviour
 
