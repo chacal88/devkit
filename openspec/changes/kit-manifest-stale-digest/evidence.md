@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=1b7062c6ffda13fd0019ad1f8a51d0e870986574 -->
-Commit: 1b7062c6ffda13fd0019ad1f8a51d0e870986574
+<!-- devkit-stage evidence result=passed attempt=2 commit=5c0bef68af08811a0c4174077931b8502dd990ad -->
+Commit: 5c0bef68af08811a0c4174077931b8502dd990ad
 
 # Evidence: kit-manifest-stale-digest
 
@@ -14,6 +14,7 @@ so its seconds are not a timing; `--concurrency=3`, `TMPDIR=/var/tmp`.
 | Gate | Command | Result |
 | --- | --- | --- |
 | selective tests | `node scripts/test-suite.mjs --own-files` | pass: `selected` lines in `proof/gate.txt`: `plugins/compozy/kit/scripts/gen-agents.test.mjs` (by `gen-agents.mjs`, `gen-agents.test.mjs`), `plugins/openspec/hooks/git-seam.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`, `plugins/openspec/hooks/test-suite.test.mjs`, `plugins/openspec/hooks/test-tmp.test.mjs`; every file `pass`; `suite: 5 files, 395 tests, 395 pass, 0 fail, 156.7s, concurrency 3` |
+| selective tests, after the merge of train 67 | `node scripts/test-suite.mjs --own-files` | pass: `selected` lines in `proof/gate-merge67.txt`: `plugins/compozy/kit/scripts/adoption.test.mjs` (by `.compozy/kit-manifest.json`), `plugins/compozy/kit/scripts/gen-agents.test.mjs` (by `gen-agents.mjs`, `gen-agents.test.mjs`), `plugins/compozy/kit/scripts/install-kit.test.mjs` (by `.compozy/kit-manifest.json`), `plugins/openspec/hooks/git-seam.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`, `plugins/openspec/hooks/test-suite.test.mjs`, `plugins/openspec/hooks/test-tmp.test.mjs`, `plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs` (by `.compozy/kit-manifest.json`); every file `pass`; `suite: 8 files, 483 tests, 483 pass, 0 fail, 72.3s, concurrency 3`; load 13.1 at its start, so the seconds are not a timing; `check.py`, `gen-agents --check` and `openspec validate` also green in that file |
 | names and links | `python3 scripts/check.py` | pass: `all checks passed` (in `proof/gate.txt`; run again here, exit 0) |
 | agents up to date | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date` and `.compozy/: 28 files match kit-manifest.json and 21 agents match their templates`; exit 0 (also run again here) |
 | map and kit unchanged | `git diff --exit-code -- scripts/test-map.json .compozy` | pass: exit 0 in `proof/gate.txt` |
@@ -22,6 +23,10 @@ so its seconds are not a timing; `--concurrency=3`, `TMPDIR=/var/tmp`.
 Re-run in this verification: `TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 plugins/compozy/kit/scripts/gen-agents.test.mjs`
 exit 0, `pass` on the file, `suite: 1 files, 34 tests, 34 pass, 0 fail, 30.7s, concurrency 3` (load average 24.72 at the end). The nine
 `kit-manifest-stale-digest` tests all passed. The whole selective gate was not re-run.
+
+After the merge of origin/main (train 67, merge 60df7b2b), which left the real `.compozy/kit-manifest.json` stale after PR 287 changed three agents, the new check caught it. `install-kit.mjs .` was run (only `.compozy/kit-manifest.json` changed) and `copyOfKit()` in `gen-agents.test.mjs` now starts its copies consistent (installed agents equal the templates, every manifest digest recomputed), so the AC-2 whole-output tests no longer depend on the real repo's state; the two real-repo tests (`the repository is up to date` and AC-3) stay as the guard on the real `.compozy/`. The coordinator ran it with one real manifest digest corrupted: the AC-2 tests still passed and only those two real-repo guards failed. That run is not saved as a file; this line reports it as told, not as seen here.
+
+Re-run in this verification (attempt 2): `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exit 0 (`21 CompozyOS agents are up to date`; `.compozy/: 28 files match kit-manifest.json and 21 agents match their templates`); `TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 plugins/compozy/kit/scripts/gen-agents.test.mjs` exit 0, `pass` on the file, `suite: 1 files, 34 tests, 34 pass, 0 fail, 10.0s, concurrency 3` (load average 9.7 at its end).
 
 ### Acceptance criteria
 
