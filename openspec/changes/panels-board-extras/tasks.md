@@ -101,7 +101,7 @@ matches the `:sub` Box only).
   names the counts line under the Now box and the who-owes line after the last board, with their
   figures. No test asserts that bullet's text (searched `plugins/` for its sentences). Check:
   `python3 scripts/check.py` passes.
-- [ ] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-1, AC-4, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
+- [x] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-1, AC-4, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
 
 ## 2. The machine and Open on a card (phase 2)
 
@@ -178,18 +178,18 @@ matches the `:sub` Box only).
   `git diff origin/main -- plugins/panel openspec/changes/panels-board-extras ':(exclude)openspec/changes/panels-board-extras/.openspec.yaml' | grep '^+' | grep -cwF "$(hostname | cut -d. -f1)"`
   prints `0`, and `git ls-files --others --exclude-standard -- plugins/panel openspec/changes/panels-board-extras | xargs grep -lwF "$(hostname | cut -d. -f1)"`
   prints nothing.
-- [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-2, AC-3, AC-5, AC-6, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
+- [x] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-2, AC-3, AC-5, AC-6, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
 
 ## 3. The base merge, the real run and the evidence gate (phase 3)
 
-- [ ] 3.1 Conductor: merge `origin/main` into `panels-board-extras` before the final verify, in the
+- [x] 3.1 Conductor: merge `origin/main` into `panels-board-extras` before the final verify, in the
   order the coordinator set against the siblings (Workflow follow-up). When the merge moves or renames a
   file or helper the plan names, the same commit edits `proposal.md` and `tasks.md`; when it joins a
   guard of this change and one of the base into one condition (the other-machine branch of
   `inProgressRows`, if `change-state-other-machine` landed first), a test for each side lands before the
   next review round. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0 and
   `git status --short` is clean after the merge commit.
-- [ ] 3.2 Conductor: the headless real run (AC-1, AC-2, AC-3, AC-4, AC-6), with the bundled binary as
+- [x] 3.2 Conductor: the headless real run (AC-1, AC-2, AC-3, AC-4, AC-6), with the bundled binary as
   `coordination-panels` ran it: in this worktree, one live session `-p --input-format stream-json
   --output-format stream-json --verbose --plugin-dir <this worktree>/plugins/panel --model haiku`, send
   `/devkit-panel`, then `/devkit-panel status` until its footer says the read landed, then
@@ -206,13 +206,13 @@ matches the `:sub` Box only).
   is the owner's look (Workflow follow-up). Check: the file holds both runs' counts and who-owes lines
   equal to the hand figures, `hostname exit 0` and `first label usable: yes`, and task 2.7's check
   passes on it.
-- [ ] 3.3 The plan and the packs validate (AC-1 to AC-7): `openspec validate panels-board-extras --type
+- [x] 3.3 The plan and the packs validate (AC-1 to AC-7): `openspec validate panels-board-extras --type
   change --strict`, `claude plugin validate .` and the bundled binary's `plugin validate plugins/panel`
   pass, the last one's `calls:` line naming none of the nouns `plugins/panel/README.md` lists as never
   called. Check: each prints valid.
-- [ ] 3.4 The name scan after the merge (AC-6): task 2.7's check again on the merged tree, the proof
+- [x] 3.4 The name scan after the merge (AC-6): task 2.7's check again on the merged tree, the proof
   included. Check: it prints `0` and nothing.
-- [ ] 3.5 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, run under the run rule after the merge of 3.1 (AC-1 to AC-7); the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, again after any later base merge that stales the evidence.
+- [x] 3.5 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, run under the run rule after the merge of 3.1 (AC-1 to AC-7); the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, again after any later base merge that stales the evidence.
 
 ## Workflow follow-up
 
