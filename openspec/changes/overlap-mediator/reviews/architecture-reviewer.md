@@ -1,16 +1,16 @@
 Verdict: approved
-Commit: 99f39b3ea03a49cd83079396f7556cc4fb8130c3
+Commit: a7a5b5adcc4bb10b229bc0b0e68752c84c7b5a61
 
-## Architecture review - overlap-mediator (round 2)
+## Architecture review - overlap-mediator (round 3, base merge)
 
 ### Findings
-- [nit] plugins/openspec/hooks/run-file.mjs:27 — Round 1: run-file field `overlaps` extends ADR 0044 decision 8's field list without a record (ADR candidate only). · fixed in 5b3aa4ae014717906211be5edaefc688a40e136b
-- [praise] plugins/openspec/hooks/roadmap-loop.mjs (editSetsOf, siblingsCmd, overlapState) — One edit-set reader serves siblings, overlaps and overlap-record; single owner, cut not copy. Still holds.
-- [praise] plugins/openspec/hooks/run-file.mjs:153-189 — The overlaps file has one owner (three exports in run-file.mjs, called only by the overlaps and overlap-record verbs), reuses withLockFile, and its name never matches the runFiles prefix; the run file's closed field list is restored and the OWED exemption is gone.
+- [nit] plugins/openspec/hooks/run-file.mjs:27 — Round 1: run-file field overlaps extended ADR 0044 decision 8's field list without a record. · fixed in 5b3aa4ae014717906211be5edaefc688a40e136b
+- [praise] plugins/openspec/hooks/roadmap-loop.mjs:2105 — One edit-set reader (editSetsOf) serves siblings, overlaps and overlap-record; still holds after the base merge.
+- [praise] plugins/openspec/hooks/run-file.mjs:176 — The overlaps file keeps one owner in run-file.mjs, outside the roadmap-run- pattern; unchanged by the merge.
 
-Analyzed: owners (run-file.mjs owns the overlaps file's path, reader and locked writer; roadmap-loop.mjs only the two verbs call them; grep shows no other consumer in plugins or scripts); boundaries (run file back to the closed list of ADR 0013 decision 4 / ADR 0044 decision 8, roadmap-loop-followups.test.mjs carries no OWED entry; the overlaps file name `roadmap-overlaps[-name].json` is outside the `roadmap-run-` pattern of guard.mjs runFiles/localRunFiles, so it is never listed as a run; its lock is `roadmap-overlaps.lock` through the same runLockPath/withLockFile mechanism); contract consumers (the `overlaps` field is removed from emptyRun and readConductor; no other reader of run.overlaps remains; older run files that still hold the key are ignored on read); deletion tests (overlapFilePath/readOverlaps/updateOverlaps: pass, they hide name derivation, entry validation, lock and atomic write behind three calls; staleOverlaps: pass, pure rule used by both verbs).
+Analyzed: the merged tree against the previous approval. owners (overlapFilePath/readOverlaps/updateOverlaps still live in run-file.mjs and are imported only by roadmap-loop.mjs at line 39, called by the overlaps and overlap-record verbs; run-file.mjs has no diff since 99f39b3e); boundaries (the run file keeps its closed field list; the overlaps file name stays outside the roadmap-run-<name>.json pattern that guard.mjs runFiles reads at line 2161; the guard.mjs diff in the range is main's roadmap-only-head rule, a different change, and does not touch run-file paths); contract consumers (no contract of this change changed in the merge); the two conflict lines (README.md verb row lists overlaps and overlap-record beside main's text; test-suite.test.mjs roadmap-loop.mjs direct list holds both change-state-since and roadmap-overlaps, line 2385); scripts/test-map.json carries roadmap-overlaps.test.mjs in its entries; deletion tests unchanged (overlap helpers pass).
 
-No blocking or important finding. The round-1 nit is resolved by the split, which is the structural answer rather than an ADR. Residual, not a finding: the proposal states the overlaps file is advice and not bookkeeping, and an orphan file after a run ends is harmless since overlaps recomputes and drops stale entries.
+No blocking or important finding. The merge resolved cleanly for this change's files, and the suite result given (73 files, 5031 pass, 0 fail) covers the merged tree.
 
 ### Summary
 - 1 findings (0 blocking, 0 important, 1 nit) + 2 praise; open: none; fixed: F1; refuted: none

@@ -1,18 +1,18 @@
 Verdict: approved
-Commit: 99f39b3ea03a49cd83079396f7556cc4fb8130c3
+Commit: a7a5b5adcc4bb10b229bc0b0e68752c84c7b5a61
 
-## Security audit: overlap-mediator (round 2)
+## Security audit: overlap-mediator (round 3)
 
 ### Findings
 - [nit] run-file.mjs overlaps field / proposal Decisions 3 — The overlaps field extended ADR 0044 decision 8 and ADR 0013 decision 4 without an ADR; governance gap, not exploitable. · fixed in 99f39b3ea03a49cd83079396f7556cc4fb8130c3
 
-Triaged scope: high = run-file.mjs (overlapFilePath, readOverlaps, updateOverlaps), roadmap-loop.mjs (overlaps and overlap-record verbs, staleOverlaps); low = tests, docs, proof.
+Triaged scope: high = roadmap-loop.mjs overlap verbs and run-file.mjs (unchanged since the last round); low = README row, test-suite.test.mjs direct list.
 
 Categories walked: injection, authn/authz/IDOR, exposure, crypto, secret, config.
 
-Re-review: the run file is back to its closed field list, so the F1 governance gap is gone. The overlap map is now a separate file, `roadmap-overlaps[-name].json`. `overlapFilePath` derives its path from the run file path, which the code computes, and throws if the name does not start with `roadmap-run`. No request input reaches the path. The only callers of the three new exports are the overlap verbs (roadmap-loop.mjs lines 2216-2288). `readOverlaps` re-validates every entry through `overlapEntryOf`. `updateOverlaps` writes through a temp file and a rename under the existing lock mechanism, and removes the temp file on failure. The new file name has no `roadmap-run-` prefix, so run listings do not pick it up. `staleOverlaps` is pure and only deletes entries from the advisory map.
+Re-review of the merged tree (99f39b3e..HEAD): run-file.mjs has no diff since the last verdict, so overlapFilePath, readOverlaps and updateOverlaps are as reviewed and the run file keeps its closed field list. In roadmap-loop.mjs the only changes in the range are main's `declared.at` timestamp edits (change-state-time); the overlap verbs (overlapsCmd, overlapRecordCmd, overlapState) are untouched and merged without interaction: the new `at` field is written only to run.declared, not to the overlap map. The two conflict lines (README roadmap-loop.mjs row, test-suite.test.mjs direct list) are documentation and a test list with no security surface.
 
-Discarded false positives: temp file named by pid in the git common dir (local owner directory, no privilege boundary); lock timeout error text (static message, no data).
+Discarded false positives: merged `at` field in run.declared (ISO time from the code, no request input); README row text (docs only).
 
 Findings (TRUE POSITIVE): none.
 

@@ -57,3 +57,32 @@ None.
 
 ## Next
 Ready to ship.
+
+# Review: overlap-mediator, round 1
+
+Path: agents · range `99f39b3ea03a49cd83079396f7556cc4fb8130c3..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | a7a5b5a |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | a7a5b5a |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | a7a5b5a |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | a7a5b5a |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | a7a5b5a |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | a7a5b5a |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Workflow tool not used: the round ran on the agents path (the turn was not an owner-typed one). The suite result was given to every reviewer; no reviewer re-ran a suite.
+- No blocking or important finding was open after stage 1, so no finding-verifier ran.
+- This round re-checked the six reviewers after the base merge db31885a (PR 320 conflicted with main after train 68); each reviewer was approved at 99f39b3e and went stale only by that merge, evidence and merge-check commits. It counts as round 1 of a new cycle because only stale Commit lines called it.
+
+## Next
+Ready to ship.
