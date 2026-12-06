@@ -1,23 +1,20 @@
-Verdict: rejected
-Commit: ba730ffa656f42203855ed7769a8de9ed8445ca1
+Verdict: approved
+Commit: 55aa39eba27917322892f12f329a8a0e6c2235ec
 
-## Spec review — checker-fence-reader
+## Spec review — checker-fence-reader (round 2)
 
 ### Findings
-- [important] openspec/specs/devkit-panel/spec.md:165-167 (Scenario: Tasks inside a fenced block) vs specs/change-delivery/spec.md (Scenario: An unclosed fence runs to the end) — Two specs now disagree: the panel scenario requires lines after an unclosed fence to be read with counts equal to the delivery checker's, while the delta makes them hidden. Recorded decision design.md D-7 option b (roadmap line panel-fence-reader in openspec/roadmaps/train.md) covers it; the panel spec stays contradictory until that line lands, so the owner confirms the window at plan approval.
-- [praise] specs/change-delivery/spec.md — All 16 delta scenarios have implementation and a test or proof (fenceOpening/closesFence/fenceBlocks, parseTrainRecord, train-loop readers, stage checker via fencedLines); no scope creep found in the code diff, and the REMOVED block states Reason and Migration.
+- [important] openspec/specs/devkit-panel/spec.md:165-167 (Scenario: Tasks inside a fenced block) vs specs/change-delivery/spec.md (Scenario: An unclosed fence runs to the end) — Panel parity clause contradicted the delta on an unclosed fence; the delta specs/devkit-panel/spec.md now states the window until roadmap line panel-fence-reader (present at openspec/roadmaps/train.md:36). · fixed in 55aa39eba27917322892f12f329a8a0e6c2235ec
+- [nit] openspec/changes/checker-fence-reader/specs/devkit-panel/spec.md:15 — The THEN keeps 'the lines after the unclosed fence are read', which is now true of the panel only (the checker hides them); the exception clause covers it, but the sentence reads as a parity claim until panel-fence-reader lands.
+- [praise] openspec/changes/checker-fence-reader/specs/devkit-panel/spec.md — MODIFIED block replicates the full requirement and its other scenarios unchanged; proposal.md, design.md D-7 and tasks.md 3.4 are updated in step with the delta.
 
-In-scope specs: openspec/changes/checker-fence-reader/specs/change-delivery/spec.md, openspec/specs/change-delivery/spec.md, openspec/specs/devkit-panel/spec.md (parity clause), openspec/specs/reviews-check/spec.md:397, openspec/specs/delivery-train/spec.md:583, openspec/specs/roadmap-conductor/spec.md:223, openspec/specs/review-round/spec.md:274.
+In-scope specs: openspec/changes/checker-fence-reader/specs/devkit-panel/spec.md, openspec/specs/devkit-panel/spec.md, openspec/changes/checker-fence-reader/specs/change-delivery/spec.md (unchanged since round 1).
 
 ### Coverage
 | Requirement | Status |
 |---|---|
-| The delivery checker reads fenced blocks of tasks.md as CommonMark does (16 scenarios, AC-1 to AC-5) | covered |
-| Removed: The delivery checker does not count a checkbox inside a fenced block (Reason and Migration given) | covered |
-| reviews-check: An unclosed fence in the record (fails, record cannot be read) | covered (parseTrainRecord reports the unclosed block) |
-| delivery-train: simulated-head row read only from a Gates table | covered (holds) |
-| roadmap-conductor: An unclosed fence (no gate delegated) | unchanged, consistent |
-| devkit-panel: Tasks inside a fenced block (parity with the checker) | partial: contradicted until panel-fence-reader (F1) |
+| The delivery checker reads fenced blocks of tasks.md as CommonMark does | covered (unchanged since round 1) |
+| devkit-panel: The stage detail shows the current stage, Tasks inside a fenced block | covered (window stated in the delta; roadmap line panel-fence-reader exists) |
 
 ### Summary
-- 1 findings (0 blocking, 1 important, 0 nit) + 1 praise; open: F1; fixed: none; refuted: none
+- 2 findings (0 blocking, 1 important, 1 nit) + 1 praise; open: F2; fixed: F1; refuted: none
