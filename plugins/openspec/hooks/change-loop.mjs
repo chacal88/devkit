@@ -1144,8 +1144,9 @@ const detailOf = (next) => {
 // (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
 // `git status` and the untracked files read the working tree and do not match.
 export const needsCommit = (text) => /\.\.\.?HEAD\b|\bHEAD[~^]|\borigin\/[\w./-]+?\.\.\.?(?![\w.\/-])/.test(String(text));
-// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work).
-const readsAsGate = (text) => /^Gate\b(?!:)/.test(String(text));
+// A task that reads as a gate but does not start with `Gate:` (the checker hands it as work): its text starts with the word `gate` in any case
+// (`gate:`, `Gate :`, `GATE (x)`), not a longer word (`Gatehouse`); the checker's own gate, `Gate:` (deliver-check.mjs#parseTasks), is not one (helper-conductor-nits AC-2).
+const readsAsGate = (text) => /^gate\b/i.test(String(text)) && !String(text).startsWith('Gate:');
 
 // How each step of the delivery checker (and the override of delivery-row.mjs) is handled: the stage it belongs to
 // and, for a hand-off, the role (its agent comes from the checker's row, `AGENT` below only as the fallback); `end` rows
