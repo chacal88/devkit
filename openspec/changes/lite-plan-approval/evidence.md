@@ -1,16 +1,17 @@
-<!-- devkit-stage evidence result=passed attempt=4 commit=f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe -->
-Commit: f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe
+<!-- devkit-stage evidence result=passed attempt=5 commit=369243686242874ded960fb66adbb855e3ca0693 -->
+Commit: 369243686242874ded960fb66adbb855e3ca0693
 
 # Evidence
 
-Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is f3ffccf5 (attempt 4).
-Attempt 3 verified 45dfbb4f. The delta since attempt 3 is the THIRD merge of `origin/main` (train 68, PR #321, base
-bae38cbf) as merge commit f3ffccf5, and the merge-check record commit 203f3b85 (`merge-check.json` only, no code). The
-merge changes no product file of the change, so the earlier real-run rows (the nine cases below), the phase-gate rows
-and the earlier merge-gate rows still hold: the real run covers product behaviour the merge did not touch. Gate rows
-naming `f3ffccf5` are the attempt-4 runs; the attempt-3 rows that named 45dfbb4f stay as the record of that attempt. The
-only uncommitted files are under `openspec/` (this file, `proof/gate-merge-3.txt`, `proof/gate-merge-3-others.txt` and
-the rewritten `proof/train-head.txt`).
+Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is 36924368 (attempt 5).
+Attempt 4 verified f3ffccf5. The delta since attempt 4 is two merges of `origin/main`: train 69 as merge commit 12e4ee0d and
+train 70 as merge commit 4b8e6193, and the merge-check record commit 36924368 (`merge-check.json` only, no code). The merges
+changed no product behaviour of this change, so the nine real-run cases below, the phase-gate rows and the earlier merge-gate
+rows still hold. Conflicts: `guard.test.mjs` earlier (merge 3, row above); in these two merges `deliver-check-items.test.mjs`
+imports (resolved as the union of both sides) and `plugins/openspec/skills/ship-change/SKILL.md` one table row (main's row plus
+this change's sentence). Gate rows naming `4b8e6193` or the head 36924368 are the attempt-5 runs; earlier rows stay as the record
+of their attempts. The only uncommitted files are under `openspec/` (this file, `proof/gate-merge-4.txt`,
+`proof/gate-merge-4-others.txt`, `proof/train-head-run.txt`, `proof/train-head-json.txt` and the rewritten `proof/train-head.txt`).
 
 ## Verification
 
@@ -47,7 +48,15 @@ phase 1 note).
 | evidence gate after merge 3 (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0 (`proof/gate-merge-3-others.txt`), on f3ffccf5 |
 | evidence gate after merge 3 (task 3.5) | `claude plugin validate .` | pass: `Validation passed`, exit 0 (`proof/gate-merge-3-others.txt`), on f3ffccf5 (PATH with fnm v26.13.1 first) |
 | merge-check after merge 3 | `node plugins/openspec/hooks/change-loop.mjs merge-check lite-plan-approval --lang pt-BR` | pass: the committed record `merge-check.json` (commit 203f3b85) reads `merge f3ffccf5a0e53e106ecc47739c7f0f3c1ce2f4fe`, `result green`. A rerun by this verification printed `result cannot-run`, `reds 0`, `error: the merge-check record was not committed: git commit failed` (it tries to commit the record, and this run commits nothing); it left the tree unchanged, so the green record stands as the conductor's run, not as a rerun of this verification (`proof/gate-merge-3-others.txt`). |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/lite-plan-approval/proof/train-head.txt`); JSON `result passed`, exit 0, head 80d6079b, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0052-lite-plan-approval.md` (main added `0051-tick-firing-in-another-folder`), 0 conflicts, 74 `selected` lines, `suite: 74 files, 4913 tests, 4913 pass, 0 fail, 864.1s, concurrency 6` (base bae38cbf, branch 203f3b85); `TMPDIR=/var/tmp/ds`, load 7.36 4.82 4.06 at start (the 1-minute figure read just after launch), no whole-suite lock |
+| train head (attempt 4, superseded by the attempt-5 row below) | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/lite-plan-approval/proof/train-head.txt`); JSON `result passed`, exit 0, head 80d6079b, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0052-lite-plan-approval.md` (main added `0051-tick-firing-in-another-folder`), 0 conflicts, 74 `selected` lines, `suite: 74 files, 4913 tests, 4913 pass, 0 fail, 864.1s, concurrency 6` (base bae38cbf, branch 203f3b85); `TMPDIR=/var/tmp/ds`, load 7.36 4.82 4.06 at start (the 1-minute figure read just after launch), no whole-suite lock |
+| merge gate 4 (after the two base merges, 4b8e6193 and 12e4ee0d), `deliver-check-items.test.mjs` alone | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-items.test.mjs` | pass: run by the conducting session on the train-69 merge head 12e4ee0d, not rerun by this verification (its figures as the conductor gave them): `suite: 1 files, 194 tests, 194 pass, 0 fail, 18.2s, concurrency 3`, load about 3.5. A run of one file by name, not a selective gate part; the file is also one of the files of the next row, which passed (`pass 24.8s` in `proof/gate-merge-4.txt`). |
+| evidence gate after merge 4 (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-merge-4.txt` (first line: command and head 36924368; run as `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3`, load 5.55 at start, no whole-suite lock), 75 `selected` lines, 75 `pass` file lines and no `FAIL` or `LEFT` file, `suite: 75 files, 5006 tests, 5006 pass, 0 fail, 1899.9s, concurrency 3`, exit 0 |
+| evidence gate after merge 4 (task 3.5) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0 (`proof/gate-merge-4-others.txt`, load 6.18) |
+| evidence gate after merge 4 (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: no output, exit 0 (`proof/gate-merge-4-others.txt`) |
+| evidence gate after merge 4 (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0 (`proof/gate-merge-4-others.txt`) |
+| evidence gate after merge 4 (task 3.5) | `claude plugin validate .` | pass: `Validation passed`, exit 0 (`proof/gate-merge-4-others.txt`) |
+| merge-check after merge 4 | `node plugins/openspec/hooks/change-loop.mjs merge-check lite-plan-approval` | pass: the committed record at 36924368 (`merge-check.json`) reads `result green` for `merge 4b8e6193957aa63680c4261bb89ce67177749af0` (`at 2026-12-06T19:21:57Z`); read from the commit, not rerun by this verification |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/lite-plan-approval/proof/train-head.txt`; its JSON in `proof/train-head-json.txt`, launch load in `proof/train-head-run.txt`); JSON `result passed`, exit 0, head 4d018012, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0052-lite-plan-approval.md` (main's last ADR is `0051-tick-firing-in-another-folder`; train 70 added none), 0 conflicts, 75 `selected` lines, `suite: 75 files, 5006 tests, 5006 pass, 0 fail, 1430.0s, concurrency 6` (base 7111b8b2, branch 36924368); `TMPDIR=/var/tmp/ds`, load 7.85 7.72 7.94 at start, no whole-suite lock |
 
 ### Acceptance criteria
 
