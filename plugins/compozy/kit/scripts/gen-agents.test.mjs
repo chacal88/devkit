@@ -54,10 +54,19 @@ function copyOfPlugins() {
   return { root, gen: (...args) => { const r = spawnSync('node', [gen, ...args], { encoding: 'utf8' }); return { code: r.status, out: r.stdout, err: r.stderr }; } };
 }
 
-// A copy of plugins/ and of this repository's .compozy/, and the generator run against it.
+// A copy of plugins/ and of this repository's .compozy/, and the generator run against it. The copy starts
+// consistent whatever the repository's own state: every installed agent is the copy's template and every
+// digest the manifest lists is that file's digest, so a test that compares a whole output sees only its own case
+// and does not break when another change leaves the real .compozy/ behind its templates.
 function copyOfKit() {
   const { root, gen } = copyOfPlugins();
   cpSync(join(REPO, '.compozy'), join(root, '.compozy'), { recursive: true });
+  for (const role of readdirSync(join(root, ...AGENTS_AT))) {
+    cpSync(join(root, ...AGENTS_AT, role, 'AGENT.md'), join(root, '.compozy', 'agents', role, 'AGENT.md'));
+  }
+  const m = manifestOf(root);
+  for (const file of Object.keys(m.files)) m.files[file] = digestOf(join(root, '.compozy', file));
+  writeManifest(root, m);
   return { root, gen };
 }
 const digestOf = (path) => `sha256:${createHash('sha256').update(readFileSync(path)).digest('hex')}`;
