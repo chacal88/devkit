@@ -83,7 +83,7 @@ it: paths outside it are in backticks.
   is still in the delta (the wording narrows nothing; the rule only widens, design D-2, as the
   guard-of-today tests of 1.2 show); `git diff --stat origin/main -- docs/adr` prints
   nothing.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-citation-either-rewrite --type change --strict`
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate train-citation-either-rewrite --type change --strict`
   green (time limit 25 minutes), its output saved to `proof/gate-2.txt`; AC-1, AC-2, AC-3, AC-4.
 
 ## Workflow follow-up
