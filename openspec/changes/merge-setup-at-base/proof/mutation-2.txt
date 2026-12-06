@@ -1,0 +1,22 @@
+## mutation 1: drop !train from the change row
+suite: 1 files, 41 tests, 40 pass, 1 fail, 11.7s, concurrency 10
+✖ merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2) (0.491458ms)
+## mutation 2: drop the release-note condition
+suite: 1 files, 41 tests, 40 pass, 1 fail, 12.2s, concurrency 10
+✖ merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3) (0.500375ms)
+## mutation 3: drop !it(5).details.ahead
+suite: 1 files, 41 tests, 40 pass, 1 fail, 17.5s, concurrency 10
+✖ merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (0.601625ms)
+## mutation 4: drop a.pr.headRel === 'same' from the archive row
+suite: 1 files, 53 tests, 52 pass, 1 fail, 52.1s, concurrency 10
+✖ merge-setup-at-base T16 a local head ahead of the PR, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (367.033625ms)
+## mutation 5: drop !train from the archive row
+suite: 1 files, 59 tests, 58 pass, 1 fail, 31.2s, concurrency 10
+✖ merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a train it updates the branch (AC-4, AC-6, D-2) (0.500958ms)
+## mutation 6: drop the base-merge suffix
+suite: 1 files, 41 tests, 36 pass, 5 fail, 15.8s, concurrency 10
+✖ merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (0.113208ms)
+✖ merge-setup-at-base T11 through the collector and the CLI: update-branch, and the stop in the cases that keep it (AC-1, AC-3, AC-4, AC-6) (1155.184708ms)
+✖ merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-4) (0.40225ms)
+✖ merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2) (0.090542ms)
+✖ merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3) (0.103792ms)

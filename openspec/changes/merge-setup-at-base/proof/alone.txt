@@ -1,0 +1,60 @@
+$ env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs
+start plugins/openspec/hooks/merge-setup.test.mjs
+=== plugins/openspec/hooks/merge-setup.test.mjs
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6942.867208
+=== plugins/openspec/hooks/merge-setup.test.mjs: pass 7.0s
+pass 7.0s plugins/openspec/hooks/merge-setup.test.mjs
+suite: 1 files, 31 tests, 31 pass, 0 fail, 7.0s, concurrency 10
+exit 0
+$ env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+start plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15188.848709
+=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs: pass 15.2s
+pass 15.2s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+suite: 1 files, 41 tests, 41 pass, 0 fail, 15.2s, concurrency 10
+exit 0
+$ env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+start plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+=== plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+ℹ tests 53
+ℹ suites 0
+ℹ pass 53
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 39392.526125
+=== plugins/openspec/hooks/deliver-check-archive-phase.test.mjs: pass 39.4s
+pass 39.4s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+suite: 1 files, 53 tests, 53 pass, 0 fail, 39.4s, concurrency 10
+exit 0
+$ env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs
+start plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31641.645291
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs: pass 31.7s
+pass 31.7s plugins/openspec/hooks/delivery-train-archives.test.mjs
+suite: 1 files, 59 tests, 59 pass, 0 fail, 31.7s, concurrency 10
+exit 0
