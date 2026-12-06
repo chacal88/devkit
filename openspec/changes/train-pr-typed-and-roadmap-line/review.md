@@ -20,3 +20,26 @@ None.
 
 ## Next
 Ready to ship.
+
+# Review: train-pr-typed-and-roadmap-line, round 1
+
+Path: agents · range `60df7b2bcfcfe369b86c3e1b797badbcaac7ebf6..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | a732f67 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | a732f67 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Stale-only re-run of round 1 after a merge of origin/main (conflict only in the tail of guard.test.mjs, both sides kept); no line of roadmapOnlyHead or its tests changed. Open nit: no test with a path git would quote.
+
+## Next
+Ready to ship.
