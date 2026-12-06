@@ -17,6 +17,10 @@ for the loop's `commit` step.
 - **WHEN** the next step is `rejoin-train` with `why: red`, and the implementer merges `origin/main` and then fixes the attached failure
 - **THEN** the branch's head is the merge commit, the fix is in the working tree and not committed, and the next step is `commit`
 
+#### Scenario: A red train head fixed on the branch alone
+- **WHEN** the next step is `fix-train-head` with `why: red`, there is nothing to merge from `origin/main`, and the implementer fixes the failure on the branch
+- **THEN** the branch's head is as before the run, the fix is in the working tree and not committed, and the next step is `commit`
+
 #### Scenario: Every form of the two briefs says it
 - **WHEN** the loop hands `fix-train-head` for a red run or a conflict, or `rejoin-train` for a red train, a conflict or an entry the owner held
 - **THEN** the brief asks to commit the base merge and only it, never to push, and to leave every other fix uncommitted for the loop's `commit` step

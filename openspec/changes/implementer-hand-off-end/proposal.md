@@ -20,7 +20,8 @@ no test shows that `FAILURE_LINE` of `guard.mjs` reads a sentence after the word
 
 - `plugins/openspec/hooks/change-loop.mjs`: one new function, `mergeEnd(base)`, whose sentence the
   two briefs `trainHeadBrief` (`fix-train-head`) and `rejoinBrief` (`rejoin-train`, its red, conflict
-  and held forms) append: commit the merge of the base once its conflicts are resolved, and only it;
+  and held forms; the held form also says the loop's `commit` step makes the commit its work ends
+  in) append: commit the merge of the base once its conflicts are resolved, and only it;
   no other commit, no push; every other fix left uncommitted for the loop's `commit` step; a merge
   that cannot be committed ends in `Outcome: failure — the merge is not committed: <why>`, a refusal
   never routed around; the last line is `Outcome: success` or `Outcome: success — <one sentence>`,
@@ -28,9 +29,13 @@ no test shows that `FAILURE_LINE` of `guard.mjs` reads a sentence after the word
 - `plugins/openspec/skills/ship-change/SKILL.md`: the `fix-train-head` and `rejoin-train` rows gain
   the same three sentences inside their dispatch text.
 - `plugins/core/agents/tdd-implementer.md`: the opening paragraph names the exception to "You don't
-  commit"; `## Returns` states the form of each `Outcome:` line and gains one bullet for a hand-off
-  that merges the base (`resolve-base-conflict`, `rejoin-train`, `fix-train-head`); the first
-  `## Never` bullet names the exception. Its generated copies
+  commit" (the commits a delivery hand-off's own text asks for); `## Returns` states the form of
+  each `Outcome:` line and gains one bullet for a hand-off that has the agent merge the base itself
+  (`resolve-base-conflict`, `rejoin-train`, `fix-train-head`: that merge and no other commit in that
+  hand-off), which also names the commits other hand-offs keep asking for (`resolve-support-conflict`
+  and `fix-resolution` on the support branch, the command of `resolve-release-conflict`), never
+  pushed; the first `## Never` bullet names the same exception. No sentence claims the base merge
+  is the agent's only commit. Its generated copies
   (`plugins/compozy/kit/templates/agents/tdd-implementer/AGENT.md`, then
   `.compozy/agents/tdd-implementer/AGENT.md`) are regenerated, never edited by hand.
 - Tests: the two `train-head-gate T12` tests of `plugins/openspec/hooks/train-head-gate.test.mjs`
@@ -39,8 +44,12 @@ no test shows that `FAILURE_LINE` of `guard.mjs` reads a sentence after the word
   `plugins/openspec/hooks/release-note.test.mjs` pins the agent's sentences in the agent and its kit
   copy; two new tests in `plugins/openspec/hooks/guard.test.mjs` show a `failure` line with a sentence
   read as a failure and a `success` line with a sentence read as none. `FAILURE_LINE` is not changed.
-- A real-run proof of the implementer on the changed texts (success and failure paths), in a local
-  scratch project, under `proof/real-run/` and in `evidence.md` before the first review round.
+- A real-run proof of the implementer on the changed texts: every form of the two hand-offs
+  (`fix-train-head` conflict, red merged from the base, red fixed on the branch alone with no
+  commit; `rejoin-train` red, conflict, held) and the failure path (the host refusing the commit),
+  each as a loop call and as a ship call, fourteen runs in local scratch projects built by one
+  script, under `proof/real-run/` and in `evidence.md` before the first review round
+  (`design.md` D-7, which also names the two combinations left out and why).
 
 Non-goals (requirements.md, Out of scope): the `resolve-release-conflict` and `renumber-adr`
 hand-offs; any change to `FAILURE_LINE`; the agent's frontmatter `description` (so `docs/catalog.md`,

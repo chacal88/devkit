@@ -15,7 +15,8 @@ packs:
   `Outcome: success` or `Outcome: success — <one sentence>`, or `Outcome: failure — <reason>`. A
   test shows the loop reads a `failure` line followed by a sentence as a failure and a `success`
   line followed by one as none.
-- **devkit-core**: `tdd-implementer` states the form of its `Outcome:` line and that a hand-off
-  merging the base (`resolve-base-conflict`, `rejoin-train`, `fix-train-head`) is the one call in
-  which it commits: that merge only, never a push.
+- **devkit-core**: `tdd-implementer` states the form of its `Outcome:` line, and that in a hand-off
+  that has it merge the base (`resolve-base-conflict`, `rejoin-train`, `fix-train-head`) it commits
+  that merge and makes no other commit, never pushing; the commits other hand-offs ask for (on the
+  support branch, and through the `resolve-release-conflict` command) stay as they were.
 - **devkit-compozy**: the kit's `tdd-implementer` agent is regenerated from the core one.
