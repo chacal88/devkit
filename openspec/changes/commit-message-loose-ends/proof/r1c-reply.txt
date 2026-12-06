@@ -1,0 +1,5 @@
+Commit: none
+PR: none (commit only)
+Outcome: refused — commit body: repeated label
+
+The start line `Commit body (from the caller):` appears twice in the prompt, and the call has no `End of commit body (from the caller).` line. I ran no `git add` and no `git restore`, so the index, the files and the remote are unchanged.
