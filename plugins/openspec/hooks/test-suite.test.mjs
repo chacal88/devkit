@@ -391,10 +391,10 @@ test('suite-speed AC-4 each file runs in its own empty TMPDIR under one run root
 test('suite-speed env: a test file does not see the user settings of the ambient environment, and keeps the rest', async () => {
   const marks = tmpFolder('devkit-suite-marks-');
   const cleared = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST',
-    'DEVKIT_TEST_CONCURRENCY', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_MACHINES'];
+    'DEVKIT_TEST_CONCURRENCY', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_MACHINES', 'CLAUDE_CODE_SESSION_ID'];
   const env = { PROBE_MARKS: marks, PROBE_KEPT: 'kept', DEVKIT_SUITE_GIT: 'real' };
   for (const name of cleared) env[name] = name === 'DEVKIT_TEST_CONCURRENCY' ? '3' : name === 'DEVKIT_HOST' ? 'app' : '1';
-  const body = `writeFileSync(join(process.env.PROBE_MARKS, 'seen.json'), JSON.stringify({ seen: Object.keys(process.env).filter((k) => (k.startsWith('DEVKIT_') || k.startsWith('CLAUDE_PLUGIN_OPTION_')) && process.env[k] !== '').sort(), kept: process.env.PROBE_KEPT }));`;
+  const body = `writeFileSync(join(process.env.PROBE_MARKS, 'seen.json'), JSON.stringify({ seen: Object.keys(process.env).filter((k) => k === 'CLAUDE_CODE_SESSION_ID' || ((k.startsWith('DEVKIT_') || k.startsWith('CLAUDE_PLUGIN_OPTION_')) && process.env[k] !== '')).sort(), kept: process.env.PROBE_KEPT }));`;
   const root = tree({ [`${HOOKS}/a${TEST_EXT}`]: probe({ name: 'suite-speed probe records its environment', body }) });
   const out = await run(root, [], { env });
   assert.equal(out.code, 0, either(out));
