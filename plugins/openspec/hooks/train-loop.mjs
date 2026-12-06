@@ -808,7 +808,8 @@ const reasonOf = (why) => String(why ?? '').trim();
 
 // What is wrong with the pull requests a departure is asked to take off (`leave`: [{ number, why }]), or null.
 export function leaveProblem(leave, { update } = {}) {
-  for (const { number, why } of leave) {
+  for (const [at, { number, why }] of leave.entries()) {
+    if (leave.slice(0, at).some((earlier) => earlier.number === number)) return `--leave ${number} is given twice`;
     const unfit = UNFIT_REASONS.find(([is]) => is(reasonOf(why)));
     if (unfit) return unfit[1](number);
   }
@@ -998,6 +999,8 @@ function parseArgs(argv, { values = [], flags = [] }) {
   return opts;
 }
 
+const DEPART_OPTIONS = ['--update', '--lang', '--leave', '--why'];
+
 // The command line of `depart`: { lang, update, leave: [{ number, why }] }, or { lang, refused } with the first `--leave`
 // or `--why` out of place, in argument order. An unknown option, or a flag with no value, is a usage error.
 function parseDepart(argv) {
@@ -1011,7 +1014,12 @@ function parseDepart(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--update') { update = true; continue; }
-    if (!['--lang', '--leave', '--why'].includes(a)) throw new TrainUsageError(a.startsWith('--') ? `unknown option ${a}; ${USAGE}` : USAGE);
+    if (!DEPART_OPTIONS.includes(a)) throw new TrainUsageError(a.startsWith('--') ? `unknown option ${a}; ${USAGE}` : USAGE);
+    if (a === '--why' && DEPART_OPTIONS.includes(argv[i + 1])) { // the option is read as itself, never as the reason
+      refuse(open === null ? '--why has no --leave before it' : `--leave ${open}: --why has no reason (the next argument is the option ${argv[i + 1]})`);
+      open = null;
+      continue;
+    }
     const value = argv[++i];
     if (value === undefined) throw new TrainUsageError(`${a} needs a value; ${USAGE}`);
     if (a === '--lang') lang = value;

@@ -86,7 +86,7 @@ Assumptions: the test map needs no edit, because no file is added or moved and t
 
 ## 1. The two guards and their tests (phase 1)
 
-- [ ] 1.1 Add T22a and T22b to `plugins/openspec/hooks/delivery-train-after.test.mjs` between T22 and T23,
+- [x] 1.1 Add T22a and T22b to `plugins/openspec/hooks/delivery-train-after.test.mjs` between T22 and T23,
   each with its `// Invariant: ... Layer: ... Suite: delivery-train-after.test.mjs.` comment as the table
   above states (AC-1, AC-2, AC-3), and in T22's usage-error loop (lines 385 to 387) call
   `departMain(p.t.main, p, ['--lang', 'en', ...args], gh)` instead of appending `--lang en`, so the case
@@ -95,10 +95,10 @@ Assumptions: the test map needs no edit, because no file is added or moved and t
   scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after.test.mjs`, output saved as
   `openspec/changes/train-leave-argument-checks/proof/red.txt`, fails exactly T22a and T22b and passes
   every other test of the file, T22 included (its edited loop passes before the fix too).
-- [ ] 1.2 The `parseDepart` guard of H-2 in `plugins/openspec/hooks/train-loop.mjs` (AC-1). Check: T22a
+- [x] 1.2 The `parseDepart` guard of H-2 in `plugins/openspec/hooks/train-loop.mjs` (AC-1). Check: T22a
   passes and T22 still passes in `node scripts/test-suite.mjs
   plugins/openspec/hooks/delivery-train-after.test.mjs`.
-- [ ] 1.3 The duplicate check of H-3 in `leaveProblem` of `plugins/openspec/hooks/train-loop.mjs` (AC-2).
+- [x] 1.3 The duplicate check of H-3 in `leaveProblem` of `plugins/openspec/hooks/train-loop.mjs` (AC-2).
   Check: T22b passes in the same run; `git diff --name-only` and `git status --short` list no file outside
   `plugins/openspec/hooks/train-loop.mjs`, `plugins/openspec/hooks/delivery-train-after.test.mjs` and
   `openspec/changes/train-leave-argument-checks/`.
