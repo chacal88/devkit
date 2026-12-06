@@ -119,6 +119,11 @@ test('train-head-gate H3 the train\'s build joins as the shared joinHead does an
   const built = joinHead({ root: p.t.main, env: depEnv(p), base: 'main', wt, list: r.out.boarded });
   assert.deepEqual(built.conflicted, []);
   assert.equal(git(p.t.main, 'rev-parse', `${r.out.branch}~1^{tree}`), git(wt, 'rev-parse', 'HEAD^{tree}'));
+  // The same merges too: one per boarded head, each with the message and the second parent the shared join gives it, so a build
+  // that merged inline, or a second join of the same head, would show here. The tree alone is the weaker pin of "nowhere else".
+  const heads = (cwd, range) => git(cwd, 'log', '--first-parent', '--reverse', '--merges', '--format=%s%x09%P', range).split('\n').map((l) => { const [subject, parents] = l.split('\t'); return [subject, parents.split(' ')[1]]; });
+  assert.deepEqual(heads(p.t.main, `origin/main..${r.out.branch}~1`), heads(wt, 'origin/main..HEAD'));
+  assert.deepEqual(heads(wt, 'origin/main..HEAD').map(([, second]) => second), r.out.boarded.map((b) => b.head));
   dropHead(p.t.main, depEnv(p), wt);
   // The train's own worktree stays for the pull request; every other scratch one is gone.
   assert.deepEqual(registered(p).filter((w) => w !== r.out.worktree), before);

@@ -14,6 +14,8 @@ Change: `train-head-selection-nits`. The plan was approved by the coordinator un
 | 4.2 | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/test-suite.test.mjs` | pass: real git, `suite: 2 files, 187 tests, 187 pass, 0 fail, 36.3s, concurrency 3`; `proof/real-git-two-files.txt` |
 | 4.2 | `python3 scripts/check.py`; `openspec validate train-head-selection-nits --type change --strict`; `python3 scripts/gen-catalog.py --check` | pass: `all checks passed`; `Change 'train-head-selection-nits' is valid`; catalog check printed no error |
 
+| review fix r1 | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/train-head-gate.test.mjs` | pass: real git, H3 now also compares each merge's message and second parent with `joinHead`'s (review finding F1); output and `suite:` line in `proof/review-fix-r1-real-git.txt` |
+
 Each proof file starts with the `uptime` line of its run (load under 8, no `whole-suite.lock`).
 
 ### Acceptance criteria
