@@ -157,7 +157,7 @@ use `plan-only` in another sense and are not touched.
   prints 2; `grep -c "move the plan-only folders to their own PR" docs/openspec-flow.md` prints 0;
   `grep -n "never past a ruleset that is on" docs/openspec-flow.md` finds the error-table row; `python3
   scripts/check.py` exits 0.
-- [ ] 1.5 Real-run proof on real git, in a scratch repository under the session's scratchpad: a `main`
+- [x] 1.5 Real-run proof on real git, in a scratch repository under the session's scratchpad: a `main`
   with `openspec/config.yaml` (`schema: devkit-lite`), two plan-only changes `seed-a` and `seed-b`
   (`.openspec.yaml`, `proposal.md`, a `tasks.md` with no ticked task) and an `openspec/roadmap.md` with
   an open line for each; `refs/remotes/origin/main` set to `main`; a branch `setup` with one commit
