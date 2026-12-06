@@ -1,3 +1,4 @@
+<!-- devkit-stage review result=passed attempt=1 commit=0653be4e65416ebf57cbb7a865c7a7e05bae729d -->
 # Review: train-record-body-bound, round 1
 
 Path: agents · range `bae38cbf..HEAD` · structural: PASS
