@@ -162,7 +162,7 @@ The mock colours the time apart from the line it ends, so it is a field, not tex
   `MOCK.accent` when the owner acts (`mock/Manager.dc.html`, lines 60, 66, 71); it is drawn only with a
   `sub`. `rowsText` prints the sub line as `  <sub> · <text>`.
 - `heading` rows gain `time?: string`. `renderRows` draws it as a dim caption `Text` left of the pill
-  (or of the right text), in a row with a gap (`mock/Main.dc.html`, line 34). `rowsText` prints
+  (a heading with a pill; the Now box is the only one that carries a time), in a row with a gap (`mock/Main.dc.html`, line 34). `rowsText` prints
   `<text> · <time> · <pill>`, so the change panel's Now box reads `Agora · 12 min · Claude age`.
 - A row with no `time` is built and drawn exactly as today (no key added).
 

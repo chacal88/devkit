@@ -102,7 +102,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   left of its pill) and printed by `rowsText` (`  <sub> · <time>`, `<text> · <time> · <pill>`). Tests in
   `plugins/panel/hooks/panel.test.tsx`: the drawn tree of a Claude line and of an owner line holds the
   time `Text` with its colour after the sub `Text`; the Now box heading holds the time `Text` before the
-  pill `Text`; a row with no time draws no extra `Text`. Check: under the run rule, the panel gate part
+  pill `Text`; a row with no time draws no extra `Text`; a `line` row with a `time` and no `sub` draws no time `Text` (the time is drawn only with a `sub`); `rowsText` of a heading with a `time` and a pill reads `<text> · <time> · <pill>`. Check: under the run rule, the panel gate part
   passes.
 - [ ] 2.4 The card under In progress (design D-9; AC-5, AC-7): `inProgressRows` of
   `plugins/panel/hooks/roadmap-panel.ts` sets the line's `time` from `sinceLabel(state.since, ctx.now,
