@@ -1551,6 +1551,9 @@
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/tick-gate.test.mjs"
     ],
+    "plugins/openspec/hooks/train-head-scratch.mjs": [
+      "plugins/openspec/hooks/train-head.test.mjs"
+    ],
     "plugins/openspec/hooks/train-head.mjs": [
       "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/train-head-gate.test.mjs",
@@ -1913,6 +1916,9 @@
     ],
     "plugins/openspec/hooks/tick-gate.mjs": [
       "plugins/openspec/hooks/tick-gate.test.mjs"
+    ],
+    "plugins/openspec/hooks/train-head-scratch.mjs": [
+      "plugins/openspec/hooks/train-head.test.mjs"
     ],
     "plugins/openspec/hooks/train-head.mjs": [
       "plugins/openspec/hooks/train-head-gate.test.mjs",
