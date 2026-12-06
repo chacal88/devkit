@@ -81,13 +81,13 @@ CONTRIBUTING.md, "Testing a mod pack", says.
 
 ## 2. The time in the panels (phase 2)
 
-- [ ] 2.1 The contract and the parser (design D-6; AC-5, AC-6): `since: string | null` in
+- [x] 2.1 The contract and the parser (design D-6; AC-5, AC-6): `since: string | null` in
   `PanelsState` of `plugins/panel/types/index.d.ts` with its doc comment; `stateEntryOf` of
   `plugins/panel/hooks/model.ts` reads it with `strOrNull`. Tests in
   `plugins/panel/hooks/model.test.tsx`: `parseState` reads a string `since`, a missing one as `null`, and
   a number, an object and an array as `null`; a board row's state reads `since` with the same mapping.
   Check: under the run rule, the panel gate part passes.
-- [ ] 2.2 The labels and the formatter (design D-7; AC-5, AC-6): the `since` group in both tables of
+- [x] 2.2 The labels and the formatter (design D-7; AC-5, AC-6): the `since` group in both tables of
   `plugins/panel/hooks/text.ts` and in `PanelText`; `sinceLabel` exported from
   `plugins/panel/hooks/roadmap-panel.ts`. Tests in `plugins/panel/hooks/screens.test.tsx`, one per row of
   D-7's table and per boundary, in `pt-BR` and `en`: `null` and an unreadable string give none; 30
@@ -96,7 +96,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   `2 d` (the format example of `mockup.md`). In `plugins/panel/hooks/model.test.tsx`, the label test
   reads `agora` and `now`. Check: under the run rule, the panel gate part passes, and the existing test
   "the two label tables have the same keys" passes unchanged.
-- [ ] 2.3 The row model (design D-8; AC-5, AC-6): `time?: { text: string; who: Who }` on `line` rows and
+- [x] 2.3 The row model (design D-8; AC-5, AC-6): `time?: { text: string; who: Who }` on `line` rows and
   `time?: string` on `heading` rows in `plugins/panel/hooks/rows.tsx`, drawn by `renderRows` (the
   line's time after its sub text in `MOCK.body` or `MOCK.accent`, the heading's time as a dim caption
   left of its pill) and printed by `rowsText` (`  <sub> · <time>`, `<text> · <time> · <pill>`). Tests in
@@ -104,7 +104,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   time `Text` with its colour after the sub `Text`; the Now box heading holds the time `Text` before the
   pill `Text`; a row with no time draws no extra `Text`; a `line` row with a `time` and no `sub` draws no time `Text` (the time is drawn only with a `sub`); `rowsText` of a heading with a `time` and a pill reads `<text> · <time> · <pill>`. Check: under the run rule, the panel gate part
   passes.
-- [ ] 2.4 The card under In progress (design D-9; AC-5, AC-7): `inProgressRows` of
+- [x] 2.4 The card under In progress (design D-9; AC-5, AC-7): `inProgressRows` of
   `plugins/panel/hooks/roadmap-panel.ts` sets the line's `time` from `sinceLabel(state.since, ctx.now,
   text)` with the line's who-acts. Tests in `plugins/panel/hooks/screens.test.tsx` with the mock's data
   (`mock/Manager.dc.html`): `coordination-panels` at 30 seconds reads `... · Claude age · agora`,
@@ -114,7 +114,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   had before; a line on another machine and a never-read line carry no time; the board's Now box
   carries no time with every state's `since` set. Check: under the run rule, the panel gate part passes
   and every existing test of `screens.test.tsx` passes unchanged.
-- [ ] 2.5 The change panel's Now box (design D-9; AC-6, AC-7): `nowBox` of
+- [x] 2.5 The change panel's Now box (design D-9; AC-6, AC-7): `nowBox` of
   `plugins/panel/hooks/change-panel.ts` takes the clock from `changeRows`' `ctx.now` and sets the
   heading's `time`. Tests in `plugins/panel/hooks/screens.test.tsx`, the cases of `mock/NowBox.dc.html`:
   A, running at 12 minutes, reads `Agora · 12 min · Claude age`; B, waiting for the owner at 5 hours,
@@ -122,11 +122,11 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   `bandLine` (`plugins/panel/hooks/band.tsx`) and `stageRows` (`plugins/panel/hooks/stage-detail.ts`)
   give what they give with `since` `null`, and the stage rows carry no time. Check: under the run rule,
   the panel gate part passes.
-- [ ] 2.6 The panel README (AC-5, AC-6): the sentence of `plugins/panel/README.md` that says no other
+- [x] 2.6 The panel README (AC-5, AC-6): the sentence of `plugins/panel/README.md` that says no other
   time is drawn names the time a card under In progress and the change panel's Now box draw, from the
   state's `since`, and that nothing is drawn without it. No test asserts the old sentence (searched).
   Check: `python3 scripts/check.py` passes.
-- [ ] 2.7 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-5, AC-6, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
+- [x] 2.7 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-5, AC-6, AC-7); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
 
 ## 3. The base merge and the evidence gate (phase 3)
 
