@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=44066ba300d1629f3daf5a92c6e913db09b8fc8a -->
 # Requirements
 
 ## Request
@@ -25,3 +25,7 @@ Classification: domain=process type=bug flags=[] (confirmed by the roadmap line)
 
 - Changing selection rules S1 to S8 or the meaning of an empty `files` list.
 - Mapping other file kinds under `plugins/` (agents, templates) beyond `SKILL.md`.
+
+## Questions asked
+
+1. [scope] Does the draft match the roadmap line? → Yes; confirmed by the coordinator's standing delegation (`openspec/roadmaps/suite.md:12`).
