@@ -5,14 +5,14 @@
 // and with a PATH whose `git` and `gh` exit 1, so the hook is shown to start neither. Every fixture is a folder of the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, chmodSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync, chmodSync, existsSync, symlinkSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, GIT_ENV, cmd, FLAGS } from './test-fixtures.mjs';
-import { commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
+import { commonDirOf, localRunFilePath, localRunFiles, findRoot } from './guard.mjs';
 import { localFacts, tickReady, runFiles, DEFAULT_LIMIT } from './run-file.mjs';
 import { normalizeLang } from './change-loop.mjs';
 
@@ -329,11 +329,11 @@ const ENVELOPE = (root, name = taskIdOf(root)) => `<system-reminder>\nContents o
 // The shape the 28 firings of round 2 recorded (proof/run-real-2/prompt-ticks.jsonl): the tag first, the host's sentence, an empty line, the stored prompt.
 const FIRING = (root, name = taskIdOf(root)) => `<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task. The user is not present to answer questions. For implementation details, execute autonomously without asking clarifying questions.\n\n${STORED(root)}</scheduled-task>`;
 
-function fire(world, prompt, { cwd = world.main, env = {}, session = 'sess-1', rawPayload } = {}) {
+function fire(world, prompt, { cwd = world.main, env = {}, session = 'sess-1', rawPayload, processCwd } = {}) {
   const started = Date.now();
   const payload = rawPayload ?? JSON.stringify({ session_id: session, cwd, hook_event_name: 'UserPromptSubmit', prompt });
   const result = spawnSync(process.execPath, [HOOK], {
-    input: payload, encoding: 'utf8', timeout: 10_000,
+    input: payload, encoding: 'utf8', timeout: 10_000, ...(processCwd === undefined ? {} : { cwd: processCwd }),
     env: { PATH: world.stubs, HOME: world.base, CLAUDE_PLUGIN_ROOT: '/plugin/root', ...env },
   });
   assert.equal(result.status, 0, result.stderr);
@@ -341,6 +341,16 @@ function fire(world, prompt, { cwd = world.main, env = {}, session = 'sess-1', r
   return { out: out === '' ? null : JSON.parse(out), ms: Date.now() - started, stderr: result.stderr };
 }
 
+const MISMATCH = (folder, root) => ({ decision: 'block', reason: `devkit roadmap: this scheduled task runs in ${folder}, not in the project its prompt names (${root}); delete it in the app and type /devkit roadmap in a session of ${root}` });
+// A second project of the fixture, `<base>/Other Project`, with its own folders and the config of the given schema.
+function otherProject(world, schema) {
+  const root = join(world.base, 'Other Project');
+  const src = join(root, 'src');
+  mkdirSync(join(root, 'openspec', 'changes'), { recursive: true });
+  mkdirSync(src, { recursive: true });
+  writeFileSync(join(root, 'openspec', 'config.yaml'), `schema: ${schema}\n`);
+  return { root, src };
+}
 const BLOCK = (why) => ({ decision: 'block', reason: `devkit roadmap: nothing is ready (${why})` });
 const liveClaim = () => ({ session: 's', at: new Date(Date.now() - 60_000).toISOString(), heartbeat: new Date().toISOString() });
 const runOn = (over = {}) => ({ version: 1, task: TASK, queue: ['a'], places: 1, ...over });
@@ -424,15 +434,111 @@ for (const form of ['envelope', 'real firing', 'stored prompt']) {
     }
   });
 
-  test(`tick-gate AC-3 hook (${form}): a first line naming another root, or a project that is not opted in, prints nothing`, () => {
+  // Invariant: a firing of an opted-in root inside another project's folder is refused before the model, naming both folders, whatever that project chose. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch AC-1 hook (${form}): a firing of an opted-in root inside another project's folder blocks naming both folders and /devkit roadmap, whatever that project chose, and from a linked worktree of the same clone`, () => {
     const world = repo();
-    world.put(runOn({ task: null }));
-    assert.equal(fire(world, promptOf(join(world.base, 'elsewhere'))).out, null);
-    assert.equal(fire(world, promptOf(world.main), { cwd: world.base }).out, null);
+    world.put(runOn());
+    for (const schema of ['spec-driven', 'devkit-lite']) {
+      const { src } = otherProject(world, schema);
+      const { out } = fire(world, promptOf(world.main), { cwd: src, processCwd: src });
+      assert.deepEqual(out, MISMATCH(src, world.main), schema);
+      assert.ok(!out.reason.includes('\n') && out.reason.includes('/devkit roadmap'), schema);
+    }
+    assert.deepEqual(fire(world, promptOf(world.main), { cwd: world.wt1 }).out, MISMATCH(world.wt1, world.main), 'a linked worktree');
+  });
+
+  // Invariant: the folder comparison is by real path, so a firing from a symlinked alias of the project root is no mismatch and gets the normal tick note. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch AC-1 hook (${form}): a firing from a symlinked alias of the project root with something ready gets the tick note, not the folder-mismatch block`, () => {
+    const world = repo();
+    world.put(runOn());
+    const alias = join(world.base, 'alias-of-main');
+    symlinkSync(world.main, alias);
+    const { out } = fire(world, promptOf(world.main), { cwd: alias, session: 'sess-alias' });
+    assert.equal(out.decision, undefined, JSON.stringify(out));
+    assert.ok(out.hookSpecificOutput.additionalContext.startsWith('devkit tick note: session sess-alias. Run: '), out.hookSpecificOutput.additionalContext);
+  });
+
+  // Invariant: a firing of an opted-in root from a folder in no project is refused naming that folder, from the payload's cwd or the hook's own. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch AC-2 hook (${form}): a firing of an opted-in root from a folder in no project blocks naming that folder, from the payload's cwd or, with none, the hook's own folder`, () => {
+    const world = repo();
+    world.put(runOn());
+    assert.equal(findRoot(world.base), null);
+    assert.deepEqual(fire(world, promptOf(world.main), { cwd: world.base, processCwd: world.base }).out, MISMATCH(world.base, world.main));
+    const rawPayload = JSON.stringify({ session_id: 'sess-1', hook_event_name: 'UserPromptSubmit', prompt: promptOf(world.main) });
+    assert.deepEqual(fire(world, promptOf(world.main), { rawPayload, processCwd: world.base }).out, MISMATCH(world.base, world.main), 'no cwd in the payload');
+  });
+
+  // Invariant: a root that did not choose devkit gets no output and no log line from any folder. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch AC-4 hook (${form}): a root that is not opted in prints nothing and logs nothing from its own folder, another project's, a folder in no project, or with the hook in an opted-in project`, () => {
+    const world = repo();
+    world.put(runOn());
+    const other = otherProject(world, 'devkit-lite');
+    const log = join(world.base, 'quiet.log');
+    const silent = (root, label) => {
+      for (const cwd of [world.main, other.src, world.base]) {
+        for (const processCwd of [other.root, world.main]) {
+          assert.equal(fire(world, promptOf(root), { cwd, processCwd, env: { DEVKIT_HOOK_LOG: log } }).out, null, `${label} from ${cwd}, hook in ${processCwd}`);
+        }
+      }
+    };
+    silent(join(world.base, 'elsewhere'), 'a root with no folder');
     writeFileSync(join(world.main, 'openspec', 'config.yaml'), 'schema: spec-driven\n');
-    assert.equal(fire(world, promptOf(world.main)).out, null);
+    silent(world.main, 'a root on spec-driven');
+    rmSync(join(world.main, 'openspec', 'config.yaml'));
+    silent(world.main, 'a root with no config');
+    assert.equal(existsSync(log), false, 'nothing logged');
+  });
+
+  // Invariant: one refused firing writes one block line with the reason folder-mismatch, and a silent one writes none. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch AC-5 hook (${form}): DEVKIT_HOOK_LOG gets one block line with why folder-mismatch per refused firing and none for a silent one`, () => {
+    const world = repo();
+    world.put(runOn());
+    const other = otherProject(world, 'devkit-lite');
+    const log = join(world.base, 'mismatch.log');
+    const env = { DEVKIT_HOOK_LOG: log };
+    assert.notEqual(fire(world, promptOf(world.main), { cwd: other.src, session: 'sess-a', env }).out, null);
+    assert.notEqual(fire(world, promptOf(world.main), { cwd: world.base, session: 'sess-b', env }).out, null);
+    assert.equal(fire(world, promptOf(join(world.base, 'elsewhere')), { cwd: world.base, session: 'sess-c', env }).out, null);
+    const lines = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+    assert.deepEqual(lines.map(({ mode, session, change, decision, why }) => ({ mode, session, change, decision, why })), [
+      { mode: 'prompt', session: 'sess-a', change: null, decision: 'block', why: 'folder-mismatch' },
+      { mode: 'prompt', session: 'sess-b', change: null, decision: 'block', why: 'folder-mismatch' },
+    ]);
+    for (const { at } of lines) assert.ok(Number.isFinite(Date.parse(at)), at);
   });
 }
+
+// Invariant: the envelope, the real firing and the bare stored prompt are refused alike from another project and from no project. Layer: `gate`. Suite: the hook's tests.
+test('tick-gate folder-mismatch AC-3 hook: the envelope, the real firing and the bare stored prompt give the same block from another project and from no project', () => {
+  const world = repo();
+  world.put(runOn());
+  const { src } = otherProject(world, 'spec-driven');
+  for (const folder of [src, world.base]) {
+    const outs = [ENVELOPE, FIRING, STORED].map((build) => fire(world, build(world.main), { cwd: folder, processCwd: folder }).out);
+    assert.deepEqual(outs, Array(3).fill(MISMATCH(folder, world.main)), folder);
+  }
+});
+
+// Invariant: the project's own folder and a folder inside it answer as before, and an unread task id keeps its block at home and its silence elsewhere. Layer: `gate`. Suite: the hook's tests.
+test('tick-gate folder-mismatch AC-6 hook: the project\'s own folder and a folder inside it answer as before, and a tag whose name is no task id keeps task-id-unread at home and nothing elsewhere', () => {
+  const world = repo();
+  world.put(runOn());
+  const home = fire(world, ENVELOPE(world.main), { cwd: world.main }).out;
+  assert.match(home.hookSpecificOutput.additionalContext, /^devkit tick note: session sess-1\./);
+  assert.deepEqual(fire(world, ENVELOPE(world.main), { cwd: join(world.main, 'openspec') }).out, home, 'a folder inside the root');
+  world.put(runOn({ queue: ['a'], holds: { a: { kind: 'blocked', at: minutes(0), recheckAt: null, params: {} } } }));
+  assert.deepEqual(fire(world, ENVELOPE(world.main)).out, BLOCK('nothing-ready'), 'a block of the run');
+  const { src } = otherProject(world, 'devkit-lite');
+  const name = 'devkit-roadmap-tick-other-12345678';
+  const log = join(world.base, 'unread.log');
+  const env = { DEVKIT_HOOK_LOG: log };
+  const reason = `devkit roadmap: this scheduled task is ${name}, which is not this project's task (${taskIdOf(world.main)}, or it followed by -<n>); delete it in the app and type /devkit roadmap again`;
+  assert.deepEqual(fire(world, ENVELOPE(world.main, name), { cwd: world.main, env }).out, { decision: 'block', reason });
+  assert.equal(fire(world, ENVELOPE(world.main, name), { cwd: world.base, env }).out, null);
+  assert.equal(fire(world, ENVELOPE(world.main, name), { cwd: src, env }).out, null);
+  const lines = readFileSync(log, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lines.map(({ why }) => why), ['task-id-unread']);
+});
 
 const NAMED = (world, name, object) => writeFileSync(join(dirname(world.runFile), `roadmap-run-${name}.json`), typeof object === 'string' ? object : JSON.stringify(object));
 
