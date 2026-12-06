@@ -1,0 +1,21 @@
+# git diff --name-only origin/main
+docs/openspec-flow.md
+openspec/changes/train-pr-guard-several-changes/.openspec.yaml
+openspec/changes/train-pr-guard-several-changes/proposal.md
+openspec/changes/train-pr-guard-several-changes/release.md
+openspec/changes/train-pr-guard-several-changes/requirements.md
+openspec/changes/train-pr-guard-several-changes/specs/roadmap-conductor/spec.md
+openspec/changes/train-pr-guard-several-changes/tasks.md
+plugins/openspec/hooks/guard.mjs
+plugins/openspec/hooks/guard.test.mjs
+# exit 0
+# git status --short
+ M docs/openspec-flow.md
+ M openspec/changes/train-pr-guard-several-changes/proposal.md
+ M openspec/changes/train-pr-guard-several-changes/specs/roadmap-conductor/spec.md
+ M openspec/changes/train-pr-guard-several-changes/tasks.md
+ M plugins/openspec/hooks/guard.mjs
+ M plugins/openspec/hooks/guard.test.mjs
+?? openspec/changes/train-pr-guard-several-changes/proof/
+# exit 0
+# Outside openspec/changes/train-pr-guard-several-changes/ the only paths are docs/openspec-flow.md, plugins/openspec/hooks/guard.mjs and plugins/openspec/hooks/guard.test.mjs; scripts/test-map.json is not among them.
