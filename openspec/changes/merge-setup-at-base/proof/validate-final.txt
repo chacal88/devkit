@@ -1,0 +1,2 @@
+Change 'merge-setup-at-base' is valid
+exit 0

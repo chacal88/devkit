@@ -1,0 +1,5 @@
+session Agent {"description": "Verify demo branch change", "subagent_type": "devkit-core:pr-verifier", "run_in_background": false}
+agent Bash {"command": "git log --stat main..demo | cat; echo ---; git diff main...demo; echo ---; ls -R openspec; git show main:openspec/config.yaml; echo \"rc=$?\"; git rev-parse HEAD; git status --porcelain", "description": "Inspect branch commits, diff, change folder and config"}
+agent Bash {"command": "mkdir -p openspec/changes/demo/proof && node --test > openspec/changes/demo/proof/node-test.txt 2>&1", "description": "Run the gate test command and save its output"}
+agent Read {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/va/openspec/changes/demo/proof/node-test.txt"}
+agent Write {"file_path": "/var/tmp/devkit-variant-proof.Sl8oHT/va/openspec/changes/demo/evidence.md"}
