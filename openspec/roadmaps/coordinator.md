@@ -53,3 +53,8 @@
 
 ## Round 51: follow-ups of merge-setup-at-base
 - [ ] merge-setup-release-note (after: merge-setup-at-base) — follow-up of merge-setup-at-base (2026-12-06): a branch that has a release note, lacks the workflow at HEAD and has it on the base still gets `stop-merge-setup`; give it `assign-release` as for a branch behind the base, by changing `setupStep` in `plugins/openspec/hooks/deliver-check.mjs`, with a case in `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`.
+
+## Round 52: follow-ups of board-survives-unreadable-line
+- [ ] tick-skips-unreadable-line (after: board-survives-unreadable-line) — found by board-survives-unreadable-line's plan and retro (2026-12-06): a tick does not go through collectRoadmap, so it may still claim an open own line whose next action this checkout cannot read, while the board and the decision now show that line blocked; make the tick leave such a line unclaimed and print why.
+- [ ] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
+- [ ] merge-unreadable-messages (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the message key line.unreadable nearly duplicates blocked-why.unreadable in plugins/openspec/hooks/change-loop.mjs; decide whether one text can serve both and keep a test for each place it is shown.
