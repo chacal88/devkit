@@ -14,7 +14,7 @@
 
 ### `openspec/roadmaps/suite.md` (followup)
 Roadmap line for the `TMPDIR` prefix of a plan's gate commands.
-- before: the Round 52 section does not exist
+- before: the Round 53 section does not exist
 + after: `- [ ] plan-short-tmpdir (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): its tasks.md named \`TMPDIR=/var/tmp/devkit-<change>\` for every gate run, and that prefix is longer than the run root \`test-suite.test.mjs\` allows (100 bytes against 71), so 12 tests of that file failed in the first phase gate; make the planner's text (\`plugins/core/agents/change-planner.md\`) and its kit copy name a short \`TMPDIR\` such as \`/var/tmp/d\`, with a test that the agent text holds no \`/var/tmp/devkit-\` prefix.`
 Delegated answer: delegated to the coordinator session in openspec/standing-answers.md:7: approved
 - Answer: approved
@@ -22,7 +22,7 @@ Delegated answer: delegated to the coordinator session in openspec/standing-answ
 
 ### `openspec/roadmaps/suite.md` (followup)
 Roadmap line for the output of `run-gate`.
-- before: the Round 52 section holds no line for the gate's output
+- before: the Round 53 section holds no line for the gate's output
 + after: `- [ ] run-gate-saves-output (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): \`change-loop.mjs run-gate\` prints only \`"green": true\` and keeps the output of the run it made, so the verifier ran both gates again to have proof files; make \`run-gate\` write the run's \`selected\` and \`suite:\` lines to \`proof/gate-<task>.txt\` of the change, with a test.`
 Delegated answer: delegated to the coordinator session in openspec/standing-answers.md:7: approved
 - Answer: approved
