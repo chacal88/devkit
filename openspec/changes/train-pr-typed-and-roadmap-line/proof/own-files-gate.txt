@@ -63,4 +63,4 @@ selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.m
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/guard.mjs
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/guard.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/guard.mjs
-suite: 65 files, 4583 tests, 4583 pass, 0 fail, 1151.1s, concurrency 3
+suite: 65 files, 4590 tests, 4590 pass, 0 fail, 1149.4s, concurrency 3
