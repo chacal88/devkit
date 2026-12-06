@@ -52,10 +52,16 @@ both scripts, a command the project declares, and the evidence's staleness rules
    by today's rules (a new product commit; a merge of the base that changes the change's own text,
    ADR 0038). The base moving alone asks no new run, as ADR 0022 decision 2 holds for a boarded
    change.
+   A failing row is the one exception to "follows the evidence": a `fail:` or `conflict:` row is set
+   aside, and counts as missing, once the branch holds the base commit the run was joined onto and
+   not the branch head it recorded, so the step runs again after a merge of the base (the
+   requirement "A failing row is set aside once the branch merged its base" of the delivery-train
+   spec). Setting aside is not staleness: a `pass` row stays current while the evidence does.
 6. **Failure holds the delivery.** A red command on the simulated head is a defect of the change,
-   fixed test-first and verified again; a join conflict is resolved by merging the base into the
-   branch. Each names the failing command or the conflicting paths, and the attempt ceilings are
-   today's.
+   fixed test-first and verified again, or, when the output shows the failure comes from what the
+   base brought, by merging the base into the branch; a join conflict is resolved by merging the
+   base into the branch. Each names the failing command or the conflicting paths, and the attempt
+   ceilings are today's.
 7. **The two layers stay.** The step adds a check before the pull request. The change's evidence
    still proves its criteria at its own head, and the whole suite, `check` and `devkit-reviews`
    still run once at the train's head (ADR 0022 decision 5, ADR 0036).
