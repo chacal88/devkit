@@ -208,6 +208,9 @@ of `tickCmd`, `helperNext`, `helperEnd`, `sweepRun` or the board is edited.
 - `plugins/openspec/hooks/roadmap-loop-followups.test.mjs`: `followups AC-3 run file: every field the run
   file holds is named in ADR 0013 decision 4 ...` (an `OWED` list exempts `overlaps` until the record
   `overlap-mediator-adr` lands).
+- `scripts/test-map.json` key `docs/roles.md` lists only `roadmap-overlaps.test.mjs`: the test-map hub-links
+  test (`test-map-hub-links AC-1 ...`) refuses a document key that lists a slow test, so the slow readers of
+  `docs/roles.md` (`flow-check`, `change-loop-compozy`, ...) are left out of the key.
 - `plugins/openspec/hooks/test-suite.test.mjs`: `fast-suite AC-8 the repository's map gives each hook
   script its direct entry` (its literal `DIRECT_ENTRIES['roadmap-loop.mjs']` gains `'roadmap-overlaps'`,
   because the new test file is a `direct` entry of that script).
