@@ -3,6 +3,7 @@
 - Status: accepted
 - Accepted by: the owner, on 2026-11-26, in the approval of the plan of change selective-tests-by-map-2 (openspec/changes/selective-tests-by-map-2/approval.md)
 - Amended by ADR 0037 (0037-fast-suite.md)
+- Amended by ADR [own-files-deleted-path] (own-files-deleted-path.md)
 - Date: 2026-11-26
 - Change: selective-tests-by-map-2
 - Number: 0036, given by the release step of change selective-tests-by-map-2 after its delivery's
