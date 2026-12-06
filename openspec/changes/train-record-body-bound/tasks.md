@@ -118,8 +118,8 @@ or moved, so the map is not edited.
 
 ## 2. Validation
 
-- [ ] 2.1 Run `openspec validate train-record-body-bound --type change --strict`; check: it exits 0, output saved under `proof/`.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-record-body-bound --type change --strict` (AC-1, AC-2, AC-3, AC-4; the real-git part proves the body file in a real git directory and its removal with the worktree, AC-4). Each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line.
+- [x] 2.1 Run `openspec validate train-record-body-bound --type change --strict`; check: it exits 0, output saved under `proof/`.
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files && DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-record-body-bound --type change --strict` (AC-1, AC-2, AC-3, AC-4; the real-git part proves the body file in a real git directory and its removal with the worktree, AC-4). Each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line.
 
 ## Workflow follow-up
 
