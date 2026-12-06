@@ -249,6 +249,14 @@ test('train-head-gate T7 F6 a run of the other character does not close a fence'
   assert.deepEqual(rowOfText(`${table(FAILS)}\n\`\`\`\n~~~\n${PASSES}\`\`\`\n`), RED);
 });
 
+test('train-head-step-nits AC-7 T14 a train head row whose summary holds an escaped pipe reads by its last cell', () => {
+  const ranOn = { baseSha: SHA7, branchHead: SHA40 };
+  assert.deepEqual(read(row('pass: a \\| b')), { row: 'pass' });
+  assert.deepEqual(read(row(`fail: x \\| y ${ran()}`)), { row: 'red', paths: [], ranOn });
+  assert.deepEqual(read(row(`conflict: \`src/a.mjs\` \\| note ${ran()}`)), { row: 'conflict', paths: ['src/a.mjs'], ranOn });
+  assert.deepEqual(read(row('pass: x \\|', { close: '' })), { row: 'pass' }, 'a row ending in an escaped pipe has no closing pipe');
+});
+
 // ---------------------------------------------------------------- T8 to T11: item 1, the steps and staleness (D-5, D-6)
 
 const OWN = 'node scripts/test-suite.mjs --own-files';
@@ -332,6 +340,40 @@ test('train-head-gate T8 tasksItem: a failing row is read as written on a rerun 
       prove(root, M, GATE_ROW, row(`${result}${tail}`));
       assert.deepEqual(itemOne(root, needed()).details.trainHead, found(name, paths), `${name}: ${label}`);
     }
+  }
+});
+
+// ship/feat holds its record at F over the origin/main commit B; a failing row recorded (base B, branch F), then `files` committed on top.
+function failedAt(result, files) {
+  const root = branched({ changes: { feat: CHANGE } });
+  const B = git(root, 'rev-parse', 'origin/main');
+  const F = adding(root, { 'docs/adr/x.md': '# x\n' });
+  const head = files ? adding(root, files) : F;
+  prove(root, head, GATE_ROW, row(`${result} ${ran(B, F)}`));
+  return root;
+}
+const OPENSPEC_FIX = { 'openspec/specs/demo/spec.md': '# demo\n' };
+const OWN_EVIDENCE = { 'openspec/changes/feat/evidence.md': 'Commit: x\n', 'openspec/changes/feat/proof/train-head.txt': 'run\n' };
+
+test('train-head-step-nits AC-4 T1 a failing row is set aside when the branch changed only openspec/ since the run', () => {
+  for (const [name, result] of FAILING) {
+    const item = itemOne(failedAt(result, OPENSPEC_FIX), needed());
+    assert.deepEqual([item.status, item.reason], ['open', NO_ROW], name);
+    assert.deepEqual(item.details.trainHead, { ...found('missing'), setAside: 'openspec-only' }, name);
+  }
+});
+
+test('train-head-step-nits AC-4 T2 a failing row is read as written when the branch also changed a path outside openspec/', () => {
+  for (const [name, result, paths] of FAILING) {
+    const item = itemOne(failedAt(result, { ...OPENSPEC_FIX, 'src/fix.txt': 'fix\n' }), needed());
+    assert.deepEqual(item.details.trainHead, found(name, paths), name);
+  }
+});
+
+test('train-head-step-nits AC-4 T3 a failing row is read as written when nothing but the run\'s own evidence changed', () => {
+  for (const [name, result, paths] of FAILING) {
+    assert.deepEqual(itemOne(failedAt(result, null), needed()).details.trainHead, found(name, paths), `${name}: the head at the run's branch`);
+    assert.deepEqual(itemOne(failedAt(result, OWN_EVIDENCE), needed()).details.trainHead, found(name, paths), `${name}: an evidence commit`);
   }
 });
 
