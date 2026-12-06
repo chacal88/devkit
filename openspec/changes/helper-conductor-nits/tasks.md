@@ -399,7 +399,7 @@ helper of `test-suite.test.mjs` imports `writeFileSync` and `readFileSync` (read
 
 ## 1. The slot's age and the gate's near-misses
 
-- [ ] 1.1 Conductor: merge `origin/main` (at `a2dc26d0` or later, H-1) and commit the merge with the
+- [x] 1.1 Conductor: merge `origin/main` (at `a2dc26d0` or later, H-1) and commit the merge with the
   plan corrections it calls for. Check: `git status --short` is empty after the commit, and
   `git merge-base --is-ancestor origin/main HEAD` exits 0. Files: the merge; `proposal.md`, `tasks.md`
   when an anchor moved (AC-5).
