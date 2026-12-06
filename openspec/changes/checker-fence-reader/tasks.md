@@ -70,10 +70,10 @@ is saved under `openspec/changes/checker-fence-reader/proof/`; each gate part is
 
 ## 3. Documentation, validation and the evidence gate (phase 3)
 
-- [ ] 3.1 Sentences: the comments of `design.md` "Sentences that state the rule" are as D-2 to D-4 give
+- [x] 3.1 Sentences: the comments of `design.md` "Sentences that state the rule" are as D-2 to D-4 give
   them. Check: `grep -rn "hides nothing\|opens no fence\|reads an indented fence line" plugins/openspec/hooks/deliver-check.mjs plugins/openspec/hooks/train-loop.mjs`
   prints nothing; `git diff origin/main --stat -- openspec/specs plugins/panel docs scripts/test-map.json CLAUDE.md`
   prints nothing.
-- [ ] 3.2 `openspec validate checker-fence-reader --type change --strict`. Check: it prints
+- [x] 3.2 `openspec validate checker-fence-reader --type change --strict`. Check: it prints
   `Change 'checker-fence-reader' is valid`.
-- [ ] 3.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; covers AC-1, AC-2, AC-3, AC-4, AC-5.
+- [x] 3.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; covers AC-1, AC-2, AC-3, AC-4, AC-5.
