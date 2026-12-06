@@ -181,7 +181,7 @@ gate, phase 2) select the same five files: `git-seam.test.mjs`, `guard.test.mjs`
 
 ## 1. The two pins, test first
 
-- [ ] 1.1 Conductor: when `origin/main` has moved past `a2dc26d0`, merge it (H-1) and commit the merge
+- [x] 1.1 Conductor: when `origin/main` has moved past `a2dc26d0`, merge it (H-1) and commit the merge
   with the plan corrections it calls for (`proposal.md`, `tasks.md` when a test named in H-2 moved or
   changed). Check: `git status --short` is empty after the commit, and
   `git merge-base --is-ancestor origin/main HEAD` exits 0.
