@@ -407,7 +407,7 @@ test('followups AC-8 next: start anyway starts what is held now, and a change re
   assert.deepEqual(jsonOf(first.stdout).actions.map((x) => [x.change, x.kind]), [['a', 'start'], ['b', 'start']]);
   assert.ok(!events(first.stdout).some((l) => l.includes('machine is loaded')), 'no line about the hold');
   // Invariant: a --start-anyway on a run without a session per change keeps no permission in the run file. Layer: the roadmap-loop start-anyway. Suite: roadmap-loop.
-  const UPFRONT = ['occupied', 'queued', 'anyway', 'waits', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'overlaps']; // the fields of roadmap-sessions-upfront and of the conductor (helper-conductor D-2), written empty by every run
+  const UPFRONT = ['occupied', 'queued', 'anyway', 'waits', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked']; // the fields of roadmap-sessions-upfront and of the conductor (helper-conductor D-2), written empty by every run
   assert.deepEqual(Object.keys(stateOf(root)).filter((k) => k !== 'updatedAt' && !UPFRONT.includes(k)).sort(), before, 'the run file gains no field but the time of its write and the empty fields of ADR 0021');
   assert.deepEqual(stateOf(root).anyway, [], 'nothing keeps the permission');
   // Later in the same run: a and b are open, c is ready, a place is free, the load is still high, and the call has no flag.
@@ -613,9 +613,7 @@ test('followups AC-3 run file: every field the run file holds is named in ADR 00
   const [removed, added] = [fieldsOf(note[1]), fieldsOf(note[2])];
   assert.ok(removed.every((f) => named.includes(f)), 'the Note removes fields decision 4 names');
   const expected = [...named, ...added].filter((f, i, all) => all.indexOf(f) === i);
-  // overlap-mediator: `overlaps` is held before any record names it; the record is owed (roadmap line `overlap-mediator-adr`). Remove this entry when the Note lands.
-  const OWED = ['overlaps'];
-  assert.deepEqual(keys.filter((k) => !expected.includes(k) && !OWED.includes(k)), [], 'every field the run file holds is named by decision 4 or its Note');
+  assert.deepEqual(keys.filter((k) => !expected.includes(k)), [], 'every field the run file holds is named by decision 4 or its Note');
   assert.deepEqual(removed.filter((f) => keys.includes(f)), [], 'no field the Note removes is held');
   assert.deepEqual(expected.filter((f) => !removed.includes(f) && !keys.includes(f)), [], 'every field named there and not removed is held');
 });

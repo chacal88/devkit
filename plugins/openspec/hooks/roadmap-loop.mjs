@@ -36,7 +36,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied } from './run-file.mjs';
+import { overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -2201,11 +2201,21 @@ export function memberLeft({ hold, folder, tasks, part }) {
 const OVERLAP_MAP_MAX = 4000;
 const OVERLAP_OUTCOME = 'Outcome: mediated';
 
-// The queue's groups as they stand now (H-7, H-8), with nothing written: the run file's record, each queued id's sets (`setsOf`, the caller's reading through `planOf` and `editSetsOf`), the
-// ids that left dropped, and `overlapGroups` of the rest. The part of a change's next stage is read only for an id whose sets share an entry with another's, and only while its hold has not made it leave.
+// The entries of the overlaps file that no longer serve (H-7), pure: the sorted keys of the entries whose key is no current group's and that no current group without an entry of its own
+// (`!Object.hasOwn(map, group.key)`) holds two or more of the members of. An entry a changed group still needs stays as that group's `prior` until its own map is recorded.
+export function staleOverlaps(map, groups) {
+  const current = new Set(groups.map((g) => g.key));
+  const needy = groups.filter((g) => !Object.hasOwn(map, g.key));
+  return Object.keys(map).filter((key) => !current.has(key) && !needy.some((g) => map[key].members.filter((m) => g.members.includes(m)).length >= 2)).sort();
+}
+
+// The queue's groups as they stand now (H-7, H-8), with nothing written: the run file's queue and holds, the overlaps file's map, each queued id's sets (`setsOf`, the caller's reading through `planOf` and
+// `editSetsOf`), the ids that left dropped, and `overlapGroups` of the rest. The part of a change's next stage is read only for an id whose sets share an entry with another's, and only while its hold has not made it leave.
 function overlapState(start, id, ctx, lang, setsOf) {
-  const file = runFileOfChange(start, id);
-  const run = readRun(file);
+  const runFile = runFileOfChange(start, id);
+  const file = overlapFilePath(runFile);
+  const run = readRun(runFile);
+  const overlaps = readOverlaps(file);
   const all = Object.fromEntries(run.queue.map((other) => [other, setsOf(other)]));
   const sharing = new Set(overlapGroups(all).flatMap((g) => g.members));
   const folderOf = (other) => { try { return Boolean(locateChange(locate(start, other).root, other)); } catch { return false; } };
@@ -2222,10 +2232,10 @@ function overlapState(start, id, ctx, lang, setsOf) {
     const left = memberLeft({ hold, folder: folderOf(other), tasks: EDIT_SET_FIELDS.some((f) => all[other][f].length > 0), part: gone || !sharing.has(other) ? null : partOf(other) });
     if (!left) sets[other] = all[other];
   }
-  return { file, run, sets, groups: overlapGroups(sets) };
+  return { file, overlaps, sets, groups: overlapGroups(sets) };
 }
 
-// `overlaps --change <id>` (H-7): the groups of the queue that hold `<id>`, which of them need a mediator, and the run file's entries that are no group any more, deleted under its lock.
+// `overlaps --change <id>` (H-7): the groups of the queue that hold `<id>`, which of them need a mediator, and the overlaps file's entries that no current group needs any more, deleted under its lock.
 function overlapsCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--lang', '--load-limit'] });
   if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
@@ -2235,15 +2245,15 @@ function overlapsCmd(args, ctx) {
   const main = mainRoot(start);
   const keys = Object.keys(MESSAGES.en);
   const setsOf = (change) => editSetsOf({ ...planOf(start, change), main, keys });
-  const { file, run, sets, groups } = overlapState(start, id, ctx, lang, setsOf);
+  const { file, overlaps, sets, groups } = overlapState(start, id, ctx, lang, setsOf);
+  let removed = [];
+  if (staleOverlaps(overlaps, groups).length) updateOverlaps(file, (cur) => { removed = staleOverlaps(cur, groups); for (const key of removed) delete cur[key]; return cur; }, { times: LOCK });
   const current = new Set(groups.map((g) => g.key));
-  const removed = Object.keys(run.overlaps).filter((key) => !current.has(key)).sort();
-  if (removed.length) updateRun(file, (cur) => { for (const key of removed) delete cur.overlaps[key]; return cur; });
-  const entries = Object.entries(run.overlaps).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
+  const entries = Object.entries(overlaps).filter(([key]) => !current.has(key)).sort(([x], [y]) => (x < y ? -1 : x > y ? 1 : 0));
   const printed = groups.filter((g) => g.members.includes(id)).map((g) => {
     const prints = Object.fromEntries(g.members.map((m) => [m, fingerprintOf(sets[m])]));
     const differs = (entry) => g.members.filter((m) => !entry.members.includes(m) || entry.fingerprints[m] !== prints[m]);
-    const own = run.overlaps[g.key];
+    const own = overlaps[g.key];
     const base = { key: g.key, members: g.members, shared: g.shared, edits: Object.fromEntries(g.members.map((m) => [m, Object.fromEntries(GROUP_FIELDS.map((f) => [f, sets[m][f]]))])) };
     if (own) { const moved = differs(own); return { ...base, mediate: moved.length > 0, why: moved.length > 0 ? 'moved' : null, moved, prior: own.map }; }
     const earlier = entries.find(([, entry]) => entry.members.filter((m) => g.members.includes(m)).length >= 2);
@@ -2275,7 +2285,7 @@ function overlapRecordCmd(args, ctx) {
   const group = groups.find((g) => g.key === key && g.members.includes(id));
   if (!group) throw new LoopUsageError(`overlap-record: ${key} is not a current group of ${id}`);
   const entry = { members: group.members, fingerprints: Object.fromEntries(group.members.map((m) => [m, fingerprintOf(sets[m])])), map: lines.slice(0, -1).join('\n').trim(), at: new Date().toISOString() };
-  updateRun(file, (cur) => { cur.overlaps[key] = entry; return cur; });
+  updateOverlaps(file, (cur) => { cur[key] = entry; for (const old of staleOverlaps(cur, groups)) delete cur[old]; return cur; }, { times: LOCK }); // the entry this group superseded goes once its new map is in
   return { code: 0, stdout: json({ version: 1, change: id, group: key, recorded: true }), stderr: '' };
 }
 

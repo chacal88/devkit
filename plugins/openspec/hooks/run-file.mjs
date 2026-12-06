@@ -2,11 +2,11 @@
 // git directory. Moved here from `change-loop.mjs`, where they now also carry `placed`, so that `change-loop.mjs` (the place of a change) and `roadmap-loop.mjs` (the run) read it alike;
 // `roadmap-loop.mjs` re-exports `readRun` and `runFilePath`.
 
-import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { loadavg, cpus } from 'node:os';
 import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
-import { LoopUsageError } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+import { LoopUsageError, withLockFile } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
 
 // The common git directory, the run files and `conductedOf`-style reads of the clone live in guard.mjs (they read files only); this module re-exports them.
@@ -23,8 +23,6 @@ export const emptyRun = () => ({
   task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
   // The machine's test caps the run recorded (D-25), and the pull request heads whose live documents' tests passed (D-25).
   capacity: null, liveChecked: {},
-  // The overlap map of each group of queued changes that share an edit-set entry (overlap-mediator H-6): { '<a>+<b>': { members, fingerprints, map, at } }, written only by `overlap-record`.
-  overlaps: {},
 });
 
 // A claim is live while its heartbeat is younger than `CLAIM_STALE_MS` (D-2), which moved into guard.mjs (D-38 (b): the guard reads a claim too) and is exported again here.
@@ -173,6 +171,46 @@ function overlapEntryOf(key, value) {
   return { members: [...members], fingerprints: Object.fromEntries(members.map((m) => [m, prints[m]])), map: value.map, at: value.at };
 }
 
+// The overlaps file (overlap-mediator H-6), in the run file's folder and no run's bookkeeping: `roadmap-run.json` gives `roadmap-overlaps.json` and `roadmap-run-<name>.json` gives `roadmap-overlaps-<name>.json`.
+// The name has no `roadmap-run-` prefix, so `runFiles` and `localRunFiles` never list it as a run.
+export function overlapFilePath(runFile) {
+  const base = basename(runFile);
+  if (!base.startsWith('roadmap-run')) throw new Error(`${base} is not a run file name: it does not start with roadmap-run`);
+  return join(dirname(runFile), base.replace(/^roadmap-run/, 'roadmap-overlaps'));
+}
+
+// { <key>: entry }: each entry of the file's `overlaps` object that is whole; none when the file is missing, broken or of another shape.
+export function readOverlaps(file) {
+  let parsed;
+  try { parsed = JSON.parse(readFileSync(file, 'utf8')); } catch { return {}; }
+  if (!isObject(parsed) || !isObject(parsed.overlaps)) return {};
+  const kept = {};
+  for (const [key, v] of Object.entries(parsed.overlaps)) { const entry = overlapEntryOf(key, v); if (entry) kept[key] = entry; }
+  return kept;
+}
+
+// Read, change and write the overlaps file under its own lock, as `updateRun` does the run file's (the one lock mechanism, `withLockFile`): `change` receives the map and may return a new one; the map written is returned.
+// `times` is the lock's timings, `{ stepMs, waitMs, staleMs }`, which the caller passes (`LOCK` of roadmap-loop.mjs).
+export function updateOverlaps(file, change, { times, sleep } = {}) {
+  mkdirSync(dirname(file), { recursive: true });
+  return withLockFile({
+    ...times, lock: runLockPath(file), sleep,
+    timeout: () => new LoopUsageError('the overlaps file is locked by another call'),
+  }, () => {
+    const map = readOverlaps(file);
+    const next = change(map) ?? map;
+    const temporary = `${file}.${process.pid}.tmp`;
+    try {
+      writeFileSync(temporary, `${JSON.stringify({ version: 1, overlaps: next, updatedAt: new Date().toISOString() }, null, 2)}\n`);
+      renameSync(temporary, file);
+    } catch (e) {
+      rmSync(temporary, { force: true }); // the map is written whole or not at all
+      throw e;
+    }
+    return next;
+  });
+}
+
 // task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
 // ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
 function readConductor(parsed, run) {
@@ -200,9 +238,6 @@ function readConductor(parsed, run) {
   }
   if (isObject(parsed.liveChecked)) {
     for (const [id, v] of Object.entries(parsed.liveChecked)) if (isChangeId(id) && isObject(v) && typeof v.head === 'string' && /^[0-9a-f]{40}$/.test(v.head)) run.liveChecked[id] = { head: v.head, at: stringOrNull(v.at) };
-  }
-  if (isObject(parsed.overlaps)) {
-    for (const [key, v] of Object.entries(parsed.overlaps)) { const kept = overlapEntryOf(key, v); if (kept) run.overlaps[key] = kept; }
   }
 }
 

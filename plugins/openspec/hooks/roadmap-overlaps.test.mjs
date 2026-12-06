@@ -1,18 +1,18 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-overlaps.test.mjs
 // overlap-mediator. Invariant: what a queued change's plan edits (paths, functions, requirements, tests, message keys) is read by one reader, and a sibling is
-// found by any shared entry, while the run's overlap map decides nothing. Layer: the roadmap loop's overlap check, its run-file field and the tick's lock.
+// found by any shared entry, while the run's overlap map decides nothing. Layer: the roadmap loop's overlap check, its overlaps file beside the run file and the tick's lock.
 // Suite: roadmap-loop. Every fixture builds its project and run file in the test's temporary folder (ADR 0026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { projectWith, roadmapText, put, cmd, FLAGS, jsonOf, pm, commitAll, cleanEnvLoop } from './test-fixtures.mjs';
-import { runFilePath, emptyRun, readRun } from './run-file.mjs';
+import { runFilePath, runLockPath, runFiles, localRunFiles, emptyRun, readRun, overlapFilePath, readOverlaps, updateOverlaps } from './run-file.mjs';
 import * as LOOP from './roadmap-loop.mjs';
-import { editSetsOf, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
-import { MESSAGES, PACKS } from './change-loop.mjs';
+import { editSetsOf, roadmapAgentDecision, roadmapSubagentStopDecision, updateRun, LOCK } from './roadmap-loop.mjs';
+import { MESSAGES, PACKS, LoopUsageError } from './change-loop.mjs';
 import { lkProject, lkOpts, lkAgentInput, lkTranscript, lkPlain, lkAssistant, lkResult, lkStored, lkBase, lkSandbox, lkRun, withTmp, envelopeOf, LK_SESSION, UP_TO_READINESS, lkHook, lkEdit, skillMd, sectionOf, upChange } from './roadmap-loop-fixtures.mjs';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
@@ -125,13 +125,23 @@ test('overlap AC-5 reader: with no tasks.md the five sets are empty even when a 
 
 const TASKS = (...paths) => `# Tasks\n\n${paths.map((p, i) => `- [ ] 1.${i + 1} edit \`${p}\`\n`).join('')}`;
 const SPEC = (name) => `## ADDED Requirements\n\n### Requirement: ${name}\nThe system SHALL.\n`;
-// A project with the changes `files` names, uncommitted, and a run file whose queue is `queue`.
-function siblingWorld(files, queue = ['a', 'b', 'c'], extra = {}) {
+// The overlaps file beside the run file (H-6), written as `updateOverlaps` writes it.
+const overlapsPathOf = (root) => overlapFilePath(runFilePath(root));
+function writeOverlaps(root, overlaps) {
+  const file = overlapsPathOf(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify({ version: 1, overlaps }, null, 2)}\n`);
+}
+// The overlaps file's text, or null when it does not exist.
+const overlapsFileOf = (root) => { try { return readFileSync(overlapsPathOf(root), 'utf8'); } catch { return null; } };
+// A project with the changes `files` names, uncommitted, and a run file whose queue is `queue`; `extra.overlaps` goes to the overlaps file, the rest of `extra` to the run file.
+function siblingWorld(files, queue = ['a', 'b', 'c'], { overlaps, ...extra } = {}) {
   const root = projectWith(roadmapText(...queue.map((id) => `[ ] ${id}`)));
   put(root, Object.fromEntries(Object.entries(files).map(([name, text]) => [`openspec/changes/${name}`, text])));
   const file = runFilePath(root, 'default');
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({ ...emptyRun(), task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' }, queue, places: 1, ...extra }));
+  if (overlaps !== undefined) writeOverlaps(root, overlaps);
   return root;
 }
 const siblingsOf = (root, id = 'a', extra = []) => jsonOf(cmd(root, ['siblings', '--change', id, ...extra, ...FLAGS]).stdout);
@@ -245,25 +255,36 @@ test('overlap AC-4 memberLeft: false for a github hold, a change at its delivery
 
 const FP = (c) => c.repeat(16);
 const entry = (over = {}) => ({ members: ['a', 'b'], fingerprints: { a: FP('a'), b: FP('b') }, map: 'a first', at: '2026-12-06T10:00:00.000Z', ...over });
-const readOverlaps = (overlaps) => {
+// What `readOverlaps` keeps of an overlaps file that holds `overlaps`.
+const overlapsRead = (overlaps) => {
+  const root = projectWith(roadmapText('[ ] a'));
+  writeOverlaps(root, overlaps);
+  return readOverlaps(overlapsPathOf(root));
+};
+
+// ADR 0013 decision 4 and its helper-conductor Note (ADR 0044 decisions 8 and 13): the closed list of the run file's fields. The overlap map is none of them.
+const RUN_FIELDS = ['announced', 'anyway', 'asking', 'capacity', 'claims', 'declared', 'ended', 'held', 'holding', 'holds', 'inflight', 'liveChecked', 'occupied', 'ownerWaits', 'placed', 'places', 'queue', 'queued',
+  'session', 'starting', 'stopping', 'task', 'train', 'updatedAt', 'version', 'waits'];
+
+test('overlap AC-4 run file: emptyRun and a run read from a file holding overlaps carry the closed field list and no overlaps', () => {
+  assert.equal(RUN_FIELDS.length, 26);
+  assert.deepEqual(Object.keys(emptyRun()).sort(), RUN_FIELDS);
   const root = projectWith(roadmapText('[ ] a'));
   const file = runFilePath(root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), overlaps }));
-  return readRun(file).overlaps;
-};
-
-test('overlap AC-4 run file: emptyRun carries overlaps as an empty object', () => {
-  assert.deepEqual(emptyRun().overlaps, {});
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), overlaps: { 'a+b': entry() } }));
+  assert.deepEqual(Object.keys(readRun(file)).sort(), RUN_FIELDS);
+  updateRun(file, (run) => run);
+  assert.deepEqual(Object.keys(JSON.parse(readFileSync(file, 'utf8'))).sort(), RUN_FIELDS, 'the next write drops the key');
 });
 
-test('overlap AC-4 run file: readRun keeps a whole entry', () => {
-  assert.deepEqual(readOverlaps({ 'a+b': entry() }), { 'a+b': entry() });
-  assert.deepEqual(readOverlaps({ 'a+b': entry({ at: null }) }), { 'a+b': entry({ at: null }) });
-  assert.deepEqual(readOverlaps({ 'a+b': entry({ map: 'x'.repeat(4000) }) })['a+b'].map.length, 4000);
+test('overlap AC-4 overlaps file: readOverlaps keeps a whole entry', () => {
+  assert.deepEqual(overlapsRead({ 'a+b': entry() }), { 'a+b': entry() });
+  assert.deepEqual(overlapsRead({ 'a+b': entry({ at: null }) }), { 'a+b': entry({ at: null }) });
+  assert.deepEqual(overlapsRead({ 'a+b': entry({ map: 'x'.repeat(4000) }) })['a+b'].map.length, 4000);
 });
 
-test('overlap AC-4 run file: readRun drops an entry, one case each', () => {
+test('overlap AC-4 overlaps file: readOverlaps drops an entry, one case each', () => {
   const dropped = {
     'a key that is not the members joined': { 'a+c': entry() },
     'one member': { a: entry({ members: ['a'], fingerprints: { a: FP('a') } }) },
@@ -277,12 +298,12 @@ test('overlap AC-4 run file: readRun drops an entry, one case each', () => {
     'an entry that is no object': { 'a+b': 'text' },
     'an at that is no string': { 'a+b': entry({ at: 5 }) },
   };
-  for (const [why, overlaps] of Object.entries(dropped)) assert.deepEqual(readOverlaps(overlaps), {}, why);
-  assert.deepEqual(readOverlaps('text'), {}, 'a field that is no object');
+  for (const [why, overlaps] of Object.entries(dropped)) assert.deepEqual(overlapsRead(overlaps), {}, why);
+  assert.deepEqual(overlapsRead('text'), {}, 'an overlaps that is no object');
 });
 
-test('overlap AC-4 run file: a whole entry beside a broken one is kept', () => {
-  assert.deepEqual(Object.keys(readOverlaps({ 'a+b': entry(), 'c+d': 'x' })), ['a+b']);
+test('overlap AC-4 overlaps file: a whole entry beside a broken one is kept', () => {
+  assert.deepEqual(Object.keys(overlapsRead({ 'a+b': entry(), 'c+d': 'x' })), ['a+b']);
 });
 
 test('overlap AC-4 fingerprint: fingerprintOf is the first 16 hexadecimal characters of the SHA-256 of the four sets', () => {
@@ -292,6 +313,92 @@ test('overlap AC-4 fingerprint: fingerprintOf is the first 16 hexadecimal charac
   assert.equal(fp, createHash('sha256').update(JSON.stringify([one.functions, one.requirements, one.tests, one.keys])).digest('hex').slice(0, 16));
   assert.notEqual(LOOP.fingerprintOf({ ...one, keys: ['k'] }), fp);
   assert.equal(LOOP.fingerprintOf({ ...one, paths: ['docs/a.md'] }), fp, 'paths are not part of it');
+});
+
+// ---------------------------------------------------------------- the overlaps file (H-6)
+
+test('overlap AC-4 overlaps file: overlapFilePath puts the default and a named roadmap\'s file beside its run file, and runFiles and localRunFiles list neither as a run', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const dir = dirname(runFilePath(root));
+  assert.equal(overlapFilePath(runFilePath(root)), join(dir, 'roadmap-overlaps.json'));
+  assert.equal(overlapFilePath(runFilePath(root, 'x')), join(dir, 'roadmap-overlaps-x.json'));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, 'roadmap-overlaps.json'), '{}');
+  writeFileSync(join(dir, 'roadmap-overlaps-x.json'), '{}');
+  assert.deepEqual(runFiles(root).map((r) => r.name), ['default']);
+  assert.deepEqual(localRunFiles(root).map((r) => r.name), ['default']);
+  assert.throws(() => overlapFilePath(join(dir, 'other.json')), /other\.json/);
+});
+
+test('overlap AC-4 overlaps file: readOverlaps reads a missing file, a broken file, a file that is no object and an overlaps that is no object as no entry', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const file = overlapsPathOf(root);
+  assert.deepEqual(readOverlaps(file), {}, 'a missing file');
+  mkdirSync(dirname(file), { recursive: true });
+  for (const [why, text] of [['a broken file', '{ not json'], ['a file that is no object', '[1]'], ['a null file', 'null'], ['an overlaps that is no object', '{"version":1,"overlaps":[1]}'], ['no overlaps key', '{"version":1}']]) {
+    writeFileSync(file, text);
+    assert.deepEqual(readOverlaps(file), {}, why);
+  }
+});
+
+test('overlap AC-4 overlaps file: updateOverlaps writes the map whole under its own lock and leaves no lock or temporary file', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const run = runFilePath(root);
+  mkdirSync(dirname(run), { recursive: true });
+  writeFileSync(run, `${JSON.stringify({ ...emptyRun(), queue: ['a'] })}\n`);
+  const runBefore = readFileSync(run, 'utf8');
+  const file = overlapsPathOf(root);
+  const next = updateOverlaps(file, (map) => ({ ...map, 'a+b': entry() }), { times: LOCK });
+  assert.deepEqual(next, { 'a+b': entry() });
+  const written = JSON.parse(readFileSync(file, 'utf8'));
+  assert.deepEqual(Object.keys(written).sort(), ['overlaps', 'updatedAt', 'version']);
+  assert.equal(written.version, 1);
+  assert.ok(Number.isFinite(Date.parse(written.updatedAt)));
+  assert.deepEqual(written.overlaps, { 'a+b': entry() });
+  assert.deepEqual(updateOverlaps(file, () => undefined, { times: LOCK }), { 'a+b': entry() }, 'a change that returns nothing keeps the map');
+  assert.deepEqual(readdirSync(dirname(file)).filter((n) => n.endsWith('.lock') || n.endsWith('.tmp')), [], 'no lock and no temporary file remains');
+  assert.equal(readFileSync(run, 'utf8'), runBefore, 'the run file is untouched');
+});
+
+test('overlap AC-4 overlaps file: a held lock makes updateOverlaps fail as busy and leaves the file as it was', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const file = overlapsPathOf(root);
+  updateOverlaps(file, () => ({ 'a+b': entry() }), { times: LOCK });
+  const before = readFileSync(file, 'utf8');
+  const lock = runLockPath(file);
+  assert.equal(lock, join(dirname(file), 'roadmap-overlaps.lock'));
+  writeFileSync(lock, '');
+  let called = false;
+  assert.throws(() => updateOverlaps(file, () => { called = true; return {}; }, { times: LOCK, sleep: () => {} }), (e) => e instanceof LoopUsageError && /locked by another call/.test(e.message));
+  assert.equal(called, false, 'the change is never called');
+  assert.equal(readFileSync(file, 'utf8'), before);
+});
+
+// ---------------------------------------------------------------- the entries a check drops (H-7)
+
+const heldBy = (...members) => ({ ...entry({ members, fingerprints: Object.fromEntries(members.map((m) => [m, FP('a')])) }) });
+const groupOf = (...members) => ({ key: members.join('+'), members });
+
+test('overlap AC-4 staleOverlaps: an entry whose key is a current group is kept', () => {
+  assert.deepEqual(LOOP.staleOverlaps({ 'a+b': heldBy('a', 'b') }, [groupOf('a', 'b')]), []);
+});
+
+test('overlap AC-4 staleOverlaps: an entry a current group without its own entry holds two members of is kept', () => {
+  assert.deepEqual(LOOP.staleOverlaps({ 'a+b': heldBy('a', 'b') }, [groupOf('a', 'b', 'c')]), []);
+});
+
+test('overlap AC-4 staleOverlaps: the same entry is dropped once that group has its own entry', () => {
+  const map = { 'a+b': heldBy('a', 'b'), 'a+b+c': heldBy('a', 'b', 'c') };
+  assert.deepEqual(LOOP.staleOverlaps(map, [groupOf('a', 'b', 'c')]), ['a+b']);
+});
+
+test('overlap AC-4 staleOverlaps: an entry no current group holds two members of is dropped', () => {
+  assert.deepEqual(LOOP.staleOverlaps({ 'a+b': heldBy('a', 'b') }, [groupOf('a', 'c')]), ['a+b'], 'one member in common is not two');
+  assert.deepEqual(LOOP.staleOverlaps({ 'a+b': heldBy('a', 'b') }, []), ['a+b'], 'no group at all');
+});
+
+test('overlap AC-4 staleOverlaps: the dropped keys are sorted', () => {
+  assert.deepEqual(LOOP.staleOverlaps({ 'c+d': heldBy('c', 'd'), 'a+b': heldBy('a', 'b') }, []), ['a+b', 'c+d']);
 });
 
 // ---------------------------------------------------------------- the commands (H-7, H-8)
@@ -308,7 +415,8 @@ function overlapWorld(plans, { holds = {}, overlaps = {} } = {}) {
   put(root, Object.fromEntries(Object.entries(plans).filter(([, text]) => typeof text === 'string').map(([id, text]) => [`openspec/changes/${id}/tasks.md`, text])));
   const file = runFilePath(root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), queue: ids, places: 1, holds, overlaps }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), queue: ids, places: 1, holds }));
+  if (Object.keys(overlaps).length) writeOverlaps(root, overlaps);
   return root;
 }
 const runOf = (root) => readFileSync(runFilePath(root), 'utf8');
@@ -369,7 +477,8 @@ test('overlap AC-4 overlaps: a member whose hold is archived leaves, and the two
   holdRun(root, { b: hold('archived') });
   const out = overlapsOf(root, 'a');
   assert.deepEqual([out.groups, out.removed], [[], ['a+b']]);
-  assert.deepEqual(JSON.parse(runOf(root)).overlaps, {});
+  assert.deepEqual(JSON.parse(overlapsFileOf(root)).overlaps, {});
+  assert.equal(Object.hasOwn(JSON.parse(runOf(root)), 'overlaps'), false, 'the run file holds no overlaps key');
 });
 
 test('overlap AC-4 overlaps: a member whose hold is skipped leaves, and one whose hold is github stays', () => {
@@ -379,23 +488,32 @@ test('overlap AC-4 overlaps: a member whose hold is skipped leaves, and one whos
   assert.deepEqual(overlapsOf(stays, 'a').groups.map((g) => g.key), ['a+b']);
 });
 
-test('overlap AC-4 overlaps: a three-member group that loses a member gets a new key, moved and the old map as prior, and the old key is removed', () => {
+test('overlap AC-4 overlaps: a three-member group that loses a member gets a new key, moved and the old map as prior, and the old entry is kept as prior until the new group\'s map is recorded', () => {
   const root = overlapWorld({ a: tasksWith(FN), b: tasksWith(FN), c: tasksWith(FN) });
   assert.equal(recordOf(root, 'a', 'a+b+c', scratch(`${MAP}Outcome: mediated\n`)).code, 0);
   holdRun(root, { c: hold('archived') });
   const out = overlapsOf(root, 'a');
-  assert.deepEqual(out.removed, ['a+b+c']);
+  assert.deepEqual(out.removed, []);
   assert.equal(out.groups.length, 1);
   const [group] = out.groups;
   assert.deepEqual([group.key, group.mediate, group.why, group.moved, group.prior], ['a+b', true, 'moved', [], MAP.trim()]);
-  assert.deepEqual(Object.keys(JSON.parse(runOf(root)).overlaps), []);
+  assert.deepEqual(Object.keys(JSON.parse(overlapsFileOf(root)).overlaps), ['a+b+c'], 'the old entry is still there');
+  const again = overlapsOf(root, 'a');
+  assert.deepEqual([again.removed, again.groups[0].why, again.groups[0].prior], [[], 'moved', MAP.trim()], 'a second check gives the same prior');
+  assert.equal(recordOf(root, 'a', 'a+b', scratch(`${MAP}Outcome: mediated\n`)).code, 0);
+  assert.deepEqual(Object.keys(JSON.parse(overlapsFileOf(root)).overlaps), ['a+b'], 'the new map replaces the old entry');
 });
 
 test('overlap AC-4 overlaps: the command writes nothing when no entry is stale', () => {
   const root = overlapWorld({ a: tasksWith(FN), b: tasksWith(FN) });
-  const before = runOf(root);
+  const before = [runOf(root), overlapsFileOf(root)];
+  assert.equal(before[1], null, 'no overlaps file yet');
   overlapsOf(root, 'a');
-  assert.equal(runOf(root), before);
+  assert.deepEqual([runOf(root), overlapsFileOf(root)], before);
+  recordOf(root, 'a', 'a+b', scratch(`${MAP}Outcome: mediated\n`));
+  const recorded = [runOf(root), overlapsFileOf(root)];
+  overlapsOf(root, 'a');
+  assert.deepEqual([runOf(root), overlapsFileOf(root)], recorded, 'a whole entry is not rewritten either');
 });
 
 test('overlap AC-1 overlaps: a missing --change and a stray word are usage errors', () => {
@@ -409,18 +527,21 @@ test('overlap AC-1 overlaps: a missing --change and a stray word are usage error
 
 test('overlap AC-4 overlap-record: the entry holds the members, the current fingerprints, the map without its outcome line and the time', () => {
   const root = overlapWorld({ a: tasksWith(FN), b: tasksWith(FN) });
+  const runBefore = runOf(root);
   assert.equal(recordOf(root, 'b', 'a+b', scratch(`\n${MAP}\nOutcome: mediated\n\n`)).code, 0);
+  assert.equal(runOf(root), runBefore, 'the run file is byte-equal after the record');
   const [group] = overlapsOf(root, 'a').groups;
-  const written = JSON.parse(runOf(root)).overlaps['a+b'];
+  const written = JSON.parse(overlapsFileOf(root)).overlaps['a+b'];
   assert.deepEqual(written.members, ['a', 'b']);
   assert.deepEqual(written.fingerprints, { a: LOOP.fingerprintOf(group.edits.a), b: LOOP.fingerprintOf(group.edits.b) });
   assert.equal(written.map, MAP.trim());
   assert.ok(Number.isFinite(Date.parse(written.at)));
 });
 
-test('overlap AC-4 overlap-record: each refusal exits 3 naming its cause and leaves the run file as it was', () => {
+test('overlap AC-4 overlap-record: each refusal exits 3 naming its cause and leaves the overlaps file and the run file as they were', () => {
   const root = overlapWorld({ a: tasksWith(FN), b: tasksWith(FN), c: tasksWith(KEY), d: tasksWith(KEY) });
-  const before = runOf(root);
+  const before = [runOf(root), overlapsFileOf(root)];
+  assert.equal(before[1], null, 'an absent overlaps file stays absent');
   const refused = {
     'an unknown key': ['a', 'a+z', scratch(`${MAP}Outcome: mediated\n`), /not a current group/],
     'a key whose group does not hold the change': ['a', 'c+d', scratch(`${MAP}Outcome: mediated\n`), /not a current group/],
@@ -435,7 +556,7 @@ test('overlap AC-4 overlap-record: each refusal exits 3 naming its cause and lea
     const r = recordOf(root, id, key, file);
     assert.equal(r.code, 3, why);
     assert.match(JSON.parse(r.stdout).error, cause, why);
-    assert.equal(runOf(root), before, why);
+    assert.deepEqual([runOf(root), overlapsFileOf(root)], before, why);
   }
   assert.equal(recordOf(root, 'a', 'a+b', scratch(`${MAP}Outcome: mediated\n`)).code, 0, 'the same call with a good file is taken');
 });
@@ -609,8 +730,7 @@ test('overlap AC-6 record-delegated: the words of a delegated gate are the same 
   assert.equal(cmd(root, ['request', '--change', 'a', '--gate', 'approval', '--file', draft, ...FLAGS]).code, 0);
   const without = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'approval', ...FLAGS]);
   assert.equal(without.code, 0, without.stdout);
-  const file = runFilePath(root);
-  writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf8')), overlaps: { 'a+b': entry({ map: 'b first' }) } }));
+  writeOverlaps(root, { 'a+b': entry({ map: 'b first' }) });
   const withEntry = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'approval', ...FLAGS]);
   assert.equal(withEntry.stdout, without.stdout);
   assert.equal(jsonOf(withEntry.stdout).words, 'delegated to Kaue in openspec/standing-answers.md:2: "approve plans"');
@@ -634,10 +754,75 @@ test('overlap AC-4 overlaps: a member whose pull request merged, at its retro, l
   const file = runFilePath(t.root);
   mkdirSync(dirname(file), { recursive: true });
   const stale = { members: ['feat', 'other', 'third'], fingerprints: { feat: FP('a'), other: FP('b'), third: FP('c') }, map: 'old map', at: null };
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), queue: ['feat', 'other', 'third'], places: 1, overlaps: { 'feat+other+third': stale } }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), queue: ['feat', 'other', 'third'], places: 1 }));
+  writeOverlaps(t.root, { 'feat+other+third': stale });
   const r = cmd(t.root, ['overlaps', '--change', 'other', ...FLAGS], { env: { ...cleanEnvLoop, ...t.env }, gh: undefined });
   assert.equal(r.code, 0, r.stdout + r.stderr);
   const out = jsonOf(r.stdout);
-  assert.deepEqual(out.removed, ['feat+other+third']);
+  assert.deepEqual(out.removed, [], 'the group other+third has no entry and holds two of its members, so the entry is its prior');
   assert.deepEqual(out.groups.map((g) => [g.key, g.members, g.why, g.prior]), [['other+third', ['other', 'third'], 'moved', 'old map']]);
+  assert.deepEqual(Object.keys(JSON.parse(overlapsFileOf(t.root)).overlaps), ['feat+other+third']);
+});
+
+// ---------------------------------------------------------------- a superseded entry, kept until its group's map is recorded (F2)
+
+test('overlap AC-4 overlaps: a member joins, its mediator fails, and the next check still gives the old entry as prior', () => {
+  const root = overlapWorld({ a: tasksWith(FN), b: tasksWith(FN), c: tasksWith('docs/c.md') });
+  assert.equal(recordOf(root, 'a', 'a+b', scratch(`${MAP}Outcome: mediated\n`)).code, 0);
+  put(root, { 'openspec/changes/c/tasks.md': tasksWith(FN) });
+  const joined = overlapsOf(root, 'a');
+  assert.deepEqual(joined.removed, []);
+  const [group] = joined.groups;
+  assert.deepEqual([group.key, group.mediate, group.why, group.moved, group.prior], ['a+b+c', true, 'moved', ['c'], MAP.trim()]);
+  const before = overlapsFileOf(root);
+  const failed = recordOf(root, 'a', 'a+b+c', scratch('Outcome: failure — unreadable\n'));
+  assert.equal(failed.code, 3, failed.stdout);
+  assert.equal(overlapsFileOf(root), before, 'the overlaps file is byte-equal');
+  const next = overlapsOf(root, 'a');
+  assert.deepEqual([next.removed, next.groups[0].why, next.groups[0].prior], [[], 'moved', MAP.trim()]);
+  assert.equal(recordOf(root, 'a', 'a+b+c', scratch(`${MAP}Outcome: mediated\n`)).code, 0);
+  assert.deepEqual(Object.keys(JSON.parse(overlapsFileOf(root)).overlaps), ['a+b+c']);
+});
+
+test('overlap AC-4 overlap-record: an entry two changed groups need is kept until both have their map', () => {
+  const four = entry({ members: ['a', 'b', 'c', 'd'], fingerprints: { a: FP('a'), b: FP('b'), c: FP('c'), d: FP('d') }, map: 'old four' });
+  const root = overlapWorld({ a: tasksWith(FN), b: tasksWith(FN), c: tasksWith(KEY), d: tasksWith(KEY) }, { overlaps: { 'a+b+c+d': four } });
+  assert.equal(recordOf(root, 'a', 'a+b', scratch(`${MAP}Outcome: mediated\n`)).code, 0);
+  assert.deepEqual(Object.keys(JSON.parse(overlapsFileOf(root)).overlaps).sort(), ['a+b', 'a+b+c+d']);
+  const [cd] = overlapsOf(root, 'c').groups;
+  assert.deepEqual([cd.key, cd.why, cd.prior], ['c+d', 'moved', 'old four']);
+  assert.equal(recordOf(root, 'c', 'c+d', scratch(`${MAP}Outcome: mediated\n`)).code, 0);
+  assert.deepEqual(Object.keys(JSON.parse(overlapsFileOf(root)).overlaps).sort(), ['a+b', 'c+d']);
+});
+
+// ---------------------------------------------------------------- one writer (H-6)
+
+const bodyIn = (source, name) => {
+  const start = source.indexOf(`function ${name}(`);
+  assert.ok(start >= 0, `${name} is defined`);
+  const end = source.indexOf('\n}\n', start);
+  return { start, end, text: source.slice(start, end) };
+};
+
+test('overlap AC-4 one writer: run-file.mjs locks the overlaps file with withLockFile and no lock of its own, and only overlapState, overlapsCmd and overlapRecordCmd read or write it', () => {
+  const runFileSource = readFileSync(join(HERE, 'run-file.mjs'), 'utf8');
+  const writer = bodyIn(runFileSource, 'updateOverlaps').text;
+  assert.match(writer, /withLockFile\(/);
+  assert.doesNotMatch(writer, /openSync\(|'wx'/);
+  const allowed = ['overlapState', 'overlapsCmd', 'overlapRecordCmd'].map((name) => bodyIn(LOOP_SOURCE, name));
+  const uses = [...LOOP_SOURCE.matchAll(/\b(?:readOverlaps|updateOverlaps)\(/g)].map((m) => m.index);
+  assert.ok(uses.length >= 3, 'the three functions use the exports');
+  for (const at of uses) assert.ok(allowed.some((f) => at > f.start && at < f.end), `a use at offset ${at} lies inside one of the three functions`);
+  for (const name of ['overlapsCmd', 'overlapRecordCmd']) assert.doesNotMatch(bodyIn(LOOP_SOURCE, name).text, /updateRun\(/, name);
+  const naming = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === 'node_modules' || e.name.startsWith('.')) continue;
+      const path = join(dir, e.name);
+      if (e.isDirectory()) walk(path);
+      else if (e.name.endsWith('.mjs') && !e.name.endsWith('.test.mjs') && readFileSync(path, 'utf8').includes('roadmap-overlaps')) naming.push(e.name);
+    }
+  };
+  walk(join(HERE, '..', '..'));
+  assert.deepEqual(naming, ['run-file.mjs'], 'no other non-test .mjs file of the packs names the overlaps file');
 });
