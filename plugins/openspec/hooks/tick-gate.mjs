@@ -103,13 +103,19 @@ export async function gate(raw, env = process.env) {
   const unread = root === null ? unreadTaskOf(payload.prompt) : null;
   if (root === null && unread === null) return null;
   const { findRoot, optedIn } = await import('./guard.mjs');
-  const found = findRoot(typeof payload.cwd === 'string' ? payload.cwd : process.cwd());
+  const cwd = typeof payload.cwd === 'string' ? payload.cwd : process.cwd();
+  const found = findRoot(cwd);
   if (unread !== null) { // D-33: a firing of this project's envelope that no task id of the root names is never let through silently
     if (found === null || !sameFolder(found, unread.root) || !optedIn(unread.root)) return null;
     logDecision(env, typeof payload.session_id === 'string' ? payload.session_id : null, 'block', 'task-id-unread');
     return { decision: 'block', reason: `devkit roadmap: this scheduled task is ${unread.name}, which is not this project's task (${taskIdOf(unread.root)}, or it followed by -<n>); delete it in the app and type /devkit roadmap again` };
   }
-  if (found === null || !sameFolder(found, root) || !optedIn(root)) return null;
+  if (found === null || !sameFolder(found, root)) { // the session is not in the root's project: a root that chose devkit is refused naming both folders, any other stays silent
+    if (!optedIn(root)) return null;
+    logDecision(env, typeof payload.session_id === 'string' ? payload.session_id : null, 'block', 'folder-mismatch');
+    return { decision: 'block', reason: `devkit roadmap: this scheduled task runs in ${cwd}, not in the project its prompt names (${root}); delete it in the app and type /devkit roadmap in a session of ${root}` };
+  }
+  if (!optedIn(root)) return null;
   const { readRun, localRunFiles, localFacts, tickReady } = await import('./run-file.mjs');
   // Every run file of the clone, the default first (D-3): a missing file reads as no run; one that exists but is no JSON object prints nothing for the firing.
   const listed = localRunFiles(root);

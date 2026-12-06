@@ -42,7 +42,7 @@ scratchpad, never into the tree; end every task with `git status --short`.
   of them, the same commit corrects `proposal.md`, `design.md` and this file (`CLAUDE.md`, the
   base-merge rules). Check: `git status --short` is clean and `git merge-base --is-ancestor origin/main
   HEAD` exits 0.
-- [ ] 1.2 In `plugins/openspec/hooks/tick-gate.test.mjs`: add `findRoot` to the import from
+- [x] 1.2 In `plugins/openspec/hooks/tick-gate.test.mjs`: add `findRoot` to the import from
   `./guard.mjs`; add the `processCwd` option of `fire`, `MISMATCH` and `otherProject` (design, Tests,
   Helpers); delete the test at line 427
   (`tick-gate AC-3 hook (${form}): a first line naming another root, or a project that is not opted in, prints nothing`);
@@ -53,12 +53,12 @@ scratchpad, never into the tree; end every task with `git status --short`.
   file alone, `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/tick-gate.test.mjs`, saved as `proof/red-1.txt`, fails exactly F1, F2 and F5
   (each of their three forms) and F3, and passes F4, F6 and every other test of the file.
-- [ ] 1.3 In `plugins/openspec/hooks/tick-gate.mjs`, function `gate` only: one local `cwd` (D-3) read by
+- [x] 1.3 In `plugins/openspec/hooks/tick-gate.mjs`, function `gate` only: one local `cwd` (D-3) read by
   `findRoot`, and the split of line 112 (D-1) with the log (D-4) and the reason (D-2), its text exactly
   as design D-2 writes it; the D-33 branch (lines 107 to 111) and everything after line 112 unchanged.
   Check: the command of 1.2, saved as `proof/green-1.txt`, passes every test of the file; `git diff
   --stat` names only the two files of 1.2 and 1.3 among product and test files.
-- [ ] 1.4 The real hook on this repository's own config (AC-1, AC-2, AC-4, AC-5): build a payload
+- [x] 1.4 The real hook on this repository's own config (AC-1, AC-2, AC-4, AC-5): build a payload
   with `node --input-type=module -e` importing `promptOf` from `./plugins/openspec/hooks/tick-gate.mjs`,
   with the prompt `promptOf(<this worktree's root>)`, `session_id` `real-1` and `cwd` `/private/tmp`
   (a folder in no project; first show `ls -d /private/tmp/openspec` fails), pipe it to
@@ -68,7 +68,7 @@ scratchpad, never into the tree; end every task with `git status --short`.
   `proof/real-hook.txt`. Check: the first output is one JSON line with `"decision":"block"` and the
   reason of D-2 naming `/private/tmp` and the worktree's root; the second output is empty; the log
   holds one line, `real-1`, why `folder-mismatch`.
-- [ ] 1.5 Documents (design D-8; no test pins these sentences, design "Tests that pin the old
+- [x] 1.5 Documents (design D-8; no test pins these sentences, design "Tests that pin the old
   behaviour"):
   `docs/openspec-flow.md`, paragraph **The conductor**: after the sentence ending "that says how to
   drive." insert, after one space, the sentence S-1 below.
@@ -81,7 +81,7 @@ scratchpad, never into the tree; end every task with `git status --short`.
   Check: `python3 scripts/check.py` passes, and `grep -c
   "refused there too" docs/openspec-flow.md` and `grep -c "in a session outside that project"
   plugins/openspec/README.md` each print 1.
-- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
+- [x] 1.9 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
   green (AC-1 to AC-6), saved as `proof/gate-1-direct.txt`; its `selected` lines and `suite:` line are
   one `pass` row of `evidence.md`.
 
