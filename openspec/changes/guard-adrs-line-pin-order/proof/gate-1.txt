@@ -1,0 +1,1088 @@
+load before: 33.87 28.91 21.92 27/2929 3385301
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/release-note.test.mjs
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ readValue: unfilled template line is not a value; full token kept (156.389994ms)
+✔ forced-merge-path 1: V1 valueIn reads a text as readValue reads the same file, and an empty text is null (106.120389ms)
+✔ sanitize drops heredoc bodies and quoted text (12.815745ms)
+✔ bashWrites finds redirections, tee, sed -i, cp/mv (21.836445ms)
+✔ no open change: nothing gated (558.881173ms)
+✔ devkit: code closed until readiness APPROVED; planning always open (1351.925437ms)
+✔ devkit: after approval, only tdd-implementer writes code (901.762298ms)
+✔ devkit-lite: no readiness, main session may code (358.595452ms)
+✔ shell writes are gated like Write (1681.946507ms)
+✔ readiness.md is written only by plan-readiness-reviewer (2246.281962ms)
+✔ each reviewer writes only its own verdict file (2718.640038ms)
+✔ evidence.md is written only by pr-verifier (1240.606662ms)
+✔ several changes: branch selects, otherwise code is blocked (1289.062145ms)
+✔ resolveChange: DEVKIT_CHANGE, then GITHUB_HEAD_REF (91.262653ms)
+✔ reviewConsensus needs the required reviewers, all approved (89.652115ms)
+✔ gh pr create needs approved reviews and evidence (1332.380182ms)
+✔ AC-5 guards-kept: gh pr create is refused with evidence first and no reviews, and with approved reviews and no evidence (design D4) (1038.26877ms)
+✔ destructive git is refused, quoted mentions are not (14.574655ms)
+✔ bypass only from the hook process env (507.759918ms)
+✔ ci mode runs the devkit-reviews check: current reviews and evidence pass, a later product commit makes them stale, bypass is ignored (AC-5) (5674.879414ms)
+✔ ci mode: a repository without openspec/ passes with a note, so the devkit-reviews job never breaks a repo that has not adopted OpenSpec (R-3) (1072.035896ms)
+✔ ci mode: guard.mjs alone fails closed naming deliver-check.mjs; a symlinked guard.mjs works (design D3) (2557.800671ms)
+✔ ci mode passes its arguments on: --json prints the deliver-check report (1426.377924ms)
+✔ readRoadmap parses rounds, ticks and dependencies, skipping junk (129.062851ms)
+✔ session prints the current round with one state per pending change (AC-1) (2564.606213ms)
+✔ a pending change waiting on a dependency is reported as waiting, even if open (2542.307374ms)
+✔ roadmap is printed with no change, one change, or several (AC-1) (3269.905441ms)
+✔ without a roadmap the session output is unchanged; all ticked adds one line (AC-2) (6558.892019ms)
+✔ the roadmap never blocks and never breaks the hook (AC-3) (19509.831076ms)
+✔ archived means the exact id after the date prefix, never a suffix match (220.553584ms)
+✔ an unreadable roadmap prints nothing and keeps the change report (2034.828148ms)
+✔ guard run through a symlinked path still gates code (exit 2) (227.281284ms)
+✔ importing guard.mjs runs no mode: no exit, no output, even with DEVKIT_BYPASS=1 and argv ci (147.085813ms)
+✔ guard exports findRoot, changeSchema and changeDir (43.346501ms)
+✔ archiveBranchChange: chore/archive-<x> names x while x is active or archived, an exact suffix only (77.52785ms)
+✔ resolveChange on an archive branch: the change while active, null once it moved, never another change (143.006712ms)
+✔ hooks on an archive branch: another open change gates neither gh pr create nor product edits (AC-7) (758.715228ms)
+✔ before the move, the archive branch still gates its change: product code to tdd-implementer, gh pr create to reviews (AC-7) (953.674034ms)
+✔ ADR 0003 exists with Status: accepted, ADR 0002 points to it and has no "until round 3", and the places that list ADRs name it (3.6, 3.7, AC-8) (19.181918ms)
+✔ not opted in: a folder with no openspec/ and a spec-driven repo are silent in every mode (AC-1) (5092.807007ms)
+✔ not opted in: no config.yaml, a custom schema name, and a comment-only devkit are silent (AC-1) (4674.823957ms)
+✔ spec-driven: the main session writes the gate files and opens a PR; session prints no [devkit] line (AC-2) (942.585338ms)
+✔ opted in with a quoted schema and a change on another schema: still gated (AC-3) (1975.607067ms)
+✔ opted in: a subdirectory cwd is gated, and so is a repo with no active change (AC-3) (942.692132ms)
+✔ a nested checkout with its own spec-driven config is judged by its own config, not the outer repo (AC-3) (1824.322994ms)
+✔ optedIn and projectSchema read the config.yaml next to openspec/changes (D2, D3) (39.674133ms)
+✔ DEVKIT_BYPASS and ci keep their meaning in an opted-in project (D3) (156.305855ms)
+✔ ADR 0004 exists with its sections and the places that list ADRs name it (1.6) (7.225182ms)
+✔ the hook docs say where the hooks act (1.7) (6.906989ms)
+✔ setup skill: the Setup section teaches the per-project opt-in (2.4) (1.444835ms)
+✔ this repository opts in through .claude/settings.json (2.5, ADR 0004) (165.71784ms)
+✔ install-scope lint: a user-scope install passes only in the migration doc (869.661002ms)
+✔ install-scope lint: the migration doc itself needs --scope user (500.265364ms)
+✔ install-scope lint: /plugin install and no scope fail, --scope project passes, fenced blocks count (1800.995131ms)
+✔ install-scope lint: change folders, worktrees, generated skills and commands are ignored (564.850465ms)
+✔ changelog lint: the marketplace version needs a "## <version>" heading in CHANGELOG.md (816.105994ms)
+✔ language lint: a pt-BR marker inside backticks or a fenced block is a quotation; outside them it is refused, with the line number kept (1241.945585ms)
+✔ check.py panel parity: the repository's own grammar.ts, deliver-check.mjs and guard.mjs give no problem (286.376591ms)
+✔ check.py panel parity: a changed SECTION_RE is a problem (368.191549ms)
+✔ check.py panel parity: a grammar.ts without TASK_RE is a problem (374.183516ms)
+✔ check.py panel parity: a CHANGE_ID_RE that differs from guard.mjs is a problem (319.945116ms)
+✔ check.py panel parity: a missing guard.mjs is a CHANGE_ID_RE problem (220.83158ms)
+✔ check.py panel parity: a name grammar.ts adds to NOT_IDS is a problem (243.083215ms)
+✔ check.py panel parity: a name locateChange changes is a NOT_IDS problem (283.710304ms)
+✔ check.py panel parity: a deliver-check.mjs without the locateChange anchor is a NOT_IDS problem (430.913262ms)
+✔ check.py panel parity: a grammar.ts without NOT_IDS is a problem (353.734769ms)
+✔ check.py panel parity: a missing deliver-check.mjs is a NOT_IDS problem, named (269.879355ms)
+✔ check.py panel parity: a tree with no grammar.ts gives no problem (249.245941ms)
+✔ README and getting-started say the packs load only in the projects that chose them and link the migration doc (3.1) (1.102236ms)
+✔ migration doc: rule, preconditions, four items with Command/Check/Undo (3.3) (3.104915ms)
+✔ migration doc: it passes the install-scope lint (3.3) (10332.533458ms)
+✔ migration doc: every fenced bash block parses, and the jq filters work on fixtures (3.4) (990.98036ms)
+✔ migration items 3 and 4 keep the first backup (cp -n) and write through a temp file then mv (1.381644ms)
+✔ commandSegments: yields text and dir per segment, following cd; bashWrites output is unchanged (28.653492ms)
+✔ worktree: an Edit of a file in a worktree is gated by the worktree change, whatever the session cwd (D5) (1829.091383ms)
+✔ worktree: a shell write through cd <wt> is gated by the worktree change (D5) (1270.993441ms)
+✔ worktree: gh pr create after cd <wt> is checked against the worktree change (D5) (1395.828616ms)
+✔ worktree: with readiness APPROVED the tdd-implementer may edit and the main session may not (D5) (3153.022303ms)
+✔ worktree: a devkit-lite change refuses nothing to a child session with no agent_type (conduct-sessions D4) (674.068152ms)
+✔ worktree + opt-in: the opt-in check applies to each target root, not to the session cwd (D5, ADR 0004) (3504.700062ms)
+✔ approval.md: classify gives a gate with no agent owner (0.75892ms)
+✔ approval.md: only the main session writes it, by Write and by shell redirect (D7) (3195.445058ms)
+✔ approval.md: main-session only even with several active changes or in another change folder (D7) (4092.994135ms)
+✔ guard compozy approval: the Write tool of the main session is refused in a CompozyOS session (506.580485ms)
+✔ guard compozy approval: a Bash redirect of the main session is refused in a CompozyOS session (331.050489ms)
+✔ guard compozy approval: a subagent is refused in a CompozyOS session with the same reason (328.364332ms)
+✔ guard compozy approval: the main session outside a CompozyOS session still writes it (668.565355ms)
+✔ guard compozy approval: a subagent outside a CompozyOS session is refused with the reason of the main-session rule (479.255775ms)
+✔ gh pr create after cd to a directory with no project still meets the session root gate (D5) (508.242191ms)
+✔ readRoadmap keeps the description as text and the indented lines as notes (58.314739ms)
+✔ ship-change SKILL.md pins the stop-plan-approval row: only the owner's own message writes approval.md (3.39389ms)
+✔ README and the pack README describe how one change runs, with no cron (6.84776ms)
+✔ ADR 0010 is accepted, supersedes ADR 0001 and ADR 0007, and the config names it (3.940751ms)
+✔ config.yaml rules: no list item is an unquoted string holding ": " (YAML would read a mapping) (3.557523ms)
+✔ ADR 0006 supersedes ADR 0005, and ADR 0001 and the config point to it (4.221985ms)
+✔ ADR 0008 records the reviewer round as a Workflow script; ADR 0001 and the config point to it (3.167994ms)
+✔ no test env blanks DEVKIT_BRANCH without also blanking GITHUB_HEAD_REF (331.5781ms)
+✔ suite-speed AC-3 the branch-blank scan reads test-fixtures.mjs and every *-fixtures.mjs (3.952667ms)
+✔ field-fixes 6 cli: a checkout's node_modules/.bin/openspec wins over the one on PATH (35.696082ms)
+✔ field-fixes 6 cli: a worktree with none finds the main checkout's (383.118319ms)
+✔ field-fixes 6 cli: a package.json declaring the pin with nothing installed is an error naming the file, the range and the install (126.662496ms)
+✔ field-fixes 6 cli: no pin gives the openspec on PATH (153.43004ms)
+✔ field-fixes 6 cli: the session text runs the pinned CLI, never the one on PATH (563.09275ms)
+✔ field-fixes 6 cli: the session text over a pinned 1.16.0 is one line naming the version, the path and the move to 2.x (488.923323ms)
+✔ field-fixes 6 cli: the session text over a declared, uninstalled pin is one line naming the install and starts no openspec (595.628005ms)
+✔ field-fixes 12 roadmap: the round 17b line is read before round 18 (2.15217ms)
+✔ field-fixes 10 verdict: readValue returns the first Verdict line whichever order the two come in (AC-3) (95.384858ms)
+✔ field-fixes 10 verdict: reviewConsensus passes on approved then rejected and fails on the reverse, naming the reviewer (AC-3) (132.394255ms)
+✔ field-fixes 10 verdict: gh pr create is not refused for a reviewer whose first Verdict line approves, and is refused naming one whose first rejects (AC-3) (929.526136ms)
+✔ delivery-models P11 classify: reviews/resolution/<name>.md belongs to the reviewer <name> (0.756236ms)
+✔ delivery-models P11 classify: another path under reviews/ keeps its rule (neg) (7.862656ms)
+✔ delivery-models P11 the hook: a reviewer writes its own resolution verdict only (1606.124891ms)
+✔ stage-roles guard: isDecisionRecord holds for a Markdown file in an adr, adrs or decisions folder in any letter case (7.084711ms)
+✔ stage-roles guard: isTestFile holds for a test folder or a test file name (16.419768ms)
+✔ stage-roles guard: adr-author is allowed a decision record before the readiness review and after the approval, on both scripts (4494.817183ms)
+✔ stage-roles guard: adr-author is refused a product file, naming what it writes (1285.087909ms)
+✔ stage-roles guard: adr-author is refused a file that is not Markdown in the folder (754.627878ms)
+✔ stage-roles guard: adr-author keeps writing the change's own files and is refused the gate files of others (728.837744ms)
+✔ stage-roles guard: shell writes of adr-author follow the same rule (995.201748ms)
+✔ stage-roles guard: e2e-tester is allowed a test file past the approved readiness, in each folder name and each file form (5778.189109ms)
+✔ stage-roles guard: e2e-tester is refused a product file past the approved readiness, naming the implementer (619.266861ms)
+✔ stage-roles guard: e2e-tester is refused a test file before the approved readiness, with the reason product code is refused today (856.414676ms)
+✔ stage-roles guard: e2e-tester is unrestricted on devkit-lite, as every agent is (696.425984ms)
+✔ stage-roles guard: shell writes of e2e-tester follow the same rule (1046.529458ms)
+✔ stage-roles guard: the test runner and the screen designer are refused a code path past the approval, naming the implementer (2072.944532ms)
+✔ stage-roles guard: the test runner and the screen designer keep writing the change's own folder (1720.8084ms)
+✔ stage-roles guard: the implementer is unchanged, and the main session is still refused code past the approval (1260.395434ms)
+✔ stage-roles setup: step 5 fills the four test keys from the repository and asks the owner to confirm each (1.050892ms)
+✔ stage-roles setup: step 5 keeps every value the block already holds and says that a stage with no command does not run (5.998286ms)
+✔ stage-roles setup: the starting config shows the four test keys as a commented block with its heading (18.767806ms)
+✔ stage-roles gates: the stop-mockup-approval row comes after stop-plan-approval and is written only from the owner's own message (1.546887ms)
+✔ stage-roles gates: the mock-up row shows each file mockup.md lists, an .html one by its path (0.658022ms)
+✔ stage-roles gates: an approved mock-up sets result=passed with the same attempt and the current commit, and records the owner's words (0.556574ms)
+✔ stage-roles gates: changes asked for set result=failed with the same attempt and append the owner's notes (20.924324ms)
+✔ stage-roles gates: an approved mock-up adds what it revealed to the requirements (0.528853ms)
+✔ stage-roles gates: the stop-plan-approval row names the records the approval accepts and the loop's accept-decisions step, keeping what it pinned (0.610866ms)
+✔ stage-roles gates: the verify row allows no pull-request comment (4.220275ms)
+✔ stage-roles gates: the devkit skill names the mock-up among the owner's gates and the accept-decisions step (8.615798ms)
+✔ upfront AC-1 guard: startedTaskOf skips the host's leading notes and nothing else (7.883168ms)
+✔ upfront AC-6 guard: approval.md refuses a write by devkit-core:requirements-triage (1484.184528ms)
+✔ upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself (34.258305ms)
+✔ upfront AC-5 docs: the flow doc names the released flow versions, the 0.37.0 entry names flow version 2, and ADR 0021's Note names flow 1 (22.398052ms)
+✔ coordinator-loop-fixes AC-1 T18 a subagent write of the active change's declared.json is refused, by edit and by shell redirect (773.194996ms)
+✔ coordinator-loop-fixes AC-1 T19 declared.json is a main-session gate, and the main session's write of it is allowed (981.913871ms)
+✔ coordinator-loop-fixes AC-2 T20 runOf: an end line naming the run's change sets ended (4.298438ms)
+✔ coordinator-loop-fixes AC-2 T21 runOf: an end line naming another change leaves ended null (12.641413ms)
+✔ coordinator-loop-fixes AC-1 T98 guardBash: a subagent running change-loop.mjs declare is refused, naming the main session (311.254017ms)
+✔ coordinator-loop-fixes AC-1 T99 guardBash: a quoted plugin path, a node option and a cd before the call are refused too, and the main session's are allowed (3908.665698ms)
+✔ coordinator-loop-fixes AC-1 T100 guardBash: the main session's declare commands are allowed (553.854735ms)
+✔ coordinator-loop-fixes AC-1 T101 guardBash: a subagent running next or reply of change-loop.mjs is allowed (589.483809ms)
+✔ coordinator-loop-fixes AC-1 T102 guardBash: a commit message and a heredoc body naming the declare command are allowed (930.025024ms)
+✔ coordinator-loop-fixes AC-1 T103 guardBash: in a project with no devkit schema a subagent's declare command is allowed (276.322106ms)
+✔ coordinator-loop-fixes AC-1 T104 another change's declared.json is refused to a subagent, and declareViolation lets the main session through (810.794309ms)
+✔ coordinator-loop-fixes AC-12 T70 pr-verifier writes proof/run.txt and proof/runs/a.jsonl of the active change: allowed (672.695995ms)
+✔ coordinator-loop-fixes AC-12 T71 pr-verifier redirects into proof/out.txt: allowed; into design.md: refused (1050.775245ms)
+✔ coordinator-loop-fixes AC-12 T72 pr-verifier writes proposal.md, other/proof/a.txt and src/a.ts: each refused (1259.487028ms)
+✔ coordinator-loop-fixes AC-12 T73 tdd-implementer and the main session write under proof/ as before; change-planner writing evidence.md is still refused (1735.528191ms)
+✔ coordinator-loop-fixes AC-19 T135 changeDevkitBlock reads the x-devkit block, else the devkit block, and the flat keys open none (15.224164ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit change run (17.803693ms)
+✔ setup AC-1 guard: a typed /devkit setup ends a /devkit roadmap run and /devkit status does not (17.886832ms)
+✔ setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver (7.273988ms)
+✔ setup AC-6 skill: step 8 asks the kit apart from the driver, runs kit-installer on yes and enables devkit-compozy, writes nothing on no, and the compozy driver installs the kit (0.817248ms)
+✔ setup AC-5 skill: the Setup section copies no checker, names the version, the packs not enabled and a CI pin that differs (14.493651ms)
+✔ setup AC-7 skill: step 5 asks the ship mode with merge suggested and step 7 asks one question per item (0.79622ms)
+✔ setup AC-7 skill: a blocked ruleset tells the owner the written ship map stays merge and is changed to pr or plan by hand (0.66382ms)
+✔ setup AC-8 old project: the configuration the old skill wrote opens a change with no setup step and its readout reads (9725.694509ms)
+✔ setup AC-4 skill: step 5 writes schema, context, rules and operations only where fill names them, and the block only through setup-block.mjs apply (0.852257ms)
+✔ setup AC-2 records: ADR 0026 notes the two moved suite folders and is amended by the setup record (2.159153ms)
+✔ setup AC-2 tree: no file outside the history names the removed setup skills, and neither skill folder exists (572.380381ms)
+✔ conductor AC-22 live setting: liveSetting reads the key, an unclosed quote is refused, no key gives none (2.168493ms)
+✔ conductor AC-18 settings: a double-quoted value reads \" as a quote and \\ as a backslash, so the train is the whole command (10.007893ms)
+✔ conductor AC-18 settings: an escaped quote closes no value, so a train ending in \" is refused, and a single-quoted value reads '' as a quote (0.589121ms)
+✔ conductor AC-18 settings: flow-check reads with guard's plainValue, and the file's train reaches readTrainSetting and readDevkitSettings whole (1.558743ms)
+✔ conductor AC-22 live-check: every file of this repository's delivery.live command exists and is mapped in scripts/test-map.json (16.477616ms)
+✔ conductor AC-22 conductedOf: some run file of the clone parses and holds an object task (218.172492ms)
+✔ multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file (8.944919ms)
+✔ multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none (2.790083ms)
+✔ multi-roadmaps D-13: both config files carry the archive guidance line that names the named roadmaps (9.523547ms)
+✔ multi-roadmaps D-14 skill: the description names the roadmap name and round (0.828873ms)
+✔ multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line (4.218093ms)
+✔ conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick's options are read and that a project-scope install sets them in the project's settings env (5.052657ms)
+✔ multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files (9.692508ms)
+✔ multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and the entry of the round-29 change (1.377187ms)
+✔ guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end (10.113361ms)
+✔ helper-conductor config: the ADRs line lists the entries 0039 to 0044 in number order, and the 0044 entry ends at a ; or at the list's closing ) (1.113248ms)
+✔ train-draft-boarding config: the ADRs line holds the record of the draft rule and the held departure (0.811587ms)
+✔ conductor AC-6 ask: refused in a tick's session, from its main thread, a stage agent and a review round's agent, telling it to write an owner line (1296.507717ms)
+✔ conductor AC-6 ask: a named run's tick is refused too (659.140394ms)
+✔ conductor AC-6 ask: allowed in the owner's typed run, an owner's typed tick, a plain session, a tick before its line and another project's tick (1966.25456ms)
+✔ conductor AC-6 ask: an error, a project not opted in and the bypass let the call through (1508.363652ms)
+✔ conductor writers standing answers: the owner's file is written by the main session of a typed run and of no run, not by a tick's session or an agent (1966.794399ms)
+✔ conductor writers standing answers: the shell is gated the same way (1865.284009ms)
+✔ conductor writers answer files: requests/*.answer.md is main-session only, in any change's folder (1910.030716ms)
+✔ conductor writers delegated: a tick's session writes approval.md, retro.md or an answer only after the record-delegated action for that change and gate (3355.663154ms)
+✔ conductor writers delegated: a tick's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action (1858.003941ms)
+✔ conductor writers delegated: with a's claim, a text holding an Answer line, a passed retro header, or an Edit removing an Answer line is refused (3492.79664ms)
+✔ conductor writers delegated: retro.md stays refused with no claim, another session's claim, a stale claim, b's claim, or a shell write, and approval.md and an answer file stay refused with the claim (2663.781868ms)
+✔ conductor writers delegated: with a's live claim, the tick's session and a stage agent still cannot write openspec/standing-answers.md, so no agent writes a delegation of a's retro, and an answer in a's retro.md stays refused until the record-delegated action for a and retro (3213.310687ms)
+✔ conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review (1314.166089ms)
+✔ conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head (4344.391735ms)
+✔ conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim (11129.674383ms)
+✔ conductor train pr: with no live train claim, a session that is no tick's keeps today's rule for train/<n>: refused naming the two active changes, judged by the one active change's reviews, let through with none (2406.197624ms)
+✔ conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included (1580.636004ms)
+✔ conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing (2428.88495ms)
+✔ conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through (3688.904084ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites reads the diff file given by <, -i and --input (47.332244ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites applies -d, a file operand, a second operand and -o (39.796368ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites judges every strip reading when -p is absent (9.962874ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites skips /dev/null and pairs the header lines (18.655268ms)
+✔ loop-place-and-evidence-followups AC-6 patchWrites marks a call it cannot read (9.542662ms)
+✔ loop-place-and-evidence-followups AC-5 the hook refuses a patch of product code before readiness, and allows a diff of the change folder (1679.842256ms)
+✔ loop-place-and-evidence-followups AC-5 the implementer past the approved readiness may patch product code (959.538223ms)
+✔ loop-place-and-evidence-followups AC-6 the hook refuses a patch it cannot read while code is closed, and allows it for the implementer (2191.813832ms)
+✔ loop-place-and-evidence-followups AC-6 with several active changes an unreadable patch is refused with the several-changes reason (386.145641ms)
+ℹ tests 214
+ℹ suites 0
+ℹ pass 214
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 237598.303734
+=== plugins/openspec/hooks/guard.test.mjs: pass 237.9s
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ suite-speed AC-1 started through a symlinked folder or file, the script still runs (a bad argument exits 2 with the usage) (877.75253ms)
+✔ suite-speed AC-1 the script runs the test files of the four folders and no other (4075.644437ms)
+✔ suite-speed AC-1 the repository suite holds every file the old command ran (18.226459ms)
+✔ setup AC-3 suite: the repository suite lists setup-block.test.mjs and kit-installer.test.mjs under the devkit skill's scripts, and no test file under the two removed setup folders (10.028447ms)
+✔ suite-speed AC-1 files run at the same time up to --concurrency (5681.338111ms)
+✔ suite-capacity AC-22 DEVKIT_TEST_CONCURRENCY=1 with --concurrency=2 runs one file at a time and the suite line reads concurrency 1; 0, x and empty are ignored (11972.222043ms)
+✔ suite-speed AC-1 a bad argument exits 2 and runs nothing (3607.212256ms)
+✔ suite-speed AC-1 a tree with no test file fails instead of passing empty (369.482224ms)
+✔ suite-speed AC-1 file arguments, the reporter and name patterns reach the children; a pattern that matches nothing is not an error (6260.200871ms)
+✔ suite-speed AC-3 a test file that imports another is refused by file and line before any file runs (359.491121ms)
+✔ suite-speed AC-3 a fixtures module that imports a test file is refused by file and line (420.106744ms)
+✔ suite-speed AC-3 no test file under plugins imports another test file (183.091011ms)
+✔ suite-speed AC-4 each file runs in its own empty TMPDIR under one run root, removed after (1788.951924ms)
+✔ suite-speed env: a test file does not see the user settings of the ambient environment, and keeps the rest (1809.911529ms)
+✔ suite-speed AC-4 a symlinked TMPDIR gives each file a real path (1744.565262ms)
+✔ suite-speed AC-4 a file that leaves something in its TMPDIR fails the run and is named with what it left (4490.494012ms)
+✔ suite-speed AC-6 a failing test exits 1 and prints its name and file; the other files still run (1661.168597ms)
+✔ suite-speed AC-4 SIGTERM stops every running file, removes the run root and exits 143 (1201.226994ms)
+✔ suite-speed AC-5c check.py refuses skip, only and todo in the suite test files, not in compozy (1427.582256ms)
+✔ suite-speed AC-7 the docs and the agents context name the one command, and no file outside the records names the old one (399.931163ms)
+✔ suite-speed AC-8 CLAUDE.md and CONTRIBUTING.md state the measured time (1.280074ms)
+✔ suite-socket-path AC-4 under a TMPDIR of 60 bytes or more a child binds <TMPDIR>/devkit-ch-xxxxxx/daemon.sock and its TMPDIR is at most 71 bytes (1558.944655ms)
+✔ suite-socket-path AC-3 under the short run root a file that leaves something still fails the run with its name, and the root is removed (3365.957463ms)
+✔ suite-socket-path AC-2 a TMPDIR whose run root fits exactly holds it and gives no line (17.416179ms)
+✔ suite-socket-path AC-3 a TMPDIR one byte over the limit puts the run root under the short folder with one line naming where and why (1.602698ms)
+✔ suite-socket-path AC-3 a TMPDIR that cannot be used puts the run root under the short folder and the line says why (2.906849ms)
+✔ suite-socket-path AC-3 when the short folder is too long as well, a usage error names both folders and nothing is made (11.098674ms)
+✔ suite-socket-path AC-3 when the short folder cannot be used either, a usage error names both folders (7.010746ms)
+✔ suite-socket-path AC-4 a TMPDIR over the limit by bytes but under it by characters puts the run root under the short folder (2.637574ms)
+✔ suite-socket-path AC-3 when no folder can hold the run root, the script exits 2 with the usage before any file runs (291.297097ms)
+✔ suite-socket-path AC-4 the run root fits by bytes: 51 fits, 52 does not, a non-ASCII byte counts (6.214197ms)
+✔ suite-socket-path AC-4 the run-root limit leaves room for a wider place: 71 up to 100 files, one less from 101 (0.388944ms)
+✔ suite-socket-path AC-4 a TMPDIR of exactly the longest base keeps the run root inside it and a socket bound at 103 bytes (1818.402489ms)
+✔ selective-tests-by-map-2 AC-1 T-1 S4 an exact key selects its fast and its slow tests, each with the own path that selected it; a test no key links is not selected (8.412052ms)
+✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (3.976505ms)
+✔ selective-tests-by-map-2 AC-1 T-3 S1 a touched suite test, slow or fast, selects itself; S2 a deleted one selects nothing (1.398647ms)
+✔ selective-tests-by-map-2 AC-1 T-4 S4 a folder key covers a path under it; the exact key beats the folder; the longer folder beats the shorter; a sibling is not covered (4.108556ms)
+✔ selective-tests-by-map-2 AC-2 AC-3 T-5 S3 a shared helper selects the fast tests that use it and no slow one, no other (2.355557ms)
+✔ selective-tests-by-map-2 AC-2 T-6 S3 a slow test the helper entry links is selected; the same slow test unlinked is not (0.646906ms)
+✔ selective-tests-by-map-2 AC-4 T-7 S7 an unmapped code path gives the whole suite naming it; mapped it gives its tests; under a key with an empty list it gives the whole suite again (4.454132ms)
+✔ selective-tests-by-map-2 AC-4 T-8 S5 and S6 select nothing; an unmapped markdown file under plugins/ gives the whole suite; a mapped openspec/ path or root markdown gives its tests (3.803808ms)
+✔ selective-tests-by-map-2 AC-4 T-9 a path that selects nothing beside a mapped one adds nothing; an unmapped code path beside a mapped one gives the whole suite (0.634657ms)
+✔ selective-tests-by-map-2 AC-2 AC-3 T-5 sharedUses finds the tests that import a shared helper directly, through another shared helper or through a -fixtures module, and no other (17.274693ms)
+✔ selective-tests-by-map-2 AC-9 T-10 M1 a key, value, shared key, shared link or slow item that names a missing path is a problem naming it; a folder key on a file is one; existing paths are none (264.371366ms)
+✔ selective-tests-by-map-2 AC-9 T-11 M2 a value, a shared link or a slow item that is no test file of the suite is a problem; a suite file is none (102.113082ms)
+✔ selective-tests-by-map-2 AC-9 T-12 M3 a suite test as a key and M4 one path as a file entry and a shared helper are problems; apart they are none (76.963652ms)
+✔ selective-tests-by-map-2 AC-9 T-13 M5 a module under a suite folder that no key covers is a problem; an exact key, a folder key, a shared key or a key with an empty list covers it (125.564285ms)
+✔ selective-tests-by-map-2 AC-9 T-14 M6 a test linked to nothing is a problem, a test that only imports a shared helper too; a files value or a shared link makes it none (91.845531ms)
+✔ selective-tests-by-map-2 AC-9 T-15 M7 and the input cases: a missing file, an empty file, not JSON, an array, an unknown key and a value that is no array of strings (29.763576ms)
+✔ selective-tests-by-map-2 AC-9 AC-2 T-16 the repository's own map has no problem, marks slow tests, shares test-fixtures.mjs and links a script by its code lines, not by a comment (78.479377ms)
+✔ test-map-hub-links AC-1 a document key is a non-code path outside plugins/ (0.837988ms)
+✔ test-map-hub-links AC-1 slowDocumentLinks names each document key that lists a slow test (0.993408ms)
+✔ test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository's map links no slow test to a document, keeps the named documents' readers and the hubs' dropped links out, and has no empty list (24.374572ms)
+✔ test-map-hub-links AC-3 AC-4 hubLinkProblems names a kept reader the hub list lacks and a link it holds beyond the kept ones (1.170374ms)
+✔ test-map-hub-links AC-3 the map links plugins/openspec/hooks/change-loop.mjs to exactly its kept readers (19.207581ms)
+✔ test-map-hub-links AC-4 the map links plugins/openspec/hooks/deliver-check.mjs to exactly its kept readers (30.043006ms)
+✔ fast-suite AC-8 the six hub keys keep their direct tests and leave out the dropped ones (59.048429ms)
+✔ selective-tests-by-map-2 AC-9 T-31 M5 on git's list: an untracked or an ignored file is no problem; a tracked module no key covers is one, committed or only staged; a deleted tracked file is none (805.001702ms)
+✔ selective-tests-by-map-2 AC-9 T-32 M5 falls back to the walk where git cannot tell: no work tree, a folder inside another repository, a work tree whose suite folders track no file (298.51124ms)
+✔ selective-tests-by-map-2 AC-1 T-17 a branch that touches a mapped module prints the selected lines with their by and starts only those files (2131.694229ms)
+✔ selective-tests-by-map-2 AC-4 AC-6 T-18 a branch of docs and openspec/ files only exits 0, says it selected no test file, starts none and leaves no run root (1130.039111ms)
+✔ selective-tests-by-map-2 AC-4 T-19 an unmapped code file starts every suite file after a line that names it (3595.445223ms)
+✔ selective-tests-by-map-2 AC-7 T-20 a train branch, from the pull request variable or the local branch, runs the whole suite; another branch name stays selective (9228.985322ms)
+✔ selective-tests-by-map-2 AC-1 T-21 an uncommitted, a staged and an untracked own file count; an uncommitted openspec/ file selects nothing until it is committed (5906.223907ms)
+✔ selective-tests-by-map-2 AC-4 T-22 when the own files cannot be told, the whole suite runs: no origin/main, no git repository, no commit; release files only select nothing (9481.958038ms)
+✔ selective-tests-by-map-2 AC-9 T-23 a map that names a missing file exits 1 naming the entry and starts no file (640.169385ms)
+✔ selective-tests-by-map-2 AC-9 T-23 a missing or unreadable map file exits 1 before any file runs (997.339287ms)
+✔ selective-tests-by-map-2 AC-1 T-24 --own-files with a file argument or a value exits 2 and starts no file (750.437672ms)
+✔ selective-tests-by-map-2 AC-8 T-25 a whole run of a tree with a broken map and no deliver-check.mjs runs every file as before (2394.232841ms)
+✖ selective-tests-by-map-2 AC-1 T-26 under --own-files, the reporter and a name pattern reach the selected children (1609.342566ms)
+✔ selective-tests-by-map-2 AC-9 T-33 an ignored .DS_Store and __pycache__ change no selected line; an untracked stray file no key covers selects the whole suite; a committed one is refused (6962.910974ms)
+✔ selective-tests-by-map-2 AC-7 T-34 DEVKIT_BRANCH names the branch: train/4 runs the whole suite on a local feature branch, and feature beside GITHUB_HEAD_REF=train/7 stays selective (3411.668089ms)
+✔ selective-tests-by-map-2 AC-1 T-35 GITHUB_BASE_REF names the base: release selects only what the branch added past it, and a blank one diffs against origin/main (3560.966718ms)
+✔ selective-tests-by-map-2 AC-5 T-30 the config names the selective command as the test command and the gate, and the train keeps the whole command (1.258283ms)
+✔ selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after the whole one, CONTRIBUTING.md names the mode and the map, and the flow page names the project test command (21.01019ms)
+✔ fast-suite AC-4 the default pool is three quarters of the cores, at least one (7.291021ms)
+✔ fast-suite AC-4 mayStart holds a start only for the cap or for the load while a file runs (3.344605ms)
+✔ fast-suite AC-4 the pool waits for the load to fall and prints one hold line (119.600618ms)
+✔ fast-suite AC-4 a loaded machine slows the pool and never stalls it (62.075979ms)
+✔ fast-suite AC-4 --concurrency fixes the pool and turns the wait off (1511.496826ms)
+✔ fast-suite AC-1 the unit-tests stage and the test runner name the declared command, not the whole suite (13.337838ms)
+✖ loop-place-and-evidence-followups AC-1 a pattern that matches no test of a named file fails it, naming the file; a matching pattern passes (1298.022876ms)
+✖ loop-place-and-evidence-followups AC-2 one empty file among two named files fails the run and only its line says no test ran (2245.824932ms)
+✔ loop-place-and-evidence-followups AC-3 a skip pattern that skips every test of a named file fails it the same way (2072.945426ms)
+✔ loop-place-and-evidence-followups AC-1 a named file whose only matching tests are skip or todo fails (1895.094466ms)
+✖ loop-place-and-evidence-followups AC-1 --reporter=tap with a judged file still writes the tap lines to stdout (1279.740877ms)
+✖ loop-place-and-evidence-followups AC-1 under --own-files, a selected file where the pattern runs no test fails the run (3004.844104ms)
+✖ loop-place-and-evidence-followups AC-4 an unfiltered run over a file with no test passes, with no .ran reporter in its child; a judged run has one (3036.180149ms)
+✔ loop-place-and-evidence-followups AC-4 --own-files with a pattern and a none selection exits 0 with its selected-no-test-file line (1012.622378ms)
+✔ loop-place-and-evidence-followups AC-1 testsRan leaves out the file's stand-in and skip/todo lines, counts nested tests, and reads an empty or broken text as 0 (3.309249ms)
+✔ fast-suite AC-8 S8 a kept or deleted test file under plugins selects the scanners, each by that file (0.681968ms)
+✔ fast-suite AC-8 S8 a fixtures module selects the scanners whichever rule it takes (0.640812ms)
+✔ fast-suite AC-8 S8 selects no scanner for a path that is no test file or fixtures module under plugins (0.749967ms)
+✔ fast-suite AC-8 S8 adds nothing when another own path gives the whole suite (0.444855ms)
+✔ fast-suite AC-8 mapProblems checks the scanners list as it checks a links list (81.552248ms)
+✔ fast-suite AC-8 a branch that adds a test file prints the scanners' selected lines and starts them (4162.383592ms)
+✔ fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file (14.664637ms)
+✔ fast-suite AC-3 --direct needs --own-files and turns the direct tier on (430.969606ms)
+✔ fast-suite AC-3 D-R2 an own file with a direct entry selects only its direct tests, and only in the direct tier (7.270937ms)
+✔ fast-suite AC-3 D-R2 a folder key or a key with no direct entry keeps its files list in the direct tier (0.721825ms)
+✔ fast-suite AC-3 D-R1 an own test file selects itself in the direct tier (0.562996ms)
+✔ fast-suite AC-3 D-R3 the direct tier adds the scanners as the full tier does (0.701632ms)
+✔ fast-suite AC-3 D-R4 an own file with no direct entry takes the rule it takes in the full tier (6.309458ms)
+✔ fast-suite AC-8 mapProblems checks the direct entries (M7, M8) (73.471671ms)
+✔ fast-suite AC-3 a spawned --own-files --direct run prints the tier and runs only the direct tests; a train branch runs the whole suite (5949.121864ms)
+✔ fast-suite AC-8 the repository's map gives each hook script its direct entry (8.583838ms)
+✔ fast-suite AC-3 the config and the documents put the direct tier on the phase gates and the full selection on the evidence gate (3.231667ms)
+✔ train-failure-record D-3 the failed reporter names a nested test by its parents, skips the file wrapper and a parent failed only by its subtests (1040.050388ms)
+✔ train-failure-record D-3 the wrapper is told by relating the relative name to the absolute file; a test named like the end of the path is kept (4.535376ms)
+✔ train-failure-record D-3 todo: a failing todo test is not reported, a failing test beside it is (735.448783ms)
+✔ train-failure-record AC-9 without DEVKIT_TRAIN_REPORT_DIR the runner writes no report and runs as before (1238.358258ms)
+✖ train-failure-record AC-9 a failing test is reported with its file, full name and error, and only its file's TAP is kept (2707.974689ms)
+✖ train-failure-record AC-9 D-2 with the folder set, a whole-suite run's file keeps its own reporter on stdout beside the two report reporters (965.537473ms)
+✖ train-failure-record AC-9 a file that throws at load or leaves a file is reported with no test name and the end of its output or its names (1772.889274ms)
+✔ train-failure-record AC-9 a line of the failed reporter's file that is cut or is no failing test is skipped (1.11257ms)
+✖ train-failure-record AC-9 a green run writes an empty report and exits 0; the report never changes the exit code (821.491349ms)
+✖ train-failure-record AC-9 an interrupted run writes no report (1097.432181ms)
+✖ train-failure-record AC-9 a test file does not see DEVKIT_TRAIN_REPORT_DIR (633.777684ms)
+ℹ tests 118
+ℹ suites 0
+ℹ pass 106
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149231.7926
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-suite.test.mjs:1571:1
+✖ selective-tests-by-map-2 AC-1 T-26 under --own-files, the reporter and a name pattern reach the selected children (1609.342566ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-SymQIv (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-tE8jQK: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs
+  start plugins/openspec/hooks/a.test.mjs
+  === plugins/openspec/hooks/a.test.mjs
+  TAP version 13
+  # Subtest: suite-speed probe alpha
+  ok 1 - suite-speed probe alpha
+    ---
+    duration_ms: 1.999011
+    type: 'test'
+    ...
+  1..1
+  # tests 1
+  # suites 0
+  # pass 1
+  # fail 0
+  # cancelled 0
+  # skipped 0
+  # todo 0
+  # duration_ms 551.449893
+  node:events:497
+        throw er; // Unhandled 'error' event
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/a.test.mjs: FAIL 0.8s
+  FAIL 0.8s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=alpha
+  suite: 1 files, 1 tests, 1 pass, 0 fail, 0.9s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1575:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:1814:1
+✖ loop-place-and-evidence-followups AC-1 a pattern that matches no test of a named file fails it, naming the file; a matching pattern passes (1298.022876ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-nHj4AS (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-UjFUhv: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/a.test.mjs
+  === plugins/openspec/hooks/a.test.mjs
+  ✔ lpe alpha (1.950722ms)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/a.test.mjs: FAIL 0.7s
+  FAIL 0.7s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=^lpe
+  suite: 1 files, ? tests, ? pass, ? fail, 0.8s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1817:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:1825:1
+✖ loop-place-and-evidence-followups AC-2 one empty file among two named files fails the run and only its line says no test ran (2245.824932ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^pass \d+\.\ds plugins\/openspec\/hooks\/a\.test\.mjs$/m. Input:
+  
+  'run root: /tmp/devkit-suite-yECCLx (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-ExY9YE: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)\n' +
+    'start plugins/openspec/hooks/a.test.mjs\n' +
+    'hold: load 30.3 at or above 8, 1 running\n' +
+    '=== plugins/openspec/hooks/a.test.mjs\n' +
+    '✔ lpe alpha (1.806811ms)\n' +
+    'node:internal/test_runner/harness:106\n' +
+    '      throw err;\n' +
+    '      ^\n' +
+    '\n' +
+    'Error: Unknown system error -122: Unknown system error -122, write\n' +
+    "Emitted 'error' event on WriteStream instance at:\n" +
+    '    at WriteStream.onerror (node:internal/streams/readable:1028:14)\n' +
+    '    at WriteStream.emit (node:events:519:28)\n' +
+    '    at emitErrorNT (node:internal/streams/destroy:170:8)\n' +
+    '    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n' +
+    '    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n' +
+    '  errno: -122,\n' +
+    "  code: 'Unknown system error -122',\n" +
+    "  syscall: 'write'\n" +
+    '}\n' +
+    '\n' +
+    'Node.js v22.23.5\n' +
+    '=== plugins/openspec/hooks/a.test.mjs: FAIL 0.6s\n' +
+    'start plugins/openspec/hooks/b.test.mjs\n' +
+    '=== plugins/openspec/hooks/b.test.mjs\n' +
+    '✔ plugins/openspec/hooks/b.test.mjs (711.897961ms)\n' +
+    'ℹ tests 1\n' +
+    'ℹ suites 0\n' +
+    'ℹ pass 1\n' +
+    'ℹ fail 0\n' +
+    'ℹ cancelled 0\n' +
+    'ℹ skipped 0\n' +
+    'ℹ todo 0\n' +
+    'ℹ duration_ms 771.250115\n' +
+    'node:events:497\n' +
+    "      throw er; // Unhandled 'error' event\n" +
+    '      ^\n' +
+    '\n' +
+    'Error: Unknown system error -122: Unknown system error -122, write\n' +
+    "Emitted 'error' event on WriteStream instance at:\n" +
+    '    at WriteStream.onerror (node:internal/streams/readable:1028:14)\n' +
+    '    at WriteStream.emit (node:events:519:28)\n' +
+    '    at emitErrorNT (node:internal/streams/destroy:170:8)\n' +
+    '    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n' +
+    '    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n' +
+    '  errno: -122,\n' +
+    "  code: 'Unknown system error -122',\n" +
+    "  syscall: 'write'\n" +
+    '}\n' +
+    '\n' +
+    'Node.js v22.23.5\n' +
+    '=== plugins/openspec/hooks/b.test.mjs: FAIL 1.1s\n' +
+    'FAIL 0.6s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=alpha\n' +
+    'FAIL 1.1s plugins/openspec/hooks/b.test.mjs no test ran under --test-name-pattern=alpha\n' +
+    'suite: 2 files, ? tests, ? pass, ? fail, 1.7s, concurrency 6\n'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1830:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "run root: /tmp/devkit-suite-yECCLx (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-ExY9YE: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)\nstart plugins/openspec/hooks/a.test.mjs\nhold: load 30.3 at or above 8, 1 running\n=== plugins/openspec/hooks/a.test.mjs\n✔ lpe alpha (1.806811ms)\nnode:internal/test_runner/harness:106\n      throw err;\n      ^\n\nError: Unknown system error -122: Unknown system error -122, write\nEmitted 'error' event on WriteStream instance at:\n    at WriteStream.onerror (node:internal/streams/readable:1028:14)\n    at WriteStream.emit (node:events:519:28)\n    at emitErrorNT (node:internal/streams/destroy:170:8)\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n  errno: -122,\n  code: 'Unknown system error -122',\n  syscall: 'write'\n}\n\nNode.js v22.23.5\n=== plugins/openspec/hooks/a.test.mjs: FAIL 0.6s\nstart plugins/openspec/hooks/b.test.mjs\n=== plugins/openspec/hooks/b.test.mjs\n✔ plugins/openspec/hooks/b.test.mjs (711.897961ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 771.250115\nnode:events:497\n      throw er; // Unhandled 'error' event\n      ^\n\nError: Unknown system error -122: Unknown system error -122, write\nEmitted 'error' event on WriteStream instance at:\n    at WriteStream.onerror (node:internal/streams/readable:1028:14)\n    at WriteStream.emit (node:events:519:28)\n    at emitErrorNT (node:internal/streams/destroy:170:8)\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n  errno: -122,\n  code: 'Unknown system error -122',\n  syscall: 'write'\n}\n\nNode.js v22.23.5\n=== plugins/openspec/hooks/b.test.mjs: FAIL 1.1s\nFAIL 0.6s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=alpha\nFAIL 1.1s plugins/openspec/hooks/b.test.mjs no test ran under --test-name-pattern=alpha\nsuite: 2 files, ? tests, ? pass, ? fail, 1.7s, concurrency 6\n",
+    expected: /^pass \d+\.\ds plugins\/openspec\/hooks\/a\.test\.mjs$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:1860:1
+✖ loop-place-and-evidence-followups AC-1 --reporter=tap with a judged file still writes the tap lines to stdout (1279.740877ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-pmrIKe (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-ipG57k: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/a.test.mjs
+  === plugins/openspec/hooks/a.test.mjs
+  TAP version 13
+  # Subtest: lpe alpha
+  ok 1 - lpe alpha
+    ---
+    duration_ms: 1.791942
+    type: 'test'
+    ...
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/a.test.mjs: FAIL 0.7s
+  FAIL 0.7s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=^lpe
+  suite: 1 files, ? tests, ? pass, ? fail, 0.7s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1863:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:1868:1
+✖ loop-place-and-evidence-followups AC-1 under --own-files, a selected file where the pattern runs no test fails the run (3004.844104ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-RZmqVJ (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-qW8okj: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs
+  start plugins/openspec/hooks/a.test.mjs
+  === plugins/openspec/hooks/a.test.mjs
+  ✔ suite-speed probe alpha (1.63475ms)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/a.test.mjs: FAIL 0.7s
+  FAIL 0.7s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=alpha
+  suite: 1 files, ? tests, ? pass, ? fail, 0.7s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1875:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:1878:1
+✖ loop-place-and-evidence-followups AC-4 an unfiltered run over a file with no test passes, with no .ran reporter in its child; a judged run has one (3036.180149ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-J0rAlk (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-VWtcC7: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/a.test.mjs
+  === plugins/openspec/hooks/a.test.mjs
+  ✔ lpe second reporter (9.217779ms)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/a.test.mjs: FAIL 0.8s
+  FAIL 0.8s plugins/openspec/hooks/a.test.mjs no test ran under --test-name-pattern=^lpe
+  suite: 1 files, ? tests, ? pass, ? fail, 0.9s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1889:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2341:1
+✖ train-failure-record AC-9 a failing test is reported with its file, full name and error, and only its file's TAP is kept (2707.974689ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'plugins/openspec/hooks/another.test.mjs',
+  +     null
+  -     'first > child'
+      ],
+      [
+        'plugins/openspec/hooks/bad.test.mjs',
+  +     null
+  -     'outer > inner'
+      ],
+  +   [
+  +     'plugins/openspec/hooks/good.test.mjs',
+  +     null
+  +   ]
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2352:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'plugins/openspec/hooks/another.test.mjs', null ], [ 'plugins/openspec/hooks/bad.test.mjs', null ], [ 'plugins/openspec/hooks/good.test.mjs', null ] ],
+    expected: [ [ 'plugins/openspec/hooks/another.test.mjs', 'first > child' ], [ 'plugins/openspec/hooks/bad.test.mjs', 'outer > inner' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2366:1
+✖ train-failure-record AC-9 D-2 with the folder set, a whole-suite run's file keeps its own reporter on stdout beside the two report reporters (965.537473ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-hARFfk (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-0YQa41: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/good.test.mjs
+  === plugins/openspec/hooks/good.test.mjs
+  (node:3664880) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/good.test.mjs: FAIL 0.4s
+  FAIL 0.4s plugins/openspec/hooks/good.test.mjs
+  suite: 1 files, ? tests, ? pass, ? fail, 0.4s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2370:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2378:1
+✖ train-failure-record AC-9 a file that throws at load or leaves a file is reported with no test name and the end of its output or its names (1772.889274ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '(node:3665988) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit\n' +
+  +   '(Use `node --trace-warnings ...` to show where the warning was created)\n' +
+  +   'node:internal/test_runner/harness:106\n' +
+  +   '      throw err;\n' +
+  +   '      ^\n' +
+  +   '\n' +
+  +   'Error: Unknown system error -122: Unknown system error -122, write\n' +
+  +   "Emitted 'error' event on WriteStream instance at:\n" +
+  +   '    at WriteStream.onerror (node:internal/streams/readable:1028:14)\n' +
+  +   '    at WriteStream.emit (node:events:519:28)\n' +
+  +   '    at emitErrorNT (node:internal/streams/destroy:170:8)\n' +
+  +   '    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n' +
+  +   '    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n' +
+  +   '  errno: -122,\n' +
+  +   "  code: 'Unknown system error -122',\n" +
+  +   "  syscall: 'write'\n" +
+  +   '}\n' +
+  +   '\n' +
+  +   'Node.js v22.23.5'
+  - 'left in its TMPDIR: left-behind'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2391:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "(node:3665988) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit\n(Use `node --trace-warnings ...` to show where the warning was created)\nnode:internal/test_runner/harness:106\n      throw err;\n      ^\n\nError: Unknown system error -122: Unknown system error -122, write\nEmitted 'error' event on WriteStream instance at:\n    at WriteStream.onerror (node:internal/streams/readable:1028:14)\n    at WriteStream.emit (node:events:519:28)\n    at emitErrorNT (node:internal/streams/destroy:170:8)\n    at emitErrorCloseNT (node:internal/streams/destroy:129:3)\n    at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {\n  errno: -122,\n  code: 'Unknown system error -122',\n  syscall: 'write'\n}\n\nNode.js v22.23.5",
+    expected: 'left in its TMPDIR: left-behind',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2407:1
+✖ train-failure-record AC-9 a green run writes an empty report and exits 0; the report never changes the exit code (821.491349ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-pFB0RV (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-zaVg0h: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/good.test.mjs
+  === plugins/openspec/hooks/good.test.mjs
+  (node:3666903) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/good.test.mjs: FAIL 0.4s
+  FAIL 0.4s plugins/openspec/hooks/good.test.mjs
+  suite: 1 files, ? tests, ? pass, ? fail, 0.4s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2410:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2436:1
+✖ train-failure-record AC-9 an interrupted run writes no report (1097.432181ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-zICblQ (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-GRzOsY: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/bad.test.mjs
+  === plugins/openspec/hooks/bad.test.mjs
+  (node:3667592) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/bad.test.mjs: FAIL 0.4s
+  FAIL 0.4s plugins/openspec/hooks/bad.test.mjs
+  suite: 1 files, ? tests, ? pass, ? fail, 0.5s, concurrency 6
+  
+  
+  1 !== 143
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2451:10)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 143,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:2456:1
+✖ train-failure-record AC-9 a test file does not see DEVKIT_TRAIN_REPORT_DIR (633.777684ms)
+  AssertionError [ERR_ASSERTION]: run root: /tmp/devkit-suite-W6FhKA (TMPDIR /var/tmp/devkit-guard-adrs-line-pin-order/devkit-suite-GwPNBH/72/devkit-b-uh3u7f: its run root would take 100 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+  start plugins/openspec/hooks/good.test.mjs
+  === plugins/openspec/hooks/good.test.mjs
+  (node:3668102) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 end listeners added to [TestsStream]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+  (Use `node --trace-warnings ...` to show where the warning was created)
+  node:internal/test_runner/harness:106
+        throw err;
+        ^
+  
+  Error: Unknown system error -122: Unknown system error -122, write
+  Emitted 'error' event on WriteStream instance at:
+      at WriteStream.onerror (node:internal/streams/readable:1028:14)
+      at WriteStream.emit (node:events:519:28)
+      at emitErrorNT (node:internal/streams/destroy:170:8)
+      at emitErrorCloseNT (node:internal/streams/destroy:129:3)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -122,
+    code: 'Unknown system error -122',
+    syscall: 'write'
+  }
+  
+  Node.js v22.23.5
+  === plugins/openspec/hooks/good.test.mjs: FAIL 0.2s
+  FAIL 0.2s plugins/openspec/hooks/good.test.mjs
+  suite: 1 files, ? tests, ? pass, ? fail, 0.3s, concurrency 6
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2462:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-suite.test.mjs: FAIL 149.6s
+start plugins/openspec/hooks/release-note.test.mjs
+=== plugins/openspec/hooks/release-note.test.mjs
+✔ release-note AC-1 reader: a complete note is read with its packs, the largest bump as the marketplace bump, the title and the body (31.324142ms)
+✔ release-note AC-1 reader: the marketplace and release lines are read when given, and a file name constant names the note (6.396966ms)
+✔ release-note AC-1 reader: packs: [] is no release and needs no title and no body (5.830925ms)
+✔ release-note AC-1 reader: CRLF is read as LF and a last line with no newline as if it had one (3.82177ms)
+✔ release-note AC-1 reader: a code fence that is closed, backticks or tildes, is part of the body (1.406295ms)
+✔ release-note AC-1 reader: a ## line in the changelog body is refused naming its line; a ### line and a fenced ## line are kept (1.55189ms)
+✔ release-note AC-1 reader: refuses an empty file naming the field (10.325452ms)
+✔ release-note AC-1 reader: refuses no packs line naming the field (1.019212ms)
+✔ release-note AC-1 reader: refuses a list line that is not "- name: kind" naming the field (7.364615ms)
+✔ release-note AC-1 reader: refuses a kind outside patch, minor and major naming the field (1.39881ms)
+✔ release-note AC-1 reader: refuses a pack twice naming the field (0.783839ms)
+✔ release-note AC-1 reader: refuses marketplace: before packs: naming the field (0.724755ms)
+✔ release-note AC-1 reader: refuses release: before marketplace: naming the field (0.885393ms)
+✔ release-note AC-1 reader: refuses marketplace: twice naming the field (0.774577ms)
+✔ release-note AC-1 reader: refuses a marketplace bump that is not one naming the field (3.032619ms)
+✔ release-note AC-1 reader: refuses a release bump that is not one naming the field (1.966044ms)
+✔ release-note AC-1 reader: refuses an unknown line before the title naming the field (0.680861ms)
+✔ release-note AC-1 reader: refuses no title for a note that releases naming the field (3.897486ms)
+✔ release-note AC-1 reader: refuses no title for a release: bump alone naming the field (2.591763ms)
+✔ release-note AC-1 reader: refuses no body for a note that releases naming the field (0.673627ms)
+✔ release-note AC-1 reader: refuses a code fence never closed naming the field (0.642417ms)
+✔ release-note AC-1 reader: releaseNoteHash is the first 12 hex of the sha256 of the file bytes, null with no file (231.652328ms)
+✔ release-note AC-1 reader: a pack the project does not have is refused naming it (90.046791ms)
+✔ release-note AC-1 reader: marketplace: in a project with no marketplace file is refused, a default marketplace is not (71.63063ms)
+✔ release-note AC-1 reader: release: when the release file is a pack manifest is refused naming the pack (92.343823ms)
+✔ release-note AC-2 computed: computeRelease gives the versions, the changelog entry, the pin and the ADR number the step writes (84.631121ms)
+✔ release-note AC-2 computed: two ADRs of one change take the next numbers in the order listed (69.78301ms)
+✔ release-note AC-2 computed: a note that releases nothing writes nothing (172.762534ms)
+✔ release-note AC-2 computed: changelogEntry inserts above the first ## line and rewrites only the listed packs bullets (0.687414ms)
+✔ release-note AC-2 computed: changelogEntry appends the entry when the base has no ## line (0.536039ms)
+✔ release-note AC-2 state: a branch that holds the base lines and an unnumbered ADR is unassigned (195.223388ms)
+✔ release-note AC-2 state: a branch that holds what the step writes is assigned, and current while the base is in it (243.424167ms)
+✔ release-note AC-2 state: an assigned branch stays assigned and is not current once the base has moved (224.032256ms)
+✔ release-note AC-2 state: a version edited by hand is hand and names the manifest (214.34098ms)
+✔ release-note AC-2 state: a version that is neither the base's nor the computed one is hand even when the computed ones are in (250.987257ms)
+✔ release-note AC-2 state: an edited changelog is hand and names CHANGELOG.md (303.571595ms)
+✔ release-note AC-2 state: an edited CI pin is hand and names the flow page (240.898604ms)
+✔ release-note AC-2 state: a release file that is not a manifest, edited by hand, is hand (356.663807ms)
+✔ release-note AC-2 state: the versions written with the ADR still unnumbered are hand and name the ADR (277.251655ms)
+✔ release-note AC-2 state: the ADR numbered with the versions not written is hand and names the versions (79.096011ms)
+✔ release-note AC-2 state: an ADR numbered with another number than the next free one is hand (142.117998ms)
+✔ release-note AC-2 state: a missing origin/<base> is an error naming the fetch, never a pass (65.595634ms)
+✔ release-note AC-2 state: a note that cannot be read leaves the state out and the facts carry its message (53.331772ms)
+✔ release-note AC-5 adrs: changeAdrs lists the unnumbered records of decisions.md in the folders, in the order listed (66.098931ms)
+✔ release-note AC-5 adrs: ADR_DIRS and ADR_LINES live in deliver-check.mjs and delivery-row.mjs re-exports ADR_DIRS (0.764129ms)
+✔ release-note AC-9 no key: the project names no devkit.release_tag, so no rule applies whatever release.md holds (117.220582ms)
+✔ release-note AC-9 no key: the delivery checker walks a change with a malformed release.md to ready as before (2018.254634ms)
+✔ release-note AC-9 release file missing: the key names a file the project does not have and nothing is written or refused (249.757499ms)
+✔ release-note AC-9 no key: releaseTagOf names the file the key gives, and null without the key (285.299361ms)
+✔ release-note AC-11 no release: a note of packs: [] has nothing to write and is assigned at once (157.70644ms)
+✔ release-note AC-11 no release: a pack file changed with no note and no bump is refused naming the pack, a note of packs: [] is not (911.48064ms)
+✔ release-note AC-5 rewrite: ADR [<slug>] becomes ADR <NNNN> and <slug>.md becomes <NNNN>-<slug>.md, each only as a whole token (1.22858ms)
+✔ release-note train-ci-citation-allowlist D-4: the join and the train check share one rewriteCitations (0.521625ms)
+✔ release-note train-ci-citation-allowlist D-10: the join and the train check share one landedNumber (303.079991ms)
+✔ release-note AC-5 rewrite: a change named like another document leaves its links alone (1236.226596ms)
+✔ release-note AC-5 mask: a link to another document renamed by hand is not masked (8.385665ms)
+✔ release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token, global, and escapes the number (0.851118ms)
+✔ release-note AC-5 mask: no hook builds the ADR number pattern except adrNumberRe (45.219078ms)
+✔ release-note AC-5 rewrite: the step numbers the ADR, its title and both citation forms, and writes what the release lines of stepCommit hold (1339.533448ms)
+✔ release-note AC-5 rewrite: no file of another change's folder or of the archive changes, and the change's own design.md says its number (959.562784ms)
+✔ release-note AC-5 rewrite: the own folder keeps the - ADR: lines of decisions.md and release.md as written, and rewrites the other lines (1039.674629ms)
+✔ release-note AC-5 digest: the plan digest and the readiness hash of a numbered change equal those before the numbering (1227.650612ms)
+✔ release-note AC-5 digest: a sentence edited beside the numbers changes the digest and the readiness hash (guard of today, passes on the base) (1113.595976ms)
+✔ release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, with a merge (5057.819276ms)
+✔ release-note AC-5 renumber: a second assign after the base took the number gives the own folder back and renumbers it, with no merge (6430.981024ms)
+✔ release-note AC-5 citation scope: ownCitationPathspec(id) and holdsCitations(path, id) name the same files (43.132101ms)
+✔ release-note AC-5 rewrite: a binary file that holds the citation bytes is skipped (761.029479ms)
+✔ release-note AC-5 mask: the step's rewrite masks back to the unnumbered text, and another number does not (0.762824ms)
+✔ release-note AC-7 citation: a citation of another change's ADR that has not landed is refused naming the slug, and nothing changes (649.690699ms)
+✔ release-note AC-7 citation: once the cited ADR landed on the base, the step rewrites the citation to its number (806.308597ms)
+✔ release-note AC-7 citation: an ADR [x] literal in a changed test file is neither cited nor rewritten (1007.138481ms)
+✔ release-note AC-7 citation: the same token in a changed .md file is refused while unlanded and rewritten once landed, the literal in the test file never (1554.264684ms)
+✔ release-note AC-7 citation: a citation in a changed .yaml file is cited, refused while unlanded and rewritten once landed (1279.103297ms)
+✔ release-note AC-7 citation: a citation in a changed .yml file is cited, refused while unlanded and rewritten once landed (1490.288493ms)
+✔ release-note AC-7 citation: a citation in a changed source file is refused while unlanded and rewritten once landed (1477.904453ms)
+✔ release-note AC-5 rewrite: a source comment and a Python file are numbered with the record (1443.047166ms)
+✔ release-note AC-5 citation scope: a test file, a fixture and the files of a test folder are never cited, rewritten or counted as still cited (4883.710374ms)
+✔ release-note AC-5 citation scope: holdsCitations and CITATION_PATHSPEC name the same files (50.941132ms)
+✔ release-note AC-2 state: a changelog body that cites the change's own ADR is assigned after the step, and the step runs again after the base moved (8164.396586ms)
+✔ release-note AC-2 state: a changelog body that cites another change's landed ADR is assigned after the step (1637.977413ms)
+✔ release-note AC-7 citation: a changelog body that cites another change's ADR that has not landed is refused naming the slug (810.600803ms)
+✔ release-note AC-8 consumer: the release file gets the note's bump and CHANGELOG.md the entry above its newest (1313.266188ms)
+✔ release-note AC-8 consumer: run again after the base released, the release file takes the note's bump above the base's (5438.469389ms)
+✔ release-note AC-8 consumer: with no CHANGELOG.md only the release file changes and no file is created (780.815973ms)
+✔ release-note AC-9 no docs/adr: a project with no ADR folder gets its release lines and no docs/adr (1152.570505ms)
+✔ release-note AC-9 boundary: release-merge.mjs re-exports the moved names as the same objects (0.610117ms)
+✔ release-note AC-9 boundary: deliver-check.mjs names no relative module but guard.mjs and merge-setup.mjs (13.470477ms)
+✔ coordination-cleanup AC-8: the three files consumer CI downloads import neither the deleted conductor nor the delivery row (28.425423ms)
+✔ release-note AC-6 check: on a change branch an unnumbered ADR its change lists is tolerated (1755.875022ms)
+✔ release-note AC-6 check: on main, and on a fresh branch at main's tip, an unnumbered ADR is refused as the base's (1609.170092ms)
+✔ release-note AC-6 check: a train/<n> pull request is the base, and an unnumbered ADR on it is refused (1856.577016ms)
+✔ release-note AC-6 check: an unnumbered ADR no active change lists is refused, on a branch too (3251.480433ms)
+✔ release-note AC-6 check: two records with one slug are refused, across the two folders and numbered or not (1239.928263ms)
+✔ release-note AC-6 check: a README.md and a file whose first line is not an ADR title are ignored; blank lines before the title are not (989.102832ms)
+✔ release-note AC-6 check: a root that is not a git repository is the base (504.405364ms)
+✔ release-note AC-4 record: stepRecord reads each key from the newest recorded commit that wrote it, ignores a trailer whose commit wrote nothing, and is null without one (178.336966ms)
+✔ release-note AC-4 record: a line equal to both the merge base's value and the record's is unassigned and outside reassign, and a version kept from the record is left to step 3 (16691.100017ms)
+✔ release-note AC-1 texts: the planner says a pack is a plugin manifest of the project and that the release file's bump goes under release: (4.147574ms)
+✔ release-note AC-14 texts: the implementer takes the base's side of a release line in a merge of the base for a change with a release note (2.061459ms)
+✔ release-note AC-14 texts: a delivery hand-off with no phase returns the implementer's block with its Outcome line last (0.878589ms)
+✔ release-note AC-14 texts: the ADRs line keeps the two records linked and lets later records follow them (4.165284ms)
+✔ guard-adrs-line-pin-order AC-2 AC-3: the AC-14 pin finds the linked pair by name, with a record between them and one at the end, and a broken link stays red (0.850813ms)
+▶ release-note AC-14 texts: the agents, the documents and the records follow the release note and the unnumbered ADR
+  ✔ agents: the planner, the ADR author and reviewer, the implementer and the readiness review (13.928431ms)
+  ✔ documents: CONTRIBUTING step 5, the config and the flow page (14.309178ms)
+  ✔ records: ADR 0022 and ADR 0025 are amended, ADR 0003, 0027 and 0030 are not (1.317095ms)
+✔ release-note AC-14 texts: the agents, the documents and the records follow the release note and the unnumbered ADR (31.178678ms)
+ℹ tests 106
+ℹ suites 0
+ℹ pass 106
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90070.213609
+=== plugins/openspec/hooks/release-note.test.mjs: pass 90.4s
+start plugins/openspec/hooks/git-seam.test.mjs
+=== plugins/openspec/hooks/git-seam.test.mjs
+✔ git-seam-tests S-1 spawnGit with no runner gives the status, stdout and stderr of spawnSync git, for a passing and a failing call (208.482673ms)
+✔ git-seam-tests S-2 execGit gives the output of execFileSync git and, on failure, an error with its status, stderr and message (154.035011ms)
+✔ git-seam-tests S-3 useGit installs a runner, and its restore puts back the one before, nested (96.970988ms)
+✔ git-seam-tests S-4 a runner installed after a module was imported reaches that module's calls, and a copy of guard.mjs in another folder (46.570388ms)
+✔ git-seam-tests C-1 the repository's production scripts, copies and fake-served files have no hit (2445.965278ms)
+✔ git-seam-tests C-2 each spawn function with git as its program is one hit, named by file and line (3.482898ms)
+✔ git-seam-tests C-3 a shell string that starts with git is a hit (1.754078ms)
+✔ git-seam-tests C-4 a forwarding helper given git as an argument is a hit (0.630374ms)
+✔ git-seam-tests C-5 git as the first element of an array literal is a command the session is shown, not a spawn (0.855844ms)
+✔ git-seam-tests C-6 a spawn whose program is no string is a hit unless the table of non-literal programs lists it, once (2.198353ms)
+✔ git-seam-tests C-7 a copy of the block that differs from guard.mjs's is named, for each of the two copies (1.067145ms)
+✔ git-seam-tests C-12 the block is found, and the copies compare equal, with the numbered citation, the placeholder one and a renumbered one (1.319798ms)
+✔ git-seam-tests C-8 a listed exception passes at its line and form, and a second spawn in the same file fails (3.054011ms)
+✔ git-seam-tests C-9 a read of the switch or the state variable, the runner symbol outside a block, and an import of scripts/ or a fixtures module are each named (1.020022ms)
+✔ git-seam-tests C-10 the scan reads a script in each of the four folders and skips test, fixtures and test-tmp files (15.629641ms)
+✔ git-seam-tests C-11 in a file the fake serves, a direct git spawn and a Node child outside the wrappers are each named (1.255282ms)
+✔ git-seam-tests H-1 a hook run as a child with no preload spawns real git even when the switch and the state variable are set (533.23622ms)
+✔ git-seam-tests M-1 the map links git-seam.test.mjs from every production script the scan reads and the review-change copy lists review-round.test.mjs too (24.426291ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4267.533163
+=== plugins/openspec/hooks/git-seam.test.mjs: pass 4.5s
+start plugins/openspec/hooks/test-tmp.test.mjs
+=== plugins/openspec/hooks/test-tmp.test.mjs
+✔ test-fixture-cleanup AC-1 a folder is removed when its test passes and when it fails (691.333326ms)
+✔ test-fixture-cleanup AC-1 a prefix that does not start with devkit- is refused and makes nothing (279.14708ms)
+✔ test-fixture-cleanup AC-2 a module-level folder lives through the tests and goes at the run end (740.524948ms)
+✔ test-fixture-cleanup AC-2 SIGTERM sweeps the module-level folder and the one of a running test (380.149266ms)
+✔ test-fixture-cleanup AC-2 SIGINT sweeps the module-level folder and the one of a running test (572.589368ms)
+✔ test-fixture-cleanup AC-4 the three copies of the helper are identical (1.176806ms)
+✔ test-fixture-cleanup AC-4 a copy with one byte changed is named (6.708026ms)
+✔ test-fixture-cleanup AC-3 a raw mkdtemp or tmpdir call in a test file is found by file and line (17.639733ms)
+✔ suite-speed AC-3 the raw-temp scan reads test-fixtures.mjs and every *-fixtures.mjs (12.287805ms)
+✔ test-fixture-cleanup AC-3 no test file under plugins makes a temporary folder or reads the root by hand (291.467439ms)
+✔ test-fixture-cleanup AC-5 the hook tests run on an empty TMPDIR and a step fails when it is not empty after (3.171321ms)
+✔ selective-tests-by-map-2 AC-7 the check job checks out the history of a pull request and runs the selective suite there (1.212451ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3711.836315
+=== plugins/openspec/hooks/test-tmp.test.mjs: pass 4.0s
+pass 4.5s plugins/openspec/hooks/git-seam.test.mjs
+pass 237.9s plugins/openspec/hooks/guard.test.mjs
+pass 90.4s plugins/openspec/hooks/release-note.test.mjs
+FAIL 149.6s plugins/openspec/hooks/test-suite.test.mjs
+pass 4.0s plugins/openspec/hooks/test-tmp.test.mjs
+suite: 5 files, 468 tests, 456 pass, 12 fail, 486.5s, concurrency 1
+exit: 1

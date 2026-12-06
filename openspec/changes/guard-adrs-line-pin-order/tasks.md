@@ -185,17 +185,17 @@ gate, phase 2) select the same five files: `git-seam.test.mjs`, `guard.test.mjs`
   with the plan corrections it calls for (`proposal.md`, `tasks.md` when a test named in H-2 moved or
   changed). Check: `git status --short` is empty after the commit, and
   `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 1.2 Guard, red: add `assertD14Line` holding today's positional body, make the live D-14 test call
+- [x] 1.2 Guard, red: add `assertD14Line` holding today's positional body, make the live D-14 test call
   it, and write the new guard test of H-3 (H-2 names its invariant, layer and suite in its comment).
   Run `node scripts/test-suite.mjs --test-name-pattern="D-14 config" plugins/openspec/hooks/guard.test.mjs`
   (with the prefix), saved as `proof/red-guard.txt`. Check: the live D-14 config test passes; the new
   test fails on the assertion labelled `an entry between them and one at the end`. This run is the
   task's check, never a gate. Files: `plugins/openspec/hooks/guard.test.mjs` (AC-1, AC-3).
-- [ ] 1.3 Guard, green: replace `assertD14Line`'s body with the one of H-3 and reword the live test's
+- [x] 1.3 Guard, green: replace `assertD14Line`'s body with the one of H-3 and reword the live test's
   title and invariant comment (H-3). Check: the command of 1.2, saved as `proof/green-guard.txt`,
   passes both tests; `grep -c "entries\[at + 1\]" plugins/openspec/hooks/guard.test.mjs` prints 0.
   Files: `plugins/openspec/hooks/guard.test.mjs` (AC-1, AC-3).
-- [ ] 1.4 Release note, red: add the wrapper `adrsPairLinked = (line) => ADRS_LINE_TAIL.test(line)`,
+- [x] 1.4 Release note, red: add the wrapper `adrsPairLinked = (line) => ADRS_LINE_TAIL.test(line)`,
   move the sample test and the documents-subtest assertion onto it with the real names (H-4), and
   write the new release-note test of H-4 (comment per H-2). Run
   `node scripts/test-suite.mjs --test-name-pattern="AC-14 texts|guard-adrs-line-pin-order" plugins/openspec/hooks/release-note.test.mjs`
@@ -203,11 +203,11 @@ gate, phase 2) select the same five files: `git-seam.test.mjs`, `guard.test.mjs`
   documents subtest pass; the new test fails on the assertion labelled `a record between the pair and
   one at the end`. This run is the task's check, never a gate. Files:
   `plugins/openspec/hooks/release-note.test.mjs` (AC-2, AC-3).
-- [ ] 1.5 Release note, green: replace the constant, its comment and the wrapper with the block of H-4.
+- [x] 1.5 Release note, green: replace the constant, its comment and the wrapper with the block of H-4.
   Check: the command of 1.4, saved as `proof/green-release-note.txt`, passes all the tests it selects;
   `grep -c "ADRS_LINE_TAIL" plugins/openspec/hooks/release-note.test.mjs` prints 0. Files:
   `plugins/openspec/hooks/release-note.test.mjs` (AC-2, AC-3).
-- [ ] 1.6 The map: `git diff --name-only origin/main -- scripts/test-map.json` prints nothing, and
+- [x] 1.6 The map: `git diff --name-only origin/main -- scripts/test-map.json` prints nothing, and
   `git status --short` lists only the two test files and paths under
   `openspec/changes/guard-adrs-line-pin-order/` (H-5). Check: both outputs saved as `proof/map.txt`
   (AC-1, AC-2, AC-3).
