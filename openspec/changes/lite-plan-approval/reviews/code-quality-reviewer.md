@@ -1,13 +1,13 @@
 Verdict: approved
-Commit: 217d6cf4c09518c8fd96a8bb8d7c0d9178433c74
+Commit: a398ce8d63e22ff2c20c5b5813383967c73fd999
 
-## Quality review — lite-plan-approval (round 1)
+## Quality review — lite-plan-approval (round 2)
 
 ### Findings
-- [praise] plugins/openspec/hooks/deliver-check.mjs:3049 — approvalState byPlan keeps the default call unchanged and gives one shared reason function (planApprovalReason) for the loop, checker and conductor.
-- [praise] plugins/openspec/hooks/guard.mjs:isLiteApprovalFlow/asksLiteApproval — Gating is derived from the pinned flow (fail open on an unreadable flow per ADR 0011), so flow 1/2 changes are untouched; the plugin and openspec copies of flows/3.json are byte-identical.
-- [nit] plugins/openspec/schemas/devkit-lite/schema.yaml:2 — schema version stays 2 while flow.json moves to version 3; if schema version is meant to track artifact changes (a new approval artifact), consider whether it should bump.
-- [nit] plugins/openspec/hooks/guard.test.mjs — I could not run guard.test.mjs in this stage (the command was cut off at the tool timeout while another suite ran), so I did not independently confirm test results; I rely on the proof files under proof/.
+- [praise] plugins/openspec/hooks/deliver-check.mjs:3049 — approvalState byPlan keeps the default call unchanged and gives one shared reason function (planApprovalReason) for loop, checker and conductor.
+- [praise] plugins/openspec/hooks/guard.mjs:isLiteApprovalFlow/asksLiteApproval — Gating derives from the pinned flow (fail open on an unreadable flow per ADR 0011); flow 1/2 changes untouched.
+- [nit] plugins/openspec/schemas/devkit-lite/schema.yaml:2 — Schema version stays 2 while flow.json moves to version 3; consider whether it should bump.
+- [nit] plugins/openspec/hooks/guard.test.mjs — Round 1 could not run guard.test.mjs and relied on proof files; round 2 relies on proof/gate-3.5-after-adr-fix.txt (4757 pass, 0 fail, exit 0).
 
 
 ### Summary

@@ -24,3 +24,29 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+# Review: lite-plan-approval, round 2
+
+Path: agents · range `5cd90fd80310e7dffa28f77b5cfc852bac15586e..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | a398ce8 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | a398ce8 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | a398ce8 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | a398ce8 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | a398ce8 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Round 2 was a scoped call of all five reviewers (the ADR line edit outside openspec/ staled the round 1 approvals); adr-reviewer F1 fixed in bcd04166.
+- Open nits, none blocking: byPlan threaded by hand at four call sites; no guard test pins an APPROVED approval with a stale Plan line; the CompozyOS ask path is proved by real-run case 8a only.
+
+## Next
+Ready to ship.

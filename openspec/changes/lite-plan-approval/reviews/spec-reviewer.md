@@ -1,12 +1,14 @@
 Verdict: approved
-Commit: 217d6cf4c09518c8fd96a8bb8d7c0d9178433c74
+Commit: a398ce8d63e22ff2c20c5b5813383967c73fd999
 
 ## Spec review — lite-plan-approval
 
 ### Findings
-- [praise] change-stages/spec.md, whole delta — Every requirement and scenario of the six deltas maps to code (guard, flow-check, deliver-check, change-loop, flows/3.json, skills) or to a real-run case; no scope creep found.
+- [praise] change-stages/spec.md, whole delta — Every requirement and scenario of the six deltas maps to code or a real-run case; no scope creep found (round 1 praise, unchanged).
 
 In-scope specs: openspec/changes/lite-plan-approval/specs/{change-stages,change-coordination,change-delivery,compozy-driver,file-writers,roadmap-conductor}/spec.md
+
+Round 2 (scoped): my round 1 review had no blocking or important finding, so nothing to re-dispose. The changes since round 1 are review files, one text line of docs/adr/lite-plan-approval.md (the Accepted by line, commit bcd04166, adr-reviewer F1) and a refreshed evidence.md with proof files. The ADR line touches no requirement or scenario of the six deltas, and no product, hook or test file changed.
 
 ### Coverage
 | Requirement | Status |

@@ -1,15 +1,15 @@
-Verdict: rejected
-Commit: 217d6cf4c09518c8fd96a8bb8d7c0d9178433c74
+Verdict: approved
+Commit: a398ce8d63e22ff2c20c5b5813383967c73fd999
 
 ## ADR review — lite-plan-approval
 
 ### Findings
-- [important] openspec/changes/lite-plan-approval/approval.md (Owner's words); docs/adr/lite-plan-approval.md header (Accepted by) — The ADR that amends accepted ADR 0016 is marked accepted by the owner in the plan approval, but that approval's words are the coordinator's paraphrase of a delegation, not the owner's own message (ADR 0011 decision 1 rationale, ADR 0021 rejected-alternatives row on coordinator messages as go-ahead); openspec/standing-answers.md, which ADR 0021 names as the delegation record, does not exist.
-- [praise] docs/adr/0016-stage-roles-write-their-own-files.md, docs/adr/lite-plan-approval.md — The ADR 0016 amendment is declared on both sides (Amends header and Amended by line), scoped to flow version 3, and flow 1 and 2 changes keep the old rule; guard fails open on an unreadable flow as ADR 0011 requires.
+- [important] openspec/changes/lite-plan-approval/approval.md (Owner's words); docs/adr/lite-plan-approval.md header (Accepted by) — The ADR amending ADR 0016 was accepted on a paraphrase of a delegation, not the owner's own words. · fixed in bcd04166c39ff0b3a91ad93f95d8aba838ce9433
+- [praise] docs/adr/0016-stage-roles-write-their-own-files.md, docs/adr/lite-plan-approval.md — The ADR 0016 amendment is declared on both sides, scoped to flow version 3; flow 1 and 2 keep the old rule.
 
-ADRs reviewed: ADR 0016 (`docs/adr/0016-stage-roles-write-their-own-files.md`), ADR 0010 (`docs/adr/0010-openspec-as-the-harness.md`) decision 6, ADR 0011 (`docs/adr/0011-the-change-coordinator-is-the-owners-session.md`), ADR 0021 (`docs/adr/0021-a-roadmap-run-opens-every-change-at-its-start.md`), ADR 0024 (`docs/adr/0024-compozy-runs-the-short-loop.md`) decision 4, ADR [lite-plan-approval] (`docs/adr/lite-plan-approval.md`, unnumbered per devkit.release_tag).
+ADRs reviewed: ADR 0016 (`docs/adr/0016-stage-roles-write-their-own-files.md`), ADR 0011 (`docs/adr/0011-the-change-coordinator-is-the-owners-session.md`), ADR 0021 (`docs/adr/0021-a-roadmap-run-opens-every-change-at-its-start.md`), ADR [lite-plan-approval] (`docs/adr/lite-plan-approval.md`).
 
-No blocking finding. No open-decisions log exists in the project. Code (guard.mjs, change-loop.mjs) conforms to the ADR's decisions 1 to 3; the owner is asked to confirm the ADR acceptance (F1) before merge.
+Re-review scoped to F1 and the lines changed since 217d6cf4. Commit bcd04166 changes the Accepted by line of the ADR so it now cites the owner's own words (`3 aprovo e aceito`) in the first approval (`openspec/changes/lite-plan-approval/approval.md` at commit 174c33d5, attempt 1), and says the later re-approval after the base merge accepts no record. I checked that file at 174c33d5: it holds those words as the owner's own, typed in the coordinator session. The other changes since the last round are review files and refreshed evidence, with nothing for an ADR to judge.
 
 ### Summary
-- 1 findings (0 blocking, 1 important, 0 nit) + 1 praise; open: F1; fixed: none; refuted: none
+- 1 findings (0 blocking, 1 important, 0 nit) + 1 praise; open: none; fixed: F1; refuted: none
