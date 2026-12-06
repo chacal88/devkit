@@ -142,9 +142,9 @@ lines differ from this list is a finding for the plan before the gate counts.
 
 ## 2. Validation (the evidence gate)
 
-- [ ] 2.1 `openspec validate real-run-forced-failure-recipe --type change --strict` and
+- [x] 2.1 `openspec validate real-run-forced-failure-recipe --type change --strict` and
   `claude plugin validate .` exit 0; output saved as `proof/validate.txt`.
-- [ ] 2.2 Evidence gate: `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` exit 0
+- [x] 2.2 Evidence gate: `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` exit 0
   (AC-1 to AC-4); the run's `selected` lines (H-6) and `suite:` line saved as `proof/gate-evidence.txt`;
   then hand the demonstration to the pr-verifier role, which writes `evidence.md` with one `pass` row per
   gate part and per criterion.
