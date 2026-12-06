@@ -1,0 +1,53 @@
+##### /var/tmp/gate-2-first.txt (4364 lines), head
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+##### file status lines
+4321:=== plugins/openspec/hooks/delivery-models-archive.test.mjs: FAIL 33.5s
+4342:=== plugins/openspec/hooks/deliver-check-merge-mode.test.mjs: FAIL 37.1s
+4363:=== plugins/openspec/hooks/delivery-train-next.test.mjs: FAIL 37.1s
+##### tail
+✖ plugins/openspec/hooks/delivery-train-next.test.mjs (36940.526007ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: FAIL 37.1s
+interrupted; still running: plugins/openspec/hooks/delivery-train-next.test.mjs, plugins/openspec/hooks/deliver-check-merge-mode.test.mjs, plugins/openspec/hooks/delivery-models-archive.test.mjs
+
+##### /var/tmp/gate-2-second.txt (4824 lines), head
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+##### file status lines
+4781:=== plugins/openspec/hooks/change-state-stages.test.mjs: FAIL 43.6s
+4802:=== plugins/openspec/hooks/stage-models-retry.test.mjs: FAIL 111.0s
+4823:=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 2.7s
+##### tail
+✖ plugins/openspec/hooks/refused-commit.test.mjs (2434.413921ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 2.7s
+interrupted; still running: plugins/openspec/hooks/stage-models-retry.test.mjs, plugins/openspec/hooks/change-state-stages.test.mjs, plugins/openspec/hooks/refused-commit.test.mjs
+
+##### /var/tmp/gate-2-third.txt (4572 lines), head
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+##### file status lines
+4529:=== plugins/openspec/hooks/change-loop-remote-worker.test.mjs: FAIL 120.7s
+4550:=== plugins/openspec/hooks/project-loop-next.test.mjs: FAIL 63.0s
+4571:=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: FAIL 171.1s
+##### tail
+✖ plugins/openspec/hooks/change-loop-compozy-record.test.mjs (170774.54498ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: FAIL 171.1s
+interrupted; still running: plugins/openspec/hooks/change-loop-compozy-record.test.mjs, plugins/openspec/hooks/change-loop-remote-worker.test.mjs, plugins/openspec/hooks/project-loop-next.test.mjs
+
+##### /var/tmp/gate-2-fourth.txt (863 lines), head
+08:00:44
+ 08:00:44 up 3 days, 21:14,  6 users,  load average: 20.83, 19.69, 17.30
+##### file status lines
+734:=== plugins/openspec/hooks/change-loop-compozy.test.mjs: FAIL 155.7s
+755:=== plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs: FAIL 6.3s
+776:=== plugins/openspec/hooks/delivery-train-after.test.mjs: FAIL 318.6s
+862:=== plugins/openspec/hooks/roadmap-loop.test.mjs: FAIL 59.9s
+##### tail
+✖ plugins/openspec/hooks/roadmap-loop.test.mjs (59647.908801ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+=== plugins/openspec/hooks/roadmap-loop.test.mjs: FAIL 59.9s
+interrupted; still running: plugins/openspec/hooks/delivery-train-after.test.mjs, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+

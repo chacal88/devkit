@@ -1,0 +1,45 @@
+start plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+✖ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.965792ms)
+✔ helper-conductor-nits AC-2 G2 a re-hand whose open task starts Gate : ends blocked gate-form, as before this change (0.281125ms)
+✔ helper-conductor-nits AC-2 G3 a re-hand whose open task starts Gate: ends no-progress, not gate-form (0.220667ms)
+✔ helper-conductor-nits AC-2 G4 a re-hand whose open task starts Gatehouse ends no-progress, as before this change (0.154708ms)
+✔ helper-conductor-nits AC-2 G5 the checker reads neither near-miss as a gate (0.312792ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.788583
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-next.test.mjs:687:1
+✖ helper-conductor-nits AC-2 G1 a re-hand whose open task starts gate: or GATE: ends blocked gate-form, naming the task (1.965792ms)
+  AssertionError [ERR_ASSERTION]: gate: run the checks
+  + actual - expected
+  
+    [
+      'end',
+      'blocked',
+  +   'no-progress',
+  -   'gate-form',
+      2
+    ]
+  
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:690:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'end', 'blocked', 'no-progress', 2 ],
+    expected: [ 'end', 'blocked', 'gate-form', 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-next.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/change-loop-next.test.mjs
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.1s, concurrency 3

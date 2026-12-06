@@ -1,0 +1,13 @@
+load before: 36.04 28.26 21.30 45/2960 3346367
+✔ multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change (19.726262ms)
+✖ guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end (35.566625ms)
+ℹ tests 2
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+✖ guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end (35.566625ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: an entry between them and one at the end
+        at assertD14Line (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/guard.test.mjs:2438:10)
+        at getActual (node:assert:609:5)
+        at Function.doesNotThrow (node:assert:777:32)
+suite: 1 files, 2 tests, 1 pass, 1 fail, 1.4s, concurrency 1

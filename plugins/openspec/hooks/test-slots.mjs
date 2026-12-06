@@ -4,7 +4,7 @@
 // `test-slots.lock`. The `test-run` verb of `roadmap-loop.mjs` is its only caller. Runs nothing when imported.
 //
 // Shape: `{ version: 1, suite: { owner, pid, clone, at } | null, trainWaiting: { pid, clone, at } | null, gates: [{ owner, pid,
-// clone, at }] }`, `owner` a change id or `@train`, `clone` the main root. Every read drops an entry whose pid is not alive.
+// clone, at }] }`, `owner` a change id or `@train`, `clone` the main root. Every read drops an entry whose pid is not alive, or whose `at` reads as a date more than two hours old (`SLOT_MAX_AGE_MS`).
 
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -14,6 +14,8 @@ import { withLockFile } from './change-loop.mjs';
 
 export const SLOTS_LOCK = { stepMs: 100, waitMs: 5_000, staleMs: 60_000 };
 export const SLOT_STEP_MS = 15_000;
+// A slot taken more than this long ago holds no slot, whatever its pid says: the system may give a dead run's pid to another process (helper-conductor-nits).
+export const SLOT_MAX_AGE_MS = 2 * 60 * 60 * 1000;
 
 const emptyLedger = () => ({ version: 1, suite: null, trainWaiting: null, gates: [] });
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -45,18 +47,26 @@ function rawLedger(env) {
   };
 }
 
-function liveOnly(ledger, alive) {
+// An entry holds its slot while its pid is alive and its `at`, when it reads as a date, is at most SLOT_MAX_AGE_MS before `now`; an empty or
+// unreadable `at` leaves the judgement to the pid (helper-conductor-nits AC-1).
+function liveOnly(ledger, alive, now) {
+  const clock = now.getTime();
+  const holds = (entry) => {
+    if (!alive(entry.pid)) return false;
+    const taken = Date.parse(entry.at);
+    return !Number.isFinite(taken) || clock - taken <= SLOT_MAX_AGE_MS;
+  };
   return {
     version: 1,
-    suite: ledger.suite && alive(ledger.suite.pid) ? ledger.suite : null,
-    trainWaiting: ledger.trainWaiting && alive(ledger.trainWaiting.pid) ? ledger.trainWaiting : null,
-    gates: ledger.gates.filter((g) => alive(g.pid)),
+    suite: ledger.suite && holds(ledger.suite) ? ledger.suite : null,
+    trainWaiting: ledger.trainWaiting && holds(ledger.trainWaiting) ? ledger.trainWaiting : null,
+    gates: ledger.gates.filter(holds),
   };
 }
 
-// The ledger with the dead pids dropped. No lock, no write.
-export function readSlots({ env = process.env, alive = pidAlive } = {}) {
-  return liveOnly(rawLedger(env), alive);
+// The ledger with the dead pids and the slots older than SLOT_MAX_AGE_MS dropped, judged at `now` (the real clock by default). No lock, no write.
+export function readSlots({ env = process.env, alive = pidAlive, now = new Date() } = {}) {
+  return liveOnly(rawLedger(env), alive, now);
 }
 
 function writeLedger(env, ledger) {
@@ -77,7 +87,7 @@ function underLock(env, work) {
 // the waiter prints on its first round (having written `trainWaiting` for a train's suite that has to wait).
 export function tryTakeSlot({ owner, kind, clone, pid, gates, env = process.env, alive = pidAlive, now = new Date() }) {
   return underLock(env, () => {
-    const ledger = readSlots({ env, alive });
+    const ledger = readSlots({ env, alive, now });
     const entry = { owner, pid, clone, at: now.toISOString() };
     const waiting = ledger.trainWaiting !== null && ledger.trainWaiting.pid !== pid;
     const trainRuns = ledger.suite?.owner === '@train' && ledger.suite.pid !== pid;

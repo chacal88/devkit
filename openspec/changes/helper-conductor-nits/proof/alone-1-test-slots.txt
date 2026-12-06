@@ -1,0 +1,49 @@
+start plugins/openspec/hooks/test-slots.test.mjs
+=== plugins/openspec/hooks/test-slots.test.mjs
+✔ capacity AC-22 constants: the lock and the 15-second step (0.918667ms)
+✔ capacity AC-22 paths: DEVKIT_STATE_DIR, else XDG_STATE_HOME/devkit, else ~/.local/state/devkit (0.171917ms)
+✔ capacity AC-22 ledger: a missing one and one that does not parse read as empty, and reading writes nothing (0.90775ms)
+✔ capacity AC-22 suite: a second whole suite waits while the first holds the slot and takes it after the first is released (2.609375ms)
+✔ capacity AC-22 train: a train suite waiting keeps a change suite from the slot, and the train takes it first once it is free (2.672542ms)
+✔ capacity AC-22 train: while the train suite runs or waits a new gate waits, and takes a slot after the train is released (2.823292ms)
+✔ capacity AC-22 train: the train waits for the gates in flight and takes the slot once they are released, clearing its trainWaiting (3.40925ms)
+✔ capacity AC-22 gates: a third gate waits at gates 2 with the count of runs in flight (1.973584ms)
+✔ capacity AC-22 gates: a gate and a whole suite do not hold each other back when no train is involved (1.258292ms)
+✔ capacity AC-22 dead pid: its slot is taken, the injected alive deciding (3.011584ms)
+✔ capacity AC-22 dead pid: with the default alive, a child that has exited holds no slot and this process does (22.246625ms)
+✔ capacity AC-22 clones: two clone roots on one state folder share the whole-suite slot (0.680042ms)
+✔ capacity AC-22 release: it removes that pid's suite, gate and trainWaiting entries and no other, and a missing ledger is no error (1.288458ms)
+✔ capacity AC-22 wait: waitForSlot logs its first wait line once, nothing on later rounds, and sleeps the step between rounds (1.670875ms)
+✔ capacity AC-22 wait: a free slot resolves at once with no log and no sleep, and stepMs overrides the step (1.271875ms)
+✔ capacity AC-22 ledger: a ledger written by a take is the version-1 shape on disk (0.526625ms)
+✔ capacity AC-22 test-run: no run file, or no task in any run file, runs the command at once with no slot (463.249709ms)
+✔ capacity AC-22 test-run: a command given as several words runs as that program with no shell, each word whole (280.04975ms)
+✔ capacity AC-22 test-run: one argument after -- runs under sh -c, its pipe and redirection kept (221.233208ms)
+✔ capacity AC-22 test-run: with a task it takes its slot, the child sees the files cap, and the exit code is the child's (239.477875ms)
+✔ capacity AC-22 test-run: a whole suite takes the suite slot while it runs, and a train's suite takes it with owner @train (422.426416ms)
+✔ capacity AC-22 test-run: with only roadmap-run-alpha.json recording a task, a default change's gate is capped by alpha's caps (312.817083ms)
+✔ capacity AC-22 test-run: a run whose capacity is null is capped at the defaults of two gates and four files (269.419542ms)
+✔ capacity AC-22 test-run: SIGTERM frees the slot and ends the child, and the process exits 143 (254.801959ms)
+✔ capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind (454.401ms)
+✔ helper-conductor-nits AC-1 S0 SLOT_MAX_AGE_MS is two hours (0.118958ms)
+✔ helper-conductor-nits AC-1 S1 readSlots drops a suite, trainWaiting or gate entry of a live pid taken more than two hours ago (1.379625ms)
+✔ helper-conductor-nits AC-1 S2 readSlots keeps each kind taken exactly two hours ago (1.175708ms)
+✔ helper-conductor-nits AC-1 S3 readSlots keeps each kind with an empty at, its pid deciding (1.219875ms)
+✔ helper-conductor-nits AC-1 S4 readSlots keeps each kind with an at that is no date, its pid deciding (1.387166ms)
+✔ helper-conductor-nits AC-1 S5 tryTakeSlot takes the slot past each kind taken more than two hours ago and writes the ledger without it (2.325667ms)
+✔ helper-conductor-nits AC-1 S6 tryTakeSlot waits for each kind taken exactly two hours ago (1.590583ms)
+✔ helper-conductor-nits AC-1 S7 tryTakeSlot waits for each kind with an empty at (1.791208ms)
+✔ helper-conductor-nits AC-1 S8 tryTakeSlot waits for each kind with an at that is no date (1.596417ms)
+✔ helper-conductor-nits AC-1 S9 readSlots with no clock judges at the real time (1.13125ms)
+✔ helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the slot past a whole suite taken more than two hours ago, logging and sleeping nothing (0.953583ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3053.143291
+=== plugins/openspec/hooks/test-slots.test.mjs: pass 3.1s
+pass 3.1s plugins/openspec/hooks/test-slots.test.mjs
+suite: 1 files, 36 tests, 36 pass, 0 fail, 3.1s, concurrency 3

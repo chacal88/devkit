@@ -19,6 +19,7 @@ import { BOARD_STDOUT } from './fixtures/board'
 import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN } from './fixtures/flow'
 import { PROPOSAL_TEXT } from './fixtures/proposal'
 import { MOCK } from './look'
+import { rowsText } from './rows'
 
 type On = Parameters<TestBody>[1]
 
@@ -1883,4 +1884,98 @@ test('D-9 #14 D-20 the specs stage\'s folder is drawn as its path with no press'
   const ui = await $.ui.mount({ ...DETAIL_PANE, surface: 'desktop' })
   expect((await ui.findAll({ type: 'Button' })).map(b => b.key)).toEqual(['stage:back'])
   await ui.unmount()
+})
+
+// ---------------------------------------------------------------- the time a state began, drawn (change-state-time D-8, D-9)
+// Invariants: a card under In progress draws its time as a second caption Text after its sub text, in the body ink when Claude acts and
+// the accent when the owner does; the change panel's Now box draws its time as a dim Text before its pill; a row with no time draws no
+// time Text, and a line with a time and no sub draws none either; the plain lines (`rowsText`) carry the same time. Layer: the pane
+// through register.tsx and the mod harness (`renderRows`, `rowsText`). Suite: `plugin test plugins/panel` under the desktop app's binary.
+
+/** The harness clock's start (`world`), and a `since` that began `ms` before it. */
+const CLOCK_START = 1_000_000
+const sinceAgo = (ms: number): string => new Date(CLOCK_START - ms).toISOString()
+
+/** The Boxes of a drawn tree whose key satisfies `matches`, each with the Texts under it in document order. */
+const boxTexts = (tree: Node[], matches: (key: string) => boolean): { key: string; texts: Node[] }[] =>
+  tree
+    .filter(n => n.type === 'Box' && typeof n.props?.key === 'string' && matches(String(n.props.key)))
+    .map(n => ({ key: String(n.props?.key), texts: nodesOf(n).slice(1).filter(c => c.type === 'Text') }))
+const isPanelsSub = (key: string): boolean => key.endsWith(':line:coordination-panels:sub')
+const textOfNode = (n: Node): string => leaves(n).join('')
+
+test('change-state-time D-8 a card of Claude draws its time as a caption Text after the sub text, in the body ink', async ($, on) => {
+  const w = world(on)
+  w.state = id => ok(stateOf(id, 'running', { since: sinceAgo(12 * 60_000 + 20_000) }))
+  await start($)
+  await openPane($, w)
+  const subs = boxTexts(await treeAt($, 100), isPanelsSub)
+  expect(subs).toHaveLength(1)
+  const texts = subs[0]?.texts ?? []
+  expect(texts).toHaveLength(2)
+  expect(textOfNode(texts[0] as Node).endsWith('Claude age')).toBe(true)
+  expect(textOfNode(texts[1] as Node)).toBe(' · 12 min')
+  expect(texts[1]?.props?.color).toBe(MOCK.body)
+  expect(texts[1]?.props?.size).toBe('caption')
+})
+
+test('change-state-time D-8 a card waiting for the owner draws its time in the accent', async ($, on) => {
+  const w = world(on)
+  w.state = id => ok(stateOf(id, 'waiting-for-owner', { since: sinceAgo(5 * 3_600_000 + 20_000) }))
+  await start($)
+  await openPane($, w)
+  const texts = boxTexts(await treeAt($, 100), isPanelsSub)[0]?.texts ?? []
+  expect(texts).toHaveLength(2)
+  expect(textOfNode(texts[0] as Node).endsWith('você age')).toBe(true)
+  expect(textOfNode(texts[1] as Node)).toBe(' · 5 h')
+  expect(texts[1]?.props?.color).toBe(MOCK.accent)
+})
+
+test('change-state-time D-8 a card whose state has no since draws its sub Text alone, with no extra Text', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const texts = boxTexts(await treeAt($, 100), isPanelsSub)[0]?.texts ?? []
+  expect(texts).toHaveLength(1)
+  expect(textOfNode(texts[0] as Node).endsWith('Claude age')).toBe(true)
+})
+
+test('change-state-time D-8 the plain lines of a card carry its time after the sub text', async ($, on) => {
+  const w = world(on)
+  w.state = id => ok(stateOf(id, 'running', { since: sinceAgo(12 * 60_000 + 20_000) }))
+  await start($)
+  await openPane($, w)
+  const sub = (await statusLines($)).filter(l => l.startsWith('  ') && l.endsWith('Claude age · 12 min'))
+  expect(sub).toHaveLength(1)
+})
+
+test('change-state-time D-8 the Now box of the change panel draws its time as a dim Text before the pill, the pill unchanged', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => ok(stateOf(id, 'running', { since: sinceAgo(12 * 60_000 + 20_000) }))
+  await start($)
+  await openPane($, w)
+  const heading = boxTexts(await treeAt($, 100), k => k === 'row:now:caption')[0]?.texts ?? []
+  expect(heading.map(t => textOfNode(t).trim())).toEqual(['Agora', '12 min', 'Claude age'])
+  expect(heading[1]?.props?.backgroundColor).toBeUndefined()
+  expect(heading[1]?.props?.size).toBe('caption')
+  expect(heading[2]?.props?.backgroundColor).toBe(MOCK.done)
+  expect(await statusLines($)).toContain('Agora · 12 min · Claude age')
+})
+
+test('change-state-time D-8 the Now box with no since draws its heading with no time Text', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  const heading = boxTexts(await treeAt($, 100), k => k === 'row:now:caption')[0]?.texts ?? []
+  expect(heading.map(t => textOfNode(t).trim())).toEqual(['Agora', 'Claude age'])
+  expect(await statusLines($)).toContain('Agora · Claude age')
+})
+
+test('change-state-time D-8 rowsText prints a heading\'s time before its pill and a line\'s time after its sub, and no time for a line with no sub', () => {
+  expect(rowsText([{ kind: 'heading', key: 'h', text: 'Agora', time: '12 min', pill: { text: 'Claude age', who: 'claude' } }])).toEqual(['Agora · 12 min · Claude age'])
+  expect(rowsText([{ kind: 'heading', key: 'h', text: 'Agora', pill: { text: 'Claude age', who: 'claude' } }])).toEqual(['Agora · Claude age'])
+  expect(rowsText([{ kind: 'line', key: 'l', text: 'a', sub: 'design · você age', time: { text: '5 h', who: 'owner' } }])).toEqual(['a', '  design · você age · 5 h'])
+  expect(rowsText([{ kind: 'line', key: 'l', text: 'a', time: { text: '5 h', who: 'owner' } }])).toEqual(['a'])
 })

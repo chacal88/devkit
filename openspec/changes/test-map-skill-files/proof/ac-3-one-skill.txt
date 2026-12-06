@@ -1,0 +1,9 @@
+$ node scripts/test-suite.mjs --concurrency=3 --own-files 
+selected plugins/openspec/hooks/test-map-skills.test.mjs by plugins/stack/skills/vitest/SKILL.md
+suite: 1 files, 3 tests, 3 pass, 0 fail, 2.3s, concurrency 3
+exit 0
+$ node scripts/test-suite.mjs --concurrency=3 --own-files --direct
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/test-map-skills.test.mjs by plugins/stack/skills/vitest/SKILL.md
+suite: 1 files, 3 tests, 3 pass, 0 fail, 2.0s, concurrency 3
+exit 0

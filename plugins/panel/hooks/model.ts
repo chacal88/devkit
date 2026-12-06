@@ -54,6 +54,7 @@ const stateEntryOf = (o: Json): StateEntry => {
     stageTitle: strOrNull(o.stageTitle),
     phase: numOrNull(o.phase),
     title: strOrNull(o.title),
+    since: strOrNull(o.since),
     script: strOrNull(o.script),
     root: strOrNull(o.root),
     branch: strOrNull(o.branch),
