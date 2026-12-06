@@ -403,7 +403,7 @@ helper of `test-suite.test.mjs` imports `writeFileSync` and `readFileSync` (read
   plan corrections it calls for. Check: `git status --short` is empty after the commit, and
   `git merge-base --is-ancestor origin/main HEAD` exits 0. Files: the merge; `proposal.md`, `tasks.md`
   when an anchor moved (AC-5).
-- [ ] 1.2 Make the three edits of H-4, add the `SLOTS` import and S0 to S10 (H-4), and add T1 (H-5);
+- [x] 1.2 Make the three edits of H-4, add the `SLOTS` import and S0 to S10 (H-4), and add T1 (H-5);
   run them on the code as it is:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^helper-conductor-nits AC-1 " plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
   saved as `proof/red-ac1.txt`. Check: S0, S1, S5, S9, S10 and T1 fail; S2 to S4 and S6 to S8 pass.
@@ -412,18 +412,18 @@ helper of `test-suite.test.mjs` imports `writeFileSync` and `readFileSync` (read
   passes every test but S0, S1, S5, S9 and S10 (the three edits pass on the base), saved as
   `proof/red-ac1-file.txt`. Files: `plugins/openspec/hooks/test-slots.test.mjs`,
   `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` (AC-1).
-- [ ] 1.3 Make the slot's age (H-3). Check: the first command of 1.2 passes S0 to S10 and T1, saved as
+- [x] 1.3 Make the slot's age (H-3). Check: the first command of 1.2 passes S0 to S10 and T1, saved as
   `proof/green-ac1.txt`; `git diff --stat -- plugins/openspec/hooks/run-file.mjs plugins/openspec/hooks/roadmap-loop.mjs`
   is empty. Files: `plugins/openspec/hooks/test-slots.mjs` (AC-1, AC-5).
-- [ ] 1.4 Add the `parseTasks` import and G1 to G5 (H-7); run them on the code as it is:
+- [x] 1.4 Add the `parseTasks` import and G1 to G5 (H-7); run them on the code as it is:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^helper-conductor-nits AC-2 " plugins/openspec/hooks/change-loop-next.test.mjs`,
   saved as `proof/red-ac2.txt`. Check: G1 fails (`no-progress` where `gate-form` is expected); G2 to
   G5 pass. This run is the task's check, never a gate. Files:
   `plugins/openspec/hooks/change-loop-next.test.mjs` (AC-2).
-- [ ] 1.5 Make the near-miss rule (H-7). Check: the command of 1.4 passes G1 to G5, saved as
+- [x] 1.5 Make the near-miss rule (H-7). Check: the command of 1.4 passes G1 to G5, saved as
   `proof/green-ac2.txt`; `git diff --stat -- plugins/openspec/hooks/deliver-check.mjs` is empty.
   Files: `plugins/openspec/hooks/change-loop.mjs` (AC-2, AC-5).
-- [ ] 1.6 Run each file this phase touched alone, one command each:
+- [x] 1.6 Run each file this phase touched alone, one command each:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 <file>` for
   `plugins/openspec/hooks/test-slots.test.mjs`, `plugins/openspec/hooks/change-loop-next.test.mjs`
   and `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, saved as `proof/alone-1-<stem>.txt`.

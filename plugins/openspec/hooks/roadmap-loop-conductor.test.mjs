@@ -1141,6 +1141,24 @@ test('conductor AC-18 train claim: an idle-old heartbeat with the train lock liv
   claimed((root, dir) => writeLedger(dir, { trainWaiting: { pid: process.pid, clone: '/c', at: ago(1) } }));
 });
 
+// Invariant: a train suite or a train's wait the ledger recorded more than two hours ago is no departure at work, even with its pid alive, so
+// an idle train claim is claimed again; one of a minute is work. Layer: run-file.mjs#trainAtWorkOf through test-slots.mjs#readSlots. Suite: roadmap-loop-conductor.
+test('helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more than two hours ago by a live pid is no work, and the next tick claims the idle train again', () => {
+  for (const entry of [{ suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(180) } }, { trainWaiting: { pid: process.pid, clone: '/c', at: ago(180) } }]) {
+    const { root } = conducted(['[ ] a', '[ ] b'], '2');
+    const { dir, env } = stateEnv();
+    boardedWithTrain(root, { claim: idleClaim(), hold: null });
+    writeLedger(dir, entry);
+    assert.equal(RUN_FILE.trainAtWorkOf(root, env), false, JSON.stringify(entry));
+    const t = ticked(tick(root, 'T2', [], { env }));
+    assert.equal(t.claim?.train, true, JSON.stringify(t));
+  }
+  const { root } = conducted(['[ ] a']);
+  const { dir, env } = stateEnv();
+  writeLedger(dir, { suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(1) } });
+  assert.equal(RUN_FILE.trainAtWorkOf(root, env), true, 'a minute old is work');
+});
+
 test("conductor AC-18 train claim: mergeGate, the sweep and the stop's end read an idle train claim as no train under way", () => {
   const { env } = stateEnv();
   const gate = (train) => {
