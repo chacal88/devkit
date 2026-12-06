@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { DEVKIT_REVIEWS_CHECK, WORKFLOW_PATH, RULESET_NAME, MERGE_METHODS, mergeSetup, requiredChecks } from './merge-setup.mjs';
 import * as M from './merge-setup.mjs';
 import { makeGh } from './deliver-check.mjs';
-import { fakeGh, gitRepo, put, commitAll } from './test-fixtures.mjs';
+import { fakeGh, gitRepo, put, commitAll, git } from './test-fixtures.mjs';
 import { noteRepo, ciProve, stepCommit } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
@@ -174,6 +174,74 @@ test('mergeSetup: gh missing from PATH fails closed', () => {
   const r = mergeSetup(makeGh(t.root, { ...process.env, PATH: '/nonexistent' }), t.root, 'squash');
   assert.equal(r.ok, false);
   assert.match(r.error, /^cannot read the repository settings: gh is not installed/);
+});
+
+// merge-setup-at-base: the workflow only on the local origin/main (H-5). Made with git, never by hand: the workflow is committed,
+// refs/remotes/origin/main is moved there, then the workflow is removed and committed on the branch. No remote is configured.
+const WF_LINE = `${WORKFLOW_PATH} is not committed${POINTER}`;
+function onlyOnBase(over = {}) {
+  const t = prepared(over);
+  git(t.root, 'update-ref', 'refs/remotes/origin/main', git(t.root, 'rev-parse', 'HEAD'));
+  git(t.root, 'rm', '-q', WORKFLOW_PATH);
+  commitAll(t.root, 'drop the workflow');
+  return t;
+}
+
+// Invariant: the workflow is the only missing fact and origin/main holds it, so the answer says atBase, with no extra gh call.
+// Layer: mergeSetup, the preflight. Suite: merge-setup.test.mjs.
+test('merge-setup-at-base T1: the workflow only on origin/main answers atBase, with the same three gh calls', () => {
+  const t = onlyOnBase();
+  assert.deepEqual(t.run(), { ok: false, missing: [WF_LINE], defaultBranch: 'main', atBase: true });
+  assert.deepEqual(t.gh.calls(), [
+    ['api', 'repos/{owner}/{repo}'],
+    ['api', 'repos/{owner}/{repo}/rules/branches/main'],
+    ['api', 'repos/{owner}/{repo}/branches/main/protection/required_status_checks'],
+  ]);
+});
+
+// Invariant: a stop for a setting never turns into a base merge: with another fact missing there is no atBase.
+// Layer: mergeSetup. Suite: merge-setup.test.mjs.
+test('merge-setup-at-base T2: another fact missing beside the workflow gives no atBase', () => {
+  for (const t of [onlyOnBase({ repo: { allow_auto_merge: false } }), prepared({ committed: false, repo: { allow_auto_merge: false } })]) {
+    const r = t.run();
+    assert.deepEqual(r.missing, ['auto-merge is not allowed (allow_auto_merge)' + POINTER, WF_LINE]);
+    assert.equal('atBase' in r, false);
+  }
+});
+
+// Invariant: with the workflow at HEAD, no other missing fact gives atBase.
+// Layer: mergeSetup. Suite: merge-setup.test.mjs.
+test('merge-setup-at-base T3: each of the three other facts missing alone, with the workflow at HEAD, gives no atBase', () => {
+  for (const over of [{ repo: { allow_auto_merge: false } }, { repo: { allow_squash_merge: false } }, { rules: [] }]) {
+    const t = prepared(over);
+    git(t.root, 'update-ref', 'refs/remotes/origin/main', git(t.root, 'rev-parse', 'HEAD'));
+    const r = t.run();
+    assert.equal(r.ok, false, JSON.stringify(over));
+    assert.equal('atBase' in r, false, JSON.stringify(over));
+  }
+});
+
+// Invariant: with no local origin/main, or one without the file, the stop is today's: no atBase.
+// Layer: mergeSetup. Suite: merge-setup.test.mjs.
+test('merge-setup-at-base T4: no origin/main ref, or one without the workflow, gives no atBase', () => {
+  const noRef = prepared({ committed: false });
+  const withoutFile = prepared({ committed: false });
+  git(withoutFile.root, 'update-ref', 'refs/remotes/origin/main', git(withoutFile.root, 'rev-parse', 'HEAD'));
+  for (const t of [noRef, withoutFile]) {
+    const r = t.run();
+    assert.deepEqual(r.missing, [WF_LINE]);
+    assert.equal(r.ok, false);
+    assert.equal('atBase' in r, false);
+  }
+});
+
+// Invariant: unreadable settings fail closed as today, whatever origin/main holds.
+// Layer: mergeSetup. Suite: merge-setup.test.mjs.
+test('merge-setup-at-base T5: unreadable settings with the workflow only on origin/main keep today\'s failure', () => {
+  const t = onlyOnBase();
+  t.gh.set(K.repo, { exit: 1, stderr: 'gh: connection reset\n' });
+  const error = 'cannot read the repository settings: gh: connection reset';
+  assert.deepEqual(t.run(), { ok: false, missing: [error + POINTER], error });
 });
 
 test('requiredChecks: the rule and classic contexts of a branch, unique; an error object when gh fails', () => {
