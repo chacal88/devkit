@@ -402,7 +402,7 @@ Assumptions:
 
   These files are in place before the evidence stage, so `evidence.md` cites them before review round 1.
   (AC-1, AC-2)
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --concurrency=3 --own-files && node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate commit-trailer-loose-ends --type change --strict` green
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --concurrency=3 --own-files && node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate . && openspec validate commit-trailer-loose-ends --type change --strict` green
   (AC-1 to AC-5). This is the evidence gate, run after the loop's merge of the base if one is due. Its
   output is saved as `proof/gate-2.txt`, with the run's `selected` lines and its `suite:` line.
 
