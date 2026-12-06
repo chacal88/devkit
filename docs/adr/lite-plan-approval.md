@@ -1,7 +1,7 @@
 # ADR [lite-plan-approval]: The short script asks the owner's plan approval from its flow version 3, and product code stays closed until it is recorded
 
 - Status: accepted
-- Accepted by: the owner, on 2026-12-06, in the approval of the plan of change lite-plan-approval (openspec/changes/lite-plan-approval/approval.md)
+- Accepted by: the owner, on 2026-12-06, in the first approval of the plan of change lite-plan-approval (openspec/changes/lite-plan-approval/approval.md at commit 174c33d5, attempt 1), in the words `3 aprovo e aceito` typed in the coordinator session and relayed by it; the later approval of the plan as rewritten after the base merge is a delegated re-approval and accepts no record
 - Date: 2026-12-05
 - Change: lite-plan-approval
 - Amends: ADR 0016 (0016-stage-roles-write-their-own-files.md), decision 2's last sentence ("On a script without a readiness stage (`devkit-lite`) the guard keeps product code open to every agent, the E2E tester included, as before this record: the test-file limit applies on the full script only."), for a `devkit-lite` change on flow version 3 or later
