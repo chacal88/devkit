@@ -1,0 +1,9 @@
+env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-declared-ends.test.mjs; load before: 9.22 10.35 11.38 (red run against the old docs: T83 and both T11 tests failed first)
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111556.407567
+=== plugins/openspec/hooks/change-loop-declared-ends.test.mjs: pass 111.6s
+pass 111.6s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+suite: 1 files, 64 tests, 64 pass, 0 fail, 111.6s, concurrency 3
+exit=0

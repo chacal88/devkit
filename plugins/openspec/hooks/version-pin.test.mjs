@@ -37,11 +37,12 @@ const ENV = { ...process.env, ...ENV_SET };
 // check: the tree's flows pass` read the tree as it is.
 const RELEASE_1_SCRIPTS = ['devkit', 'devkit-lite'];
 const treeFlow = (schema = 'devkit') => JSON.parse(readFileSync(join(PLUGIN_SCHEMAS, schema, 'flows', '1.json'), 'utf8'));
-// Puts release 1 into the `schemas` folder at `folder` (a copy of the tree's): flow.json is flows/1.json and there is no flows/2.json.
+// Puts release 1 into the `schemas` folder at `folder` (a copy of the tree's): flow.json is flows/1.json and there is no flows/2.json or flows/3.json.
 function installRelease1(folder) {
   for (const script of RELEASE_1_SCRIPTS) {
     copyFileSync(join(folder, script, 'flows', '1.json'), join(folder, script, 'flow.json'));
     rmSync(join(folder, script, 'flows', '2.json'), { force: true });
+    rmSync(join(folder, script, 'flows', '3.json'), { force: true });
   }
 }
 
@@ -462,13 +463,15 @@ test('jira-entry-followups AC-5 FLOW_VERSIONS equals the version of each shipped
   }
 });
 
-test('jira-entry-followups AC-5 the shipped flow.json files stay byte-identical to flows/2.json', () => {
+// Invariant (lite-plan-approval AC-1, D-1): each shipped flow.json equals its own version's kept file: `devkit` is at version 2, `devkit-lite` at 3.
+// Layer: the shipped schemas. Suite: version-pin.
+test('jira-entry-followups AC-5 the shipped flow.json files stay byte-identical to flows/<their version>.json', () => {
   for (const copy of [join(PLUGIN_SCHEMAS), join(REPO, 'openspec', 'schemas')]) {
-    for (const script of ['devkit', 'devkit-lite']) {
+    for (const [script, version] of [['devkit', 2], ['devkit-lite', 3]]) {
       const shipped = readFileSync(join(copy, script, 'flow.json'));
-      assert.equal(JSON.parse(shipped).version, 2, `${script} in ${copy}`);
+      assert.equal(JSON.parse(shipped).version, version, `${script} in ${copy}`);
       assert.equal(JSON.parse(shipped).readerRelease, undefined, `${script} in ${copy} names no release`);
-      assert.ok(shipped.equals(readFileSync(join(copy, script, 'flows', '2.json'))), `${script} in ${copy} equals flows/2.json`);
+      assert.ok(shipped.equals(readFileSync(join(copy, script, 'flows', `${version}.json`))), `${script} in ${copy} equals flows/${version}.json`);
     }
   }
 });
@@ -587,6 +590,7 @@ const openProject = ({ files = {}, config = 'schema: devkit\n' } = {}) => {
   const t = roundRepo({ roadmap: '# Roadmap\n', config, files: { ...release1, ...files } });
   for (const script of RELEASE_1_SCRIPTS) {
     if (!(`openspec/schemas/${script}/flows/2.json` in files)) rmSync(join(t.main, 'openspec', 'schemas', script, 'flows', '2.json'), { force: true });
+    if (!(`openspec/schemas/${script}/flows/3.json` in files)) rmSync(join(t.main, 'openspec', 'schemas', script, 'flows', '3.json'), { force: true });
   }
   commitAll(t.main, 'release 1 of the pack');
   git(t.main, 'push', '-q', 'origin', 'main');
@@ -616,14 +620,14 @@ test('version-pin AC-1 open: a devkit and a devkit-lite change record the pack a
   }
 });
 
-// Invariant (AC-5, D-17): the tree ships flow version 2 of devkit and devkit-lite, so a change of either opened on the tree's own schemas records
-// x-devkit-flow 2 (and gets the triage), while a project slice, whose script did not change, records 1. Layer: the open, over a project with the
+// Invariant (AC-5, D-17): the tree ships flow version 2 of devkit and version 3 of devkit-lite (lite-plan-approval), so a change of either opened on the
+// tree's own schemas records x-devkit-flow 2 and 3, while a project slice, whose script did not change, records 1. Layer: the open, over a project with the
 // tree's schemas as they are (not the release-1 fixtures of `openProject`). Suite: version-pin.
-test('upfront AC-5 open: a devkit and a devkit-lite change opened on the tree\'s schemas record x-devkit-flow 2, and a project slice 1', () => {
+test('upfront AC-5 open: a devkit change opened on the tree\'s schemas records x-devkit-flow 2, a devkit-lite change 3, and a project slice 1', () => {
   const t = roundRepo({ roadmap: '# Roadmap\n', config: 'schema: devkit\n' });
-  for (const [id, script] of [['full-one', 'devkit'], ['lite-one', 'devkit-lite']]) {
+  for (const [id, script, flow] of [['full-one', 'devkit', 2], ['lite-one', 'devkit-lite', 3]]) {
     const dir = openedDir(t, openChange(t, id, script), id);
-    assert.ok(pinOf(dir).endsWith(`x-devkit-version: ${PACK_VERSION}\nx-devkit-flow: 2\n`), `${script}: ${JSON.stringify(pinOf(dir))}`);
+    assert.ok(pinOf(dir).endsWith(`x-devkit-version: ${PACK_VERSION}\nx-devkit-flow: ${flow}\n`), `${script}: ${JSON.stringify(pinOf(dir))}`);
   }
   const slices = roundRepo({ roadmap: '# Roadmap\n', config: PROJECT_CONFIG });
   const r = PL.main(['open', 'billing', '--lang', 'en'], { cwd: slices.main, env: ENV, gh: OFFLINE });
@@ -903,6 +907,7 @@ function checkScratch({ tree = false } = {}) {
     installRelease1(join(root, FLOWS_REL));
     const released = JSON.parse(readFileSync(join(root, 'scripts', 'released-flows.json'), 'utf8'));
     for (const script of RELEASE_1_SCRIPTS) delete released[script]['2'];
+    delete released['devkit-lite']['3'];
     writeFileSync(join(root, 'scripts', 'released-flows.json'), `${JSON.stringify(released, null, 2)}\n`);
   }
   return root;

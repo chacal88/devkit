@@ -1,0 +1,20 @@
+$ record-approval --change lite-d --words "Approved, go on" --lang en
+{
+  "version": 1,
+  "change": "lite-d",
+  "recorded": "approval",
+  "attempt": 1
+}
+exit 0
+<!-- devkit-stage approval result=passed attempt=1 commit=7d99cd3f5d95a2fcb3d45b22517a4c833fb043ce -->
+# Plan approval: lite-d
+
+- Status: APPROVED
+- Plan: sha256:0ea169226069
+- Date: 2026-12-06
+- Owner's words: "`Approved, go on`"
+Readiness lines: 0
+$ next --view compozy
+{"kind":"agent","stage":"implementation","agent":"tdd-implementer","step":"implement","progress_key":"implementation/implement@d44fe7bb9706","brief":"Change lite-d (devkit-lite script), stage implementation: step implement {\"step\":\"implement\",\"reason\":\"phase 1 has unticked tasks: 1.1, 1.2\",\"phase\":1}. Work only in /var/tmp/devkit-lite-plan-approval","question":""}
+$ record-approval again (the run no longer asks)
+change-loop: the run does not ask for the approval now (it asks for agent): nothing was written or run

@@ -1,0 +1,55 @@
+$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 80
+{
+ "kind": "end",
+ "end": {
+  "state": "waiting-for-owner",
+  "why": "waiting-approval"
+ },
+ "stage": "approval",
+ "reply": "The plan of lite-h is written. Read it and tell me whether you approve it; I go on as soon as you answer.",
+ "detail": {
+  "readiness": null,
+  "plan": "sha256:aa5bab840424"
+ },
+ "icon": "📝"
+}
+$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs request --change lite-h --gate approval --file /var/tmp/lpa/draft.md --lang en --load-limit 80
+{
+  "version": 1,
+  "change": "lite-h",
+  "gate": "approval",
+  "request": "1-approval",
+  "delegated": true
+}
+exit 0
+$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs record-delegated --change lite-h --gate approval --lang en --load-limit 80
+exit 0
+{
+  "version": 1,
+  "change": "lite-h",
+  "gate": "approval",
+  "words": "delegated to Kaue in openspec/standing-answers.md:2: \"approve plans\"",
+  "request": 1
+}
+--- requests folder
+1-approval.answer.md
+1-approval.md
+<!-- devkit-answer by=delegated line=2 at=2026-12-06T11:19:15.361Z -->
+## Answer
+delegated to Kaue in openspec/standing-answers.md:2: "approve plans"
+
+<!-- devkit-request gate=approval at=2026-12-06T11:19:14.847Z -->
+# Request 1: approve the plan of lite-h
+
+## Question
+- Do you approve the plan of lite-h?
+
+## Summary
+What changes: a CSV export (the proposal's What Changes).
+Criteria: AC-1 a CSV file is written.
+Tasks: phase 1 First (1.1 write the export, 1.2 test it).
+Files: src/export.ts (new).
+Risks: none beyond the export itself.
+
+## Recommendation
+Approve it.
