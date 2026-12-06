@@ -136,7 +136,7 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   `tasks.md`; when it joins a guard of this change and one of the base into one condition, a test for
   each side lands before the next review round (CLAUDE.md, working rules). Check: `git merge-base
   --is-ancestor origin/main HEAD` exits 0 and `git status --short` is clean after the merge commit.
-- [ ] 3.2 The real-run proof (AC-1 to AC-4): in a scratch git project under
+- [x] 3.2 The real-run proof (AC-1 to AC-4): in a scratch git project under
   `/var/tmp/devkit-suite`, with this worktree's `plugins/openspec/hooks/change-loop.mjs` and
   `roadmap-loop.mjs`, record in `openspec/changes/change-state-time/proof/real-run.txt` each command
   with its output: `change-loop.mjs state --change <id> --lang en` with no run file (`since` `null`),
@@ -145,9 +145,9 @@ CONTRIBUTING.md, "Testing a mod pack", says.
   `roadmap-loop.mjs status --board --lang en` (the in-progress row's `state.since`); `roadmap-loop.mjs
   status --lang en` twice, with and without the records' `at`, and `diff` of the two (empty). Check:
   the file exists and every expected value above is in it.
-- [ ] 3.3 The plan files validate (AC-1 to AC-7): `openspec validate change-state-time --type change
+- [x] 3.3 The plan files validate (AC-1 to AC-7): `openspec validate change-state-time --type change
   --strict` and `claude plugin validate .` pass. Check: both print valid.
-- [ ] 3.4 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, run under the run rule after the merge of 3.1 (AC-1 to AC-7); the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, again after any later base merge that stales the evidence.
+- [x] 3.4 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, run under the run rule after the merge of 3.1 (AC-1 to AC-7); the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, again after any later base merge that stales the evidence.
 
 ## Workflow follow-up
 
