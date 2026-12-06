@@ -1,0 +1,11 @@
+$ grep -n "import(" plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/deliver-check.mjs plugins/openspec/hooks/merge-setup.mjs
+plugins/openspec/hooks/guard.mjs:1862:      const loop = await import('./roadmap-loop.mjs');
+plugins/openspec/hooks/guard.mjs:1865:      const loop = await import('./change-loop.mjs');
+plugins/openspec/hooks/guard.mjs:2206:    ({ ciMain } = await import('./deliver-check.mjs'));
+
+$ sed -n 20,24p plugins/openspec/skills/devkit/templates/devkit-reviews.yml
+          base=https://raw.githubusercontent.com/chacal88/devkit/{{ref}}/plugins/openspec/hooks
+          curl -fsSL "$base/guard.mjs" -o "$RUNNER_TEMP/guard.mjs"
+          curl -fsSL "$base/deliver-check.mjs" -o "$RUNNER_TEMP/deliver-check.mjs"
+          curl -fsSL "$base/merge-setup.mjs" -o "$RUNNER_TEMP/merge-setup.mjs"
+      - run: node "$RUNNER_TEMP/deliver-check.mjs" --ci

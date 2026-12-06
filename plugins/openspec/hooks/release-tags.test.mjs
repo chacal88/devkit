@@ -622,7 +622,7 @@ test('release-tags 4: CONTRIBUTING and the flow page describe the key and the st
   const shipping = section('## Shipping a change: ship modes', '## CI');
   assert.ok(shipping.split('\n').some((l) => l.startsWith('| `tag-release` |')), 'the merge-mode table has the tag-release row');
   const delivery = flow.split('\n').find((l) => l.startsWith('**Delivery rows.**'));
-  assert.ok(delivery.includes('`tag-release`'), 'tag-release joins the main-session steps of conduct-check');
+  assert.ok(delivery.includes('`tag-release`'), 'tag-release joins the main-session steps of the delivery row');
   assert.ok(section('## Troubleshooting', '## Cost').split('\n').some((l) => l.startsWith('| `blocked: archive (tag-release)`')), 'the troubleshooting row');
 
   const ciAt = flow.indexOf('\n## CI\n');

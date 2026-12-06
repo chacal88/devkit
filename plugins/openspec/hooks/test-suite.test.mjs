@@ -38,7 +38,6 @@ const SPLIT_PARTS = {
   'project-loop': ['project-loop-start', 'project-loop-next', 'project-loop-rounds', 'project-loop-documents'],
   'delivery-train': ['delivery-train-boarding', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
   'delivery-models': ['delivery-models-rows', 'delivery-models-support', 'delivery-models-archive'],
-  'conduct-check': ['conduct-check-rows', 'conduct-check-sessions', 'conduct-check-release'],
   'roadmap-loop-upfront': ['roadmap-loop-upfront-check', 'roadmap-loop-upfront-board'],
   'stage-models': ['stage-models-table', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend'],
 };
@@ -177,14 +176,14 @@ test('suite-speed AC-1 the script runs the test files of the four folders and no
 
 test('suite-speed AC-1 the repository suite holds every file the old command ran', () => {
   const ran = [
-    'change-loop', 'compozy-driver', 'conduct-check', 'deliver-check', 'delivery-models', 'delivery-train', 'flow-check', 'guard', 'jira-task', 'merge-setup',
+    'change-loop', 'compozy-driver', 'deliver-check', 'delivery-models', 'delivery-train', 'flow-check', 'guard', 'jira-task', 'merge-setup',
     'project-loop', 'release-merge', 'release-tags', 'roadmap-loop', 'stage-models', 'test-tmp', 'version-pin',
   ].map((name) => `${HOOKS}/${name}${TEST_EXT}`).concat(
     ['changes-under-way', 'gh-version', 'github-setup', 'install-schemas', 'project-settings', 'ship-entry'].map((name) => `${SETUP}/${name}${TEST_EXT}`),
     [`${REVIEW}/review-round${TEST_EXT}`],
     ['adoption', 'devkit-kit', 'gen-agents', 'install-kit', 'loop-templates'].map((name) => `${COMPOZY_SETUP}/${name}${TEST_EXT}`),
   );
-  assert.equal(ran.length, 29);
+  assert.equal(ran.length, 28);
   const listed = suiteFiles(REPO_ROOT);
   const expected = ran.flatMap((file) => partsOf(file.split('/').pop().slice(0, -TEST_EXT.length)).map((name) => `${file.slice(0, file.lastIndexOf('/') + 1)}${name}${TEST_EXT}`));
   assert.deepEqual(expected.filter((file) => !listed.includes(file)), [], 'files the old command ran (a split file as its parts) that the script does not list');
@@ -1183,7 +1182,7 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
   // D-4: the tests that reach a hub only through test-fixtures.mjs, guard.mjs or another module and run none of its code are not linked.
   const dropped = {
     'plugins/openspec/hooks/change-loop.mjs': [
-      'conduct-check', 'delivery-row', 'delivery-row-release', 'deliver-check-cli', 'deliver-check', 'flow-check', 'merge-setup', 'release-merge', 'release-note', 'gh-version', 'github-setup',
+      'delivery-row', 'delivery-row-release', 'deliver-check-cli', 'deliver-check', 'flow-check', 'merge-setup', 'release-merge', 'release-note', 'gh-version', 'github-setup',
     ],
     'plugins/openspec/hooks/deliver-check.mjs': ['devkit-kit', 'compozy-driver', 'gh-version', 'github-setup'],
   };
@@ -1213,7 +1212,7 @@ const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/deliver-check.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
     'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages',
-    'conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase',
+    'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase',
     'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
     'delivery-models-rows', 'delivery-models-support', 'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding',
@@ -1274,27 +1273,20 @@ const HUB_DROPPED = {
   'plugins/openspec/hooks/deliver-check.mjs': [],
   'plugins/openspec/hooks/guard.mjs': ['compozy-driver', 'gh-version', 'github-setup'],
   'plugins/openspec/hooks/flow-check.mjs': [
-    'compozy-driver', 'conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase', 'deliver-check-cli',
+    'compozy-driver', 'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase', 'deliver-check-cli',
     'deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step',
     'delivery-models-support', 'merge-setup', 'release-merge', 'release-note', 'gh-version', 'github-setup',
   ],
   'plugins/openspec/hooks/train-loop.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
-    'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages', 'compozy-driver', 'conduct-check-release',
-    'conduct-check-rows', 'conduct-check-sessions', 'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary',
+    'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-stages', 'compozy-driver',
+    'delivery-row', 'delivery-row-release', 'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary',
     'deliver-check-cli', 'deliver-check-items', 'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records',
     'deliver-check-update-step', 'delivery-models-archive', 'delivery-models-rows', 'delivery-models-support', 'delivery-train-boarding',
     'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start',
     'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check',
     'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin',
     'changes-under-way', 'gh-version', 'github-setup', 'setup-block',
-  ],
-  'plugins/openspec/hooks/conduct-check.mjs': [
-    'compozy-driver', 'deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
-    'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-support',
-    'delivery-train-depart', 'delivery-train-next', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds',
-    'project-loop-start', 'release-merge', 'roadmap-loop-upfront-check', 'stage-models-roadmap', 'stage-models-spend', 'stage-models-table',
-    'status-line', 'changes-under-way', 'gh-version', 'github-setup', 'setup-block',
   ],
   'plugins/openspec/hooks/delivery-row.mjs': [
     'compozy-driver', 'deliver-check-archive-phase', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
@@ -1312,7 +1304,6 @@ const HUB_OWN = {
   'plugins/openspec/hooks/guard.mjs': ['guard'],
   'plugins/openspec/hooks/flow-check.mjs': ['flow-check'],
   'plugins/openspec/hooks/train-loop.mjs': ['delivery-train-after', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-next'],
-  'plugins/openspec/hooks/conduct-check.mjs': partsOf('conduct-check'),
   'plugins/openspec/hooks/delivery-row.mjs': ['delivery-row', 'delivery-row-release'],
 };
 
@@ -2173,7 +2164,6 @@ const DIRECT_ENTRIES = {
     'stage-models-table', 'train-head-gate', 'version-pin',
   ],
   'compozy-driver.mjs': ['compozy-driver'],
-  'conduct-check.mjs': ['conduct-check-release', 'conduct-check-rows', 'conduct-check-sessions', 'train-head-gate'],
   'delivery-row.mjs': ['delivery-row', 'delivery-row-release', 'train-head-gate'],
   'deliver-check.mjs': [
     'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
@@ -2209,7 +2199,7 @@ test('fast-suite AC-8 the repository\'s map gives each hook script its direct en
   const { map } = found;
   const expected = Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.map((name) => `${HOOKS}/${name}${TEST_EXT}`).sort()]));
   assert.deepEqual(map.direct, expected);
-  for (const hub of ['change-loop.mjs', 'deliver-check.mjs', 'guard.mjs', 'flow-check.mjs', 'train-loop.mjs', 'conduct-check.mjs', 'delivery-row.mjs']) {
+  for (const hub of ['change-loop.mjs', 'deliver-check.mjs', 'guard.mjs', 'flow-check.mjs', 'train-loop.mjs', 'delivery-row.mjs']) {
     assert.ok((map.direct?.[`${HOOKS}/${hub}`] ?? []).length > 0, `${hub} has a direct entry`);
   }
   const scripts = readdirSync(join(REPO_ROOT, HOOKS)).filter((name) => name.endsWith('.mjs') && !name.endsWith(TEST_EXT) && !/(?:^|-)fixtures\.mjs$/.test(name));

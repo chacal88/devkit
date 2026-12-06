@@ -22,7 +22,7 @@ import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliv
 export const SHIP_MODES = ['plan', 'pr', 'merge'];
 export const MERGE_METHOD_VALUES = ['squash', 'merge', 'rebase'];
 const CONFIG = 'openspec/config.yaml';
-// The folders that hold a project's decision records, and the lines of a change's decisions.md that list them (moved here from conduct-check.mjs
+// The folders that hold a project's decision records, and the lines of a change's decisions.md that list them (moved here from the retired conductor
 // and change-loop.mjs, release-at-merge D-2).
 export const ADR_DIRS = ['docs/adr', 'docs/decisions'];
 export const ADR_LINES = /^[ \t]*(?:[-*][ \t]+)?ADR:[ \t]*`([^`\n]+)`/gm;
@@ -235,7 +235,7 @@ function gitOk(root, args) {
   try { git(root, args); return true; } catch { return false; }
 }
 
-// ---------------------------------------------------------------- worktrees (moved from conduct-check.mjs, delivery-models D-11)
+// ---------------------------------------------------------------- worktrees (moved from the retired conductor, delivery-models D-11)
 
 // The branch a worktree stopped in the middle of a rebase is rebasing ('' when it is not).
 function rebaseBranch(path) {

@@ -31,3 +31,29 @@ original bytes written back. After the last run the file hashes the same as befo
   Control without the mutation, `node --test --test-name-pattern 'fresh-base-check 9:'
   plugins/openspec/hooks/change-loop-release-note.test.mjs`: exit 0, 1 test, 1 pass. Mutated: exit 1,
   `AssertionError [ERR_ASSERTION]: delivery-row.mjs hands git no fetch`.
+
+## Phase 2: G-10 to G-14
+
+Each mutation was written into the file named in its row, the named test file run alone
+(`node scripts/test-suite.mjs <file>`, `TMPDIR=/private/var/tmp/devkit-suite`, fake git), and the
+original bytes written back. Every run restored its file to the same hash: `scripts/check.py`
+`sha256 56bbb55de4452b3b...`, `plugins/openspec/hooks/merge-setup.mjs` `sha256 c874bb25a2d1f1e1...`,
+the same before the first mutation and after the last.
+
+| Id | Mutation | File run | Failing test(s) | Exit |
+| --- | --- | --- | --- | --- |
+| G-10 | delete the `expect_literal("SECTION_RE", ...)` line of `check.py` | `guard.test.mjs` | `check.py panel parity: a changed SECTION_RE is a problem` | 1 (1 failing in the file) |
+| G-11 | point `CHANGE_ID_RE` at `deliver-check.mjs` in `check.py` | `guard.test.mjs` | `check.py panel parity: the repository's own grammar.ts, deliver-check.mjs and guard.mjs give no problem`<br>`check.py panel parity: a CHANGE_ID_RE that differs from guard.mjs is a problem`<br>`check.py panel parity: a missing guard.mjs is a CHANGE_ID_RE problem` | 1 (3 failing in the file) |
+| G-12 (a) | `return` before the `NOT_IDS` comparison of `check.py` | `guard.test.mjs` | `check.py panel parity: a name grammar.ts adds to NOT_IDS is a problem`<br>`check.py panel parity: a name locateChange changes is a NOT_IDS problem`<br>`check.py panel parity: a deliver-check.mjs without the locateChange anchor is a NOT_IDS problem`<br>`check.py panel parity: a grammar.ts without NOT_IDS is a problem`<br>`check.py panel parity: a missing deliver-check.mjs is a NOT_IDS problem, named` | 1 (5 failing in the file) |
+| G-12 (b) | delete the `NOT_IDS` comparison's "not found" branch | `guard.test.mjs` | `check.py panel parity: a missing deliver-check.mjs is a NOT_IDS problem, named` | 1 (1 failing in the file) |
+| G-12 (c) | make that branch silent (`pass` in place of the problem) | `guard.test.mjs` | `check.py panel parity: a missing deliver-check.mjs is a NOT_IDS problem, named` | 1 (1 failing in the file) |
+| G-13 | delete the early return for a tree with no `grammar.ts` | `guard.test.mjs` | `check.py panel parity: a tree with no grammar.ts gives no problem` (with six `install-scope`, `changelog` and `language lint` tests, whose trees have no panel either) | 1 (7 failing in the file) |
+| G-14 | add an async function holding `await import('./delivery-row.mjs')` to `merge-setup.mjs` | `release-note.test.mjs` | `coordination-cleanup AC-8: the three files consumer CI downloads import neither the deleted conductor nor the delivery row` | 1 (1 failing in the file) |
+
+- G-12 (a): the missing-`deliver-check.mjs` tree still exits 1 through `SECTION_RE`'s "not found"; its test
+  fails because it asks for the line naming `NOT_IDS`.
+- Controls, on the unmutated tree: the eleven `check.py panel parity` tests and the G-14 test pass; both
+  whole files pass in `proof/phase-2-alone.txt`.
+- Red before the change: with `check.py` still reading the deleted conductor, seven of the eleven parity
+  tests failed (the positive, the two `CHANGE_ID_RE` ones and four `NOT_IDS` ones); the other four pin
+  behaviour the old check already had.

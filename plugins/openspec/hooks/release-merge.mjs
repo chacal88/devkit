@@ -223,7 +223,7 @@ function show(root, rev, path) {
   return r.status === 0 ? r.stdout : null;
 }
 // The index stages of a conflicted path during a merge: :1 the common base, :2 the branch (HEAD), :3 the merged revision.
-// `ours` is the side numbered above, the orientation conduct-check's threeVersions gives: origin/<base> (:3) in --base mode,
+// `ours` is the side numbered above, the orientation the delivery row's threeVersions gives: origin/<base> (:3) in --base mode,
 // the train's HEAD (:2) in --merge mode, where the roles are swapped.
 const mergeStages = (root, merging = false) => (path) => (merging
   ? { base: show(root, ':1', path), ours: show(root, ':2', path), theirs: show(root, ':3', path) }

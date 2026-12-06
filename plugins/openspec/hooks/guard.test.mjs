@@ -733,6 +733,82 @@ test('language lint: a pt-BR marker inside backticks or a fenced block is a quot
   assert.match(after.out, /docs\/x\.md:4: non-English text/);
 });
 
+// --- scripts/check.py: the panel's copies of the checkers' grammar (coordination-cleanup D-8, D-13 G-10 to G-13) ---
+// Invariant: a copy in plugins/panel/hooks/grammar.ts that differs from the checker it names, or a checker that is gone, is a named problem.
+const PARITY_GRAMMAR = 'plugins/panel/hooks/grammar.ts';
+const PARITY_DELIVER = 'plugins/openspec/hooks/deliver-check.mjs';
+const PARITY_GUARD = 'plugins/openspec/hooks/guard.mjs';
+const PARITY_ANCHOR = 'export function locateChange(root, id) {';
+// The repository's own three files, each replaced by `edits[file](text)` or left out when `edits[file]` is null.
+function parityTree(edits = {}) {
+  const files = {};
+  for (const f of [PARITY_GRAMMAR, PARITY_DELIVER, PARITY_GUARD]) {
+    if (edits[f] === null) continue;
+    const text = readFileSync(join(here, '..', '..', '..', f), 'utf8');
+    files[f] = edits[f] ? edits[f](text) : text;
+    if (edits[f]) assert.notEqual(files[f], text, `the edit of ${f} changes it`);
+  }
+  return files;
+}
+function parityProblem(edits, expected) {
+  const r = lint(parityTree(edits));
+  assert.equal(r.code, 1, r.out);
+  assert.match(r.out, expected);
+}
+
+test('check.py panel parity: the repository\'s own grammar.ts, deliver-check.mjs and guard.mjs give no problem', () => {
+  const r = lint(parityTree());
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /grammar\.ts/);
+});
+
+test('check.py panel parity: a changed SECTION_RE is a problem', () => {
+  parityProblem({ [PARITY_GRAMMAR]: (t) => t.replace(/^export const SECTION_RE = .*$/m, 'export const SECTION_RE = /^##$/') },
+    /grammar\.ts: copy of SECTION_RE differs from plugins\/openspec\/hooks\/deliver-check\.mjs/);
+});
+
+test('check.py panel parity: a grammar.ts without TASK_RE is a problem', () => {
+  parityProblem({ [PARITY_GRAMMAR]: (t) => t.replace(/^export const TASK_RE = .*\n/m, '') }, /grammar\.ts: no `export const TASK_RE = /);
+});
+
+test('check.py panel parity: a CHANGE_ID_RE that differs from guard.mjs is a problem', () => {
+  parityProblem({ [PARITY_GRAMMAR]: (t) => t.replace(/^export const CHANGE_ID_RE = .*$/m, 'export const CHANGE_ID_RE = /^[a-z]+$/') },
+    /grammar\.ts: copy of CHANGE_ID_RE differs from plugins\/openspec\/hooks\/guard\.mjs/);
+});
+
+test('check.py panel parity: a missing guard.mjs is a CHANGE_ID_RE problem', () => {
+  parityProblem({ [PARITY_GUARD]: null }, /grammar\.ts: guard\.mjs not found to compare CHANGE_ID_RE with/);
+});
+
+test('check.py panel parity: a name grammar.ts adds to NOT_IDS is a problem', () => {
+  parityProblem({ [PARITY_GRAMMAR]: (t) => t.replace("'..', 'archive']", "'..', 'archive', 'x']") },
+    /grammar\.ts: copy of NOT_IDS differs from plugins\/openspec\/hooks\/deliver-check\.mjs#locateChange/);
+});
+
+test('check.py panel parity: a name locateChange changes is a NOT_IDS problem', () => {
+  parityProblem({ [PARITY_DELIVER]: (t) => t.replace("id === '..' || id === 'archive') return null;", "id === '..' || id === 'archived') return null;") },
+    /grammar\.ts: copy of NOT_IDS differs from plugins\/openspec\/hooks\/deliver-check\.mjs#locateChange/);
+});
+
+test('check.py panel parity: a deliver-check.mjs without the locateChange anchor is a NOT_IDS problem', () => {
+  parityProblem({ [PARITY_DELIVER]: (t) => t.replace(PARITY_ANCHOR, 'export function locateChange(root, name) {') },
+    /grammar\.ts: no `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/);
+});
+
+test('check.py panel parity: a grammar.ts without NOT_IDS is a problem', () => {
+  parityProblem({ [PARITY_GRAMMAR]: (t) => t.replace(/^export const NOT_IDS.*\n/m, '') }, /grammar\.ts: no `export const NOT_IDS = \[\.\.\.\]` list/);
+});
+
+test('check.py panel parity: a missing deliver-check.mjs is a NOT_IDS problem, named', () => {
+  parityProblem({ [PARITY_DELIVER]: null }, /grammar\.ts: deliver-check\.mjs not found to compare NOT_IDS with/);
+});
+
+test('check.py panel parity: a tree with no grammar.ts gives no problem', () => {
+  const r = lint(parityTree({ [PARITY_GRAMMAR]: null }));
+  assert.equal(r.code, 0, r.out);
+  assert.doesNotMatch(r.out, /grammar\.ts/);
+});
+
 // --- 3.1 docs: why per project, and the link to the migration doc ---
 test('README and getting-started say the packs load only in the projects that chose them and link the migration doc (3.1)', () => {
   const root = join(here, '..', '..', '..');
@@ -1144,16 +1220,15 @@ test('README and the pack README describe how one change runs, with no cron', ()
   assert.match(para, /worktree/);
   assert.doesNotMatch(para, /every 20 minutes|session cron|\bcron\b/);
   const pack = readFileSync(join(root, 'plugins', 'openspec', 'README.md'), 'utf8');
-  const rows = pack.split('\n').filter((l) => /conduct-check/.test(l) && l.startsWith('|'));
+  const rows = pack.split('\n').filter((l) => /delivery-row/.test(l) && l.startsWith('|'));
   assert.ok(rows.length >= 1);
   for (const r of rows) assert.doesNotMatch(r, /every 20 minutes|session cron|`wake`/);
   const skill = pack.split('\n').find((l) => l.startsWith('| `devkit` skill'));
   assert.ok(skill, 'a devkit skill row');
   assert.match(skill, /docs\/openspec-flow\.md#the-change-coordinator-devkit-change/);
-  const check = pack.split('\n').find((l) => l.startsWith('| [`hooks/conduct-check.mjs`'));
-  assert.match(check, /`session`/);
-  assert.match(check, /--change/);
-  assert.match(check, /`unfinished`/);
+  const row = pack.split('\n').find((l) => l.startsWith('| [`hooks/delivery-row.mjs`'));
+  assert.match(row, /deliver-check/);
+  assert.match(row, /overrides/);
 });
 
 test('ADR 0010 is accepted, supersedes ADR 0001 and ADR 0007, and the config names it', () => {

@@ -105,12 +105,12 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
 
 ## 2. Removing `conduct-check.mjs` (phase 2)
 
-- [ ] 2.1 Delete `plugins/openspec/hooks/conduct-check.mjs`, `conduct-check-rows.test.mjs`,
+- [x] 2.1 Delete `plugins/openspec/hooks/conduct-check.mjs`, `conduct-check-rows.test.mjs`,
   `conduct-check-sessions.test.mjs`, `conduct-check-release.test.mjs` and `conduct-check-fixtures.mjs`;
   edit `test-fixtures.mjs` as D-7 says (import, `roundRepo.state`, two comments). Check:
   `ls plugins/openspec/hooks/conduct-check*` finds nothing; `grep -n "conduct" plugins/openspec/hooks/test-fixtures.mjs`
   prints nothing.
-- [ ] 2.2 Delete the dead tests of D-6 outside the conduct files (`delivery-train-archives.test.mjs:335`
+- [x] 2.2 Delete the dead tests of D-6 outside the conduct files (`delivery-train-archives.test.mjs:335`
   with `archiveRows`, `atArchive` and the `conductState` import, `flow-check.test.mjs:387` with its import,
   `roadmap-named.test.mjs` six tests with `import * as CC`, `version-pin.test.mjs` four tests (`:288`, `:337`,
   `:344`, `:560`) with `conductor()` and its three constants); drop the conduct spawn of `fresh-base-check 9`; reword the `release-tags.test.mjs:625`
@@ -118,29 +118,29 @@ verifier's), copying the run's `selected` lines and its `suite:` line.
   passes; `grep -n "conduct-check\|conductState" plugins/openspec/hooks/*.test.mjs` hits only
   `change-loop-next.test.mjs:113`, `change-loop-compozy.test.mjs:221-222`, and
   `test-suite.test.mjs` and `guard.test.mjs`, which 2.3 and 2.4 edit (AC-2).
-- [ ] 2.3 `scripts/test-map.json` and `test-suite.test.mjs`: remove every conduct entry and pin, as D-7
+- [x] 2.3 `scripts/test-map.json` and `test-suite.test.mjs`: remove every conduct entry and pin, as D-7
   says (`SPLIT_PARTS`, `ran` count 28, the `dropped` list, `KEPT_HUB_READERS`, `HUB_DROPPED`,
   `HUB_OWN`, `DIRECT_ENTRIES`, the hub list). Check: `grep -n "conduct-check" scripts/test-map.json plugins/openspec/hooks/test-suite.test.mjs`
   prints nothing; `test-suite.test.mjs` run alone passes.
-- [ ] 2.4 Comments and pages of D-12 for the openspec pack: `deliver-check.mjs:25`, `:238`,
+- [x] 2.4 Comments and pages of D-12 for the openspec pack: `deliver-check.mjs:25`, `:238`,
   `flow-check.mjs:364`, `:559`, `guard.mjs:658`, `:2007`, `release-merge.mjs:226`,
   `change-loop-fixtures.mjs:58`; `plugins/openspec/README.md` (`:21`, the new row for `:39`) with the
   `guard.test.mjs:1147-1156` pins (the filter at `:1147-1149` selects `delivery-row` rows); `CONTRIBUTING.md:50`, `:54`. Check: `git diff origin/main` on the
   hooks shows comment lines only; `guard.test.mjs` and `test-suite.test.mjs` run alone pass;
   `grep -n "conduct-check" CONTRIBUTING.md plugins/openspec/README.md plugins/openspec/hooks/*.mjs`
   hits only the two negative guards of 2.2 (AC-2, AC-7).
-- [ ] 2.5 `scripts/check.py#check_panel_parity` and its docstrings as D-8 says, and the tests G-10 to
+- [x] 2.5 `scripts/check.py#check_panel_parity` and its docstrings as D-8 says, and the tests G-10 to
   G-13 in `guard.test.mjs`'s `scripts/check.py` section. Check: `python3 scripts/check.py` exits 0;
   `guard.test.mjs` run alone passes with the new tests listed in its output (AC-4).
-- [ ] 2.6 The G-14 test in `release-note.test.mjs` beside `:818` (D-13). Check: run alone, it passes;
+- [x] 2.6 The G-14 test in `release-note.test.mjs` beside `:818` (D-13). Check: run alone, it passes;
   `grep -n "import(" plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/deliver-check.mjs plugins/openspec/hooks/merge-setup.mjs`
   saved to `proof/consumer-ci.txt` with `sed -n 20,24p plugins/openspec/skills/devkit/templates/devkit-reviews.yml`
   (AC-8).
-- [ ] 2.7 Mutation proofs G-10 to G-14 into `proof/mutations.md`, the same shape as 1.8. Check: as 1.8
+- [x] 2.7 Mutation proofs G-10 to G-14 into `proof/mutations.md`, the same shape as 1.8. Check: as 1.8
   (AC-4).
-- [ ] 2.8 Run alone every test file this phase touched and save the lines to `proof/phase-2-alone.txt`.
+- [x] 2.8 Run alone every test file this phase touched and save the lines to `proof/phase-2-alone.txt`.
   Check: every file passes.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-2, AC-4 (parity and consumer guards), AC-8.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green; covers AC-2, AC-4 (parity and consumer guards), AC-8.
 
 ## 3. The CompozyOS kit without `conduct-check` (phase 3)
 

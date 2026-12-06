@@ -361,7 +361,7 @@ export function collectFlow(root, id, { env = process.env, openspec = makeOpensp
 
 // ---------------------------------------------------------------- the walk (design D-6)
 
-const FRESH_MS = 2000; // the tolerance conduct-check uses for "newer"
+const FRESH_MS = 2000; // the tolerance for "newer" (the retired conductor's)
 
 // A stage's title as it reads inside a sentence: "Code review" becomes "code review", "E2E tests" stays.
 export const inSentence = (title) => (/^.[A-Z0-9]/.test(title) ? title : title.charAt(0).toLowerCase() + title.slice(1));
@@ -556,7 +556,7 @@ function artifactState(stage, files, facts, flow, started) {
     const names = facts.staleReviewers();
     if (names.length) stale = { code: 'stale-reviewers', params: { names } };
   }
-  // Once the work has started, ticking tasks.md must not make the plan review stale (conduct-check's rule).
+  // Once the work has started, ticking tasks.md must not make the plan review stale (the retired conductor's rule).
   if (!stale && !started && !facts.postMerge) {
     const mine = maxMtime(files);
     for (const a of stage.staleAfter ?? []) {

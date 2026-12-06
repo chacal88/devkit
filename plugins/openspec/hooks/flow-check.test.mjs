@@ -12,9 +12,8 @@ import * as FC from './flow-check.mjs';
 import { parseStageHeader, readFlow, pendingTasks, FlowUsageError, collectFlow, computeFlow, renderText, TEXT, reasonText, notApplicableOf, appliedStages } from './flow-check.mjs';
 import { makeGh } from './deliver-check.mjs';
 import * as DC from './deliver-check.mjs';
-import { gitRepo, put, commitAll, git, fakeGh, openspecStub, PR_FILES_KEY, TASKS_ON_KEY, filesFixture, tasksFixture, tasksText, roundRepo } from './test-fixtures.mjs';
+import { gitRepo, put, commitAll, git, fakeGh, openspecStub, PR_FILES_KEY, TASKS_ON_KEY, filesFixture, tasksFixture, tasksText } from './test-fixtures.mjs';
 import { collectState, nextStep, approvalState } from './deliver-check.mjs';
-import { conductState } from './conduct-check.mjs';
 import { REL_CONFIG, NOTE_TEXT, DECISIONS, ADR_FEAT, releaseLayout, stepCommit } from './deliver-check-fixtures.mjs';
 import { captureOf, shapeOf, typesTable, keysTable } from './panel-capture-fixtures.mjs';
 import { project, addChange, launchTrain, boardedOf } from './delivery-train-fixtures.mjs';
@@ -382,40 +381,6 @@ test('flow-check AC-6: approvalState reads a headed approval.md', () => {
   const hash = hashOfFile(join(dir, 'readiness.md'));
   assert.ok(readFileSync(join(dir, 'approval.md'), 'utf8').startsWith('<!-- devkit-stage approval'));
   assert.deepEqual(approvalState(dir), { status: 'APPROVED', recorded: hash, readiness: hash, ok: true });
-});
-
-test('flow-check AC-6: conduct-check gives the same planning step with headers', () => {
-  const at = (file, seconds) => { const d = new Date(seconds * 1000); utimesSync(file, d, d); };
-  const T0 = Math.floor(Date.now() / 1000) - 10000;
-  const steps = (on, stage) => {
-    const t = roundRepo({ roadmap: '# Roadmap\n\n## Round 1: x\n- [ ] c\n' });
-    const wt = t.addWt('c');
-    const dir = join(wt, 'openspec', 'changes', 'c');
-    const files = { '.openspec.yaml': 'schema: devkit\n' };
-    if (stage !== 'grill') Object.assign(files, {
-      'requirements.md': headed(on, 'requirements', '# R\n'),
-      'proposal.md': headed(on, 'proposal', PLAN_PROPOSAL),
-      'design.md': headed(on, 'design', '# Design\n'),
-      'tasks.md': headed(on, 'tasks', '# Tasks\n\n## 1. First\n- [ ] 1.1 code\n'),
-    });
-    put(wt, Object.fromEntries(Object.entries(files).map(([f, b]) => [`openspec/changes/c/${f}`, b])));
-    for (const f of ['proposal.md', 'design.md', 'tasks.md', 'requirements.md']) if (existsSync(join(dir, f))) at(join(dir, f), T0);
-    if (stage === 'approve' || stage === 'deliver') {
-      put(wt, { 'openspec/changes/c/readiness.md': headed(on, 'readiness', '# Readiness\n\n- Status: APPROVED\n') });
-      at(join(dir, 'readiness.md'), T0 + 5);
-    }
-    if (stage === 'deliver') {
-      put(wt, { 'openspec/changes/c/approval.md': headed(on, 'approval', `# Plan approval: c\n\n- Status: APPROVED\n- Readiness: ${hashOfFile(join(dir, 'readiness.md'))}\n- Date: 2026-11-09\n- Owner's words: "ok"\n`) });
-      at(join(dir, 'approval.md'), T0 + 6);
-    }
-    return conductState(t.main, { env: { ...process.env, ...SHIP_ENV, DEVKIT_BYPASS: '', DEVKIT_HOST: 'cli' }, ghFor: t.ghFor }).changes.find((c) => c.id === 'c').next.step;
-  };
-  const want = { grill: 'grill', readiness: 'readiness', approve: 'approve' };
-  for (const stage of ['grill', 'readiness', 'approve', 'deliver']) {
-    const plain = steps(false, stage);
-    if (want[stage]) assert.equal(plain, want[stage], `${stage} plain`);
-    assert.equal(steps(true, stage), plain, `${stage} with headers`);
-  }
 });
 
 // ---------------------------------------------------------------- the walk over files and git (phase 4)

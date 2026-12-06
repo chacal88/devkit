@@ -300,7 +300,6 @@ test('fresh-base-check 9: the two checkers never fetch, and their headers say so
   const d = staleMergeFixture();
   const shim = gitShim();
   const env = shim.env(d.env);
-  spawnNodeSync(process.execPath, [join(HERE, 'conduct-check.mjs'), '--json', '--change', 'feat'], { cwd: d.t.main, env, encoding: 'utf8' });
   spawnNodeSync(process.execPath, [join(HERE, 'deliver-check.mjs'), 'feat', '--json'], { cwd: d.wt, env, encoding: 'utf8' });
   assert.deepEqual(shim.fetches(), []);
   assert.equal(git(d.t.main, 'rev-parse', 'origin/main'), d.stale);

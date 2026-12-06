@@ -11,14 +11,13 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { put, commitAll, roundRepo, simGitHub } from './test-fixtures.mjs';
+import { put, commitAll, roundRepo } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { deliveryRow, actorOf } from './delivery-row.mjs';
-import { conductState } from './conduct-check.mjs';
 import * as deliver from './deliver-check.mjs';
 import { MESSAGES, render, decide, exitCodeOf, gateOf, unfinished } from './change-loop.mjs';
 import {
-  SET, trainEnv, git, SUITE, H, projectConfig, WORKFLOW, PROPOSAL, bodyOf, GREEN, PENDING, PARTS, project, DEFAULT_TASKS, addChange, SPEC, train,
+  trainEnv, git, SUITE, H, projectConfig, WORKFLOW, PROPOSAL, GREEN, PENDING, PARTS, project, addChange, SPEC, train,
   roadmapOfIds, addArchive,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
@@ -303,41 +302,6 @@ test('delivery-train P3b: the actors of the six new steps', () => {
   assert.deepEqual(actorOf('rejoin-train'), { actor: 'subagent', agent: 'devkit-core:tdd-implementer' });
   assert.deepEqual(actorOf('close-boarded-pr'), { actor: 'main' });
   assert.deepEqual(actorOf('rejoin-archive'), { actor: 'main' });
-});
-
-// ---------------------------------------------------------------- AC-9 boarding: two archives at once
-
-const RETRO_NONE = '# Retro: x\n\n## Proposed updates\n\nNone.\n';
-const roadmapIds = (...ids) => `# Roadmap\n\n## Round 1\n${ids.map((i) => `- [ ] ${i}`).join('\n')}\n`;
-
-// Changes `ids` finished, their pull requests merged by the simulated GitHub, each at its archive step (the retro answered).
-function atArchive({ train = SUITE, ids = ['a', 'b'] } = {}) {
-  const t = roundRepo({ roadmap: roadmapIds(...ids), config: projectConfig('trunk-auto', train), files: WORKFLOW });
-  const sim = simGitHub({ origin: t.originDir });
-  const env = { ...process.env, ...sim.env, ...SET };
-  const p = { t, sim, env, changes: {} };
-  for (const id of ids) {
-    const wt = t.addWt(id);
-    put(wt, {
-      [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit-lite\n', [`openspec/changes/${id}/proposal.md`]: PROPOSAL,
-      [`openspec/changes/${id}/tasks.md`]: DEFAULT_TASKS, [`openspec/changes/${id}/retro.md`]: RETRO_NONE, [`src/${id}.txt`]: `${id}\n`,
-    });
-    commitAll(wt, `work of ${id}`);
-    git(wt, 'push', '-q', 'origin', id);
-    const number = sim.create({ base: 'main', head: id, body: bodyOf(id) });
-    sim.merge(number);
-    p.changes[id] = { wt, number };
-  }
-  git(t.main, 'fetch', '-q', 'origin');
-  return p;
-}
-const archiveRows = (p) => Object.fromEntries(conductState(p.t.main, { env: p.env, ghFor: p.sim.gh }).changes.map((c) => [c.id, c.next.step]));
-
-test('delivery-train AC-9: two archives at the archive step both go on in a train project, and one waits for the other without the key', (t) => {
-  realGit(t);
-  assert.deepEqual(archiveRows(atArchive()), { a: 'archive', b: 'archive' });
-  assert.deepEqual(archiveRows(atArchive({ train: null })), { a: 'archive', b: 'wait-dependencies' });
-  assert.deepEqual(archiveRows(atArchive({ train: '' })), { a: 'archive', b: 'wait-dependencies' });
 });
 
 // ---------------------------------------------------------------- AC-1 the rows without the key
