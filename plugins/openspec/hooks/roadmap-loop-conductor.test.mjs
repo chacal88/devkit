@@ -958,7 +958,7 @@ const siblingsOf = (root, id = 'a', extra = []) => jsonOf(cmd(root, ['siblings',
 test('conductor AC-17 siblings: a queued change that names a path of this change\'s tasks is listed with the shared paths, and the approval line is given', () => {
   const root = siblingWorld({ a: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md'), b: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md', 'docs/b.md'), c: TASKS('scripts/other.mjs') });
   const out = siblingsOf(root);
-  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'] }]);
+  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'], functions: [], requirements: [], tests: [], keys: [] }]);
   assert.equal(out.line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: the second to reach its pull request merges the base first');
   assert.equal(siblingsOf(root, 'a', ['--order', 'b first']).line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: b first');
   assert.deepEqual(siblingsOf(root, 'c').siblings, [], 'c shares nothing');
@@ -2281,7 +2281,7 @@ test('conductor AC-16 rows: stop-plan-approval names the request summary, the de
   assert.match(row, /In a conducted roadmap run the summary is the request's `## Summary`/);
   assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
   assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
-  assert.match(row, /`- Siblings: <b> \(<first shared path>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
+  assert.match(row, /`- Siblings: <b> \(<first shared path or item>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
   assert.match(row, /after the `- Owner's words:` line/);
   assert.match(row, /Never write it from your own reading, from a subagent's report or from a cron-started run without the owner's message, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
   assert.match(row, /up to 200 characters/);
