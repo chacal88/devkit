@@ -1,0 +1,41 @@
+<!-- devkit-stage evidence result=passed attempt=1 commit=d1f17726623b347b088bfeec6725a3c187ffd50c -->
+Commit: d1f17726623b347b088bfeec6725a3c187ffd50c
+
+# Evidence: checker-fence-reader
+
+## Verification
+
+Gate runs were done earlier by the implementer and are recorded as saved under
+`openspec/changes/checker-fence-reader/proof/`; the verifier re-ran no gate and no suite. The per-AC
+runs below are `node --input-type=module -e` imports of `plugins/openspec/hooks/deliver-check.mjs`
+(`fencedLines`, `fenceBlocks`, `parseTasks`, `trainHeadRow`, `parseTrainRecord`) and
+`plugins/openspec/hooks/train-loop.mjs` (`readFailureDetails`, `writeTrainRecord`), run at this commit from the change's worktree.
+
+### Gates
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| 1.5 (phase 1) | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/phase1-own-direct.txt`: 20 `selected` lines (all under `plugins/openspec/hooks/`, each selected by `deliver-check.mjs` or `deliver-check-items.test.mjs`/`deliver-check-archive-summary.test.mjs`, e.g. `deliver-check-items.test.mjs`, `deliver-check-archive-summary.test.mjs`, `delivery-train-after.test.mjs`); 20 files read one by one, 20 `pass`, none `FAIL` or `LEFT`; `suite: 20 files, 1505 tests, 1505 pass, 0 fail, 1542.8s, concurrency 6` |
+| 1.5 (phase 1) | `python3 scripts/check.py` | pass: `proof/phase1-check.txt`: `all checks passed`, `exit=0` |
+| 2.4 (phase 2) | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/phase2-own-direct.txt`: 25 `selected` lines (incl. `plugins/openspec/hooks/train-head-gate.test.mjs`, `plugins/openspec/hooks/train-head.test.mjs`, `plugins/openspec/hooks/test-suite.test.mjs`, `plugins/openspec/hooks/test-tmp.test.mjs`); the saved file holds the `selected` lines and the `suite:` line only, no per-file status lines; `suite: 25 files, 1793 tests, 1793 pass, 0 fail, 686.4s, concurrency 3` |
+| 2.4 (phase 2) | `python3 scripts/check.py` | pass: `proof/phase2-check.txt`: `all checks passed`, `exit 0` |
+| 3.3 (evidence gate) | `node scripts/test-suite.mjs --own-files` | pass: `proof/phase3-own.txt`: 63 `selected` lines (each file selected by `deliver-check.mjs`, `train-loop.mjs` or a changed test file, e.g. `change-loop-compozy-record.test.mjs`, `deliver-check-items.test.mjs`, `delivery-train-after.test.mjs`); 63 files read one by one, 63 `pass`, none `FAIL` or `LEFT`; `suite: 63 files, 4262 tests, 4262 pass, 0 fail, 1922.3s, concurrency 3` |
+| 3.3 (evidence gate) | `python3 scripts/check.py` | pass: `proof/phase3-check.txt`: `all checks passed` |
+| round 1 fix | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/round1-fix-own-direct.txt`: 25 `selected` lines, `suite: 25 files, 1828 tests, 1828 pass, 0 fail, 762.6s, concurrency 3` (run after the `devkit-panel` spec delta, which changes no code)|
+| round 1 fix | `python3 scripts/check.py` | pass: `proof/round1-fix-check.txt`: `all checks passed` |
+
+Note: the last commit, `d1f17726`, adds `proof/phase3-check.txt`, `proof/phase3-own.txt` and edits `tasks.md` only (`git diff d1f17726~1 d1f17726 --stat`: 3 files), so no code changed after the merge `15604e11`, and the saved gate runs cover the code of this commit as the implementer recorded it; the verifier did not re-run them. `proof/phase2-check.txt` ends with `exit 0`; `proof/phase3-check.txt` holds `all checks passed` and `done` and no numeric exit.
+
+### Acceptance criteria
+
+| AC | Criterion | What was done and observed | Result |
+| --- | --- | --- | --- |
+| AC-1 | `unclosed-runs-to-end` | Real run on four readers. (a) `tasks.md` text `- [ ] 1.1 before` / `` ```text `` / `- [ ] 1.2 after the unclosed fence` / `- [ ] 1.3 last`: `fenceBlocks` = `[{open:1,close:null}]`, `fencedLines` = `[2,3,4]`, `parseTasks` ids = `["1.1"]` (1.2 and 1.3 hidden). (b) Gates: text opening with an unclosed `` ``` `` line followed by a `### Gates` table with `\| train head \| \`node x\` \| pass \|`: `trainHeadRow` = `{"row":"missing","paths":[]}`; a table whose row is `fail: x (base abcdef1, branch 1234567)` followed by `` ``` `` and a `pass` row: `{"row":"red",...ranOn abcdef1/1234567}` (the later `pass` is hidden). (c) train record with `` ``` `` / `x` before `## Boarded`: `parseTrainRecord` = `{"error":"a fenced block opens at line 9 of the train record and never closes"}`. (d) `readFailureDetails` on `## Failure of \`a\``, `` ``` ``, `out`, `## Failure of \`b\``, `` ``` ``, `x`, `` ``` ``, `tail b`: blocks `[{open:2,close:6},{open:8,close:null}]`, result `{"byId":{"a":"x\n```\ntail b"},"runs":[]}` (the `## Failure of b` heading inside the unclosed block is no heading); the closed counterpart gives `{"byId":{"a":"kept tail"},"runs":["## Failure of run 1\nrun text"]}`. | pass |
+| AC-2 | `closing-rules` | Opening ```` ````js ````, a body line, one candidate closing line, then `- [ ] 9.9 after`. Does not close (`fencedLines` = `[1,2,3,4]`, `blocks` `close:null`, `parseTasks` ids `[]`): ```` ```` text ```` (text after the run); ```` ``` ```` (shorter, 3 < 4); `~~~~` (other character); 4 spaces then ```` ```` ```` (indent 4). Closes (`fencedLines` = `[1,2,3]`, `close:2`, ids `["9.9"]`): ```` ````` ```` (longer, 5); 3 spaces then ```` ```` ````; ```` ```` ```` plus two trailing spaces. | pass |
+| AC-3 | `opening-rules` | `parseTasks` on `- [ ] 3.x` lines: an opening line of 4 spaces then three backticks: `fenceBlocks` `[]`, ids `["3.1","3.2"]` (opens none); 3 spaces then three backticks, `- [ ] 3.1 hidden`, three backticks, `- [ ] 3.2 visible`: block `{open:0,close:2}`, ids `["3.2"]` (opens); ```` ```js `x` ```` (backtick in a backtick info string): `fenceBlocks` `[]`, ids `["3.1"]` (opens none); `~~~js `x`` , `- [ ] 3.1 hidden`, `~~~`, `- [ ] 3.2 visible`: block `{open:0,close:2}`, ids `["3.2"]` (a tilde info may hold a backtick). | pass |
+| AC-4 | `one-rule` | `plugins/openspec/hooks/train-loop.mjs` read as text: `FENCE_LINE` and `closeOf` are absent; the only fence-related regexes left are the writer's length rule (`fenceFor`, `fenceAround`, lines 308 and 311) and heading tests that consult `fencedLines`; `deliver-check.mjs` has no `const FENCE` pattern either. Writer/reader agreement: `writeTrainRecord` with a failure tail (`x`, a line of three backticks plus `inner`, a line of four backticks, `y`) writes a five-backtick fence (`` `````text ``); `parseTrainRecord` reports no error and returns the tail byte for byte (equal: true); the same for a tail with `~~~`, a 4-space ```` ```` ```` line and a ```` ```` text ```` line (five-backtick fence, equal: true) and a tail of five backticks (six-backtick fence, equal: true). `fenceBlocks` of those records finds one block, closed at the writer's closing line. | pass |
+| AC-5 | `kept-cases` | The T7 cases of `train-head-gate.test.mjs` are in the selected files of `proof/phase2-own-direct.txt` (`plugins/openspec/hooks/train-head-gate.test.mjs` selected, `suite:` 25 files, 1793 pass, 0 fail) and of `proof/phase3-own.txt` (63 files, 0 fail). `git diff $(git merge-base HEAD origin/main) HEAD --stat` shows `train-head-gate.test.mjs | 3 +-` (the one assertion at `:164`, which expects `missing`). `deliver-check-items.test.mjs` (79 lines changed) holds the new cases, e.g. `checker-fence-reader AC-1 F3 trainHeadRow reads no row after an unclosed fence, and no Gates heading inside one` (line 1883), and passes in both saved runs. | pass |
+
+### Scope of the branch
+
+`git diff $(git merge-base HEAD origin/main) HEAD --name-only`, outside `openspec/changes/checker-fence-reader/`: `plugins/openspec/hooks/deliver-check-archive-summary.test.mjs`, `deliver-check-items.test.mjs`, `deliver-check.mjs`, `delivery-train-archives.test.mjs`, `train-head-gate.test.mjs`, `train-loop.mjs`. None of `CLAUDE.md`, `AGENTS.md`, `openspec/specs/`, `plugins/panel/`, `scripts/test-map.json` is among them (grep found nothing); `git diff origin/main --stat -- CLAUDE.md openspec/specs plugins/panel scripts/test-map.json` prints nothing. `git diff origin/main --stat`: 19 files changed, 7721 insertions(+), 71 deletions(-) (the 13 change-folder files, proof files included, plus the 6 above). `git status --short` was empty before this file was written.
