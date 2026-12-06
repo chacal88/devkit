@@ -15,3 +15,4 @@
 Before opening a change for a roadmap line that names a leak, a missing script or a fix, check `origin/main` (files, `git worktree list`, tests) for it: when it is already delivered, tell the coordinator and close the line with a small docs change.
 - Answer: approved
 - Delegated to the coordinator session in `openspec/standing-answers.md:7`: "the coordinator answers every retro proposal of a coordinated change"
+- Applied: yes
