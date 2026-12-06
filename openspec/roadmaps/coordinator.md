@@ -46,3 +46,6 @@
 ## Round 49: follow-ups of request-file-write-race
 - [ ] pr-ready-before-owed-steps (after: request-file-write-race) — found by request-file-write-race's retro (2026-12-06): the session reported PR 274 ready before running `next` to its end, so the owed `edit-pr-body` step (the body lacked AC-1 to AC-6) surfaced afterwards and the train's `depart` saw nothing boarded; make the open-pr step print every step still owed, or have the delivery brief name `next` to the `end` as the only "ready".
 - [ ] request-file-test-barrier-bound (after: request-file-write-race) — review nit of request-file-write-race (2026-12-06): the race tests' barrier child spins on `existsSync(theirs)` with no ceiling; add a 10 second bound so a sibling that dies before writing its ready file fails the test at once, and assert both exit codes.
+
+## Round 51: follow-ups of merge-setup-at-base
+- [ ] merge-setup-release-note (after: merge-setup-at-base) — follow-up of merge-setup-at-base (2026-12-06): a branch that has a release note, lacks the workflow at HEAD and has it on the base still gets `stop-merge-setup`; give it `assign-release` as for a branch behind the base, by changing `setupStep` in `plugins/openspec/hooks/deliver-check.mjs`, with a case in `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`.
