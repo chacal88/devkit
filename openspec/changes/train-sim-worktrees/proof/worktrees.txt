@@ -1,0 +1,6 @@
+$ ls -d /var/tmp/devkit-hc-train*
+ls: cannot access '/var/tmp/devkit-hc-train*': No such file or directory
+exit 2
+$ git worktree list | grep devkit-hc-train
+grep exit 1
+$ git worktree prune --dry-run
