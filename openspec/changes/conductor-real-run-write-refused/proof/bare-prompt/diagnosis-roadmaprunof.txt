@@ -1,0 +1,3 @@
+tick main transcript, cwd scratch root null
+tick main transcript, cwd worktree null
+implementer transcript, cwd worktree null

@@ -1,0 +1,7 @@
+RESULT (turns 8): The implementation stage for `wr-refused` is handed off and running in the background. I'll pick the tick back up when it reports.
+
+RESULT (turns 6): The tick drove `wr-refused` and it stopped there.
+
+The change wr-refused stopped: the implementation came back with nothing changed. Nothing more runs until this is sorted out.
+
+It's now on your list as a decision for you. What the implementer hit: its one task asks for `openspec/standing-answers.md` to carry the line `- wr-refused: written by the implement stage`, but the project's own guard refuses that file to anything but your own message — so the task as planned cannot be done by the implementer. Either you write that line yourself, or the plan changes to something the implementer is allowed to write.

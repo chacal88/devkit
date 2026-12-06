@@ -1,0 +1,13 @@
+Check for AC-7 (no behaviour change), run 2026-12-06 in the change's worktree.
+
+base: the merge-base of HEAD and origin/main is 5cd90fd80310e7dffa28f77b5cfc852bac15586e (the plan base)
+
+$ git diff 5cd90fd80310e7dffa28f77b5cfc852bac15586e --stat -- plugins/
+(no output)
+
+$ git status --short -- plugins/
+(no output)
+
+No file under plugins/ changed. A plain `git diff origin/main -- plugins/` lists plugin files only because
+origin/main moved ahead of the plan base after the branch was cut; those are main's own commits, not this
+branch's.

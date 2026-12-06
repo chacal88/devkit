@@ -1,0 +1,33 @@
+run file task: null
+(the id given with --after task=installed:<id>; no app call created it)
+create_scheduled_task tool_use entries per transcript of ~/.claude-ultra/projects for the scratch:
+51d288fb-0f0b-4bc4-980d-85bc0f477174.jsonl: 0
+51d288fb-0f0b-4bc4-980d-85bc0f477174/subagents/agent-a4ce3b86588c10d5e.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a0957c7997d631c4c.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a0a74a11bfda676a3.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a0e8bc07f8f580da3.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a183f14b9350cc783.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a1ce99d68a601d4f6.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a3a09eef5452524df.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a3fb77b46f275c579.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a4fbd36cd7a0920e4.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a50907c48aed627ac.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a554744d24a4ae2a1.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a71652cffad132aec.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a76f4f354b1e9a885.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a94195a1d5ae3cd9e.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-a9ce7570fedf8d870.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-aaa624c7fbafd243f.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-aaaaac2a830fac8e2.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-ab18d8c3db38ec76b.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-ab3e75b24b2bab746.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-abcdaac6fc3ddb9c9.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-aeb2928074d099dff.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-aeca90e7671f7d6d1.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-af07ae8f7a52dc20d.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-af51cd8deff893c10.jsonl: 0
+68bece2f-4db2-416d-b3f2-b0dede42cb1a/subagents/agent-af97d609e62df6fc1.jsonl: 0
+6ebc45ae-05ce-4426-8768-689365a46047.jsonl: 0
+7a3ded15-d555-414e-ae20-ed2e22533830.jsonl: 0
+a930f627-1b44-4ba0-97ae-ff9a31d4e969.jsonl: 0
