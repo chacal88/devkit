@@ -1,0 +1,532 @@
+# own-files-deleted-path: real runs of design.md D-9 (P-1 to P-12)
+# git git version 2.50.1 (Apple Git-155); node v24.22.2
+# summary: P-1 pass, P-2 pass, P-3 pass, P-4 pass, P-5 pass, P-6 pass, P-7 pass, P-8 pass, P-9 pass, P-10 pass, P-11a pass, P-11b pass, P-11c pass, P-11d pass, P-11e pass, P-12 pass
+
+## P-1 (AC-1)
+command: cd /var/tmp/devkit-suite/dr-p1-YXqTR2 && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p1-YXqTR2/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main"
+  "selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/a.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main
+selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs, scripts/test-map.json
+start plugins/openspec/hooks/a.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.310625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.465166
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-2 (AC-1)
+command: cd /var/tmp/devkit-suite/dr-p2-azRORP && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p2-azRORP/scripts/test-suite.mjs --own-files --direct
+exit code: 0
+expected lines:
+  /^tier: direct /
+  "deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main"
+  "selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/a.test.mjs"]
+--- stdout
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main
+selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs, scripts/test-map.json
+start plugins/openspec/hooks/a.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.294917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.2675
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-3 (AC-1)
+command: cd /var/tmp/devkit-suite/dr-p3-Zc9lzk && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p3-Zc9lzk/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/sub/gone.mjs: the entry plugins/openspec/hooks/sub/ of scripts/test-map.json at origin/main"
+  "selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/sub/gone.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/a.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/sub/gone.mjs: the entry plugins/openspec/hooks/sub/ of scripts/test-map.json at origin/main
+selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/sub/gone.mjs, scripts/test-map.json
+start plugins/openspec/hooks/a.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.309ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.845542
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-4 (AC-2)
+command: cd /var/tmp/devkit-suite/dr-p4-LXuOxq && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p4-LXuOxq/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted scripts/gone.py: named by tests at origin/main"
+  "selected plugins/openspec/hooks/b.test.mjs by scripts/gone.py"
+expected starts: ["plugins/openspec/hooks/b.test.mjs"]
+--- stdout
+deleted scripts/gone.py: named by tests at origin/main
+selected plugins/openspec/hooks/b.test.mjs by scripts/gone.py
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.30175ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.033917
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-5 (AC-2)
+command: cd /var/tmp/devkit-suite/dr-p5-ejvNLy && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p5-ejvNLy/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/gone.mjs: named by tests at origin/main"
+  "selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/gone.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/b.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/gone.mjs: named by tests at origin/main
+selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/gone.mjs, scripts/test-map.json
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.315959ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.251542
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-6 (AC-2)
+command: cd /var/tmp/devkit-suite/dr-p6-j5IjGK && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p6-j5IjGK/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/gone.mjs: named by tests at origin/main"
+  "selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/gone.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/b.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/gone.mjs: named by tests at origin/main
+selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/gone.mjs, scripts/test-map.json
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.314166ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.447791
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-7 (AC-2)
+command: cd /var/tmp/devkit-suite/dr-p7-NBjicl && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p7-NBjicl/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/gone.mjs: named by tests at origin/main"
+  "selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/gone.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/b.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/gone.mjs: named by tests at origin/main
+selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/gone.mjs, scripts/test-map.json
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.317458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.103875
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-8 (AC-3)
+command: cd /var/tmp/devkit-suite/dr-p8-VnnQpF && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p8-VnnQpF/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and no entry or test at origin/main names: scripts/gone.py)"
+expected starts: ["plugins/openspec/hooks/a.test.mjs","plugins/openspec/hooks/b.test.mjs","plugins/openspec/hooks/c.test.mjs"]
+--- stdout
+selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and no entry or test at origin/main names: scripts/gone.py)
+start plugins/openspec/hooks/a.test.mjs
+start plugins/openspec/hooks/c.test.mjs
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.321875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.55725
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.302875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 41.536541
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/c.test.mjs
+✔ proof probe gamma (0.2985ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40.080333
+=== plugins/openspec/hooks/c.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+pass 0.1s plugins/openspec/hooks/c.test.mjs
+suite: 3 files, 3 tests, 3 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-9 (AC-3)
+command: cd /var/tmp/devkit-suite/dr-p9-J7lrHe && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p9-J7lrHe/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  /^selected the whole suite: no entry of scripts\/test-map\.json covers scripts\/gone\.py \(deleted, and git failed searching origin\/main for scripts\/gone\.py: error: 'refs\/remotes\/origin\/main:scripts\/gone\.py': unable to read a4ab3cb59b1afd1745e493fd7f2bfffc931a4e7f/
+expected starts: ["plugins/openspec/hooks/a.test.mjs","plugins/openspec/hooks/b.test.mjs","plugins/openspec/hooks/c.test.mjs"]
+--- stdout
+selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and git failed searching origin/main for scripts/gone.py: error: 'refs/remotes/origin/main:scripts/gone.py': unable to read a4ab3cb59b1afd1745e493fd7f2bfffc931a4e7f)
+start plugins/openspec/hooks/a.test.mjs
+start plugins/openspec/hooks/c.test.mjs
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.298084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.4065
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.290167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.844041
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/c.test.mjs
+✔ proof probe gamma (0.299666ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.215292
+=== plugins/openspec/hooks/c.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+pass 0.1s plugins/openspec/hooks/c.test.mjs
+suite: 3 files, 3 tests, 3 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-10 (AC-3)
+command: cd /var/tmp/devkit-suite/dr-p10-OXxRQf && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p10-OXxRQf/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main"
+  "selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and no entry or test at origin/main names: scripts/gone.py)"
+expected starts: ["plugins/openspec/hooks/a.test.mjs","plugins/openspec/hooks/b.test.mjs","plugins/openspec/hooks/c.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main
+selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and no entry or test at origin/main names: scripts/gone.py)
+start plugins/openspec/hooks/a.test.mjs
+start plugins/openspec/hooks/c.test.mjs
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.457209ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 47.268292
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/c.test.mjs
+✔ proof probe gamma (0.375042ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.856417
+=== plugins/openspec/hooks/c.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.319917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49.887291
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+pass 0.1s plugins/openspec/hooks/c.test.mjs
+suite: 3 files, 3 tests, 3 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-11a (AC-4)
+command: cd /var/tmp/devkit-suite/dr-p11a-Z117sS && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p11a-Z117sS/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "selected plugins/openspec/hooks/a.test.mjs by scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/a.test.mjs"]
+--- stdout
+selected plugins/openspec/hooks/a.test.mjs by scripts/test-map.json
+start plugins/openspec/hooks/a.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.284458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.088708
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-11b (AC-4)
+command: cd /var/tmp/devkit-suite/dr-p11b-dm26yA && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p11b-dm26yA/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "selected no test file: 1 own files, none maps to a test"
+expected starts: []
+--- stdout
+selected no test file: 1 own files, none maps to a test
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-11c (AC-4)
+command: cd /var/tmp/devkit-suite/dr-p11c-X51WMD && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p11c-X51WMD/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "selected no test file: 1 own files, none maps to a test"
+expected starts: []
+--- stdout
+selected no test file: 1 own files, none maps to a test
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-11d (AC-4)
+command: cd /var/tmp/devkit-suite/dr-p11d-QeNvf5 && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p11d-QeNvf5/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/sub/one.mjs"
+expected starts: ["plugins/openspec/hooks/b.test.mjs"]
+--- stdout
+selected plugins/openspec/hooks/b.test.mjs by plugins/openspec/hooks/sub/one.mjs
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.299ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 37.634166
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-11e (AC-4)
+command: cd /var/tmp/devkit-suite/dr-p11e-uWjmLc && env TMPDIR=/var/tmp/devkit-suite GITHUB_HEAD_REF=train/7 node /var/tmp/devkit-suite/dr-p11e-uWjmLc/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "selected the whole suite: train/7 is a train branch"
+expected starts: ["plugins/openspec/hooks/a.test.mjs","plugins/openspec/hooks/b.test.mjs","plugins/openspec/hooks/c.test.mjs"]
+--- stdout
+selected the whole suite: train/7 is a train branch
+start plugins/openspec/hooks/a.test.mjs
+start plugins/openspec/hooks/c.test.mjs
+start plugins/openspec/hooks/b.test.mjs
+=== plugins/openspec/hooks/c.test.mjs
+✔ proof probe gamma (0.289875ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35.929583
+=== plugins/openspec/hooks/c.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/b.test.mjs
+✔ proof probe beta (0.287167ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.724958
+=== plugins/openspec/hooks/b.test.mjs: pass 0.1s
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.307625ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 38.097917
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+pass 0.1s plugins/openspec/hooks/b.test.mjs
+pass 0.1s plugins/openspec/hooks/c.test.mjs
+suite: 3 files, 3 tests, 3 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
+## P-12 (AC-1)
+command: cd /var/tmp/devkit-suite/dr-p12-1tCEdf && env TMPDIR=/var/tmp/devkit-suite node /var/tmp/devkit-suite/dr-p12-1tCEdf/scripts/test-suite.mjs --own-files
+exit code: 0
+expected lines:
+  "deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main"
+  "selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs, plugins/openspec/hooks/mod2.mjs, scripts/test-map.json"
+expected starts: ["plugins/openspec/hooks/a.test.mjs"]
+--- stdout
+deleted plugins/openspec/hooks/mod.mjs: the entry plugins/openspec/hooks/mod.mjs of scripts/test-map.json at origin/main
+selected plugins/openspec/hooks/a.test.mjs by plugins/openspec/hooks/mod.mjs, plugins/openspec/hooks/mod2.mjs, scripts/test-map.json
+start plugins/openspec/hooks/a.test.mjs
+=== plugins/openspec/hooks/a.test.mjs
+✔ proof probe alpha (0.299084ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36.173
+=== plugins/openspec/hooks/a.test.mjs: pass 0.1s
+pass 0.1s plugins/openspec/hooks/a.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+--- stderr
+
+--- check
+PASS: the run printed the expected lines and started the expected files
+
