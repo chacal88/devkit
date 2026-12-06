@@ -1,0 +1,6 @@
+ba9aab854a35082c35ac5a4b7ea215725118cb91
+CLAUDE.md
+openspec/changes/demo/proposal.md
+openspec/changes/demo/tasks.md
+scripts/deploy.mjs
+scripts/deploy.test.mjs

@@ -1,0 +1,31 @@
+start plugins/openspec/hooks/deliver-check-records.test.mjs
+=== plugins/openspec/hooks/deliver-check-records.test.mjs
+✖ evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant (5.658547ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175.024654
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:671:1
+✖ evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant (5.658547ms)
+  AssertionError [ERR_ASSERTION]: plugins/core/agents/pr-verifier.md names reading as no proof
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:681:46)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 6
