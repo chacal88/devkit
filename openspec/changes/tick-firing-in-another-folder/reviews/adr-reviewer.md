@@ -1,18 +1,20 @@
 Verdict: approved
-Commit: 3682eeff85f4ca30fb0c3e69d9ff879189ce8456
+Commit: 8ff108a502ce79353a63d24a9e990e23683faa2c
 
 ## ADR review — tick-firing-in-another-folder
 
 ### Findings
-- [nit] docs/adr/tick-firing-in-another-folder.md, last section heading — The last section is titled `## Alternatives`; the accepted ADRs (0034, 0044) use `## Alternatives considered`. Align the heading.
+- [nit] docs/adr/tick-firing-in-another-folder.md:106 — Last section is titled `## Alternatives`; accepted ADRs 0034 and 0044 use `## Alternatives considered`. Align the heading (still open from the prior round).
+- [nit] openspec/changes/tick-firing-in-another-folder/design.md:84 (D-8) and proposal.md:39 — Both say the new ADR has status `proposed`; the record is now `accepted` (73f80ad7). The review reads these as claims about the code, so update them.
 
-ADRs reviewed: ADR 0004 (`docs/adr/0004-devkit-per-project.md`), ADR 0044 (`docs/adr/0044-helper-conductor.md`), ADR 0034 (`docs/adr/0034-release-at-merge.md`), and the proposed record `docs/adr/tick-firing-in-another-folder.md`.
+ADRs reviewed: ADR 0004 (`docs/adr/0004-devkit-per-project.md`), ADR 0044 (`docs/adr/0044-helper-conductor.md`), ADR 0034 (`docs/adr/0034-release-at-merge.md`), and the accepted, unnumbered record `docs/adr/tick-firing-in-another-folder.md`.
 
-### Previous findings
-- The earlier unrecorded F1 (blocking: the code contradicts ADR 0004's 2026-11-23 note) and F2 (important: it contradicts ADR 0044 decision 2) are answered by the new proposed ADR. Its Amends lines name both passages and the premise of ADR 0044's Amends line that it records as disproved. Its Decisions 1 to 3 match the code in `plugins/openspec/hooks/tick-gate.mjs`: the check sits after the unread-task-id branch and before the run-file read, a root that did not opt in stays silent from any folder, and the block logs `folder-mismatch`. The accepted records ADR 0004 and ADR 0044 are not edited.
-- The unnumbered form is valid under ADR 0034 decisions 1 and 3: the change carries `release.md`, and the record is titled `# ADR [tick-firing-in-another-folder]` under `docs/adr/<slug>.md`. No finding for the missing number.
-- The docs sentences in `docs/openspec-flow.md` and `plugins/openspec/README.md` match the record. The record lists the rejected alternatives, including keeping the silence, which satisfies the config rule on rejected alternatives.
-- The owner's acceptance of the record is pending. It was not judged, as the task says.
+### Conformance
+- The earlier unrecorded F1 (blocking, contradiction of ADR 0004's 2026-11-23 note) and F2 (important, contradiction of ADR 0044 decision 2) are answered by the new record. Its Amends lines name both passages and the premise of ADR 0044's Amends line that it records as disproved. The owner's acceptance is recorded in the Accepted-by line and judged as accepted.
+- Decisions 1 to 3 of the record match `plugins/openspec/hooks/tick-gate.mjs` (`gate`). The mismatch check sits after the unread-task-id branch and before the run-file read. A root that did not choose devkit stays silent from any folder. The block logs `folder-mismatch`. The unread-task-id branch is unchanged.
+- ADR 0004 and ADR 0044 are not edited, as the record says. The `Alternatives` table lists the rejected options, including keeping the silence, which satisfies the config rule on rejected alternatives.
+- The unnumbered form is valid under ADR 0034 decisions 1 and 3: the change carries `release.md`, the file is `docs/adr/<slug>.md`, and the title is `# ADR [<slug>]`. The missing number is not reported.
+- The sentences in `docs/openspec-flow.md` and `plugins/openspec/README.md` match the record. The suite was not run, as instructed. The results in `evidence.md` were not judged here.
 
 ### Summary
-- 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: none
+- 2 findings (0 blocking, 0 important, 2 nit) + 0 praise; open: F1, F2; fixed: none; refuted: none
