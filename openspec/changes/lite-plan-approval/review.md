@@ -50,3 +50,26 @@ None.
 
 ## Next
 Ready to ship.
+# Review: lite-plan-approval, round 1
+
+Path: agents · range `5cd90fd80310e7dffa28f77b5cfc852bac15586e..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 47a9c67 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 47a9c67 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Scoped re-review of code-quality-reviewer and test-coverage-reviewer after the second merge of origin/main (45dfbb4f); the other three reviewers stay current. Counts as round 1 (stale only, no round budget used).
+- Open nits, none blocking: schema.yaml version 2 with flow 3; no guard test for an APPROVED approval with a stale Plan; the CompozyOS ask path is proved by real-run case 8a only.
+
+## Next
+Ready to ship.
