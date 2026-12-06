@@ -770,3 +770,56 @@ test('train-head-gate T15 classifyJoin: with no JSON the first stderr line is th
   assert.deepEqual(classifyJoin({ resolved: false }, '  \n'), nothing);
   assert.deepEqual(classifyJoin(null, undefined), nothing);
 });
+
+// ---------------------------------------------------------------- T14 and J8: train-head-doc-nits (AC-1, AC-3)
+
+// Invariant: the verifier's trainHead bullet, in all three copies, sends a conducted run through the test slot. Layer: text pin of the agent files. Suite: this file.
+test('train-head-gate T14 pr-verifier and its copies run the step through the test slot in a conducted run', () => {
+  const from = '- When the `verify` hand-off\'s detail names `trainHead`';
+  const to = '  - exit 0, `passed`';
+  for (const path of VERIFIERS) {
+    const text = repoText(path);
+    const start = text.indexOf(from);
+    assert.notEqual(start, -1, `${path}: no trainHead bullet`);
+    const end = text.indexOf(to, start);
+    assert.notEqual(end, -1, `${path}: no exit 0 line after the trainHead bullet`);
+    const bullet = text.slice(start, end);
+    for (const part of [
+      'In a conducted run (a roadmap tick\'s session',
+      'node <pack>/hooks/roadmap-loop.mjs test-run --change <id> --kind gate -- <trainHead.command>',
+      'the test slot of ADR 0044 decision 13',
+    ]) assert.ok(bullet.includes(part), `${path}: the trainHead bullet lacks ${part}`);
+  }
+});
+
+// Invariant: the delivery-train spec says a held change that lacks its simulated-head row is handed verify first. Layer: text pin of the spec (the change's delta, else the canonical spec after the archive). Suite: this file.
+test('train-head-gate T14 the delivery-train spec says a held change without its simulated-head row is handed verify first', () => {
+  const delta = 'openspec/changes/train-head-doc-nits/specs/delivery-train/spec.md';
+  let spec;
+  try { spec = repoText(delta); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    spec = repoText('openspec/specs/delivery-train/spec.md');
+  }
+  const head = '### Requirement: A change taken off returns to its own cycle';
+  const start = spec.indexOf(head);
+  assert.notEqual(start, -1, 'the requirement is missing');
+  const next = spec.indexOf('\n### Requirement:', start + head.length);
+  const block = spec.slice(start, next === -1 ? undefined : next).replace(/\s+/g, ' ');
+  for (const part of [
+    'A held change that lacks the simulated-head row it needs SHALL first be handed `verify`, whether or not that train is open.',
+    '#### Scenario: Held by the owner without its simulated-head row',
+    'its evidence holds no `train head` row',
+    '`beta`\'s next action is `verify`, carrying the simulated-head step',
+    'never `wait-train` or `rejoin-train`',
+    'the held entry no longer applies',
+  ]) assert.ok(block.includes(part), `the requirement lacks ${part}`);
+});
+
+// Invariant: a held change that needs the row and has none is handed verify whatever the state of the train's pull request. Layer: nextStep. Suite: this file (J6 holds MERGED).
+test('train-head-gate J8 nextStep: a change the owner held off a train whose pull request is open or closed, that needs the row and has none, is verify carrying the step', () => {
+  for (const prState of ['OPEN', 'CLOSED']) {
+    const held = state({ train: { ...TRAIN, left: { n: 4, number: 20, state: prState, why: 'held', detail: 'red on its own head', failure: null } }, items: { 1: ITEM('missing') } });
+    const next = nextStep(held);
+    assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], prState);
+  }
+});
