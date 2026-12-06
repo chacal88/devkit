@@ -1,17 +1,16 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=bcd04166c39ff0b3a91ad93f95d8aba838ce9433 -->
-Commit: bcd04166c39ff0b3a91ad93f95d8aba838ce9433
+<!-- devkit-stage evidence result=passed attempt=3 commit=45dfbb4ff2b1db607b426594903dce280bc8b477 -->
+Commit: 45dfbb4ff2b1db607b426594903dce280bc8b477
 
 # Evidence
 
-Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is bcd04166 (attempt 2).
-Attempt 1 verified 83dfc410 (the merge of `origin/main` 5cd90fd8 is eee58206, below it). The delta since attempt 1 is
-the review round 1 files (`reviews/*.md`, `review.md`, commit 1f779004), the evidence commit 217d6cf4, and ONE text
-line of `docs/adr/lite-plan-approval.md`, the "Accepted by" line (commit bcd04166, review finding adr-reviewer F1);
-no product, hook or test file changed (`git diff --name-only 83dfc410 HEAD` outside `openspec/changes/` names only
-`docs/adr/lite-plan-approval.md`). The base has not moved (`origin/main` is still 5cd90fd8, 0 commits behind). The
-gate rows below that name `bcd04166` are the attempt-2 runs; the rows of attempt 1 that this delta cannot change
-(phase gates, merge gate, real run) are kept as they were. The only uncommitted files are under `openspec/` (this
-file, `proof/gate-3.5-after-adr-fix.txt` and the rewritten `proof/train-head.txt`).
+Change: `lite-plan-approval` · Date: 2026-12-06. Outcome: **verified**. The verified head is 45dfbb4f (attempt 3).
+Attempt 2 verified bcd04166. The delta since attempt 2 is the review round 2 files (commit ce7129ab), the evidence
+refresh a398ce8d, and the SECOND merge of `origin/main` (train 67, PR #310, base 60df7b2b) as merge commit 45dfbb4f; its two
+test-file conflicts (`plugins/openspec/hooks/deliver-check-items.test.mjs`, `plugins/openspec/hooks/guard.test.mjs`) were
+resolved by keeping both sides. Gate rows naming `45dfbb4f` are the attempt-3 runs; the phase-gate rows, the first merge
+gate and the real-run rows of earlier attempts are kept as they were (this delta changes no product file of the change).
+The attempt-2 rows that named bcd04166 are replaced by the merge-2 rows. The only uncommitted files are under `openspec/`
+(this file, `proof/gate-3.5-after-merge-2.txt` and the rewritten `proof/train-head.txt`).
 
 ## Verification
 
@@ -29,16 +28,19 @@ phase 1 note).
 | phase 2 (task 2.6) | `python3 scripts/check.py` | pass: `proof/gate-2.6.txt`, `all checks passed` |
 | phase 2 (task 2.6) | `python3 scripts/gen-catalog.py --check` | pass: `proof/gate-2.6.txt`, no output, file exit 0 |
 | merge gate (after the first base merge) | `env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=3 <the 7 files named in proof/gate-merge.txt line 1>` | pass: `proof/gate-merge.txt` (load 14.03 at start), `suite: 7 files, 770 tests, 770 pass, 0 fail, 420.8s, concurrency 3`; the same file records `check.py: all checks passed` and `gen-catalog.py --check: no output (up to date)`. A named-files run, not a selective gate part. |
-| merge-check | `change-loop.mjs merge-check` | pass: reported green (0 reds) by the conductor after merge eee58206; not rerun by this verification |
 | evidence gate (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-3.5.txt` (short TMPDIR, `--concurrency=2`, `nproc 8`, load 29.12 29.69 26.95 at start), 72 `selected` lines, `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 3828.2s, concurrency 2`, on merge eee58206 |
 | evidence gate (task 3.5) | `python3 scripts/check.py` | pass: `proof/gate-3.5.txt`, `all checks passed` |
 | evidence gate (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: `proof/gate-3.5.txt`, no output, chain exit 0 |
-| evidence gate, after the ADR line fix (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-3.5-after-adr-fix.txt` (run as `env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --own-files --concurrency=3`, `nproc 8`, load 13.66 14.32 13.38 at start), 72 `selected` lines (the selection follows the change's whole diff against the base, not only the ADR line), `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 2098.0s, concurrency 3`, exit 0, on bcd04166 |
-| evidence gate, after the ADR line fix (task 3.5) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, on bcd04166 |
-| evidence gate, after the ADR line fix (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: no output, exit 0, on bcd04166 |
 | evidence gate (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `proof/gate-3.5.txt`, `21 CompozyOS agents are up to date` |
 | evidence gate (task 3.5) | `claude plugin validate .` | pass: `proof/gate-3.5.txt`, `Validation passed`, `exit 0` |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run); JSON `result passed`, exit 0, head 70e55592, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0051-lite-plan-approval.md`, 0 conflicts, 72 `selected` lines, `suite: 72 files, 4757 tests, 4757 pass, 0 fail, 1305.2s, concurrency 6` (base 5cd90fd8, branch bcd04166); `TMPDIR=/var/tmp/lpa`, load 4.60 7.54 11.06 at start (`/proc/loadavg`); one other session's `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --concurrency=3` was running at the start (seen by `pgrep`), so the time is not a solo timing |
+| merge gate 2 (after the second base merge, 45dfbb4f) | `env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-items.test.mjs plugins/openspec/hooks/guard.test.mjs` | pass: `proof/gate-merge-2.txt`, `suite: 2 files, 410 tests, 410 pass, 0 fail, 54.4s, concurrency 3`; the same file records `check.py: all checks passed` and `gen-catalog.py --check` exit 0. A run of the 2 conflicted files by name, not a selective gate part. |
+| merge-check | `change-loop.mjs merge-check` | pass: reported green (0 reds) by the conductor after merge 45dfbb4f; not rerun by this verification |
+| evidence gate after merge 2 (task 3.5) | `env TMPDIR=/var/tmp/devkit-lite-plan-approval node scripts/test-suite.mjs --own-files` | pass: `proof/gate-3.5-after-merge-2.txt` (run as `env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --own-files --concurrency=3`, `nproc 8`, load 1.22 4.50 7.68 at start, no other `scripts/test-suite.mjs` process by `pgrep`), 72 `selected` lines, `suite: 72 files, 4764 tests, 4764 pass, 0 fail, 1187.1s, concurrency 3`, exit 0, on 45dfbb4f |
+| evidence gate after merge 2 (task 3.5) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, on 45dfbb4f |
+| evidence gate after merge 2 (task 3.5) | `python3 scripts/gen-catalog.py --check` | pass: no output, exit 0, on 45dfbb4f |
+| evidence gate after merge 2 (task 3.5) | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, exit 0, on 45dfbb4f |
+| evidence gate after merge 2 (task 3.5) | `claude plugin validate .` | pass: `Validation passed`, exit 0, on 45dfbb4f (PATH with fnm v26.13.1 first) |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt` (rewritten by this run); JSON `result passed`, exit 0, head 278e475b, numbered `docs/adr/lite-plan-approval.md` -> `docs/adr/0051-lite-plan-approval.md` (0051 is the next free number: `docs/adr/` ends at `0050-own-files-deleted-path.md`), 0 conflicts, 72 `selected` lines, `suite: 72 files, 4764 tests, 4764 pass, 0 fail, 893.7s, concurrency 6` (base 60df7b2b, branch 45dfbb4f); `TMPDIR=/var/tmp/lpa`, load 3.56 4.57 5.32 at start, no other test-suite process by `pgrep` |
 
 ### Acceptance criteria
 
