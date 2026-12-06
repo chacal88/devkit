@@ -1,0 +1,21 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --concurrency=3 "--test-name-pattern=^(test-map-named-roadmaps AC-1|fast-suite AC-8 the repository's map gives each hook script)" at 20996c7bd8ee8b4b2528da11686e2acd0bac2b27
+# uptime:  09:52:57 up 3 days, 23:06,  6 users,  load average: 7.74, 11.33, 12.85
+# availableParallelism: 8
+# other suites running: 1206213 2436842 2436844 2965233 3352929 3352971 3415257 
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ fast-suite AC-8 the repository's map gives each hook script its direct entry (42.977125ms)
+✔ test-map-named-roadmaps AC-1 AC-4 the devkit template selects exactly its four readers in the full and the direct tier, never the whole suite (2624.222448ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3302.450903
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 3.6s
+pass 3.6s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 2 tests, 2 pass, 0 fail, 3.6s, concurrency 3
+# uptime after:  09:53:01 up 3 days, 23:06,  6 users,  load average: 8.65, 11.45, 12.88
+# exit 0
