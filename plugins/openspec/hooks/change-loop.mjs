@@ -1748,8 +1748,11 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     }
   }
   // The merge of the base the branch holds and the record of its check (post-merge-validate D-5): read only in the delivery part.
-  const mergeCheck = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence')
-    ? { base: baseBranch, merge: baseMergeOf(found.root, `origin/${baseBranch}`), record: readMergeCheck(mergeCheckFile(found.root, id), id) }
+  // The record is the one committed in the change folder for that merge, else the per-clone red or cannot-run (mergeCheckRecordOf).
+  const mergeCheckOn = row && row.error === undefined && !archiving && flow?.stages.some((s) => s.id === 'evidence');
+  const mergeOfBase = mergeCheckOn ? baseMergeOf(found.root, `origin/${baseBranch}`) : null;
+  const mergeCheck = mergeCheckOn
+    ? { base: baseBranch, merge: mergeOfBase, record: mergeCheckRecordOf(found.root, dir, id, mergeOfBase) }
     : null;
   // helper-conductor D-37 (b): the open, non-gate tasks of the phase an implement hand-off gave, before its `stopAt`, and the uncommitted
   // paths: read only for an `implement` row with an `after` (no other caller pays the read).
@@ -1873,17 +1876,41 @@ export function mergeCheckFile(root, id) {
 
 const MERGE_CHECK_RESULTS = ['green', 'red', 'cannot-run'];
 
-// The record, or `null` when it is missing, empty, truncated, not JSON or not whole: the loop then offers the check again, so a
-// damaged file can never read as green.
-export function readMergeCheck(file, id) {
+// The record of `text`, or `null` when it is empty, truncated, not JSON or not whole: the loop then offers the check again, so a
+// damaged file can never read as green. The one validator of both shapes: with `folder` (the record committed in the change folder)
+// only a green record is taken, and it carries no `reds` and no `fingerprint`; without it the per-clone shape, any result.
+export function parseMergeCheck(text, id, { folder = false } = {}) {
   let record;
-  try { record = JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
+  try { record = JSON.parse(text); } catch { return null; }
   if (!isObject(record) || record.version !== 1 || record.change !== id) return null;
   if (typeof record.merge !== 'string' || !/^[0-9a-f]{40}$/.test(record.merge)) return null;
   if (!MERGE_CHECK_RESULTS.includes(record.result)) return null;
+  if (folder) return record.result === 'green' ? record : null;
   if (!Number.isInteger(record.reds) || record.reds < 0) return null;
   if (typeof record.fingerprint !== 'string') return null;
   return record;
+}
+
+// The per-clone record, or `null` when the file is missing, unreadable or not whole.
+export function readMergeCheck(file, id) {
+  let text;
+  try { text = readFileSync(file, 'utf8'); } catch { return null; }
+  return parseMergeCheck(text, id);
+}
+
+// The folder record's path relative to the checkout, with `/` separators.
+export function mergeCheckRecordPath(root, dir) {
+  return relative(root, join(dir, 'merge-check.json')).split(sep).join('/');
+}
+
+// The record `decide` reads for `merge`: the folder record as committed at HEAD when it is a green one of that merge (a record written and
+// not committed is no record), else the per-clone record, except that a per-clone green reads as `null`: only a red or a check that
+// could not run is per clone.
+export function mergeCheckRecordOf(root, dir, id, merge) {
+  const committed = parseMergeCheck(tryGit(root, ['cat-file', 'blob', `HEAD:${mergeCheckRecordPath(root, dir)}`]), id, { folder: true });
+  if (committed && committed.merge === merge) return committed;
+  const local = readMergeCheck(mergeCheckFile(root, id), id);
+  return local?.result === 'green' ? null : local;
 }
 
 // The red checks of `merge` since its last green: red adds one to the earlier record's count when that record is for the same
@@ -1916,19 +1943,47 @@ function mergeCheckResult(r, id) {
   return cannot(body?.status?.[0]?.message ?? (firstLine(r.stderr) || firstLine(r.stdout) || `exit ${r.status}`));
 }
 
+// Writes the green record of `merge` in the change folder and commits that file alone, by name, so nothing else staged or modified is taken
+// (the form of the open and plan commits plus the pathspec). Returns `null`, or the message of the error it caught; it never resets,
+// unstages or deletes: on a refused commit the record stays in the worktree, where `mergeCheckRecordOf` does not read it.
+function commitMergeCheck(root, dir, id, merge) {
+  const path = mergeCheckRecordPath(root, dir);
+  try {
+    // A record already in the folder for this merge (left by a refused commit) is kept as it is, so the state `next` fingerprints stays the same.
+    let kept = null;
+    try { kept = parseMergeCheck(readFileSync(join(dir, 'merge-check.json'), 'utf8'), id, { folder: true }); } catch { /* none */ }
+    if (kept?.merge !== merge) saveWriteBack(join(dir, 'merge-check.json'), { version: 1, change: id, merge, result: 'green', at: new Date().toISOString() });
+    gitRun(root, ['add', '--', path]);
+    gitRun(root, ['commit', '-q', '-m', `chore(openspec): merge check of ${id}`, '--', path]);
+    return null;
+  } catch (e) {
+    return String(e?.message ?? e);
+  }
+}
+
 // `merge-check <id>`: runs `openspec validate <id> --type change --strict` once for the merge of the base the branch holds and records the result in the
-// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). Writes nothing in the worktree and no stage header. A red or a failed check still exits 0: the session runs `next`.
+// git common directory (`--type change`, so a canonical spec of the same name is no ambiguity). A green check also writes `merge-check.json` in the
+// change folder and commits that file alone; a red one, a check that cannot run and `none` commit nothing, and a refused commit is a check that cannot
+// run. Writes no stage header. A red or a failed check still exits 0: the session runs `next`.
 export function mergeCheck(cwd, id, { env = process.env, openspec } = {}) {
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
   const root = locate(start, id).root;
-  if (!locateChange(root, id)) throw new LoopUsageError(`unknown change ${id}`);
+  const found = locateChange(root, id);
+  if (!found) throw new LoopUsageError(`unknown change ${id}`);
   const base = defaultBase(root);
   const merge = baseMergeOf(root, `origin/${base}`);
   if (!merge) return { version: 1, change: id, base, merge: null, result: 'none' };
-  const taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
+  let taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD']));
   const run = openspec ?? makeOpenspec(root, cleanOf(env));
-  const { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  let { result, errors, error } = mergeCheckResult(run(['validate', id, '--type', 'change', '--strict', '--json']), id);
+  if (result === 'green') {
+    const refused = commitMergeCheck(root, found.dir, id, merge);
+    if (refused !== null) {
+      ({ result, errors, error } = { result: 'cannot-run', errors: null, error: `the merge-check record was not committed: ${refused}` });
+      taken = fingerprint(root, tryGit(root, ['rev-parse', 'HEAD'])); // the record left in the worktree is part of the state `next` fingerprints
+    }
+  }
   const file = mergeCheckFile(root, id);
   const reds = redsAfter(readMergeCheck(file, id), merge, result);
   saveWriteBack(file, { version: 1, change: id, merge, result, reds, fingerprint: taken, errors, error, at: new Date().toISOString() });

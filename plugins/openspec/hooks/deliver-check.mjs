@@ -287,10 +287,11 @@ export const TEST_SPARED_REVIEWERS = ['spec-reviewer', 'adr-reviewer', 'architec
 // A verdict that passes the reviews item: approved, or declined (no surface).
 const approved = (verdict) => verdict === 'APPROVED' || verdict === 'DECLINED';
 
-// The change's own review record (review-openspec-fix D-1): its reviews/ folder, review.md and evidence.md.
+// The change's own review record (review-openspec-fix D-1): its reviews/ folder, review.md and evidence.md, and the merge-check.json
+// the loop commits for a green check of a merge of the base (merge-check-record-per-clone), which is no plan edit.
 function reviewRecord(id) {
   const dir = `openspec/changes/${id}/`;
-  return (p) => p.startsWith(`${dir}reviews/`) || p === `${dir}review.md` || p === `${dir}evidence.md`;
+  return (p) => p.startsWith(`${dir}reviews/`) || p === `${dir}review.md` || p === `${dir}evidence.md` || p === `${dir}merge-check.json`;
 }
 
 // Which later commits leave reviewer `name`'s verdict current (review-openspec-fix D-1): for an approved or
