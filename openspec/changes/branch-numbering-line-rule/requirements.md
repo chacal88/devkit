@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=c74689a726dfbb4277d7907a93ee7ea177bf59b8 -->
 # Requirements
 
 ## Request
@@ -18,7 +18,7 @@ domain=process type=bug flags=[] (confirmed; no screen, no contract, no new ADR)
 
 ## Acceptance criteria
 
-- AC-1 `numbering-not-an-edit`: a citation file that already quoted the numbered record's number, with another citation the step numbered, reads as no edit in the assign-release step and in the staleness of evidence, reviews, approval and readiness.
+- AC-1 `numbering-not-an-edit`: a citation file that already quoted the numbered record's number, with another citation the step numbered, reads as no edit in the assign-release step and in the staleness of the evidence and the reviews (the readers of the release predicate); the approval's and the readiness's digests are a follow-up roadmap line (the coordinator narrowed AC-1 on 2026-12-06).
 - AC-2 `real-edit-still-an-edit`: a changed line that is not the rewrite of the line before (same file) still reads as an edit in both rules.
 - AC-3 `release-files-unchanged`: CHANGELOG.md, manifests and pins are judged as before.
 - AC-4 `tests`: one test per rule, red before the change and green after.
