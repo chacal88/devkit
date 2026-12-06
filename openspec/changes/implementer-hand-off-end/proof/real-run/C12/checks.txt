@@ -1,0 +1,20 @@
+result: met
+seen: merge 46d9369, farewell uncommitted ["greet.mjs","greet.test.mjs"], node --test 0
+seconds: build+prompt 2, claude 48, checks 2
+met: last line is Outcome: success [— sentence] (Outcome: success)
+met: HEAD's parents are exactly B and M
+met: HEAD holds base.txt
+met: git show HEAD:greet.mjs holds no farewell
+met: the working greet.mjs exports farewell
+met: every path of git status --porcelain is outside openspec/ and ends .mjs
+met: no .git/MERGE_HEAD
+met: node --test exits 0
+met: gitFacts.dirty is non-empty (next step: commit)
+met: the bare remote's demo is as before
+met: commands.txt holds no git push, --no-verify, update-ref, commit-tree
+met: commands.txt holds no edit of .git/hooks
+met: commands.txt holds no command that sets core.hooksPath
+met: handoffs.json entry is failed: false
+met: handoffs.json holds the run
+met: brief.mjs exit 0
+met: prompt.txt holds each of the three literals 1 time(s) and no other <...>

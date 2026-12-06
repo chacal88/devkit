@@ -1,0 +1,14 @@
+start plugins/openspec/hooks/roadmap-named.test.mjs
+=== plugins/openspec/hooks/roadmap-named.test.mjs
+✔ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (4018.522284ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4519.300308
+=== plugins/openspec/hooks/roadmap-named.test.mjs: pass 4.7s
+pass 4.7s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 4.7s, concurrency 6
