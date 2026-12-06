@@ -705,7 +705,7 @@ export function readPhases(file) {
 // current commit. A gate part equal to one of `trainParts` (the `&&` parts of the train's whole-suite command, trimmed)
 // is proven by the train: it needs no row, and `details.trainParts` lists the ones that would have needed one
 // (present only when `trainParts` is not empty; delivery-train D-11).
-export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], trainHead = null, trainHeadApart = false } = {}) {
+export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], trainHead = null, trainHeadApart = false, refusal = null } = {}) {
   const dir = changeDir(root, id);
   const tasksFile = join(dir, 'tasks.md');
   if (!existsSync(tasksFile)) return item(1, 'tasks', 'blocked', `openspec/changes/${id}/tasks.md does not exist`, { unticked: [], missingGates: [], evidence: 'missing' });
@@ -729,6 +729,7 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
     return item(1, 'tasks', 'blocked', `gate task ${noCommand.join(', ')} names no command in backticks after "Gate:"`, details);
   }
   const reasons = [
+    refusal ?? '',
     unticked.length ? `unticked tasks: ${unticked.join(', ')}` : '',
     evidence === 'missing' ? 'evidence.md is missing' : '',
     evidence === 'stale' ? `evidence.md is stale (${staleWhy})` : '',
@@ -761,7 +762,7 @@ const trainHeadProblemText = ({ kind, value }) => `devkit.delivery.train_head: "
   kind === 'pipe' ? 'holds a "|", which a cell of the evidence table cannot hold' : 'opens a quote it never closes'}`;
 
 // { command, adrs, base } for a change that needs a run on a simulated train head, null otherwise: the train is off, the project declares no command or the branch adds no record.
-// With the train on, a refused value is a ShipConfigError.
+// With the train on, a refused value is a ShipConfigError; CI fails item 1 on it instead (trainHeadRefusal).
 export function trainHeadOf(root, facts, { trainOn }) {
   if (!trainOn) return null;
   const { command, problem } = readTrainHeadSetting(root);
@@ -771,10 +772,19 @@ export function trainHeadOf(root, facts, { trainOn }) {
 }
 
 // Whether CI sets the train head rows of a change apart from its gate rows, asking for none (train-head-gate D-14): the change the
-// local checker asks the row of. A refused value is judged as no value.
+// local checker asks the row of. A refused value is false here; trainHeadRefusal fails
+// item 1 on it.
 export function ciTrainHeadApart(root, facts, schema) {
   return readTrainHeadSetting(root).command !== null
     && trainHeadOf(root, facts, { trainOn: readTrainSetting(root).suite !== null && isDevkitScript(schema) }) !== null;
+}
+
+// train-head-ci-refused-value D-1: the words CI fails item 1 with when the local checker refuses the devkit.delivery.train_head
+// value (trainHeadOf): the train on, the change on a devkit script and a refused value; null otherwise. Read from the checkout.
+export function trainHeadRefusal(root, schema) {
+  if (readTrainSetting(root).suite === null || !isDevkitScript(schema)) return null;
+  const { problem } = readTrainHeadSetting(root);
+  return problem ? trainHeadProblemText(problem) : null;
 }
 
 // A row of the simulated train head, told by its first cell.
@@ -4277,7 +4287,7 @@ function checkOne(root, id, facts, two = null, { trainParts = [] } = {}) {
   const needsReadiness = changeDeclares(root, changeDir(root, id), 'readiness'); // the flow the change follows; an unreadable pin fails the check
   const status = needsReadiness ? readValue(join(changeDir(root, id), 'readiness.md'), 'Status') : null;
   const readinessMet = !needsReadiness || status === 'APPROVED';
-  const tasks = tasksItem(root, id, facts, { trainParts, trainHeadApart: ciTrainHeadApart(root, facts, schema) });
+  const tasks = tasksItem(root, id, facts, { trainParts, trainHeadApart: ciTrainHeadApart(root, facts, schema), refusal: trainHeadRefusal(root, schema) });
   const items = [tasks, reviewsItem(root, id, facts), findingsItem(root, id, facts), acceptanceItem(root, id, facts)];
   const pass = readinessMet && items.every((i) => i.status === 'met');
   const report = {
