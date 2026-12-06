@@ -218,15 +218,15 @@ gate, phase 2) select the same five files: `git-seam.test.mjs`, `guard.test.mjs`
 
 ## 2. Validation
 
-- [ ] 2.1 Run the guard file alone:
+- [x] 2.1 Run the guard file alone:
   `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs` (with the prefix), saved as
   `proof/guard-alone.txt`. Check: it passes, and its `suite:` line is in its own `pass` row of
   `evidence.md` (AC-1, AC-3).
-- [ ] 2.2 Run the release-note file alone:
+- [x] 2.2 Run the release-note file alone:
   `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs` (with the prefix), saved
   as `proof/release-note-alone.txt`. Check: it passes, and its `suite:` line is in its own `pass` row
   of `evidence.md` (AC-2, AC-3).
-- [ ] 2.3 Run `openspec validate guard-adrs-line-pin-order --type change --strict` (the fnm node bin
+- [x] 2.3 Run `openspec validate guard-adrs-line-pin-order --type change --strict` (the fnm node bin
   first on `PATH` when `openspec` is not found). Check: it exits 0, output saved as
   `proof/validate.txt`.
 - [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (the
