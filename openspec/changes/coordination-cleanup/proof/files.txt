@@ -30,8 +30,8 @@ found and not listed: none
 
 ## New: 4 listed, 5 found
 listed and not found: none
-found and not listed: docs/adr/coordination-cleanup.md
-  A docs/adr/coordination-cleanup.md
+found and not listed: docs/adr/0049-coordination-cleanup.md
+  A docs/adr/0049-coordination-cleanup.md
   A plugins/openspec/hooks/delivery-row-fixtures.mjs
   A plugins/openspec/hooks/delivery-row-release.test.mjs
   A plugins/openspec/hooks/delivery-row.mjs
@@ -94,7 +94,7 @@ found and not listed: none
 
 ## Differences, each explained
 
-- `docs/adr/coordination-cleanup.md` (added, not in the list): the change's own decision record, written by the
+- `docs/adr/0049-coordination-cleanup.md` (added, not in the list): the change's own decision record, written by the
   decisions stage (tasks.md header and task 5.3 name it); the delivery numbers it.
 - `plugins/panel/hooks/project.ts` is in the edited list; phase 5 adds a reword of its header comment
   (`deviations.md`, 2).
@@ -165,7 +165,7 @@ This file (`proof/files.txt`) is listed once it exists.
  docs/adr/0010-openspec-as-the-harness.md                                                 |    4 +
  docs/adr/0024-compozy-runs-the-short-loop.md                                             |    4 +
  docs/adr/0042-coordination-panels.md                                                     |    4 +
- docs/adr/coordination-cleanup.md                                                         |   94 ++
+ docs/adr/0049-coordination-cleanup.md                                                         |   94 ++
  docs/catalog.md                                                                          |    2 +-
  docs/compozy-kit.md                                                                      |    4 +-
  docs/coordination-design.md                                                              |   48 +-
