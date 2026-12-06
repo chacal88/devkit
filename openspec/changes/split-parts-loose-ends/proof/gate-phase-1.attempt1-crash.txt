@@ -1,0 +1,29 @@
+# node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py at 822dccabce326eb1dc74b8682ee8a81457294363
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/guard.test.mjs
+hold: load 26.9 at or above 8, 1 running
+node:internal/fs/rimraf:203
+      throw err;
+      ^
+
+Error: ENOTEMPTY: directory not empty, rmdir '/var/tmp/devkit-suite-zofQfJ/46'
+    at Object.rmdirSync (node:fs:1193:11)
+    at _rmdirSync (node:internal/fs/rimraf:261:21)
+    at rimrafSync (node:internal/fs/rimraf:194:7)
+    at rmSync (node:fs:1239:10)
+    at removeTree (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/scripts/test-suite.mjs:384:3)
+    at ChildProcess.finish (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/scripts/test-suite.mjs:546:24)
+    at ChildProcess.emit (node:events:519:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:304:5) {
+  errno: -39,
+  code: 'ENOTEMPTY',
+  syscall: 'rmdir',
+  path: '/var/tmp/devkit-suite-zofQfJ/46'
+}
+
+Node.js v22.23.5
