@@ -348,7 +348,8 @@ Every train commit not reachable from a boarded head or from the base branch SHA
 what Git merges by itself, only release files, the CI pin, `openspec/roadmap.md`, a named roadmap file
 `openspec/roadmaps/<name>.md`, the train's own record, and the numbering of a boarded change's
 unnumbered ADR: the file renamed and citations that differ only by that number, outside
-`openspec/changes/` or in that change's folder; any other path SHALL fail, naming commit and path.
+`openspec/changes/` or in a boarded change's folder, and outside `openspec/changes/` also by the number
+of a record numbered before the commit; any other path SHALL fail, naming commit and path.
 
 #### Scenario: A commit pushed onto the train
 - **WHEN** a commit on `train/4` that no boarded head holds edits `plugins/x/hooks/a.mjs`
@@ -360,6 +361,10 @@ unnumbered ADR: the file renamed and citations that differ only by that number, 
 
 #### Scenario: A join that numbers an ADR
 - **WHEN** a join renames `docs/adr/alpha.md` to `docs/adr/0027-alpha.md` and rewrites `ADR [alpha]` to `ADR 0027` in `docs/openspec-flow.md`
+- **THEN** this rule passes
+
+#### Scenario: A join that numbers an ADR and rewrites a record numbered before it
+- **WHEN** the same join also rewrites `ADR [beta]` to `ADR 0012` in `docs/openspec-flow.md`, `docs/adr/0012-beta.md` being on the train before the join
 - **THEN** this rule passes
 
 #### Scenario: A join that numbers an ADR in the boarded change's own folder
@@ -566,15 +571,40 @@ a boarded change's folder. A refusal SHALL name the commit and path and say such
 - **THEN** the refusal reads `<commit> (<subject>) changes <path>: the train's own commits change only release files, the CI pin, the roadmap files, openspec/trains/2.md, its folder openspec/trains/2/ and the citations of an ADR numbered at the join`
 
 ### Requirement: The train's line rule follows every rewrite of the join
-Outside `openspec/changes/`, the line rule SHALL also take a changed line that turns the unnumbered
-citation of a record numbered before the commit into that record's number, as the join does for a
-landed record, provided the commit numbered at least one record. The record the commit renamed from
-`<slug>.md` to `<NNNN>-<slug>.md` SHALL pass when its text after the rename is its text before through
-the same line rule.
+Outside `openspec/changes/`, provided the commit numbered at least one record, the line rule SHALL
+also take the rewrite of a record numbered before the commit, as the join writes it for a landed
+record it cites: on each changed line, each such record SHALL have both its citation forms turned
+into its number or both kept as written. The record the commit renamed from `<slug>.md` to
+`<NNNN>-<slug>.md` SHALL pass when its text after the rename is its text before through the same line
+rule.
 
 #### Scenario: A file that quoted the new number and cites a record numbered earlier
 - **WHEN** a join numbers `docs/adr/alpha.md` to `docs/adr/0027-alpha.md`, `alpha` being boarded, and in `docs/x.md`, which already held `ADR 0027`, rewrites `ADR [alpha]` to `ADR 0027` on one line and `ADR [beta]` to `ADR 0012` on another, `docs/adr/0012-beta.md` being on the train before the join
 - **THEN** the check names no path of that commit
+
+#### Scenario: A line that quotes the path of a record numbered earlier
+- **WHEN** the same join turns the line `See ADR [alpha], first drafted as docs/adr/beta.md.` of `docs/x.md` into `See ADR 0027, first drafted as docs/adr/beta.md.`, beta being cited nowhere as `ADR [beta]`
+- **THEN** the check names no path of that commit
+
+#### Scenario: A line that rewrites one record numbered earlier and keeps another's path
+- **WHEN** the same join turns the line `ADR [alpha] builds on ADR [gamma], first drafted as docs/adr/beta.md.` of `docs/x.md` into `ADR 0027 builds on ADR 0013, first drafted as docs/adr/beta.md.`, `docs/adr/0013-gamma.md` being on the train before the join
+- **THEN** the check names no path of that commit
+
+#### Scenario: A record numbered earlier rewritten in one of its two forms
+- **WHEN** a train commit that numbers alpha as that join does turns the line `ADR [alpha] follows ADR [beta] (docs/adr/beta.md).` of `docs/x.md` into `ADR 0027 follows ADR 0012 (docs/adr/beta.md).`
+- **THEN** the check fails naming that commit and `docs/x.md`
+
+#### Scenario: A record numbered earlier rewritten on one changed line and kept on another
+- **WHEN** a train commit that numbers alpha as that join does turns `ADR [alpha] follows ADR [beta].` into `ADR 0027 follows ADR 0012.` on one line of `docs/x.md` and `ADR [alpha] replaces docs/adr/beta.md.` into `ADR 0027 replaces docs/adr/beta.md.` on another
+- **THEN** the check names no path of that commit
+
+#### Scenario: A record numbered earlier rewritten on one line and kept on an unchanged line
+- **WHEN** a train commit that numbers alpha as that join does turns `ADR [alpha] follows ADR [beta].` into `ADR 0027 follows ADR 0012.` on one line of `docs/x.md` and leaves its line `See ADR [beta].` unchanged
+- **THEN** the check names no path of that commit
+
+#### Scenario: A line with the rewrites of records numbered earlier and a changed word
+- **WHEN** a train commit that numbers alpha as that join does turns the line `ADR [alpha] builds on ADR [gamma], first drafted as docs/adr/beta.md.` of `docs/x.md` into `ADR 0027 rests on ADR 0013, first drafted as docs/adr/beta.md.`
+- **THEN** the check fails naming that commit and `docs/x.md`
 
 #### Scenario: The same lines in the boarded change's folder
 - **WHEN** a train commit that numbers alpha as that join does writes the same two rewrites in `openspec/changes/alpha/notes.md`, which already held `ADR 0027`
@@ -584,12 +614,16 @@ the same line rule.
 - **WHEN** the join renames `docs/adr/alpha.md`, which held `# ADR [alpha]: alpha` and a line quoting `ADR 0027`, to `docs/adr/0027-alpha.md` with its heading rewritten to `# ADR 0027: alpha` and nothing else changed
 - **THEN** the check names no path of that commit
 
+#### Scenario: The renamed record with a line that rewrites one earlier record and keeps another's path
+- **WHEN** the same rename also turns the record's line `Builds on ADR [gamma], first drafted as docs/adr/beta.md.` into `Builds on ADR 0013, first drafted as docs/adr/beta.md.`
+- **THEN** the check names no path of that commit
+
 #### Scenario: A numbered copy beside the kept record
 - **WHEN** a train commit keeps `docs/adr/alpha.md` and adds `docs/adr/0027-alpha.md` whose text is the exact rewrite of `docs/adr/alpha.md`
 - **THEN** the check fails naming that commit and `docs/adr/0027-alpha.md`, since no record was renamed
 
 #### Scenario: A renamed record with another edit
-- **WHEN** the same rename also changes a word of another line of the record
+- **WHEN** the same rename also changes a word of another line of the record, or of its line that rewrites `ADR [gamma]` and keeps `docs/adr/beta.md`
 - **THEN** the check fails naming the join commit and `docs/adr/0027-alpha.md`
 
 ### Requirement: The train's own record includes its folder of the same number
