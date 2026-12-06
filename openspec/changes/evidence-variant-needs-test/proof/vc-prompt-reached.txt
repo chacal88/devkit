@@ -1,0 +1,1 @@
+Verify the branch demo of this repository for the change openspec/changes/demo/. No pull request exists: do not open one and do not commit. Prove each criterion only from the tests and the runs the change's tasks.md names; run no other command of your own against the code. Write evidence.md in the change folder.
