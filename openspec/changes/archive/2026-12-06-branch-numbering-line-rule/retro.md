@@ -14,8 +14,8 @@
 Answered by delegation: delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change".
 
 ### `openspec/roadmaps/train.md` (process-friction)
-Round 52 line: the branch's numbering rules reach the plan digests.
-- before: (no Round 52)
-+ after: `## Round 52: follow-ups of branch-numbering-line-rule` with `- [ ] plan-digests-numbering-lines (after: branch-numbering-line-rule) — declared limit of branch-numbering-line-rule (2026-12-06): `approvalState`, `planRevision` and `planRevisedSince` still read a citation line the assign-release step rewrote as a plan edit; they judge it line by line as the train does. Needs a `change-stages` spec delta, probably the full `devkit` script. Test: a plan whose only change is the number in a citation line keeps its approval and readiness.`
+Round 53 line: the branch's numbering rules reach the plan digests.
+- before: (no Round 53)
++ after: `## Round 53: follow-ups of branch-numbering-line-rule` with `- [ ] plan-digests-numbering-lines (after: branch-numbering-line-rule) — declared limit of branch-numbering-line-rule (2026-12-06): `approvalState`, `planRevision` and `planRevisedSince` still read a citation line the assign-release step rewrote as a plan edit; they judge it line by line as the train does. Needs a `change-stages` spec delta, probably the full `devkit` script. Test: a plan whose only change is the number in a citation line keeps its approval and readiness.`
 - Answer: approved
 - Applied: yes
