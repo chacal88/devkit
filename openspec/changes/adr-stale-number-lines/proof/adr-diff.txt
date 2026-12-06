@@ -1,0 +1,56 @@
+diff --git a/docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md b/docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
+index c6a71351..3d3ddab9 100644
+--- a/docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
++++ b/docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
+@@ -8,3 +8,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034
+-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
+-  on the base and rewrites its citations outside `openspec/changes/`
++- Number: 0036, given by the release step of change selective-tests-by-map-2 after its delivery's
++  merge of the base, in pull request #158 (commit 9c290e5a on main, 2026-11-27)
+diff --git a/docs/adr/0037-fast-suite.md b/docs/adr/0037-fast-suite.md
+index e826dc2b..4bf34d02 100644
+--- a/docs/adr/0037-fast-suite.md
++++ b/docs/adr/0037-fast-suite.md
+@@ -7,3 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034
+-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
+-  on the base and rewrites its citations outside `openspec/changes/`
++- Number: 0037, given by the delivery train at the join of change fast-suite,
++  in commit 435e69ed (train 28, 2026-11-29)
+diff --git a/docs/adr/0038-fast-suite-own-files-by-content.md b/docs/adr/0038-fast-suite-own-files-by-content.md
+index b15d0d1e..39c284d3 100644
+--- a/docs/adr/0038-fast-suite-own-files-by-content.md
++++ b/docs/adr/0038-fast-suite-own-files-by-content.md
+@@ -7,3 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034
+-  (0034-release-at-merge.md), decision 3), so the delivery of its change gives it the next free number
+-  on the base and rewrites its citations outside `openspec/changes/`
++- Number: 0038, given by the delivery train at the join of change fast-suite,
++  in commit 435e69ed (train 28, 2026-11-29)
+diff --git a/docs/adr/0044-helper-conductor.md b/docs/adr/0044-helper-conductor.md
+index e3f63988..037c346e 100644
+--- a/docs/adr/0044-helper-conductor.md
++++ b/docs/adr/0044-helper-conductor.md
+@@ -5 +5 @@
+-- Number: 0044, given by hand as the coordinator's exception of 2026-11-29, the same as ADR 0041's (0041-git-seam-tests.md) and ADR 0042's (0042-coordination-panels.md): the join of a delivery train rewrites the citations of a record it numbers inside the change's folder, and the train's `devkit-reviews` check accepts only release files there; the exception ends with the roadmap line `train-ci-citation-allowlist`
++- Number: 0044, given by hand as the coordinator's exception of 2026-11-29, in merge commit 0f954e38 of change helper-conductor, the same as ADR 0041's (0041-git-seam-tests.md) and ADR 0042's (0042-coordination-panels.md): the join of a delivery train rewrites the citations of a record it numbers inside the change's folder, and the train's `devkit-reviews` check accepts only release files there; the exception ends with the roadmap line `train-ci-citation-allowlist`
+@@ -25,3 +24,0 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
+-  its citations outside `openspec/changes/`
+diff --git a/docs/adr/0045-train-draft-boarding.md b/docs/adr/0045-train-draft-boarding.md
+index c35972bb..8e16a260 100644
+--- a/docs/adr/0045-train-draft-boarding.md
++++ b/docs/adr/0045-train-draft-boarding.md
+@@ -7,3 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
+-  its citations
++- Number: 0045, given by the delivery train at the join of change train-draft-boarding,
++  in commit 95813ca9 (2026-12-05)
+ M docs/adr/0036-a-change-runs-only-the-tests-its-files-map-to.md
+ M docs/adr/0037-fast-suite.md
+ M docs/adr/0038-fast-suite-own-files-by-content.md
+ M docs/adr/0044-helper-conductor.md
+ M docs/adr/0045-train-draft-boarding.md
