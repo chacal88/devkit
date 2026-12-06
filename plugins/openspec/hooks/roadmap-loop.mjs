@@ -29,7 +29,7 @@
 //   wheres     - { <id>: where it stopped } and phaseTotals - { <id>: phases of tasks.md } for the lines that name them,
 //   unfinished - [{ id, where }] every unfinished change, for the board's "outside the roadmap".
 
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { basename, dirname, join, relative } from 'node:path';
 import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
@@ -47,7 +47,7 @@ import { OFFLINE_GH } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage,
   HOOKS_DIR, OWNER_STEP, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
-  loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
+  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
@@ -2024,39 +2024,116 @@ const SIBLING_ROOTS = ['plugins/', 'docs/', 'scripts/', 'openspec/specs/'];
 const SIBLINGS_MAX = 200;
 const DEFAULT_ORDER = 'the second to reach its pull request merges the base first';
 
+// The backticked tokens of one line, in order, each with a trailing `:<n>` or `:<n>-<m>` cut. An unclosed backtick ends the line's scan.
+function backtickTokens(line) {
+  const tokens = [];
+  let at = 0;
+  for (;;) {
+    const open = line.indexOf('`', at);
+    const close = open < 0 ? -1 : line.indexOf('`', open + 1);
+    if (close < 0) break;
+    tokens.push(line.slice(open + 1, close).replace(/:\d+(?:-\d+)?$/, ''));
+    at = close + 1;
+  }
+  return tokens;
+}
+
+// A token with a folder in it that sits under a known root or exists at the base.
+const isRepoPath = (token, main) => /^[\w.@-]+(?:\/[\w.@-]+)+\/?$/.test(token) && !token.includes('..') && (SIBLING_ROOTS.some((r) => token.startsWith(r)) || existsSync(join(main, token)));
+
 // The repository paths a `tasks.md` names in backticks: a token with a folder in it that sits under a known root or exists at the base. An unclosed backtick ends its line's scan.
 export function pathsOfTasks(text, main) {
   const found = new Set();
   for (const line of String(text ?? '').split(/\r?\n/)) {
-    let at = 0;
-    for (;;) {
-      const open = line.indexOf('`', at);
-      const close = open < 0 ? -1 : line.indexOf('`', open + 1);
-      if (close < 0) break;
-      const token = line.slice(open + 1, close).replace(/:\d+(?:-\d+)?$/, '');
-      at = close + 1;
-      if (!/^[\w.@-]+(?:\/[\w.@-]+)+\/?$/.test(token) || token.includes('..')) continue;
-      if (SIBLING_ROOTS.some((r) => token.startsWith(r)) || existsSync(join(main, token))) found.add(token);
-    }
+    for (const token of backtickTokens(line)) if (isRepoPath(token, main)) found.add(token);
   }
   return [...found];
 }
 
-// `siblings --change <id> [--order <text>]` (D-20): the queued changes whose `tasks.md` names a path `<id>`'s also names, with the shared paths, and the line the approval adds.
+// A change's plan as the sibling order reads it (H-1): the text of its `tasks.md`, or null when the folder or the file cannot be read, and its spec deltas, `{ capability, text }`
+// sorted by capability (none while `tasks` is null). The only place of this module that reads a change's `tasks.md`.
+function planOf(start, id) {
+  let dir;
+  let tasks;
+  try {
+    dir = locateChange(locate(start, id).root, id)?.dir;
+    tasks = dir ? readFileSync(join(dir, 'tasks.md'), 'utf8') : null;
+  } catch { return { tasks: null, specs: [] }; }
+  if (tasks === null) return { tasks, specs: [] };
+  const specs = [];
+  try {
+    for (const entry of readdirSync(join(dir, 'specs'), { recursive: true })) {
+      const rel = String(entry).split('\\').join('/');
+      if (rel !== 'spec.md' && !rel.endsWith('/spec.md')) continue;
+      specs.push({ capability: rel.slice(0, Math.max(0, rel.length - '/spec.md'.length)), text: readFileSync(join(dir, 'specs', rel), 'utf8') });
+    }
+  } catch { /* no spec delta, or one that cannot be read, names no requirement */ }
+  return { tasks, specs: specs.sort((x, y) => (x.capability < y.capability ? -1 : x.capability > y.capability ? 1 : 0)) };
+}
+
+const EDIT_SET_FIELDS = ['paths', 'functions', 'requirements', 'tests', 'keys'];
+const SCRIPT_PATH = /\.(?:mjs|cjs|js|py|sh)$/;
+const TEST_PATH = /(?:\.test\.(?:mjs|js)|(?:^|\/)test_[^/]+\.py)$/;
+const unique = (items) => [...new Set(items)];
+const sorted = (items) => unique(items).sort();
+
+// What a plan edits (H-2): `paths` (the repository paths its `tasks.md` names, plus the path part of every `<path>#<name>` token), `functions` (`<path>#<name>`, and `<name>()` once per script
+// path of its line), `requirements` (`<capability>: <name>` of each requirement a spec delta adds, modifies, removes or renames, outside fences), `tests` (the paths that are test files)
+// and `keys` (the tokens that are keys of `keys`). All empty when `tasks` is null. `paths` keeps the order `pathsOfTasks` gives (the line of today's siblings output); the others are sorted.
+export function editSetsOf({ tasks, specs, main, keys }) {
+  if (tasks === null || tasks === undefined) return { paths: [], functions: [], requirements: [], tests: [], keys: [] };
+  const known = new Set(keys);
+  const hashed = [];
+  const functions = [];
+  const found = [];
+  for (const line of String(tasks).split(/\r?\n/)) {
+    const linePaths = [];
+    const calls = [];
+    for (const token of backtickTokens(line)) {
+      if (known.has(token)) found.push(token);
+      const named = /^([^#]+)#([A-Za-z_$][\w$]*)$/.exec(token);
+      if (named && isRepoPath(named[1], main)) {
+        hashed.push(named[1]);
+        functions.push(`${named[1]}#${named[2]}`);
+        linePaths.push(named[1]);
+      } else if (isRepoPath(token, main)) linePaths.push(token);
+      else if (/^[A-Za-z_$][\w$]*\(\)$/.test(token)) calls.push(token.slice(0, -2));
+    }
+    for (const name of calls) for (const p of linePaths) if (SCRIPT_PATH.test(p)) functions.push(`${p}#${name}`);
+  }
+  const paths = unique([...pathsOfTasks(tasks, main), ...hashed]);
+  const requirements = [];
+  for (const { capability, text } of specs ?? []) {
+    let fenced = false;
+    for (const line of String(text ?? '').split(/\r?\n/)) {
+      if (line.startsWith('```')) { fenced = !fenced; continue; }
+      if (fenced) continue;
+      const named = /^### Requirement: (.+)$/.exec(line) ?? /^- FROM: `### Requirement: (.+)`\s*$/.exec(line);
+      if (named && named[1].trim() !== '') requirements.push(`${capability}: ${named[1].trim()}`);
+    }
+  }
+  return { paths, functions: sorted(functions), requirements: sorted(requirements), tests: paths.filter((p) => TEST_PATH.test(p)).sort(), keys: sorted(found) };
+}
+
+// `siblings --change <id> [--order <text>]` (D-20, H-3): the queued changes whose plan edits an entry `<id>`'s also edits (a path, a function, a requirement, a test file or a message key), with the shared
+// entries, and the line the approval adds. It reads nothing of the run file but its queue.
 function siblingsCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--order', '--lang', '--load-limit'] });
   if (!opts.value['--change'] || opts.positional.length) throw new LoopUsageError(USAGE);
   const id = changeIdOf('--change', opts.value['--change']);
   const start = rootOf(ctx.cwd);
   const main = mainRoot(start);
-  const tasksOf = (change) => {
-    try { const dir = locateChange(locate(start, change).root, change)?.dir; return dir ? readFileSync(join(dir, 'tasks.md'), 'utf8') : ''; } catch { return ''; }
-  };
-  const mine = pathsOfTasks(tasksOf(id), main);
+  const keys = Object.keys(MESSAGES.en);
+  const setsOf = (change) => editSetsOf({ ...planOf(start, change), main, keys });
+  const mine = setsOf(id);
   const queue = readRun(runFileOfChange(start, id)).queue;
-  const siblings = queue.filter((other) => other !== id).map((other) => ({ change: other, paths: pathsOfTasks(tasksOf(other), main).filter((p) => mine.includes(p)) })).filter((x) => x.paths.length > 0);
+  const siblings = queue.filter((other) => other !== id).map((other) => {
+    const theirs = setsOf(other);
+    return { change: other, ...Object.fromEntries(EDIT_SET_FIELDS.map((f) => [f, mine[f].filter((entry) => theirs[f].includes(entry))])) };
+  }).filter((x) => EDIT_SET_FIELDS.some((f) => x[f].length > 0));
   const order = opts.value['--order'] ?? DEFAULT_ORDER;
-  const text = siblings.map((x) => `${x.change} (${x.paths[0]}${x.paths.length > 1 ? `, +${x.paths.length - 1} more` : ''})`).join(', ');
+  const itemsOf = (x) => [...x.paths, ...x.functions, ...x.requirements, ...x.keys];
+  const text = siblings.map((x) => { const items = itemsOf(x); return `${x.change} (${items[0]}${items.length > 1 ? `, +${items.length - 1} more` : ''})`; }).join(', ');
   const line = siblings.length === 0 ? null : Array.from(`- Siblings: ${text}; order: ${order}`).slice(0, SIBLINGS_MAX).join('');
   return { code: 0, stdout: json({ version: 1, change: id, siblings, line }), stderr: '' };
 }

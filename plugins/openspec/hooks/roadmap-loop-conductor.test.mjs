@@ -929,7 +929,7 @@ const siblingsOf = (root, id = 'a', extra = []) => jsonOf(cmd(root, ['siblings',
 test('conductor AC-17 siblings: a queued change that names a path of this change\'s tasks is listed with the shared paths, and the approval line is given', () => {
   const root = siblingWorld({ a: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md'), b: TASKS('plugins/openspec/hooks/guard.mjs', 'docs/a.md', 'docs/b.md'), c: TASKS('scripts/other.mjs') });
   const out = siblingsOf(root);
-  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'] }]);
+  assert.deepEqual(out.siblings, [{ change: 'b', paths: ['plugins/openspec/hooks/guard.mjs', 'docs/a.md'], functions: [], requirements: [], tests: [], keys: [] }]);
   assert.equal(out.line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: the second to reach its pull request merges the base first');
   assert.equal(siblingsOf(root, 'a', ['--order', 'b first']).line, '- Siblings: b (plugins/openspec/hooks/guard.mjs, +1 more); order: b first');
   assert.deepEqual(siblingsOf(root, 'c').siblings, [], 'c shares nothing');
