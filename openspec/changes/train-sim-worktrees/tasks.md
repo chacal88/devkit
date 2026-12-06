@@ -11,7 +11,7 @@ Docs only: no product code, no test, no spec, no release note. Plan approval is 
 
 ## 1. Close the line
 
-- [ ] 1.1 Save `ls -d /var/tmp/devkit-hc-train*` and `git worktree list` under `proof/worktrees.txt` (AC-1)
-- [ ] 1.2 Run `plugins/openspec/hooks/train-head.test.mjs` through `scripts/test-suite.mjs` and save the output, with the names of the removal tests, under `proof/train-head-tests.txt` (AC-2)
-- [ ] 1.3 Tick `train-sim-worktrees` `[x]` in `openspec/roadmaps/coordinator.md` (AC-3)
-- [ ] 1.4 Run `python3 scripts/check.py` and `node scripts/test-suite.mjs --own-files --direct`, and record both in `evidence.md` (AC-3)
+- [x] 1.1 Save `ls -d /var/tmp/devkit-hc-train*` and `git worktree list` under `proof/worktrees.txt` (AC-1)
+- [x] 1.2 Run `plugins/openspec/hooks/train-head.test.mjs` through `scripts/test-suite.mjs` and save the output, with the names of the removal tests, under `proof/train-head-tests.txt` (AC-2)
+- [x] 1.3 Tick `train-sim-worktrees` `[x]` in `openspec/roadmaps/coordinator.md` (AC-3)
+- [x] 1.4 Run `python3 scripts/check.py` and `node scripts/test-suite.mjs --own-files --direct`, and record both in `evidence.md` (AC-3)
