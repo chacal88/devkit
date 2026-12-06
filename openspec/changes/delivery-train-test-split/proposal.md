@@ -22,7 +22,7 @@ side, with no test added, removed or changed.
   `delivery-train-after-real-run.test.mjs` (lines 1831 to the end, 56.6 s).
 - `delivery-train-depart.test.mjs` becomes two parts: `delivery-train-depart.test.mjs` (kept name,
   lines 22 to 507, 55.3 s) and `delivery-train-depart-failures.test.mjs` (lines 508 to the end, 63.7 s).
-- A helper that two parts use moves to `delivery-train-fixtures.mjs`; a helper one part uses moves with it.
+- The helpers that tests of two or more parts use move to `delivery-train-fixtures.mjs` (found by a cross-use check at the plan: about 12 in `after`, 7 in `depart`, H-3); a helper one part uses moves with it. The coordinator chose this over leaving the fixtures unedited (2026-12-06).
 - `scripts/test-map.json` (`slow`, the 22 + 23 `files` lists and the `direct` entry of `train-loop.mjs`)
   and the stem lists of `plugins/openspec/hooks/test-suite.test.mjs` name the parts, in the same commit.
 - Nothing else changes: no product script, test name, test body, ADR, spec, skill or agent.
@@ -50,11 +50,10 @@ None. Tests move between files and the map that selects them is edited; no requi
 
 ## Impact
 
-- Files: the two test files (kept) and three new part files, `delivery-train-fixtures.mjs` only if a helper is
-  shared, `scripts/test-map.json`, `plugins/openspec/hooks/test-suite.test.mjs`, comments that name the files.
+- Files: the two test files (kept) and three new part files, `delivery-train-fixtures.mjs` (the shared helpers), `scripts/test-map.json`, `plugins/openspec/hooks/test-suite.test.mjs`, comments that name the files.
 - Packs: none released (`release.md`, `packs: []`). Decisions: ADR 0026 (the suite by file), 0036
   (`--own-files`), 0037 (the runner's pace), 0041 (the fake git) stay as written; no new ADR.
 
 Exit criteria: the phase gate `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`
-(task 1.5), the evidence gate `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` (task 2.3)
+(task 1.5), the two whole-suite runs of `CONTRIBUTING.md:56` (a fixtures module is edited, task 2.4), the evidence gate `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` (task 2.3)
 and `openspec validate delivery-train-test-split --type change --strict`.

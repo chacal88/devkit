@@ -19,8 +19,10 @@ is under 8 and no suite file runs while `/var/tmp/devkit-suite/whole-suite.lock`
 
 Approved on 2026-12-06 by the coordinator session, to which the owner delegated the plan approval. Its words:
 `Plan approved by the coordinator (plan approval delegated by the owner), and you go first in the order`.
-Condition: keep `delivery-train-fixtures.mjs` unedited if a helper can stay with the single part that uses it; if a
-helper really is shared by two parts, ask the coordinator before moving it (it schedules the two whole-suite runs).
+Condition: keep `delivery-train-fixtures.mjs` unedited if a helper can stay with the single part that uses it. A
+helper shared by two parts was found (the cross-use check at the plan): the coordinator chose, on 2026-12-06, to move
+the shared helpers into `delivery-train-fixtures.mjs`, keep the five parts and the 90 s limit, and have this change
+run the two whole-suite runs of `CONTRIBUTING.md:56` itself (task 2.4).
 
 | Id | Slug | Tasks |
 |---|---|---|
@@ -28,7 +30,7 @@ helper really is shared by two parts, ask the coordinator before moving it (it s
 | AC-2 | `same-tests-per-file` | 1.1, 1.2, 1.3, 2.1 |
 | AC-3 | `map-names-the-parts` | 1.4, 1.5, 2.3 |
 | AC-4 | `none-past-180` | 2.2 |
-| AC-5 | `no-behaviour-change` | 1.2, 1.3, 1.4, 2.1 |
+| AC-5 | `no-behaviour-change` | 1.2, 1.3, 1.4, 2.1, 2.4 |
 
 ## The how
 
@@ -64,8 +66,12 @@ line saying which part of the original it is and which sections it holds; the st
 files' headers ("part 2 of 2", "the other part is delivery-train.test.mjs") are rewritten to the truth. Each
 part imports only what it uses (the original's import block, trimmed). The top-level helpers and constants
 between tests (`const`/`function` at column 0, such as `trainWorktree`, `PAIR_SUITE`, `taken`, `sessionOf`,
-`ROW_SCRIPT`) go with the part whose tests use them; one that tests of two parts use is exported from
-`delivery-train-fixtures.mjs` and imported by both (so edit that file only if such a helper exists). The
+`ROW_SCRIPT`) go with the part whose tests use them; one that tests of two or more parts use is exported from
+`delivery-train-fixtures.mjs` and imported by each (it exists: in `after` `X_FLAT`, `BASE_BREAKS`, `lastCommit`,
+`openTrain`, `updateWith`, `repoFile`, `sliceOf`, `entryOf`, `handTrain`, `ciOf`, `trainLines`, `NOTED_TRAIN`,
+`notedFiles`, `numberingTrain`, `refusedFor`; in `depart` `trainWorktree`, `sectionOf`, `CONFLICT_BASE`, `mainEdits`,
+`taken`, `refsOf`, `recordFolder`; a one-line `here` is defined in each part that needs it; the cross-use check
+is re-run on the result and saved as `proof/cross-use.txt`, empty). The
 fake git is turned on at the top of each part as the originals do (`fakeGitFile()` in the after parts).
 
 **H-4 The test map** (`scripts/test-map.json`; lists stay sorted in byte order, as now):
@@ -104,7 +110,7 @@ inside this change, between two tests under a new subheading, never left as a fo
 - [ ] 1.1 Copy `proof/base-after.log` and `proof/base-depart.log` (already in the tree) as the base logs; check
   each ends with its `suite:` line (124 and 49 passing) and count the `^test(` lines per cut of H-2.
 - [ ] 1.2 Split `delivery-train-after.test.mjs` into its three parts (H-2, H-3); edit only that file, the two
-  new files and, if a helper is shared, `delivery-train-fixtures.mjs`.
+  new files and `delivery-train-fixtures.mjs` (the shared helpers, exported).
 - [ ] 1.3 Split `delivery-train-depart.test.mjs` into its two parts the same way.
 - [ ] 1.4 Edit `scripts/test-map.json` (H-4) and `test-suite.test.mjs` (H-5) in the same commit as the parts;
   run H-6 and save `proof/old-names.txt`.
@@ -118,6 +124,10 @@ inside this change, between two tests under a new subheading, never left as a fo
 - [ ] 2.2 Conductor: the recorded concurrency-6 run of the five parts (H-8, AC-4); `proof/concurrency-6.txt`
   holds the command, `uptime` before and after, each part's seconds and the largest. A part past 180 s does
   not block: the retro adds a roadmap line.
+- [ ] 2.4 Conductor: the two whole-suite runs of `CONTRIBUTING.md:56`, one after the other, each under
+  `/var/tmp/devkit-suite/whole-suite.lock` taken with this change's id and removed only if still held, `env
+  TMPDIR=/var/tmp/ds`, load under 8 before each: one with the environment as it is, one with the session's own
+  `DEVKIT_*` and `CLAUDE_PLUGIN_OPTION_*` settings left set; each saved under `proof/` with its `suite:` line.
 - [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-3); its
   `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
 
@@ -125,7 +135,7 @@ inside this change, between two tests under a new subheading, never left as a fo
 
 - Before the readiness round the conductor merges `origin/main`; a merge that touches one of the two files
   redoes the cut of the touched sections and their proofs.
-- If `delivery-train-fixtures.mjs` was edited, `CONTRIBUTING.md:56` asks two whole-suite runs before the
-  first review round; the conductor asks the coordinator to schedule them under the lock. If it was not, none.
+- `delivery-train-fixtures.mjs` is edited, so `CONTRIBUTING.md:56` asks two whole-suite runs before the first
+  review round: task 2.4, run by this change under the lock.
 - The delivery reads `release.md` (`packs: []`): no version, no `CHANGELOG.md` entry, no ADR number.
 - The train runs the whole suite on real git at the merge.
