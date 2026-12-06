@@ -229,7 +229,7 @@ gate, phase 2) select the same five files: `git-seam.test.mjs`, `guard.test.mjs`
 - [x] 2.3 Run `openspec validate guard-adrs-line-pin-order --type change --strict` (the fnm node bin
   first on `PATH` when `openspec` is not found). Check: it exits 0, output saved as
   `proof/validate.txt`.
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (the
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (the
   evidence gate; run with the prefix and `--concurrency=3`, as stated above); output saved as
   `proof/gate-2.txt`; its `selected` lines name the five files of H-5 and no `selected the whole
   suite` line. Each part is its own `pass` row in `evidence.md`, the own-files row with the run's
