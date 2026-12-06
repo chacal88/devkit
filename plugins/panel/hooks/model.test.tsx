@@ -126,6 +126,32 @@ test('parseState reads a change with no stages as null stages, null stage and nu
   expect(NO_STAGES).toMatchObject({ change: 'compozy-driver-gaps', stage: null, stageTitle: null, phase: null, stages: null, root: '/w/compozy-driver-gaps-mac-proof' })
 })
 
+// ---------------------------------------------------------------- `since`, the time a state began (change-state-time D-6)
+// Invariant: a state entry's `since` is the string the command printed, else null. Layer: `parseState` and `parseBoard`, called directly.
+
+/** The `since` of the entry `parseState` reads from a `state --change` answer whose entry holds `since` as given (absent when `undefined`). */
+const sinceOfState = (since: unknown): string | null | undefined => {
+  const entry: Record<string, unknown> = { change: 'a', state: 'running' }
+  if (since !== undefined) entry.since = since
+  return valueOf(parseState(JSON.stringify({ version: 1, changes: [entry] }))).since
+}
+
+test('parseState reads a string since as it is', () => expect(sinceOfState('2026-12-06T10:00:00.000Z')).toBe('2026-12-06T10:00:00.000Z'))
+test('parseState reads a missing since as null', () => expect(sinceOfState(undefined)).toBeNull())
+test('parseState reads a null since as null', () => expect(sinceOfState(null)).toBeNull())
+test('parseState reads a number since as null', () => expect(sinceOfState(1_000_000)).toBeNull())
+test('parseState reads an object since as null', () => expect(sinceOfState({ at: '2026-12-06T10:00:00.000Z' })).toBeNull())
+test('parseState reads an array since as null', () => expect(sinceOfState(['2026-12-06T10:00:00.000Z'])).toBeNull())
+
+test('parseBoard reads a row\'s since with the mapping of parseState: a string as it is, anything else null', () => {
+  const at = '2026-12-06T10:00:00.000Z'
+  expect(rowStateOf({ ...ENTRY, since: at })?.since).toBe(at)
+  expect(rowStateOf(ENTRY)?.since).toBeNull()
+  expect(rowStateOf({ ...ENTRY, since: 5 })?.since).toBeNull()
+  expect(rowStateOf({ ...ENTRY, since: { at } })?.since).toBeNull()
+  expect(rowStateOf({ ...ENTRY, since: [at] })?.since).toBeNull()
+})
+
 test('parseState declines a version 2 answer as newer', () => {
   expect(parseState(JSON.stringify({ version: 2, changes: [{ change: 'a', state: 'running' }] }))).toEqual({ isRead: false, why: 'newer' })
 })
@@ -439,6 +465,11 @@ test('the two label tables have the same keys', () => {
 
 test('no label of either table is empty', () => {
   expect([...leaves(PT_BR, 'pt-BR'), ...leaves(EN, 'en')].filter(([, v]) => v.trim() === '').map(([p]) => p)).toEqual([])
+})
+
+test('the time labels read agora and now under a minute, then minutes, hours and days, in each language (change-state-time D-7)', () => {
+  expect([PT_BR.since.now, PT_BR.since.minutes(12), PT_BR.since.hours(5), PT_BR.since.days(2)]).toEqual(['agora', '12 min', '5 h', '2 d'])
+  expect([EN.since.now, EN.since.minutes(12), EN.since.hours(5), EN.since.days(2)]).toEqual(['now', '12 min', '5 h', '2 d'])
 })
 
 test('the label tables hold the five screens\' labels (D-7 to D-11)', () => {

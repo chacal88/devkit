@@ -1357,7 +1357,9 @@ test('conductor AC-19 helper-next: a change its worktree archived on chore/archi
   assert.equal(run.ownerWaits['item-b'].gate, 'decision');
   assert.equal(run.ownerWaits['item-b'].questions.length, 1);
   assert.match(run.ownerWaits['item-b'].questions[0], /openspec\/changes\/item-b/);
-  assert.deepEqual(run.declared['item-b'], { state: 'blocked', why: 'base-only', params: { base: 'main' } });
+  const { at: declaredAt, ...declaredB } = run.declared['item-b']; // change-state-time D-4: the declared end records the hold's time
+  assert.deepEqual(declaredB, { state: 'blocked', why: 'base-only', params: { base: 'main' } });
+  assert.equal(declaredAt, run.holds['item-b'].at, 'the declared end\'s at is the hold\'s');
   assert.equal(run.claims['item-b'], undefined, 'the claim is released in the same write');
 });
 
@@ -1385,7 +1387,9 @@ test('conductor AC-19 helper-next: a change archived only on the fetched origin,
 const refusedReply = (id, lang = 'en') => render(lang, 'name-invalid', { id });
 const blockedCannotOpen = (root, id) => {
   const run = fileOf(root);
-  return [run.holds[id].kind, run.holds[id].params, run.ownerWaits[id].gate, run.ownerWaits[id].questions, run.declared[id], run.claims[id]];
+  const { at, ...declared } = run.declared[id]; // change-state-time D-4: the declared end records the time of the hold and of the owner line
+  assert.equal(at, run.holds[id].at, `${id}: the declared end's at is the hold's`);
+  return [run.holds[id].kind, run.holds[id].params, run.ownerWaits[id].gate, run.ownerWaits[id].questions, declared, run.claims[id]];
 };
 
 test('conductor AC-19 precheck: an id open refuses (one letter, archive) is blocked cannot-open with the name-invalid reply, its owner line and its declared entry, and its claim released, in one write', () => {

@@ -1379,7 +1379,7 @@ const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
     'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
     'change-loop-post-merge', 'change-loop-release-note', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-state-listing',
-    'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
+    'change-state-since', 'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
     'delivery-train-after', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
@@ -2337,7 +2337,7 @@ const DIRECT_ENTRIES = {
   'archive-links.mjs': ['archive-links'],
   'change-loop.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
-    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-stages', 'stage-models-retry',
+    'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-since', 'change-state-stages', 'stage-models-retry',
     'stage-models-table', 'train-head-gate', 'version-pin',
   ],
   'compozy-driver.mjs': ['compozy-driver'],
@@ -2355,7 +2355,7 @@ const DIRECT_ENTRIES = {
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
+  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'stage-models-roadmap'],
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line'],
   'test-slots.mjs': ['test-slots'],

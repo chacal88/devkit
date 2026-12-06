@@ -596,6 +596,7 @@ export const BOARD_STDOUT = String.raw`{
               "stageIcon": "🛠️",
               "stateIcon": null,
               "title": "🛠️ coordination-panels",
+              "since": null,
               "script": "devkit",
               "root": "/w/coordination-panels",
               "branch": "coordination-panels",
