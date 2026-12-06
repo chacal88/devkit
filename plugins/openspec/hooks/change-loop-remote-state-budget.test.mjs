@@ -925,6 +925,8 @@ test('change-state AC-3 state: each blocked reason decide gives is the reason, w
     'archive-held': build(rowOf('stop-archive', { archiveStep: 'train-left', train: 4, number: 40, held: 'red on its own head' })),
     'plan-not-approved': build(rowOf('stop-not-approved')),
     'pr-problem': build(rowOf('blocked')),
+    // push-after-refused-commit T19: the blocked reason of a refused commit.
+    'refused-commit': build(rowOf('blocked', { why: 'refused-commit', sha: `a1b2c3d${'0'.repeat(33)}` })),
     'unknown-step': run({ rep: { next: nextOf(FLOWS.devkit, 'proposal', 'something-new') } }),
     unreadable: run({ rep: buildRep(), facts: { row: { error: 'boom' } } }),
     // post-merge-validate T-15: the two blocked reasons the check of the plan after a merge of the base gives (T-10, T-11).
