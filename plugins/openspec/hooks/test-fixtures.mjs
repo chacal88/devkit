@@ -515,7 +515,14 @@ if (!args[0].startsWith('__')) fs.appendFileSync(dir + '/calls.log', JSON.string
 const ident = { GIT_AUTHOR_NAME: 'sim', GIT_AUTHOR_EMAIL: 'sim@devkit.invalid', GIT_COMMITTER_NAME: 'sim', GIT_COMMITTER_EMAIL: 'sim@devkit.invalid', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
 const git = (...a) => cp.spawnSync('git', ['--git-dir', origin, ...a], { encoding: 'utf8', env: { ...process.env, ...ident } });
 const tip = (b) => { const r = git('rev-parse', '--verify', '-q', 'refs/heads/' + b); return r.status === 0 ? r.stdout.trim() : null; };
-const out = (v) => { process.stdout.write(typeof v === 'string' ? v : JSON.stringify(v)); process.exit(0); };
+// The answer goes out through fd 1 in a loop, so it is whole before the exit: on a Mac a pipe takes 64 KiB, and a write followed at once by process.exit cuts a larger answer short.
+const out = (v) => {
+  const bytes = Buffer.from(typeof v === 'string' ? v : JSON.stringify(v));
+  for (let at = 0; at < bytes.length;) {
+    try { at += fs.writeSync(1, bytes, at); } catch (e) { if (e.code !== 'EAGAIN') throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5); }
+  }
+  process.exit(0);
+};
 const fail = (m, code) => { process.stderr.write(m + '\n'); process.exit(code || 1); };
 const opt = (n) => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
 const mergeable = (p) => { const b = tip(p.base); const h = tip(p.head); if (!b || !h) return 'UNKNOWN'; return git('merge-tree', '--write-tree', b, h).status === 0 ? 'MERGEABLE' : 'CONFLICTING'; };

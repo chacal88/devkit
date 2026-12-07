@@ -297,11 +297,17 @@ const writeRunFile = (root, name, places, over = {}) => {
   writeFileSync(file, JSON.stringify({ version: 1, session: 'S1', places, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [], held: false, holding: false, ...over }));
   return file;
 };
-// The entry `change-loop.mjs state --change <id>` prints for the change, on the same repository, with no GitHub.
-const stateOfCmd = (root, id, lang = 'en') => {
+// The entry `change-loop.mjs state --change <id>` prints for the change, on the same repository, with no GitHub. A board row carries the
+// state command's entry less its `stageResults` (change-state-stage-results D-4): the entry must hold the key (an array or null), and
+// the helper returns it without, or whole with `whole`.
+const stateOfCmd = (root, id, lang = 'en', { whole = false } = {}) => {
   const r = CL.main(['state', '--change', id, '--lang', lang], { cwd: root, env: cleanEnv, gh: OFFLINE });
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  return JSON.parse(r.stdout).changes[0];
+  const entry = JSON.parse(r.stdout).changes[0];
+  assert.ok(Object.hasOwn(entry, 'stageResults') && (entry.stageResults === null || Array.isArray(entry.stageResults)), 'the entry holds stageResults, an array or null');
+  if (whole) return entry;
+  const { stageResults, ...row } = entry;
+  return row;
 };
 const board = (root, lang = 'en', extra = []) => {
   const r = cmd(root, ['status', '--board', '--lang', lang, ...extra]);
@@ -511,7 +517,7 @@ test('T-19 withDates true adds archivedOn, the archive day of each archived id, 
 // ---------------------------------------------------------------- T-20: the panel's fixture follows the board
 
 // The key paths of the state entry on an in-progress row (D-22): the state command's entry, its reason an object or null.
-const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages', 'stages[]']
+const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'since', 'script', 'root', 'branch', 'stages', 'stages[]']
   .map((k) => `.roadmaps[].groups.inProgress[].state.${k}`);
 // A board that has every path: all five groups filled, a machine and none, phases and none, places and none.
 const printedBoard = () => ({
@@ -811,17 +817,37 @@ test('T-26 stateEntryOf is the change id, changeState\'s fields, then the action
   const act = impl('a', { detail: { phase: 2 } });
   const runFacts = runFactsOf({}, 'a', { onRoadmap: true });
   assert.deepEqual(CL.stateEntryOf(act, runFacts, { lang: 'pt-BR' }), { change: 'a', ...changeState(act, runFacts, { lang: 'pt-BR' }), script: 'devkit', root: '/w/a', branch: 'a', stages: STAGES });
-  assert.deepEqual(Object.keys(CL.stateEntryOf(act, runFacts, { lang: 'en' })), ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'script', 'root', 'branch', 'stages']);
+  assert.deepEqual(Object.keys(CL.stateEntryOf(act, runFacts, { lang: 'en' })), ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'since', 'script', 'root', 'branch', 'stages']);
   assert.equal(CL.stateEntryOf(bareAgentAct('a'), runFacts, { lang: 'en' }).stages, null);
 });
 
 test('T-26 the state command\'s entry is stateEntryOf of the change\'s action and its run facts (stateEntries calls it)', () => {
   const t = stateRepo();
   for (const lang of ['en', 'pt-BR']) {
-    const action = CL.nextAction(t.main, 'ph', { env: cleanEnv, lang, gh: OFFLINE, stages: true });
+    const action = CL.nextAction(t.main, 'ph', { env: cleanEnv, lang, gh: OFFLINE, stages: true, stageResults: true });
     const runFacts = runFactsOf(CL.readRun(RL.runFilePath(t.main, 'default')), 'ph', { onRoadmap: true });
-    assert.deepEqual(stateOfCmd(t.main, 'ph', lang), CL.stateEntryOf(action, runFacts, { lang }), lang);
+    assert.deepEqual(stateOfCmd(t.main, 'ph', lang, { whole: true }), CL.stateEntryOf(action, runFacts, { lang, stageResults: true }), lang);
   }
+});
+
+// Invariant (B1, change-state-stage-results D-4, layer change-loop.mjs#stateEntryOf, suite roadmap-board): the option appends the action's
+// results after `stages`, or null when it has none; without the option the entry is today's, key for key.
+test('stateEntryOf with the stageResults option appends the action\'s results after stages, or null when it has none, and adds no key without it', () => {
+  const results = [{ id: 'open', title: 'Open', state: 'passed' }];
+  const runFacts = runFactsOf({}, 'a', { onRoadmap: true });
+  const withResults = { ...impl('a'), stageResults: results };
+  const on = CL.stateEntryOf(withResults, runFacts, { lang: 'en', stageResults: true });
+  assert.deepEqual(Object.keys(on).slice(-2), ['stages', 'stageResults']);
+  assert.deepEqual(on.stageResults, results, 'the action\'s results');
+  assert.equal(CL.stateEntryOf(impl('a'), runFacts, { lang: 'en', stageResults: true }).stageResults, null, 'an action with none');
+  const off = CL.stateEntryOf(withResults, runFacts, { lang: 'en' });
+  assert.equal(Object.hasOwn(off, 'stageResults'), false, 'without the option');
+  assert.deepEqual(Object.keys(off), Object.keys(on).slice(0, -1));
+});
+
+// Invariant (B2): the JSON board's rows are unchanged, so its text holds no stage results.
+test('the JSON board\'s text holds no stageResults', () => {
+  assert.equal(JSON.stringify(printedBoard()).includes('stageResults'), false);
 });
 
 // Invariant (AC-18): the text board survives a change it cannot read. A change a named roadmap lists that is open only in a worktree
@@ -1066,6 +1092,53 @@ test('T-21 ADR 0017\'s header is amended by the coordination-panels record, afte
   // A line below them is a later record's: numbered above 0044, or still carrying its slug.
   for (const line of amended.slice(at + 2)) assert.ok((/^- Amended by ADR (\d{4}) /.exec(line)?.[1] ?? '9999') > '0044', line);
 });
+
+// ---------------------------------------------------------------- T-27: the time of a state on the board (change-state-time D-5; AC-4, AC-7)
+// Invariant: an in-progress row's `state` is the state command's entry, so it carries `since` (the run-file record's time, null with none);
+// a row open on another machine keeps `state: null`; the text board reads no time, so it prints the same words with every record's `at`
+// removed. Layer: `status --board` through roadmap-loop.mjs#main beside change-loop.mjs#main `state --change`, `boardJsonOf` and `boardOf`
+// (pure, on the worlds above). Suite: roadmap-board.
+
+test('T-27 an in-progress row of a world whose run file holds an in-flight entry with at carries state.since equal to it, as state --change prints', () => {
+  const t = recordRepo({ own: { inflight: { a: { kind: 'agent', stage: 'proposal', at: AT } } } });
+  for (const lang of ['en', 'pt-BR']) {
+    const row = alphaRowOfA(t.main, lang);
+    assert.equal(row.since, AT, lang);
+    assert.deepEqual(row, stateOfCmd(t.main, 'a', lang), lang);
+  }
+});
+
+test('T-27 an in-progress row with no record carries since null', () => {
+  const t = recordRepo();
+  assert.equal(alphaRowOfA(t.main, 'en').since, null);
+});
+
+test('T-27 a row open on another machine keeps state null, and the row of this machine carries since', () => {
+  const rows = jsonOf(machinesWorld(), MACHINE_LINES).groups.inProgress;
+  assert.deepEqual(rows.filter((r) => r.machine !== null).map((r) => [r.id, r.state]), [['bbb', null], ['ccc', null]]);
+  const mine = rows.find((r) => r.id === 'aaa');
+  assert.equal(Object.hasOwn(mine.state, 'since'), true);
+  assert.equal(mine.state.since, null);
+});
+
+const recordless = (record) => (record && typeof record === 'object' ? Object.fromEntries(Object.entries(record).filter(([k]) => k !== 'at')) : record);
+const mapless = (map) => (map && typeof map === 'object' ? Object.fromEntries(Object.entries(map).map(([id, record]) => [id, recordless(record)])) : map);
+const withoutAt = (f) => {
+  const strip = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, ['inflight', 'declared', 'holds', 'ownerWaits'].includes(k) ? mapless(v) : v]));
+  return { ...strip(f), ...(f.run ? { run: strip(f.run) } : {}) };
+};
+const inflightWorld = (lang = 'en') => facts({
+  lang, lines: ['[ ] a', '[ ] b', '[ ] c'], places: 3,
+  actions: { a: impl('a') }, inflight: { a: { kind: 'agent', stage: 'implementation', at: AT }, c: { kind: 'wait', what: 'merge', at: AT } },
+  declared: { b: { state: 'blocked', why: 'held', params: {}, at: AT } },
+});
+for (const [name, make] of [['plain', plainWorld], ['conducted', conductedWorld], ['in-flight', inflightWorld]]) {
+  test(`T-27 ${name}: the text board of the world with every record's at equals the text of the world with every at removed`, () => {
+    const f = make('en');
+    const bare = withoutAt(f);
+    assert.equal(RL.boardOf(f), RL.boardOf(bare));
+  });
+}
 
 test('T-21 the guide names status --board and its JSON board (guard of task 1.4\'s sentence)', () => {
   assert.match(repoText('docs', 'openspec-flow.md'), /`roadmap-loop\.mjs status --board --lang <l>` prints the same board of every roadmap as one JSON, `\{"version": 1, "roadmaps": \[\.\.\.\], "invalid": \[\.\.\.\]\}`/);

@@ -3,6 +3,12 @@
 // `coordination-panels` (the change of fixtures/state.ts, at its implementation stage) and `compozy-driver-gaps` (its `mockup`
 // stage `not-applicable`). `FLOW_STDOUT` and `FLOW_NOT_APPLICABLE_STDOUT` with `--lang pt-BR`, the `_EN` ones with `--lang en`:
 // each stage's `titleText` and `reasonText`, and `next.reasonText`, are in that language (D-19); `title` and `reason` stay English.
+// The panel no longer runs `flow-check` (change-state-stage-results): it reads each stage's result in the state command's `stageResults`.
+// These captures stay as the `flow-check --json` outputs the tests project stage results from, with `resultsOfCapture` below, so the
+// state entries the tests build carry what the state command prints for the same change and stage.
+
+import type { PanelsStageResult } from '../../types'
+
 export const FLOW_STDOUT = String.raw`{
   "version": 1,
   "change": "coordination-panels",
@@ -1586,3 +1592,34 @@ export const FLOW_NOT_APPLICABLE_STDOUT_EN = String.raw`{
     "pinned": true
   }
 }`
+
+/** The fields of a capture's stage that a state's `stageResults` item keeps. */
+type CaptureStage = {
+  id: string
+  titleText: string
+  file: string | null
+  state: string
+  result: string | null
+  attempt: number | null
+  role: string
+  skills: string[]
+  reasonCode: string
+  reasonText: string
+}
+
+/** The stage results of a capture for the stage ids `ids`: the capture's stages whose id is in `ids`, in the capture's order, as the state command prints them. */
+export const resultsOfCapture = (stdout: string, ids: readonly string[]): PanelsStageResult[] =>
+  (JSON.parse(stdout) as { stages: CaptureStage[] }).stages
+    .filter(s => ids.includes(s.id))
+    .map(s => ({
+      id: s.id,
+      title: s.titleText,
+      file: s.file,
+      state: s.state,
+      result: s.result,
+      attempt: s.attempt,
+      role: s.role,
+      skills: s.skills,
+      reasonCode: s.reasonCode,
+      reason: s.reasonText,
+    }))

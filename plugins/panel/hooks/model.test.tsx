@@ -1,5 +1,5 @@
 // The new pane's model, pure (coordination-panels D-3, D-6, D-10, D-13, D-15). Suite: `plugin test plugins/panel` under the desktop
-// app's bundled binary. Invariants: the three parsers read version 1 and decline a newer version and broken JSON; who acts, the stage
+// app's bundled binary. Invariants: the two parsers read version 1 and decline a newer version and broken JSON; who acts, the stage
 // count and the stage marks come from one change's state; every figure for the whole project sums every board, an id once;
 // `readPhases` counts a `tasks.md` as `deliver-check.mjs` does (fences included); `readProject` never throws and gives each key it
 // cannot read its default; `changeOfBranch` names a change only for a change folder; both label tables have the same keys, no value
@@ -10,17 +10,19 @@ import { expect, test } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
 import { CONFIG_E2E_TWO_PRS_TEXT, CONFIG_TEXT } from './fixtures/config'
-import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT } from './fixtures/flow'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT, resultsOfCapture } from './fixtures/flow'
 import { TASKS_TEXT } from './fixtures/phases'
 import { STATE_STDOUT } from './fixtures/state'
 import {
   actingCount,
   archivedCut,
   archivedSum,
+  boardCounts,
   inlineTitle,
   inProgressSum,
+  machineOf,
+  owedIds,
   parseBoard,
-  parseFlow,
   parseState,
   stageCount,
   stageMarks,
@@ -28,6 +30,7 @@ import {
   whoActs,
 } from './model'
 import type { Board, Parsed, StateEntry } from './model'
+import type { PanelsStageResult } from '../types'
 import { readPhases } from './phases'
 import { summaryOf, checkerError } from './lines'
 import { changeOfBranch, locateChecker, readProject } from './project'
@@ -126,6 +129,32 @@ test('parseState reads a change with no stages as null stages, null stage and nu
   expect(NO_STAGES).toMatchObject({ change: 'compozy-driver-gaps', stage: null, stageTitle: null, phase: null, stages: null, root: '/w/compozy-driver-gaps-mac-proof' })
 })
 
+// ---------------------------------------------------------------- `since`, the time a state began (change-state-time D-6)
+// Invariant: a state entry's `since` is the string the command printed, else null. Layer: `parseState` and `parseBoard`, called directly.
+
+/** The `since` of the entry `parseState` reads from a `state --change` answer whose entry holds `since` as given (absent when `undefined`). */
+const sinceOfState = (since: unknown): string | null | undefined => {
+  const entry: Record<string, unknown> = { change: 'a', state: 'running' }
+  if (since !== undefined) entry.since = since
+  return valueOf(parseState(JSON.stringify({ version: 1, changes: [entry] }))).since
+}
+
+test('parseState reads a string since as it is', () => expect(sinceOfState('2026-12-06T10:00:00.000Z')).toBe('2026-12-06T10:00:00.000Z'))
+test('parseState reads a missing since as null', () => expect(sinceOfState(undefined)).toBeNull())
+test('parseState reads a null since as null', () => expect(sinceOfState(null)).toBeNull())
+test('parseState reads a number since as null', () => expect(sinceOfState(1_000_000)).toBeNull())
+test('parseState reads an object since as null', () => expect(sinceOfState({ at: '2026-12-06T10:00:00.000Z' })).toBeNull())
+test('parseState reads an array since as null', () => expect(sinceOfState(['2026-12-06T10:00:00.000Z'])).toBeNull())
+
+test('parseBoard reads a row\'s since with the mapping of parseState: a string as it is, anything else null', () => {
+  const at = '2026-12-06T10:00:00.000Z'
+  expect(rowStateOf({ ...ENTRY, since: at })?.since).toBe(at)
+  expect(rowStateOf(ENTRY)?.since).toBeNull()
+  expect(rowStateOf({ ...ENTRY, since: 5 })?.since).toBeNull()
+  expect(rowStateOf({ ...ENTRY, since: { at } })?.since).toBeNull()
+  expect(rowStateOf({ ...ENTRY, since: [at] })?.since).toBeNull()
+})
+
 test('parseState declines a version 2 answer as newer', () => {
   expect(parseState(JSON.stringify({ version: 2, changes: [{ change: 'a', state: 'running' }] }))).toEqual({ isRead: false, why: 'newer' })
 })
@@ -134,61 +163,70 @@ test('parseState declines broken JSON as not JSON', () => {
   expect(parseState('{"version": 1, "changes": [{')).toEqual({ isRead: false, why: 'not-json' })
 })
 
-test('parseFlow reads version 1: its 17 stages with title, file, state, result, attempt, role and skills, and its next stage', () => {
-  const flow = valueOf(parseFlow(FLOW_STDOUT))
-  expect(flow.change).toBe('coordination-panels')
-  expect(flow.stages).toHaveLength(17)
+/** The state entry of a `state --change` answer for the stage ids `ids`, its `stageResults` the projection of `stdout`'s capture, through the parser. */
+const stateWithResults = (stdout: string, ids: string[]): StateEntry =>
+  valueOf(parseState(JSON.stringify({ version: 1, changes: [{ change: 'a', state: 'running', stages: ids, stageResults: resultsOfCapture(stdout, ids) }] })))
+const resultOf = (entry: StateEntry, id: string): PanelsStageResult | undefined => entry.stageResults?.find(s => s.id === id)
+
+test('parseState reads the capture\'s 15 stage results with title, file, state, result, attempt, role, skills, reason code and reason', () => {
+  const results = PANELS.stageResults ?? []
+  expect(results).toHaveLength(15)
+  expect(results.map(s => s.id)).toEqual(STAGES)
   // the title in the panel's language (D-19); the attempt is the capture's own
-  const attempt: unknown = JSON.parse(FLOW_STDOUT).stages[4].attempt
-  expect(flow.stages[4]).toMatchObject({ n: 5, id: 'proposal', title: 'Proposta', file: 'proposal.md', state: 'passed', result: 'passed', attempt, role: 'change-planner' })
-  expect(flow.stages[10]).toMatchObject({
+  const attempt: unknown = JSON.parse(FLOW_STDOUT).stages.find((s: { id: string }) => s.id === 'proposal').attempt
+  expect(resultOf(PANELS, 'proposal')).toMatchObject({ id: 'proposal', title: 'Proposta', file: 'proposal.md', state: 'passed', result: 'passed', attempt, role: 'change-planner' })
+  expect(resultOf(PANELS, 'implementation')).toEqual({
     id: 'implementation',
+    title: 'Implementação',
     file: null,
     state: 'pending',
     result: null,
     attempt: null,
     role: 'tdd-implementer',
     skills: ['test-driven-development', 'systematic-debugging'],
+    reasonCode: 'tasks-pending',
+    reason: '12 tarefas pendentes (4.1, 4.2, 4.3, 4.9, 5.1, 5.2, 5.3, 5.4, 5.9, 6.1, 6.2, 6.9)',
   })
-  expect(flow.next).toMatchObject({ stage: 'implementation', role: 'tdd-implementer' })
 })
 
-test('parseFlow reads a not-applicable stage with its reason, in the panel\'s language', () => {
-  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT))
-  const reason: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).stages[2].reasonText
+test('parseState reads a not-applicable stage\'s reason as the state prints it, in pt-BR', () => {
+  const entry = stateWithResults(FLOW_NOT_APPLICABLE_STDOUT, STAGES)
+  const reason: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).stages.find((s: { id: string }) => s.id === 'mockup').reasonText
   expect(reason).toBe('a change já tinha passado da etapa proposta quando esta etapa chegou')
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', state: 'not-applicable', reason })
-  expect(flow.stages[8]).toMatchObject({ id: 'readiness', attempt: 2 })
+  expect(resultOf(entry, 'mockup')).toMatchObject({ id: 'mockup', state: 'not-applicable', reason })
+  expect(resultOf(entry, 'readiness')).toMatchObject({ id: 'readiness', attempt: 2 })
 })
 
-test('parseFlow reads a not-applicable stage with its reason, in English', () => {
-  const flow = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT_EN))
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
+test('parseState reads a not-applicable stage\'s reason as the state prints it, in English', () => {
+  const entry = stateWithResults(FLOW_NOT_APPLICABLE_STDOUT_EN, STAGES)
+  expect(resultOf(entry, 'mockup')).toMatchObject({ id: 'mockup', title: 'Screen mock-up', state: 'not-applicable', reason: 'the change was already past the proposal when this stage arrived' })
 })
 
-test('parseFlow reads the next stage\'s reason in the panel\'s language', () => {
-  const next: unknown = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT).next.reasonText
-  expect(valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT)).next?.reason).toBe(next)
+/** The `stageResults` of the entry `parseState` reads from a `state --change` answer whose entry holds `stageResults` as given (absent when `undefined`). */
+const resultsOfState = (stageResults: unknown): StateEntry['stageResults'] => {
+  const entry: Record<string, unknown> = { change: 'a', state: 'running' }
+  if (stageResults !== undefined) entry.stageResults = stageResults
+  return valueOf(parseState(JSON.stringify({ version: 1, changes: [entry] }))).stageResults
+}
+
+test('parseState reads stageResults missing, null, a string, a number or an object as null; drops an item that is not an object; reads a missing or ill-typed field as its default', () => {
+  expect(resultsOfState(undefined)).toBeNull()
+  expect(resultsOfState(null)).toBeNull()
+  expect(resultsOfState('passed')).toBeNull()
+  expect(resultsOfState(3)).toBeNull()
+  expect(resultsOfState({ id: 'open' })).toBeNull()
+  expect(resultsOfState([])).toEqual([])
+  expect(resultsOfState(['open', 3, null, [], { id: 'open' }])).toEqual([
+    { id: 'open', title: '', file: null, state: '', result: null, attempt: null, role: '', skills: [], reasonCode: '', reason: '' },
+  ])
+  expect(resultsOfState([{ id: 5, title: 7, file: 1, state: [], result: {}, attempt: '2', role: null, skills: 'x', reasonCode: 4, reason: false }])).toEqual([
+    { id: '', title: '', file: null, state: '', result: null, attempt: null, role: '', skills: [], reasonCode: '', reason: '' },
+  ])
+  expect(resultsOfState([{ id: 'a', skills: ['x', 2, 'y'], attempt: 2, file: 'f.md' }])?.[0]).toMatchObject({ id: 'a', skills: ['x', 'y'], attempt: 2, file: 'f.md' })
 })
 
-test('parseFlow of an answer with no titleText and no reasonText (an older devkit-openspec) reads title and reason', () => {
-  const json = JSON.parse(FLOW_NOT_APPLICABLE_STDOUT) as { stages: Record<string, unknown>[]; next: Record<string, unknown> }
-  const older = {
-    ...json,
-    stages: json.stages.map(({ titleText: _t, reasonText: _r, ...s }) => s),
-    next: (({ reasonText: _r, ...n }) => n)(json.next),
-  }
-  const flow = valueOf(parseFlow(JSON.stringify(older)))
-  expect(flow.stages[2]).toMatchObject({ id: 'mockup', title: 'Screen mock-up', reason: 'the change was already past the proposal when this stage arrived' })
-  expect(flow.next?.reason).toBe(String(json.next.reason))
-})
-
-test('parseFlow declines a version 2 answer as newer', () => {
-  expect(parseFlow(JSON.stringify({ version: 2, stages: [] }))).toEqual({ isRead: false, why: 'newer' })
-})
-
-test('parseFlow declines broken JSON as not JSON', () => {
-  expect(parseFlow('{"version": 1, "stages": [')).toEqual({ isRead: false, why: 'not-json' })
+test('parseBoard reads a row\'s state with stageResults null', () => {
+  expect(rowStateOf(ENTRY)?.stageResults).toBeNull()
 })
 
 // ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)
@@ -254,6 +292,78 @@ test('actingCount on the six boards of the fixture: the two stuck lines', () => 
   expect(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS })).toBe(2)
 })
 
+// ---------------------------------------------------------------- the counts over every board (panels-board-extras 1.1)
+
+const TWO_BOARDS = boardOf([
+  {
+    name: 'default',
+    archived: 3,
+    groups: {
+      inProgress: [{ id: 'a', machine: null }, { id: 'w', machine: null }, { id: 's', machine: 'avell' }, { id: 'u', machine: null }],
+      ready: [{ id: 'r1' }, { id: 'r2' }],
+      waiting: [{ id: 'x', waitsFor: 'a' }],
+      stuck: [{ id: 'k', reason: 'r' }],
+    },
+  },
+  { name: 'alpha', archived: 2, groups: { inProgress: [{ id: 'a', machine: null }], ready: [{ id: 'r1' }, { id: 'r3' }] } },
+])
+const TWO_BOARDS_STATES = { a: stateOf('a', 'running'), w: stateOf('w', 'waiting-for-owner') }
+
+test('owedIds holds every in-progress id whose state says the owner acts and every stuck id, each once', () => {
+  expect([...owedIds(TWO_BOARDS, TWO_BOARDS_STATES)].sort()).toEqual(['k', 'w'])
+})
+test('boardCounts: delivered sums two boards\' archived', () => {
+  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES).delivered).toBe(5)
+})
+test('boardCounts: working counts a running id, a never-read id and an id open on another machine', () => {
+  const board = boardOf([{ name: 'default', groups: { inProgress: [{ id: 'a', machine: null }, { id: 'u', machine: null }, { id: 's', machine: 'avell' }] } }])
+  expect(boardCounts(board, { a: stateOf('a', 'running') }).working).toBe(3)
+})
+test('boardCounts: working does not count a waiting-for-owner id', () => {
+  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') }).working).toBe(1)
+})
+test('boardCounts: working does not count a blocked id', () => {
+  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'blocked'), b: stateOf('b', 'running') }).working).toBe(1)
+})
+test('boardCounts: working counts an id in progress on two boards once', () => {
+  expect(boardCounts(TWO_BOARDS_ONE_ID, { a: stateOf('a', 'running'), b: stateOf('b', 'running') }).working).toBe(2)
+})
+test('boardCounts: working does not count an id running on one board and stuck on another', () => {
+  const board = boardOf([
+    { name: 'default', groups: { inProgress: [{ id: 'a', machine: null }] } },
+    { name: 'alpha', groups: { stuck: [{ id: 'a', reason: 'r' }] } },
+  ])
+  expect(boardCounts(board, { a: stateOf('a', 'running') })).toMatchObject({ working: 0, forYou: 1 })
+})
+test('boardCounts: forYou equals actingCount on the two-boards-one-id board and on the six boards of the fixture', () => {
+  const states = { a: stateOf('a', 'waiting-for-owner'), b: stateOf('b', 'running') }
+  expect(boardCounts(TWO_BOARDS_ONE_ID, states).forYou).toBe(actingCount(TWO_BOARDS_ONE_ID, states))
+  expect(boardCounts(FIXTURE_BOARD, { 'coordination-panels': PANELS }).forYou).toBe(actingCount(FIXTURE_BOARD, { 'coordination-panels': PANELS }))
+})
+test('boardCounts: inLine counts an id ready on two boards once', () => {
+  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES).inLine).toBe(3)
+})
+test('boardCounts: afterAnother counts an id waiting on two boards once', () => {
+  const board = boardOf([
+    { name: 'default', groups: { waiting: [{ id: 'x', waitsFor: 'a' }] } },
+    { name: 'alpha', groups: { waiting: [{ id: 'x', waitsFor: 'a' }, { id: 'y', waitsFor: 'a' }] } },
+  ])
+  expect(boardCounts(board, {}).afterAnother).toBe(2)
+})
+test('boardCounts: a board with no roadmap gives five zeros', () => {
+  expect(boardCounts(boardOf([]), {})).toEqual({ delivered: 0, working: 0, forYou: 0, inLine: 0, afterAnother: 0 })
+})
+test('boardCounts: the "Two boards" scenario of the spec delta', () => {
+  expect(boardCounts(TWO_BOARDS, TWO_BOARDS_STATES)).toEqual({ delivered: 5, working: 3, forYou: 2, inLine: 3, afterAnother: 1 })
+})
+
+test('the counts and who-owes labels read their figures in each language', () => {
+  expect(PT_BR.roadmap.counts(5, 3, 2, 3, 1)).toBe('entregues 5 · trabalhando 3 · esperando você 2 · na fila 3 · esperando outra change 1')
+  expect(EN.roadmap.counts(5, 3, 2, 3, 1)).toBe('delivered 5 · working 3 · waiting for you 2 · in line 3 · waiting on another change 1')
+  expect(PT_BR.roadmap.owes(2, 3)).toBe('quem deve: você (2) · agentes (3)')
+  expect(EN.roadmap.owes(2, 3)).toBe('who owes: you (2) · agents (3)')
+})
+
 const ONE_BOARD = boardOf([{ name: 'default', archived: 68, total: 86, groups: { inProgress: [{ id: 'a', machine: null }, { id: 's', machine: 'avell' }] } }])
 
 test('inProgressSum on one board is its in-progress lines, another machine\'s included', () => expect(inProgressSum(ONE_BOARD)).toBe(2))
@@ -277,6 +387,37 @@ test('archivedCut at 21: the first 20, one more', () => expect(archivedCut(ids(2
 test('inlineTitle lowers the first letter', () => expect(inlineTitle('Implementação')).toBe('implementação'))
 test('inlineTitle keeps the rest of the title', () => expect(inlineTitle('Mock-up de tela')).toBe('mock-up de tela'))
 test('inlineTitle of an empty title is empty', () => expect(inlineTitle('')).toBe(''))
+
+// ---------------------------------------------------------------- this machine's name (panels-board-extras 2.1)
+// Invariant: `machineOf` names a machine as `change-loop.mjs` names a claim's machine (the hostname up to its first dot, outside
+// characters made a dash, cut at 64), from the first line of the run's output; it gives none where the claim's rule falls back.
+
+test('the card labels name this machine and the Open press, in each language', () => {
+  expect([PT_BR.roadmap.thisMachine, PT_BR.roadmap.open]).toEqual(['esta máquina', 'Abrir'])
+  expect([EN.roadmap.thisMachine, EN.roadmap.open]).toEqual(['this machine', 'Open'])
+})
+
+test('machineOf: a name with a domain is cut at its first dot', () => {
+  expect(machineOf('mesa-7.local\n')).toBe('mesa-7')
+})
+test('machineOf: a bare name stays as it is', () => {
+  expect(machineOf('mesa-7\n')).toBe('mesa-7')
+})
+test('machineOf: a run of outside characters becomes one dash', () => {
+  expect(machineOf('mesa 7\n')).toBe('mesa-7')
+})
+test('machineOf: only the first line counts', () => {
+  expect(machineOf('mesa-7\nother\n')).toBe('mesa-7')
+})
+test('machineOf: an empty output, a blank line, a leading dot and a leading dash give none', () => {
+  expect(machineOf('')).toBeUndefined()
+  expect(machineOf('  \n')).toBeUndefined()
+  expect(machineOf('.local\n')).toBeUndefined()
+  expect(machineOf('-mesa\n')).toBeUndefined()
+})
+test('machineOf: a name of 70 letters is cut to its first 64', () => {
+  expect(machineOf(`${'a'.repeat(70)}\n`)).toBe('a'.repeat(64))
+})
 
 // ---------------------------------------------------------------- readPhases (D-3: as deliver-check.mjs reads tasks.md)
 
@@ -439,6 +580,11 @@ test('the two label tables have the same keys', () => {
 
 test('no label of either table is empty', () => {
   expect([...leaves(PT_BR, 'pt-BR'), ...leaves(EN, 'en')].filter(([, v]) => v.trim() === '').map(([p]) => p)).toEqual([])
+})
+
+test('the time labels read agora and now under a minute, then minutes, hours and days, in each language (change-state-time D-7)', () => {
+  expect([PT_BR.since.now, PT_BR.since.minutes(12), PT_BR.since.hours(5), PT_BR.since.days(2)]).toEqual(['agora', '12 min', '5 h', '2 d'])
+  expect([EN.since.now, EN.since.minutes(12), EN.since.hours(5), EN.since.days(2)]).toEqual(['now', '12 min', '5 h', '2 d'])
 })
 
 test('the label tables hold the five screens\' labels (D-7 to D-11)', () => {

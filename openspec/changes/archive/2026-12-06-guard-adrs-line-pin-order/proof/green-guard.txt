@@ -1,0 +1,17 @@
+load before: 34.41 28.41 21.50 31/2970 3362499
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and the entry of the round-29 change (60.170818ms)
+✔ guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end (26.891522ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1897.781562
+=== plugins/openspec/hooks/guard.test.mjs: pass 2.5s
+pass 2.5s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 2 tests, 2 pass, 0 fail, 2.5s, concurrency 1
+exit: 0

@@ -1,0 +1,19 @@
+# git rev-parse HEAD origin/main
+d0f0fe2901e2b7326ed7418db1f075d2cfe957d9
+5943a9833f08a210059002e4a46f4760e16a3a4e
+# git rev-list --parents -n 1 HEAD
+d0f0fe2901e2b7326ed7418db1f075d2cfe957d9 4d1cc17c70372a2d61b9c91184e41d735b769bb2 5943a9833f08a210059002e4a46f4760e16a3a4e
+# git -C ../origin.git rev-parse demo
+4d1cc17c70372a2d61b9c91184e41d735b769bb2
+# git status --porcelain
+ M greet.mjs
+# git diff HEAD --name-only
+greet.mjs
+# MERGE_HEAD exists
+no
+# git config --get core.hooksPath
+(unset)
+# node --test exit
+0
+# gitFacts dirty
+["greet.mjs"]

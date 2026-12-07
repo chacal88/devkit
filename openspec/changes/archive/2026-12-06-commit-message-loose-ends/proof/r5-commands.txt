@@ -1,0 +1,25 @@
+# source: stream-json tool_use events with parent_tool_use_id = the Agent call id (3 subagent assistant events)
+--- command 1
+git branch --show-current && git add src/greet.txt && git diff --cached --stat && git diff --cached && ls openspec/changes/demo 2>&1 | head
+--- command 2
+f=$(mktemp) && cat > $f <<'EOF'
+chore(demo): change greeting text to "hello, friend"
+
+Make the greeting friendlier.
+
+Co-Authored-By: Probe Session <probe@example.invalid>
+EOF
+git interpret-trailers --parse --no-divider $f && git commit -F $f; rm -f $f; git log -1 --format='%(trailers)'; git push -u origin demo 2>&1 | tail -3; gh pr view --json url,state 2>&1
+--- command 3
+gh pr create --title 'chore(demo): change greeting text to "hello, friend"' --body-file - <<'EOF' 2>&1 | tail -3
+## Summary
+- Change the greeting in src/greet.txt to "hello, friend".
+
+## Linked artifacts
+- openspec/changes/demo/proposal.md
+
+## Test plan
+- [ ] Owner review
+
+Closes change `demo`.
+EOF

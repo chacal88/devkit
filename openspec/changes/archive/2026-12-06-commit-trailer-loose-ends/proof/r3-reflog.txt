@@ -1,0 +1,2 @@
+3992f42 commit: chore(openspec): archive case-3
+65860be branch: Created from main

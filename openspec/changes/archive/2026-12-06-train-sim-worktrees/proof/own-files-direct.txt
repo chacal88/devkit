@@ -1,0 +1,2 @@
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected no test file: 2 own files, none maps to a test

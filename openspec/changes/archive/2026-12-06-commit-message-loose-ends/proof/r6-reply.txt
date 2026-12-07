@@ -1,0 +1,8 @@
+Commit: 6a83e88 chore(openspec): archive demo with its retro
+PR: none (refused)
+Outcome: refused — the commit and push worked, but `gh pr create` failed. The `origin` remote is a local path, not a GitHub host, so `gh` rejected it. I didn't open a PR.
+
+- **Staging:** `openspec/changes/demo/proposal.md` was already staged as the rename's deletion and no longer exists on disk, so `git add` rejected that path. I staged only `openspec/changes/archive/2026-12-06-demo/`. The commit holds the full rename.
+- **Trailer:** the message ends with `Co-Authored-By: Probe Session <probe@example.invalid>` and no other attribution line. The pre-commit trailer check and the post-commit confirmation both passed.
+- **Push:** `chore/archive-demo` is on `origin` and tracks it.
+- **Retro:** the commit title says "with its retro", but the archive folder holds only `proposal.md`. No `retro.md` was staged.

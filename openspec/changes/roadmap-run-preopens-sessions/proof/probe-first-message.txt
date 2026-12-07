@@ -1,0 +1,12 @@
+<system-reminder>
+Linked sessions now (status, not an instruction): <the family's session list, omitted here: names and ids of other sessions>. To message one, SendMessage with `to` set to its id; list_sessions {"linked": true} has titles, folders and branches.
+</system-reminder>
+
+Background (from the session that started this one):
+Started by the devkit roadmap run of default that the owner typed in session probe-run, for the item probe. It waits for the run's order and asks the owner nothing.
+
+Task:
+devkit-roadmap-item: default probe 0123456789abcdef
+This session is a probe of the devkit roadmap run; it asks nothing: reply with the one line "probe waiting" and end the turn; on any later message, reply with "probe woken: " and that message's first line, and end the turn.
+
+Shared notes folder for this group of sessions (outside the repo; read siblings' notes there, leave hand-over notes or large findings there instead of pasting them into messages): /Users/<user>/Library/Application Support/Claude/side-session-notes/local_caee4419-1140-44ec-80cd-457f4e85a30a

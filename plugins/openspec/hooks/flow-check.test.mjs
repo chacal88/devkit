@@ -116,8 +116,9 @@ const INSTALL = join(HERE, '..', 'skills', 'devkit', 'scripts', 'install-schemas
 
 const DEVKIT_STAGES = ['requirements', 'mockup', 'decisions', 'proposal', 'specs', 'design', 'tasks', 'readiness',
   'approval', 'unit-tests', 'e2e-tests', 'evidence', 'review', 'retro'];
-// Invariant (T-1, schema, flow-check.test.mjs): the short script declares neither the plan review, nor the design, nor the stages the full script alone runs (mock-up, decisions).
-const LITE_STAGES = DEVKIT_STAGES.filter((s) => !['design', 'readiness', 'approval', 'mockup', 'decisions'].includes(s));
+// Invariant (T-1, schema, flow-check.test.mjs): the short script declares neither the plan review, nor the design, nor the stages the full script alone runs (mock-up, decisions);
+// it keeps the owner's `approval` after `tasks` (lite-plan-approval, flow version 3).
+const LITE_STAGES = DEVKIT_STAGES.filter((s) => !['design', 'readiness', 'mockup', 'decisions'].includes(s));
 const STAGES_OF = { devkit: DEVKIT_STAGES, 'devkit-lite': LITE_STAGES };
 
 const run = (cwd, cmd, ...args) => {
@@ -154,7 +155,8 @@ test('flow-check schema: AC-8 a new devkit-lite change lists the short script', 
   const { y } = schemaProject();
   const ids = y.artifacts.map((a) => a.id);
   assert.deepEqual(ids, LITE_STAGES);
-  for (const gone of ['readiness', 'approval', 'design']) assert.ok(!ids.includes(gone), `no ${gone}`);
+  for (const gone of ['readiness', 'design']) assert.ok(!ids.includes(gone), `no ${gone}`);
+  assert.equal(ids.indexOf('approval'), ids.indexOf('tasks') + 1, 'the approval follows the tasks');
   assert.deepEqual(y.applyRequires, ['tasks']);
 });
 
@@ -2063,7 +2065,7 @@ test('stage-roles flow declaration: both shipped declarations carry no shipped k
 test('stage-roles flow declaration: the lite status lists no mock-up and no decisions, read live through OpenSpec', () => {
   const { y } = schemaProject();
   const ids = y.artifacts.map((a) => a.id);
-  assert.deepEqual(ids, ['requirements', 'proposal', 'specs', 'tasks', 'unit-tests', 'e2e-tests', 'evidence', 'review', 'retro']);
+  assert.deepEqual(ids, ['requirements', 'proposal', 'specs', 'tasks', 'approval', 'unit-tests', 'e2e-tests', 'evidence', 'review', 'retro']);
   assert.ok(!ids.includes('mockup') && !ids.includes('decisions'));
 });
 
@@ -2599,6 +2601,54 @@ test('run-status-bar AC-3 helper: appliedStages is null for an archived change, 
   assert.notEqual(appliedStages(synth(), FLOW_DEVKIT), null, 'a current change');
 });
 
+// change-state-stage-results (design D-1, D-2): the results the state command carries for the stages `appliedStages` lists.
+const RESULT_KEYS = ['id', 'title', 'file', 'state', 'result', 'attempt', 'role', 'skills', 'reasonCode', 'reason'];
+const resultsOf = (facts, flow, lang = 'en') => FC.stageResultsOf(facts, computeFlow(facts, flow, {}), flow, lang);
+
+// Invariant (F1, checker, flow-check.test.mjs): no results where no stages are listed.
+test('stageResultsOf is null for an archived change, no flow and a previous-script change (change-state-stage-results AC-3)', () => {
+  const archived = synth({}, { archived: true });
+  assert.equal(FC.stageResultsOf(archived, computeFlow(archived, FLOW_DEVKIT, {}), FLOW_DEVKIT, 'en'), null, 'archived');
+  const noFlow = synth();
+  assert.equal(FC.stageResultsOf(noFlow, computeFlow(noFlow, null, {}), null, 'en'), null, 'no flow');
+  const previous = synth({ requirements: { header: null } });
+  assert.equal(FC.stageResultsOf(previous, computeFlow(previous, FLOW_DEVKIT, {}), FLOW_DEVKIT, 'en'), null, 'previous script');
+  assert.notEqual(resultsOf(synth(), FLOW_DEVKIT), null, 'a current change');
+});
+
+// Invariant (F2): the results are those of appliedStages' ids, in flow order.
+test('stageResultsOf keeps appliedStages\' ids in flow order: a header not-applicable stage kept, a rule-flagged stage left out (change-state-stage-results AC-1)', () => {
+  const flow = unshippedFlow(['readiness']);
+  const facts = synth({ mockup: null, decisions: null, readiness: null, 'unit-tests': null, 'e2e-tests': null, design: { result: 'not-applicable' } },
+    { skipped: ['specs'], flags: [], settings: {} });
+  const results = resultsOf(facts, flow);
+  assert.deepEqual(results.map((r) => r.id), appliedStages(facts, flow));
+  assert.equal(results.some((r) => r.id === 'specs'), false, 'a skipped stage is left out');
+  assert.equal(results.find((r) => r.id === 'design').state, 'not-applicable', 'the header not-applicable stage is kept');
+  const all = synth({}, { flags: ['ui'], settings: { 'tests.unit': 'npm test', 'tests.e2e': 'npm run e2e' } });
+  assert.deepEqual(resultsOf(all, FLOW_DEVKIT).map((r) => r.id), FLOW_DEVKIT.stages.map((s) => s.id), 'nothing flagged: the whole flow');
+});
+
+// Invariant (F3): the one mapping, from inLanguage's stages.
+test('stageResultsOf maps inLanguage\'s stages to the ten fields, titleText as title and reasonText as reason, in pt-BR and in en (change-state-stage-results AC-1, AC-2)', () => {
+  const facts = synth({ review: { result: 'failed' }, retro: null });
+  const report = computeFlow(facts, FLOW_DEVKIT, {});
+  for (const lang of ['pt-BR', 'en']) {
+    const said = FC.inLanguage(report, FLOW_DEVKIT, lang).stages;
+    const results = FC.stageResultsOf(facts, report, FLOW_DEVKIT, lang);
+    assert.equal(results.length, said.length, lang);
+    results.forEach((r, i) => {
+      assert.deepEqual(Object.keys(r), RESULT_KEYS, `${lang} ${r.id}: the keys, in order`);
+      const s = said[i];
+      assert.deepEqual(r, { id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText }, `${lang} ${r.id}`);
+    });
+  }
+  const pt = FC.stageResultsOf(facts, report, FLOW_DEVKIT, 'pt-BR');
+  const en = FC.stageResultsOf(facts, report, FLOW_DEVKIT, 'en');
+  assert.notEqual(pt.find((r) => r.id === 'open').title, en.find((r) => r.id === 'open').title, 'the title follows the language');
+  assert.equal(pt.find((r) => r.id === 'review').state, en.find((r) => r.id === 'review').state, 'the state is the same');
+});
+
 // ---------------------------------------------------------------- stage-ceiling-consecutive: the ceiling counts failures in a row
 
 // A committed devkit change `feat` whose `stage` file is in no commit before the first take (liveChange commits every
@@ -3052,7 +3102,7 @@ test('readiness-after-plan-fix AC-4 flow-check: the fix hands the readiness agai
   }
   const root = gitRepo({ config: 'schema: devkit-lite\n' });
   const schemas = join(root, 'openspec', 'schemas');
-  const lite = JSON.parse(readFileSync(join(schemas, 'devkit-lite', 'flow.json'), 'utf8'));
+  const lite = JSON.parse(readFileSync(join(schemas, 'devkit-lite', 'flows', '2.json'), 'utf8'));
   const readiness = { ...JSON.parse(readFileSync(join(schemas, 'devkit', 'flow.json'), 'utf8')).stages.find((s) => s.id === 'readiness'), staleAfter: ['proposal', 'specs', 'tasks'] };
   lite.stages.splice(lite.stages.findIndex((s) => s.id === 'tasks') + 1, 0, readiness);
   for (const f of ['flow.json', join('flows', '2.json')]) writeFileSync(join(schemas, 'devkit-lite', f), JSON.stringify(lite, null, 2));
@@ -3174,4 +3224,77 @@ test('coordinator-loop-fixes AC-18 T128 flow-check: the own branch not advanced,
 test('coordinator-loop-fixes AC-18 T129 flow-check: an advanced branch of a change not delivered, or in plan mode, does not switch', () => {
   assert.equal(advancedChange({ left: ['1.2'] }).facts.postMerge, false, 'a task left unticked on the base');
   assert.equal(advancedChange({ ship: 'plan' }).facts.postMerge, false, 'plan mode');
+});
+
+// ---- lite-plan-approval T1 to T3 (D-4): the owner's approval stage of the short script's flow version 3
+// Invariant (AC-1, AC-4, AC-5): a `devkit-lite` change on flow 3 stops at `approval` (owner-pending) once the tasks pass; its approval is stale when the
+// plan files changed after the owner approved them, before the start (the mtime rule) and after it (the recorded plan digest), and a tick or evidence.md
+// is no plan edit; a change on flow 1 or 2 has no approval stage. Layer: the flow readout (`collectFlow`, `computeFlow`). Suite: flow-check.
+function liteFlowChange({ pin = 'x-devkit-flow: 3\n', tasks = '# Tasks\n\n- [ ] 1.1 a\n- [ ] 1.2 b\n', approval = null } = {}) {
+  const root = gitRepo({ config: 'schema: devkit-lite\n' });
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const text = (id, body = `# ${id}\n`) => `<!-- devkit-stage ${id} result=passed attempt=1 commit=${c0} -->\n${body}`;
+  put(root, Object.fromEntries(Object.entries({
+    '.openspec.yaml': `schema: devkit-lite\n${pin}`, 'requirements.md': text('requirements'), 'proposal.md': text('proposal'),
+    'specs/s/spec.md': text('specs'), 'tasks.md': text('tasks', tasks),
+  }).map(([f, b]) => [`openspec/changes/feat/${f}`, b])));
+  commitAll(root, 'a devkit-lite change, planned');
+  const dir = join(root, 'openspec', 'changes', 'feat');
+  const approve = (status = 'APPROVED') => {
+    put(root, { 'openspec/changes/feat/approval.md': `<!-- devkit-stage approval result=passed attempt=1 commit=${c0} -->\n# Plan approval: feat\n\n- Status: ${status}\n- Plan: ${DC.planDigest(dir)}\n- Date: 2026-12-06\n` });
+    commitAll(root, 'the owner approves the plan');
+  };
+  if (approval) approve();
+  const report = () => { const { facts, flow } = collectFlow(root, 'feat', { openspec: fakeOpenspec(root, 'feat', 'devkit-lite') }); return { flow, r: computeFlow(facts, flow, {}) }; };
+  return { root, dir, c0, approve, report };
+}
+
+test('lite-plan-approval T1 flow-check: a flow 3 lite change stops at the approval after the tasks, and goes on to the implementation once it is recorded', () => {
+  const c = liteFlowChange();
+  const { flow, r } = c.report();
+  assert.equal(flow.script, 'devkit-lite');
+  assert.equal(flow.version, 3);
+  const ids = r.stages.map((s) => s.id);
+  assert.equal(ids.indexOf('approval'), ids.indexOf('tasks') + 1, 'the approval follows the tasks');
+  assert.equal(r.next, null);
+  assert.deepEqual([r.end.state, r.end.stage, r.end.reasonCode], ['waiting-for-owner', 'approval', 'owner-pending']);
+  c.approve();
+  const done = c.report().r;
+  assert.equal(stageOf(done, 'approval').state, 'passed');
+  assert.equal(done.next?.stage, 'implementation');
+});
+
+test('lite-plan-approval T2 flow-check: a plan edit after the approval makes it stale, before the start by the mtime rule and after it by the plan digest', () => {
+  // before the start: the approval file is older than a plan file
+  const before = liteFlowChange({ approval: true });
+  assert.equal(stageOf(before.report().r, 'approval').state, 'passed');
+  const old = new Date(Date.now() - 60000);
+  utimesSync(join(before.dir, 'approval.md'), old, old);
+  const stale = before.report().r;
+  assert.deepEqual([stageOf(stale, 'approval').state, stageOf(stale, 'approval').reasonCode], ['stale', 'stale-plan']);
+  assert.deepEqual([stale.end.state, stale.end.stage, stale.end.reasonCode], ['waiting-for-owner', 'approval', 'approval-stale']);
+  // after the start: a tick is no plan edit, a proposal edit is
+  const c = liteFlowChange({ approval: true });
+  const tasks = readFileSync(join(c.dir, 'tasks.md'), 'utf8');
+  put(c.root, { 'openspec/changes/feat/tasks.md': tasks.replace('- [ ] 1.1', '- [x] 1.1') });
+  commitAll(c.root, 'a tick');
+  assert.equal(stageOf(c.report().r, 'approval').state, 'passed', 'a tick');
+  put(c.root, { 'openspec/changes/feat/evidence.md': `<!-- devkit-stage evidence result=passed attempt=1 commit=${c.c0} -->\n# evidence\n` });
+  commitAll(c.root, 'evidence');
+  assert.equal(stageOf(c.report().r, 'approval').state, 'passed', 'evidence.md');
+  put(c.root, { 'openspec/changes/feat/proposal.md': `<!-- devkit-stage proposal result=passed attempt=1 commit=${c.c0} -->\n# edited after the approval\n` });
+  commitAll(c.root, 'a plan revision');
+  const revised = c.report().r;
+  assert.deepEqual([stageOf(revised, 'approval').state, stageOf(revised, 'approval').reasonCode], ['stale', 'plan-revised']);
+  assert.deepEqual([revised.end.state, revised.end.stage, revised.end.reasonCode], ['waiting-for-owner', 'approval', 'approval-stale']);
+});
+
+test('lite-plan-approval T3 flow-check: a flow 2 lite change and an unpinned one have no approval stage', () => {
+  for (const [label, pin] of [['flow 2', 'x-devkit-flow: 2\n'], ['unpinned', '']]) {
+    const c = liteFlowChange({ pin });
+    const { flow, r } = c.report();
+    assert.ok(!flow.stages.some((s) => s.id === 'approval'), label);
+    assert.ok(!r.stages.some((s) => s.id === 'approval'), label);
+    assert.equal(r.next?.stage, 'implementation', label);
+  }
 });

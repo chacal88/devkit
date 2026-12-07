@@ -1,0 +1,71 @@
+# git diff --name-only origin/main; git status --short; git diff origin/main --stat -- docs/adr at 2bcfe2d418ef161a30cd187bbcdb7b3218020ceb
+# note: origin/main has moved past this branch (the merge base is 31ca6385a633484dc91defc722f0a65af511c28b), so the literal command also lists the paths main changed since; the branch own scope is the merge-base form below
+## git diff --name-only origin/main: 265 paths, not listed (they include main's own later changes)
+## git diff --name-only 31ca6385a633484dc91defc722f0a65af511c28b (the branch against its merge base with origin/main)
+docs/adr/0053-change-state-stage-results.md
+docs/conventions.md
+docs/openspec-flow.md
+openspec/changes/change-state-stage-results/.openspec.yaml
+openspec/changes/change-state-stage-results/decisions.md
+openspec/changes/change-state-stage-results/design.md
+openspec/changes/change-state-stage-results/proof/gate-1.txt
+openspec/changes/change-state-stage-results/proof/real-run-board.txt
+openspec/changes/change-state-stage-results/proof/real-run-capture.txt
+openspec/changes/change-state-stage-results/proof/real-run-state.txt
+openspec/changes/change-state-stage-results/proof/red-1.txt
+openspec/changes/change-state-stage-results/proof/red-2.txt
+openspec/changes/change-state-stage-results/proposal.md
+openspec/changes/change-state-stage-results/release.md
+openspec/changes/change-state-stage-results/requirements.md
+openspec/changes/change-state-stage-results/reviews/adr-reviewer.md
+openspec/changes/change-state-stage-results/specs/change-state/spec.md
+openspec/changes/change-state-stage-results/specs/devkit-panel/spec.md
+openspec/changes/change-state-stage-results/specs/roadmap-coordination/spec.md
+openspec/changes/change-state-stage-results/tasks.md
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+plugins/openspec/hooks/change-loop.mjs
+plugins/openspec/hooks/change-state-stages.test.mjs
+plugins/openspec/hooks/flow-check.mjs
+plugins/openspec/hooks/flow-check.test.mjs
+plugins/openspec/hooks/roadmap-board.test.mjs
+plugins/panel/README.md
+plugins/panel/hooks/change-panel.ts
+plugins/panel/hooks/document-screen.ts
+plugins/panel/hooks/fixtures/flow.ts
+plugins/panel/hooks/fixtures/real-run.ts
+plugins/panel/hooks/fixtures/state.ts
+plugins/panel/hooks/model.test.tsx
+plugins/panel/hooks/model.ts
+plugins/panel/hooks/panel.test.tsx
+plugins/panel/hooks/reads.ts
+plugins/panel/hooks/register.tsx
+plugins/panel/hooks/screens.test.tsx
+plugins/panel/hooks/stage-detail.ts
+plugins/panel/types/index.d.ts
+## git status --short
+ M docs/conventions.md
+ M docs/openspec-flow.md
+ M openspec/changes/change-state-stage-results/tasks.md
+ M plugins/panel/README.md
+ M plugins/panel/hooks/change-panel.ts
+ M plugins/panel/hooks/document-screen.ts
+ M plugins/panel/hooks/fixtures/flow.ts
+ M plugins/panel/hooks/model.test.tsx
+ M plugins/panel/hooks/model.ts
+ M plugins/panel/hooks/panel.test.tsx
+ M plugins/panel/hooks/reads.ts
+ M plugins/panel/hooks/register.tsx
+ M plugins/panel/hooks/screens.test.tsx
+ M plugins/panel/hooks/stage-detail.ts
+ M plugins/panel/types/index.d.ts
+?? openspec/changes/change-state-stage-results/proof/real-run-capture.txt
+?? openspec/changes/change-state-stage-results/proof/red-2.txt
+?? plugins/panel/hooks/fixtures/real-run.ts
+## git diff origin/main --stat -- docs/adr
+ docs/adr/0053-change-state-stage-results.md | 103 +++++++++++++++++++++++++++++++++
+ 1 file changed, 103 insertions(+)
+## git diff 31ca6385a633484dc91defc722f0a65af511c28b --stat -- docs/adr
+ docs/adr/0053-change-state-stage-results.md | 103 +++++++++++++++++++++++++++++++++
+ 1 file changed, 103 insertions(+)
+# exit 0

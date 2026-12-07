@@ -1,0 +1,16 @@
+$ openspec validate --strict
+Change 'tick-firing-in-another-folder' is valid
+$ claude plugin validate .
+claude:5: permission denied: 
+exit 126
+$ gen-catalog --check
+exit 0
+$ /Users/kauesantos/.nvm/versions/node/v22.22.0/bin/claude plugin validate .
+Validating marketplace manifest: /Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/.claude-plugin/marketplace.json
+
+⚠ Found 1 warning:
+
+  ❯ plugins[5] plugin.json → types: Unknown field 'types'. Claude Code ignores it at load time.
+
+✔ Validation passed with warnings
+exit 0

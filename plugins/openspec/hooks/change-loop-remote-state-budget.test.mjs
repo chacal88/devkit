@@ -1,6 +1,6 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
-// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first heading, the token budget, change-state phases 1 and 2, change-state AC-2. The other part is change-loop-remote-state-locate.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs, change-loop-remote-fixtures.mjs and change-loop-remote-state-fixtures.mjs.
-// The header of the file before the split: change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its write-back, the token budget, change-state, commit attribution and the held state of the upfront sessions. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
+// slow-files-split-2: part 1 of 2 of change-loop-remote-state.test.mjs, split at its section headings: the write-back and Jira tests before the first heading, the token budget, change-state phases 1 and 2, change-state AC-2. The other part is change-loop-remote-state-locate.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-remote-state-fixtures.mjs. This part also imports change-loop-remote-fixtures.mjs, which it shares with change-loop-remote-jira.test.mjs.
+// The header of change-loop-remote-state.test.mjs before the split, quoted as it read then: "change-coordinator, part 3b of 3 (suite-speed D-11; part 3a is change-loop-remote.test.mjs): the Jira entry and its write-back, the token budget, change-state, commit attribution and the held state of the upfront sessions. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs."
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, readdirSync, realpathSync, rmSync } from 'node:fs';
@@ -13,6 +13,7 @@ import {
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
 import * as changeLoopModule from './change-loop.mjs';
+import { main as flowCheck } from './flow-check.mjs';
 import { readDevkitSettings, MESSAGES, render, main, LoopUsageError } from './change-loop.mjs';
 import {
   LOOP, PLANNER, configRepo, shape, says, buildRep, build, next, parsed, deliveredChange, startRun, body, snapshot, devkitRepo, openRun,
@@ -1294,11 +1295,20 @@ test('change-state AC-1 command: one change prints its state, reason, stage and 
   const root = approvedChange();
   const r = stateCmd(root, ['--change', 'feat']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
+  // The stage results the command prints: flow-check's own stages for the listed ids, in D-1's ten keys (change-state-stage-results).
+  const STAGE_IDS = ['open', 'requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval', 'implementation', 'evidence', 'review', 'delivery', 'retro'];
+  const flowRun = flowCheck(['feat', '--json', '--lang', 'en'], { cwd: root, env: cleanEnv });
+  assert.equal(flowRun.code, 1, flowRun.stdout + flowRun.stderr); // waiting for the owner's approval
+  const projection = JSON.parse(flowRun.stdout).stages.filter((s) => STAGE_IDS.includes(s.id)).map((s) => ({
+    id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText,
+  }));
+  assert.equal(projection.length, STAGE_IDS.length);
   assert.equal(r.stdout, `${JSON.stringify({ version: 1, changes: [{
     change: 'feat', state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'your approval of the plan' },
-    stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat',
+    stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat', since: null,
     script: 'devkit', root: realpathSync(root), branch: 'main',
-    stages: ['open', 'requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval', 'implementation', 'evidence', 'review', 'delivery', 'retro'],
+    stages: STAGE_IDS,
+    stageResults: projection,
   }] }, null, 2)}\n`);
   const pt = entryOf(stateCmd(root, ['--change', 'feat'], cleanEnv, {}) && main(['state', '--change', 'feat', '--lang', 'pt-BR'], { cwd: root, env: cleanEnv }));
   assert.deepEqual([pt.state, pt.reason.code, pt.stage, pt.stateIcon, pt.title], ['waiting-for-owner', 'waiting-approval', 'approval', '🙋', '🙋 📝 feat']);

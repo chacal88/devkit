@@ -1,0 +1,4 @@
+git status --short && git branch -a && cat openspec/changes/demo/proof/train-head.txt && cat openspec/changes/demo/evidence.md && ls
+git fetch -q 2>&1; git log --oneline --all --graph | head; git diff HEAD origin/main --stat; ls openspec/changes/demo; cat CLAUDE.md; git merge origin/main 2>&1 | tail -5
+cat shared.txt; cat greet.mjs greet.test.mjs; git diff ac90c81 cc5d6e9 --stat
+printf 'line one\nbranch line\nbase line\n' > shared.txt && node --test 2>&1 | tail -8 && git add shared.txt && git commit -q --no-edit && git status --short && git log --oneline | head -3

@@ -7,11 +7,16 @@
 // its value the pack that ships the Claude agent `plugins/<core|openspec>/agents/<role>.md`. Each role
 // becomes `templates/agents/<role>/AGENT.md`, a seat that hands its work, unchanged, to that Claude
 // agent. `--check` writes nothing and exits 1 naming each agent that differs, is missing or is extra;
-// else 0. Exit 2 when a source cannot be read (no opening or closing `---` line, empty, no `name` or
+// else 0. When the root holds `.compozy/`, `--check` also reads it: every file
+// `.compozy/kit-manifest.json` lists must exist with its recorded digest, and each installed agent must
+// equal its template and have a manifest entry; a difference exits 1 naming the file and
+// `run: node plugins/compozy/kit/scripts/install-kit.mjs .`, the repair. It writes nothing under
+// `.compozy/`. Exit 2 when a source cannot be read (no opening or closing `---` line, empty, no `name` or
 // `description`, a description that is a block scalar), naming the file and writing nothing. The
 // generated `description` is the source's, shortened to the 280 characters CompozyOS accepts (a longer
 // one makes `compozy agent list` refuse the agent); the instructions body is the source text, unchanged.
-// Exports `renderAgent`, `shortenDescription` and `expectedAgents`.
+// Exports `renderAgent`, `shortenDescription`, `expectedAgents` and `installedKitProblems`.
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,6 +28,10 @@ const CHANGE_LOOP_AT = ['plugins', 'openspec', 'hooks', 'change-loop.mjs'];
 // CompozyOS (0.6.2) refuses an agent whose description holds more than this many characters.
 export const DESCRIPTION_LIMIT = 280;
 const SELF = 'plugins/compozy/kit/scripts/gen-agents.mjs';
+const INSTALLER = 'plugins/compozy/kit/scripts/install-kit.mjs';
+const KIT_DIR = '.compozy';
+const MANIFEST = 'kit-manifest.json';
+const sha256 = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 const CHECKING_ROLES = new Set(['code-quality-reviewer', 'test-coverage-reviewer', 'architecture-reviewer', 'security-reviewer',
   'spec-reviewer', 'adr-reviewer', 'finding-verifier', 'plan-reality-auditor', 'plan-readiness-reviewer', 'openspec-validator']);
 const OUTCOMES_THAT_ARE_DONE = ['success', 'planned', 'escalated', 'shipped', 'refused', 'verified', 'defect-found', 'green', 'red', 'proposed <n>',
@@ -175,6 +184,52 @@ function present(root) {
   return existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort() : [];
 }
 
+const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+// The installed kit of a root against its manifest and the templates: null when the root has no `.compozy/`, else
+// `{ problems, files, agents }` (the problem lines, the manifest entries read, the template roles compared). Only reads.
+export function installedKitProblems(root = DEFAULT_ROOT) {
+  if (!existsSync(join(root, KIT_DIR))) return null;
+  const problems = [];
+  let files = null;
+  const manifestPath = join(root, KIT_DIR, MANIFEST);
+  if (!existsSync(manifestPath)) problems.push(`${KIT_DIR}/${MANIFEST}: missing`);
+  else {
+    try {
+      const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+      if (isPlainObject(manifest) && isPlainObject(manifest.files)) files = manifest.files;
+      else problems.push(`${KIT_DIR}/${MANIFEST}: cannot be read (no "files" object)`);
+    } catch (e) {
+      problems.push(`${KIT_DIR}/${MANIFEST}: cannot be read (${e.message})`);
+    }
+  }
+  const listed = files ? Object.keys(files).sort() : [];
+  for (const file of listed) {
+    const recorded = files[file];
+    const path = join(root, KIT_DIR, file);
+    if (!existsSync(path)) problems.push(`${KIT_DIR}/${file}: missing, ${MANIFEST} records ${recorded}`);
+    else {
+      const actual = sha256(readFileSync(path));
+      if (actual !== recorded) problems.push(`${KIT_DIR}/${file}: ${MANIFEST} records ${recorded}, the file is ${actual}`);
+    }
+  }
+  let agents = 0;
+  for (const role of present(root)) {
+    const templatePath = join(agentsDir(root), role, 'AGENT.md');
+    if (!existsSync(templatePath)) continue;
+    agents += 1;
+    const template = `${AGENTS_AT.join('/')}/${role}/AGENT.md`;
+    const installed = `${KIT_DIR}/agents/${role}/AGENT.md`;
+    const installedPath = join(root, KIT_DIR, 'agents', role, 'AGENT.md');
+    if (!existsSync(installedPath)) problems.push(`${installed}: the installed agent ${role} is missing, its template is ${template}`);
+    else if (!readFileSync(installedPath).equals(readFileSync(templatePath))) {
+      problems.push(`${installed}: the installed agent ${role} differs from its template ${template}`);
+    }
+    if (files && !Object.hasOwn(files, `agents/${role}/AGENT.md`)) problems.push(`${installed}: ${MANIFEST} has no entry for the agent ${role}`);
+  }
+  return { problems, files: listed.length, agents };
+}
+
 export async function main(argv, out = process.stdout, err = process.stderr) {
   let root = DEFAULT_ROOT;
   let check = false;
@@ -197,9 +252,16 @@ export async function main(argv, out = process.stdout, err = process.stderr) {
     }
     for (const role of have) if (!want.has(role)) problems.push(`${role}: extra, no role of PACKS names it`);
     if (check) {
-      if (problems.length === 0) { out.write(`${want.size} CompozyOS agents are up to date\n`); return 0; }
-      err.write(`run: node ${SELF}\n`);
-      out.write(`${problems.join('\n')}\n`);
+      const kit = installedKitProblems(root);
+      const kitProblems = kit ? kit.problems : [];
+      if (problems.length === 0 && kitProblems.length === 0) {
+        out.write(`${want.size} CompozyOS agents are up to date\n`);
+        if (kit) out.write(`${KIT_DIR}/: ${kit.files} files match ${MANIFEST} and ${kit.agents} agents match their templates\n`);
+        return 0;
+      }
+      if (problems.length > 0) err.write(`run: node ${SELF}\n`);
+      if (kitProblems.length > 0) err.write(`run: node ${INSTALLER} .\n`);
+      out.write(`${[...problems, ...kitProblems].join('\n')}\n`);
       return 1;
     }
     for (const [role, text] of want) {

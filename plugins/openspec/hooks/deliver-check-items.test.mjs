@@ -9,14 +9,15 @@ import { tmpFolder } from './test-tmp.mjs';
 import {
   parseShip, parseMergeMethod, shipConfig, SHIP_MODES, shipMode, ShipConfigError, parseCommitLine, gitFacts, staleness, reviewsItem, tasksItem,
   parseTasks, readPhases, findingsItem, acceptanceItem, makeGh, fetchPr, prItem, checksItem, conversationItem, bodyItem, nextStep, readReviewMd,
-  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain,
+  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, planDigest, releaseNoteHash, criteriaIds, fencedLines, trainHeadRow, parseTrainRecord,
 } from './deliver-check.mjs';
+import * as DC from './deliver-check.mjs';
 import { findingLine, consolidate, outcomeOf, validateStage1 } from '../../core/skills/review-change/scripts/review-round.mjs';
 import { git, gitRepo, put, commitAll, proposalWith, fakeGh, check, shipRepo, runCli } from './test-fixtures.mjs';
 import {
   here, review, reviews, withReviews, base, head, mergeHistory, mergeMain, onlyOpenspec, s7, gateRow, ev, acRow, changeFiles, callGh, PR_FIELDS,
   OLD_FLAG, versionsOf, conversation, tick, devkitRepo, readinessHash, approvalMd, planRepo, reviewAt, fullEvidence, driveToReady, readyRepo,
-  committedChange, itemsOf, bothEvidenceCurrent, state, open, blocked, rejectedState, BOTH, withPr, pr5, who, assoc, thread, ann,
+  committedChange, itemsOf, bothEvidenceCurrent, state, open, blocked, rejectedState, BOTH, withPr, pr5, who, assoc, thread, ann, REL_CONFIG, NOTE_TEXT,
 } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -729,6 +730,14 @@ test('item 4: an unterminated fence hides every later line, and with no id befor
   const it = acceptanceItem(bare, 'feat');
   assert.equal(it.status, 'blocked');
   assert.match(it.reason, /no acceptance criteria ids found/);
+});
+
+test('item 4: criteriaIds reads no id from a numbered item, an indented item or a table row outside any fence', () => {
+  assert.deepEqual(criteriaIds('1. AC-3: x'), []);
+  assert.deepEqual(criteriaIds('  - AC-4: y'), []);
+  assert.deepEqual(criteriaIds('| AC-5 | x |'), []);
+  assert.deepEqual(criteriaIds('- AC-1: real'), ['AC-1']);
+  assert.deepEqual(criteriaIds(['1. AC-3: x', '  - AC-4: y', '| AC-5 | x |', '- AC-1: real'].join('\n')), ['AC-1']);
 });
 
 test('item 8: the quoted id is not asked in the body', () => {
@@ -1661,7 +1670,7 @@ test('stop-plan-approval: a change with a ticked task keeps running without appr
   assert.equal(planRepo().state().started, false);
 });
 
-test('stop-plan-approval: devkit-lite never gets this row, and its JSON has no approval object', () => {
+test('stop-plan-approval: devkit-lite on flow 1 or 2 never gets this row, and its JSON has no approval object', () => {
   const t = shipRepo();
   put(t.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [ ] 1.1 code\n' });
   const s = collectState(t.root, 'feat', { env: t.env });
@@ -1678,6 +1687,104 @@ test('stop-plan-approval: the CLI exits 1 with the summary and the approval obje
   assert.equal(j.summary, "waiting for the owner's plan approval");
   assert.equal(j.approval.ok, false);
   assert.match(runCli(t, ['feat']).out, /next: stop-plan-approval/);
+});
+
+// lite-plan-approval T5 (D-5). Invariant (AC-4, AC-5, AC-7): a `devkit-lite` change on flow version 3 stops at `stop-plan-approval` until approval.md records
+// the plan digest now (and the release note), before and after the first tick, with `readiness: null` and the JSON `approval` object; a change on flow 1 or 2
+// never gets the row. Layer: `collectState` and `nextStep`. Suite: deliver-check-items.
+const LITE3_PIN = { 'openspec/changes/feat/.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 3\n' };
+const liteThree = (opts) => {
+  const t = shipRepo(opts);
+  put(t.root, { ...LITE3_PIN, 'openspec/changes/feat/tasks.md': '## 1. First\n- [ ] 1.1 code\n' });
+  t.dir = join(t.root, 'openspec', 'changes', 'feat');
+  t.state = () => collectState(t.root, 'feat', { env: t.env });
+  t.approve = (extra = '') => put(t.root, { 'openspec/changes/feat/approval.md': `# Plan approval: feat\n\n- Status: APPROVED\n- Plan: ${planDigest(t.dir)}\n${extra}- Date: 2026-12-06\n- Owner's words: "Aprovo"\n` });
+  return t;
+};
+
+test('lite-plan-approval T5 stop-plan-approval: a flow 3 lite change with no approval.md stops, with readiness null, the plan digest and the file', () => {
+  const t = liteThree();
+  const s = t.state();
+  assert.equal(s.needsReadiness, false);
+  assert.equal(s.started, false);
+  const n = nextStep(s);
+  assert.equal(n.step, 'stop-plan-approval');
+  assert.equal(n.reason, 'no recorded owner approval');
+  assert.equal(n.readiness, null);
+  assert.equal(n.plan, planDigest(t.dir));
+  assert.equal(n.file, 'openspec/changes/feat/approval.md');
+  assert.equal('release' in n, false, 'a change with no note names none');
+  const report = buildReport(s);
+  assert.equal(report.approval.readiness, null);
+  assert.deepEqual(Object.keys(report.approval), ['status', 'recorded', 'readiness', 'plan', 'recordedPlan', 'ok']);
+  assert.equal(report.approval.ok, false);
+});
+
+test('lite-plan-approval T5 stop-plan-approval: a current approval.md lets implement start, and a plan edit asks again with its reason, before and after the start', () => {
+  const t = liteThree();
+  t.approve();
+  assert.equal(nextStep(t.state()).step, 'implement');
+  assert.equal(buildReport(t.state()).approval.ok, true);
+  put(t.root, { 'openspec/changes/feat/proposal.md': '# Proposal\n\nedited before any tick\n' });
+  const before = nextStep(t.state());
+  assert.equal(before.step, 'stop-plan-approval', 'before the start');
+  assert.equal(before.reason, 'plan changed after approval');
+  assert.equal(before.readiness, null);
+  t.approve();
+  put(t.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [x] 1.1 code\n- [ ] 1.2 more\n' });
+  const after = t.state();
+  assert.equal(after.started, true);
+  assert.equal(nextStep(after).step, 'stop-plan-approval', 'after the start the approval records a plan the files no longer match');
+  assert.equal(nextStep(after).reason, 'plan changed after approval');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: a tick and evidence.md leave the approval, and a started change with no approval.md stops too', () => {
+  const t = liteThree();
+  t.approve();
+  put(t.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [x] 1.1 code\n', 'openspec/changes/feat/evidence.md': '# Evidence\n' });
+  assert.equal(t.state().started, true);
+  assert.notEqual(nextStep(t.state()).step, 'stop-plan-approval');
+  const bare = liteThree();
+  put(bare.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [x] 1.1 code\n- [ ] 1.2 more\n' });
+  const n = nextStep(bare.state());
+  assert.equal(n.step, 'stop-plan-approval', 'no started exemption');
+  assert.equal(n.reason, 'no recorded owner approval');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: the release note is part of the approval, and the step names its hash', () => {
+  const t = liteThree({ extra: REL_CONFIG });
+  put(t.root, { 'openspec/changes/feat/release.md': NOTE_TEXT });
+  t.approve();
+  const n = nextStep(t.state());
+  assert.equal(n.step, 'stop-plan-approval');
+  assert.equal(n.reason, 'release note changed after approval');
+  assert.equal(n.release, releaseNoteHash(t.dir));
+  t.approve(`- Release note: ${releaseNoteHash(t.dir)}\n`);
+  assert.equal(nextStep(t.state()).step, 'implement');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: the CLI exits 1 with the approval object of a flow 3 lite change', () => {
+  const t = liteThree();
+  const r = runCli(t, ['feat', '--json']);
+  assert.equal(r.code, 1);
+  const j = JSON.parse(r.out);
+  assert.equal(j.next.step, 'stop-plan-approval');
+  assert.equal(j.next.readiness, null);
+  assert.equal(j.approval.ok, false);
+  assert.equal(j.summary, "waiting for the owner's plan approval");
+  t.approve();
+  assert.equal(JSON.parse(runCli(t, ['feat', '--json']).out).next.step, 'implement');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: a flow 1 or 2 lite change never gets the row and its JSON has no approval object', () => {
+  for (const pin of ['x-devkit-flow: 1\n', 'x-devkit-flow: 2\n', '']) {
+    const t = shipRepo();
+    put(t.root, { 'openspec/changes/feat/.openspec.yaml': `schema: devkit-lite\n${pin}`, 'openspec/changes/feat/tasks.md': '## 1. First\n- [ ] 1.1 code\n' });
+    const s = collectState(t.root, 'feat', { env: t.env });
+    assert.equal(s.approval, null, pin);
+    assert.notEqual(nextStep(s).step, 'stop-plan-approval', pin);
+    assert.equal('approval' in buildReport(s), false, pin);
+  }
 });
 
 test('approvalState: no file, a current file and a stale file', () => {
@@ -1859,4 +1966,80 @@ test('AC-4 no-mutual-staleness: control, a product commit in between does make t
   reviewAt(u.root, BOTH);
   productCommit(u);
   assert.equal(itemsOf(u)[1].status, 'open');
+});
+
+// ---------------------------------------------------------------- checker-fence-reader D-6: the fence rule
+
+// Invariant: the checkers read a fenced block as CommonMark reads one at the top level (checker-fence-reader D-1); each rule has its own case.
+// Layer: deliver-check.mjs's fence rule. Suite: this file.
+const L = (text) => [...fencedLines(text)];
+const ids = (text) => parseTasks(text).map((t) => t.id);
+const gatesTable = (...rows) => `### Gates\n| gate | command | result |\n|---|---|---|\n${rows.join('')}`;
+const trainRow = (result) => `| train head | \`node x\` | ${result} |\n`;
+
+test('checker-fence-reader AC-1 F1 an unclosed fence runs to the end of the text', () => {
+  assert.deepEqual(L('a\n```\nb\nc'), [2, 3, 4]);
+  assert.deepEqual(L('a\n```\nb\nc\n'), [2, 3, 4, 5]);
+});
+
+test('checker-fence-reader AC-1 F2 parseTasks counts no task or gate after an unclosed fence', () => {
+  assert.deepEqual(ids('## 1. A\n- [x] 1.1 a\n```\n- [ ] 1.2 b\n- [ ] 1.3 Gate: `node -e 0` green\n'), ['1.1']);
+});
+
+test('checker-fence-reader AC-1 F3 trainHeadRow reads no row after an unclosed fence, and no Gates heading inside one', () => {
+  assert.deepEqual(trainHeadRow(`${gatesTable(trainRow('fail: x'))}\`\`\`\n${trainRow('pass')}`, 'node x'), { row: 'red', paths: [], ranOn: null });
+  assert.deepEqual(trainHeadRow(`\`\`\`\n${gatesTable(trainRow('pass'))}`, 'node x'), { row: 'missing', paths: [] });
+});
+
+test('checker-fence-reader AC-1 F4 a train record with an unclosed fence is an error naming its line', () => {
+  const record = '<!-- devkit-train n=4 base=main result=passed -->\n# Train 4\n\n```text\nnever closed\n\n## Boarded\n';
+  assert.equal(parseTrainRecord(record).error, 'a fenced block opens at line 4 of the train record and never closes');
+});
+
+test('checker-fence-reader AC-2 F5 a run with text after it does not close a fence', () => {
+  assert.deepEqual(L('```\n```js\nx\n```\ny'), [1, 2, 3, 4]);
+  assert.deepEqual(ids('```\n``` x\n- [ ] 1.1 a\n```\n'), []);
+});
+
+test('checker-fence-reader AC-2 F6 a shorter run does not close a fence', () => {
+  assert.deepEqual(L('````\n```\nx\n````\ny'), [1, 2, 3, 4]);
+});
+
+test('checker-fence-reader AC-2 F7 the other character does not close a fence', () => {
+  assert.deepEqual(L('```\n~~~\nx\n```\ny'), [1, 2, 3, 4]);
+  assert.deepEqual(L('~~~\n```\nx\n~~~\ny'), [1, 2, 3, 4]);
+});
+
+test('checker-fence-reader AC-2 F8 a run indented 4 spaces does not close a fence', () => {
+  assert.deepEqual(L('```\n    ```\nx\n```\ny'), [1, 2, 3, 4]);
+});
+
+test('checker-fence-reader AC-2 F9 a longer run after 0 to 3 spaces closes a fence, trailing spaces and tabs and CRLF included', () => {
+  assert.deepEqual(L('```\nx\n`````\ny'), [1, 2, 3]);
+  assert.deepEqual(L('```\nx\n   ```  \ny'), [1, 2, 3]);
+  assert.deepEqual(L('```\nx\n```\t\ny'), [1, 2, 3]);
+  assert.deepEqual(L('a\r\n```\r\nb\r\n```\r\nc'), [2, 3, 4]);
+  assert.equal(DC.closesFence('````  ', { char: '`', len: 3 }), true);
+});
+
+test('checker-fence-reader AC-3 F10 an opening indented 4 spaces or a tab opens none, 3 spaces open', () => {
+  assert.deepEqual(L('    ```\n- [ ] 1.1 a\n'), []);
+  assert.deepEqual(ids('    ```\n- [ ] 1.1 a\n'), ['1.1']);
+  assert.deepEqual(L('\t```\nx'), []);
+  assert.deepEqual(L('   ```\nx\n```\ny'), [1, 2, 3]);
+});
+
+test('checker-fence-reader AC-3 F11 a backtick in a backtick info string opens no fence', () => {
+  assert.deepEqual(L('``` a`b\n- [ ] 1.1 a\n'), []);
+  assert.deepEqual(ids('``` a`b\n- [ ] 1.1 a\n'), ['1.1']);
+  assert.equal(DC.fenceOpening('``` a`b'), null);
+});
+
+test('checker-fence-reader AC-3 F12 a backtick in a tilde info string still opens a fence', () => {
+  assert.deepEqual(L('~~~ a`b\nx\n~~~\ny'), [1, 2, 3]);
+  assert.deepEqual(DC.fenceOpening('  ~~~~ js'), { char: '~', len: 4 });
+});
+
+test('checker-fence-reader AC-5 F13 fenceBlocks lists the blocks in order, an unclosed one with a null close', () => {
+  assert.deepEqual(DC.fenceBlocks('a\n```\nb\n```\nc\n```\nd'), [{ open: 1, close: 3 }, { open: 5, close: null }]);
 });

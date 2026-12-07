@@ -46,7 +46,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`
 - **Subject:** imperative ("Add", "Fix", "Remove", not "Added"); about 50 characters after the prefix, whole line under 72; no trailing full stop.
 - **Line 2 blank.**
 - **Body explains why**, not what; the diff shows what.
-- **Attribution trailers** a tool adds after the body (`Co-Authored-By: ...`) stay as they are and are the message's last paragraph, after a blank line: the lines of trailer form (`Token: value`), one per line with no blank line between them, so git reads each as a trailer. A footer such as `BREAKING CHANGE:` and an attribution line of any other form go in a paragraph before them.
+- **Attribution trailers** a tool adds after the body (`Co-Authored-By: ...`) stay as they are and are the message's last paragraph, after a blank line: the lines of trailer form (`Token: value`), one per line with no blank line between them, so git reads each as a trailer. A body footer, such as `BREAKING CHANGE:` or one of trailer form such as `Refs:` or `Closes:`, and an attribution line of any other form go in a paragraph before them.
 - **Old commits** that don't follow the format are not rewritten.
 - **PR title** has the same shape as a subject. With merge or squash merges the title becomes the permanent subject on the base branch.
 
@@ -56,6 +56,7 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `build`, `ci`
 - **Every statement about what changed is found in the staged diff.** A plan, a proposal or a ticket gives the why only: what it promises and the staged diff does not hold stays out of the message.
 - **A change id or a branch name** gives the scope or the ticket, never a fact.
 - **A commit of records only** (evidence, logs, plan files) says so and claims no product change.
+- **A remark about the call's timing** (that review comes next, that the commit comes before review, when or how fast it is wanted) is a fact about the call, not about the change: it stays out of the subject and the body.
 
 ## Instructions for AI assistants
 

@@ -29,7 +29,7 @@ In `docs/coordination-design.md` this role is the team's `manager`.
 - Delivers: Nothing of its own: the changes it starts, and the run's event lines and board.
 - Never: Writes product code, starts a change the loop did not return, hands two stages of one change at once, or answers an owner gate itself.
 - Stages: none; it starts changes.
-- Played today by: The main session running `/devkit roadmap` (the `devkit` skill of devkit-openspec), held by the roadmap run's locks, which creates the run's one scheduled task and is the owner's one place ([ADR 0044](adr/0044-helper-conductor.md)): it asks the grill, the plan approval, the retro answers and every other line for the owner, hands no stage and writes no gate file but from the owner's own message; the tick's session, one firing of that task, claims one change and drives it with `helper-next`, each stage a subagent in the background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)), asks nothing, and records a gate the owner delegated by name in `openspec/standing-answers.md` only in its sweep.
+- Played today by: The main session running `/devkit roadmap` (the `devkit` skill of devkit-openspec), held by the roadmap run's locks, which starts one session per item and orders each, and is the owner's one place ([ADR 0044](adr/0044-helper-conductor.md)): it asks the grill, the plan approval, the retro answers and every other line for the owner, hands no stage and writes no gate file but from the owner's own message; the tick's session, one firing of that task, claims one change and drives it with `helper-next`, each stage a subagent in the background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)), asks nothing, and records a gate the owner delegated by name in `openspec/standing-answers.md` only in its sweep.
 
 ## project-coordinator
 
@@ -46,7 +46,7 @@ In `docs/coordination-design.md` this role is the team's `tech-lead` for a new p
 - Does: The person who owns the change. Answers the grill, approves the plan and answers the retro's proposals.
 - Delivers: The answers the stages record: the requirements answers, `approval.md` and the retro answers.
 - Never: Is replaced by an agent: no role records an approval for the owner.
-- Stages: `requirements` (answers), `approval` (`devkit` only), `retro` (answers).
+- Stages: `requirements` (answers), `approval` (`devkit`, and `devkit-lite` from flow version 3), `retro` (answers).
 - Played today by: The human, asked one question at a time by the session, or on CompozyOS as the requests of the run.
 
 ## screen-designer
@@ -144,6 +144,14 @@ In `docs/coordination-design.md` this role is the team's `tech-lead` for a new p
 - Never: Edits any file, answers from its own judgement, or writes or suggests a plan approval or a retro answer.
 - Stages: `requirements` (helper).
 - Played today by: The agent `devkit-core:requirements-triage`.
+
+## overlap-mediator
+
+- Does: Reads one overlap group of a roadmap run and proposes the landing order, the shared helper's owner and what moved.
+- Delivers: The overlap map, the landing order, the shared helper and what moved, with the outcome line, as text handed back to the tick's session, which records the map through `overlap-record`.
+- Never: Edits any file, runs a command, or writes or suggests a plan approval, a retro answer or an order as decided.
+- Stages: none: a tick's session starts it outside the stages, one per overlapping group.
+- Played today by: The agent `devkit-openspec:overlap-mediator`.
 
 ## openspec-validator
 

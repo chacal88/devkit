@@ -11,6 +11,7 @@ import { gitViolation, readValue, resolveChange, sanitize, bashWrites, reviewCon
 import * as GUARD from './guard.mjs';
 import * as FC from './flow-check.mjs';
 import { readDevkitSettings } from './change-loop.mjs';
+import { isConducted, readRun } from './run-file.mjs';
 import { gitRepo, put, commitAll, git as gitIn, openspecStub, typedLine, toolResultLine, transcriptOf, roundRepo } from './test-fixtures.mjs'; // ship-modes tests ride on the same command
 import { startRun, openRun, body as startBody } from './change-loop-fixtures.mjs'; // setup AC-8: an old project opens a change
 import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, envelopeOf } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
@@ -2307,7 +2308,62 @@ test('conductor AC-22 live-check: every file of this repository\'s delivery.live
   assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
 });
 
-test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task', () => {
+// Invariant: the map key of each fixtures module of the slow-files-split-2 families lists exactly the test files of plugins/openspec/hooks/ that import it, so an edit of the module selects every part that uses it and no other (split-parts-loose-ends AC-1, AC-3).
+// Layer: scripts/test-map.json `files`, against the import lines of the test files. Suite: guard.
+const SPLIT_FIXTURES = ['change-loop-compozy-fixtures.mjs', 'change-loop-declared-fixtures.mjs', 'change-loop-remote-fixtures.mjs', 'change-loop-remote-state-fixtures.mjs'];
+function fixturesKeyProblems(files, importers) {
+  const problems = [];
+  for (const [module, tests] of Object.entries(importers)) {
+    const key = `plugins/openspec/hooks/${module}`;
+    const listed = files[key] ?? [];
+    for (const test of listed) if (!tests.includes(test)) problems.push(`${key} lists ${test}, which does not import it`);
+    for (const test of tests) if (!listed.includes(test)) problems.push(`${key} misses ${test}, which imports it`);
+  }
+  return problems.sort();
+}
+test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it', () => {
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const names = readdirSync(here).filter((name) => name.endsWith('.test.mjs')).sort();
+  const importers = {};
+  for (const module of SPLIT_FIXTURES) {
+    const needle = `from './${module}'`;
+    importers[module] = names.filter((name) => readFileSync(join(here, name), 'utf8').includes(needle)).map((name) => `plugins/openspec/hooks/${name}`);
+    assert.ok(importers[module].length > 0, `${module} has an importer`);
+  }
+  assert.deepEqual(fixturesKeyProblems(map.files, importers), []);
+  const remoteKey = 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs';
+  const worker = 'plugins/openspec/hooks/change-loop-remote-worker.test.mjs';
+  const jira = 'plugins/openspec/hooks/change-loop-remote-jira.test.mjs';
+  const extra = { ...map.files, [remoteKey]: [...map.files[remoteKey].filter((test) => test !== worker), worker] };
+  assert.deepEqual(fixturesKeyProblems(extra, importers), [`${remoteKey} lists ${worker}, which does not import it`]);
+  const short = { ...map.files, [remoteKey]: map.files[remoteKey].filter((test) => test !== jira) };
+  assert.deepEqual(fixturesKeyProblems(short, importers), [`${remoteKey} misses ${jira}, which imports it`]);
+});
+
+// Invariant: every part of the families change-loop-compozy*, change-loop-declared* and change-loop-remote* that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr/) is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4).
+// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' source text. Suite: guard.
+const SPLIT_PART = /^change-loop-(?:compozy|declared|remote)(?:-[a-z-]+)?\.test\.mjs$/;
+const LIVE_READ = /readRepo\('(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')|join\(REPO_ROOT, '(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')/;
+function unlistedLiveReaders(liveFiles, readers) {
+  return readers.filter((reader) => !liveFiles.includes(reader)).sort();
+}
+test('split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository\'s delivery.live command', () => {
+  const { command, problem } = GUARD.readLiveSetting(repoRoot);
+  assert.equal(problem, null);
+  assert.ok(command, 'this repository sets delivery.live');
+  const live = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
+  const readers = readdirSync(here)
+    .filter((name) => SPLIT_PART.test(name) && LIVE_READ.test(readFileSync(join(here, name), 'utf8')))
+    .sort()
+    .map((name) => `plugins/openspec/hooks/${name}`);
+  assert.ok(readers.includes('plugins/openspec/hooks/change-loop-compozy.test.mjs'), 'the readRepo form is read');
+  assert.ok(readers.includes('plugins/openspec/hooks/change-loop-declared-ends.test.mjs'), 'the join(REPO_ROOT form is read');
+  assert.deepEqual(unlistedLiveReaders(live, readers), []);
+  const budget = 'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs';
+  assert.deepEqual(unlistedLiveReaders(live.filter((file) => file !== budget), readers), [budget]);
+});
+
+test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
   const put1 = (name, text) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), text); };
@@ -2321,6 +2377,63 @@ test('conductor AC-22 conductedOf: some run file of the clone parses and holds a
   put1('roadmap-run-alpha.json', '{"task":{"id":"devkit-roadmap-tick-x-1"}}');
   assert.equal(GUARD.conductedOf(root), true, 'a named run with a task and a default with none');
   assert.equal(GUARD.conductedOf(tmpFolder('devkit-live-')), false, 'no git folder');
+  const wholeItem = { session: 'local_a', marker: '0123456789abcdef', at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
+  put1('roadmap-run-alpha.json', '{"task":null}');
+  put1('roadmap-run.json', JSON.stringify({ items: { a: wholeItem } }));
+  assert.equal(GUARD.conductedOf(root), true, 'items with no end');
+  put1('roadmap-run.json', JSON.stringify({ items: {} }));
+  assert.equal(GUARD.conductedOf(root), false, 'items empty');
+  put1('roadmap-run.json', JSON.stringify({ items: { a: wholeItem }, ended: { why: 'done', at: '2026-12-06T11:00:00.000Z', task: null } }));
+  assert.equal(GUARD.conductedOf(root), false, 'items with an end');
+});
+
+// roadmap-run-preopens-sessions T-36 (D-1, D-15). Invariant: a clone's run is conducted when a run file records a task, or holds items and has not ended; an items run that ended, or holds no item, is not. Layer: `conductedOf` of guard.mjs. Suite: guard.
+test('roadmap-run-preopens-sessions T-36 conductedOf: a run file that holds items and has no end is conducted; empty items, or an end, is not', () => {
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const dir = join(root, '.git', 'devkit');
+  const put1 = (name, text) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), text); };
+  const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
+  const items = { items: { a: entry } };
+  put1('roadmap-run.json', JSON.stringify({ task: null, ...items }));
+  assert.equal(GUARD.conductedOf(root), true, 'items, no task, no end');
+  put1('roadmap-run.json', JSON.stringify({ task: null, items: {} }));
+  assert.equal(GUARD.conductedOf(root), false, 'empty items');
+  put1('roadmap-run.json', JSON.stringify({ ...items, ended: { why: 'done', at: '2026-12-06T11:00:00.000Z', task: null } }));
+  assert.equal(GUARD.conductedOf(root), false, 'an items run that ended');
+  put1('roadmap-run.json', JSON.stringify({ ...items, ended: null }));
+  assert.equal(GUARD.conductedOf(root), true, 'an end of null is no end');
+  put1('roadmap-run.json', JSON.stringify({ items: [entry] }));
+  assert.equal(GUARD.conductedOf(root), false, 'items that is no object');
+  put1('roadmap-run.json', JSON.stringify({ items: { a: { ...entry, marker: 'xyz' } } }));
+  assert.equal(GUARD.conductedOf(root), false, 'an item that is not whole');
+  put1('roadmap-run.json', '{}');
+  put1('roadmap-run-alpha.json', JSON.stringify(items));
+  assert.equal(GUARD.conductedOf(root), true, 'a named run with items and a default with none');
+});
+
+// roadmap-run-preopens-sessions T-36. Invariant: the guard's file-only predicate and the loop's `isConducted` agree on the same run files. Layer: `conductedOf`, `isConducted`. Suite: guard.
+test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a task, items with and without an end, neither and a broken file', () => {
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const dir = join(root, '.git', 'devkit');
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, 'roadmap-run.json');
+  const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
+  const ended = { why: 'stopped', at: '2026-12-06T11:00:00.000Z', task: null };
+  const cases = [
+    ['a task', { task: { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' } }, true],
+    ['items with no end', { items: { a: entry } }, true],
+    ['items with an end', { items: { a: entry }, ended }, false],
+    ['items with a malformed end', { items: { a: entry }, ended: 'yes' }, true],
+    ['items that are not whole', { items: { a: { ...entry, marker: 'abc' } } }, false],
+    ['neither', { queue: ['a'] }, false],
+    ['a task and an ended items run', { task: { id: 'devkit-roadmap-tick-x-1' }, items: { a: entry }, ended }, true],
+    ['a broken file', 'not json', false],
+  ];
+  for (const [what, body, want] of cases) {
+    writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
+    assert.equal(GUARD.conductedOf(root), want, `conductedOf: ${what}`);
+    assert.equal(isConducted(readRun(file)), want, `isConducted: ${what}`);
+  }
 });
 
 // multi-roadmaps D-13. Invariant: the delivery skill's tick and archive-PR rows name the roadmap file the step reports, and in both config files the archive guidance names both places a roadmap lives and no guidance item names the default file alone. Layer: skill text and config text. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
@@ -2426,18 +2539,47 @@ test('multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph an
   assert.ok(namedRead('plugins', 'openspec', 'README.md').split('\n').some((l) => l.includes('`/devkit roadmap [<name>] [round <k>] [<n>]`')), 'the README names the command form');
 });
 
-// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013), directly followed by the round-29 entry (amends 0034), each with its number or its unnumbered name; a later entry may follow the round-29 one.
+// guard-adrs-line-pin-order: the D-14 config pin finds each entry by its number or unnumbered name and its leading words,
+// wherever it stands on the ADRs line; an entry between them or after them does not matter.
+const MULTI_ROADMAPS_ENTRY = /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/;
+const ROUND_29_ENTRY = /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) the numbering of an unnumbered ADR\b/;
+function assertD14Line(line) {
+  const entries = line.split('; ');
+  const roadmaps = entries.find((e) => MULTI_ROADMAPS_ENTRY.test(e));
+  assert.ok(roadmaps, `the multi-roadmaps entry: ${line.slice(-500)}`);
+  assert.ok(roadmaps.includes('amends 0003, 0010 and 0013'), roadmaps);
+  const round29 = entries.find((e) => ROUND_29_ENTRY.test(e));
+  assert.ok(round29, `the round-29 entry: ${line.slice(-500)}`);
+  assert.ok(round29.includes('amends 0034'), round29);
+}
+
+// Invariant: the ADRs line holds the multi-roadmaps entry (amends 0003, 0010 and 0013) and the round-29 entry (amends 0034), each with its number or its unnumbered name, each anywhere on the line (guard-adrs-line-pin-order AC-1).
 // Layer: config text, `openspec/config.yaml`. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)
 // class E (helper-conductor, ADR 0044 numbered at the merge of origin/main)
-test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change', () => {
+test('multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and the entry of the round-29 change', () => {
   const line = namedRead('openspec', 'config.yaml').split('\n').find((l) => l.trim().startsWith('ADRs:'));
   // Each ADR carries the placeholder on the branch and a number after the train renumbers it.
-  const entries = line.split('; ');
-  const at = entries.findIndex((e) => /^ADR (\[multi-roadmaps\]|\d{4}) several named roadmaps\b/.test(e));
-  assert.ok(at >= 0, line.slice(-500));
-  assert.ok(entries[at].includes('amends 0003, 0010 and 0013'), entries[at]);
-  assert.match(entries[at + 1] ?? '', /^ADR (\[round-29-link-and-criteria-fixes\]|\d{4}) /);
-  assert.ok(entries[at + 1].includes('amends 0034'), entries[at + 1]);
+  assertD14Line(line);
+});
+
+// Invariant: the D-14 pin depends on the entries' names, not on their places: green with an entry between the two, one at the end, the two
+// reversed and the unnumbered forms; red without either entry or when the round-29 entry no longer amends 0034.
+// Layer: the test file's helper, on sample lines. Suite: guard. (guard-adrs-line-pin-order AC-1 AC-3)
+test('guard-adrs-line-pin-order AC-1 AC-3: the D-14 config pin finds both entries by name, with an entry between them and one at the end', () => {
+  const head = '  ADRs: docs/adr/ (0038 a base merge stales, amends 0025';
+  const roadmaps = 'ADR 0039 several named roadmaps, each run on its own file, amends 0003, 0010 and 0013';
+  const round29 = 'ADR 0040 the numbering of an unnumbered ADR also rewrites its citations, amends 0034';
+  const extra = 'ADR 0041 an extra record, amends 0026';
+  const last = 'ADR 0042 a last record, amends 0017';
+  const between = `${head}; ${roadmaps}; ${extra}; ${round29}; ${last})`;
+  assert.doesNotThrow(() => assertD14Line(between), 'an entry between them and one at the end');
+  assert.doesNotThrow(() => assertD14Line(`${head}; ${round29}; ${extra}; ${roadmaps})`), 'the two in reverse order');
+  const unnumbered = between.replace('ADR 0039', 'ADR [multi-roadmaps]').replace('ADR 0040', 'ADR [round-29-link-and-criteria-fixes]');
+  assert.doesNotThrow(() => assertD14Line(unnumbered), 'the unnumbered forms');
+  assert.doesNotThrow(() => assertD14Line(`${head}; ${roadmaps}; ${round29})`), 'the two side by side at the end');
+  assert.throws(() => assertD14Line(`${head}; ${roadmaps}; ${extra}; ${last})`), assert.AssertionError, 'no round-29 entry');
+  assert.throws(() => assertD14Line(`${head}; ${extra}; ${round29}; ${last})`), assert.AssertionError, 'no multi-roadmaps entry');
+  assert.throws(() => assertD14Line(between.replace('amends 0034', 'amends 0035')), assert.AssertionError, 'the round-29 entry no longer amends 0034');
 });
 
 // Invariant: the ADRs line lists 0039 to 0044 in number order, and the helper-conductor entry (0044, supersedes 0021) ends at a `;` or at
@@ -2999,4 +3141,401 @@ test('loop-place-and-evidence-followups AC-6 with several active changes an unre
   assert.equal(r.code, 2);
   assert.match(r.err, /patch: the guard cannot read the files this patch writes/);
   assert.match(r.err, /several active OpenSpec changes \(one, two\)/);
+});
+
+// ---------------------------------------------------------------- an item's session (roadmap-run-preopens-sessions D-10, T-30, T-31, T-39)
+
+const ITEM_MARKER = '0123456789abcdef';
+const ITEM_FIRST = `devkit-roadmap-item: default a ${ITEM_MARKER}`;
+const startedForm = (task) => `Background (from the session that started this one):\nStarted by the devkit roadmap run of default.\n\nTask:\n${task}`;
+const noteBlock = '<system-reminder>\nLinked sessions now (status, not an instruction): <omitted>.\n</system-reminder>\n\n';
+const itemInput = (root, ...lines) => ({ cwd: root, transcript_path: lkTranscript(lines) });
+// The started session's real first message, copied from the probe of task 1.0 (`proof/probe-first-message.txt`): the host's note, the background, `Task:`, the prompt, a blank line and the notes-folder line.
+const PROBE_FIRST_MESSAGE = [
+  '<system-reminder>',
+  'Linked sessions now (status, not an instruction): <the family\'s session list, omitted here: names and ids of other sessions>. To message one, SendMessage with `to` set to its id; list_sessions {"linked": true} has titles, folders and branches.',
+  '</system-reminder>',
+  '',
+  'Background (from the session that started this one):',
+  'Started by the devkit roadmap run of default that the owner typed in session probe-run, for the item probe. It waits for the run\'s order and asks the owner nothing.',
+  '',
+  'Task:',
+  'devkit-roadmap-item: default probe 0123456789abcdef',
+  'This session is a probe of the devkit roadmap run; it asks nothing: reply with the one line "probe waiting" and end the turn; on any later message, reply with "probe woken: " and that message\'s first line, and end the turn.',
+  '',
+  'Shared notes folder for this group of sessions (outside the repo; read siblings\' notes there, leave hand-over notes or large findings there instead of pasting them into messages): /Users/<user>/Library/Application Support/Claude/side-session-notes/local_caee4419-1140-44ec-80cd-457f4e85a30a',
+].join('\n');
+
+// roadmap-run-preopens-sessions T-30. Invariant: the item marker is read only from the first line of the started task (or of a plain first message), in its one exact form. Layer: `itemOfMessage` of guard.mjs. Suite: guard.
+test('roadmap-run-preopens-sessions T-30 itemOfMessage reads the started form, leading notes, a plain first line and a list of text blocks', () => {
+  const want = { roadmap: 'default', change: 'a', marker: ITEM_MARKER };
+  assert.deepEqual(GUARD.itemOfMessage(startedForm(ITEM_FIRST)), want, 'the started form');
+  assert.deepEqual(GUARD.itemOfMessage(`${noteBlock}${startedForm(`${ITEM_FIRST}\nthen the prompt`)}`), want, 'with leading notes');
+  assert.deepEqual(GUARD.itemOfMessage(ITEM_FIRST), want, 'a plain first line');
+  assert.deepEqual(GUARD.itemOfMessage([{ type: 'text', text: noteBlock }, { type: 'text', text: startedForm(ITEM_FIRST) }]), want, 'a list of text blocks');
+  assert.deepEqual(GUARD.itemOfMessage('devkit-roadmap-item: alpha c-1.x 00ff00ff00ff00ff'), { roadmap: 'alpha', change: 'c-1.x', marker: '00ff00ff00ff00ff' }, 'a named roadmap');
+});
+
+test('roadmap-run-preopens-sessions T-30 itemOfMessage: a malformed marker, a tick envelope, a later line and a list with a tool result give no item', () => {
+  for (const [what, text] of [
+    ['a marker of 15 digits', 'devkit-roadmap-item: default a 0123456789abcde'],
+    ['a marker of 17 digits', 'devkit-roadmap-item: default a 0123456789abcdef0'],
+    ['an upper-case marker', 'devkit-roadmap-item: default a 0123456789ABCDEF'],
+    ['a marker that is no hex', 'devkit-roadmap-item: default a 0123456789abcdeg'],
+    ['no marker', 'devkit-roadmap-item: default a'],
+    ['a trailing word', `${ITEM_FIRST} extra`],
+    ['a leading space', ` ${ITEM_FIRST}`],
+    ['a change id that starts with a dash', `devkit-roadmap-item: default -a ${ITEM_MARKER}`],
+    ['a plain first line', 'hello there'],
+    ['the line after a first line', `hello\n${ITEM_FIRST}`],
+    ['the line after the first task line', startedForm(`hello\n${ITEM_FIRST}`)],
+    ['a tick envelope', envelopeOf('/scratch/project')],
+  ]) assert.equal(GUARD.itemOfMessage(text), null, what);
+  assert.equal(GUARD.itemOfMessage([{ type: 'tool_result', content: ITEM_FIRST }]), null, 'a list that is no text block');
+  assert.equal(GUARD.itemOfMessage(null), null, 'no content');
+});
+
+// roadmap-run-preopens-sessions T-39. Invariant: the real first message of a started session is read as an item's. Layer: `startedTaskOf` and `itemOfMessage`. Suite: guard.
+test('roadmap-run-preopens-sessions T-39 the probe\'s real first message gives the prompt\'s lines and the item', () => {
+  const task = GUARD.startedTaskOf(PROBE_FIRST_MESSAGE);
+  assert.equal(task[0], 'devkit-roadmap-item: default probe 0123456789abcdef');
+  assert.deepEqual(GUARD.itemOfMessage(PROBE_FIRST_MESSAGE), { roadmap: 'default', change: 'probe', marker: ITEM_MARKER });
+});
+
+// roadmap-run-preopens-sessions T-31. Invariant: an item's session is a roadmap run of command `roadmap item` once the run line follows its first message; only the first message counts. Layer: `roadmapRunOf`, `itemSessionOf`. Suite: guard.
+test('roadmap-run-preopens-sessions T-31 roadmapRunOf gives an item\'s session its command, roadmap and item after the run line', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const item = { change: 'a', marker: ITEM_MARKER };
+  const run = itemInput(root, lkPlain(startedForm(ITEM_FIRST)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"wait":"order"}'));
+  assert.deepEqual(GUARD.roadmapRunOf(run), { command: 'roadmap item', stopping: false, item });
+  const named = itemInput(root, lkPlain(`devkit-roadmap-item: alpha a ${ITEM_MARKER}`), lkAssistant(), lkResult('devkit-roadmap: alpha 2\n{}'));
+  assert.deepEqual(GUARD.roadmapRunOf(named), { command: 'roadmap item', stopping: false, roadmap: 'alpha', item });
+  const stopping = itemInput(root, lkPlain(ITEM_FIRST), lkResult('devkit-roadmap: 1\n{}'), lkResult('devkit-roadmap: stop\n{}'));
+  assert.equal(GUARD.roadmapRunOf(stopping).stopping, true, 'the newest line says stop');
+});
+
+test('roadmap-run-preopens-sessions T-31 roadmapRunOf: no run line, the line in a later message, a plain session and a typed run give no item', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(GUARD.roadmapRunOf(itemInput(root, lkPlain(ITEM_FIRST), lkAssistant())), null, 'no run line yet');
+  const later = itemInput(root, lkPlain('hello'), lkAssistant(), lkPlain(ITEM_FIRST), lkResult('devkit-roadmap: 1\n{}'));
+  assert.equal(GUARD.roadmapRunOf(later), null, 'the marker line in a later message');
+  assert.equal(GUARD.roadmapRunOf(itemInput(root, lkPlain('hello'), lkResult('devkit-roadmap: 1\n{}'))), null, 'a plain session');
+  assert.deepEqual(GUARD.roadmapRunOf({ cwd: root, transcript_path: lkRun(2) }), { command: 'roadmap', stopping: false }, 'the typed run carries no item');
+  const typedLater = itemInput(root, lkTyped('roadmap'), lkAssistant(), lkMarker(2), lkPlain(ITEM_FIRST));
+  assert.equal('item' in GUARD.roadmapRunOf(typedLater), false, 'a typed run whose later message holds the line');
+});
+
+test('roadmap-run-preopens-sessions T-31 itemSessionOf reads the first message only, with no run line needed', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const events = (...lines) => GUARD.transcriptEvents(itemInput(root, ...lines));
+  assert.deepEqual(GUARD.itemSessionOf(events(lkPlain(startedForm(ITEM_FIRST)), lkAssistant())), { change: 'a', marker: ITEM_MARKER }, 'before any run line');
+  assert.equal(GUARD.itemSessionOf(events(lkPlain('hello'), lkPlain(ITEM_FIRST))), null, 'a later message');
+  assert.equal(GUARD.itemSessionOf(events(lkTyped('roadmap'), lkAssistant())), null, 'a typed run');
+  assert.equal(GUARD.itemSessionOf(events(lkPlain(envelopeOf(root)), lkAssistant())), null, 'a tick');
+  assert.equal(GUARD.itemSessionOf(null), null, 'an unreadable transcript');
+});
+
+// An item's session: its first message, the item-turn run line, and what else the test adds.
+const itemWith = (...extra) => lkTranscript([lkPlain(startedForm(ITEM_FIRST)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"wait":"order"}'), ...extra]);
+
+// roadmap-run-preopens-sessions T-32. Invariant: an item's session never asks the owner, from its main thread or any agent, before or after its run line; no other session is refused. Layer: `ask` of guard.mjs. Suite: guard.
+test('roadmap-run-preopens-sessions T-32 ask: refused in an item\'s session before any run line and after it, from its agents too, telling it to write an owner line', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const beforeLine = lkTranscript([lkPlain(startedForm(ITEM_FIRST)), lkAssistant()]);
+  for (const [what, transcript] of [['before any run line', beforeLine], ['after the run line', itemWith()]]) {
+    for (const who of [undefined, 'tdd-implementer', 'code-quality-reviewer']) {
+      const r = askOf(root, transcript, agent(who));
+      assert.equal(r.code, 2, `${what}, ${who ?? 'main thread'}`);
+      assert.match(r.err, /a roadmap item's session never asks the owner: write the question as a line for the owner \(owner-wait\)/, what);
+    }
+  }
+});
+
+test('roadmap-run-preopens-sessions T-32 ask: allowed in the typed run\'s session, a plain session and a session whose later message holds the line; the tick\'s refusal is unchanged', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  assert.equal(askOf(root, lkRun(2)).code, 0, 'the session the run was typed in');
+  assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant()])).code, 0, 'a plain session');
+  assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant(), lkPlain(ITEM_FIRST), lkResult('devkit-roadmap: 1\n{}')])).code, 0, 'the line in a later message');
+  assert.equal(askOf(root, lkTranscript([lkPlain(ITEM_FIRST.replace('0123456789abcdef', '0123456789abcde')), lkAssistant()])).code, 0, 'a malformed marker');
+  const tick = askOf(root, tickTranscript(root));
+  assert.equal(tick.code, 2, 'a tick is still refused');
+  assert.match(tick.err, /a roadmap tick never asks the owner/, 'with the tick\'s own words');
+});
+
+// roadmap-run-preopens-sessions T-33. Invariant: an item's session writes no gate file and no standing answer, never even after a record-delegated action; it writes the retro proposals of the change whose claim it holds; its refusals are lines of tick-refusals.jsonl. Layer: `writerViolation`, `recordRefusal`. Suite: guard.
+test('roadmap-run-preopens-sessions T-33 writers: an item\'s session cannot write approval.md, an answer file or the standing answers, even after a record-delegated action', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  putClaims(root, { a: claimOf() });
+  for (const [what, transcript] of [['before its run line', lkTranscript([lkPlain(startedForm(ITEM_FIRST)), lkAssistant()])], ['after it', itemWith()], ['after a record-delegated action', itemWith(delegation('a', 'approval'), delegation('a', 'retro'))]]) {
+    for (const file of ['openspec/changes/a/approval.md', ANSWER]) {
+      const r = write(root, file, transcript);
+      assert.equal(r.code, 2, `${file}, ${what}`);
+      assert.match(r.err, /is a gate the owner answers: the session the roadmap run was typed in records it, never a roadmap item's session/, `${file}, ${what}`);
+    }
+    const standing = write(root, STANDING, transcript);
+    assert.equal(standing.code, 2, `the standing answers, ${what}`);
+    assert.match(standing.err, /standing-answers\.md is the owner's file, written only from the owner's own message; not by a roadmap item's session/, what);
+  }
+});
+
+test('roadmap-run-preopens-sessions T-33 writers: an item\'s session writes the retro proposals of the change it holds the claim of, and not another change\'s, an answer or a passed result', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const item = itemWith();
+  putClaims(root, { a: claimOf() });
+  assert.equal(writeTool(root, RETRO, item, 'Write', { content: PROPOSALS }).code, 0, 'the claimed change\'s proposals');
+  const refused = (label, file, input) => { const r = writeTool(root, file, item, 'Write', input); assert.equal(r.code, 2, label); assert.match(r.err, /never a roadmap item's session/, label); assert.match(r.err, /with the Write tool/, `${label}: the retro sentence`); };
+  refused('an answer line', RETRO, { content: `${PROPOSALS}\n- Answer: apply all\n` });
+  refused('a passed result', RETRO, { content: PROPOSALS.replace('result=pending', 'result=passed') });
+  refused('another change\'s retro', 'openspec/changes/b/retro.md', { content: PROPOSALS });
+  putClaims(root, { a: claimOf('someone-else') });
+  refused('no claim of its own', RETRO, { content: PROPOSALS });
+});
+
+test('roadmap-run-preopens-sessions T-33 writers: a refusal in an item\'s session is a line of tick-refusals.jsonl; the typed run\'s session writes the gate files as before', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const log = join(GUARD.commonDirOf(root), 'devkit', 'tick-refusals.jsonl');
+  const lines = () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
+  assert.equal(write(root, 'openspec/changes/a/approval.md', lkRun(2)).code, 0, 'the typed run\'s session');
+  assert.deepEqual(lines(), [], 'it appends nothing');
+  const r = write(root, 'openspec/changes/a/approval.md', itemWith());
+  assert.equal(r.code, 2);
+  const [only, ...rest] = lines();
+  assert.deepEqual(rest, []);
+  assert.deepEqual([only.session, only.file], ['S-w', 'openspec/changes/a/approval.md']);
+  assert.ok(r.err.includes(only.reason), 'the line holds the refusal\'s text');
+  const sh = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: itemWith(), session_id: 'S-sh' });
+  assert.equal(sh.code, 2, 'the shell too');
+  assert.deepEqual(lines().map((l) => l.session), ['S-w', 'S-sh']);
+  assert.equal(write(root, 'openspec/changes/a/proposal.md', itemWith()).code, 0, 'a write the guard lets through appends nothing');
+  assert.equal(lines().length, 2);
+});
+
+// roadmap-run-preopens-sessions T-38. Invariant: train/<n>'s pull request is opened by the session that holds the train's live claim (the typed run's session or a tick's); an item's session, a plain session and a stage agent of the holder are refused with the train refusal while the claim is live, and an item's session with no live claim is refused too. Layer: the pull request rule of guard.mjs. Suite: guard.
+test('roadmap-run-preopens-sessions T-38 train pr: the typed run\'s session that holds the live train claim opens it with two active changes, and a tick\'s session holding it still may', () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  assert.equal(prAs(root, TRAIN_PR, lkRun(2)).code, 0, 'the typed run\'s session');
+  assert.equal(prAs(root, TRAIN_PR, tickWith(root)).code, 0, 'a tick\'s session');
+});
+
+test('roadmap-run-preopens-sessions T-38 train pr: while the claim is live, an item\'s session, a plain session and a stage agent of the holder are refused with the train refusal', () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  const refused = (what, r) => { assert.equal(r.code, 2, what); assert.match(r.err, TRAIN_REFUSAL, what); };
+  refused('an item\'s session', prAs(root, TRAIN_PR, itemWith(), undefined, 'S-other'));
+  refused('a plain session', prAs(root, TRAIN_PR, lkTranscript([lkPlain('hello'), lkAssistant()]), undefined, 'S-other'));
+  refused('a session of no run', prAs(root, TRAIN_PR, undefined, undefined, 'S-other'));
+  refused('a stage agent of the typed run\'s holder', prAs(root, TRAIN_PR, lkRun(2), 'tdd-implementer'));
+});
+
+test('roadmap-run-preopens-sessions T-38 train pr: an item\'s session with no live train claim is refused with the train refusal; a plain session with no live claim is judged as before', () => {
+  const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
+  for (const [what, train] of [['no train field', undefined], ['a released claim', trainOf(null)], ['a stale claim', trainOf(claimOf('S-w', ago(600)))]]) {
+    putClaims(root, {}, 'default', train);
+    const item = prAs(root, TRAIN_PR, itemWith());
+    assert.equal(item.code, 2, `an item's session, ${what}`);
+    assert.match(item.err, TRAIN_REFUSAL, `an item's session, ${what}`);
+    const plain = prAs(root, TRAIN_PR, lkTranscript([lkPlain('hello'), lkAssistant()]));
+    assert.doesNotMatch(plain.err, TRAIN_REFUSAL, `a plain session is judged by the train's record, ${what}`);
+  }
+});
+
+// ---------------------------------------------------------------- lite-plan-approval T7 (D-0, D-8): the short script's plan approval on flow version 3
+// Invariant (AC-2, AC-5): on a `devkit-lite` change that follows flow version 3 product code is closed to the main session and every agent until
+// approval.md says `- Status: APPROVED`, and open after it with no limit by role; a change on flow version 1 or 2, an unpinned change, one whose pin cannot
+// be read and a flow of another script keep code open. Layer: the guard (`violationFor`, the helpers of D-0). Suite: guard.
+const lite3 = { '.openspec.yaml': 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 3\n' };
+const liteApproved = { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: APPROVED\n- Plan: sha256:0123456789ab\n- Date: 2026-12-06\n' };
+
+test('lite-plan-approval T7 isLiteApprovalFlow: the short script\'s flow with an approval stage only', () => {
+  assert.equal(typeof GUARD.isLiteApprovalFlow, 'function');
+  const flow = (script, ...ids) => ({ script, stages: ids.map((id) => ({ id })) });
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit-lite', 'tasks', 'approval')), true);
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit-lite', 'tasks')), false, 'flow 1 or 2: no approval stage');
+  assert.equal(GUARD.isLiteApprovalFlow(flow('devkit', 'tasks', 'approval')), false, 'another script with an approval and no readiness');
+  assert.equal(GUARD.isLiteApprovalFlow(null), false);
+  assert.equal(GUARD.isLiteApprovalFlow(undefined), false);
+});
+
+test('lite-plan-approval T7 asksLiteApproval: the pinned flow decides, and an unreadable pin reads as no approval stage', () => {
+  const ask = (files) => { const root = repo({ changes: { feat: files } }); return GUARD.asksLiteApproval(root, changeDir(root, 'feat')); };
+  assert.equal(ask(lite3), true, 'flow 3');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 2\n' }), false, 'flow 2');
+  assert.equal(ask(lite), false, 'unpinned reads as flow 1');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: abc\n' }), false, 'an unreadable pin');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 9\n' }), false, 'a flow this checkout does not keep');
+  assert.equal(ask({ '.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' }), false, 'the full script');
+});
+
+test('lite-plan-approval T7 guard: before the approval product code is closed to the main session, tdd-implementer, e2e-tester and a shell redirect', () => {
+  for (const [label, files] of [['no approval.md', lite3], ['not approved', { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: NEEDS-REVISION\n' }]]) {
+    const root = repo({ changes: { feat: files } });
+    for (const actor of ['', 'tdd-implementer', 'e2e-tester']) {
+      const r = edit(root, 'src/a.ts', actor);
+      assert.equal(r.code, 2, `${label}: ${actor || 'main session'}`);
+      assert.match(r.err, /change "feat" has no recorded plan approval \(Status: (missing|NEEDS-REVISION)\)\. Product code stays closed until the owner's approval is recorded in openspec\/changes\/feat\/approval\.md\. Run: openspec status --change feat/, label);
+    }
+    assert.equal(edit(root, 'e2e/a.spec.ts', 'e2e-tester').code, 2, `${label}: a test file too`);
+    assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 2, `${label}: a shell redirect`);
+    assert.equal(edit(root, 'openspec/changes/feat/tasks.md').code, 0, `${label}: planning stays open`);
+    assert.equal(edit(root, 'docs/adr/0001-x.md', 'adr-author').code, 0, `${label}: the adr-author's record stays allowed`);
+  }
+});
+
+test('lite-plan-approval T7 guard: after the approval the main session, tdd-implementer and e2e-tester write code', () => {
+  const root = repo({ changes: { feat: liteApproved } });
+  for (const actor of ['', 'tdd-implementer', 'e2e-tester']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, actor || 'main session');
+  assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 0, 'a shell redirect');
+});
+
+test('lite-plan-approval T7 guard: flow 1 or 2, an unpinned change and an unreadable pin keep code open', () => {
+  for (const [label, yaml] of [
+    ['flow 2', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 2\n'], ['flow 1', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 1\n'],
+    ['unpinned', 'schema: devkit-lite\nskip_specs: true\n'], ['an unreadable pin', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: abc\n'],
+  ]) {
+    const root = repo({ changes: { feat: { '.openspec.yaml': yaml } } });
+    for (const actor of ['', 'tdd-implementer']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, `${label}: ${actor || 'main session'}`);
+  }
+});
+
+// train-pr-typed-and-roadmap-line: the owner's roadmap-line pull request (a head that differs from the base only by roadmap files) is judged by that, not by the active changes' reviews.
+// Invariant: the head's changed files are all `isRoadmapFile`; an empty diff, any other file, an unreadable comparison or a head that does not exist keep today's judgement. Layer: guard hook, `gh pr create`.
+function roadmapBranchWith(root, name, files, { origin = true } = {}) {
+  if (origin) gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', name);
+  if (Object.keys(files).length) { put(root, files); commitAll(root, `branch ${name}`); }
+  gitIn(root, 'switch', 'main');
+}
+const ROADMAP_PR = (head) => `gh pr create --base main --head ${head} --title t --body b`;
+const SEVERAL = /several active OpenSpec changes \(item-g, item-k\)/;
+
+test('roadmap line pr: a head that changes only roadmap files opens its pull request with two, one or no active change', () => {
+  for (const [label, changes] of Object.entries(activeSets)) {
+    const root = projectOf(changes);
+    roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n', 'openspec/roadmap.md': '# r2\n' });
+    assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0, `${label} active`);
+  }
+});
+
+test('roadmap line pr: the head from -H, --head= and <owner>:<branch> is judged by its files too', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  for (const flag of ['-H roadmap-line', '--head=roadmap-line', '--head me:roadmap-line']) {
+    assert.equal(prAs(root, `gh pr create --base main ${flag} --title t --body b`).code, 0, flag);
+  }
+});
+
+test('roadmap line pr: one file outside the roadmap files keeps the several-changes refusal and, with one active change, the review refusal', () => {
+  const two = projectOf(activeSets.two);
+  roadmapBranchWith(two, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const r = prAs(two, ROADMAP_PR('mixed'));
+  assert.equal(r.code, 2);
+  assert.match(r.err, SEVERAL);
+  const one = projectOf(activeSets.one);
+  roadmapBranchWith(one, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const o = prAs(one, ROADMAP_PR('mixed'));
+  assert.equal(o.code, 2);
+  assert.match(o.err, /change "item-g": review not approved/);
+});
+
+test('roadmap line pr: a file that only looks like a roadmap file is not one (a nested path, another folder, a non-markdown file)', () => {
+  for (const file of ['openspec/roadmaps/sub/x.md', 'docs/roadmap.md', 'openspec/roadmaps/x.txt']) {
+    const root = projectOf(activeSets.two);
+    roadmapBranchWith(root, 'looks', { [file]: '# r\n' });
+    assert.match(prAs(root, ROADMAP_PR('looks')).err, SEVERAL, file);
+  }
+});
+
+test('roadmap line pr: the diff is taken against the merge base, so a main that moved on after the branch was cut does not count as a change of the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  put(root, { 'README.md': 'moved on\n' });
+  commitAll(root, 'main moves on');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  assert.equal(prAs(root, ROADMAP_PR('roadmap-line')).code, 0);
+});
+
+test('roadmap line pr: with no --head the checked-out branch is the head', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  gitIn(root, 'switch', 'roadmap-line');
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b').code, 0, 'a roadmap-only branch');
+  const mixed = projectOf(activeSets.two);
+  roadmapBranchWith(mixed, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  gitIn(mixed, 'switch', 'mixed');
+  assert.match(prAs(mixed, 'gh pr create --base main --title t --body b').err, SEVERAL, 'a mixed branch');
+});
+
+test('roadmap line pr: a file renamed into a roadmap file still counts as a change of its old path', () => {
+  const root = projectOf(activeSets.two);
+  put(root, { 'notes.md': 'a note long enough to be seen as the same file after a move\n' });
+  commitAll(root, 'add a note');
+  gitIn(root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  gitIn(root, 'switch', '-c', 'moved');
+  mkdirSync(join(root, 'openspec/roadmaps'), { recursive: true });
+  gitIn(root, 'mv', 'notes.md', 'openspec/roadmaps/coordinator.md');
+  commitAll(root, 'move the note into a roadmap');
+  gitIn(root, 'switch', 'main');
+  assert.match(prAs(root, ROADMAP_PR('moved')).err, SEVERAL);
+});
+
+test('roadmap line pr: an empty diff keeps the several-changes refusal', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'empty', {});
+  const r = prAs(root, ROADMAP_PR('empty'));
+  assert.equal(r.code, 2);
+  assert.match(r.err, SEVERAL);
+});
+
+test('roadmap line pr: a comparison that cannot be read (no origin default branch, or a head that does not exist) keeps the several-changes refusal', () => {
+  const noOrigin = projectOf(activeSets.two);
+  roadmapBranchWith(noOrigin, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' }, { origin: false });
+  assert.match(prAs(noOrigin, ROADMAP_PR('roadmap-line')).err, SEVERAL, 'no origin/main');
+  const noHead = projectOf(activeSets.two);
+  roadmapBranchWith(noHead, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  assert.match(prAs(noHead, ROADMAP_PR('no-such-branch')).err, SEVERAL, 'no such head');
+});
+
+// Invariant (merge of origin/main: the roadmap-line rule joined with the item session's train rule, roadmap-run-preopens-sessions D-10): a roadmap-only head that is no train head is judged by its files alone,
+// whoever opens it, an item's session included; a `train/<n>` head is judged by the train rule first, even when it changes only roadmap files; a head with another file is refused for an item's session too.
+// Layer: guard hook, `gh pr create`. Suite: guard.
+test('roadmap line pr: an item\'s session opens a roadmap-only head with two active changes, and a head with one more file keeps the several-changes refusal for it', () => {
+  const root = projectOf(activeSets.two);
+  roadmapBranchWith(root, 'roadmap-line', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  assert.equal(prAs(root, ROADMAP_PR('roadmap-line'), itemWith(), undefined, 'S-other').code, 0, 'a roadmap-only head');
+  const mixed = projectOf(activeSets.two);
+  roadmapBranchWith(mixed, 'mixed', { 'openspec/roadmaps/coordinator.md': '# r\n', 'README.md': 'x\n' });
+  const r = prAs(mixed, ROADMAP_PR('mixed'), itemWith(), undefined, 'S-other');
+  assert.equal(r.code, 2, 'a mixed head');
+  assert.match(r.err, SEVERAL);
+});
+
+test('roadmap line pr: a train/<n> head that changes only roadmap files is judged by the train rule: refused to an item\'s session, allowed to the holder', () => {
+  const root = projectOf(activeSets.two);
+  putClaims(root, {}, 'default', trainOf(claimOf()));
+  roadmapBranchWith(root, 'train/3', { 'openspec/roadmaps/coordinator.md': '# r\n' });
+  const item = prAs(root, TRAIN_PR, itemWith(), undefined, 'S-other');
+  assert.equal(item.code, 2, 'an item\'s session');
+  assert.match(item.err, TRAIN_REFUSAL);
+  assert.equal(prAs(root, TRAIN_PR, tickWith(root)).code, 0, 'the holder');
+});
+
+// implementer-hand-off-end D-5. Invariant: FAILURE_LINE reads the word `failure` at the start of a line, whatever sentence follows it, and a `success`
+// line with a sentence as no failure. Layer: `subagentRun` of guard.mjs. Suite: guard.
+const runEndingIn = (text) => {
+  const file = join(tmpFolder('devkit-handoff-end-'), 'agent-1.jsonl');
+  const user = { type: 'user', timestamp: '2026-12-05T10:00:00.000Z', message: { role: 'user', content: 'the prompt' } };
+  const assistant = { type: 'assistant', timestamp: '2026-12-05T10:00:01.000Z', message: { role: 'assistant', model: 'claude-sonnet-4-5', content: [{ type: 'text', text }] } };
+  writeFileSync(file, `${JSON.stringify(user)}\n${JSON.stringify(assistant)}\n`);
+  return GUARD.subagentRun(file);
+};
+
+test('implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed by a sentence as a failure', () => {
+  const run = runEndingIn('Resolved the conflict.\n\nOutcome: failure — the merge is not committed: the host refused the commit');
+  assert.equal(run.failed, true);
+});
+
+test('implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure', () => {
+  assert.equal(runEndingIn('Done.\n\nOutcome: success — the merge is committed').failed, false);
+  assert.equal(runEndingIn('Done.\n\nOutcome: success — no Outcome: failure was needed').failed, false, 'the word mid-line');
 });

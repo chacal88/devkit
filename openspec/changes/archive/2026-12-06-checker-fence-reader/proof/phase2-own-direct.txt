@@ -1,0 +1,26 @@
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/openspec/hooks/deliver-check-items.test.mjs, plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-own-files.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-update-step.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/delivery-train-archives.test.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-items.test.mjs, plugins/openspec/hooks/delivery-train-archives.test.mjs, plugins/openspec/hooks/train-head-gate.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-items.test.mjs, plugins/openspec/hooks/delivery-train-archives.test.mjs, plugins/openspec/hooks/train-head-gate.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-items.test.mjs, plugins/openspec/hooks/delivery-train-archives.test.mjs, plugins/openspec/hooks/train-head-gate.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/deliver-check-archive-summary.test.mjs, plugins/openspec/hooks/deliver-check-items.test.mjs, plugins/openspec/hooks/delivery-train-archives.test.mjs, plugins/openspec/hooks/train-head-gate.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/train-head-gate.test.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-loop.mjs
+suite: 25 files, 1793 tests, 1793 pass, 0 fail, 686.4s, concurrency 3

@@ -1,0 +1,43 @@
+# probe (design D-7): login, and this worktree's agent loaded
+## short probe: claude -p 'Reply with the single word ok' --plugin-dir <worktree>/plugins/core --settings ihoe-probe/settings.json --model sonnet (11.6 s, exit 0, result ok)
+{
+ "model": "claude-sonnet-5-5",
+ "plugins": [
+  {
+   "name": "devkit-core",
+   "path": "/home/kaue/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
+   "source": "devkit-core@inline"
+  },
+  {
+   "name": "devkit-panel",
+   "path": "/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
+   "source": "devkit-panel@devkit"
+  }
+ ],
+ "tdd": [
+  "devkit-core:tdd-implementer"
+ ]
+}
+result: ok
+## C1 stream system/init (proof/real-run/C1/init.json): devkit-core entries
+{
+ "plugins": [
+  {
+   "name": "devkit-core",
+   "path": "/home/kaue/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
+   "source": "devkit-core@inline"
+  },
+  {
+   "name": "devkit-panel",
+   "path": "/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
+   "source": "devkit-panel@devkit"
+  }
+ ],
+ "tdd": [
+  "devkit-core:tdd-implementer"
+ ]
+}
+entries under ~/.claude/plugins/cache/ named devkit-core: 0
+## installed agent: /home/kaue/.claude/plugins/cache/devkit/devkit-core/0.20.0/agents/tdd-implementer.md
+grep -c 'the merge is not committed' installed: 0
+grep -c 'the merge is not committed' this worktree: 1

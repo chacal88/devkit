@@ -29,6 +29,8 @@ export type PanelText = {
   noBoard: string
   /** The footer: the pane's own clock in whole minutes. */
   footer: { updated: (agoMinutes: number, nextMinutes: number) => string; reading: string; paused: (minutes: number) => string; notRead: string }
+  /** How long a state has lasted (change-state-time D-7): under a minute, then whole minutes, hours and days. */
+  since: { now: string; minutes: (n: number) => string; hours: (n: number) => string; days: (n: number) => string }
   /** The roadmap panel (D-7). */
   roadmap: {
     title: string
@@ -36,6 +38,9 @@ export type PanelText = {
     caption: string
     nextCaption: string
     count: (archived: number, total: number) => string
+    /** The counts line under the Now box and the who-owes line after the last board. */
+    counts: (delivered: number, working: number, forYou: number, inLine: number, afterAnother: number) => string
+    owes: (you: number, agents: number) => string
     places: (places: number) => string
     noRun: string
     rounds: string
@@ -48,6 +53,9 @@ export type PanelText = {
     phase: (phase: number, phases: number) => string
     otherMachine: (machine: string) => string
     anotherMachine: string
+    /** What a card of this clone draws for its machine when the pane has no name, and the label of its Open press. */
+    thisMachine: string
+    open: string
     ready: string
     nextInLine: string
     waiting: string
@@ -188,6 +196,7 @@ export const PT_BR: PanelText = {
   timeout: { board: s => `A leitura do roadmap passou do limite de ${s} s`, state: (id, s) => `A leitura do estado de ${id} passou do limite de ${s} s` },
   newer: 'O devkit-openspec é mais novo que este painel.',
   noBoard: 'Este devkit-openspec não tem o quadro: atualize-o.',
+  since: { now: 'agora', minutes: n => `${n} min`, hours: n => `${n} h`, days: n => `${n} d` },
   footer: {
     updated: (ago, next) => `Atualizado ${ago < 1 ? 'agora' : `há ${ago} min`} · próxima em ${next < 1 ? 'agora' : `${next} min`}`,
     reading: 'Atualizando…',
@@ -199,6 +208,8 @@ export const PT_BR: PanelText = {
     caption: 'Esta conversa cuida do roadmap',
     nextCaption: 'Roadmap',
     count: (a, t) => `${a} de ${t} changes arquivadas. ${t - a === 1 ? 'Falta 1' : `Faltam ${t - a}`}.`,
+    counts: (d, w, y, l, o) => `entregues ${d} · trabalhando ${w} · esperando você ${y} · na fila ${l} · esperando outra change ${o}`,
+    owes: (y, a) => `quem deve: você (${y}) · agentes (${a})`,
     places: p => `até ${p} changes ao mesmo tempo, nesta execução`,
     noRun: 'sem execução em andamento',
     rounds: 'Rodadas',
@@ -210,6 +221,8 @@ export const PT_BR: PanelText = {
     phase: (p, ps) => `fase ${p} de ${ps}`,
     otherMachine: m => `aberta em ${m}`,
     anotherMachine: 'aberta em outra máquina',
+    thisMachine: 'esta máquina',
+    open: 'Abrir',
     ready: 'Prontas para começar',
     nextInLine: 'próxima da fila',
     waiting: 'Esperando outra change',
@@ -353,6 +366,7 @@ export const EN: PanelText = {
   timeout: { board: s => `The read of the roadmap passed its ${s} s limit`, state: (id, s) => `The read of the state of ${id} passed its ${s} s limit` },
   newer: 'devkit-openspec is newer than this panel.',
   noBoard: 'This devkit-openspec has no board: update it.',
+  since: { now: 'now', minutes: n => `${n} min`, hours: n => `${n} h`, days: n => `${n} d` },
   footer: {
     updated: (ago, next) => `Updated ${ago < 1 ? 'now' : `${ago} min ago`} · next in ${next < 1 ? 'now' : `${next} min`}`,
     reading: 'Updating…',
@@ -364,6 +378,8 @@ export const EN: PanelText = {
     caption: 'This conversation looks after the roadmap',
     nextCaption: 'Roadmap',
     count: (a, t) => `${a} of ${t} changes archived. ${t - a} left.`,
+    counts: (d, w, y, l, o) => `delivered ${d} · working ${w} · waiting for you ${y} · in line ${l} · waiting on another change ${o}`,
+    owes: (y, a) => `who owes: you (${y}) · agents (${a})`,
     places: p => `up to ${p} changes at a time, in this run`,
     noRun: 'no run under way',
     rounds: 'Rounds',
@@ -375,6 +391,8 @@ export const EN: PanelText = {
     phase: (p, ps) => `phase ${p} of ${ps}`,
     otherMachine: m => `open on ${m}`,
     anotherMachine: 'open on another machine',
+    thisMachine: 'this machine',
+    open: 'Open',
     ready: 'Ready to start',
     nextInLine: 'next in line',
     waiting: 'Waiting for another change',

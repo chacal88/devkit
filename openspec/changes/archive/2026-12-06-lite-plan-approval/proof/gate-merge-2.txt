@@ -1,0 +1,45 @@
+commands: env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-items.test.mjs plugins/openspec/hooks/guard.test.mjs; python3 scripts/check.py; python3 scripts/gen-catalog.py --check | load before: 2.15 6.08 8.55 1/2518 2770581
+✔ conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change (473.428942ms)
+✔ conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number (140.597682ms)
+✔ conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason (139.796024ms)
+✔ conductor train pr: a train pull request outside a tick is judged after the other segments: a force push in the same command is refused with its own message, with a valid record and with none (356.582636ms)
+✔ conductor train pr: a command with two train heads is refused for the first one whose record is wrong, in the order given (265.371164ms)
+✔ conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses the train's pull request naming the reader (144.409884ms)
+✔ conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal (210.102213ms)
+✔ conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to a tick's session with no claim (226.652035ms)
+✔ conductor train pr: the root checkout and the train's worktree give the same verdict on the same input (408.787773ms)
+✔ conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included (308.083514ms)
+✔ conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing (324.843721ms)
+✔ conductor writers delegated: the typed session and a session in no run write them as before, and an unreadable transcript lets the write through (577.009711ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites reads the diff file given by <, -i and --input (2.84046ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites applies -d, a file operand, a second operand and -o (0.838221ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites judges every strip reading when -p is absent (0.614356ms)
+✔ loop-place-and-evidence-followups AC-5 patchWrites skips /dev/null and pairs the header lines (1.022486ms)
+✔ loop-place-and-evidence-followups AC-6 patchWrites marks a call it cannot read (0.974873ms)
+✔ loop-place-and-evidence-followups AC-5 the hook refuses a patch of product code before readiness, and allows a diff of the change folder (210.197565ms)
+✔ loop-place-and-evidence-followups AC-5 the implementer past the approved readiness may patch product code (132.457133ms)
+✔ loop-place-and-evidence-followups AC-6 the hook refuses a patch it cannot read while code is closed, and allows it for the implementer (362.483683ms)
+✔ loop-place-and-evidence-followups AC-6 with several active changes an unreadable patch is refused with the several-changes reason (63.114579ms)
+✔ lite-plan-approval T7 isLiteApprovalFlow: the short script's flow with an approval stage only (0.352342ms)
+✔ lite-plan-approval T7 asksLiteApproval: the pinned flow decides, and an unreadable pin reads as no approval stage (60.201421ms)
+✔ lite-plan-approval T7 guard: before the approval product code is closed to the main session, tdd-implementer, e2e-tester and a shell redirect (923.043813ms)
+✔ lite-plan-approval T7 guard: after the approval the main session, tdd-implementer and e2e-tester write code (403.31475ms)
+✔ lite-plan-approval T7 guard: flow 1 or 2, an unpinned change and an unreadable pin keep code open (733.554612ms)
+✔ implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed by a sentence as a failure (1.176885ms)
+✔ implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure (1.018402ms)
+ℹ tests 229
+ℹ suites 0
+ℹ pass 229
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54355.224711
+=== plugins/openspec/hooks/guard.test.mjs: pass 54.4s
+pass 13.5s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 54.4s plugins/openspec/hooks/guard.test.mjs
+suite: 2 files, 410 tests, 410 pass, 0 fail, 54.4s, concurrency 3
+--- check.py
+all checks passed
+--- gen-catalog
+exit 0

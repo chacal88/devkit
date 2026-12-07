@@ -23,6 +23,7 @@
 //      approval.md               the main session (any change's folder)
 //      declared.json             the main session (any change's folder), through change-loop.mjs declare
 //      product code              tdd-implementer (devkit schema, once approved)
+//                                (devkit-lite from flow version 3: closed to every actor until approval.md says APPROVED)
 //      decision records          adr-author (a Markdown file in a folder named adr, adrs or decisions)
 //      test files                e2e-tester (devkit schema, once approved; a test folder or a test file name)
 // 2. Gates. Product code stays closed until readiness.md says
@@ -86,14 +87,14 @@ function readStdin() {
   try { return JSON.parse(readFileSync(0, 'utf8') || '{}'); } catch { return {}; }
 }
 
-// The write target being judged, `{ input, file }`, while `guardEdit` and the shell's `judge` run: a refusal of it by a tick's session is also recorded (D-38 (c)).
+// The write target being judged, `{ input, file }`, while `guardEdit` and the shell's `judge` run: a refusal of it by a tick's or an item's session is also recorded (D-38 (c)).
 let refusing = null;
 
-// One JSON line `{ at, session, file, reason }` in `<git common dir>/devkit/tick-refusals.jsonl` (the file relative to its root), only for a tick's session: the loop reads it to tell a write the
+// One JSON line `{ at, session, file, reason }` in `<git common dir>/devkit/tick-refusals.jsonl` (the file relative to its root), only for a tick's or an item's session: the loop reads it to tell a write the
 // guard refused from a stage that did nothing. A write that fails is ignored and never changes the refusal.
 function recordRefusal({ input, file }, reason) {
   try {
-    if (!inTick(input)) return;
+    if (!inDrive(input)) return;
     const target = resolve(input.cwd || process.cwd(), file);
     const root = findRoot(dirname(target));
     const common = root === null ? null : commonDirOf(root);
@@ -541,7 +542,7 @@ const STAGE_KEYS = ['id', 'source', 'file', 'role', 'skills', 'helpers', 'part',
 const SETTING_PATH = /^[A-Za-z][\w-]*(\.[A-Za-z][\w-]*)*$/;
 // The newest flow version this reader knows for each shipped script (jira-entry-followups D-3). A flow.json above it is refused with the
 // update to make; a script outside this list (a project's own) has no ceiling. A change to a shipped flow.json raises its entry with the file.
-export const FLOW_VERSIONS = Object.freeze({ devkit: 2, 'devkit-lite': 2, 'devkit-project': 1 });
+export const FLOW_VERSIONS = Object.freeze({ devkit: 2, 'devkit-lite': 3, 'devkit-project': 1 });
 const RELEASE_NUMBER = /^\d+\.\d+\.\d+$/;
 export const FLOW_LANGS = ['en', 'pt-BR'];
 
@@ -661,6 +662,20 @@ export function changeDeclaresOrInstalled(root, dir, stageId) {
   try { return changeDeclares(root, dir, stageId); } catch (e) {
     if (!(e instanceof FlowUsageError)) throw e;
     return schemaHasArtifact(root, changeSchemaAt(root, dir), stageId);
+  }
+}
+
+// The short script's plan approval (lite-plan-approval D-0): the flow a change follows is the `devkit-lite` script's and declares an `approval`
+// stage (flow version 3 on). Another script's flow with an approval and no readiness is not reached.
+export function isLiteApprovalFlow(flow) {
+  return flow?.script === 'devkit-lite' && flow.stages.some((s) => s.id === 'approval');
+}
+
+// isLiteApprovalFlow for a reader that holds the change's folder only; an unreadable flow reads as no approval stage (fail open, ADR 0011).
+export function asksLiteApproval(root, dir) {
+  try { return isLiteApprovalFlow(changeFlow(root, dir).flow); } catch (e) {
+    if (!(e instanceof FlowUsageError)) throw e;
+    return false;
   }
 }
 
@@ -785,7 +800,7 @@ function violationFor(root, ch, actor, c, rel) {
     return isDecisionRecord(rel) ? null : `adr-author writes only the project's decision records (a Markdown file in a folder named adr, adrs or decisions), not ${rel}.`;
   }
   const schema = changeSchema(root, ch.name);
-  if (!changeDeclaresOrInstalled(root, changeDir(root, ch.name), 'readiness')) return null; // devkit-lite and friends; a hook never blocks on an unreadable pin (ADR 0011)
+  if (!changeDeclaresOrInstalled(root, changeDir(root, ch.name), 'readiness')) return liteApprovalViolation(root, ch.name); // devkit-lite and friends; a hook never blocks on an unreadable pin (ADR 0011)
   const status = readValue(join(changeDir(root, ch.name), 'readiness.md'), 'Status');
   if (status !== 'APPROVED') {
     return `change "${ch.name}" has no approved readiness (Status: ${status || 'missing'}). Product code stays closed until the plan-readiness-reviewer agent writes "- Status: APPROVED" in openspec/changes/${ch.name}/readiness.md. Run: openspec status --change ${ch.name}`;
@@ -797,6 +812,15 @@ function violationFor(root, ch, actor, c, rel) {
     return `in schema ${schema}, product code is written by the tdd-implementer agent, one phase at a time. Dispatch it with the Agent tool (subagent_type devkit-core:tdd-implementer).`;
   }
   return null;
+}
+
+// The short script's plan approval (lite-plan-approval D-8): on a change that follows flow version 3 of `devkit-lite`, product code is closed to the main
+// session and every agent until approval.md says "- Status: APPROVED"; the digest is the loop's and the checkers' to read. Any other change reads null.
+function liteApprovalViolation(root, name) {
+  if (!asksLiteApproval(root, changeDir(root, name))) return null;
+  const status = readValue(join(changeDir(root, name), 'approval.md'), 'Status');
+  if (status === 'APPROVED') return null;
+  return `change "${name}" has no recorded plan approval (Status: ${status || 'missing'}). Product code stays closed until the owner's approval is recorded in openspec/changes/${name}/approval.md. Run: openspec status --change ${name}`;
 }
 
 // Why `actor` may not write `file` now, or null.
@@ -1104,6 +1128,17 @@ async function judgeTrainHeads(trainHeads) {
   }
 }
 
+// The owner's roadmap-line pull request: the head differs from the default branch only by roadmap files (`isRoadmapFile`, the one list the roadmap reader uses). A head that cannot
+// be compared, an empty diff or any other file reads as false, so the pull request is judged as before.
+function roadmapOnlyHead(root, head) {
+  const base = defaultRef(root);
+  if (!base || !head) return false;
+  try {
+    const files = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', `${base}...${head}`]).split('\0').filter(Boolean);
+    return files.length > 0 && files.every(isRoadmapFile);
+  } catch { return false; }
+}
+
 function prViolation(root, ch) {
   if (ch.ambiguous) return `several active OpenSpec changes (${ch.ambiguous.join(', ')}); name the branch after the change before opening the PR.`;
   const dir = changeDir(root, ch.name);
@@ -1173,6 +1208,32 @@ function tickRootOf(content) {
   return rootOfTickPrompt(close < 0 ? text.slice(open) : text.slice(open, close));
 }
 
+// The first line of the session of a roadmap item, started by the run's session (roadmap-run-preopens-sessions D-10, ADR decision 6): `devkit-roadmap-item: <roadmap>
+// <change> <marker>`, the marker 16 lowercase hexadecimal digits. `itemOfMessage` reads it from the first non-blank line of the started form's task, else of the
+// message after the host's leading notes, and for a list of text blocks with no tool result from their joined text (the forms `tickRootOf` reads).
+const ITEM_LINE = /^devkit-roadmap-item: ([a-z0-9][a-z0-9-]*) ([A-Za-z0-9][\w.-]*) ([0-9a-f]{16})[ \t]*\r?$/;
+export function itemOfMessage(content) {
+  let text = null;
+  if (typeof content === 'string') text = content;
+  else if (Array.isArray(content) && !content.some((block) => block?.type === 'tool_result')) {
+    text = content.filter((block) => block?.type === 'text' && typeof block.text === 'string').map((block) => block.text).join('\n');
+  }
+  if (text === null) return null;
+  const lines = startedTaskOf(text) ?? withoutLeadingNotes(text.split('\n'));
+  const first = lines?.find((line) => line.trim() !== '');
+  const found = first === undefined ? null : ITEM_LINE.exec(first);
+  return found ? { roadmap: found[1], change: found[2], marker: found[3] } : null;
+}
+
+// The item an events list opens with, `{ change, marker }`, or null: the opening event's `item`, needing no run line (a waiting session's first turn, before any
+// `item-turn`, is already an item's). A later message is never read so.
+export function itemSessionOf(events) {
+  return (Array.isArray(events) ? events.find((event) => event.item !== undefined) : null)?.item ?? null;
+}
+
+// The event of an item's first message (D-10): a typed `/devkit roadmap item` that carries the item's change and marker (the roadmap is the run line's).
+const itemEvent = ({ change, marker }, at) => ({ typed: { name: 'devkit', args: 'roadmap item' }, item: { change, marker }, ...at });
+
 // The one scan of a transcript (`input.transcript_path`), shared by `runOf` and `roadmapRunOf`: the events of its `user` lines in
 // order, null when the file cannot be read. An event is { typed: { name, args } } for a typed slash command (a string
 // `message.content`) or { texts, stdout } for a line of tool results (the text of each `tool_result` block, and its
@@ -1212,14 +1273,18 @@ export function transcriptEvents(input, { usage = false } = {}) {
     if (typeof content === 'string') {
       const typed = typedOf(content);
       const tickRoot = opening && !typed ? tickRootOf(content) : null;
+      const itemOpen = opening && !typed && tickRoot === null ? itemOfMessage(content) : null;
       if (typed) events.push({ typed, ...at });
       else if (tickRoot !== null) events.push({ typed: { name: 'devkit', args: 'roadmap tick' }, tickRoot, ...at });
+      else if (itemOpen !== null) events.push(itemEvent(itemOpen, at));
     } else if (Array.isArray(content)) {
       // A first message that is a list of text blocks (no tool result) is a tick's too, read as the blocks' joined text; never as a typed command (D-26).
       const tickRoot = opening && !content.some((block) => block?.type === 'tool_result')
         ? tickRootOf(content.filter((block) => block?.type === 'text' && typeof block.text === 'string').map((block) => block.text).join('\n'))
         : null;
       if (tickRoot !== null) { events.push({ typed: { name: 'devkit', args: 'roadmap tick' }, tickRoot, ...at }); continue; }
+      const itemRead = opening && tickRoot === null ? itemOfMessage(content) : null;
+      if (itemRead !== null) { events.push(itemEvent(itemRead, at)); continue; }
       events.push({
         texts: content.filter((block) => block?.type === 'tool_result').map(textOf),
         stdout: typeof rec.toolUseResult?.stdout === 'string' ? rec.toolUseResult.stdout : '',
@@ -1609,12 +1674,14 @@ export function roadmapRunOf(input, events = transcriptEvents(input)) {
   const markers = (s) => [...String(s).matchAll(runLine())].filter((m) => m[1] === undefined || isRoadmapName(m[1]))
     .map((m) => ({ word: m[3], ...(m[1] === undefined ? {} : { roadmap: m[1] }), ...(m[2] === undefined ? {} : { round: m[2] }) }));
   let command = null;
+  let item = null;
   let last = null;
   for (const event of events) {
     if (event.typed) {
-      if (event.tickRoot !== undefined && !sameClone(findRoot(input?.cwd ?? process.cwd()), event.tickRoot)) { command = null; last = null; continue; } // another root's tick
+      if (event.tickRoot !== undefined && !sameClone(findRoot(input?.cwd ?? process.cwd()), event.tickRoot)) { command = null; item = null; last = null; continue; } // another root's tick
       if (!isDevkitVerb(event.typed, 'status') && !isDevkitVerb(event.typed, 'train')) {
         command = isDevkitVerb(event.typed, 'roadmap') ? event.typed : null;
+        item = command !== null && event.item !== undefined ? event.item : null;
         last = null;
       }
       continue;
@@ -1624,7 +1691,7 @@ export function roadmapRunOf(input, events = transcriptEvents(input)) {
   }
   if (!command || last === null) return null;
   const { word, roadmap, round } = last;
-  return { command: `roadmap ${command.args.replace(/^roadmap\s*/, '')}`.trim(), stopping: word === 'stop', ...(roadmap === undefined ? {} : { roadmap }), ...(round === undefined ? {} : { round }) };
+  return { command: `roadmap ${command.args.replace(/^roadmap\s*/, '')}`.trim(), stopping: word === 'stop', ...(roadmap === undefined ? {} : { roadmap }), ...(round === undefined ? {} : { round }), ...(item === null ? {} : { item }) };
 }
 
 const runCodeReason = (kind) => `in a /devkit ${kind} run this session writes no product code; the implementation is handed to tdd-implementer by the loop`;
@@ -1653,6 +1720,14 @@ function mainInRun(input) {
 function inTick(input) {
   try { return roadmapRunOf(input, scannedEvents(input))?.command === 'roadmap tick'; } catch { return false; }
 }
+
+// Whether the session of `input` is a roadmap item's (D-10): its first message is the item's marker line, so it is one before any run line; an unreadable transcript is no item.
+function inItem(input) {
+  try { return itemSessionOf(scannedEvents(input)) !== null; } catch { return false; }
+}
+
+// Whether the session of `input` is one the roadmap loop drives: a tick's or an item's. The one test of every rule that holds a driven session to a lock.
+const inDrive = (input) => inTick(input) || inItem(input);
 
 // A claim is live while its heartbeat is younger than this (D-2); `DEVKIT_CLAIM_STALE_MS`, a whole number of milliseconds from 1000 up, replaces it, for the tests and
 // the real-run proof of a takeover; any other value is ignored. Here since D-38 (b), where the guard reads a claim; run-file.mjs exports both again.
@@ -1723,19 +1798,23 @@ function writerViolation(root, input, file) {
   const actor = role(input);
   if (c.standing) {
     if (actor) return `${rel} is the owner's file, written only from the owner's own message; not by ${actor}`;
+    if (inItem(input)) return `${rel} is the owner's file, written only from the owner's own message; not by a roadmap item's session`;
     return inTick(input) ? `${rel} is the owner's file, written only from the owner's own message; not by a roadmap tick's session` : null;
   }
   if (c.answer && actor) return `${rel} is written only by the main session, from the owner's answer; not by ${actor}`;
   const delegated = delegatedOf(root, file);
-  if (!delegated || actor || !inTick(input)) return null;
+  if (!delegated || actor || !inDrive(input)) return null;
+  const item = inItem(input);
   try {
-    if (recordedDelegation(input, delegated)) return null;
+    if (!item && recordedDelegation(input, delegated)) return null; // only the run's session records a gate: an item's session writes no delegated gate file
   } catch { return null; }
   const retro = delegated.gate === 'retro';
   try {
     if (retro && retroProposals(root, input, delegated.change)) return null;
   } catch { return null; }
-  return `${rel} is a gate the owner answers: a roadmap tick's session writes it only for a delegated gate, after the loop's record-delegated action for ${delegated.change} and ${delegated.gate}`
+  return (item
+    ? `${rel} is a gate the owner answers: the session the roadmap run was typed in records it, never a roadmap item's session`
+    : `${rel} is a gate the owner answers: a roadmap tick's session writes it only for a delegated gate, after the loop's record-delegated action for ${delegated.change} and ${delegated.gate}`)
     + (retro ? `; the session that holds the claim of ${delegated.change} writes the retro's proposals with the Write tool, never through the shell and never an answer or result=passed` : '');
 }
 
@@ -1852,11 +1931,13 @@ function guardBash(input) {
     if (/^train\/\d+$/.test(head)) {
       const live = liveTrainClaim(root);
       if (live?.session === input.session_id && role(input) === '') continue;
-      if (live || inTick(input)) block(`the pull request of ${head} is opened only by the tick's session that holds the train's live claim; this session does not hold it`);
+      if (live || inDrive(input)) block(`the pull request of ${head} is opened only by the tick's session that holds the train's live claim; this session does not hold it`);
       // No claim, no tick: the record decides, after the loop, so every other segment is judged first and synchronously.
       trainHeads.push({ root, n: head.slice('train/'.length) });
       continue;
     }
+    // A pull request that changes only roadmap files is the owner's roadmap-line pull request: no change's reviews are asked of it, whatever changes are active.
+    if (root && optedIn(root) && roadmapOnlyHead(root, head)) continue;
     const ch = root && optedIn(root) && changeAt(root);
     if (!ch) continue;
     const v = prViolation(root, ch);
@@ -1906,16 +1987,19 @@ async function lock(mode, input) {
   if (d.decision === 'refuse') block(d.reason);
 }
 
-// `ask`: PreToolUse on AskUserQuestion (helper-conductor D-10, AC-6). In a session whose run is a tick (`roadmapRunOf` gives `roadmap tick`) the call is refused, from
+// `ask`: PreToolUse on AskUserQuestion (helper-conductor D-10, AC-6). In an item's session (its first message is the item's marker line, `itemSessionOf`, roadmap-run-preopens-sessions D-10) and in a session whose run is a tick (`roadmapRunOf` gives `roadmap tick`) the call is refused, from
 // the main thread and from every agent it handed (they share the transcript); the question goes to the owner as a line (`owner-wait`). Every other session passes, and any
 // error of the lock lets the call through.
 export const ASK_REFUSAL = 'a roadmap tick never asks the owner: write the question as a line for the owner (owner-wait)';
+export const ITEM_ASK_REFUSAL = 'a roadmap item\'s session never asks the owner: write the question as a line for the owner (owner-wait)';
 function ask(input) {
   let d;
   try {
     const root = findRoot(input.cwd);
     if (!root || !optedIn(root)) return;
-    d = roadmapRunOf(input)?.command === 'roadmap tick' ? { decision: 'refuse', why: 'tick-never-asks', reason: ASK_REFUSAL } : { decision: 'allow', why: 'not-a-tick' };
+    const events = transcriptEvents(input);
+    d = itemSessionOf(events) !== null ? { decision: 'refuse', why: 'item-never-asks', reason: ITEM_ASK_REFUSAL }
+      : roadmapRunOf(input, events)?.command === 'roadmap tick' ? { decision: 'refuse', why: 'tick-never-asks', reason: ASK_REFUSAL } : { decision: 'allow', why: 'not-a-tick' };
   } catch { d = { decision: 'allow', why: 'error' }; }
   logDecision('ask', input, d);
   if (d.decision === 'refuse') block(d.reason);
@@ -2120,12 +2204,20 @@ export function commonDirOf(root) {
   } catch { return null; }
 }
 
-// Whether the clone has a conducted roadmap run (helper-conductor D-25): some run file of `localRunFiles(root)` parses and holds an object `task`. Files only; any error reads as false for that file.
+// Whether the clone has a conducted roadmap run (helper-conductor D-25, roadmap-run-preopens-sessions D-1): some run file of `localRunFiles(root)` parses and holds an object `task`, or
+// holds at least one whole item and has recorded no end. Files only; any error reads as false for that file. A file-only copy of `run-file.mjs`'s `isConducted` and of the whole entry
+// and whole end `readRun` keeps (this module is downloaded alone in CI mode and loads no sibling at the top); a test holds the two equal on the same files.
+const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const isNullOrText = (v) => v === null || typeof v === 'string';
+const wholeItem = (id, e) => isChangeId(id) && isRecord(e) && isNullOrText(e.session) && typeof e.marker === 'string' && /^[0-9a-f]{16}$/.test(e.marker) && typeof e.at === 'string' && isNullOrText(e.refused) && isNullOrText(e.lost);
+const wholeEnd = (e) => isRecord(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && isNullOrText(e.task);
 export function conductedOf(root) {
   for (const { file } of localRunFiles(root)) {
     try {
       const parsed = JSON.parse(readFileSync(file, 'utf8'));
-      if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.task !== null && typeof parsed.task === 'object' && !Array.isArray(parsed.task)) return true;
+      if (!isRecord(parsed)) continue;
+      if (isRecord(parsed.task)) return true;
+      if (isRecord(parsed.items) && Object.entries(parsed.items).some(([id, e]) => wholeItem(id, e)) && !wholeEnd(parsed.ended)) return true;
     } catch { /* a missing or broken run file is no run */ }
   }
   return false;

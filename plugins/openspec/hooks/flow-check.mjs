@@ -7,7 +7,7 @@ import { dirname, join, relative, delimiter } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines, execGit } from './guard.mjs';
+import { findRoot, DEVKIT_SCHEMAS, openspecCli, openspecRefusal, STAGE_HEADER, parseStageHeader, FlowUsageError, isLiteApprovalFlow, readFlow, readFlowFile, FLOW_LANGS, changeFlow, changeSchemaAt, parseDevkitBlock, plainValue, changeDevkitBlock, budgetValue, spendOf, spendSources, spendLines, execGit } from './guard.mjs';
 import { gitFacts, staleness, ownFiles, stalenessBase, fencedLines, readReviews, locateChange, schemaOf, deliveryConfig, ShipConfigError, deliveryOf, findTestPr, checksItem, waitingFor, currentBranch, defaultBranches, archiveHeads, trainFacts, isDevkitScript, releaseEditOf, namesReleaseTag, RELEASE_NOTE, authorizedRounds, approvalState, planRevision, planRevisedSince, headInBase, openspecOnlyOf } from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
 
@@ -524,6 +524,17 @@ export function appliedStages(facts, flow) {
   return flow.stages.filter((s) => s.source !== 'artifact' || notApplicableOf(s, facts) === null).map((s) => s.id);
 }
 
+// The results of the stages `appliedStages` lists, in the same order, for the state command (change-state-stage-results D-1, D-2): each
+// stage of `inLanguage`'s report in `lang`, as ten keys, `titleText` as `title` and `reasonText` as `reason`. null where `appliedStages` is.
+// Pure: it reuses `appliedStages` and `inLanguage`, so the results equal `flow-check --json`'s stages by construction.
+export function stageResultsOf(facts, report, flow, lang) {
+  const ids = appliedStages(facts, flow);
+  if (ids === null) return null;
+  return inLanguage(report, flow, lang).stages.filter((s) => ids.includes(s.id)).map((s) => ({
+    id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText,
+  }));
+}
+
 // The raw state of one artifact stage, before the walk: { state, result, attempt, commit, reasonCode, params, fixed }.
 function artifactState(stage, files, facts, flow, started) {
   const base = { result: null, attempt: null, commit: null, fixed: false };
@@ -568,6 +579,11 @@ function artifactState(stage, files, facts, flow, started) {
   // Once the work has started, a plan file edited after the owner approved the plan (the approval records its digest) makes
   // the readiness stale (coordinator-loop-fixes D-7); a tick or a later stage file is no plan edit.
   if (!stale && started && !facts.postMerge && stage.id === 'readiness' && facts.approvalOk && facts.planRevision?.changed) {
+    stale = { code: 'plan-revised', params: {} };
+  }
+  // The short script's approval (lite-plan-approval D-4): once the work has started, a plan file edited after the owner approved the plan makes
+  // the approval stale; it records the plan digest, with no readiness between them. A tick or a later stage file is no plan edit.
+  if (!stale && started && !facts.postMerge && stage.id === 'approval' && isLiteApprovalFlow(flow) && facts.planRevision?.changed) {
     stale = { code: 'plan-revised', params: {} };
   }
   // Once the work has started, a readiness that failed is fixed by a committed plan revision since the commit that last changed

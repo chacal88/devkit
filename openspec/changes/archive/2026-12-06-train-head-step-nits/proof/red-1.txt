@@ -1,0 +1,194 @@
+start plugins/openspec/hooks/train-head.test.mjs
+=== plugins/openspec/hooks/train-head.test.mjs
+✔ train-head-gate H1 joinHead joins a head into a detached worktree at origin/main, and dropHead leaves no registered worktree and no folder (648.060932ms)
+✔ train-head-gate H2 joinHead keeps a head that conflicts in conflicted with its paths (712.053931ms)
+✔ train-head-gate H2 joinHead keeps a head the join refuses with only an error in conflicted too, as the train takes it (635.321089ms)
+✔ train-head-gate H2 joinHead throws a JoinError with the train's text for any other exit of the join, naming a label when the entry holds one (445.9568ms)
+✔ train-head-gate H2 joinHead throws a JoinError when the worktree cannot be added, and registers none (287.088481ms)
+✔ train-head-gate H3 the train's build and removeWorktree call the shared join and drop, and the train joins nowhere else (1.501012ms)
+✔ train-head-gate H14 a join that cannot run ends the departure with a TrainError holding the join's text, and no scratch stays (1357.086556ms)
+✔ train-head-gate H4 the step passes on origin/<base> as fetched with the branch head joined: exit 0, the record numbered, nothing left (976.426869ms)
+✔ train-head-gate H4 numbered names only an unnumbered record whose folder holds exactly one numbered file of its name (936.824672ms)
+✔ train-head-gate H5 a test that pins the record's unnumbered name is green at the branch head and fails the step (1114.560674ms)
+✔ train-head-gate H6 a head that conflicts with the base is a conflict naming the path, with no run (854.778072ms)
+✔ train-head-gate H7 a checkout the step does not apply to is not needed, with why, and nothing is created (1723.367238ms)
+✔ train-head-gate H7 a checkout whose change cannot be told is an error naming the case, and nothing is created (538.091677ms)
+✔ train-head-gate H7 a refused train_head with the train on is an error with the setting's text, and nothing is created (379.967342ms)
+✔ train-head-gate H7 a command line the step does not take, and a folder outside every project, are errors with exit 3 (618.233745ms)
+✖ train-head-gate H8 uncommitted product files are an error naming them, and nothing is created (424.909265ms)
+✔ train-head-gate H8 a base that cannot be fetched is an error naming git fetch, and nothing is created (437.07827ms)
+✔ train-head-gate H9 a signal while the command runs stops its process group: exit 128 plus the signal, interrupted, nothing left (3863.26051ms)
+✔ train-head-gate H10 sweepHeads removes the worktree a dead run left, and keeps every other one (1298.909508ms)
+✔ train-head-gate H10 the step writes owner.pid naming itself, the file the sweep reads (1063.583052ms)
+✔ train-head-gate H11 --output holds the whole output of the command, and tail its last 80 lines (918.848041ms)
+✔ train-head-gate H11 stderr reaches --output and the tail, and a file that cannot be written is an error that leaves nothing (1761.890295ms)
+✔ train-head-gate H12 a join exit 2 that names only an error is an error of the step with the join's text, nothing left (762.992895ms)
+✔ train-head-gate H12 a join that fails another way, and a worktree add that fails, are errors of the step that leave nothing (863.859313ms)
+✔ train-head-gate H13 a signal that arrives during the join is seen before the spawn: the command never runs (980.710889ms)
+train-head: running touch $MARKER in /var/tmp/ds/devkit-suite-nU6nGx/80/devkit-train-head-mkGEIN/head
+✔ train-head-gate H13 a signal recorded before the spawn skips the command: exit 143, interrupted, nothing left (1266.607744ms)
+✖ train-head-gate H15 a run refused by the dirty check or the fetch still sweeps a dead run's worktree (443.972122ms)
+✖ train-head-gate H16 a signal during a join that conflicts, errs or cannot add its worktree ends the run interrupted (933.026096ms)
+✖ train-head-gate H17 the cleanup keeps another run's registered worktree whose folder is gone (1024.019281ms)
+✖ train-head-gate H18 a command that traps SIGTERM is killed after the grace period (31086.922703ms)
+✖ train-head-gate H19 a command ended by a signal the step did not receive is an error naming the signal (893.983835ms)
+✔ train-head-gate H11 --output holds the JSON of a conflict, in a folder it makes (828.296228ms)
+✔ train-head-gate H11 --output holds the JSON of an error that came before the command: the join, the fetch, a folder outside every project (1078.750424ms)
+✔ train-head-gate H11 --output is not written by a usage error, an answer that is not needed or an interrupted run (1634.800968ms)
+✔ train-head-gate H11 an error after the command ran leaves the command's output in --output (717.532446ms)
+✔ train-head-gate H11 a conflict stays the answer when --output cannot take its JSON, and stderr names the file (768.592744ms)
+✔ train-head-gate J3 a draft that needs the row and has none is verify, and a departure lists it neither as boarded nor as a skipped draft (1740.183052ms)
+✔ train-head-gate J4 the same draft with a passing row in its Gates table is draft-pr, and a departure lists it as skipped for being a draft (2164.6993ms)
+✔ train-head-gate S1 the owned-pin scratch case reads as approved with its pin tasked and tracked by its branch, and a changed readiness.md is no longer approved (157.890169ms)
+ℹ tests 39
+ℹ suites 0
+ℹ pass 33
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68553.435594
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/train-head.test.mjs:270:1
+✖ train-head-gate H8 uncommitted product files are an error naming them, and nothing is created (424.909265ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      3,
+      {
+        error: 'uncommitted changes outside openspec/: src/alpha.txt, src/new.txt',
+        result: 'error',
+  -     swept: [],
+        version: 1
+      }
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:275:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, { version: 1, result: 'error', error: 'uncommitted changes outside openspec/: src/alpha.txt, src/new.txt' } ],
+    expected: [ 3, { version: 1, result: 'error', error: 'uncommitted changes outside openspec/: src/alpha.txt, src/new.txt', swept: [] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/train-head.test.mjs:470:1
+✖ train-head-gate H15 a run refused by the dirty check or the fetch still sweeps a dead run's worktree (443.972122ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"result":"error","error":"uncommitted changes outside openspec/: src/alpha.txt"}
+  + actual - expected
+  
+    [
+      3,
+      'error',
+  +   undefined
+  -   [
+  -     '/var/tmp/ds/devkit-suite-nU6nGx/80/devkit-train-head-uVYJxS/head'
+  -   ]
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:476:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'error', undefined ],
+    expected: [ 3, 'error', [ '/var/tmp/ds/devkit-suite-nU6nGx/80/devkit-train-head-uVYJxS/head' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/train-head.test.mjs:491:1
+✖ train-head-gate H16 a signal during a join that conflicts, errs or cannot add its worktree ends the run interrupted (933.026096ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"result":"conflict","why":null,"command":"true","base":"main","baseSha":"6085afdf61dafaefb349a4180550d2bc14a5edd5","branchHead":"b698dcb99bbee9d2a6d6f9325fe0fd19c7469bbd","head":null,"adrs":["docs/adr/foo.md"],"numbered":[],"conflicts":["shared.txt"],"exit":null,"output":null,"tail":"","worktree":"/var/tmp/ds/devkit-suite-nU6nGx/80/devkit-train-scratch-bOi5QG/devkit-train-head-ZkEkGL/head","removed":true,"swept":[],"error":null}
+  + actual - expected
+  
+    [
+  +   2,
+  +   'conflict',
+  +   undefined
+  -   143,
+  -   'interrupted',
+  -   'SIGTERM'
+    ]
+  
+      at signalled (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:497:12)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:502:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 'conflict', undefined ],
+    expected: [ 143, 'interrupted', 'SIGTERM' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/train-head.test.mjs:507:1
+✖ train-head-gate H17 the cleanup keeps another run's registered worktree whose folder is gone (1024.019281ms)
+  AssertionError [ERR_ASSERTION]: /var/tmp/ds/devkit-suite-nU6nGx/80/devkit-deliver-tNa9WB
+  /var/tmp/ds/devkit-suite-nU6nGx/80/devkit-deliver-tNa9WB/.claude/worktrees/alpha
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:517:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/train-head.test.mjs:524:1
+✖ train-head-gate H18 a command that traps SIGTERM is killed after the grace period (31086.922703ms)
+  AssertionError [ERR_ASSERTION]: waited too long for the step to end on SIGTERM
+      at until (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:295:12)
+      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:544:3)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/train-head.test.mjs:551:1
+✖ train-head-gate H19 a command ended by a signal the step did not receive is an error naming the signal (893.983835ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"result":"failed","why":null,"command":"kill -KILL $$","base":"main","baseSha":"b68e26f2ad04cbde346b910a85810c712e968e41","branchHead":"bc2a6667bb0ba2c9f51e70b285e9b6c9feb1597b","head":"b62fb08be11d26e01c2f8f0aeee37fac86878099","adrs":["docs/adr/foo.md"],"numbered":[{"from":"docs/adr/foo.md","to":"docs/adr/0001-foo.md"}],"conflicts":[],"exit":null,"output":null,"tail":"","worktree":"/var/tmp/ds/devkit-suite-nU6nGx/80/devkit-train-scratch-4Tj1ET/devkit-train-head-DAcTlT/head","removed":true,"swept":[],"error":null}
+  + actual - expected
+  
+    [
+  +   1,
+  +   'failed',
+  -   3,
+  -   'error',
+      null
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:556:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 'failed', null ],
+    expected: [ 3, 'error', null ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/train-head.test.mjs: FAIL 68.6s
+FAIL 68.6s plugins/openspec/hooks/train-head.test.mjs
+suite: 1 files, 39 tests, 33 pass, 6 fail, 68.6s, concurrency 3

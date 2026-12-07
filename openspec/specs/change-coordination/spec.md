@@ -409,11 +409,11 @@ Given the progress key of the previous action, the loop SHALL end the run blocke
 action comes back with nothing changed, and when a stage handed to its agent comes back with its file
 still missing or pending. When the action that comes back unchanged hands a phase's tasks to the
 implementer and none of the tasks it hands is plain work, the loop SHALL read those tasks first: a
-task whose text starts with the word `Gate` but not with `Gate:` SHALL end the run blocked naming
-that task as a mis-written gate; when every handed task's text reads a commit (a range or an
-ancestor of `HEAD`) and the change has uncommitted paths outside `openspec/`, the loop SHALL hand the
-commit of those paths instead of ending the run; otherwise it SHALL end the run blocked for no
-progress.
+task whose text starts with the word `gate`, in any case, but not with `Gate:` SHALL end the run
+blocked naming that task as a mis-written gate; when every handed task's text reads a commit (a range
+or an ancestor of `HEAD`) and the change has uncommitted paths outside `openspec/`, the loop SHALL
+hand the commit of those paths instead of ending the run; otherwise it SHALL end the run blocked for
+no progress.
 
 #### Scenario: Nothing changed
 - **WHEN** the loop is called with the previous action's progress key and the new action has the same key
@@ -434,6 +434,18 @@ progress.
 #### Scenario: A gate written in another form
 - **WHEN** the same re-hand comes back and its one open task reads `1.9 Gate (no test command is declared): ...`
 - **THEN** the run ends blocked, naming task 1.9 as a gate whose text does not start with `Gate:`
+
+#### Scenario: A gate written in lower case or with a space before its colon
+- **WHEN** the same re-hand comes back and its one open task reads `1.9 gate: run the checks`, or `1.9 Gate : run the checks`
+- **THEN** the run ends blocked, naming task 1.9 as a gate whose text does not start with `Gate:`
+
+#### Scenario: A word that only begins with Gate
+- **WHEN** the same re-hand comes back and its one open task reads `1.9 Gatehouse rules are written`
+- **THEN** the run ends blocked, saying that stage came back with nothing changed
+
+#### Scenario: A near-miss is not the phase's gate
+- **WHEN** phase 1's tasks are `1.7 gate: run the checks`, `1.8 Gate : run the checks` and `` 1.9 Gate: `node -e 0` green ``
+- **THEN** the phase's gate is task 1.9, and tasks 1.7 and 1.8 are open tasks of the phase
 
 #### Scenario: An implementer task left
 - **WHEN** the same re-hand comes back and one of its handed tasks is plain work
@@ -1213,7 +1225,7 @@ the owner moves the change to the installed flow.
 
 #### Scenario: A change opened on flow 2
 - **WHEN** a `devkit` or `devkit-lite` change is opened with this release's schemas installed
-- **THEN** its `.openspec.yaml` records `x-devkit-flow: 2`, and its grill hands the drafted questions to the triage agent first
+- **THEN** a `devkit` change's `.openspec.yaml` records `x-devkit-flow: 2` and a `devkit-lite` change's records `x-devkit-flow: 3`, the version that adds the plan approval and keeps the triage, and the grill of either hands the drafted questions to the triage agent first
 
 #### Scenario: A project slice
 - **WHEN** a `devkit-project` slice is opened with this release's schemas installed
@@ -1225,7 +1237,7 @@ the owner moves the change to the installed flow.
 
 #### Scenario: A change moved to flow 2
 - **WHEN** the owner asks to move a change on flow 1 to the installed flow before its grill
-- **THEN** its `.openspec.yaml` records `x-devkit-flow: 2`, and its grill hands the questions to the triage agent first
+- **THEN** its `.openspec.yaml` records the installed version (`x-devkit-flow: 2` for `devkit`, `x-devkit-flow: 3` for `devkit-lite`), and its grill hands the questions to the triage agent first
 
 ### Requirement: A triage answer always names its source
 The triage agent SHALL write no file. A triage answer that names no source SHALL send the change back
@@ -1409,8 +1421,10 @@ the waits and the owner gates apply once that merge is green or there is no merg
 
 ### Requirement: A green check lets the delivery go on once per merge
 When the command's validation exits 0 with the change reported valid, it SHALL record a green check
-for that merge, and the loop SHALL then give the step it would have given without the check, and
-SHALL not give `merge-check` again until a newer merge commit is on the branch.
+for that merge in the change folder and commit that record alone on the change branch, and the loop
+SHALL then give the step it would have given without the check, and SHALL not give `merge-check`
+again until a newer merge commit is on the branch. Only that committed record SHALL read as green; a
+red check or one that cannot run SHALL commit nothing.
 
 #### Scenario: Green, then the evidence
 - **WHEN** the session runs the `merge-check` step's command and `openspec validate <id> --type change --strict` passes
@@ -1425,8 +1439,32 @@ SHALL not give `merge-check` again until a newer merge commit is on the branch.
 - **THEN** the next action is `merge-check` with the newer merge's sha
 
 #### Scenario: A damaged or foreign record is no record
-- **WHEN** the merge-check record of the change is missing, empty, truncated, not JSON, of another change, of another record version, or holds a result that is not green, red or cannot-run
+- **WHEN** the merge-check record in the change folder, as committed at the branch's head, is missing, empty, truncated, not JSON, of another change, of another record version, or holds a result that is not green, and the clone holds no red or cannot-run check of the newest merge
 - **THEN** the loop reads it as no record, the next action is `merge-check` for the newest merge, and the record is never read as green
+
+#### Scenario: The green record travels with the branch
+- **WHEN** the command's check is green while other files of the worktree are modified or staged
+- **THEN** the change folder holds `merge-check.json` naming the merge's sha and the result `green`, one new commit on the change branch, with the message `chore(openspec): merge check of <id>`, holds that file and no other, and every other modified or staged file is left as it was
+
+#### Scenario: A second clone at the same head is not asked
+- **WHEN** the branch holding a green record is pushed and `next` runs in a second clone of it at the same head
+- **THEN** no action is `merge-check`, and once that clone takes a newer merge of the base the next action is `merge-check` with that merge's sha
+
+#### Scenario: A green check of one clone alone is no green
+- **WHEN** the record kept in the clone's git directory says green for the newest merge and the change folder holds no committed record of that merge, or holds one only in the working tree
+- **THEN** the next action is `merge-check` for that merge
+
+#### Scenario: A red check and a check that cannot run commit nothing
+- **WHEN** the command's check is red, or cannot run, or there is no merge to check
+- **THEN** the branch's head and the change folder are as they were before the command, and the red count and the blocked ends `merge-defect` and `merge-check-failed` follow as before
+
+#### Scenario: The record cannot be committed
+- **WHEN** the check is green but git refuses the record's commit
+- **THEN** the command answers `cannot-run` with git's message as the cause, records no green check, and `next` with that step's progress key ends the run blocked with the reason code `merge-check-failed`
+
+#### Scenario: The record's commit stales nothing
+- **WHEN** the evidence and the review verdicts were recorded before the record's commit
+- **THEN** after the commit neither the evidence nor any of those verdicts is stale
 
 ### Requirement: A red check goes to the planner as a merge defect
 When the validation reports the change invalid, the command SHALL record a red check with

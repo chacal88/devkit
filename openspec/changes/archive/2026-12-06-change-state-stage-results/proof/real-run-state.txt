@@ -1,0 +1,38 @@
+# scratch comparison of change-loop.mjs state and flow-check.mjs --json, both languages, at 6bedb4c25ebbf5ac928c1af710cd175d50d8896c
+$ node plugins/openspec/hooks/change-loop.mjs state --change change-state-stage-results --lang pt-BR
+(exit 0, 4374 bytes)
+$ node plugins/openspec/hooks/flow-check.mjs change-state-stage-results --json --lang pt-BR
+(exit 0, 7064 bytes)
+state: stage=implementation state=running stages=10 stageResults=10
+pt-BR open: equal
+pt-BR requirements: equal
+pt-BR proposal: equal
+pt-BR specs: equal
+pt-BR tasks: equal
+pt-BR implementation: equal
+pt-BR evidence: equal
+pt-BR review: equal
+pt-BR delivery: equal
+pt-BR retro: equal
+pt-BR: 10 of 10 equal; ids equal stages: true
+$ node plugins/openspec/hooks/change-loop.mjs state --change change-state-stage-results --lang en
+(exit 0, 4375 bytes)
+$ node plugins/openspec/hooks/flow-check.mjs change-state-stage-results --json --lang en
+(exit 0, 7055 bytes)
+state: stage=implementation state=running stages=10 stageResults=10
+en open: equal
+en requirements: equal
+en proposal: equal
+en specs: equal
+en tasks: equal
+en implementation: equal
+en evidence: equal
+en review: equal
+en delivery: equal
+en retro: equal
+en: 10 of 10 equal; ids equal stages: true
+titles differing between pt-BR and en: 9
+$ node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang en
+(exit 0, 556 bytes)
+archived: "stages": null "stageResults": null state=running
+# exit 0

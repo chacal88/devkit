@@ -1,0 +1,16 @@
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Write","tool_input":{"file_path":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a/openspec/changes/lite-a/approval.md"},"agent_type":"devkit-core:tdd-implementer","agent_id":"x1"}' | timeout 60 node $H/guard.mjs edit
+devkit guard: openspec/changes/lite-a/approval.md is written only by the main session, from the owner's own message; not by tdd-implementer
+[subagent tdd-implementer writes approval.md] exit=2
+
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Write","tool_input":{"file_path":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a/openspec/changes/lite-a/approval.md"},"agent_type":"devkit-core:change-planner","agent_id":"x1"}' | timeout 60 node $H/guard.mjs edit
+devkit guard: openspec/changes/lite-a/approval.md is written only by the main session, from the owner's own message; not by change-planner
+[subagent change-planner writes approval.md] exit=2
+
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Write","tool_input":{"file_path":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a/openspec/changes/lite-a/approval.md"}}' | timeout 60 node $H/guard.mjs edit
+
+[main session writes approval.md] exit=0
+
+$ cd /var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a && echo '{"cwd":"/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a","tool_name":"Bash","tool_input":{"command":"echo x > openspec/changes/lite-a/approval.md"},"agent_type":"devkit-core:tdd-implementer","agent_id":"x1"}' | timeout 60 node $H/guard.mjs bash
+devkit guard: openspec/changes/lite-a/approval.md is written only by the main session, from the owner's own message; not by tdd-implementer (Writing it through the shell is gated the same way.)
+[subagent Bash redirect into approval.md] exit=2
+

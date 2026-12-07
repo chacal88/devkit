@@ -1,0 +1,45 @@
+cd $P/.claude/worktrees/lite-a && timeout 60 node $H/change-loop.mjs next --change lite-a --lang en   (note: next has no --json flag, it prints JSON; "unknown option --json" proven in case-2b)
+devkit-run: lite-a
+devkit-end: lite-a waiting-for-owner
+{
+  "version": 1,
+  "change": "lite-a",
+  "script": "devkit-lite",
+  "root": "/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a",
+  "branch": "lite-a",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "approval",
+  "stageTitle": "Owner's approval",
+  "role": "owner",
+  "skills": [],
+  "model": "sonnet",
+  "end": {
+    "state": "waiting-for-owner",
+    "why": "waiting-approval"
+  },
+  "params": {
+    "id": "lite-a"
+  },
+  "detail": {
+    "readiness": null,
+    "plan": "sha256:19e8859d6fae"
+  },
+  "reply": "The plan of lite-a is written. Read it and tell me whether you approve it; I go on as soon as you answer.",
+  "icon": "📝",
+  "state": {
+    "state": "waiting-for-owner",
+    "reason": {
+      "code": "waiting-approval",
+      "text": "your approval of the plan"
+    },
+    "stage": "approval",
+    "stageTitle": "Owner's approval",
+    "phase": null,
+    "stageIcon": "📝",
+    "stateIcon": "🙋",
+    "title": "🙋 📝 lite-a"
+  },
+  "sessionTitle": "🙋 📝 lite-a"
+}
+exit 1

@@ -31,7 +31,7 @@ export const documentBody = (raw: string): { text: string; isCut: boolean } => {
 
 /** A document's label (D-20 #2): the change panel's name of its stage, else that stage's title, else the file's name. */
 export const documentLabel = (v: PanelsView, file: string, text: PanelText): string => {
-  const stage = v.change?.flow?.value.stages.find(s => s.file === file)
+  const stage = v.change?.state?.value.stageResults?.find(s => s.file === file)
   if (stage === undefined) return file
   return docLabel(stage.id, text) ?? titleParts(stage.title).title
 }

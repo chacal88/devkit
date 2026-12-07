@@ -10,6 +10,7 @@ import {
   roadmapText, projectWith, cmd, doRun, doNext, doStatus, jsonOf, runFileOf, stateOf, putRun, events, addOpen,
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
+import { planDigest } from './deliver-check.mjs';
 import { nextAction, render, MESSAGES, HOOKS_DIR } from './change-loop.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
@@ -20,7 +21,7 @@ import {
   lkRun, lkAgentInput, BRIEF, PLANNER_TYPE, UP_TO_READINESS, lkProject,
   withTmp, stopOf, lkHook, lkEdit, lkBash, skillMd, sectionOf, deadPid,
   lockFileOf, AT, upGitEnv, sd, implAct,
-  upChange, approve, upBase, gateLine, upPushed, PUSH_OPTS, conductedRun, helperNextOf,
+  upChange, approve, upBase, gateLine, upPushed, PUSH_OPTS, conductedRun, helperNextOf, PLAN_FILES,
 } from './roadmap-loop-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
 
@@ -43,7 +44,7 @@ test('roadmap-loop skill: every roadmap-loop command carries the person\'s langu
   assert.doesNotMatch(md, /--lang (pt-BR|en)\b/);
   assert.doesNotMatch(md, /--load-limit \d/, 'the limit is the setting, never a number');
   const lines = md.split('\n');
-  const run = lines.findIndex((l) => l.includes('roadmap-loop.mjs run'));
+  const run = lines.findIndex((l) => l.includes('roadmap-loop.mjs run') && !l.includes('--recorded')); // `run --recorded` (roadmap-run-preopens-sessions D-2) writes nothing and takes no session
   assert.ok(lines[run].includes('--session ${CLAUDE_SESSION_ID}'), 'run carries the session id');
   assert.ok(lines[run].endsWith("<<'DEVKIT_ARGS'"), 'run reads the word through a quoted heredoc');
   assert.equal(lines[run + 1], '$ARGUMENTS');
@@ -373,7 +374,8 @@ test('followups F-1 run: the arguments as typed start the run on the first call'
   doRun(run, 'roadmap 2');
   const stopped = doRun(run, 'ROADMAP stop');
   assert.equal(stopped.stdout.split('\n')[0], 'devkit-roadmap: stop');
-  assert.equal(stateOf(run).stopping, true);
+  // roadmap-run-preopens-sessions: the run holds item sessions, so it is conducted and a stop with no live claim ends it at once (D-1, D-11).
+  assert.deepEqual([stateOf(run).stopping, stateOf(run).ended.why, stateOf(run).ended.task], [false, 'stopped', null]);
   // The parser itself.
   assert.deepEqual(loopModule.parseRunInput('roadmap 2'), { kind: 'places', places: 2 });
   assert.deepEqual(loopModule.parseRunInput('roadmap'), { kind: 'places', places: 1 });
@@ -407,7 +409,7 @@ test('followups AC-8 next: start anyway starts what is held now, and a change re
   assert.deepEqual(jsonOf(first.stdout).actions.map((x) => [x.change, x.kind]), [['a', 'start'], ['b', 'start']]);
   assert.ok(!events(first.stdout).some((l) => l.includes('machine is loaded')), 'no line about the hold');
   // Invariant: a --start-anyway on a run without a session per change keeps no permission in the run file. Layer: the roadmap-loop start-anyway. Suite: roadmap-loop.
-  const UPFRONT = ['occupied', 'queued', 'anyway', 'waits', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked']; // the fields of roadmap-sessions-upfront and of the conductor (helper-conductor D-2), written empty by every run
+  const UPFRONT = ['occupied', 'queued', 'anyway', 'waits', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes']; // the fields of roadmap-sessions-upfront, of the conductor (helper-conductor D-2) and of the item sessions (roadmap-run-preopens-sessions D-1), written empty by every run
   assert.deepEqual(Object.keys(stateOf(root)).filter((k) => k !== 'updatedAt' && !UPFRONT.includes(k)).sort(), before, 'the run file gains no field but the time of its write and the empty fields of ADR 0021');
   assert.deepEqual(stateOf(root).anyway, [], 'nothing keeps the permission');
   // Later in the same run: a and b are open, c is ready, a place is free, the load is still high, and the call has no flag.
@@ -486,7 +488,7 @@ test('followups F-1 skill: the run call takes the owner\'s arguments', () => {
   assert.doesNotMatch(start, /as the word after `roadmap`/);
   assert.match(start, /- `roadmap`: the Roadmap section below\./);
   const roadmap = sectionOf(md, '## Roadmap', '## Status');
-  assert.match(roadmap, /1\. Run the call below with the owner's arguments on standard input/);
+  assert.match(roadmap, /[Rr]un the call below with the owner's arguments on standard input/);
   assert.doesNotMatch(roadmap, /with the word after `roadmap`/);
   assert.ok(roadmap.includes("<<'DEVKIT_ARGS'\n$ARGUMENTS\nDEVKIT_ARGS"), 'the heredoc keeps $ARGUMENTS');
 });
@@ -579,7 +581,9 @@ test('followups AC-13 skill: the typed command part names the one place the owne
   const typed = sectionOf(roadmap, '### The typed command', '### A tick');
   assert.match(typed, /The session never starts a change itself, hands no stage/);
   assert.match(typed, /Ask the head line \(the roadmap's order\) as the owner's gate, one change at a time/);
-  assert.doesNotMatch(md, /wake_when_done|SendMessage|session-start|start_session/, 'no message tool and no session start');
+  // roadmap-run-preopens-sessions: the typed part and the item's part start and message sessions now; the tick part still names no message tool and no session start.
+  const tick = sectionOf(roadmap, '### A tick', '### What stays');
+  assert.doesNotMatch(tick, /wake_when_done|SendMessage|session-start|start_session/, 'the tick part: no message tool and no session start');
   const never = md.slice(md.indexOf('## Never'));
   assert.ok(never.includes('In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the tick');
 });
@@ -610,7 +614,10 @@ test('followups AC-3 run file: every field the run file holds is named in ADR 00
   const note = adr.match(/^Note \(helper-conductor, \d{4}-\d{2}-\d{2}\): .*?remove the fields (.*?), and add (.*?)\.$/m);
   assert.ok(note, 'ADR 0013 carries the Note of helper-conductor');
   const fieldsOf = (text) => [...text.matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]);
-  const [removed, added] = [fieldsOf(note[1]), fieldsOf(note[2])];
+  // The Note of roadmap-run-preopens-sessions (D-14) only adds fields: its backticked fields join the helper-conductor ones.
+  const preopen = adr.match(/^Note \(roadmap-run-preopens-sessions, \d{4}-\d{2}-\d{2}\): .*?adds the fields (.*?) to each roadmap's run file, and removes none\.$/m);
+  assert.ok(preopen, 'ADR 0013 carries the Note of roadmap-run-preopens-sessions');
+  const [removed, added] = [fieldsOf(note[1]), [...fieldsOf(note[2]), ...fieldsOf(preopen[1])]];
   assert.ok(removed.every((f) => named.includes(f)), 'the Note removes fields decision 4 names');
   const expected = [...named, ...added].filter((f, i, all) => all.indexOf(f) === i);
   assert.deepEqual(keys.filter((k) => !expected.includes(k)), [], 'every field the run file holds is named by decision 4 or its Note');
@@ -916,6 +923,58 @@ test('upfront AC-7 helper-next: the plan approval waits with no place and the dr
   const a = helperNextOf(root, 'a');
   assert.deepEqual([a.kind, a.stage, a.icon], ['agent', 'implementation', '🛠️'], 'the approval was written: the change goes on');
   assert.deepEqual(Object.keys(stateOf(root).occupied), ['a'], 'and takes the place');
+});
+
+// lite-plan-approval T10 (D-9). Invariant (AC-6): the roadmap loop routes the short script's plan approval by the loop's `why`, as the full script's: `helper-next`
+// of a conducted run on a flow 3 `devkit-lite` change asks the approval with no place and the short reply; a delegation in openspec/standing-answers.md answers
+// its request through `record-delegated`; once approval.md records the plan the change goes on. No edit of roadmap-loop.mjs or the CompozyOS kit.
+// Layer: the roadmap loop's `helper-next` and `record-delegated` over the change loop. Suite: roadmap-loop-followups.
+function liteUpChange({ files = {}, run = conductedRun(['a'], { places: 1 }) } = {}) {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'), { config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n' });
+  git(root, 'checkout', '-q', '-b', 'a');
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const dir = 'openspec/changes/a';
+  const planned = { [`${dir}/.openspec.yaml`]: 'schema: devkit-lite\nx-devkit-flow: 3\n' };
+  for (const stage of ['requirements', 'proposal', 'specs', 'tasks']) {
+    planned[`${dir}/${PLAN_FILES[stage]}`] = `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n${stage === 'tasks' ? '# Tasks\n\n- [ ] 1.1 a\n' : `# ${stage}\n`}`;
+  }
+  put(root, { ...planned, ...files });
+  commitAll(root, 'plan a');
+  putRun(root, run);
+  return root;
+}
+const approveByPlan = (root) => {
+  const dir = join(root, 'openspec', 'changes', 'a');
+  put(root, { 'openspec/changes/a/approval.md': `<!-- devkit-stage approval result=passed attempt=1 commit=none -->\n# Plan approval: a\n\n- Status: APPROVED\n- Plan: ${planDigest(dir)}\n` });
+  commitAll(root, 'approve a');
+};
+
+test('lite-plan-approval T10 helper-next: a flow 3 lite change waits at the plan approval with the short reply and no place, and goes on once it is recorded', () => {
+  const root = liteUpChange();
+  const held = helperNextOf(root, 'a');
+  assert.deepEqual([held.kind, held.end.state, held.end.why, held.stage], ['end', 'waiting-for-owner', 'waiting-approval', 'approval']);
+  assert.equal(held.reply, render('en', 'short-plan-written', { id: 'a' }));
+  assert.equal(held.detail.readiness, null);
+  assert.match(held.detail.plan, /^sha256:[0-9a-f]{12}$/);
+  assert.equal(stateOf(root).occupied?.a, undefined, 'a gate takes no place');
+  approveByPlan(root);
+  putRun(root, conductedRun(['a'], { places: 1 }));
+  const a = helperNextOf(root, 'a');
+  assert.deepEqual([a.kind, a.stage], ['agent', 'implementation'], 'the approval was recorded: the change goes on');
+  assert.deepEqual(Object.keys(stateOf(root).occupied), ['a'], 'and takes the place');
+});
+
+test('lite-plan-approval T10 record-delegated: a delegation in the standing answers answers the plan approval request of a flow 3 lite change', () => {
+  const root = liteUpChange({ files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' } });
+  assert.equal(helperNextOf(root, 'a').end.why, 'waiting-approval');
+  const draft = join(tmpFolder('devkit-lite-approval-draft-'), 'draft.md');
+  writeFileSync(draft, '# Request: approve the plan of a\n\n## Question\n- Do you approve the plan?\n\n## Summary\nOne line.\n\n## Recommendation\nApprove it.\n');
+  const asked = cmd(root, ['request', '--change', 'a', '--gate', 'approval', '--file', draft, ...FLAGS]);
+  assert.equal(asked.code, 0, asked.stdout + asked.stderr);
+  const r = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'approval', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(jsonOf(r.stdout).words, 'delegated to Kaue in openspec/standing-answers.md:2: "approve plans"');
+  assert.match(readFileSync(join(root, 'openspec', 'changes', 'a', 'requests', '1-approval.answer.md'), 'utf8'), /^<!-- devkit-answer by=delegated line=2 at=\S+ -->\n## Answer\ndelegated to Kaue/);
 });
 
 test('upfront AC-8 helper-next: a plan stage waits for an unarchived dependency with ⏳', () => {

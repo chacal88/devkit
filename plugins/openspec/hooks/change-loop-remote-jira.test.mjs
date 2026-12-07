@@ -1,6 +1,6 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-jira.test.mjs
-// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its section headings: jira-entry, the entry and the write-back. The other part is change-loop-remote-worker.test.mjs; what they share is in test-fixtures.mjs, change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
-// The header of the file before the split: change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test.mjs, and part 3b is change-loop-remote-state.test.mjs): the remote worker's claim at open and its place on the remote. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs.
+// slow-files-split-2: part 2 of 2 of change-loop-remote.test.mjs, split at its section headings: jira-entry, the entry and the write-back. The other part is change-loop-remote-worker.test.mjs; what they share is in test-fixtures.mjs and change-loop-fixtures.mjs. This part also imports change-loop-remote-fixtures.mjs, which it shares with change-loop-remote-state-budget.test.mjs.
+// The header of change-loop-remote.test.mjs before the split, quoted as it read then: "change-coordinator, part 3a of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-compozy.test.mjs, and part 3b is change-loop-remote-state.test.mjs): the remote worker's claim at open and its place on the remote. What the parts share is in change-loop-fixtures.mjs and change-loop-remote-fixtures.mjs."
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';

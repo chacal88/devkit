@@ -4,13 +4,15 @@
 // repositories on real git (ADR 0041 decision 5). Suite: this file. Every test name starts `train-head-gate `.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { put } from './test-fixtures.mjs';
 import { git, project, addChange, headOf, depEnv, departIn, noScratch, train, CL, entry } from './delivery-train-fixtures.mjs';
 import { joinHead, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
+import { approvalState } from './deliver-check.mjs';
+import { addOwnedPinChange } from './train-head-scratch-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -270,7 +272,7 @@ test('train-head-gate H8 uncommitted product files are an error naming them, and
   const p = noted();
   put(wtOf(p), { 'src/alpha.txt': 'edited\n', 'src/new.txt': 'new\n' });
   const { code, out } = step(p);
-  assert.deepEqual([code, out], [3, { version: 1, result: 'error', error: 'uncommitted changes outside openspec/: src/alpha.txt, src/new.txt' }]);
+  assert.deepEqual([code, out], [3, { version: 1, result: 'error', error: 'uncommitted changes outside openspec/: src/alpha.txt, src/new.txt', swept: [] }]);
   nothingLeft(p);
 });
 
@@ -454,6 +456,109 @@ test('train-head-gate H13 a signal recorded before the spawn skips the command: 
   assert.deepEqual([free.code, free.out.result, existsSync(marker)], [0, 'passed', true], JSON.stringify(free.out));
 });
 
+// ---------------------------------------------------------------- H15 to H19: the sweep, the join, the cleanup, the kill, a stray signal
+
+// A worktree a dead run left, as H10 leaves one: a `devkit-train-head-` folder whose owner.pid names an ended process. Its folder.
+function deadRunLeft(p) {
+  const dead = spawnNodeSync(process.execPath, ['-e', '']).pid;
+  const folder = realpathSync(tmpFolder('devkit-train-head-'));
+  git(p.t.main, 'worktree', 'add', '-q', '--detach', join(folder, 'head'), 'origin/main');
+  writeFileSync(join(folder, 'owner.pid'), `${dead}\n`);
+  return folder;
+}
+
+test('train-head-gate H15 a run refused by the dirty check or the fetch still sweeps a dead run\'s worktree', (t) => {
+  realGit(t);
+  const dirty = noted();
+  const left = deadRunLeft(dirty);
+  put(wtOf(dirty), { 'src/alpha.txt': 'edited\n' });
+  const refused = step(dirty);
+  assert.deepEqual([refused.code, refused.out.result, refused.out.swept], [3, 'error', [join(left, 'head')]], JSON.stringify(refused.out));
+  assert.match(refused.out.error, /^uncommitted changes outside openspec\/: /);
+  assert.equal(existsSync(left), false);
+  assert.ok(!registered(dirty).includes(join(left, 'head')));
+
+  const unfetched = noted();
+  const gone = deadRunLeft(unfetched);
+  git(unfetched.t.main, 'remote', 'set-url', 'origin', join(unfetched.scratch, '..', 'missing.git'));
+  const failed = step(unfetched);
+  assert.deepEqual([failed.code, failed.out.result, failed.out.swept], [3, 'error', [join(gone, 'head')]], JSON.stringify(failed.out));
+  assert.match(failed.out.error, /^git fetch origin main failed: /);
+  assert.equal(existsSync(gone), false);
+  assert.ok(!registered(unfetched).includes(join(gone, 'head')));
+});
+
+test('train-head-gate H16 a signal during a join that conflicts, errs or cannot add its worktree ends the run interrupted', (t) => {
+  realGit(t);
+  const signalled = (p, hook = SIGNAL_THE_STEP) => {
+    put(p.t.main, { '.git/hooks/post-checkout': hook });
+    chmodSync(join(p.t.main, '.git', 'hooks', 'post-checkout'), 0o755);
+    const { code, out } = step(p);
+    assert.deepEqual([code, out.result, out.signal], [143, 'interrupted', 'SIGTERM'], JSON.stringify(out));
+    nothingLeft(p);
+  };
+  const conflicting = noted({ files: { 'shared.txt': 'mine\n' } });
+  conflicting.t.commitOrigin({ 'shared.txt': 'theirs\n' });
+  signalled(conflicting);
+  signalled(noted({ files: { 'openspec/changes/alpha/release.md': '# Release note\n\nrelease: patch\n' } }));
+  signalled(noted(), `${SIGNAL_THE_STEP}exit 1\n`);
+});
+
+test('train-head-gate H17 the cleanup keeps another run\'s registered worktree whose folder is gone', (t) => {
+  realGit(t);
+  const p = noted();
+  const folder = realpathSync(tmpFolder('devkit-train-head-'));
+  const other = join(folder, 'head');
+  git(p.t.main, 'worktree', 'add', '-q', '--detach', other, 'origin/main');
+  writeFileSync(join(folder, 'owner.pid'), `${process.pid}\n`);
+  rmSync(other, { recursive: true, force: true });
+  const { code, out } = step(p);
+  assert.deepEqual([code, out.result, out.swept], [0, 'passed', []], JSON.stringify(out));
+  assert.ok(registered(p).includes(other), registered(p).join('\n'));
+  assert.deepEqual(readdirSync(p.scratch), [], 'no scratch folder stays');
+});
+
+// Sets a SIGTERM handler that does nothing, writes its pid as WAIT does, then stays; it ends by itself after two minutes.
+const TRAP = "import { renameSync, writeFileSync } from 'node:fs';\nprocess.on('SIGTERM', () => {});\nwriteFileSync(`${process.env.PIDFILE}.new`, String(process.pid));\nrenameSync(`${process.env.PIDFILE}.new`, process.env.PIDFILE);\nsetTimeout(() => {}, 120_000);\n";
+
+test('train-head-gate H18 a command that traps SIGTERM is killed after the grace period', async (t) => {
+  realGit(t);
+  const p = noted({ command: 'node trap.mjs; true', files: { 'trap.mjs': TRAP } });
+  const pidFile = join(tmpFolder('devkit-train-pid-test-'), 'pid');
+  const child = spawnNode(process.execPath, [STEP], { cwd: wtOf(p), env: stepEnv(p, { PIDFILE: pidFile, DEVKIT_TRAIN_HEAD_KILL_GRACE_MS: '200' }), stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '';
+  let stderr = '';
+  let code;
+  let pid = null;
+  child.stdout.on('data', (d) => { stdout += d; });
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.on('close', (c) => { code = c; });
+  t.after(() => {
+    child.kill('SIGKILL');
+    if (pid !== null && alive(pid)) process.kill(pid, 'SIGKILL');
+  });
+  await until(() => existsSync(pidFile) || code !== undefined, 'the command to start');
+  assert.ok(existsSync(pidFile), stdout + stderr);
+  pid = Number(readFileSync(pidFile, 'utf8'));
+  child.kill('SIGTERM');
+  await until(() => code !== undefined, 'the step to end on SIGTERM', 30_000);
+  const out = JSON.parse(stdout);
+  assert.deepEqual([code, out.result, out.signal, out.removed], [143, 'interrupted', 'SIGTERM', true], stdout + stderr);
+  assert.equal(alive(pid), false, 'the command that trapped SIGTERM is gone');
+  nothingLeft(p);
+});
+
+test('train-head-gate H19 a command ended by a signal the step did not receive is an error naming the signal', (t) => {
+  realGit(t);
+  for (const signal of ['SIGKILL', 'SIGTERM']) {
+    const p = noted({ command: `kill -${signal.slice(3)} $$` });
+    const { code, out } = step(p);
+    assert.deepEqual([code, out.result, out.exit], [3, 'error', null], JSON.stringify(out));
+    assert.equal(out.error, `the command was ended by ${signal}, a signal the step did not receive`);
+    nothingLeft(p);
+  }
+});
+
 // ---------------------------------------------------------------- H11, the file of a run whose command never started (D-15)
 
 // Invariant: the file of --output holds the command's whole output, or, when the command never started and the answer is a conflict
@@ -569,4 +674,29 @@ test('train-head-gate J4 the same draft with a passing row in its Gates table is
   git(wt, 'push', '-q', 'origin', 'alpha');
   assert.equal(p.next('alpha').step, 'draft-pr');
   assert.deepEqual(boarding(), { boarded: [], skipped: [[number, 'its pull request is a draft']] });
+});
+
+// ---------------------------------------------------------------- S1: the owned-pin scratch case (scratch-owned-pin)
+
+test('train-head-gate S1 the owned-pin scratch case reads as approved with its pin tasked and tracked by its branch, and a changed readiness.md is no longer approved', () => {
+  const p = project({
+    config: configOf({ key: keyOf('node pin.test.mjs') }),
+    files: { 'package.json': '{"name":"scratch","version":"0.1.0"}\n', 'CHANGELOG.md': CL(entry('0.1.0', 'first')), 'shared.txt': 'one\n' },
+  });
+  const { dir, wt } = addOwnedPinChange(p, 'alpha', { files: { 'openspec/changes/alpha/release.md': NOTE } });
+
+  const a = approvalState(dir);
+  assert.equal(a.ok, true, JSON.stringify(a));
+  assert.equal(a.status, 'APPROVED');
+  assert.notEqual(a.recordedRelease, null);
+  assert.equal(a.recordedRelease, a.release);
+  assert.ok(readFileSync(join(dir, 'tasks.md'), 'utf8').split('\n').some((l) => /^\s*- \[[ xX]\] \d+\.\d+ .*`pin\.test\.mjs`/.test(l)), 'a tasks.md line names pin.test.mjs');
+  assert.deepEqual(git(wt, 'ls-tree', '-r', '--name-only', 'alpha', '--', 'pin.test.mjs', 'openspec/changes/alpha/approval.md').split('\n').sort(), ['openspec/changes/alpha/approval.md', 'pin.test.mjs']);
+  assert.equal(git(p.t.main, 'ls-tree', '-r', '--name-only', 'origin/main', '--', 'pin.test.mjs'), '', 'the base does not hold the pin');
+
+  const file = join(dir, 'readiness.md');
+  writeFileSync(file, `${readFileSync(file, 'utf8')}- A new round.\n`);
+  const b = approvalState(dir);
+  assert.equal(b.ok, false, JSON.stringify(b));
+  assert.notEqual(b.recorded, b.readiness);
 });
