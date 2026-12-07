@@ -129,7 +129,7 @@ task with `git status --short`.
   shows the seam in `contextOf` and its one read in `probeStates`; `git diff origin/main --
   plugins/openspec/hooks/machine-probe.mjs plugins/openspec/hooks/run-file.mjs` is empty; `git diff
   origin/main -- plugins/openspec/hooks/change-loop.mjs` changes only `stateEntries`' signature, its
-  list-of-ids line and its header comment; `grep -c
+  list-of-ids line, the `return ids.map` line that reads that list, and its header comment; `grep -c
   "stateEntryOf(" plugins/openspec/hooks/roadmap-loop.mjs` counts one call, inside `rowStateOf`; `grep -n
   "stateEntries(" plugins/openspec/hooks/roadmap-loop.mjs` prints one call, inside `probeStates`, with
   `ids`; `grep -n "function remoteStateOf\|function rowStateOf\|function probeStates"
