@@ -42,6 +42,15 @@ before.
 - **WHEN** another machine's probe is asked over SSH for its state, and a change open there is claimed by that machine
 - **THEN** its answer carries that change's `state` with `root` null
 
+### Requirement: The probe's states cost a bounded amount per change
+For each change `roadmap-loop.mjs status --json` computes a `state` for, it SHALL add at most 400 git
+calls, 6 gh calls and 8 s of cpu time (user plus sys) over the same command without the probe's states,
+on the same repository; the call counts decide, the cpu time is recorded beside them.
+
+#### Scenario: The cost of the selected changes
+- **WHEN** on one repository whose clone claims or holds n changes, `status --json --lang en` without the probe's states and with them run back to back, their git and gh calls counted, their user and sys times and the load recorded
+- **THEN** the second run's git calls exceed the first's by at most 400 times n and its gh calls by at most 6 times n, and its user plus sys time, recorded beside them, exceeds the first's by at most 8 s times n
+
 ## MODIFIED Requirements
 
 ### Requirement: The status command prints every roadmap's board as JSON

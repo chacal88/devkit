@@ -24,6 +24,11 @@
 - AC-4: A row of this clone is unchanged: its `state` is still built from its own action, and no ssh probe is made for it.
 - AC-5: The pane draws a row open on another machine that carries a state with its stage title, who acts, the stage count, the dots and the time the state began, and the words `open on <machine>`; it draws no press and no Open link. With no state it draws the row of today.
 - AC-6: The Now box and the counts of who owes the owner ignore a row open on another machine.
+- AC-7: Per selected change (a change the probe computes a `state` for, AC-1), the branch's `roadmap-loop.mjs status --json` adds at most 8 cpu-s (user plus sys), 400 git calls and 6 gh calls over the base's `status --json` on the same repository, measured as one back-to-back pair of the two commands with the load recorded; the git and gh call counts decide, the cpu-s is recorded beside them. A probe on a machine with n selected changes costs the base plus n times that. The real run of task 1.6 records each pair and states pass or fail for each of the three figures.
+
+AC-7 was added on 2026-12-07 by the coordinator, as the owner's delegate, from the loaded timing of
+`proof/timing-loaded.txt` (two alternating base and branch pairs, about 6 to 7 cpu-s, 330 git calls and
+5 gh calls per selected change); the probe's 15 s limit (`STATE_TIMEOUT_MS`) is context, not the bound.
 
 AC-1 and A2 were narrowed on 2026-12-07 (the owner's word, given through the coordinator, recorded in
 ADR [change-state-other-machine] as its second amendment): the real run showed one change's state costing

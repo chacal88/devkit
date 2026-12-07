@@ -1,15 +1,10 @@
-# /usr/bin/time -p node <scratch>/base/plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en, then /usr/bin/time -p node plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en, at 9a588c5cd4b21bcf96de7dbc9de60e143fa1f784 (this worktree, TMPDIR=/var/tmp/ds; base pack = git archive 39087e63 plugins/openspec)
-# machine load average at the start: 4.1 (it rose to 14-20 during the branch run, other sessions)
-base: 6 changes, keys of every change: id,where,icon,waitsForPlace (no state)
-base: real 81.76 user 14.09 sys 12.00
-branch: 6 changes, keys of every change: id,where,icon,waitsForPlace,state
-board-read-fits-pane-limit state.change=board-read-fits-pane-limit state.root=null stageResults=11
-change-state-other-machine state.change=change-state-other-machine state.root=null stageResults=10
-check-py-anchor-last-line state.change=check-py-anchor-last-line state.root=null stageResults=10
-review-writer-isolated-worktree state.change=review-writer-isolated-worktree state.root=null stageResults=11
-status-waiting-row-text state.change=status-waiting-row-text state.root=null stageResults=10
-suite-slot-outside-a-run state.change=suite-slot-outside-a-run state.root=null stageResults=10
-branch: real 358.00 user 100.41 sys 116.61
-# the keys, state.change and state.root checks hold; the time check (branch real under 10 s) FAILS: see the report to the coordinator
-# cause measured: change-loop.mjs state of one change ran 335 git -C calls and took 9.8 s real (load 16-20); the base's status --json alone took 81.76 s
-# exit 0
+# Real run of the probe under the revised rule (option A, commit 3aff8c71): `roadmap-loop.mjs status --json --lang en` on this repository,
+# the branch2 run of proof/timing-loaded.txt (load 38 to 24). It replaces the first run of this file, made under the first rule
+# (a state for every change), which this change dropped.
+changes: 5, with state: 4, state null: 1
+board-read-fits-pane-limit: keys=id,where,icon,waitsForPlace,state; state=change board-read-fits-pane-limit, root null, stageResults 11
+boarded-pr-body-ac-ids: keys=id,where,icon,waitsForPlace,state; state=null
+change-state-other-machine: keys=id,where,icon,waitsForPlace,state; state=change change-state-other-machine, root null, stageResults 10
+status-waiting-row-text: keys=id,where,icon,waitsForPlace,state; state=change status-waiting-row-text, root null, stageResults 10
+suite-slot-outside-a-run: keys=id,where,icon,waitsForPlace,state; state=change suite-slot-outside-a-run, root null, stageResults 10
+# Every change prints id, where, icon, waitsForPlace, state in that order; a state.change equals its id and its root is null; the unselected ones print state null.

@@ -27,6 +27,13 @@ say. AC-1's failure clause, the ADDED requirement's text and its scenario "A cha
 D-1, D-6, D-7's table, the file table, J5, run (4) of D-10, the risks and tasks 1.2 to 1.4, 1.7 and 2.6
 follow. J7, J8, the `runIndex` seam and the fixes of F-2 to F-5 stand.
 
+Third revision of 2026-12-07 (the coordinator, as the owner's delegate, approved the cost bound): AC-7
+sets, per selected change, at most 8 cpu-s, 400 git calls and 6 gh calls over the base, the call counts
+deciding, measured in `proof/timing-loaded.txt`. D-10's time check, the Risks row on the probe's limit,
+a second ADDED requirement of the `roadmap-coordination` delta ("The probe's states cost a bounded
+amount per change", one scenario), task 1.6 and
+the Workflow follow-up of tasks.md follow. The probe's 15 s limit stays as context only.
+
 ## Context
 
 Another machine is asked once per board read: `askMachines` (`roadmap-loop.mjs` line 696) sends
@@ -381,7 +388,8 @@ delivery numbers it and runs the train-head step (ADR 0046).
 `~`, no raw transcript):
 
 - `proof/real-run-probe.txt` (revised 2026-12-07; the file of the first rule is replaced, its base line
-  kept in `proof/base-probe-timeout.txt`): in this worktree, on an idle machine, three timed commands
+  kept in `proof/base-probe-timeout.txt`; its idle timing is superseded by the time check below, which
+  the coordinator approved on the loaded pairs): in this worktree, on an idle machine, three timed commands
   back to back, each with `/usr/bin/time -p`: the base pack's `status --json --lang en` (`git archive
   39087e63 plugins/openspec` into the scratchpad), the branch's `node plugins/openspec/hooks/roadmap-loop.mjs
   status --json --lang en`, and `node plugins/openspec/hooks/change-loop.mjs state --change <c> --lang en`
@@ -395,14 +403,20 @@ delivery numbers it and runs the train-head step (ADR 0046).
   and the three `real`, `user` and `sys` lines. The checks: every change has the keys `id, where, icon,
   waitsForPlace, state` in that order; a selected change's `state.change` is its id and its `state.root`
   null (a selected change with `state null` is named, with the error of its own `state --change` run); an
-  unselected change has `state null`; the base has no `state`. The time check: the branch's `real`
-  against the base's `real` plus `n` times the per-change `real`, and the branch's `real` against the
-  probe's own limit, 15 s (`STATE_TIMEOUT_MS`, `machine-probe.mjs` line 36): the reference the idle time
-  is read against is that limit, since a probe past it reads as a machine that did not answer. Both
-  comparisons are written as one line each (`branch <r> s against base <b> s plus <n> x <c> s`; `branch
-  <r> s against STATE_TIMEOUT_MS 15 s: under | over`). No number is fixed here: the three times, `n` and
-  the two lines are sent to the coordinator, who approves the final bound (or stops the change) before
-  the gate of task 1.9.
+  unselected change has `state null`; the base has no `state`.
+- The time check (revised 2026-12-07, AC-7): `proof/timing-loaded.txt` holds it, two alternating pairs
+  of the base's and the branch's `status --json --lang en` run back to back from this worktree's root,
+  each with `real`, `user`, `sys`, the git and gh calls counted by a `PATH` shim, the changes listed, the
+  ones carrying a `state`, and the 1/5/15-minute load at its start and end. The machine was not idle
+  (load 13 to 45), and the coordinator accepted the loaded pairs: no idle run is owed. The bound,
+  approved by the coordinator as the owner's delegate: per selected change, the branch adds at most 8
+  cpu-s (user plus sys), 400 git calls and 6 gh calls over the base on the same repository; the git and
+  gh call counts decide, the cpu-s is recorded beside them, and a probe on a machine with `n` selected
+  changes costs the base plus `n` times that. Each pair's delta divided by its 4 selected changes: pair
+  1 cpu 23.3 / 4 = 5.8 s, git 1365 / 4 = 341, gh 17 / 4 = 4.3; pair 2 cpu 28.4 / 4 = 7.1 s, git 1301 / 4
+  = 325, gh 22 / 4 = 5.5: every figure is within the bound, so AC-7 passes. The probe's own limit, 15 s
+  (`STATE_TIMEOUT_MS`, `machine-probe.mjs` line 36), is context only: the base alone takes 78 to 113 s
+  real on this repository, past it without this change (a follow-up of `main`, tasks.md).
 - `proof/real-run-board.txt`: a scratch script (scratchpad, never in the tree) builds the two clones of
   `remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: <me>, zzz: <me> })`, `<me>` being `thisMachine()` (`zzz`
   on no roadmap, open on the other clone; both clones run on this host, so a claim the other clone's probe
@@ -568,7 +582,8 @@ and run (2), no `state` B3, C3 and run (3), failed state B4 and run (4), unliste
 no machine O1, otherwise the same B6, the `outside` block without an answer K8; AC-4 B6, B7, C1, C4 (one
 SSH call), O1 (own row unchanged); AC-5 with state S1, S5, P1, the `outside` block S5, S7, P2, owner S2,
 S7, unnamed S3, row state only S4, no state K6, S6; AC-6 a roadmap's row S2, P1, K5, the `outside` block
-S7, K5.
+S7, K5; AC-7 (one variant per figure: cpu-s, git calls, gh calls) no test, the real run
+`proof/timing-loaded.txt` (task 1.6), whose two pairs state each figure against the bound.
 
 ## Estimate
 
@@ -594,7 +609,7 @@ gate another 0.75 h).
 |---|---|---|
 | The sibling's merge reshapes `boardJsonOf` or `inProgressRows` more than described | resolved | task 1.1 read the merged head: neither was edited; `outsideJsonOf` carries the claim's machine (D-2, D-7) |
 | This change's archive runs before the sibling's, so `openspec archive` refuses the MODIFIED blocks of the requirements the sibling ADDED, or overwrites the sibling's owes text | LOW × MEDIUM | the Workflow follow-up of tasks.md: the sibling's archive lands first (the coordinator's order); `openspec validate --strict` names the two blocks until it does |
-| `status --json` grows past the probe's 15 s limit on a machine holding many changes, so that machine reads as not answering | MEDIUM × HIGH | D-1 computes a state only for the changes the machine holds; D-10 times the base, the branch and one change's state idle, sets the branch's time against `STATE_TIMEOUT_MS` (15 s), and the coordinator approves the final bound before the gate. The base already passes 15 s under load (`proof/base-probe-timeout.txt`): a follow-up of `main`, not this change |
+| `status --json` grows past the probe's 15 s limit on a machine holding many changes, so that machine reads as not answering | MEDIUM × HIGH | D-1 computes a state only for the changes the machine holds; AC-7 bounds what each selected change adds over the base (at most 8 cpu-s, 400 git calls and 6 gh calls, the call counts deciding), approved by the coordinator and measured in `proof/timing-loaded.txt` (about 6 to 7 cpu-s, 330 git calls and 5 gh calls per selected change: within it). `STATE_TIMEOUT_MS` (15 s) is context only: the base alone already passes it on this repository (`proof/base-probe-timeout.txt`, `proof/timing-loaded.txt`), a follow-up of `main`, not this change; the ~330 git calls per selected change are a second follow-up |
 | One unreadable change hides the state of every other change of the same answer | MEDIUM × LOW | accepted by ADR [change-state-other-machine]'s consequence: the rows then draw as before, with their words, and the next read tries again; J5 and run (4) prove the exit 0 and the unchanged other keys; per-change isolation is a candidate follow-up of tasks.md, opened only on a measured reason |
 | The edit of `stateEntries` changes what its other callers get | LOW × MEDIUM | `ids` defaults to `null` and `id` keeps its precedence, so a call without `ids` takes today's line; R1, the `state` command's tests and `change-loop-release-note.test.mjs` 266 stay unedited and run at the gates (the edit selects `change-loop.mjs`' map entries) |
 | The tests run both clones on one host, so the claim the other clone's probe reads as its own names this host, not `avel` | LOW × LOW | J1, J5, J6, C1 and C4 claim with `thisMachine()` and list that name in `--machines` (D-10 does the same and rewrites the name to `avel` in the capture); nothing of the JSON board's remote path compares a row's machine with `thisMachine()` (read: `boardPlaces` line 458, `remoteStateOf`, `outsideJsonOf`); if a test shows otherwise, the implementer stops and reports |

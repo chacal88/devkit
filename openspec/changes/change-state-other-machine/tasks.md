@@ -12,7 +12,9 @@ F-5 (attempt 1) are folded into tasks 1.2, 1.3, 1.4 and 1.6 (tests J7 and J8, th
 decision, the 15 s reference). Second revision of 2026-12-07 (the coordinator, as the owner's delegate,
 chose option (ii) on F-1): one `stateEntries` read for the selected ids, through a new `ids` option of
 `stateEntries` in `change-loop.mjs` (test N1), and any failure of that read makes every `state` null
-(J5, run (4)); tasks 1.2, 1.3, 1.4, 1.7 and 2.6 follow.
+(J5, run (4)); tasks 1.2, 1.3, 1.4, 1.7 and 2.6 follow. Third revision of 2026-12-07 (the coordinator,
+as the owner's delegate, approved the cost bound AC-7 on `proof/timing-loaded.txt`): task 1.6 states the
+bound's result, and the Workflow follow-up names two follow-ups of `main`.
 
 Work only in this change's worktree, on its branch. The implementer makes no design choice: every edit
 is fixed in `design.md` (D-1 to D-10 and the test table, rows J, C, B, O, E, K, M, S, H and P) and below.
@@ -45,6 +47,7 @@ task with `git status --short`.
 | AC-4 | 1.2, 1.4, 1.7, 1.9 |
 | AC-5 | 1.7, 2.1, 2.2, 2.3, 2.4, 2.9 |
 | AC-6 | 2.1, 2.2, 2.3, 2.4, 2.9 |
+| AC-7 | 1.6 |
 
 ## 1. The probe and the board carry a remote change's state (phase 1, test-first)
 
@@ -159,10 +162,13 @@ task with `git status --short`.
   no `state`. The time check, two lines: the branch's `real` set against the base's `real` plus `n` times
   the per-change `real`; and the branch's `real` set against the probe's 15 s limit (`STATE_TIMEOUT_MS`,
   `plugins/openspec/hooks/machine-probe.mjs` line 36), the reference the idle time is read against, since
-  a probe past it reads as a machine that did not answer (`under` or `over`). No bound is fixed in this
-  plan: the three times, `n` and both lines go to the coordinator, who approves the final bound (or
-  stops the change) before 1.9.
-  Done: the loaded timing is in `proof/timing-loaded.txt` (per selected change about 10 to 12 s real at load 13 to 38, the base alone 78 to 113 s real, over the 15 s limit without this change); the bound is pending the coordinator, and no idle run was made.
+  a probe past it reads as a machine that did not answer (`under` or `over`). Revised 2026-12-07 (AC-7,
+  design.md D-10): the time check is the loaded one of `proof/timing-loaded.txt`, two alternating base
+  and branch pairs with their load, git and gh calls counted, and its bound is the one the coordinator
+  approved as the owner's delegate: per selected change at most 8 cpu-s, 400 git calls and 6 gh calls
+  over the base, the call counts deciding, the cpu-s recorded beside them; the 15 s limit is context
+  only, and no idle run is owed.
+  Done: the loaded timing is in `proof/timing-loaded.txt` (per selected change about 10 to 12 s real at load 13 to 38, the base alone 78 to 113 s real, over the 15 s limit without this change). AC-7 against the approved bound, each pair's delta divided by its 4 selected changes: pair 1 cpu 23.3 / 4 = 5.8 s (bound 8: pass), git 1365 / 4 = 341 (bound 400: pass), gh 17 / 4 = 4.3 (bound 6: pass); pair 2 cpu 28.4 / 4 = 7.1 s (pass), git 1301 / 4 = 325 (pass), gh 22 / 4 = 5.5 (pass). AC-7 passes on both pairs.
 - [x] 1.7 The real run of the board through the probe (design.md D-10, AC-1 to AC-5), revised
   2026-12-07: the scratch script of D-10 with its five runs (on clones claimed by `thisMachine()`:
   `localSsh`, `silentSsh`, the base pack's probe, the unreadable change; on clones claimed by `avel` with
@@ -238,7 +244,8 @@ task with `git status --short`.
 - The pr-verifier writes `evidence.md`: AC-1 to AC-4 from J1 to J8 (J5 one unreadable change nulling
   every state, J7 the claim read with no machine name, J8 the run files unreadable), N1, C1 to C4, B1 to B9, O1, E1,
   `proof/real-run-probe.txt` and `proof/real-run-board.txt`; AC-5 and AC-6 from the panel's `plugin test`
-  run, S5 and S7; `proof/red-1.txt` and `proof/red-2.txt` as the red runs; each gate part and each real-git
+  run, S5 and S7; AC-7 from `proof/timing-loaded.txt` (one row per figure: cpu-s, git calls, gh calls);
+  `proof/red-1.txt` and `proof/red-2.txt` as the red runs; each gate part and each real-git
   file its own row.
 - A merge of the base after phase 2 that brings a change of the panel or of `roadmap-loop.mjs` redoes
   2.9's `plugin test` part (the train's command does not run it) and the `--own-files` part.
@@ -247,12 +254,16 @@ task with `git status --short`.
   runs `devkit.delivery.train_head` on a simulated train head and records its `train head` row (ADR 0046).
 - A live look at the pane with a real second machine over SSH is the dogfood of the next run on two
   machines, not a criterion of this change.
-- Follow-up of `main`, outside this change's scope: the base's own `status --json` took 81.8 s real
-  (14.1 s user, 12.0 s sys) on this repository under load 4 to 20, past `machine-probe.mjs`'
-  `STATE_TIMEOUT_MS` (15 s), so a machine probed under that load reads as not answering even without
-  this change (`proof/base-probe-timeout.txt`). The coordinator opens a roadmap line for it (the time of
-  `status --json` per unfinished change, or the probe's limit); ADR [change-state-other-machine]'s review
-  trigger "the probe's time limit is reached on a real machine" is named in that line.
+- Follow-up of `main` (1), not this change: the base's own `status --json` alone exceeds
+  `machine-probe.mjs`' `STATE_TIMEOUT_MS` (15 s) on this repository: 81.8 s real (14.1 s user, 12.0 s
+  sys) under load 4 to 20 (`proof/base-probe-timeout.txt`), 78 to 113 s real under load 13 to 45
+  (`proof/timing-loaded.txt`), so a machine probed there reads as not answering even without this
+  change. The coordinator opens a roadmap line for it (the time of `status --json` per unfinished
+  change, or the probe's limit); ADR [change-state-other-machine]'s review trigger "the probe's time
+  limit is reached on a real machine" is named in that line.
+- Follow-up of `main` (2), not this change: reduce the git calls of `change-loop.mjs state`, about 330
+  per selected change (`proof/timing-loaded.txt`: 1365 and 1301 extra git calls for 4 selected changes;
+  `proof/real-run-probe.txt`: 335 `git -C` calls for one change's state), the bulk of what AC-7 bounds.
 - Candidate follow-up: per-change isolation of an unreadable state (one change the state command cannot
   read would null only its own `state`, the others keeping theirs; it would amend ADR
   [change-state-other-machine] decision 1 and its consequence). Measured reason: none yet; it is opened
