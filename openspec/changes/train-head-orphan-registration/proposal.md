@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=1 commit=1da9e21df3b3cd996eb8789cd591ddcc6e0e707c -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=1da9e21df3b3cd996eb8789cd591ddcc6e0e707c -->
 # Proposal
 
 Change: `train-head-orphan-registration` · Date: 2026-12-07 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -20,16 +20,22 @@ path that breaks it.
 ## What Changes
 
 - `dropHead(root, env, wt)` in `plugins/openspec/hooks/train-head.mjs`: when `git worktree remove --force`
-  exits non-zero, after the folder is deleted, if `git worktree list --porcelain` still names `wt`, it
-  deletes that one worktree's administrative folder: the folder under
-  `<git common dir>/worktrees/` whose `gitdir` file names `<wt>/.git`. A removal that succeeds runs no
-  new git call and nothing else changes.
+  exits non-zero and the folder is really gone afterwards (its `rmSync` returned and `wt` no longer
+  exists), if `git worktree list --porcelain` still names `wt`, it deletes that one worktree's
+  administrative folder: a real folder directly inside `<git common dir>/worktrees/` whose `gitdir` file
+  points at `<wt>/.git`, the head folder `dropHead` itself just removed. Anything else (an entry that
+  resolves outside that folder, a `gitdir` that points elsewhere, no entry at all) is left. When `wt` stays
+  registered, `dropHead` returns one line saying why, and the step and its sweep write it to stderr; no
+  JSON field is added. A failed `rmSync` deletes nothing. A removal that succeeds runs no new git call and
+  nothing else changes.
 - No `git worktree prune`, no sweep by "folder is gone": `sweepHeads` keeps its owner rule, so a
   registration whose folder is gone and whose owner is live, unsignalable, missing or unreadable stays.
-- The three callers get the fix with no edit: the step's `finally` and `sweepHeads` in `train-head.mjs`,
-  and the train's `removeWorktree` (`plugins/openspec/hooks/train-loop.mjs`, which is `dropHead`).
-- Tests: three new H cases in `plugins/openspec/hooks/train-head.test.mjs` on real git; H1, H10 and H17
-  pass unedited.
+- The three callers get the fix through `dropHead`: the step's `finally` and `sweepHeads` in
+  `train-head.mjs` (each edited only to write `dropHead`'s returned line to stderr), and the train's
+  `removeWorktree` (`plugins/openspec/hooks/train-loop.mjs`, which is `dropHead`; not edited, the line
+  is ignored there).
+- Tests: six new H cases (H20 to H25) in `plugins/openspec/hooks/train-head.test.mjs` on real git; H1, H3,
+  H10, H11, H15 and H17 pass unedited.
 
 Non-goals: a repository-wide `git worktree prune`; sweeping entries by "folder is gone" whatever their
 owner; the sibling line `train-head-signal-window-and-own-folder-tests`; the train's own
@@ -41,6 +47,11 @@ owner; the sibling line `train-head-signal-window-and-own-folder-tests`; the tra
 - AC-2: the same holds for a worktree a dead run left, removed by `sweepHeads` when its `git worktree remove` fails.
 - AC-3: another run's registered worktree whose folder is gone, with a live owner, stays registered (H17 stays green), and no `git worktree prune` is run.
 - AC-4: when `git worktree remove` succeeds, `dropHead` behaves as before.
+- AC-5: `dropHead` deletes an administrative folder only when it is a real folder directly inside `<git common dir>/worktrees/` and its `gitdir` file points at the head folder `dropHead` just removed; an entry that resolves outside that folder, or whose `gitdir` points elsewhere, is left untouched, and when `wt` stays registered `dropHead` returns why and the step writes it to stderr (one test per side of each condition).
+- AC-6: the cleanup of AC-5 runs only after the head folder is really gone; when deleting the folder fails, no administrative folder is deleted and the registration stays.
+
+AC-1 to AC-4 are those of requirements.md; AC-5 and AC-6 are the two conditions the coordinator set on the
+plan (2026-12-07).
 
 ## Capabilities
 
@@ -54,9 +65,9 @@ change sets `skip_specs: true`.
 
 ## Impact
 
-- `devkit-openspec`: `plugins/openspec/hooks/train-head.mjs` (`dropHead` only, plus one helper beside it).
+- `devkit-openspec`: `plugins/openspec/hooks/train-head.mjs` (`dropHead` and one helper beside it; the stderr line in `runTrainHead`'s `finally` and in `sweepHeads`).
   The train's scratch worktrees (`train-loop.mjs`, boarding and builds) drop the same way, with no edit.
-- Tests: `plugins/openspec/hooks/train-head.test.mjs` (new cases H20 to H22). No file is added or moved,
+- Tests: `plugins/openspec/hooks/train-head.test.mjs` (new cases H20 to H25). No file is added or moved,
   so `scripts/test-map.json` is not edited: its `train-head.mjs` key already selects `train-head.test.mjs`
   (`files` and `direct`).
 - Docs: none. ADR 0046 decision 3 and the flow page state the outcome this restores.
