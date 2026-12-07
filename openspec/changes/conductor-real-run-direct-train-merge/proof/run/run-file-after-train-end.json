@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "session": "local_1c5b570b-bc74-4e1e-ab7a-b0b598ecdf48",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-07T00:38:24.910Z",
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": {
+    "id": "devkit-roadmap-tick-cdm-scratch-e83dd117",
+    "cron": "*/5 * * * *",
+    "at": "2026-12-06T22:18:55.965Z"
+  },
+  "ended": null,
+  "queue": [
+    "item-m"
+  ],
+  "claims": {},
+  "holds": {},
+  "ownerWaits": {},
+  "train": {
+    "claim": null,
+    "hold": null
+  },
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-12-06T22:18:55.965Z"
+  },
+  "liveChecked": {}
+}

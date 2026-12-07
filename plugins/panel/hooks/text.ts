@@ -66,6 +66,9 @@ export type PanelText = {
     more: (n: number) => string
     /** An invalid roadmap file (D-1: the pane draws only that the file is invalid). */
     invalid: (file: string) => string
+    /** The block of the unfinished changes no roadmap lists: its heading and its note. */
+    outside: string
+    outsideNote: string
   }
   /** The Now box of the roadmap panel and of the change panel (D-7 #6 to #8, D-8 #7 to #9). */
   now: {
@@ -232,6 +235,8 @@ export const PT_BR: PanelText = {
     archived: '› Arquivadas',
     more: n => `… e ${n} mais`,
     invalid: file => `Roadmap inválido: ${file}`,
+    outside: 'Fora dos roadmaps',
+    outsideNote: 'Changes não terminadas que nenhum roadmap lista',
   },
   now: {
     caption: 'Agora',
@@ -402,6 +407,8 @@ export const EN: PanelText = {
     archived: '› Archived',
     more: n => `… and ${n} more`,
     invalid: file => `Invalid roadmap: ${file}`,
+    outside: 'Outside the roadmaps',
+    outsideNote: 'Unfinished changes that no roadmap lists',
   },
   now: {
     caption: 'Now',

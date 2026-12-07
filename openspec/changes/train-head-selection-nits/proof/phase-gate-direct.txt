@@ -1,0 +1,59 @@
+ 18:33:49 up 4 days,  7:47,  6 users,  load average: 8.91, 6.38, 4.43
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs, plugins/openspec/hooks/train-loop.mjs
+start plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/test-suite.test.mjs
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 87.0s
+start plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs: pass 30.9s
+start plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs: pass 120.4s
+start plugins/openspec/hooks/train-head-gate.test.mjs
+=== plugins/openspec/hooks/train-head-gate.test.mjs
+=== plugins/openspec/hooks/train-head-gate.test.mjs: pass 8.5s
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: pass 82.4s
+start plugins/openspec/hooks/git-seam.test.mjs
+=== plugins/openspec/hooks/git-seam.test.mjs
+=== plugins/openspec/hooks/git-seam.test.mjs: pass 1.0s
+start plugins/openspec/hooks/train-head.test.mjs
+=== plugins/openspec/hooks/train-head.test.mjs
+train-head: running touch $MARKER in /var/tmp/ds/devkit-suite-CzWirk/80/devkit-train-head-ySI4Xz/head
+=== plugins/openspec/hooks/train-head.test.mjs: pass 42.0s
+start plugins/openspec/hooks/test-tmp.test.mjs
+=== plugins/openspec/hooks/test-tmp.test.mjs
+=== plugins/openspec/hooks/test-tmp.test.mjs: pass 1.1s
+start plugins/openspec/hooks/test-map-skills.test.mjs
+=== plugins/openspec/hooks/test-map-skills.test.mjs
+=== plugins/openspec/hooks/test-map-skills.test.mjs: pass 0.9s
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 310.3s
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs: pass 199.0s
+pass 310.3s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 30.9s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 199.0s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 82.4s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 1.0s plugins/openspec/hooks/git-seam.test.mjs
+pass 120.4s plugins/openspec/hooks/guard.test.mjs
+pass 0.9s plugins/openspec/hooks/test-map-skills.test.mjs
+pass 87.0s plugins/openspec/hooks/test-suite.test.mjs
+pass 1.1s plugins/openspec/hooks/test-tmp.test.mjs
+pass 8.5s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 42.0s plugins/openspec/hooks/train-head.test.mjs
+suite: 11 files, 796 tests, 796 pass, 0 fail, 316.9s, concurrency 3

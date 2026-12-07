@@ -1,0 +1,46 @@
+Hand steps of the run (rule H-4: each one is recorded with its time)
+
+1. 2026-12-06T23:51:50Z, grill gate of item-m answered by delegation (given by the coordinator, not typed by the owner):
+   - the tick's session had put the gate in ownerWaits at 2026-12-06T22:23:17Z (three questions: scope, final content of
+     docs/m.txt, project rules); every firing from then on read nothing-ready until the answer;
+   - change-loop.mjs record-answer --change item-m --gate grill, run in the item-m worktree, with the coordinator's words:
+     "Sim às três: só `docs/m.txt` com `item m` e uma quebra de linha; `scripts/gate-m.sh` fica como está; nada mais entra."
+   - roadmap-loop.mjs answered --change item-m --gate grill at 2026-12-06T23:51:53Z printed cleared true.
+   The answer covers the three questions of this scratch item only. It is a gate answer, not a step on the train: no merge,
+   no train verb and no edit of the run file by hand came with it.
+
+2. 2026-12-06T23:58:24Z, the grill came back a second time on the recorded answer (a finding of this run):
+   at 2026-12-06T23:58:00Z the tick's session put the gate in ownerWaits again, with four new questions on the same
+   scope, although the first answer was recorded and `answered` had cleared the line:
+   - [scope] is the delivery only the new file docs/m.txt (with docs/ created) and no other product file?
+   - [scope] is scripts/gate-m.sh used as it is (only `exit 0`), not edited by the change nor made to check docs/m.txt?
+   - [end effect] is "done" docs/m.txt holding only the line `item m` ended by a line break?
+   - [edge] if docs/m.txt already exists on the base, is it overwritten with exactly that line?
+   The first set (2026-12-06T22:23:17Z) asked: scope beyond docs/m.txt and gate-m.sh; the exact content of docs/m.txt;
+   whether the project rules ask for more than a docs-only addition.
+   Answered by delegation (the coordinator's words, not typed by the owner), recorded with record-answer and cleared with
+   `answered` at 2026-12-06T23:58:26Z:
+   "Sim às quatro: só `docs/m.txt` (com `docs/` criada), `scripts/gate-m.sh` não é editado nem passa a conferir o arquivo, o conteúdo é só `item m` e uma quebra de linha, e um `docs/m.txt` já existente é sobrescrito."
+
+3. 2026-12-07T00:02:53Z, the grill came back a third time (gate put in ownerWaits at 00:02:40Z, three questions fully settled
+   by the two answers above: only docs/m.txt with docs/ created and no other file; gate-m.sh as it is, not made to check the
+   file; content exactly `item m` and a line break). Recorded by quoting the coordinator's delegated answer (rule of the
+   coordinator's message: a question the two answers settle is answered by quoting them), then cleared with `answered`:
+   "Sim às três, como já respondido: só `docs/m.txt` (com `docs/` criada) e nenhum outro arquivo; `scripts/gate-m.sh` não é editado nem passa a conferir o arquivo; o conteúdo é só `item m` e uma quebra de linha."
+
+4. 2026-12-07T00:07:15Z, the grill came back a fourth time (two questions, same scope). Cause found at 00:09Z, an error of the
+   conducting session, not of the pack: steps 1 to 3 used `change-loop.mjs record-answer --gate grill`, which writes the
+   CompozyOS run record (`<git common dir>/devkit-compozy/<id>.json`), a record the roadmap tick never reads. For a
+   roadmap tick the pack's skill says the grill's answers go into the change's `requirements.md`. So each firing found the
+   grill unanswered and asked again, and `answered` cleared a line whose answer the tick could not see.
+   Fix, the owner's place doing what the skill says: the delegated answers (the coordinator's words, quoted in the file) were
+   written into openspec/changes/item-m/requirements.md in the item-m worktree (assumptions and AC-1, AC-2; the stage header
+   stays pending: the tick's session sets it), then `answered --change item-m --gate grill` at the time printed in the
+   run file. The repetition of the grill (steps 2 to 4) is therefore a finding about the conducting session's verb, not a
+   defect of the product.
+
+5. 2026-12-07T00:12:33Z, the grill came back a fifth time although the answers were now in requirements.md (four
+   questions again). The stage header still said `result=pending`, so the tick's session ran the grill again. At
+   00:14Z the owner's place did what the skill says ("set result=passed once the owner has answered"): header
+   `result=passed attempt=1 commit=bf8112d6...` and one commit on the item-m branch (6501569 in the scratch), then
+   `answered --change item-m --gate grill`.

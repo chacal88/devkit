@@ -1,0 +1,28 @@
+## Task 1.1: the scratch repository (2026-12-06)
+
+$ gh repo view chacal88/cdm-scratch --json name,visibility
+GraphQL: Could not resolve to a Repository with the name 'chacal88/cdm-scratch'. (repository)
+rc=1
+
+## Task 1.2, the part that needs no repository (done)
+
+- Packs clone: ~/devkit-proof/cdm-scratch/devkit, branch conductor-real-run-direct-train-merge,
+  HEAD b98c44e47353f58270aa9e9b0648778853995604 (equals this worktree's HEAD at the time);
+  its .claude-plugin/marketplace.json renamed from "devkit" to "devkit-cdm" in that clone only.
+- Staged project (local git repository, branch main, no remote yet): ~/devkit-proof/cdm-scratch/stage
+  with openspec init, install-schemas.sh, setup-block.mjs apply (language en, driver claude,
+  delivery.model trunk-auto, merge_method squash), delivery.train "sh scripts/train.sh" and
+  schema devkit-lite added by hand, scripts/train.sh and scripts/gate-m.sh (exit 0),
+  .github/workflows/devkit-reviews.yml (on: push only, one job "devkit-reviews", step `true`),
+  openspec/roadmap.md with the line item-m, .claude/settings.local.json with the hook log paths.
+- Outside the project: raw-log.mjs and poll.sh (every 3 s, train pull requests and train heads).
+
+## Task 1.3: the claude -p probe (done)
+
+CLAUDE_CONFIG_DIR=$HOME/.claude-ultra, binary ~/.nvm/versions/node/v22.22.0/bin/claude, run in the staged
+project: exit 0, result event "ok", terminal_reason completed, no login error (proof/run/probe.jsonl).
+
+## Waiting for the owner
+
+Creating the GitHub repository chacal88/cdm-scratch (private) is the owner's decision; the run does
+not go on until it exists.

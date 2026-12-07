@@ -5,6 +5,8 @@
 // Composed, not captured (task 5.7d): the `state` of its one in-progress row (`coordination-panels` on `panels`, D-22) is the entry of
 // one real `node plugins/openspec/hooks/change-loop.mjs state --change coordination-panels --lang pt-BR` run of 2026-11-29, its root
 // rewritten to /w/coordination-panels; every other value is still the capture of task 1.4 (the board before the merge of e1a8a7b7).
+// Composed, not captured (board-change-outside-roadmaps task 1.5): the `outside` key is the one row of the one unfinished change no roadmap
+// listed in this repository on 2026-12-06, with the keys `status --board` prints for a row whose next step it cannot read (state null).
 export const BOARD_STDOUT = String.raw`{
   "version": 1,
   "roadmaps": [
@@ -701,6 +703,9 @@ export const BOARD_STDOUT = String.raw`{
       }
     }
   ],
-  "invalid": []
+  "invalid": [],
+  "outside": [
+    { "id": "roadmap-run-preopens-sessions", "machine": null, "phases": null, "state": null }
+  ]
 }
 `
