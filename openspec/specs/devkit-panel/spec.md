@@ -137,11 +137,11 @@ panel, the agents the flow names per stage with that stage's state, the document
 Roadmap" with the archived and total counts of every roadmap.
 
 #### Scenario: The stage rows
-- **WHEN** the state lists 15 stages with `implementation` current and the change's stage results say `mockup` does not apply
+- **WHEN** the state lists 15 stages with `implementation` current and the stage results of the same state entry say `mockup` does not apply
 - **THEN** 15 rows are drawn, `mockup` with –, `implementation` with ● and its phase and tasks, the later rows with ○, and "10 of 15" equals the count on the change's roadmap line
 
 #### Scenario: A stage the state does not list
-- **WHEN** the stage results list `unit-tests` and the state's `stages` do not
+- **WHEN** a stage result names `unit-tests` and the state's `stages` do not
 - **THEN** no row is drawn for `unit-tests`
 
 #### Scenario: A change whose stages cannot be read
@@ -151,6 +151,10 @@ Roadmap" with the archived and total counts of every roadmap.
 #### Scenario: The agents
 - **WHEN** five agents delivered stages before the current one
 - **THEN** the three newest are listed with their state and the others fold into "2 that already delivered" (in Portuguese "2 que já entregaram", and "1 que já entregou" for one); the owner is never listed as an agent
+
+#### Scenario: A state with no stage results
+- **WHEN** the shown change's state entry lists 15 stages with `implementation` current and carries no `stageResults` key, as an older devkit-openspec prints it
+- **THEN** 15 rows are drawn by position (done before the current stage, ● at it, ○ after it) with no stage result, no agent and no document is listed, no error line is drawn, and no `flow-check.mjs` runs
 
 ### Requirement: The stage detail shows the current stage
 A press on the current stage row SHALL open the stage detail in a second pane that Esc closes: the
@@ -257,13 +261,14 @@ the pane.
 
 ### Requirement: The pane reads the state, the board and the files of the shown and the session's change
 The pane SHALL read the boards, whose in-progress rows carry their changes' state entries, and, once
-per id, `change-loop.mjs state --change <id>` of the shown change and the session's change; the shown change's `flow-check`,
-`tasks.md`, proposal summary and, at a press, one document; the session's change's `tasks.md` on each
-refresh; every command with `--lang` set to the pack's language; never `deliver-check`.
+per id, `change-loop.mjs state --change <id>` of the shown change and the session's change, whose entry
+carries the shown change's stage results; the shown change's `tasks.md`, proposal summary and, at a
+press, one document; the session's change's `tasks.md` on each refresh; every command with `--lang`
+set to the pack's language; never `flow-check` and never `deliver-check`.
 
 #### Scenario: The commands run
 - **WHEN** the pane reads in a session on the branch of `feat`, its change panel shown, with the pack's language `en`
-- **THEN** it runs `change-loop.mjs state --change feat --lang en` together with `roadmap-loop.mjs status --board --lang en`, no `state` read for any other in-progress id of the boards (their rows carry their entries), and `flow-check.mjs feat --json --lang en` once `feat`'s state answered, and no other checker and no `state` without `--change`
+- **THEN** it runs `change-loop.mjs state --change feat --lang en` together with `roadmap-loop.mjs status --board --lang en`, no `state` read for any other in-progress id of the boards (their rows carry their entries), no `flow-check.mjs`, no other checker and no `state` without `--change`
 
 #### Scenario: The board's rows carry the states
 - **WHEN** the boards list `a` in progress on two roadmaps, `s` in progress on the machine `avell`, and `r` ready, in a session on no change's branch
@@ -271,7 +276,7 @@ refresh; every command with `--lang` set to the pack's language; never `deliver-
 
 #### Scenario: The shown change's files wait for its state
 - **WHEN** a change panel is shown for `feat`, whose worktree is not the session's
-- **THEN** `flow-check.mjs feat --json` runs, and `tasks.md` and `proposal.md` are read, only after `state --change feat` answered, in the worktree that answer names; when that read fails or names no worktree, none of them runs and the panel shows one line saying the change could not be read, with no stage rows
+- **THEN** `tasks.md` and `proposal.md` are read only after `state --change feat` answered, in the worktree that answer names; when that read fails or names no worktree, neither is read and the panel shows one line saying the change could not be read, with no stage rows
 
 #### Scenario: A row with no state
 - **WHEN** an in-progress row of the board carries `state` null (no readable action or no run facts for its change, or a row open on another machine)
@@ -287,7 +292,7 @@ refresh; every command with `--lang` set to the pack's language; never `deliver-
 
 #### Scenario: A pressed change is read while it is shown
 - **WHEN** a session on the branch of `feat` presses the line of `bar`, then "› Roadmap"
-- **THEN** the refreshes while `bar`'s panel is shown read `bar`'s state, stage results, `tasks.md` and proposal, and `feat`'s state and `tasks.md` only; the refreshes after "› Roadmap" read `feat`'s state and `tasks.md` and nothing of `bar` beyond its line
+- **THEN** the refreshes while `bar`'s panel is shown read `bar`'s state with its stage results, `tasks.md` and proposal, and `feat`'s state and `tasks.md` only; the refreshes after "› Roadmap" read `feat`'s state and `tasks.md` and nothing of `bar` beyond its line
 
 #### Scenario: A read past its time limit
 - **WHEN** a board read passes its time limit after an earlier read succeeded
@@ -296,6 +301,10 @@ refresh; every command with `--lang` set to the pack's language; never `deliver-
 #### Scenario: An older devkit-openspec
 - **WHEN** the board command answers a usage error because the installed devkit-openspec has no `status --board`
 - **THEN** the roadmap panel shows one line saying devkit-openspec must be updated, and the change panel still draws
+
+#### Scenario: No flow-check on any refresh
+- **WHEN** the pane opens on the change panel of `feat`, then refreshes on a press of Refresh, at a turn's end and on the 5-minute timer
+- **THEN** no `flow-check.mjs` process runs on any of these reads, and the stage rows, the Now box, the agents and the documents drawn from `feat`'s state entry are those the same stage results drew when they came from `flow-check`
 
 ### Requirement: The pane reads on open, on Refresh, at a turn's end and every 5 minutes
 The pane SHALL read when it opens, on a press of Refresh, at the end of a main-loop turn and every 5
