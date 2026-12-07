@@ -79,20 +79,30 @@ function literalsOf(text) {
 // Whether `path` is a clean root-relative path (no leading `/`, no `..`, no `./`, no doubled separator).
 const rootRelative = (path) => path !== '' && !isAbsolute(path) && normalize(path).split(sep).join('/') === path && !path.startsWith('..');
 
+// The test blocks of `text`: the text before the first `test(` call, then the text from each `test(` call to the next (a `.test(` call of a
+// regular expression starts none). A file with no `test(` call is one block.
+const blocksOf = (text) => text.split(/(?<![\w.$])(?=test\()/);
+
+// Whether `block` holds the bracketed slug (`[<slug>]` or `\[<slug>\]`) and no numbered form (no `rewriteCitations(` call, no `\d{4}`).
+const pinsSlugOnly = (block, slug) => (block.includes(`[${slug}]`) || block.includes(`\\[${slug}\\]`))
+  && !block.includes('rewriteCitations(') && !block.includes('\\d{4}');
+
 const byEntry = (a, b) => a.test.localeCompare(b.test) || a.slug.localeCompare(b.slug) || a.document.localeCompare(b.document);
 
-// The entries `{ test, slug, document }` of the tree at `root`: for each unnumbered record, each test file that holds its bracketed slug
-// (`[<slug>]` or `\[<slug>\]`) and no numbered form (no `rewriteCitations(` call, no `\d{4}` alternative), with each document it names as
-// a string literal that is a file of the tree, that holdsCitations keeps in scope and that cites the record as `ADR [<slug>]`.
+// The entries `{ test, slug, document }` of the tree at `root`: for each unnumbered record, each test file with a test block that holds its
+// bracketed slug and no numbered form in that same block (blocksOf, pinsSlugOnly), with each document the file names as a string literal
+// that is a file of the tree, that holdsCitations keeps in scope and that cites the record as `ADR [<slug>]`. A document is seen only as
+// such a literal: a path built with join(...) or a template holding `${` is not seen (T9).
 function slugOnlyCitations(root) {
   const slugs = unnumberedSlugs(root);
   if (slugs.length === 0) return [];
   const entries = [];
   for (const file of testFiles(root)) {
     const text = textOf(root, file);
-    if (text === null || text.includes('rewriteCitations(') || text.includes('\\d{4}')) continue;
+    if (text === null) continue;
+    const blocks = blocksOf(text);
     for (const slug of slugs) {
-      if (!text.includes(`[${slug}]`) && !text.includes(`\\[${slug}\\]`)) continue;
+      if (!blocks.some((block) => pinsSlugOnly(block, slug))) continue;
       const documents = new Set(literalsOf(text).filter((path) => rootRelative(path) && holdsCitations(path) && isFile(root, path)
         && (textOf(root, path) ?? '').includes(`ADR [${slug}]`)));
       for (const document of documents) entries.push({ test: file, slug, document });
@@ -110,16 +120,17 @@ const SLUG = 'feat-x';
 const PAGE = 'docs/page.md';
 const TEST_FILE = 'plugins/x/page.test.mjs';
 
-// A fixture tree: a numbered record, the unnumbered record SLUG (unless `numberedOnly`), PAGE citing it, and `files` written as they are.
-function tree(files = {}, { numberedOnly = false, noAdrFolder = false } = {}) {
+// A fixture tree: a numbered record, the unnumbered record SLUG (unless `numberedOnly`) in `adrDir`, PAGE citing it, and `files` written
+// as they are.
+function tree(files = {}, { numberedOnly = false, noAdrFolder = false, adrDir = 'docs/adr' } = {}) {
   const root = tmpFolder('devkit-unnumbered-adr-');
   const write = (path, text) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
   };
   if (!noAdrFolder) {
-    write('docs/adr/0001-old.md', '# 0001 Old\n');
-    if (!numberedOnly) write(`docs/adr/${SLUG}.md`, '# Feat X\n');
+    write(`${adrDir}/0001-old.md`, '# 0001 Old\n');
+    if (!numberedOnly) write(`${adrDir}/${SLUG}.md`, '# Feat X\n');
   }
   write(PAGE, `# Page\n\nAs ADR [${SLUG}] decides.\n`);
   for (const [path, text] of Object.entries(files)) write(path, text);
@@ -169,6 +180,44 @@ test('unnumbered-adr-citation-tests T5 (AC-5) a fixture writer naming no citing 
     [TEST_FILE]: `import { readFileSync } from 'node:fs';\nconst text = readFileSync('${outOfScope}', 'utf8');\nassert.ok(text.includes('ADR [${SLUG}]'));\n`,
   });
   assert.deepEqual(slugOnlyCitations(plan), []);
+});
+
+// A test file of two `test(` blocks over PAGE: `first` and `second` are the bodies of the blocks.
+const twoBlocks = (first, second) => `import { test } from 'node:test';\nimport { readFileSync } from 'node:fs';\nconst text = readFileSync('${PAGE}', 'utf8');\n`
+  + `test('first', () => {\n${first}\n});\ntest('second', () => {\n${second}\n});\n`;
+
+test('unnumbered-adr-citation-tests T7 (AC-1) a slug-only pin in its own test block is listed though another block of the file holds a \\d{4} or a rewriteCitations call', () => {
+  const root = tree({ [TEST_FILE]: twoBlocks(
+    `assert.match('0042', /^\\d{4}$/);\nassert.ok(rewriteCitations('x', 'other', '0003').length > 0);`,
+    `assert.ok(text.includes('ADR [${SLUG}]'));`,
+  ) });
+  assert.deepEqual(slugOnlyCitations(root), [{ test: TEST_FILE, slug: SLUG, document: PAGE }]);
+});
+
+test('unnumbered-adr-citation-tests T8 (AC-2) a test block holding the slug form and its \\d{4} alternative is not listed beside a block that does not cite the slug', () => {
+  const root = tree({ [TEST_FILE]: twoBlocks(
+    `assert.ok(text.length > 0);`,
+    `assert.match(text, /ADR (?:\\[${SLUG}\\]|\\d{4})/);`,
+  ) });
+  assert.deepEqual(slugOnlyCitations(root), []);
+});
+
+// The limit of the scan: a document is seen only as a clean root-relative string literal. A path built with join(...) or with a template
+// holding `${` names no document, so such a test file is not listed even when it pins the slug form only.
+test('unnumbered-adr-citation-tests T9 (AC-1) a document path built with join() or a template holding ${ is not seen, so the test is not listed', () => {
+  const pin = `assert.ok(text.includes('ADR [${SLUG}]'));`;
+  const joined = tree({ [TEST_FILE]: `import { readFileSync } from 'node:fs';\nimport { join } from 'node:path';\nconst text = readFileSync(join('docs', 'page.md'), 'utf8');\n${pin}\n` });
+  assert.deepEqual(slugOnlyCitations(joined), []);
+  const templated = tree({ [TEST_FILE]: `import { readFileSync } from 'node:fs';\nconst dir = 'docs';\nconst text = readFileSync(\`\${dir}/page.md\`, 'utf8');\n${pin}\n` });
+  assert.deepEqual(slugOnlyCitations(templated), []);
+});
+
+test('unnumbered-adr-citation-tests T10 (AC-1) a slug-only pin of a record under docs/decisions, or in the escaped \\[slug\\] form, is listed', () => {
+  const decisions = tree({ [TEST_FILE]: reader(`assert.ok(text.includes('ADR [${SLUG}]'));`) }, { adrDir: 'docs/decisions' });
+  assert.deepEqual(slugOnlyCitations(decisions), [{ test: TEST_FILE, slug: SLUG, document: PAGE }]);
+  const escaped = tree({ [TEST_FILE]: reader(`assert.match(text, /ADR \\[${SLUG}\\]/);`) });
+  assert.ok(!readFileSync(join(escaped, TEST_FILE), 'utf8').includes(`[${SLUG}]`), 'the fixture holds the escaped form only');
+  assert.deepEqual(slugOnlyCitations(escaped), [{ test: TEST_FILE, slug: SLUG, document: PAGE }]);
 });
 
 test('unnumbered-adr-citation-tests T6 (AC-4) no test file of the repository pins only the slug citation of an unnumbered ADR', () => {
