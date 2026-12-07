@@ -1,28 +1,28 @@
-train-head: running node scripts/test-suite.mjs --own-files in /var/tmp/devkit-suite/devkit-train-head-yrhjit/head
+train-head: running node scripts/test-suite.mjs --own-files in /var/tmp/devkit-suite/devkit-train-head-oEQEaL/head
 {
   "version": 1,
   "result": "passed",
   "why": null,
   "command": "node scripts/test-suite.mjs --own-files",
   "base": "main",
-  "baseSha": "cb5f73ebf03e00e01acf23c435d5e1fee71bb54a",
-  "branchHead": "180c0de0c6107c67ebc464a0cdfe524bb14af149",
-  "head": "0f9c320141f7f43b9545c7d34d16ee9bcb4398ec",
+  "baseSha": "39087e63190a47b3166d66c2ca812d86a75d19fb",
+  "branchHead": "88807adfdeaced5627d6b9a06124233352e377b8",
+  "head": "9e8c76a0fa5ed357c8d093464aff761b3de5406c",
   "adrs": [
     "docs/adr/roadmap-run-preopens-sessions.md"
   ],
   "numbered": [
     {
       "from": "docs/adr/roadmap-run-preopens-sessions.md",
-      "to": "docs/adr/0053-roadmap-run-preopens-sessions.md"
+      "to": "docs/adr/0054-roadmap-run-preopens-sessions.md"
     }
   ],
   "conflicts": [],
   "exit": 0,
   "output": "openspec/changes/roadmap-run-preopens-sessions/proof/train-head.txt",
-  "tail": "pass 5.0s plugins/core/skills/review-change/scripts/review-round.test.mjs\npass 82.4s plugins/openspec/hooks/change-loop-compozy-record.test.mjs\npass 62.4s plugins/openspec/hooks/change-loop-compozy-triage.test.mjs\npass 75.9s plugins/openspec/hooks/change-loop-compozy.test.mjs\npass 68.1s plugins/openspec/hooks/change-loop-declared-ends.test.mjs\npass 61.2s plugins/openspec/hooks/change-loop-declared-rounds.test.mjs\npass 85.4s plugins/openspec/hooks/change-loop-guard-modes.test.mjs\npass 48.3s plugins/openspec/hooks/change-loop-next.test.mjs\npass 54.8s plugins/openspec/hooks/change-loop-open.test.mjs\npass 41.2s plugins/openspec/hooks/change-loop-post-merge.test.mjs\npass 81.7s plugins/openspec/hooks/change-loop-release-note.test.mjs\npass 48.5s plugins/openspec/hooks/change-loop-remote-jira.test.mjs\npass 50.9s plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs\npass 57.8s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs\npass 63.6s plugins/openspec/hooks/change-loop-remote-worker.test.mjs\npass 29.2s plugins/openspec/hooks/change-state-listing.test.mjs\npass 2.7s plugins/openspec/hooks/change-state-since.test.mjs\npass 33.6s plugins/openspec/hooks/change-state-stages.test.mjs\npass 9.8s plugins/openspec/hooks/compozy-driver.test.mjs\npass 41.3s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs\npass 53.9s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs\npass 16.8s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs\npass 28.8s plugins/openspec/hooks/deliver-check-cli.test.mjs\npass 49.0s plugins/openspec/hooks/deliver-check-items.test.mjs\npass 16.0s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs\npass 25.6s plugins/openspec/hooks/deliver-check-own-files.test.mjs\npass 10.6s plugins/openspec/hooks/deliver-check-records.test.mjs\npass 6.6s plugins/openspec/hooks/deliver-check-update-step.test.mjs\npass 82.0s plugins/openspec/hooks/delivery-models-archive.test.mjs\npass 94.6s plugins/openspec/hooks/delivery-models-rows.test.mjs\npass 64.8s plugins/openspec/hooks/delivery-models-support.test.mjs\npass 5.7s plugins/openspec/hooks/delivery-row-release.test.mjs\npass 19.4s plugins/openspec/hooks/delivery-row.test.mjs\npass 172.2s plugins/openspec/hooks/delivery-train-after-citations.test.mjs\npass 96.2s plugins/openspec/hooks/delivery-train-after-real-run.test.mjs\npass 139.2s plugins/openspec/hooks/delivery-train-after.test.mjs\npass 35.3s plugins/openspec/hooks/delivery-train-archives.test.mjs\npass 171.6s plugins/openspec/hooks/delivery-train-boarding.test.mjs\npass 146.1s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs\npass 129.8s plugins/openspec/hooks/delivery-train-depart.test.mjs\npass 116.0s plugins/openspec/hooks/delivery-train-next.test.mjs\npass 103.0s plugins/openspec/hooks/flow-check.test.mjs\npass 1.0s plugins/openspec/hooks/git-seam.test.mjs\npass 67.6s plugins/openspec/hooks/guard.test.mjs\npass 0.1s plugins/openspec/hooks/jira-task.test.mjs\npass 6.6s plugins/openspec/hooks/merge-setup.test.mjs\npass 25.9s plugins/openspec/hooks/project-loop-documents.test.mjs\npass 58.9s plugins/openspec/hooks/project-loop-next.test.mjs\npass 48.1s plugins/openspec/hooks/project-loop-rounds.test.mjs\npass 14.0s plugins/openspec/hooks/project-loop-start.test.mjs\npass 1.4s plugins/openspec/hooks/refused-commit.test.mjs\npass 166.6s plugins/openspec/hooks/release-merge.test.mjs\npass 42.5s plugins/openspec/hooks/release-note.test.mjs\npass 28.8s plugins/openspec/hooks/release-tags.test.mjs\npass 111.6s plugins/openspec/hooks/roadmap-board.test.mjs\npass 146.9s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs\npass 44.6s plugins/openspec/hooks/roadmap-loop-followups.test.mjs\npass 54.8s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs\npass 38.3s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs\npass 27.4s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs\npass 200.3s plugins/openspec/hooks/roadmap-loop.test.mjs\npass 117.1s plugins/openspec/hooks/roadmap-named.test.mjs\npass 55.8s plugins/openspec/hooks/roadmap-overlaps.test.mjs\npass 64.2s plugins/openspec/hooks/stage-models-retry.test.mjs\npass 26.2s plugins/openspec/hooks/stage-models-roadmap.test.mjs\npass 25.4s plugins/openspec/hooks/stage-models-spend.test.mjs\npass 34.3s plugins/openspec/hooks/stage-models-table.test.mjs\npass 12.2s plugins/openspec/hooks/status-line.test.mjs\npass 0.2s plugins/openspec/hooks/test-map-skills.test.mjs\npass 3.2s plugins/openspec/hooks/test-slots.test.mjs\npass 34.8s plugins/openspec/hooks/test-suite.test.mjs\npass 0.3s plugins/openspec/hooks/test-tmp.test.mjs\npass 15.9s plugins/openspec/hooks/tick-gate.test.mjs\npass 3.1s plugins/openspec/hooks/train-head-gate.test.mjs\npass 48.9s plugins/openspec/hooks/version-pin.test.mjs\npass 7.1s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs\npass 0.9s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs\npass 41.1s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs\npass 3.3s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs\nsuite: 80 files, 5321 tests, 5321 pass, 0 fail, 449.1s, concurrency 10",
-  "worktree": "/var/tmp/devkit-suite/devkit-train-head-yrhjit/head",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-oEQEaL/head",
   "removed": true,
   "swept": [],
   "error": null
 }
+exit 0
