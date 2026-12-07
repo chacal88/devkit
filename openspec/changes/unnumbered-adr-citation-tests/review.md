@@ -23,3 +23,25 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+# Review: unnumbered-adr-citation-tests, round 2
+
+Path: agents · range `bf663bf61c536e0a98399b7cb79c69569c1f110d..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | c648960 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Path: agents (turn not typed by the owner)
+- Round 2 re-summoned test-coverage-reviewer only; the other three approved at bf663bf and their files are unchanged.
+
+## Next
+Ready to ship.
