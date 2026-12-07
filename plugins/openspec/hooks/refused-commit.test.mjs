@@ -251,7 +251,7 @@ test('push-after-refused-commit T14 ship-change stops on the refused commit, and
   assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/` or `.claude/devkit-refused/` of the working tree: only the owner lifts the hold;\n"));
   const flow = repoFile('docs/openspec-flow.md');
   // The record carries its slug on the branch and a number after the train joins it: both texts are held on both heads.
-  for (const text of [flow, D.rewriteCitations(flow, 'refused-marker-unwritable', '9999', 'docs/openspec-flow.md')]) {
+  for (const text of [flow, D.rewriteCitations(flow, 'refused-marker-unwritable', '9999', 'docs/openspec-flow.md'), D.rewriteCitations(flow, 'refused-marker-unwritable', '0055', 'docs/openspec-flow.md')]) {
     const attribution = text.split('\n').find((l) => l.startsWith('**Attribution.**'));
     assert.match(attribution, CITED_FALLBACK);
     const before = attribution.replace(CITED_FALLBACK, '');
@@ -466,10 +466,16 @@ test('refused-marker-unwritable T10 the agent never stages the fallback folder: 
 });
 
 test('refused-marker-unwritable T11 ADR 0048 is amended: its header names the record after the acceptance, and its first known limit names the fallback', () => {
-  const adr = repoFile('docs/adr/0048-push-after-refused-commit.md');
+  const ADR_PATH = 'docs/adr/0048-push-after-refused-commit.md';
+  const onDisk = repoFile(ADR_PATH);
   const limit = 'a refusal whose marker the agent could write neither in the git common directory nor, as ADR [refused-marker-unwritable] adds, under `.claude/devkit-refused/` of the working tree it committed in still lives only in its reply, as before; the loop reads no marker, so its next step may push the refused commit (Accepted: declared in the plan\'s `## Workflow follow-up`; a roadmap line at the retro).';
+  // The record carries its slug on the branch and a number after the train joins it (0055 on the simulated train head): the file is held in both states.
+  for (const state of [onDisk, D.rewriteCitations(onDisk, 'refused-marker-unwritable', '0055', ADR_PATH)]) {
+  // The slug form of the file in either state: a numbered header (`ADR <NNNN> (<NNNN>-refused-marker-unwritable.md)`) goes back to the slug.
+  const numbered = state.match(/Amended by ADR (\d{4}) \(\1-refused-marker-unwritable\.md\)/);
+  const adr = numbered ? D.maskNumbers(state, ADR_PATH, [{ number: numbered[1], slug: 'refused-marker-unwritable' }]) : state;
   for (const form of ['slug', 'numbered']) {
-    const text = form === 'slug' ? adr : D.rewriteCitations(adr, 'refused-marker-unwritable', '9999', 'docs/adr/0048-push-after-refused-commit.md');
+    const text = form === 'slug' ? adr : D.rewriteCitations(adr, 'refused-marker-unwritable', '9999', ADR_PATH);
     const header = text.split('\n## Context')[0].split('\n');
     const amended = form === 'slug'
       ? '- Amended by ADR [refused-marker-unwritable] (refused-marker-unwritable.md)'
@@ -479,5 +485,6 @@ test('refused-marker-unwritable T11 ADR 0048 is amended: its header names the re
     assert.ok(at < header.findIndex((l) => l.startsWith('- Date:')), `${form}: before Date`);
     const folded = text.replace(/\s+/g, ' ');
     assert.ok(folded.includes(`- Negative (known limit): ${form === 'slug' ? limit : limit.replace('ADR [refused-marker-unwritable]', 'ADR 9999')}`), `${form}: the reworded known limit`);
+  }
   }
 });
