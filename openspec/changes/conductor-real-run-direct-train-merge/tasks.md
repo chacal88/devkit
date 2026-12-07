@@ -74,12 +74,12 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
 
 ## 1. The scratch project (phase 1)
 
-- [ ] 1.1 Conductor: check `gh repo view chacal88/cdm-scratch --json name,visibility`. When it fails,
+- [x] 1.1 Conductor: check `gh repo view chacal88/cdm-scratch --json name,visibility`. When it fails,
   write `P/run.md` with its first section only (the date, the branch head `git rev-parse HEAD`, the
   repository missing) and stop the turn with this last line, alone: `AGUARDA DONO: criar repositório
   cdm-scratch`. Go on only once the command succeeds and `visibility` is `PRIVATE`; nothing else of
   this change creates a GitHub repository. Check: the command's output is in `P/run/setup.txt`.
-- [ ] 1.2 Conductor: build the scratch as H-1 names it, following helper-conductor's
+- [x] 1.2 Conductor: build the scratch as H-1 names it, following helper-conductor's
   `proof/real-run-recipe.md` sections 0, 1 and 2 with round 5's two setup fixes (section 6c steps 1 and
   2) and without the seeds: clone this worktree's branch into `~/devkit-proof/cdm-scratch/devkit` and
   rename its marketplace to `devkit-cdm` there only (recipe section 1); clone the scratch repository
@@ -104,7 +104,7 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
   commit's `devkit-reviews` check run (event `push`) is `success` (`gh api
   repos/chacal88/cdm-scratch/commits/<sha>/check-runs`); `git ls-tree --name-only origin/main
   openspec/changes/` lists only `archive` or nothing. (AC-1 setup)
-- [ ] 1.3 Conductor: one short `claude -p` probe before any other `claude -p` call: in the scratch
+- [x] 1.3 Conductor: one short `claude -p` probe before any other `claude -p` call: in the scratch
   project, `CLAUDE_CONFIG_DIR="$HOME/.claude-ultra" ~/.nvm/versions/node/v22.22.0/bin/claude -p
   --max-turns 1 --output-format stream-json --verbose "Reply with the single word ok."`, saved as
   `P/run/probe.jsonl`. Check: the result event answers and is no login error; the init event's plugin
@@ -114,7 +114,7 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
 
 ## 2. The real run (phase 2)
 
-- [ ] 2.1 Conductor: start the run and its one scheduled task as round 5 did (recipe section 6c step
+- [x] 2.1 Conductor: start the run and its one scheduled task as round 5 did (recipe section 6c step
   1): the skill's `roadmap-loop.mjs run` call of the clone's pack from a session whose folder is the
   scratch project (a session the coordinator opens there, or this session moved there with the app's
   directory tool and back afterwards), and `mcp__scheduled-tasks__create_scheduled_task` with the
@@ -124,7 +124,7 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
   (no line: delete the task, create it again from the scratch folder, once); the first tick session's
   transcript shows hook and skill paths under the `devkit-cdm` plugin cache. Either check failing twice
   stops the task and goes to the coordinator. (AC-1 setup)
-- [ ] 2.2 Conductor: from the moment `holds.item-m.kind` reads `boarded` in the run file, run `poll.sh`
+- [x] 2.2 Conductor: from the moment `holds.item-m.kind` reads `boarded` in the run file, run `poll.sh`
   as a background command of the Bash tool (never a shell `&`): every 3 seconds, one line with the UTC
   time, `gh pr list --repo chacal88/cdm-scratch --state all --json
   number,headRefName,headRefOid,mergeStateStatus,autoMergeRequest,state` for the `train/` heads and
@@ -142,7 +142,7 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
   holds the direct-merge sentence of H-3 with the pull request's number and head; the three lines of
   `shas.txt` hold one SHA; `run-file-after-train-end.json` reads `"claim": null` under `train`.
   (AC-1, AC-2, AC-3, AC-4)
-- [ ] 2.3 Conductor: end the run's side effects once 2.2's files are taken and no tick session is
+- [x] 2.3 Conductor: end the run's side effects once 2.2's files are taken and no tick session is
   mid-drive (its last `stop` line written): delete every scheduled task the run created with the app's
   scheduled-tasks tool (or the owner's one click), and stop `poll.sh` by its own task id. Copy the run
   file as `P/run/run-file-final.json`. Check: `mcp__scheduled-tasks__list_scheduled_tasks` lists none
@@ -151,7 +151,7 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
 
 ## 3. The report and the gate (phase 3)
 
-- [ ] 3.1 Conductor: write `P/run.md` before the first review round: the packs' head, the scratch, the
+- [x] 3.1 Conductor: write `P/run.md` before the first review round: the packs' head, the scratch, the
   run's timeline in UTC, which path of H-2 ran, one section per AC-1 to AC-4 quoting its reading from
   `P/run/` (the `merge-train` line and call, the merge commit's body beside round 5's, the three SHAs,
   the `train-end --kind merged` line and `train.claim` null), every hand step (none expected), the
