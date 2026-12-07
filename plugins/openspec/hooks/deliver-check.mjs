@@ -3108,13 +3108,18 @@ function archiveNext(state) {
 // With `byPlan` (the short script's flow from version 3, lite-plan-approval D-3) there is no readiness to link: `ok` needs "- Status: APPROVED" and a
 // "- Plan:" equal to the plan digest now, before and after the start, and the release note covered as above; the answer carries `plan` and
 // `recordedPlan` and a null `recorded` and `readiness`. The default call is unchanged.
+// plan-digests-numbering-lines (ADR 0040 decision 2): the values reported are those of the files as they are, the ones a writer records. A
+// recorded plan digest or readiness hash that differs from them is read once more against the revision of approval.md's last commit (when
+// that file is committed as on disk): when the files differ from the files then only by the numbering of the change's own records numbered
+// since, line by line, the recorded value matches and is reported as the value of the files now (`recordedPlan` as `plan`, `recorded` as
+// `readiness`), so a plan that already quoted the number its record took keeps its approval. Any other edit is still an edit.
 export function approvalState(dir, { release, byPlan = false } = {}) {
   const withNote = release ?? namesReleaseTag(changeRoot(dir));
   if (byPlan) {
     const file = join(dir, 'approval.md');
     const status = readValue(file, 'Status');
     const plan = planDigest(dir);
-    const recordedPlan = readValue(file, 'Plan')?.toLowerCase() ?? null;
+    const recordedPlan = coveredPlan(dir, plan, readValue(file, 'Plan')?.toLowerCase() ?? null);
     const note = withNote ? releaseNoteHash(dir) : null;
     const recordedNote = withNote ? readValue(file, 'Release note')?.toLowerCase() ?? null : null;
     return {
@@ -3126,12 +3131,12 @@ export function approvalState(dir, { release, byPlan = false } = {}) {
   const readinessFile = join(dir, 'readiness.md');
   // The bytes of readiness.md with the numbers of the change's own records masked (ownNumbers), so the numbering is no new readiness round.
   const root = changeRoot(dir);
-  const readiness = existsSync(readinessFile)
-    ? `sha256:${createHash('sha256').update(maskedBytes(readFileSync(readinessFile), `${relative(root ?? dir, dir).split(sep).join('/')}/readiness.md`, ownNumbers(dir, { root }))).digest('hex').slice(0, 12)}`
-    : null;
+  const readinessPath = `${relative(root ?? dir, dir).split(sep).join('/')}/readiness.md`;
+  const readinessBytes = existsSync(readinessFile) ? readFileSync(readinessFile) : null;
+  const readiness = readinessBytes === null ? null : readinessHashOf(maskedBytes(readinessBytes, readinessPath, ownNumbers(dir, { root })));
   const file = join(dir, 'approval.md');
   const status = readValue(file, 'Status');
-  const recorded = readValue(file, 'Readiness')?.toLowerCase() ?? null;
+  const recorded = coveredReadiness(dir, { bytes: readinessBytes, path: readinessPath, readiness }, readValue(file, 'Readiness')?.toLowerCase() ?? null);
   const note = withNote ? releaseNoteHash(dir) : null;
   const recordedNote = withNote ? readValue(file, 'Release note')?.toLowerCase() ?? null : null;
   const covered = note === recordedNote;
@@ -3181,60 +3186,134 @@ function specFiles(dir) {
 // with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`. `read(rel)` answers a Buffer or
 // null (missing); `specs` is the sorted list of 'specs/<...>.md' paths.
 // `masking` is { numbers, prefix }: each entry's bytes go through maskedBytes with the repository path `<prefix>/<rel>` (round-29 D-2).
-function digestPlan(read, specs, masking = { numbers: [], prefix: '' }) {
+// plan-digests-numbering-lines D-3: with a `baseline` (planBaseline), an entry whose bytes differ from the baseline's only by the numbering of
+// the change's own records numbered since (numberingOnly, after the checkbox reading of tasks.md on both sides) is hashed as the baseline's
+// bytes masked as they were then, the digest the approval recorded; any other entry is hashed as above. A null `baseline` is the digest as before.
+function digestPlan(read, specs, masking = { numbers: [], prefix: '' }, baseline = null) {
   const hash = createHash('sha256');
-  const entry = (rel, bytes) => {
+  const entry = (rel, raw) => {
+    const prepared = (bytes) => (rel === 'tasks.md' ? uncheckedTasks(bytes) : bytes);
+    const path = `${masking.prefix}/${rel}`;
+    const now = prepared(raw);
+    const then = baseline === null ? null : prepared(baseline.read(rel));
     hash.update(`${rel}\0`);
-    hash.update(maskedBytes(bytes, `${masking.prefix}/${rel}`, masking.numbers) ?? '<missing>');
+    hash.update((baseline !== null && numberingOnly(then, now, path, baseline) ? maskedBytes(then, path, baseline.numbers) : maskedBytes(now, path, masking.numbers)) ?? '<missing>');
     hash.update('\0');
   };
   entry('proposal.md', read('proposal.md'));
   entry('design.md', read('design.md'));
-  const tasks = read('tasks.md');
-  entry('tasks.md', tasks === null ? null : Buffer.from(tasks.toString('utf8').replace(/^(\s*[-*]\s+\[)[^\]\n]*(\])/gm, '$1 $2')));
+  entry('tasks.md', read('tasks.md'));
   for (const rel of specs) entry(rel, read(rel));
   return `sha256:${hash.digest('hex').slice(0, 12)}`;
 }
 
-export function planDigest(dir) {
-  const root = changeRoot(dir);
-  const masking = { numbers: ownNumbers(dir, { root }), prefix: root ? relative(root, dir).split(sep).join('/') : '' };
-  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir), masking);
+// The bytes of tasks.md with every checkbox read as `[ ]`; null stays null.
+const uncheckedTasks = (bytes) => (bytes === null ? null : Buffer.from(bytes.toString('utf8').replace(/^(\s*[-*]\s+\[)[^\]\n]*(\])/gm, '$1 $2')));
+
+// The `sha256:<first 12 hex>` of the readiness file's bytes (as masked), the value of approval.md's "- Readiness:" line.
+const readinessHashOf = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}`;
+
+// The bytes of `path` at `rev` as a Buffer, or null when git has none (a missing file, an unknown revision, any git error).
+function blobAt(root, rev, path) {
+  try { return execGit(['-C', root, 'cat-file', 'blob', `${rev}:${path}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
 }
 
-// The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit.
-export function planDigestAt(root, dir, rev) {
+// The commit that last changed `file` of change folder `dir`, when HEAD holds the file as it is on disk; null for an uncommitted, changed or
+// missing file, no commit of it, any git error, or no `root` (the first half of planRevisedSince, readiness-after-plan-fix).
+function committedAt(root, dir, file) {
+  if (!root) return null;
+  try {
+    const rel = relative(root, dir).split(sep).join('/');
+    const committed = blobAt(root, 'HEAD', `${rel}/${file}`);
+    if (committed === null || !committed.equals(readFileSync(join(dir, file)))) return null;
+    const base = execGit(['-C', root, 'log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8').trim();
+    return base === '' ? null : base;
+  } catch { return null; }
+}
+
+// The baseline a digest is read against (plan-digests-numbering-lines D-2): null, or { read(rel), numbers, records, prefix, id } for the change
+// folder `dir` at revision `since`: `read` answers a file's bytes then, `numbers` the change's own records numbered at `since` (the mask the digest
+// had then) and `records` those numbered at `current` (a revision, or null for the working tree) and not at `since`. Null with no `root` or `since`,
+// no record numbered since (nothing to read otherwise), an archived or foreign folder, or any git error: the digest is read as before.
+function planBaseline(root, dir, since, current) {
+  if (!root || !since) return null;
+  try {
+    const numbers = ownNumbers(dir, { root, rev: since });
+    const records = ownNumbers(dir, { root, rev: current }).filter((r) => !numbers.some((n) => n.slug === r.slug && n.number === r.number));
+    if (!records.length) return null;
+    const prefix = relative(root, dir).split(sep).join('/');
+    return { read: (rel) => blobAt(root, since, `${prefix}/${rel}`), numbers, records, prefix, id: basename(dir) };
+  } catch { return null; }
+}
+
+// Whether `now` is `then` with nothing but the numbering of the baseline's records, line by line (citationLinesNumbered, for the change's own folder:
+// no line added or removed, no changed `- ADR:` line); both must exist. Equal texts are accepted.
+function numberingOnly(then, now, path, baseline) {
+  return then !== null && now !== null && citationLinesNumbered(then.toString('utf8'), now.toString('utf8'), path, baseline.records, [baseline.id], []);
+}
+
+// The recorded plan digest as the readers report it (plan-digests-numbering-lines D-4): `recorded`, or `plan` (the digest of the files now) when
+// `recorded` differs from it but equals the digest read against the revision of approval.md's last commit (planDigest with `since`).
+function coveredPlan(dir, plan, recorded) {
+  if (recorded === null || recorded === plan) return recorded;
+  const since = committedAt(changeRoot(dir), dir, 'approval.md');
+  return since !== null && planDigest(dir, { since }) === recorded ? plan : recorded;
+}
+
+// The recorded readiness hash as approvalState reports it, the same rule for readiness.md alone: `recorded`, or `readiness` (the hash of the file
+// now) when `recorded` differs from it but equals the hash of readiness.md as of approval.md's last commit and the file differs from it only by the
+// numbering of the change's own records numbered since. `file` is { bytes, path, readiness } of the file on disk.
+function coveredReadiness(dir, file, recorded) {
+  if (file.bytes === null || recorded === null || recorded === file.readiness) return recorded;
+  const root = changeRoot(dir);
+  const since = committedAt(root, dir, 'approval.md');
+  const baseline = since === null ? null : planBaseline(root, dir, since, null);
+  if (baseline === null) return recorded;
+  const then = baseline.read('readiness.md');
+  if (!numberingOnly(then, file.bytes, file.path, baseline)) return recorded;
+  return readinessHashOf(maskedBytes(then, file.path, baseline.numbers)) === recorded ? file.readiness : recorded;
+}
+
+// The plan digest of the files on disk. With `since` (a revision) an entry that differs from its text at `since` only by the numbering of the change's
+// own records numbered since is read as it was then (digestPlan, plan-digests-numbering-lines D-3); `planDigest(dir)` is the digest of the files as they are.
+export function planDigest(dir, { since = null } = {}) {
+  const root = changeRoot(dir);
+  const masking = { numbers: ownNumbers(dir, { root }), prefix: root ? relative(root, dir).split(sep).join('/') : '' };
+  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir), masking, planBaseline(root, dir, since, null));
+}
+
+// The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit. `since` as in planDigest, the
+// baseline's records being those numbered at `rev` (plan-digests-numbering-lines D-3).
+export function planDigestAt(root, dir, rev, { since = null } = {}) {
   const rel = relative(root, dir).split(sep).join('/');
   const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   try {
     git('rev-parse', '--verify', '-q', `${rev}^{commit}`);
     const specs = git('ls-tree', '-r', '--name-only', rev, '--', `${rel}/specs/`).toString('utf8').split('\n')
       .filter((p) => p.endsWith('.md')).map((p) => p.slice(rel.length + 1)).sort();
-    const read = (r) => { try { return git('cat-file', 'blob', `${rev}:${rel}/${r}`); } catch { return null; } };
-    return digestPlan(read, specs, { numbers: ownNumbers(dir, { root, rev }), prefix: rel });
+    const read = (r) => blobAt(root, rev, `${rel}/${r}`);
+    return digestPlan(read, specs, { numbers: ownNumbers(dir, { root, rev }), prefix: rel }, planBaseline(root, dir, since, rev));
   } catch { return null; }
 }
 
 // Whether the plan files committed at HEAD differ from those at the commit that last changed `file` (relative to `dir`), which must be
-// committed as it is on disk; false on any git error, an uncommitted or missing file, or no commit of it (readiness-after-plan-fix).
+// committed as it is on disk; false on any git error, an uncommitted or missing file, or no commit of it (readiness-after-plan-fix). HEAD is read
+// against that commit, so a plan whose only change since is the numbering of its own records is not revised (plan-digests-numbering-lines D-4).
 export function planRevisedSince(root, dir, file) {
-  try {
-    const rel = relative(root, dir).split(sep).join('/');
-    const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-    if (!git('cat-file', 'blob', `HEAD:${rel}/${file}`).equals(readFileSync(join(dir, file)))) return false;
-    const base = git('log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`).toString('utf8').trim();
-    if (base === '') return false;
-    const then = planDigestAt(root, dir, base);
-    const now = planDigestAt(root, dir, 'HEAD');
-    return then !== null && now !== null && then !== now;
-  } catch { return false; }
+  const base = committedAt(root, dir, file);
+  if (base === null) return false;
+  const then = planDigestAt(root, dir, base);
+  const now = planDigestAt(root, dir, 'HEAD', { since: base });
+  return then !== null && now !== null && then !== now;
 }
 
 // The plan the owner approved against the plan files now (D-7): { plan, recorded, changed }. `recorded` is approval.md's
-// "- Plan:" value, lowercased, or null; with no such line nothing is changed (an approval written before this rule).
+// "- Plan:" value, lowercased, or null; with no such line nothing is changed (an approval written before this rule). A recorded digest that
+// the plan files match as of approval.md's last commit, up to the numbering of the change's own records, is reported as `plan`
+// (plan-digests-numbering-lines D-4).
 export function planRevision(dir) {
   const plan = planDigest(dir);
-  const recorded = readValue(join(dir, 'approval.md'), 'Plan')?.toLowerCase() ?? null;
+  const recorded = coveredPlan(dir, plan, readValue(join(dir, 'approval.md'), 'Plan')?.toLowerCase() ?? null);
   return { plan, recorded, changed: recorded !== null && recorded !== plan };
 }
 

@@ -34,7 +34,7 @@ canonical spec or doc is edited (D-8, D-10). Record the machine's load next to e
   `git merge --no-ff origin/main` and, when it moves a function, a line or a caller design D-6 names,
   edit `proposal.md`, `design.md` and `tasks.md` in the same commit (CLAUDE.md). Done when that
   command exits 0 and `openspec validate plan-digests-numbering-lines --type change --strict` passes.
-- [ ] 1.2 Write the tests of design D-7 in `plugins/openspec/hooks/release-note.test.mjs`, after the
+- [x] 1.2 Write the tests of design D-7 in `plugins/openspec/hooks/release-note.test.mjs`, after the
   loop of tests "release-note AC-5 renumber: a second assign after the base took the number gives the
   own folder back and renumbers it, ...", with the local helpers `quotedPlan`, `handNumbering` (it
   stages only the paths it writes) and `TODAY`, each test named `plan-digests-numbering-lines` and its
@@ -47,7 +47,7 @@ canonical spec or doc is edited (D-8, D-10). Record the machine's load next to e
   `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs`
   saved to `proof/red-1.txt`, R1, R2 and R3 failing on their positive case, R4 to R7, F1 to F4 and
   every existing test passing.
-- [ ] 1.3 In `plugins/openspec/hooks/deliver-check.mjs`: the internal `committedAt(root, dir, file)`
+- [x] 1.3 In `plugins/openspec/hooks/deliver-check.mjs`: the internal `committedAt(root, dir, file)`
   moved out of `planRevisedSince` (D-1), `blobAt(root, rev, path)` replacing the Buffer reads of
   `planDigestAt` and `planRevisedSince` (D-5a), `planBaseline(root, dir, since, current)` over
   `ownNumbers` on both sides (D-2), no helper exported and no second working-tree reader (D-5a), `numberingOnly(then, now, path, baseline)` and the optional `baseline` of
