@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.74.1 — A refused review writer writes its verdict file through the shell, at the same path
+
+- **devkit-core** 0.20.10: the stage-3 writer prompt of `review-change` (`writerPrompt`, shared by the Workflow
+  script, the `jobs` of `review-round.mjs outcomes` and the CompozyOS `devkit-review` loop) now tells the
+  writer, right after the verdict file's path, that when the Write tool refuses that path it writes the same
+  file, with the same content, through one quoted Bash heredoc to that same path, and never to another
+  folder. A session isolated in another worktree no longer leaves verdict files in its own worktree. The
+  prompt's other lines and `check-file` are unchanged.
+- Repository: two tests in `plugins/core/skills/review-change/scripts/review-round.test.mjs`.
+
 ## 0.74.0 — the roadmap panel shows the unfinished changes no roadmap lists
 
 - **devkit-openspec** 0.68.0: `roadmap-loop.mjs status --board` prints one more top-level key, `outside`: one
