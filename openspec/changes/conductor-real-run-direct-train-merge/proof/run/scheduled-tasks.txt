@@ -1,0 +1,17 @@
+Scheduled tasks this run created (task 2.1, 2.3)
+
+id: devkit-roadmap-tick-cdm-scratch-e83dd117
+cron: */5 * * * * (local time); saved in Bypass permissions mode; created about 2026-12-06T22:18:53Z
+created by: the session opened in <scratch>/cdm-scratch, after the owner's typed OK relayed by the coordinator
+deleted: about 2026-12-07T09:58:44Z by the same session, after the owner typed "pode apagar a tarefa" in it; list_scheduled_tasks
+  afterwards no longer lists the id (6 unrelated disabled tasks remain). The app archived the 140 run sessions of the task.
+  The task's SKILL.md stays on disk under the user's scheduled-tasks folder.
+between my request to delete it (2026-12-07T00:39Z) and the deletion the run had already ended on its own: the run file reads
+  ended {why: done, at: 00:46:50Z} (proof/run/run-file-final.json), item-m archived through pull request #3 (merged 00:44:06Z,
+  proof/run/prs-final.json); every firing after the end was refused before the model with `no-task` (110 lines in hook.jsonl).
+
+First firing (hook log, 2026-12-06T22:21:44Z, about 3 minutes after creation):
+{"at":"2026-12-06T22:21:44.414Z","mode":"prompt","session":"e457667c-8676-4fac-950f-827e6e347763","change":null,"decision":"allow","why":"ready"}
+Next lines: 22:22:04 agent codebase-researcher refuse no-brief; 22:22:19 agent codebase-researcher item-m allow precheck;
+22:22:24 stop item-m allow background-task; 22:22:55 agent requirements-triage item-m allow script-role.
+The second run call (--after task=installed:<id>) printed: version 1, places 1, actions [], ask null, end null.

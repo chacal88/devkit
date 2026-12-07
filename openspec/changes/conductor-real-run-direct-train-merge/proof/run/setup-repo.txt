@@ -1,0 +1,20 @@
+## Task 1.1 again: the repository created (the owner's yes relayed by the coordinator)
+
+$ gh repo create chacal88/cdm-scratch --private
+https://github.com/chacal88/cdm-scratch
+$ gh repo view chacal88/cdm-scratch --json name,visibility
+{"name":"cdm-scratch","visibility":"PRIVATE"}
+
+## Task 1.2, the part that needs the repository (done)
+
+- Project clone: <scratch>/cdm-scratch, the staged files copied in, one setup commit pushed straight
+  to main (75e0d1ff33265b1b205048f1ab7e6e71db81c83e); .claude/settings.local.json stays uncommitted.
+- Plugins at project scope: marketplace devkit-cdm added from <scratch>/devkit; devkit-core@devkit-cdm
+  0.20.4 and devkit-openspec@devkit-cdm 0.62.5 installed and enabled; the @devkit ones were already
+  disabled at project scope.
+- github-setup.mjs --method squash --apply auto-merge,delete-branch,ruleset, then --method merge
+  --apply auto-merge: allow_auto_merge, allow_merge_commit, allow_squash_merge = [true,true,true];
+  ruleset "devkit" (active) requires devkit-reviews; delete_branch_on_merge on. The workflow step
+  stays deferred on purpose: the scratch keeps its own on-push workflow.
+- The setup commit's devkit-reviews check run (event push): success.
+- Tree of origin/main under openspec/changes/: archive
