@@ -1,0 +1,3 @@
+train branch head at the read (poll 00:37:51 ls-remote refs/heads/train/1): 34c91d5708cf6315249aa8e803560ec48e176547
+pull request headRefOid (train-pr.json): 34c91d5708cf6315249aa8e803560ec48e176547
+--match-head-commit value of the gh pr merge call (train-session.txt): 34c91d5708cf6315249aa8e803560ec48e176547

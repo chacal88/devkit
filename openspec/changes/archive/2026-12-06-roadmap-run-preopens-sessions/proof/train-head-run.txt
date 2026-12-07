@@ -1,0 +1,28 @@
+train-head: running node scripts/test-suite.mjs --own-files in /var/tmp/devkit-suite/devkit-train-head-oEQEaL/head
+{
+  "version": 1,
+  "result": "passed",
+  "why": null,
+  "command": "node scripts/test-suite.mjs --own-files",
+  "base": "main",
+  "baseSha": "39087e63190a47b3166d66c2ca812d86a75d19fb",
+  "branchHead": "88807adfdeaced5627d6b9a06124233352e377b8",
+  "head": "9e8c76a0fa5ed357c8d093464aff761b3de5406c",
+  "adrs": [
+    "docs/adr/0054-roadmap-run-preopens-sessions.md"
+  ],
+  "numbered": [
+    {
+      "from": "docs/adr/0054-roadmap-run-preopens-sessions.md",
+      "to": "docs/adr/0054-roadmap-run-preopens-sessions.md"
+    }
+  ],
+  "conflicts": [],
+  "exit": 0,
+  "output": "openspec/changes/roadmap-run-preopens-sessions/proof/train-head.txt",
+  "worktree": "/var/tmp/devkit-suite/devkit-train-head-oEQEaL/head",
+  "removed": true,
+  "swept": [],
+  "error": null
+}
+exit 0

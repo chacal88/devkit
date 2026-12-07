@@ -21,6 +21,8 @@ export const emptyRun = () => ({
   occupied: {}, queued: {}, anyway: [], waits: {},
   // The conductor's fields (helper-conductor D-2): the scheduled task, the end, the queue, the claims, the holds, the owner's lines and the train.
   task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
+  // The item sessions of a roadmap run (roadmap-run-preopens-sessions D-1): the session each item waits in, the orders given and the wake-ups sent.
+  items: {}, orders: {}, wakes: {},
   // The machine's test caps the run recorded (D-25), and the pull request heads whose live documents' tests passed (D-25).
   capacity: null, liveChecked: {},
 });
@@ -216,7 +218,7 @@ export function updateOverlaps(file, change, { times, sleep } = {}) {
 function readConductor(parsed, run) {
   if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
   const e = parsed.ended;
-  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && typeof e.task === 'string') run.ended = { why: e.why, at: e.at, task: e.task };
+  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && (typeof e.task === 'string' || e.task === null)) run.ended = { why: e.why, at: e.at, task: e.task };
   if (Array.isArray(parsed.queue)) run.queue = parsed.queue.filter((id) => typeof id === 'string');
   if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
   if (isObject(parsed.holds)) {
@@ -232,6 +234,7 @@ function readConductor(parsed, run) {
     const hold = isObject(h) && (h.kind === 'github' || h.kind === 'owner') ? { kind: h.kind, at: stringOrNull(h.at), recheckAt: stringOrNull(h.recheckAt) } : null;
     run.train = { claim: claimOf(parsed.train.claim), hold };
   }
+  readSessions(parsed, run);
   const c = parsed.capacity;
   if (isObject(c) && c.suites === 1 && Number.isInteger(c.gates) && c.gates >= 1 && c.gates <= 16 && Number.isInteger(c.concurrency) && c.concurrency >= 1 && c.concurrency <= 64) {
     run.capacity = { suites: 1, gates: c.gates, concurrency: c.concurrency, at: stringOrNull(c.at) };
@@ -240,6 +243,23 @@ function readConductor(parsed, run) {
     for (const [id, v] of Object.entries(parsed.liveChecked)) if (isChangeId(id) && isObject(v) && typeof v.head === 'string' && /^[0-9a-f]{40}$/.test(v.head)) run.liveChecked[id] = { head: v.head, at: stringOrNull(v.at) };
   }
 }
+
+// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt } }, wakes { <id>: { at, key } }: an entry is kept only when whole.
+const isNullOrString = (v) => v === null || typeof v === 'string';
+function readSessions(parsed, run) {
+  const entries = (value) => (isObject(value) ? Object.entries(value).filter(([id, e]) => isChangeId(id) && isObject(e)) : []);
+  for (const [id, e] of entries(parsed.items)) {
+    if (isNullOrString(e.session) && typeof e.marker === 'string' && /^[0-9a-f]{16}$/.test(e.marker) && typeof e.at === 'string' && isNullOrString(e.refused) && isNullOrString(e.lost)) {
+      run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost };
+    }
+  }
+  for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt };
+  for (const [id, e] of entries(parsed.wakes)) if (typeof e.at === 'string' && typeof e.key === 'string') run.wakes[id] = { at: e.at, key: e.key };
+}
+
+// The one predicate for "a conducted run" (D-1): it records a task, or it holds items and has not ended.
+// The board and `runFactsOf` also hand it facts that name only some of the run's fields, so a missing field reads as the empty one.
+export const isConducted = (run) => (run.task ?? null) !== null || (Object.keys(run.items ?? {}).length > 0 && (run.ended ?? null) === null);
 
 // ---------------------------------------------------------------- the facts (D-3), read from files only
 
@@ -305,7 +325,7 @@ export function localFacts(root, run, env = process.env) {
   }
   const listed = localRunFiles(root);
   const standing = listed.length === 0 ? emptyRun() : readRun(listed[0].file);
-  const boarded = listed.some(({ file }) => { const r = readRun(file); return r.task !== null && Object.values(r.holds).some((h) => h.kind === 'boarded'); });
+  const boarded = listed.some(({ file }) => { const r = readRun(file); return isConducted(r) && Object.values(r.holds).some((h) => h.kind === 'boarded'); });
   return { archived, open, load, limit: limitOf(env.CLAUDE_PLUGIN_OPTION_LOAD_LIMIT), heldPlaces, escalationsAnswered, train: standing.train, trainOwnerWait: '@train' in standing.ownerWaits, boarded, trainAtWork: trainAtWorkOf(root, env) };
 }
 
@@ -353,7 +373,7 @@ function due(recheckAt, now) {
   return !Number.isFinite(at) || at <= now;
 }
 
-function holdReady(id, hold, run, facts, now) {
+export function holdReady(id, hold, run, facts, now) {
   switch (hold.kind) {
     case 'delegated': return true;
     case 'github': case 'after': case 'elsewhere': return due(hold.recheckAt, now);
@@ -366,7 +386,7 @@ function holdReady(id, hold, run, facts, now) {
 }
 
 // Rule 4a: a boarded change of any run, no live train claim, and the train's hold null, or `github` and due, or `owner` with its line gone.
-function trainReady(facts, now) {
+export function trainReady(facts, now) {
   if (!facts.boarded) return false;
   const train = facts.train ?? { claim: null, hold: null };
   if (trainClaimBusy(train, facts, now)) return false;
@@ -413,10 +433,58 @@ export const ownerLine = (gate, now, { questions = [], request = null, summary =
 // records the task), the `@run` line that tells the owner to delete the task in the app. Returns the id of the task that was left.
 export function endRun(run, why, now, { line }) {
   const task = run.task?.id ?? null;
-  if (task === null) return null;
+  if (task === null) {
+    if (!isConducted(run)) return null; // neither a task nor an items run still under way: nothing to end
+    run.ended = { why, at: now, task: null };
+    run.stopping = false;
+    return null;
+  }
   run.ended = { why, at: now, task };
   run.task = null;
   run.stopping = false;
   if (line) run.ownerWaits['@run'] = ownerLine('task-left', now, { questions: [task] });
   return task;
+}
+
+// ---------------------------------------------------------------- the orders and the wake-ups of an items run (D-8, D-9)
+
+const queueIds = (run) => run.queue.filter(isChangeId);
+const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
+
+// The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
+export function orderReady(run, facts, now = Date.now()) {
+  const at = timeOf(now);
+  if (facts.trainFirst === true || run.stopping) return [];
+  const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
+  let pending = Object.entries(run.orders).filter(([id, o]) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at)).length;
+  const out = [];
+  for (const id of queueIds(run)) {
+    if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    const hold = run.holds[id];
+    if (hold && !holdReady(id, hold, run, facts, at)) continue;
+    if (sessionOfItem(run, id) === null || Object.hasOwn(run.orders, id)) continue;
+    if (facts.waiting?.has(id)) continue;
+    if (!(facts.load < facts.limit || run.anyway.includes(id))) continue;
+    if (live + pending >= run.places) continue;
+    out.push(id);
+    pending += 1;
+  }
+  return out;
+}
+
+// The ids that get a wake-up now (D-9): `[{ id, key }]`.
+export function wakeDue(run, facts, now = Date.now()) {
+  const at = timeOf(now);
+  const out = [];
+  for (const id of queueIds(run)) {
+    const order = run.orders[id];
+    const session = sessionOfItem(run, id);
+    if (!order || session === null || facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    const hold = run.holds[id];
+    if (hold && !holdReady(id, hold, run, facts, at)) continue;
+    if (order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
+    const key = hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`;
+    if (key !== run.wakes[id]?.key) out.push({ id, key });
+  }
+  return out;
 }

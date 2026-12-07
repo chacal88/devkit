@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.74.0 — the roadmap panel shows the unfinished changes no roadmap lists
+
+- **devkit-openspec** 0.68.0: `roadmap-loop.mjs status --board` prints one more top-level key, `outside`: one
+  row per change unfinished in this clone, or claimed on `origin` by another machine and current in this
+  clone's remote-tracking refs, that no roadmap lists, with the keys of an in-progress row (`id`,
+  `machine`, `phases`, `state`). A row of this clone carries the state command's entry for its change, or
+  `null` when its next step cannot be read; a row on another machine names that machine and carries
+  `null`. With none, and with no roadmap, `outside` is `[]`. The board's `version` stays 1. The text
+  board of `/devkit status` and every roadmap's groups do not change.
+- **devkit-panel** 0.8.0: after the last board the roadmap panel draws `Fora dos roadmaps`
+  (`Outside the roadmaps`) with its count, the note
+  `Changes não terminadas que nenhum roadmap lista` (`Unfinished changes that no roadmap lists`)
+  and one line per such change, drawn as a line under In progress, whose press shows that change's
+  panel; with none the block is not drawn. The line `quem deve: você (n) · agentes (m)` counts those
+  changes too; the five counts, the Now box and the band count only the roadmaps.
+- Repository: `docs/openspec-flow.md` and the panel's README name the key and the block.
+
+## 0.73.0 — a typed roadmap run starts one waiting session per item and orders each by message
+
+- **devkit-openspec** 0.67.0: `/devkit roadmap [<name>] [round <k>] [<n>]` starts, on the owner's typed turn,
+  one session of the project per pending, unticked, unarchived item of the chosen roadmap and round,
+  through the app's `mcp__ccd_session__start_session`, and records each in the run file (`items`); an
+  item the app refuses, or one another machine holds, is listed as without a session. The typed run
+  creates no scheduled task: `run` prints `start-session` actions in place of `install-task`, a task an
+  earlier run left is cleared from the run file and named for the owner to delete in the app, and
+  `--after task=...` is no longer read. A started session runs `item-turn` and prints one waiting line
+  until its order; the run's session runs `conduct` on each of its turns (typed turns, an item session's
+  end-of-turn report, the owner-watch's end, a train command's end), which sweeps the run, hands
+  delegated gates to record, dispatches the train first, records each ready item's order once
+  (`orders`) and each due wake-up (`wakes`), and the session sends them with `SendMessage`. An ordered
+  session claims its item and drives its change as a tick's session does, its `open` going ahead on the
+  owner's typed command; `lost` marks a session that no longer answers, and typing the command again
+  starts sessions only for the items that have none. The guard knows an item's session by its first
+  message: it never asks the owner, never writes a gate file, and stops as a tick's session does; the
+  typed session holding the train's claim stops as a tick's does. The `devkit` skill stays typed only.
+  The tick's code, its prompt hook and the task fields stay, unused by a typed run
+  (ADR 0054).
+
 ## 0.72.0 — the change state carries each stage's result, and the change panel stops running flow-check
 
 - **devkit-openspec** 0.66.0: each entry of `change-loop.mjs state` (with or without `--change`) carries

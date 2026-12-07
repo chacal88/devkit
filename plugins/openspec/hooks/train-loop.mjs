@@ -22,8 +22,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { spawnGit } from './guard.mjs';
-import { joinHead, dropHead, JoinError } from './train-head.mjs';
-import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, fenceBlocks, RELEASE_FILE, TRAIN_BRANCH } from './deliver-check.mjs';
+import { joinHead, joinPaths, dropHead, JoinError } from './train-head.mjs';
+import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, fenceBlocks, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
 
@@ -623,8 +623,7 @@ export function boardedSet(start, opts = {}) {
 
 const idsOf = (list) => list.map((e) => e.id).join(', ');
 const pathsDetail = (out, stderr) => {
-  const paths = (out?.conflicts ?? []).filter((p) => !RELEASE_FILE.test(p));
-  const named = paths.length ? paths : (out?.conflicts ?? []);
+  const named = joinPaths(out?.conflicts ?? []);
   if (named.length) return named.map((p) => `\`${p}\``).join(', ');
   return `\`${String(out?.error ?? stderr ?? 'the join failed').replace(/`/g, "'").trim()}\``;
 };
