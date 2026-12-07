@@ -1256,6 +1256,41 @@ test('delivery-train train-record-list-budget D-3 kept: a kept run section\'s li
   assert.ok(!run2.includes(RECORD_REST), run2.slice(-300));
 });
 
+// Invariant: an owner's kept text (`left[].kept`, what `readFailureDetails` keeps after its tail) spends the record's names budget
+// before the next owner's lists are written. Layer: train-loop.mjs's `writeTrainRecord`, unit level. Suite: the delivery-train files,
+// this file.
+test('delivery-train train-record-list-budget D-3 kept owner: an owner\'s kept lists spend the budget before the next owner\'s', () => {
+  const keptTaps = tapsTaking(4000, 'k').map((n) => `\`${n}\``).join(', ');
+  const keptReports = reportsTaking(4000, 'k').map(reportLine).join('\n');
+  assert.equal(keptTaps.length + keptReports.length, 8000);
+  // The kept text of `c0` as `readFailureDetails` reads it back: what followed its tail's fenced block, lists cut by their own limit.
+  const kept = `### Left out\n\n${TAP_LABEL}${keptTaps}, and 3 more ${LIST_REST}\n\n### Reports not read\n\n${keptReports}\n- 2 more reports not read ${LIST_REST}`;
+  const newTaps = tapsTaking(4000, 'n');
+  const newReports = reportsTaking(4000, 'm');
+  const recordWith = (keptText) => {
+    const record = leaversRecord([null, listsOf(newTaps, newReports)]);
+    return { ...record, left: record.left.map((l, i) => (i === 0 ? { ...l, kept: keptText } : l)) };
+  };
+  const wholeTaps = `${TAP_LABEL}${newTaps.map((n) => `\`${n}\``).join(', ')}\n`;
+  const wholeReports = `### Reports not read\n\n${newReports.map(reportLine).join('\n')}`;
+
+  // Without the kept text, c1's 8000 characters of lists fit the record's 12000 and are written whole.
+  const alone = train.writeTrainRecord(recordWith(null));
+  const aloneRun = alone.slice(alone.indexOf('## Failure of `c1`'));
+  assert.ok(aloneRun.includes(wholeTaps) && aloneRun.includes(wholeReports), aloneRun.slice(-300));
+  assert.ok(!alone.includes(RECORD_REST), alone.slice(-300));
+
+  // With it, the kept 8000 leave c1 4000: its TAP list whole, its reports counted with the record's wording.
+  const text = train.writeTrainRecord(recordWith(kept));
+  assert.ok(text.includes(`\n${kept}\n`), 'c0\'s kept text is written whole');
+  const run = text.slice(text.indexOf('## Failure of `c1`'));
+  assert.ok(run.includes(wholeTaps), 'c1\'s TAP list whole');
+  assert.ok(run.includes(`### Reports not read\n\n- 2 more reports not read ${RECORD_REST}`), run.slice(-300));
+  const { total } = listMeasures(text);
+  assert.equal(total, 12000);
+  assert.ok(total <= 12000);
+});
+
 test('delivery-train train-record-list-budget AC-2 exhausted: an owner reached with the budget at zero writes only the count line, with the record\'s wording, and still keeps its section', () => {
   const full = listsOf(tapsTaking(4000), reportsTaking(4000));
   const spending = listsOf(tapsTaking(4000, 'c'), []);
