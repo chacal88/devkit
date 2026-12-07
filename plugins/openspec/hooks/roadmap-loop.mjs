@@ -27,7 +27,8 @@
 //   occupied, queued, waits - the places held, the changes waiting for one and the wait loops of the run's file,
 //   coordinator - the id of the session that typed the run,
 //   wheres     - { <id>: where it stopped } and phaseTotals - { <id>: phases of tasks.md } for the lines that name them,
-//   unfinished - [{ id, where }] every unfinished change, for the board's "outside the roadmap".
+//   unfinished - [{ id, where }] every unfinished change, for the board's "outside the roadmap",
+//   outsideFacts - { actions, stateFacts, phases } of each unfinished change no roadmap lists, only with the `outside` option (the JSON board's `outside` key).
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
@@ -441,7 +442,8 @@ function boardContext(f) {
 // The one placing of the board (coordination-panels D-2): per roadmap line, then per unfinished change off the roadmap, its text block
 // (`owner`, `running`, `blocked`, `queue`, `outside` or null) with the row's words, and its JSON group (`inProgress`, `ready`, `waiting`,
 // `stuck`, `archived` or null) with what that group carries: `machine` and `phases`, `waitsFor`, `reason`. `boardRows` and `boardJsonOf`
-// read only this.
+// read only this. The place of an unfinished change off this roadmap that no named roadmap holds here (`outside.other`) also carries
+// `unlisted: true`: `outsideJsonOf` lists those places in the board's `outside` key (board-change-outside-roadmaps).
 export function boardPlaces(f) {
   const { lang, say, placed, remote, showMachine, readyKey } = boardContext(f);
   const entryOf = (id) => placed.find((e) => e.id === id);
@@ -486,7 +488,7 @@ export function boardPlaces(f) {
   for (const u of f.unfinished ?? []) {
     if (onRoadmap.has(u.id)) continue;
     const name = f.heldBy?.[u.id];
-    if (!name) { place(u.id, 'outside', null, say('outside.other', { where: u.where })); continue; }
+    if (!name) { place(u.id, 'outside', null, say('outside.other', { where: u.where }), { unlisted: true }); continue; }
     // A change a named roadmap lists is a row of its state's block, from that roadmap's own run file (round-29 D-5). It has no group here:
     // the JSON board of the roadmap that lists it carries it as one of its lines, so each change sits in one roadmap's groups.
     const own = { id: u.id };
@@ -533,6 +535,26 @@ export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
     name, file, archived: f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).length, total: f.lines.length,
     places: runExists ? f.places : null, rounds: listed, groups,
   };
+}
+
+// The `outside` key of the JSON board (board-change-outside-roadmaps): the changes no roadmap lists, with the keys of an in-progress row.
+// First the rows of this clone, the places of `boardPlaces(f)` flagged `unlisted` whose id `listed` (a Set of every valid roadmap's line
+// ids) does not hold, in the text board's order, each with the phases and the state entry of `f.outsideFacts` (null when its action or its
+// run facts were not read); then, by id, each claim of `remote` (a Map of `remoteClaims`' claims) that was read here (`placed` not null),
+// that no roadmap lists and that is no row of this clone nor an unfinished change here, with the machine its claim names. Pure.
+export function outsideJsonOf(f, { listed, remote }) {
+  const lang = normalizeLang(f.lang);
+  const read = f.outsideFacts;
+  const own = boardPlaces(f).filter((p) => p.unlisted && !listed.has(p.id)).map((p) => ({
+    id: p.id, machine: null, phases: read?.phases[p.id] ?? null,
+    state: read?.actions[p.id] && read.stateFacts[p.id] ? stateEntryOf(read.actions[p.id], read.stateFacts[p.id], { lang }) : null,
+  }));
+  const here = new Set([...own.map((r) => r.id), ...(f.unfinished ?? []).map((u) => u.id)]);
+  const far = [...remote]
+    .filter(([id, c]) => c.placed !== null && !listed.has(id) && !here.has(id))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([id, c]) => ({ id, machine: c.machine ?? null, phases: null, state: null }));
+  return [...own, ...far];
 }
 
 function boardRows(f) {
@@ -688,6 +710,9 @@ function sharedReads(start, roadmaps, { env, gh, lang, machines, ssh }) {
     list: unfinished(start, { env, gh, dates }),
     dates,
     claims: remoteClaims(start, { env, gh, ids, archived: new Set(dates.keys()) }),
+    // Every change branch on `origin`, for the board's `outside` key: read from this clone's remote-tracking refs only (no GitHub call), so a branch
+    // whose ref is not current here reads with `placed` null and is left out.
+    outsideClaims: remoteClaims(start, { env, gh: OFFLINE_GH, archived: new Set(dates.keys()) }),
     asked: askMachines(machines, lang, { ssh }),
   };
 }
@@ -696,11 +721,12 @@ function sharedReads(start, roadmaps, { env, gh, lang, machines, ssh }) {
 // `phases` reads `phaseTotals` whatever `wheres` is; `shared` (`status --board` only, a `sharedReads` record) hands in the reads that do not
 // depend on the roadmap, so a board of several roadmaps makes each of them once. `stages` (`status --board` only) reads each open line's
 // action with its stage list, as the state command does, and returns `stateFacts`, { <id>: facts } of each open line with an action, from
-// the run file that records the change (`stateFactsOf`), for the row's state entry (D-22).
+// the run file that records the change (`stateFactsOf`), for the row's state entry (D-22). `outside` (`status --board`, the first roadmap only)
+// also returns `outsideFacts`, { actions, stateFacts, phases } keyed by id, of each unfinished change no roadmap lists (`outsideJsonOf`).
 export function collectRoadmap(cwd, {
   env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false,
   machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, fetchBase = false, roadmap = 'default', round = null,
-  withDates = false, phases = false, shared = null, stages = false,
+  withDates = false, phases = false, shared = null, stages = false, outside = false,
 } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
@@ -812,11 +838,37 @@ export function collectRoadmap(cwd, {
       } catch { /* a tasks.md that cannot be read shows no phase */ }
     }
   }
+  // `outside` (`status --board` only): the next step, run facts and phase count of each unfinished change no roadmap lists, read once per board. A
+  // usage error, or the previous script, leaves the change with none of them (its row carries no state); any other error is thrown.
+  const outsideFacts = { actions: {}, stateFacts: {}, phases: {} };
+  if (outside) {
+    const roadmapIds = new Set(all.flatMap(idsOf));
+    for (const u of list) {
+      if (roadmapIds.has(u.id)) continue;
+      let action = unplacedAction(start, u.id);
+      if (!action) {
+        try {
+          action = nextAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
+        } catch (e) {
+          if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
+          continue;
+        }
+      }
+      if (isPrevious(action)) continue;
+      outsideFacts.actions[u.id] = action;
+      outsideFacts.stateFacts[u.id] = stateFactsOf(start, u.id, { roadmapIds });
+      try {
+        const dir = locateChange(u.root, u.id)?.dir;
+        const total = dir ? readPhases(join(dir, 'tasks.md')).length : 0;
+        if (total) outsideFacts.phases[u.id] = total;
+      } catch { /* a tasks.md that cannot be read shows no phase */ }
+    }
+  }
   return {
     ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), ...(Object.keys(unreadable).length ? { unreadable } : {}), lines, actions, machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
     held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, ...(Object.keys(heldBy).length ? { heldBy, otherActions, otherRuns } : {}), unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
-    ...(dates ? { archivedOn: Object.fromEntries(dates) } : {}), ...(stages ? { stateFacts } : {}),
+    ...(dates ? { archivedOn: Object.fromEntries(dates) } : {}), ...(stages ? { stateFacts } : {}), ...(outside ? { outsideFacts } : {}),
   };
 }
 
@@ -2795,7 +2847,7 @@ function roadmapRows(start, ctx) {
 
 // `status --board` (coordination-panels D-1): every valid roadmap's board as JSON, `default` first then by name, and the invalid files by
 // path. It reads what `status` reads, the reads that do not depend on the roadmap once for every roadmap, and no where-text of a change
-// off a roadmap (the JSON draws none); it writes nothing.
+// off a roadmap (the JSON draws none); it writes nothing. Its last key, `outside`, lists the changes no roadmap lists (`outsideJsonOf`).
 function statusBoard(ctx, opts) {
   const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
   if (listed.reply) return listed.reply;
@@ -2803,15 +2855,20 @@ function statusBoard(ctx, opts) {
   const start = rootOf(ctx.cwd);
   const { roadmaps, invalid } = listRoadmaps(start);
   const shared = roadmaps.length ? sharedReads(start, roadmaps, { env: ctx.env, gh: ctx.gh, lang, machines: listed.machines, ssh: ctx.ssh }) : null;
-  const boards = roadmaps.map((r) => {
+  let first = null; // the first roadmap's facts, which carry the `outside` reads (once per board)
+  const boards = roadmaps.map((r, i) => {
     const facts = collectRoadmap(ctx.cwd, {
       env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'none', phases: true, readFlying: true, machines: listed.machines, ssh: ctx.ssh,
-      roadmap: r.name, withDates: true, shared, stages: true,
+      roadmap: r.name, withDates: true, shared, stages: true, outside: i === 0,
     });
+    if (i === 0) first = facts;
     return boardJsonOf(facts, { name: r.name, file: r.file, rounds: r.rounds, runExists: existsSync(runFilePath(start, r.name)) });
   });
   const files = invalid.map((i) => i.file).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  return { code: 0, stdout: json({ version: 1, roadmaps: boards, invalid: files }), stderr: '' };
+  // `outside` (board-change-outside-roadmaps): the unfinished changes no roadmap lists and the ones open only on another machine; [] with no roadmap.
+  const listedIds = new Set(roadmaps.flatMap((r) => r.rounds.flatMap((x) => x.items.map((it) => it.id))));
+  const outside = first ? outsideJsonOf(first, { listed: listedIds, remote: shared.outsideClaims.claims }) : [];
+  return { code: 0, stdout: json({ version: 1, roadmaps: boards, invalid: files, outside }), stderr: '' };
 }
 
 function statusCmd(args, ctx) {
