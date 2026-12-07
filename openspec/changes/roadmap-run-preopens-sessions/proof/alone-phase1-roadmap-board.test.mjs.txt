@@ -1,0 +1,3 @@
+start plugins/openspec/hooks/roadmap-board.test.mjs
+pass 107.2s plugins/openspec/hooks/roadmap-board.test.mjs
+suite: 1 files, 101 tests, 101 pass, 0 fail, 107.2s, concurrency 10

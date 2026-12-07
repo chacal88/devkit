@@ -206,93 +206,15 @@ const CRON = '*/5 * * * *';
 const taskIdOf = (root) => `devkit-roadmap-tick-${basename(root).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 24)}-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`;
 const ROUND_ONE = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l) => `- ${l}`).join('\n')}\n`;
 const ROUNDS = (...rounds) => `# Roadmap\n\n${rounds.map(([title, ...lines]) => `## ${title}\n${lines.map((l) => `- ${l}`).join('\n')}\n`).join('\n')}`;
-const installs = (r) => jsonOf(r.stdout).actions.filter((a) => a.kind === 'install-task');
 const fileOf = (root, roadmap = 'default') => readRun(runFilePath(root, roadmap));
 const patchFile = (root, roadmap, change) => { const file = runFilePath(root, roadmap); writeFileSync(file, JSON.stringify(change(fileOf(root, roadmap)))); };
-// A typed `/devkit roadmap <words>` and the report that the skill's create_scheduled_task call succeeded (`--after task=installed:<id>`).
-const installed = (root, words, id, { session = 'S1' } = {}) => doRun(root, words, { session, extra: ['--after', `task=installed:${id}`] });
-
-test('conductor AC-2 run: the first typed command records the queue and the places and prints one install-task with the two-line prompt', () => {
-  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[x] c'));
-  const r = doRun(root, '2');
-  assert.equal(r.code, 0, r.stdout);
-  assert.ok(r.stdout.startsWith('devkit-roadmap: 2\n'), r.stdout);
-  const [action, ...rest] = installs(r);
-  assert.equal(rest.length, 0);
-  const prompt = action.input.prompt.split('\n');
-  assert.equal(prompt.length, 2);
-  assert.match(prompt[0], /^devkit-roadmap-tick: .+$/);
-  const found = prompt[0].slice('devkit-roadmap-tick: '.length);
-  assert.equal(prompt[1], 'Run the devkit roadmap tick as the devkit tick note of this prompt says, and follow its output. With no note, change nothing and end the turn.');
-  assert.deepEqual(action.input, { taskId: taskIdOf(found), title: action.input.title, description: action.input.description, cronExpression: CRON, prompt: action.input.prompt, notifyOnCompletion: false });
-  assert.ok(typeof action.input.title === 'string' && action.input.title.length > 0 && typeof action.input.description === 'string' && action.input.description.length > 0);
-  const run = fileOf(root);
-  assert.deepEqual([run.places, run.queue, run.task, run.ended, run.stopping], [2, ['a', 'b'], null, null, false]);
-});
-
-test('conductor AC-2 run: typed twice gives one install-task, once the report of the first is recorded', () => {
-  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
-  const first = installs(doRun(root, ''));
-  assert.equal(first.length, 1);
-  const id = first[0].input.taskId;
-  const rec = installed(root, '', id);
-  assert.deepEqual(installs(rec), []);
-  assert.deepEqual([fileOf(root).task.id, fileOf(root).task.cron], [id, CRON]);
-  assert.ok(Number.isFinite(Date.parse(fileOf(root).task.at)));
-  assert.deepEqual(installs(doRun(root, '3')), [], 'typed again');
-  assert.deepEqual([fileOf(root).places, fileOf(root).task.id], [3, id]);
-});
-
-test('conductor AC-2 run: typed after an end with the old task listed gives install-task, and its exists report records the same id', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  installed(root, '', id);
-  doRun(root, 'stop');
-  assert.deepEqual([fileOf(root).task, fileOf(root).ended.why], [null, 'stopped']);
-  const again = installs(doRun(root, '2'));
-  assert.equal(again.length, 1);
-  assert.equal(again[0].input.taskId, id, 'the same id: no second task');
-  assert.equal(fileOf(root).ended, null, 'a typed run clears the end');
-  assert.equal(fileOf(root).ownerWaits['@run'], undefined, 'and the @run line');
-  const rec = doRun(root, '2', { extra: ['--after', `task=exists:${id}`] });
-  assert.deepEqual(installs(rec), []);
-  assert.equal(fileOf(root).task.id, id);
-});
-
-test('conductor AC-2 run: --after task=refused records nothing and prints the reply roadmap-no-task', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  doRun(root, '');
-  const before = readFileSync(runFilePath(root), 'utf8');
-  const r = doRun(root, '', { extra: ['--after', 'task=refused'] });
-  assert.equal(r.code, 0);
-  assert.equal(r.stdout, `${render('en', 'roadmap-no-task')}\n`);
-  assert.equal(readFileSync(runFilePath(root), 'utf8'), before);
-});
-
-// Invariant (D-33): the run records the id the app gave when the hooks read it as this project's task (the computed id or it with -<n>), and records nothing otherwise. Layer: runCmd's report check. Suite: the conductor tests.
-test('conductor AC-2 run: --after task=installed:<taskId>-2 records the id the app gave, and the run\'s end names that id to delete', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const id = `${installs(doRun(root, ''))[0].input.taskId}-2`;
-  const r = installed(root, '', id);
-  assert.equal(r.code, 0, r.stdout);
-  assert.equal(fileOf(root).task.id, id);
-  const end = jsonOf(doRun(root, 'stop').stdout).end;
-  assert.equal(end.reply, [render('en', 'roadmap-ended-stopped'), render('en', 'roadmap-task-left', { task: id })].join('\n'));
-});
-
-test('conductor AC-2 run: --after task=installed:<id> or task=exists:<id> with an id that is neither the action\'s taskId nor it with -<n> records nothing and prints the reply roadmap-task-id-unread', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const task = installs(doRun(root, ''))[0].input.taskId;
-  const before = readFileSync(runFilePath(root), 'utf8');
-  for (const id of ['devkit-roadmap-tick-other-12345678', `${task}-02`, `${task}x`]) {
-    for (const kind of ['installed', 'exists']) {
-      const r = doRun(root, '', { extra: ['--after', `task=${kind}:${id}`] });
-      assert.equal(r.code, 0, `${kind}:${id}: ${r.stdout}`);
-      assert.equal(r.stdout, `${render('en', 'roadmap-task-id-unread', { id, task })}\n`, `${kind}:${id}`);
-      assert.equal(readFileSync(runFilePath(root), 'utf8'), before, `${kind}:${id} records nothing`);
-    }
-  }
-});
+// A typed `/devkit roadmap <words>` and the task a scheduled task of an earlier run left in the run file: the tick serves a run that records its task, and the typed run records none (roadmap-run-preopens-sessions D-2).
+const withTask = (root, words, opts = {}, roadmap = 'default') => {
+  const typed = doRun(root, words, opts);
+  const id = taskIdOf(root);
+  patchFile(root, roadmap, (run) => ({ ...run, task: { id, cron: CRON, at: new Date().toISOString() } }));
+  return { typed, id };
+};
 
 test('conductor AC-2 run: --change-sessions, --cron and --after task=deleted are refused as unknown', () => {
   const root = projectWith(roadmapText('[ ] a'));
@@ -301,18 +223,6 @@ test('conductor AC-2 run: --change-sessions, --cron and --after task=deleted are
     assert.equal(r.code, 3, extra.join(' '));
     assert.equal(existsSync(runFilePath(root)), false, `${extra.join(' ')} writes nothing`);
   }
-});
-
-test('conductor AC-2 run: a second roadmap\'s typed command copies the task and prints no install-task, and tick is no roadmap name', () => {
-  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1', '[ ] a2') }, { roadmap: ROUND_ONE('[ ] d1') });
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  installed(root, '', id);
-  const alpha = doRun(root, 'alpha 1');
-  assert.ok(alpha.stdout.startsWith('devkit-roadmap: alpha 1\n'), alpha.stdout);
-  assert.deepEqual(installs(alpha), []);
-  assert.deepEqual([fileOf(root, 'alpha').task.id, fileOf(root, 'alpha').queue, fileOf(root, 'alpha').places], [id, ['a1', 'a2'], 1]);
-  assert.equal(fileOf(root).task.id, id);
-  assert.equal(GUARD.isRoadmapName('tick'), false);
 });
 
 test('conductor AC-2 run: a roadmap\'s round queues that round\'s lines only, written anew', () => {
@@ -324,29 +234,28 @@ test('conductor AC-2 run: a roadmap\'s round queues that round\'s lines only, wr
   assert.deepEqual(fileOf(root, 'alpha').queue, ['a1'], 'never appended');
 });
 
-test('conductor AC-5 run: typed again from another session the run keeps its task, queue, claims and lines', () => {
+test('conductor AC-5 run: typed again from another session the run keeps its items, orders, wakes, queue, claims and lines', () => {
   const root = projectWith(roadmapText('[ ] a', '[ ] b'));
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  installed(root, '', id);
+  doRun(root, '');
   const line = { gate: 'merge', questions: [], request: null, summary: null, at: minutes(0), shown: [], pushedAt: null };
-  patchFile(root, 'default', (run) => ({ ...run, claims: { a: LIVE }, holds: { b: hold('github', { recheckAt: minutes(5) }) }, ownerWaits: { a: line }, train: { claim: null, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } } }));
-  const other = doRun(root, '2', { session: 'S2' });
-  assert.deepEqual(installs(other), []);
+  const item = { session: 'local_a', marker: '0123456789abcdef', at: minutes(-5), refused: null, lost: null };
+  patchFile(root, 'default', (run) => ({ ...run, claims: { a: LIVE }, holds: { b: hold('github', { recheckAt: minutes(5) }) }, ownerWaits: { a: line }, train: { claim: null, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } }, items: { a: item }, orders: { a: { at: minutes(-3), session: 'local_a', claimedAt: null } }, wakes: { a: { at: minutes(-2), key: 'k' } } }));
+  const other = doRun(root, '2', { session: 'S2', extra: ['--live', 'local_a'] });
+  assert.deepEqual(jsonOf(other.stdout).actions.map((a) => a.change), ['b'], 'only the gap gets a session, and no action is install-task');
   const run = fileOf(root);
-  assert.deepEqual([run.session, run.places, run.task.id, run.queue], ['S2', 2, id, ['a', 'b']]);
+  assert.deepEqual([run.session, run.places, run.queue], ['S2', 2, ['a', 'b']]);
   assert.deepEqual([Object.keys(run.claims), Object.keys(run.holds), Object.keys(run.ownerWaits), run.train.hold.kind], [['a'], ['b'], ['a'], 'github']);
+  assert.deepEqual([run.items.a, Object.keys(run.orders), Object.keys(run.wakes)], [item, ['a'], ['a']]);
 });
 
 test('conductor AC-2 run: next prints no install-task, whatever the run records', () => {
   const root = projectWith(roadmapText('[ ] a'));
   doRun(root, '');
-  assert.deepEqual(installs(doNext(root)), []);
+  assert.deepEqual(jsonOf(doNext(root).stdout).actions.filter((a) => a.kind === 'install-task'), []);
 });
 
 test('conductor AC-9 stop: with no live claim the end is recorded at once, the task is null and one @run line names the task to delete', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  installed(root, '', id);
+  const { root, id } = conducted(['[ ] a'], '');
   const r = doRun(root, 'stop');
   assert.equal(r.code, 0, r.stdout);
   const run = fileOf(root);
@@ -358,9 +267,7 @@ test('conductor AC-9 stop: with no live claim the end is recorded at once, the t
 });
 
 test('conductor AC-9 stop: with a live claim the run is only stopping, and the end waits for the drive', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  installed(root, '', id);
+  const { root, id } = conducted(['[ ] a'], '');
   patchFile(root, 'default', (run) => ({ ...run, claims: { a: { session: 's9', at: new Date().toISOString(), heartbeat: new Date().toISOString() } } }));
   const r = doRun(root, 'stop');
   assert.equal(r.code, 0, r.stdout);
@@ -371,10 +278,9 @@ test('conductor AC-9 stop: with a live claim the run is only stopping, and the e
 });
 
 test('conductor AC-9 stop: a roadmap that stops while another records the task writes no @run line, and the last one does', () => {
-  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  installed(root, '', id);
+  const { root, id } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
   doRun(root, 'alpha 1');
+  patchFile(root, 'alpha', (run) => ({ ...run, task: { id, cron: CRON, at: new Date().toISOString() } }));
   doRun(root, 'alpha stop');
   assert.deepEqual([fileOf(root, 'alpha').task, fileOf(root, 'alpha').ended.why, fileOf(root, 'alpha').ownerWaits['@run']], [null, 'stopped', undefined]);
   assert.equal(fileOf(root).task.id, id, 'the default run keeps the task');
@@ -383,13 +289,12 @@ test('conductor AC-9 stop: a roadmap that stops while another records the task w
   assert.equal(fileOf(root).task, null);
 });
 
-test('conductor AC-2 run: no decision of run or stop names a delete, an update or a run of a task', () => {
-  const root = projectWith(roadmapText('[ ] a'));
-  const id = installs(doRun(root, ''))[0].input.taskId;
-  const outputs = [doRun(root, '').stdout, installed(root, '', id).stdout, doRun(root, 'stop').stdout, doRun(root, '2').stdout];
+test('conductor AC-2 run: no decision of run or stop names a delete, an update, a run or the creation of a task', () => {
+  const { root } = conducted(['[ ] a'], '');
+  const outputs = [doRun(root, '').stdout, doRun(root, 'stop').stdout, doRun(root, '2').stdout];
   for (const out of outputs) {
-    for (const action of jsonOf(out).actions) assert.equal(action.kind, 'install-task');
-    assert.doesNotMatch(out, /delete_scheduled_task|update_scheduled_task|run_scheduled_task|delete-task/);
+    assert.deepEqual(jsonOf(out).actions.filter((action) => action.kind === 'install-task'), []);
+    assert.doesNotMatch(out, /delete_scheduled_task|update_scheduled_task|run_scheduled_task|create_scheduled_task|delete-task/);
   }
 });
 
@@ -401,8 +306,7 @@ const ticked = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
 // A project whose roadmap holds `lines`, a typed run for `words` and the task recorded: a conducted run the tick can serve.
 function conducted(lines, words = '1', { named = null, config } = {}) {
   const root = named ? projectWithRoadmaps({ alpha: ROUND_ONE(...named) }, { roadmap: ROUND_ONE(...lines) }) : projectWith(roadmapText(...lines), config === undefined ? {} : { config });
-  const id = installs(doRun(root, words))[0].input.taskId;
-  installed(root, words, id);
+  const { id } = withTask(root, words);
   return { root, id };
 }
 const archive = (root, id, date = '2026-11-01') => { mkdirSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`), { recursive: true }); writeFileSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`, 'proposal.md'), `# ${id}\n`); };
@@ -520,8 +424,8 @@ test('conductor AC-4 tick: with no run recording a task it replies roadmap-no-ru
 });
 
 test('conductor AC-4 tick: runs are taken in runFiles order: the default\'s item first, alpha\'s when the default has nothing ready, and the line names alpha', () => {
-  const { root } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
-  doRun(root, 'alpha 2');
+  const { root, id } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
+  withTask(root, 'alpha 2', {}, 'alpha');
   patchFile(root, 'default', (run) => ({ ...run, holds: { d1: hold('blocked') } }));
   const t = ticked(tick(root));
   assert.equal(t.line, 'devkit-roadmap: alpha 2');
@@ -543,9 +447,7 @@ test('unreadable-line AC-5 a conducted run and its tick with an unreadable line 
     addOpen(root, 'x');
     const openspec = failing ? openspecFailingFor(root, 'x', new LoopUsageError('injected loop failure')) : undefined;
     const opts = openspec ? { openspec } : {};
-    const typed = doRun(root, '1', opts);
-    const id = installs(typed)[0].input.taskId;
-    doRun(root, '1', { ...opts, extra: ['--after', `task=installed:${id}`] });
+    const { typed } = withTask(root, '1', opts);
     return { root, typed, opts, openspec };
   };
   const bad = build(true);
@@ -565,7 +467,7 @@ test('unreadable-line AC-5 a conducted run and its tick with an unreadable line 
 
 test('conductor AC-9 tick: alpha done while the default run records the task ends alpha with no @run line, and the default\'s later end writes it', () => {
   const { root, id } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
-  doRun(root, 'alpha 1');
+  withTask(root, 'alpha 1', {}, 'alpha');
   archive(root, 'a1');
   const t = ticked(tick(root));
   assert.equal(t.end.reply, render('en', 'roadmap-ended-done'), 'no task-left words while the default run records the task');
@@ -874,10 +776,18 @@ test('conductor AC-7 owner-watch: exits on a new line, on a line the session was
   assert.deepEqual(fileOf(root).waits, {}, 'the watch leaves no record');
   jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout);
   naps = 0;
-  const done = await watch('W1', async () => { naps += 1; if (naps === 1) patchFile(root, 'default', (run) => ({ ...run, task: null })); });
+  // The typed run records an item per queued change (roadmap-run-preopens-sessions D-2): a run is over for the watch when its task and its items are gone.
+  const done = await watch('W1', async () => { naps += 1; if (naps === 1) patchFile(root, 'default', (run) => ({ ...run, task: null, items: {} })); });
   assert.deepEqual([done.code, jsonOf(done.stdout).ended], [0, 'no-task']);
   const other = await watch('W2', async () => { throw new Error('a task-less run needs no sleep'); });
   assert.equal(jsonOf(other.stdout).ended, 'no-task');
+  // roadmap-run-preopens-sessions D-11: a run that holds the sessions of its items keeps the watch though it records no task; it ends no-task when nothing is conducted.
+  patchFile(root, 'default', (run) => ({ ...run, items: { a: { session: 'local_a', marker: '0123456789abcdef', at: minutes(-5), refused: null, lost: null } } }));
+  const items = await watch('W3', async () => { throw new Error('the line W3 was not shown ends the watch at once'); });
+  assert.equal(jsonOf(items.stdout).ended, 'line', 'an items run with no task is conducted: the line W3 was not shown ends it, not no-task');
+  patchFile(root, 'default', (run) => ({ ...run, ended: { why: 'done', at: minutes(-1), task: null } }));
+  const over = await watch('W4', async () => { throw new Error('an ended run needs no sleep'); });
+  assert.equal(jsonOf(over.stdout).ended, 'no-task', 'the items run ended');
 });
 
 test('conductor AC-7 owner-watch: a line another session was shown still wakes this one', async () => {
@@ -1030,8 +940,7 @@ test('conductor AC-18 train-end: a change a merged train carried is claimed by t
   const ride = bothOnTrain('trunk-auto', { roadmap: roadmapOfIds('alpha', 'beta'), staged: true });
   const { p } = ride;
   const root = p.t.main;
-  const id = installs(doRun(root, '2'))[0].input.taskId;
-  installed(root, '2', id);
+  withTask(root, '2');
   const sim = { env: { ...cleanEnvLoop, ...p.sim.env }, gh: p.sim.gh(root) };
   for (const change of ['alpha', 'beta']) patchFile(root, 'default', (run) => ({ ...run, holds: { ...run.holds, [change]: boardedHold() } }));
   assert.equal(ticked(tick(root, 'T1', [], sim)).claim.train, true, 'the first tick dispatches the train');
@@ -2098,39 +2007,23 @@ const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### A
 const tickPart = () => sectionOf(roadmapPart(), '### A tick', '### What stays');
 const staysPart = () => sectionOf(roadmapPart(), '### What stays', '\n## ');
 
-// Invariant: a listed task whose id is `input.taskId`, or it followed by `-<n>`, is the run's task; an id the app reports taken is created once with the id it offers, that one field changed, and reported installed with the given id; any other id or a refusal is reported refused. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
-test('conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run\'s task, and a taskId the app gives as taken is created once with the id it offers and reported as given', () => {
+test('conductor skill typed: the typed command loads the session tools, starts the sessions, watches the owner list and says the @run line once', () => {
   const part = typedPart();
-  assert.match(part, /input\.taskId` followed by `-<n>`/, 'the listed task may carry the suffix');
-  const line = part.split('\n').find((l) => l.includes('--after task=installed:<the id the app gave>'));
-  assert.ok(line, 'the install-task line');
-  assert.equal(line.split('`-<n>`').length - 1, 2, 'a listed task and an offered id may carry the suffix');
-  for (const m of ['`input.taskId`', '`taskId`', 'taken', 'offers', 'once']) assert.ok(line.includes(m), m);
-  const order1 = ['--after task=installed:<id>', 'taken', 'offers', 'once', '--after task=installed:<the id the app gave>', '--after task=refused'];
-  for (const m of order1) assert.ok(line.includes(m), m);
-  for (let i = 1; i < order1.length; i++) assert.ok(line.indexOf(order1[i - 1]) < line.indexOf(order1[i]), `${order1[i - 1]} before ${order1[i]}`);
-  assert.match(part, /--after task=installed:<the id the app gave>/);
-  assert.match(part, /any other id[^.]*--after task=refused/i);
-});
-
-test('conductor skill typed: the typed command loads the scheduled-task tools, installs the one task, watches the owner list and says the @run line once', () => {
-  const part = typedPart();
-  assert.ok(part.includes('select:mcp__scheduled-tasks__list_scheduled_tasks,mcp__scheduled-tasks__create_scheduled_task'));
-  assert.match(part, /roadmap-loop\.mjs reply roadmap-no-scheduler/);
-  assert.match(part, /`install-task`/);
-  assert.match(part, /--after task=exists:<id>/);
-  assert.match(part, /--after task=installed:<id>/);
-  assert.match(part, /--after task=refused/);
+  assert.ok(part.includes('select:mcp__ccd_session__start_session,mcp__ccd_session_mgmt__list_sessions,mcp__ccd_session_mgmt__get_session,SendMessage'));
+  assert.match(part, /roadmap-loop\.mjs reply roadmap-no-session-tool/);
+  assert.match(part, /`start-session`/);
+  assert.match(part, /roadmap-loop\.mjs started --roadmap/);
+  assert.match(part, /roadmap-loop\.mjs conduct --roadmap/);
+  assert.match(part, /roadmap-loop\.mjs lost --roadmap/);
   assert.match(part, /roadmap-loop\.mjs owner-watch --session \$\{CLAUDE_SESSION_ID\}/);
   assert.match(part, /owner-waits --session/);
   assert.match(part, /answered --change <id> --gate <g>/);
   assert.match(part, /`@run` line/);
   assert.match(part, /roadmap-loop\.mjs reply roadmap-owner-line --param id=<change> --param gate=<gate>/);
-  assert.match(part, /reply roadmap-task-installed/);
   assert.match(part, /--change @run --gate task-left/);
   assert.match(part, /`stop`/);
   assert.match(part, /--test-gates \$\{user_config\.test_gates\} --test-concurrency \$\{user_config\.test_concurrency\}/);
-  assert.doesNotMatch(part, /--change-sessions|--cron\b/);
+  assert.doesNotMatch(part, /--change-sessions|--cron\b|install-task|scheduled-tasks/);
 });
 
 // Invariant: a tick runs `tick`, carries out its actions and drives one claimed change with helper-next in the background, and no gate file or request answer is written outside the sweep. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
@@ -2261,11 +2154,11 @@ test('conductor AC-22 skill: the settings list holds test_gates and test_concurr
   assert.match(stays, /machines/);
 });
 
-test('conductor skill never: the Never list allows the one scheduled task of a roadmap run and no other cron, task or change session', () => {
+test('conductor skill never: the Never list allows no cron or scheduled task, and a task an earlier run left is the owner\'s to delete', () => {
   const md = skillMd();
   const never = md.slice(md.indexOf('\n## Never'));
-  assert.match(never, /- Create a cron or any scheduled wake-up, except the one scheduled task of a roadmap run that `roadmap-loop\.mjs run` asks for on the owner's typed `\/devkit roadmap`; never delete, pause or run a task: at the run's end the owner deletes it in the app\./);
-  assert.doesNotMatch(never, /session per change|session-start tool|periodic check/);
+  assert.match(never, /- Create a cron, a scheduled task or any scheduled wake-up; never delete, pause or run a task: a task an earlier roadmap run left is deleted by the owner in the app\./);
+  assert.doesNotMatch(never, /session per change|session-start tool|periodic check|except the one scheduled task/);
   const sessionSkill = ['devkit', 'session'].join('-'); // spelled in parts: the removal's grep of plugins/ reads nothing (helper-conductor D-12)
   for (const gone of ['### A session per change', '### Every change in this session', '### The periodic check', sessionSkill, '--change-sessions', 'session-next']) assert.ok(!md.includes(gone), gone);
 });

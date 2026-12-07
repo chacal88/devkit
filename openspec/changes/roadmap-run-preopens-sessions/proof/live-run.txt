@@ -1,0 +1,57 @@
+Live run of task 2.6 (D-16), first run, 2026-12-06. PARTIAL: it proves the lines below and nothing else.
+
+Setup. Scratch project `~/devkit-proof/preopen-scratch`, branch main, roadmap `p1` and `p2 (after: p1)`, one place,
+the packs of this branch (devkit-core 0.20.4, devkit-openspec 0.62.5) enabled at project scope from a local
+marketplace named `devkit-preopen`. The run's session was opened by the coordinator session on a turn the owner
+typed (the owner's words: `6 o que voce achar melhor`), with `/devkit roadmap` as its first message. It was NOT a
+command typed by the owner in the scratch project's own session, so the typed-command wording of D-16 is not
+claimed here. Lines below are extracts; no raw transcript is kept. Home folder written `/Users/<user>`.
+
+(1) Both item sessions started at once, waiting (AC-1, AC-2). The run file
+`<git common dir>/devkit/roadmap-run.json` after the typed turn, `items`:
+    "p1": { "session": "local_b18efdb8-...", "marker": "478b6a8a68a729c7", "at": "2026-12-06T14:10:08.266Z", "refused": null, "lost": null }
+    "p2": { "session": "local_28c0c054-...", "marker": "d67e4fe852e97653", "at": "2026-12-06T14:10:08.266Z", "refused": null, "lost": null }
+Both `at` values are equal; no item is refused or lost. `p2`'s session finished its first turn with the one line
+"p2 espera a ordem da rodada do roadmap." and did nothing else (its `orders` entry does not exist).
+
+(2) The order by message (AC-3). `orders`:
+    "p1": { "at": "2026-12-06T14:10:26.537Z", "session": "local_b18efdb8-...", "claimedAt": "2026-12-06T22:14:35.268Z" }
+`at` is the order (14:10Z); `claimedAt` (22:14Z) is the later claim made when `p1`'s session was woken after the
+grill answers (section 5), not the first one: the scratch project's `open p1` commit is dated 2026-12-06T11:11:06-03:00
+(14:11Z), a minute after the order, so the order did not wait.
+There is no `orders.p2`: `p2` waits for `p1` (`queue` is ["p1","p2"], one place).
+
+(3) The order opened the change (AC-4). The scratch project's `git worktree list` shows
+`/Users/<user>/devkit-proof/preopen-scratch/.claude/worktrees/p1  dc3fe93 [p1]`; commit `dc3fe93` is
+`chore(openspec): open p1` and adds `openspec/changes/p1/.openspec.yaml` and `openspec/changes/p1/requirements.md`.
+`p1`'s session opened it with `change-loop.mjs open`; no `/devkit change` was typed in it.
+
+(4) No scheduled task (AC-7). The run file reads `"task": null` and `"ended": null` after the run's steps.
+
+(5) A gate by file (AC-5, in part). `p1`'s grill stopped with two questions for the owner; the run's session asked them
+(the item's session did not ask) and wrote the answers into `p1`'s `requirements.md`; the script then cleared the
+owner's line and recorded `wakes.p1`:
+    "wakes": { "p1": { "at": "2026-12-06T22:15:01.285Z", "key": "local_b18efdb8-...|free@2026-12-06T22:14:35.268Z" } }
+and the wake message to `p1`'s session was delivered.
+
+(6) Where it stopped. `p1`'s session reported that `devkit-core:change-planner` is "Agent type ... not found",
+released its claim and stopped at the plan stage; the run's session reported the same and held the second wake.
+The agent list of `p1`'s session holds `claude, claude-code-guide, Explore, general-purpose, Plan,
+statusline-setup` and no `devkit-core:*` or `devkit-openspec:*` agent, although the cache holds them
+(`plugins/cache/devkit-preopen/devkit-core/0.20.4/agents`) and a `claude -p` session in the same folder lists all 21.
+Reading: the app does not read the agents of a project plugin from a directory marketplace. After the owner restarted
+the app, the run's session (resumed) still reported the agents missing, and a fresh probe session the app started in
+the scratch folder listed 11 agent types, none from `devkit-core` or `devkit-openspec`, and no `devkit` skill (the
+coordinator's probe). The coordinator settled it as a host limit, not a defect of this change. This run was therefore
+stopped by the setup, not by a rule of the change. A second typed run after the restart changed nothing: both item
+sessions were kept (the app lists them not archived, state `unread`, and D-12 reads only a missing row or a `failed`
+state as lost), no session was started and `conduct` gave no order or wake.
+
+NOT proven by this run, left open: a report of `p1` starting a turn of the run's session and its `conduct` output;
+`p2`'s order after `p1`; the end of `p1`; the failure paths (a) a start the host refuses on a turn the owner did not
+type and (b) a closed session, `lost` and the second typed command starting one session for `p2` only (AC-6); the
+`get_session` row; `proof/item-first-message.txt`. They are the first real run after the merge (the Workflow
+follow-up), in a project where the app loads the packs; the unit tests T-8 to T-16, T-18, T-19 and T-24 cover them here.
+What this run does prove, as `requirements.md` words AC-10: two pending items, both sessions started and waiting
+(sections 1 and 2), then one ordered session opening its change (section 3); with it AC-1, AC-2, AC-3, AC-4 and AC-7
+in full and AC-5 in part (section 5).

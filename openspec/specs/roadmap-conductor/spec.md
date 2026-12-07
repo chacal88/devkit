@@ -1,10 +1,10 @@
 # roadmap-conductor Specification
 
 ## Purpose
-Lets one typed `/devkit roadmap` drive every change of the roadmap with no session per change: one
-scheduled task of the project ticks, each tick claims one ready item and its own session drives it up
-to its next wait, what needs the owner waits in one place, and the conductor owns the machine's test
-capacity. In this capability "the helper" of an item is that drive of the item by the tick's session
+Lets one typed `/devkit roadmap` drive every change of the roadmap: it starts
+one waiting session per item and orders each when the item is ready, each driving its item up to its
+next wait (the scheduled task's ticks remain only for a task an earlier run left), what needs the
+owner waits in one place, and the conductor owns the machine's test capacity. In this capability "the helper" of an item is that drive of the item by the tick's session
 that claimed it, and "a helper in flight" is a live claim; no agent sits between a tick's session and
 the stage agents.
 

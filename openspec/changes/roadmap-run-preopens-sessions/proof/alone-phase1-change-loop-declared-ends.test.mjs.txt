@@ -1,0 +1,3 @@
+start plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+pass 65.3s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+suite: 1 files, 62 tests, 62 pass, 0 fail, 65.3s, concurrency 10
