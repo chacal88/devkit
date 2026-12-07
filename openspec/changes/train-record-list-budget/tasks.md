@@ -51,8 +51,3 @@ Scratch files go to the session's scratchpad, never into the tree; end every tas
   real-run rules do not apply).
 - The pr-verifier writes `evidence.md` after 2.2; the review bench follows; archive after the train merges
   the change (the delta goes into `openspec/specs/delivery-train/spec.md` then).
-- Review round 1 nits, not fixed here (test-coverage-reviewer F2, F3; code-quality-reviewer F3, F4):
-  `delivery-train-next.test.mjs` body-bound test: show it still goes red when `bodyOf` breaks, now that its
-  fixture lines are padded; a `depart --update` case that reads a real record through `readFailureDetails`
-  into `listedChars`; a comment pinning `listedChars` to the wording of `tapsNotKept` and `reportsNotRead`;
-  `namesWithin` joins its slice again at every step (quadratic, capped at 4,000 characters, an old pattern).
