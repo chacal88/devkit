@@ -23,3 +23,25 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+# Review: train-record-list-budget, round 2
+
+Path: agents · range `9dacf05d2b212c7d6601b99fb3b9c924fc624d4d..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 800db48 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Round 2 re-reviewed test-coverage-reviewer only: F1 fixed by 8439734c; the other reviewers' round 1 approvals stay current (the later commits changed one test file, the evidence and the change folder).
+- Stage-1 answer saved from the reviewer's reply by the session.
+
+## Next
+Ready to ship.
