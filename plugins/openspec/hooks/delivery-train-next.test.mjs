@@ -16,7 +16,7 @@ import * as deliver from './deliver-check.mjs';
 import { render } from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, H, CHECK, GREEN, PENDING, recordText, project, addChange, boardedOf, perform, nextIn, roadmapOfIds, gitOf, addArchive,
-  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove, headOf, showOn,
+  noScratch, liveTrain, trainLoopFile, endOf, holdLock, train, depEnv, prove, headOf, showOn, departIn,
 } from './delivery-train-fixtures.mjs';
 import { spawnGit } from './guard.mjs';
 import { fakeGitActive } from '../../../scripts/git-fake.mjs';
@@ -646,6 +646,64 @@ test('delivery-train P9 N15: boarded changes and archives give the departure as 
   assert.deepEqual(r.action.detail.boarded.map((b) => `${b.kind}:${b.id}`), ['change:alpha', 'archive:gamma']);
   assert.equal(gitOf(p, 'for-each-ref', 'refs/heads/train'), '', 'next never departs by itself');
   noScratch(p);
+});
+
+// Invariant: a change pull request that stops at edit-pr-body is named in skipped with the items its body misses; a draft keeps
+// its one draft entry whatever its body; any other step adds none. Layer: train-loop.mjs#boardedSet on the fake git and the
+// simulated GitHub. Suite: delivery-train-next.test.mjs.
+test('boarded-pr-body-ac-ids T1: boardedSet lists a body missing items as skipped, a draft once with its draft reason, and a failing check not at all', () => {
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha');
+  const beta = addChange(p, 'beta');
+  p.sim.setPr(beta.number, { body: 'beta\nopenspec/changes/beta/evidence.md\n' });
+  const gamma = addChange(p, 'gamma');
+  p.sim.setChecks(gamma.number, [CHECK('check', 'fail'), CHECK('devkit-reviews', 'pass')]);
+  const delta = addChange(p, 'delta');
+  p.sim.setPr(delta.number, { body: '' });
+  const epsilon = addChange(p, 'epsilon');
+  p.sim.setPr(epsilon.number, { isDraft: true, body: 'epsilon\nopenspec/changes/epsilon/evidence.md\n' });
+  assert.deepEqual([p.next('beta').step, p.next('beta').missing], ['edit-pr-body', ['AC-1']]);
+  assert.deepEqual([p.next('delta').step, p.next('delta').missing], ['edit-pr-body', ['delta', 'AC-1', 'openspec/changes/delta/evidence.md']]);
+  assert.equal(p.next('epsilon').step, 'edit-pr-body');
+  const set = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+  assert.deepEqual(set.boarded.map((b) => b.id), ['alpha']);
+  assert.deepEqual(set.skipped, [
+    { number: beta.number, branch: 'beta', why: 'its next step is edit-pr-body: its body is missing AC-1' },
+    { number: delta.number, branch: 'delta', why: 'its next step is edit-pr-body: its body is missing delta, AC-1, openspec/changes/delta/evidence.md' },
+    { number: epsilon.number, branch: 'epsilon', why: 'its pull request is a draft' },
+  ]);
+  noScratch(p);
+});
+
+// Invariant: the entry of a body gap reaches next's train-nothing end and depart step, and the departure's own output.
+// Layer: train-loop.mjs#boardedSet through next and depart. Suite: delivery-train-next.test.mjs.
+test('boarded-pr-body-ac-ids T2: next and the departure show the body gap in skipped, with nothing boarded and beside a boarded change', () => {
+  const entryOf = (beta) => ({ number: beta.number, branch: 'beta', why: 'its next step is edit-pr-body: its body is missing AC-1' });
+  const gap = 'beta\nopenspec/changes/beta/evidence.md\n';
+  const alone = project({ train: 'true' });
+  const lone = addChange(alone, 'beta');
+  alone.sim.setPr(lone.number, { body: gap });
+  const r = nextIn(alone);
+  assert.deepEqual(endOf(r), [1, 'end', 'waiting-for-owner', 'train-nothing']);
+  assert.deepEqual(r.action.detail.skipped, [entryOf(lone)]);
+  const d = departIn(alone);
+  assert.deepEqual([d.code, d.out.result], [1, 'nothing']);
+  assert.deepEqual(d.out.skipped, [entryOf(lone)]);
+  assert.equal(d.out.record, undefined);
+  assert.equal(gitOf(alone, 'for-each-ref', 'refs/heads/train'), '');
+  noScratch(alone);
+
+  const both = project({ train: 'true' });
+  addChange(both, 'alpha');
+  const beta = addChange(both, 'beta');
+  both.sim.setPr(beta.number, { body: gap });
+  const n = nextIn(both);
+  assert.deepEqual([n.action.kind, n.action.step], ['session', 'depart']);
+  assert.deepEqual(n.action.detail.skipped, [entryOf(beta)]);
+  const go = departIn(both);
+  assert.equal(go.code, 0);
+  assert.deepEqual(go.out.skipped, [entryOf(beta)]);
+  assert.deepEqual(go.out.boarded.map((b) => b.id), ['alpha']);
 });
 
 test('delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again', () => {

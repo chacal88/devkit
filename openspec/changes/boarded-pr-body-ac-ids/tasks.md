@@ -29,7 +29,7 @@ The reason string, used verbatim by the code, the tests, the doc and the spec de
 
 ## 1. The body gap named in skipped (one phase, test first)
 
-- [ ] 1.1 Red, AC-1 and AC-3. In `delivery-train-next.test.mjs`, after the P9 N15 cases, add case T1 on
+- [x] 1.1 Red, AC-1 and AC-3. In `delivery-train-next.test.mjs`, after the P9 N15 cases, add case T1 on
   `project({ train: 'true' })` with five changes added in order: `alpha` (complete), `beta` (body set by
   `p.sim.setPr(beta.number, { body: 'beta\nopenspec/changes/beta/evidence.md\n' })`, so only `AC-1` is missing),
   `gamma` (complete body, `p.sim.setChecks(gamma.number, [CHECK('check', 'fail'), CHECK('devkit-reviews', 'pass')])`),
@@ -47,7 +47,7 @@ The reason string, used verbatim by the code, the tests, the doc and the spec de
   `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs` and see T1 fail on `skipped`
   (today `[]`: `epsilon` stops at `edit-pr-body`, so not even its draft entry is listed). Save that run's output
   under `proof/` as the red run.
-- [ ] 1.2 Red, AC-2. In the same file, case T2 on `project({ train: 'true' })` with `beta` only, its body missing
+- [x] 1.2 Red, AC-2. In the same file, case T2 on `project({ train: 'true' })` with `beta` only, its body missing
   `AC-1` as in 1.1. `nextIn(p)` gives `endOf(r)` `[1, 'end', 'waiting-for-owner', 'train-nothing']` and
   `r.action.detail.skipped` deep-equal to `beta`'s entry. Then `departIn(p)` gives `[r.code, r.out.result]`
   `[1, 'nothing']`, `r.out.skipped` deep-equal to the same entry and no `r.out.record`. `gitOf(p, 'for-each-ref',
@@ -56,7 +56,7 @@ The reason string, used verbatim by the code, the tests, the doc and the spec de
   `departIn(p)` exits 0 with `r.out.skipped` equal to it and `r.out.boarded` ids `['alpha']`. Import `departIn` from
   `./delivery-train-fixtures.mjs` in the file's import block. Check: the same run as 1.1 fails T2 on
   `detail.skipped` and `out.skipped`.
-- [ ] 1.3 Green, AC-1, AC-2 and AC-3. In `plugins/openspec/hooks/train-loop.mjs` `boardedSet`, replace the
+- [x] 1.3 Green, AC-1, AC-2 and AC-3. In `plugins/openspec/hooks/train-loop.mjs` `boardedSet`, replace the
   `draft-pr` line with a draft check first, then the body. A pull request is a draft when `next.step === 'draft-pr'`,
   or when `next.step === 'edit-pr-body'` and `state.pr?.isDraft === true`. A draft gets its entry with today's
   reason `its pull request is a draft`. Otherwise, when `next.step === 'edit-pr-body'`, push
@@ -70,10 +70,10 @@ The reason string, used verbatim by the code, the tests, the doc and the spec de
   existing cases that pin `skipped` pass unedited: `delivery-train-depart.test.mjs` (P9 boarded set
   `assert.deepEqual(set.skipped, [], ...)`, draft T16) and `train-head.test.mjs` (`train-head-gate` J3, a draft at
   `verify` with no entry, and J4).
-- [ ] 1.4 AC-4, the red/green pair. Revert the 1.3 edit in the working tree only, run the file and see T1 and T2
+- [x] 1.4 AC-4, the red/green pair. Revert the 1.3 edit in the working tree only, run the file and see T1 and T2
   fail, then restore the edit and see them pass. Both runs' summaries go under `proof/`. No commit is read: compare
   with `git diff origin/main -- plugins/openspec/hooks/train-loop.mjs`.
-- [ ] 1.5 Docs, AC-3. In `docs/openspec-flow.md`, paragraph "**Drafts and pull requests taken off.**", after the
+- [x] 1.5 Docs, AC-3. In `docs/openspec-flow.md`, paragraph "**Drafts and pull requests taken off.**", after the
   sentence ending "in its `depart` action and its `train-nothing` end.", add one sentence. A change pull request
   whose body lacks the change id, an acceptance criterion id or the `evidence.md` link does not board either, and the
   departure lists it in `skipped` with the reason `its next step is edit-pr-body: its body is missing <items>`. A
@@ -82,7 +82,7 @@ The reason string, used verbatim by the code, the tests, the doc and the spec de
   paragraph is `delivery-train-after.test.mjs` (the `departure` slice from `**The departure.**` to
   `**The record.**`, regex `/draft.*\`skipped\`.*its pull request is a draft/`), and it must still match. Check:
   `python3 scripts/check.py` passes and that test file passes.
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py` green (AC-1, AC-2,
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py` green (AC-1, AC-2,
   AC-3, AC-4); the run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`.
 
 ## 2. Evidence
