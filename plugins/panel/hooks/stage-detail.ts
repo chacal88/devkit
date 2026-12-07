@@ -1,12 +1,12 @@
 // The stage detail (coordination-panels D-9, `mock/Stage.dc.html`), drawn in the second pane from the same read as the change panel:
 // the back link with the Esc hint, the current stage's place and title; for the implementation stage its phase and tasks, the bar,
 // the phases, the gate with the current phase's command and the last green gate, and the current phase's open tasks; who is at the
-// stage with its skills; for any other stage the stage results' next reason; and the stage's file, a press that opens it (D-20), or
+// stage with its skills; for any other stage its own reason from the state; and the stage's file, a press that opens it (D-20), or
 // the specs folder's path as text. A change whose state
 // was not read draws the change panel's one line. Pure: the view and the labels in, rows out.
 
 import type { PanelsPhase, PanelsPhases, PanelsView } from '../types'
-import { docLabel, flowStageOf, folderOf, titleParts, unreadLine } from './change-panel'
+import { docLabel, folderOf, stageResultOf, titleParts, unreadLine } from './change-panel'
 import { clip } from './lines'
 import { MOCK } from './look'
 import { stageCount } from './model'
@@ -76,8 +76,7 @@ export const stageRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[
   if (state === undefined || state.root === null) return [...rows, ...footer]
   const at = stageCount(state.stages, state.stage)
   if (state.stages === null || at === undefined) return [...rows, { kind: 'text', key: 'stages:none', text: text.change.noStages }, ...footer]
-  const flow = change.flow?.value
-  const stage = flowStageOf(flow, state.stage)
+  const stage = stageResultOf(state, state.stage)
   rows.push(
     { kind: 'caption', key: 'stage:place', text: s.place(at + 1, state.stages.length) },
     { kind: 'text', key: 'stage:title', text: stage?.title ?? state.stageTitle ?? state.stage ?? '', strong: true, size: 'heading' },
@@ -98,7 +97,7 @@ export const stageRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[
       ...(stage.skills.length > 0 ? { sub: s.skills(stage.skills) } : {}),
     })
   }
-  const reason = flow?.next?.reason
+  const reason = stage?.reason
   if (!isImplementation && reason !== undefined && reason !== '') rows.push(space('stage:reason:before'), { kind: 'text', key: 'stage:reason', text: reason })
   rows.push(...parts.below)
   // the implementation's file is tasks.md (its own `file` is null), a press that opens it in place of the detail (D-20); a glob names

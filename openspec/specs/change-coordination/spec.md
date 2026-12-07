@@ -1225,7 +1225,7 @@ the owner moves the change to the installed flow.
 
 #### Scenario: A change opened on flow 2
 - **WHEN** a `devkit` or `devkit-lite` change is opened with this release's schemas installed
-- **THEN** its `.openspec.yaml` records `x-devkit-flow: 2`, and its grill hands the drafted questions to the triage agent first
+- **THEN** a `devkit` change's `.openspec.yaml` records `x-devkit-flow: 2` and a `devkit-lite` change's records `x-devkit-flow: 3`, the version that adds the plan approval and keeps the triage, and the grill of either hands the drafted questions to the triage agent first
 
 #### Scenario: A project slice
 - **WHEN** a `devkit-project` slice is opened with this release's schemas installed
@@ -1237,7 +1237,7 @@ the owner moves the change to the installed flow.
 
 #### Scenario: A change moved to flow 2
 - **WHEN** the owner asks to move a change on flow 1 to the installed flow before its grill
-- **THEN** its `.openspec.yaml` records `x-devkit-flow: 2`, and its grill hands the questions to the triage agent first
+- **THEN** its `.openspec.yaml` records the installed version (`x-devkit-flow: 2` for `devkit`, `x-devkit-flow: 3` for `devkit-lite`), and its grill hands the questions to the triage agent first
 
 ### Requirement: A triage answer always names its source
 The triage agent SHALL write no file. A triage answer that names no source SHALL send the change back

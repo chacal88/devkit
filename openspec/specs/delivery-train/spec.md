@@ -235,7 +235,8 @@ once more on a train of every other boarded change, again until the train is gre
 A change listed as left by a train SHALL, while its head is the one the record lists, wait on GitHub
 until that train's pull request is merged or closed, and then be handed to the implementer to merge the
 base branch and fix the attached failure, resolve the attached paths, or address the reason the owner
-gave when the change was held.
+gave when the change was held. A held change that lacks the simulated-head row it needs SHALL first be
+handed `verify`, whether or not that train is open.
 
 #### Scenario: While its train is open
 - **WHEN** `beta` left train 4 at its current head and the pull request of train 4 is still open
@@ -250,9 +251,14 @@ gave when the change was held.
 - **THEN** the left entry no longer applies and `beta` follows the ordinary steps until it boards again
 
 #### Scenario: Held by the owner
-- **WHEN** train 4 lists `beta` as left `held` at its current head with the reason `red on its own head`, and the pull request of train 4 is open
+- **WHEN** train 4 lists `beta` as left `held` at its current head with the reason `red on its own head`, the pull request of train 4 is open, and `beta` needs no simulated-head row or its current evidence holds a passing one
 - **THEN** `beta`'s run ends waiting on GitHub naming that pull request, and is not boarded
 - **AND** once that pull request is merged or closed, `beta`'s next action hands the implementer the merge of `origin/main` and the reason `red on its own head`, with no failure and no paths
+
+#### Scenario: Held by the owner without its simulated-head row
+- **WHEN** train 4 lists `beta` as left `held` at its current head, `beta` needs a simulated-head row, and its evidence holds no `train head` row
+- **THEN** `beta`'s next action is `verify`, carrying the simulated-head step, whether the pull request of train 4 is open, merged or closed, and never `wait-train` or `rejoin-train`
+- **AND** once the new evidence is committed, `beta`'s head is no longer the one the record lists, so the held entry no longer applies and `beta` follows the ordinary steps until it boards again
 
 ### Requirement: An archive taken off waits for its train
 An archive the record of a train lists as left at its pull request's head SHALL wait on GitHub while
@@ -992,3 +998,33 @@ The `push-train` step and the two `clean-train` steps SHALL hand the session a g
 #### Scenario: The main checkout still works
 - **WHEN** the same three commands are run from the main checkout, as the CompozyOS driver runs them
 - **THEN** each does the same work as from a change's worktree
+
+### Requirement: The train's pull request body fits GitHub's limit
+The `open-train-pr` step SHALL hand `gh pr create` a body of at most 65,000 characters: a record within that whole, a longer one cut before a `## ` heading outside every fence, keeping as many whole sections as fit, then a note naming the characters left out and `openspec/trains/<n>.md` on `train/<n>`.
+
+#### Scenario: A record over the limit
+- **WHEN** `train/4` is on `origin` with no pull request and its record, with three leavers each listing some 1,500 TAP files not kept and reports not read, holds more than 65,536 characters
+- **THEN** the next step is `open-train-pr`, and its body is at most 65,000 characters, starts with the record's text and ends with the note naming `openspec/trains/4.md` on `train/4` and the characters left out
+
+#### Scenario: A record within the limit
+- **WHEN** `train/4` is on `origin` with no pull request and its record holds at most 65,000 characters
+- **THEN** the next step's command is exactly `gh pr create --base <base> --head train/4 --title "train 4: <ids>" --body-file <the record file>`
+
+#### Scenario: A heading inside a fenced tail
+- **WHEN** a record over the limit holds a line starting `## ` inside a failure's fenced tail
+- **THEN** the body is not cut at that line, and every fenced block the body keeps is closed
+
+#### Scenario: A first section over the limit
+- **WHEN** a record's first `## ` section alone holds more than 65,000 characters
+- **THEN** the body is the record's lines before its first `## ` heading, then the note
+
+### Requirement: A cut body leaves the record and the worktree as they are
+When the `open-train-pr` step cuts the body, it SHALL write the body in the train worktree's own git directory and pass that file to `gh`. The record file, the train branch and the train worktree's `git status` SHALL NOT change, and removing the train's worktree SHALL remove the body file.
+
+#### Scenario: The record and the status after a cut
+- **WHEN** the next step cut the body of train 4's pull request
+- **THEN** `openspec/trains/4.md` on `train/4` is unchanged, no body file is written for a record within the limit, and the train worktree's `git status` lists nothing
+
+#### Scenario: The body file goes with the worktree
+- **WHEN** the body was cut, the train's pull request merged and `clean-train` removed the train's worktree
+- **THEN** the body file is gone

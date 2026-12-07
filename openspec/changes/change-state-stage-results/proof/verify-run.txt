@@ -1,0 +1,21 @@
+# verifier run at 5acde164386d8acd449a24177ec3aa33617b2573 (extracted lines; scratch files in the session scratchpad)
+$ node plugins/openspec/hooks/change-loop.mjs state --change change-state-stage-results --lang en   (exit 0)
+$ node plugins/openspec/hooks/flow-check.mjs change-state-stage-results --json --lang en           (exit 0)
+en: stages=10 stageResults=10 same ids in the same order: true; flow-check lists 12 stages (the 2 not applied are not in stages)
+en: 0 mismatches of state, result, attempt, title, reason, reasonCode, file, role, skills against flow-check (title/reason are its titleText/reasonText)
+$ same two commands with --lang pt-BR (exit 0, 0)
+pt-BR: stages=10 stageResults=10 same ids in the same order: true
+pt-BR: 0 mismatches against flow-check's titleText/reasonText; the entry's title "Requisitos (grill)" and reason "passou" are Portuguese, en's "Requirements (grill)" and "passed" are English
+note: flow-check --json keeps title/reason in English and carries the --lang text in titleText/reasonText; compared plain title/reason differ in pt-BR (19 fields), the comparison above is the one that matches the contract
+keys of one stageResults entry: id,title,file,state,result,attempt,role,skills,reasonCode,reason
+stage results en: open:passed/null/null requirements:passed/passed/1 proposal:passed/passed/1 specs:passed/passed/1 tasks:passed/passed/1 implementation:passed/null/null evidence:pending/null/null review:blocked/null/null delivery:blocked/null/null retro:blocked/null/null
+$ node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en > board.json   (exit 0)
+$ grep -c stageResults board.json
+0
+board top-level keys: version,roadmaps,invalid
+$ node plugins/openspec/hooks/change-loop.mjs next --change change-state-stage-results --lang en | grep -c stageResults
+0
+$ python3 scripts/check.py (exit 0)
+$ python3 scripts/gen-catalog.py --check (exit 0)
+$ <claude-bin> plugin validate . (exit 0): Validation passed
+# exit 0

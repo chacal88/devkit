@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.72.0 — the change state carries each stage's result, and the change panel stops running flow-check
+
+- **devkit-openspec** 0.66.0: each entry of `change-loop.mjs state` (with or without `--change`) carries
+  `stageResults`: one object per id of `stages`, in the same order, with the stage's `id`, `title`,
+  `file`, `state`, `result`, `attempt`, `role`, `skills`, `reasonCode` and `reason`, the title and the
+  reason in the language of `--lang`, the same values `flow-check <id> --json` gives for that stage. It
+  is `null` wherever `stages` is `null` (an archived change, a start with no folder, a change begun under
+  the previous script). The state command maps the report its read already builds, so no process, file
+  read or GitHub call is added. `next`'s action and the JSON board's in-progress rows
+  (`roadmap-loop.mjs status --board`) carry no such field and print what they printed before;
+  `flow-check`'s own output does not change.
+- **devkit-panel** 0.7.0: the change panel and its stage detail read each stage's result from the shown
+  change's state entry and no longer run `flow-check.mjs` on any refresh, so a refresh starts one
+  process fewer. The stage rows, the Now box, the agents and the documents draw as before. The stage
+  detail's reason line now reads the current stage's own reason. With an older devkit-openspec, whose
+  state carries no stage results, the stage rows are drawn by position with no agents and no documents,
+  and no error line.
+- Repository: ADR 0053 amends ADR 0042 decisions 1 to 4;
+  `docs/openspec-flow.md` and `docs/conventions.md` say the change panel reads the stage results from
+  the state.
+
+## 0.71.4 — the verifier runs the simulated train head in a conducted run's test slot
+
+- **devkit-core** 0.20.9: the `trainHead` bullet of the `pr-verifier` agent adds one sentence: in a conducted
+  run (a roadmap tick's session), the verifier runs the whole simulated-head step through
+  `roadmap-loop.mjs test-run --change <id> --kind gate`, the machine's test slot (ADR 0044 decision
+  13), as the brief's capacity sentence already asks for every test command. No row it writes
+  changes.
+- **devkit-compozy** 0.8.6: the kit's `pr-verifier` agent template, regenerated from the devkit-core agent,
+  carries the same sentence.
+- Repository: the `delivery-train` spec's requirement "A change taken off returns to its own cycle"
+  states what the delivery checker already does: a change the owner held off a train that lacks the
+  simulated-head row it needs is handed `verify` first, whether or not that train is open, and the
+  commit of its new evidence ends the held entry. Four test cases of `train-head-gate.test.mjs` pin
+  the sentence, the scenario, the open-train step and the ADR text.
+- Repository: ADR 0046 (accepted) decisions 5 and 6 name the rule that sets a failing `train head` row
+  aside after a base merge and the base merge of a red run the base caused, as the code and the spec
+  already have them; the owner allowed the edit.
+
 ## 0.71.3 — The simulated train head step cleans up and answers by what happened, and a red row outgrown in openspec/ is asked again
 
 - **devkit-openspec** 0.65.2: `train-head.mjs` removes a dead run's worktree before its dirty check and its
