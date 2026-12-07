@@ -14,12 +14,14 @@
 The text `status` block "Outside the roadmap" also holds three kinds of roadmap line (ticked but not archived, archived with its line not ticked, began under the previous script), and the JSON board and the panels carry none of them: this change drew only the changes no roadmap lists. Add a roadmap line to `openspec/roadmaps/panels.md`, in a new round "Round 62: follow-ups of board-change-outside-roadmaps", after `board-change-outside-roadmaps`: `board-roadmap-lines-outside-block`, which gives the JSON board and the roadmap panel those three kinds of line, from the one classifier the text board reads.
 - Answer: approved
 - Delegated to the coordinator session by `openspec/standing-answers.md` (Delegations, retro); not typed by the owner.
+- Applied: yes
 
 ### Proposal 2: say the missing stage marker when a stage file has none
 
 A stage file without its first-line `<!-- devkit-stage ... -->` marker makes `change-loop.mjs next` answer `blocked` with `previous-script` ("it began under the previous script; finish it with /ship-change"), a reason that sends the reader to the wrong script. Add a roadmap line to `openspec/roadmaps/coordinator.md`, in the same new round: `stage-marker-missing-reply`, which makes the loop name the stage file whose marker is missing and what to restore, and keeps `previous-script` for a change that really began under the previous script.
 - Answer: approved
 - Delegated to the coordinator session by `openspec/standing-answers.md` (Delegations, retro); not typed by the owner.
+- Applied: yes
 
 ### Proposal 3: name this change's read in the board-read line
 
