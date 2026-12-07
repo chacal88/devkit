@@ -1,0 +1,40 @@
+# TMPDIR=/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa node scripts/test-suite.mjs --concurrency=3 --test-name-pattern='^suite-tmpdir-nested-root AC-2 T-4' plugins/openspec/hooks/test-suite.test.mjs
+# test file: old (HEAD)
+nested run root: TMPDIR /var/tmp/ds/aaaaaaaaaaaaaaaaaaaa takes 32 bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✖ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (41.603106ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 141.595438
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-suite.test.mjs:898:1
+✖ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (41.603106ms)
+  AssertionError [ERR_ASSERTION]: the run root stays under the base
+  + actual - expected
+  
+  + '/tmp'
+  - '/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa/devkit-suite-9okcxz/80/devkit-b-mf8fhc'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:903:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/tmp',
+    expected: '/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa/devkit-suite-9okcxz/80/devkit-b-mf8fhc',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/test-suite.test.mjs: FAIL 0.2s
+FAIL 0.2s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1

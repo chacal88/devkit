@@ -15,7 +15,7 @@ import { mergeSetup, WORKFLOW_PATH, readRepoSettings, requiredChecks, makeGh, gh
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, asksLiteApproval, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, asksLiteApproval, isLiteApprovalFlow, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -3154,6 +3154,18 @@ export function planApprovalReason(a) {
 // the delivery row's approve step and accept-decisions give the same reason).
 export const noteMoved = (a) => a.status === 'APPROVED' && a.recorded === a.readiness && (a.release ?? null) !== (a.recordedRelease ?? null);
 
+// The approval of the change in `dir`, read the way its flow asks (lite-plan-approval-loose-ends H-1): by the plan digest when the flow is the short
+// script's from version 3, by readiness otherwise. A caller that holds the flow passes it; else the change's pin decides. With `askedOnly`, a flow that
+// declares neither a readiness nor the short script's approval has none to read: null. `release` goes to approvalState as given.
+export function changeApproval(root, dir, { flow, release, askedOnly = false } = {}) {
+  const asksPlan = flow !== undefined ? isLiteApprovalFlow(flow) : asksLiteApproval(root, dir);
+  if (askedOnly && !asksPlan && !changeDeclares(root, dir, 'readiness')) return null;
+  return approvalState(dir, { release, byPlan: asksPlan });
+}
+
+// Did changeApproval read by the plan digest? Only a byPlan answer carries `plan` (approvalState's header).
+export const readsByPlan = (answer) => answer !== null && Object.hasOwn(answer, 'plan');
+
 // The .md files under the change folder's specs/, by their path relative to the folder ('specs/<...>.md'), sorted.
 function specFiles(dir) {
   const specs = join(dir, 'specs');
@@ -3693,7 +3705,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     bodyItem(id, fetched, acceptance.details.ids),
   ];
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
-  const byPlan = !needsReadiness && asksLiteApproval(root, dir); // the short script's approval from flow version 3 (lite-plan-approval D-5)
+  const approval = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
   const changeOnly = openspecOnly(fetched.pr);
@@ -3702,9 +3714,9 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     branchOk: selected?.name === id && Boolean(branch) && !defaultBranches(root).includes(branch),
     needsReadiness,
     readiness: needsReadiness ? readValue(join(dir, 'readiness.md'), 'Status') : null,
-    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : byPlan ? approvalState(dir, { release: releaseFacts(root, id, facts).applies, byPlan: true }) : null,
+    approval,
     // The plan the approval records against the plan files now (D-7); null for a flow with neither a readiness nor the short script's approval.
-    plan: needsReadiness || byPlan ? planRevision(dir) : null,
+    plan: approval ? planRevision(dir) : null,
     started: existsSync(join(dir, 'tasks.md')) && parseTasks(readFileSync(join(dir, 'tasks.md'), 'utf8')).some((t) => t.done),
     phases: readPhases(join(dir, 'tasks.md')),
     reviewMd: readReviewMd(join(dir, 'review.md')),

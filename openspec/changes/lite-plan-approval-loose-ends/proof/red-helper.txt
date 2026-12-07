@@ -1,0 +1,35 @@
+# node scripts/test-suite.mjs --test-name-pattern="^lite-plan-approval-loose-ends AC-3" plugins/openspec/hooks/deliver-check-records.test.mjs (TMPDIR=/var/tmp/ds DEVKIT_SUITE_GIT=real --concurrency=3) at 5b9ee3222a0950e64017b65d176afee938158d8b (before the helper)
+start plugins/openspec/hooks/deliver-check-records.test.mjs
+=== plugins/openspec/hooks/deliver-check-records.test.mjs
+✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change reads by plan, a full-script change by readiness, a flow 1 or 2 lite change never by plan (63.912136ms)
+✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow the caller passes decides over the pin; readsByPlan of null is false (51.414187ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 309.357004
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:1006:1
+✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change reads by plan, a full-script change by readiness, a flow 1 or 2 lite change never by plan (63.912136ms)
+  TypeError: DC.changeApproval is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends/plugins/openspec/hooks/deliver-check-records.test.mjs:1010:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:1033:1
+✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow the caller passes decides over the pin; readsByPlan of null is false (51.414187ms)
+  TypeError: DC.changeApproval is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends/plugins/openspec/hooks/deliver-check-records.test.mjs:1037:34)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.4s, concurrency 3
+# exit 1

@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.74.4 — the JSON board asks GitHub each read once per run
+
+- **devkit-openspec** 0.68.3: `roadmap-loop.mjs status --board`, the read the roadmap pane makes, no longer
+  asks GitHub the same thing twice in one run: a read-only `gh` call (a REST read, a GraphQL query, the
+  view, list or checks of pull requests) already answered in the same folder with the same arguments
+  gets that answer instead of a new `gh` process. A call that fails or times out is not remembered and is
+  asked again, a write is never answered from memory, and nothing is kept after the run. On this
+  repository a board read made 85 `gh` calls, only 54 of them distinct by folder and arguments, so the
+  read now fits the pane's 120 s limit on a busy machine (the measured seconds are in the change's
+  evidence). The board JSON, its `version` and the text board are unchanged, and every
+  other command calls `gh` as before.
+- Repository: the `roadmap-coordination` spec gains three requirements on the board's GitHub reads;
+  `merge-setup.test.mjs` and the new `roadmap-board-gh-once.test.mjs` test them.
+
+## 0.74.3 — the short script's schema says flow version 3, and one helper reads every plan approval
+
+- **devkit-openspec** 0.68.2: `schemas/devkit-lite/schema.yaml` declares `version: 3`, the version of its
+  `flow.json`. The loop (`change-loop.mjs next`, `accept-decisions`, `record-approval`) and the delivery
+  checker (`deliver-check`) read a change's plan approval through one helper, `changeApproval`, which
+  reads a `devkit-lite` change on flow version 3 by its plan digest and any other by its readiness, as
+  before; no behaviour changes. New tests pin that an approved short-script plan with a stale or missing
+  `- Plan:` line keeps product code open in the guard (ADR 0052), and that the CompozyOS view asks the
+  short script's approval, asks again when it is stale and hands the implementer once it is current.
+
 ## 0.74.2 — the train names a pull request kept off by its body
 
 - **devkit-openspec** 0.68.1: a departure, and the train's `next`, now list a change pull request whose body lacks the

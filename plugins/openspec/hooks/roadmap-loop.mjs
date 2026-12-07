@@ -45,7 +45,7 @@ import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } fro
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
-import { OFFLINE_GH } from './merge-setup.mjs';
+import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage,
   HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
@@ -2876,7 +2876,8 @@ function statusCmd(args, ctx) {
   if (opts.positional.length) throw new LoopUsageError(USAGE);
   if (opts.flag['--json'] && opts.flag['--board']) throw new LoopUsageError(`status takes --json or --board, not both; ${USAGE}`);
   if (opts.flag['--json']) return statusJson(ctx, opts);
-  if (opts.flag['--board']) return statusBoard(ctx, opts);
+  // The board's `gh` reads answer a repeat of a read-only call from the run (board-read-fits-pane-limit).
+  if (opts.flag['--board']) return withReadOnceGh(() => statusBoard(ctx, opts));
   const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
   if (listed.reply) return listed.reply;
   const { lang, limit, load } = settingsOf(ctx, opts);
