@@ -45,3 +45,25 @@ None.
 
 ## Next
 Ready to ship.
+
+# Review: train-head-selection-nits, round 1
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 27924ca |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Re-review only because the code-quality verdict went stale after the test-only fix fda62cbc; no round is used. The file was written with a Bash heredoc in the change folder after Write refused it; the owner allowed this in his own message.
+
+## Next
+Ready to ship.
