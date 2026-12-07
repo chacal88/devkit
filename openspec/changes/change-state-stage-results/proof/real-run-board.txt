@@ -1,0 +1,19 @@
+# status --board before and after, from the worktree root, at 6bedb4c25ebbf5ac928c1af710cd175d50d8896c (branch edits uncommitted)
+# "before" is the pack of that commit (git archive HEAD plugins/openspec, the plan base merged with origin/main); the plan base's own
+# pack (a4b3617a) was run first and cannot read the merged flow.json (its board lists changes as stuck), so it is not a fair before.
+$ node <scratch>/head/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en > h1.json   (exit 0)
+$ node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en > br2.json                (exit 0)
+$ cmp h1.json br2.json
+h1.json br2.json differ: char 30121, line 1114
+# two base runs, to show whether the difference is the change's:
+$ node <scratch>/head/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en > h2.json   (exit 0)
+$ cmp h1.json h2.json
+h1.json h2.json differ: char 30121, line 1114
+# the live board moved between the first base run and the later ones (rows of other changes at line 1114, not the change's);
+# the second base run against the branch run, back to back:
+$ node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en > br3.json                (exit 0)
+$ cmp h2.json br3.json
+(no output, identical)
+$ grep -c stageResults br3.json
+0
+# exit 0

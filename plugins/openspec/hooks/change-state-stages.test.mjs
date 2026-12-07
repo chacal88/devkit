@@ -4,11 +4,13 @@
 // change-loop-remote-state-budget.test.mjs (E-1). What the parts share is in test-fixtures.mjs and change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { gitRepo, put, commitAll, git, head, planChange, roundRepo, fakeGh, cleanEnvLoop as cleanEnv, SET_LOOP as SET } from './test-fixtures.mjs';
 import { main, runFilePath } from './change-loop.mjs';
+import { main as flowCheck } from './flow-check.mjs';
 import { LOOP, IDENT, PR_CONFIG, approvedChange, deliveredChange, implementingChange, next, parsed, read } from './change-loop-fixtures.mjs';
 import { captureOf, shapeOf, typesTable, keysTable } from './panel-capture-fixtures.mjs';
 
@@ -276,4 +278,105 @@ test('coordination-panels state capture: each object of fixtures/state.ts has ex
       assert.deepEqual(keysTable(shapeOf(captureOf('state.ts', id))), keysTable(shapeOf(printed())));
     });
   }
+});
+
+// ---------------------------------------------------------------- the stage results (change-state-stage-results)
+
+// Invariant (N1 to N7, layer change-loop.mjs#main `state`, suite change-state-stages): each entry of the state command carries, right after
+// `stages`, one result per listed id, equal to what `flow-check --json` says of the same stage in the same checkout and language (D-1), in
+// ten keys; it is null where `stages` is null (AC-3); `next` prints none (AC-4); the listing's entry equals its `--change` entry.
+const RESULT_KEYS = ['id', 'title', 'file', 'state', 'result', 'attempt', 'role', 'skills', 'reasonCode', 'reason'];
+const DEVKIT_FLOW = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'schemas', 'devkit', 'flow.json'), 'utf8'));
+// The coordination-panels situation of STATE_SITUATIONS: a change at its implementation, in the worktree `wt`, GitHub answering through `gh`.
+const implementing = () => {
+  const t = roundRepo({ roadmap: '# Roadmap\n\n## Round 1: x\n- [ ] impl\n', config: PR_CONFIG });
+  const wt = implementingChange(t, 'impl');
+  writeRun(t.main, { starting: ['impl'] });
+  return { t, wt, gh: t.ghFor(wt) };
+};
+const entryIn = (c, lang) => entryOf(main(['state', '--lang', lang, '--change', 'impl'], { cwd: c.t.main, env: cleanEnv, gh: c.gh }));
+// flow-check's stages for the ids, in D-1's ten keys, run in the entry's own root with the same GitHub stub.
+const flowResults = (root, id, ids, lang, gh) => {
+  const r = flowCheck([id, '--json', '--lang', lang], { cwd: root, env: cleanEnv, ...(gh ? { gh } : {}) });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).stages.filter((s) => ids.includes(s.id)).map((s) => ({
+    id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText,
+  }));
+};
+
+test('change-state-stage-results AC-1 stageResults: a change at its implementation lists one result per id of stages, each equal to flow-check --json\'s same stage', () => {
+  const c = implementing();
+  const entry = entryIn(c, 'en');
+  assert.ok(Array.isArray(entry.stages) && entry.stages.length > 0);
+  assert.ok(Array.isArray(entry.stageResults), 'stageResults is an array');
+  assert.deepEqual(entry.stageResults.map((r) => r.id), entry.stages);
+  assert.deepEqual(entry.stageResults, flowResults(entry.root, 'impl', entry.stages, 'en', c.gh));
+  assert.equal(entry.stageResults.find((r) => r.id === 'implementation').state, 'pending');
+});
+
+test('change-state-stage-results AC-1 stageResults: each result has exactly the ten keys in order, and stageResults follows stages', () => {
+  const entry = entryIn(implementing(), 'en');
+  const keys = Object.keys(entry);
+  assert.equal(keys.indexOf('stageResults'), keys.indexOf('stages') + 1);
+  assert.equal(keys.at(-1), 'stageResults');
+  for (const r of entry.stageResults) assert.deepEqual(Object.keys(r), RESULT_KEYS, r.id);
+});
+
+test('change-state-stage-results AC-2 stageResults: with --lang pt-BR and en each title and reason is in that language, every code and state the same', () => {
+  const c = implementing();
+  const pt = entryIn(c, 'pt-BR');
+  const en = entryIn(c, 'en');
+  for (const [lang, entry] of [['pt-BR', pt], ['en', en]]) {
+    assert.deepEqual(entry.stageResults.map((r) => r.title), entry.stages.map((id) => DEVKIT_FLOW.stages.find((s) => s.id === id).title[lang]), `${lang}: the titles`);
+    assert.deepEqual(entry.stageResults, flowResults(entry.root, 'impl', entry.stages, lang, c.gh), `${lang}: flow-check's reasons`);
+  }
+  assert.ok(pt.stageResults.some((r, i) => r.title !== en.stageResults[i].title), 'at least one title differs');
+  const code = ({ title, reason, ...rest }) => rest;
+  assert.deepEqual(pt.stageResults.map(code), en.stageResults.map(code), 'everything but the title and the reason is the same');
+});
+
+test('change-state-stage-results AC-1 stageResults: a decisions.md header not-applicable keeps its result, with the state not-applicable', () => {
+  const root = planChange({ have: ['requirements', 'decisions', 'proposal'], results: { decisions: 'not-applicable' } });
+  const entry = entryOf(stateCmd(root, ['--change', 'feat']));
+  assert.deepEqual(entry.stageResults.map((r) => r.id), entry.stages);
+  const decisions = entry.stageResults.find((r) => r.id === 'decisions');
+  assert.deepEqual([decisions.state, decisions.result], ['not-applicable', 'not-applicable']);
+});
+
+test('change-state-stage-results AC-3 stageResults: stageResults is null for an archived change, a start with no folder and a previous-script change', async (t) => {
+  await t.test('archived', () => {
+    const archived = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
+    const entry = entryOf(stateCmd(archived, ['--change', 'feat'], cleanEnv, { openspec: noGh, gh: noGh }));
+    assert.deepEqual([entry.state, entry.stages, entry.stageResults], ['archived', null, null]);
+    assert.equal(Object.hasOwn(entry, 'stageResults'), true, 'the key is printed');
+  });
+  await t.test('a start the run file names with no folder', () => {
+    const r = roundRepo({ roadmap: '# Roadmap\n\n## Round 1: x\n- [ ] d\n', config: 'schema: devkit\n' });
+    const file = runFilePath(r.main);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, JSON.stringify({ version: 1, places: 1, starting: ['d'], inflight: { d: { kind: 'agent', stage: 'open', at: '2026-11-21T10:00:00.000Z' } } }));
+    const entry = entryOf(stateCmd(r.main, ['--change', 'd'], cleanEnv, { gh: noGh }));
+    assert.deepEqual([entry.stages, entry.stageResults], [null, null]);
+    assert.equal(Object.hasOwn(entry, 'stageResults'), true, 'the key is printed');
+  });
+  await t.test('a change begun under the previous script', () => {
+    const entry = entryOf(stateCmd(planChange({ have: ['requirements', 'proposal'], headerless: true }), ['--change', 'feat']));
+    assert.deepEqual([entry.stages, entry.stageResults], [null, null]);
+    assert.equal(Object.hasOwn(entry, 'stageResults'), true, 'the key is printed');
+  });
+});
+
+test('change-state-stage-results AC-4 stageResults: next prints no stageResults key', () => {
+  const r = next(approvedChange());
+  assert.doesNotMatch(r.stdout, /"stageResults"/);
+  assert.equal('stageResults' in parsed(r).action, false);
+});
+
+test('change-state-stage-results AC-1 stageResults: the listing\'s entry carries the stageResults of its --change entry', () => {
+  const root = approvedChange();
+  const listed = entriesOfRun(stateCmd(root, []));
+  const one = entryOf(stateCmd(root, ['--change', 'feat']));
+  assert.deepEqual(listed.map((e) => e.change), ['feat']);
+  assert.ok(Array.isArray(one.stageResults));
+  assert.deepEqual(listed[0].stageResults, one.stageResults);
 });

@@ -524,6 +524,17 @@ export function appliedStages(facts, flow) {
   return flow.stages.filter((s) => s.source !== 'artifact' || notApplicableOf(s, facts) === null).map((s) => s.id);
 }
 
+// The results of the stages `appliedStages` lists, in the same order, for the state command (change-state-stage-results D-1, D-2): each
+// stage of `inLanguage`'s report in `lang`, as ten keys, `titleText` as `title` and `reasonText` as `reason`. null where `appliedStages` is.
+// Pure: it reuses `appliedStages` and `inLanguage`, so the results equal `flow-check --json`'s stages by construction.
+export function stageResultsOf(facts, report, flow, lang) {
+  const ids = appliedStages(facts, flow);
+  if (ids === null) return null;
+  return inLanguage(report, flow, lang).stages.filter((s) => ids.includes(s.id)).map((s) => ({
+    id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText,
+  }));
+}
+
 // The raw state of one artifact stage, before the walk: { state, result, attempt, commit, reasonCode, params, fixed }.
 function artifactState(stage, files, facts, flow, started) {
   const base = { result: null, attempt: null, commit: null, fixed: false };
