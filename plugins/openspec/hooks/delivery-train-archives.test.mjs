@@ -1137,3 +1137,146 @@ test('delivery-train train-record-body-bound AC-3 first section: a first section
   assert.equal(noted.count, long.length);
   assert.ok(second.length <= 65000);
 });
+
+// ---------------------------------------------------------------- the record's names budget (train-record-list-budget)
+// Invariant, of the tests below: the lists that name items one by one take at most 12,000 characters per record, every owner still in
+// the record, each list saying which limit cut it. Layer: train-loop.mjs's `writeTrainRecord` and `renderDetails`, unit level. Suite: the
+// delivery-train files, this file.
+
+const RECORD_REST = "(the record's limit of 12000 characters)";
+const LIST_REST = "(the list's limit of 4000 characters)";
+const TAP_LABEL = '- TAP files not kept (limit 20): ';
+const reportLine = (name) => `- \`${name}\`: not JSON`;
+// Two TAP names whose written text, `, ` included, takes `total` characters (at least 2004).
+const tapsTaking = (total, mark = 'a') => [mark.repeat(1996), 'b'.repeat(total - 2002)];
+// Two report names whose lines, the newline included, take `total` characters (at least 2016).
+const reportsTaking = (total, mark = 'a') => [mark.repeat(1986), 'b'.repeat(total - 2015)];
+// The details of an owner whose TAP files not kept are `files` and whose reports not read are `names`.
+const listsOf = (files, names) => ({
+  ...detailsFrom(readOf([], [], names.map((name) => ({ name, why: 'not JSON' })))),
+  bounded: { ...train.keepDetails(readOf([], [], names.map((name) => ({ name, why: 'not JSON' })))), tapsLeftOut: files },
+});
+// A red record whose left entries `c0`, `c1`, ... carry `details` in order.
+const leaversRecord = (details, runFailures = []) => ({
+  ...tailed('tail', 'unused'),
+  left: details.map((d, i) => ({ kind: 'change', id: `c${i}`, number: 90 + i, head: H(String(i)), why: 'red', detail: `Failure of \`c${i}\`, below`, failure: `tail of c${i}`, details: d })),
+  runFailures,
+});
+// The names a written text's lists take, by the measure of the spec: the TAP line's names, the trailing count removed, and the report
+// lines of each `### Reports not read` list, its count line removed. Measured with this file's own expressions, never with the module's.
+function listMeasures(text) {
+  const taps = [...text.matchAll(/^- TAP files not kept \(limit 20\): (.*)$/gm)]
+    .map((m) => m[1].replace(/(?:^|, and )\d+ more \(the (?:list|record)'s limit of \d+ characters\)$/, '').length);
+  const reports = [...text.matchAll(/^### Reports not read\n\n((?:.+\n?)*)/gm)]
+    .map((m) => m[1].replace(/\n$/, '').split('\n').filter((l) => !/^- \d+ more reports not read \(/.test(l)).join('\n').length);
+  return { taps, reports, total: [...taps, ...reports].reduce((a, b) => a + b, 0) };
+}
+
+test('delivery-train train-record-list-budget AC-1 AC-2 AC-6 ten owners: the lists of ten leavers take at most 12000 characters together and every owner keeps its section and row', () => {
+  const taps = tapsTaking(4000);
+  const reports = reportsTaking(4000);
+  assert.equal(taps.map((n) => `\`${n}\``).join(', ').length, 4000);
+  assert.equal(reports.map(reportLine).join('\n').length, 4000);
+  const text = train.writeTrainRecord(leaversRecord(Array.from({ length: 10 }, () => listsOf(taps, reports))));
+  for (let i = 0; i < 10; i += 1) {
+    assert.ok(text.includes(`\n## Failure of \`c${i}\`\n`), `c${i}'s section`);
+    assert.ok(text.includes(`| change | \`c${i}\` | #${90 + i} |`), `c${i}'s row`);
+  }
+  const sections = text.split(/^## Failure of `c\d`$/m).slice(1);
+  assert.equal(sections.length, 10);
+  const wholeTaps = `${TAP_LABEL}${taps.map((n) => `\`${n}\``).join(', ')}`;
+  const wholeReports = `### Reports not read\n\n${reports.map(reportLine).join('\n')}`;
+  const tapsCounted = `${TAP_LABEL}2 more ${RECORD_REST}`;
+  const reportsCounted = `### Reports not read\n\n- 2 more reports not read ${RECORD_REST}`;
+  assert.ok(sections[0].includes(wholeTaps) && sections[0].includes(wholeReports), 'c0 names both lists whole');
+  assert.ok(sections[1].includes(wholeTaps), 'c1 names its TAP list whole');
+  assert.ok(sections[1].includes(reportsCounted), sections[1].slice(-300));
+  for (const section of sections.slice(2)) {
+    assert.ok(section.includes(tapsCounted), section.slice(0, 400));
+    assert.ok(section.includes(reportsCounted), section.slice(-300));
+  }
+  const { total } = listMeasures(text);
+  assert.equal(total, 12000);
+  assert.ok(total <= 12000);
+});
+
+test('delivery-train train-record-list-budget AC-3 edge: lists of 11999 and 12000 characters are written whole, one of 12001 loses its last item to the record\'s count', () => {
+  const first = listsOf(tapsTaking(4000), reportsTaking(4000));
+  const one = 'd'.repeat(998);
+  assert.equal(`\`${one}\``.length, 1000);
+  // Two report lines whose text, the newline included, takes `total` characters: the first 1500.
+  const lastTaking = (total) => ['e'.repeat(1486), 'f'.repeat(total - 1501 - 14)];
+  for (const total of [2999, 3000]) {
+    const names = lastTaking(total);
+    assert.equal(names.map(reportLine).join('\n').length, total);
+    const text = train.writeTrainRecord(leaversRecord([first, listsOf([one], names)]));
+    assert.ok(text.includes(`### Reports not read\n\n${names.map(reportLine).join('\n')}\n`), `${total} characters: the last list whole`);
+    assert.ok(!text.includes(RECORD_REST), `${total} characters: nothing counted`);
+    assert.equal(listMeasures(text).total, 9000 + total);
+  }
+  const names = lastTaking(3001);
+  assert.equal(names.map(reportLine).join('\n').length, 3001);
+  const text = train.writeTrainRecord(leaversRecord([first, listsOf([one], names)]));
+  assert.ok(text.includes(`${TAP_LABEL}\`${one}\`\n`), 'the second owner\'s TAP list whole');
+  assert.ok(text.includes(`### Reports not read\n\n${reportLine(names[0])}\n- 1 more reports not read ${RECORD_REST}\n`), text.slice(-400));
+  assert.equal(listMeasures(text).total, 10500);
+});
+
+test('delivery-train train-record-list-budget AC-4 within: one owner within both limits is written as before, and a budget with no names field changes nothing', () => {
+  const d = listsOf(tapsTaking(4000), reportsTaking(4000));
+  const before = train.renderDetails(d, { left: 40000 });
+  const budget = { left: 40000, names: 12000 };
+  assert.equal(train.renderDetails(d, budget), before);
+  assert.equal(budget.names, 4000);
+  assert.ok(!before.includes(RECORD_REST) && !before.includes(LIST_REST), before.slice(-200));
+  assert.ok(train.writeTrainRecord(leaversRecord([d])).includes(`\n${before}\n`));
+});
+
+test('delivery-train train-record-list-budget D-3 kept: a kept run section\'s lists spend the budget before the new run\'s', () => {
+  const keptTaps = tapsTaking(4000, 'k').map((n) => `\`${n}\``).join(', ');
+  const keptReports = reportsTaking(4000, 'k').map(reportLine).join('\n');
+  assert.equal(keptTaps.length, 4000);
+  assert.equal(keptReports.length, 4000);
+  const lists = `### Left out\n\n${TAP_LABEL}${keptTaps}, and 3 more ${LIST_REST}\n\n### Reports not read\n\n${keptReports}\n- 2 more reports not read ${LIST_REST}`;
+  const kept = `## Failure of run 2 after merging \`main\`\n\n\`\`\`text\nred\n${TAP_LABEL}\`zz\`\n\`\`\`\n\n${lists}`;
+  const newTaps = tapsTaking(4000, 'n');
+  const added = { title: 'Failure of run 3 after merging `main`', tail: 'red again', details: listsOf(newTaps, ['one.json']) };
+  const text = train.writeTrainRecord(leaversRecord([], [kept, added]));
+  assert.ok(text.includes(kept), 'the kept section is written whole');
+  const run = text.slice(text.indexOf('## Failure of run 3'));
+  assert.ok(run.includes(`${TAP_LABEL}${newTaps.map((n) => `\`${n}\``).join(', ')}\n`), 'the new run\'s TAP list whole');
+  assert.ok(run.includes(`### Reports not read\n\n- 1 more reports not read ${RECORD_REST}`), run.slice(-300));
+
+  // A kept section that opens a fence it never closes before its lists: nothing after the fence counts.
+  const open = `## Failure of run 2 after merging \`main\`\n\n\`\`\`text\nred\n\n${lists}`;
+  const second = train.writeTrainRecord(leaversRecord([], [open, added]));
+  const run2 = second.slice(second.indexOf('## Failure of run 3'));
+  assert.ok(run2.includes(`${TAP_LABEL}${newTaps.map((n) => `\`${n}\``).join(', ')}\n`), 'the new run\'s TAP list whole');
+  assert.ok(run2.includes(`### Reports not read\n\n${reportLine('one.json')}`), run2.slice(-300));
+  assert.ok(!run2.includes(RECORD_REST), run2.slice(-300));
+});
+
+test('delivery-train train-record-list-budget AC-2 exhausted: an owner reached with the budget at zero writes only the count line, with the record\'s wording, and still keeps its section', () => {
+  const full = listsOf(tapsTaking(4000), reportsTaking(4000));
+  const spending = listsOf(tapsTaking(4000, 'c'), []);
+  const last = listsOf(['x.test.mjs', 'y.test.mjs'], ['r.json']);
+  const text = train.writeTrainRecord(leaversRecord([full, spending, last]));
+  assert.equal(listMeasures(text).total, 12000);
+  const section = text.slice(text.indexOf('## Failure of `c2`'));
+  assert.equal(section, `## Failure of \`c2\`\n\n\`\`\`text\ntail of c2\n\`\`\`\n\n### Left out\n\n${TAP_LABEL}2 more ${RECORD_REST}\n\n### Reports not read\n\n- 1 more reports not read ${RECORD_REST}\n`);
+  assert.ok(text.includes('| change | `c2` | #92 |'), 'c2 keeps its row');
+  const budget = { left: 40000, names: 0 };
+  assert.equal(train.renderDetails(last, budget), `### Left out\n\n${TAP_LABEL}2 more ${RECORD_REST}\n\n### Reports not read\n\n- 1 more reports not read ${RECORD_REST}`);
+  assert.equal(budget.names, 0, 'the budget does not go below zero');
+});
+
+test('delivery-train train-record-list-budget AC-2 which limit: a list cut by its own 4000 characters says the list\'s limit, and one cut by the record\'s budget says the record\'s limit', () => {
+  const [first, second] = tapsTaking(4001);
+  const byList = train.renderDetails(listsOf([first, second], []), { left: 40000, names: 12000 });
+  assert.equal(byList, `### Left out\n\n${TAP_LABEL}\`${first}\`, and 1 more ${LIST_REST}`);
+  const [a, b] = tapsTaking(4000);
+  const byRecord = train.renderDetails(listsOf([a, b], []), { left: 40000, names: 2000 });
+  assert.equal(byRecord, `### Left out\n\n${TAP_LABEL}\`${a}\`, and 1 more ${RECORD_REST}`);
+  // An item past the list's own limit is the list's to count, whatever the record's budget left.
+  assert.equal(train.renderDetails(listsOf(['c'.repeat(4100)], []), { left: 40000, names: 100 }), `### Left out\n\n${TAP_LABEL}1 more ${LIST_REST}`);
+});

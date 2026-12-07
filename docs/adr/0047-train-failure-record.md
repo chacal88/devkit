@@ -15,6 +15,8 @@
   train's own number holds the TAP files of a red run, committed with the record; and decision 7: "the
   failure attached" is, when the suite writes a report, the file, name and error of each failing test
   and the failing files' TAP, besides the output tail kept today. The rest of the record is unchanged.
+- Amended: decision 5, the names budget of one record, by change train-record-list-budget, accepted by
+  the owner on 2026-12-07 ("Sim, no lugar")
 
 ## Context
 
@@ -67,9 +69,11 @@ live, the hand-off through an environment variable, the four red ends covered an
    the train pull request's body and GitHub refuses a body over 65,536 characters: the further tests
    are counted, in their owner's list of what was left out, as not named for the record's size. The
    TAP files are unaffected by that bound and keep their own limits. The TAP files not kept and the
-   reports not read are named up to 4,000 characters per list and owner, the rest counted, and a kept
-   TAP file's name takes at most 200 bytes and is unique, cut and ended with 8 hex digits of its
-   path's SHA-256 when needed. The limits are constants of the departure, not settings.
+   reports not read are named up to 4,000 characters per list and owner and, every owner's lists
+   together and the kept raw text included, 12,000 characters per record, the rest counted, each
+   count saying which limit left it out, and a kept TAP file's name takes at most 200 bytes and is
+   unique, cut and ended with 8 hex digits of its path's SHA-256 when needed. The limits are
+   constants of the departure, not settings.
 6. **`devkit-reviews` accepts the train's own folder.** On a train's pull request,
    `deliver-check --ci` (`trainCheck`) accepts train commits that add or edit files under
    `openspec/trains/<n>/` of that train's number, and still refuses any path under another train's
