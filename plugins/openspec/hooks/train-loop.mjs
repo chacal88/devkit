@@ -572,7 +572,9 @@ function boardingTime(root, env, kind, id, oid) {
 }
 
 // { boarded: [{ kind, id, number, url, head, branch, at }] in boarding order, skipped: [{ number, branch, why }] }. Reads GitHub
-// and Git, stores nothing: each candidate is judged by the delivery checker in a scratch worktree at its own head.
+// and Git, stores nothing: each candidate is judged by the delivery checker in a scratch worktree at its own head. `skipped`
+// holds a branch naming two changes, a draft (whatever its body), a body missing items (the step edit-pr-body) and an
+// unreadable state; every other step that keeps a pull request off adds no entry.
 export function boardedSet(start, opts = {}) {
   const ctx = context(start, opts);
   const { root, env, gh, base } = ctx;
@@ -602,7 +604,10 @@ export function boardedSet(start, opts = {}) {
         gitOut(root, env, 'worktree', 'add', '-q', '--detach', wt, pr.headRefOid);
         const state = collectState(wt, id, { env: { ...cleanOf(env), DEVKIT_BRANCH: pr.headRefName }, gh });
         const next = nextStep(state);
-        if (next.step === 'draft-pr') skipped.push({ number: pr.number, branch: pr.headRefName, why: 'its pull request is a draft' });
+        // A draft is named first, whatever its body: nextStep gives an incomplete body before the draft.
+        const draft = next.step === 'draft-pr' || (next.step === 'edit-pr-body' && state.pr?.isDraft === true);
+        if (draft) skipped.push({ number: pr.number, branch: pr.headRefName, why: 'its pull request is a draft' });
+        else if (next.step === 'edit-pr-body') skipped.push({ number: pr.number, branch: pr.headRefName, why: `its next step is edit-pr-body: its body is missing ${next.missing.join(', ')}` });
         if (next.step !== 'boarded') continue;
         boarded.push({ kind, id, number: pr.number, url: pr.url, head: pr.headRefOid, branch: pr.headRefName, at: boardingTime(root, env, kind, id, pr.headRefOid) });
       } catch (e) {
