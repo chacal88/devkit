@@ -109,4 +109,4 @@ git, is what keeps it. Estimate: 2 / 3 / 5 hours.
 ## 2. Evidence gate
 
 - [x] 2.1 Merge `origin/main` into the branch right before 2.9 (no fetch by the implementer: the conductor fetches); if the merge moves or renames a file this plan names, the same commit edits `proposal.md` and `tasks.md`. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-6); output saved as `openspec/changes/train-head-orphan-registration/proof/gate-own-files.txt`; the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, made again after any later base merge that stales the evidence.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-6); output saved as `openspec/changes/train-head-orphan-registration/proof/gate-own-files.txt`; the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, made again after any later base merge that stales the evidence.
