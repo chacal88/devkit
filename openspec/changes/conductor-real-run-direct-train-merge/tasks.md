@@ -162,7 +162,7 @@ becomes one line of `openspec/roadmaps/coordinator.md`.
   `python3 scripts/check.py` passes (the proof's language and links); `git diff --name-only
   origin/main` and `git status --porcelain` list no path under `plugins/`, `scripts/` or `docs/`, and
   outside this change's folder at most `openspec/roadmaps/coordinator.md`. (AC-5, AC-6)
-- [ ] 3.2 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files
+- [x] 3.2 Gate: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files
   --concurrency=3` passes, run once as the evidence gate after `df -h /`, with the machine's 1-minute
   load under 8 and no `/var/tmp/devkit-suite/whole-suite.lock`; it selects no test file, and its
   `evidence.md` row reads `pass: selected no test file (<n> own files)` with the run's `selected` and
