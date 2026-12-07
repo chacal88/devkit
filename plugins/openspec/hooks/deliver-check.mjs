@@ -731,7 +731,7 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
   const withoutRow = commands.filter((c) => !passing.some((cells) => cells.some((cell) => cell.includes(`\`${c}\``))));
   const byTrain = withoutRow.filter((c) => trainParts.includes(c));
   const missingGates = withoutRow.filter((c) => !trainParts.includes(c));
-  const simulated = trainHead ? judgedTrainHead(root, text ?? '', trainHead, facts) : null;
+  const simulated = trainHead ? judgedTrainHead(root, id, text ?? '', trainHead, facts) : null;
   const details = { unticked, missingGates, evidence, ...(trainParts.length ? { trainParts: byTrain } : {}), ...(simulated ? { trainHead: simulated } : {}) };
   if (noCommand.length) {
     return item(1, 'tasks', 'blocked', `gate task ${noCommand.join(', ')} names no command in backticks after "Gate:"`, details);
@@ -812,20 +812,37 @@ export function trainHeadRow(text, command) {
   return { row, paths, ranOn: ran ? { baseSha: ran[1], branchHead: ran[2] } : null };
 }
 
+// Whether every sha resolves to a commit.
+const resolvesAll = (root, shas) => shas.every((sha) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${sha}^{commit}`]));
+
 // Whether the branch has merged, since a failing run, the base commit the run was joined onto: `head` holds it and the branch head the run joined did not.
 // False without recorded commits, or when one of them does not resolve.
 function mergedSince(root, ranOn, head) {
   if (!ranOn || !head) return false;
   const { baseSha, branchHead } = ranOn;
-  if (![baseSha, branchHead].every((sha) => gitOk(root, ['rev-parse', '--verify', '--quiet', `${sha}^{commit}`]))) return false;
+  if (!resolvesAll(root, [baseSha, branchHead])) return false;
   const holds = (commit) => gitOk(root, ['merge-base', '--is-ancestor', baseSha, commit]);
   return holds(head) && !holds(branchHead);
 }
 
+// Whether the branch has changed, since a failing run, only under `openspec/` (train-head-step-nits H-4): the paths from the branch head the run
+// joined to `head`, the change's own evidence.md and proof/ files apart (the verifier commits them after the run), are some and all under it.
+// False without recorded commits, or when one of them does not resolve.
+function openspecOnlySince(root, ranOn, head, id) {
+  if (!ranOn || !head) return false;
+  const { baseSha, branchHead } = ranOn;
+  if (!resolvesAll(root, [baseSha, branchHead])) return false;
+  const own = `openspec/changes/${id}/`;
+  const paths = git(root, ['diff', '--name-only', '-z', '--no-renames', branchHead, head]).split('\0').filter(Boolean)
+    .filter((path) => path !== `${own}evidence.md` && !path.startsWith(`${own}proof/`));
+  return paths.length > 0 && paths.every((path) => path.startsWith('openspec/'));
+}
+
 // Item 1's view of the simulated train head: the row of `text` for the command of `trainHead`, a failing one the branch has outgrown set aside as missing.
-function judgedTrainHead(root, text, { command, base, adrs }, facts) {
+function judgedTrainHead(root, id, text, { command, base, adrs }, facts) {
   const { row, paths = [], ranOn } = trainHeadRow(text, command);
   if (mergedSince(root, ranOn, facts.head)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'merged-base' };
+  if (openspecOnlySince(root, ranOn, facts.head, id)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'openspec-only' };
   return { command, row, paths, base, adrs };
 }
 
@@ -847,10 +864,11 @@ function gatesSection(text) {
   return kept.join('\n');
 }
 
-// Cells of every markdown table row in the text.
+// Cells of every markdown table row in the text. A `\|` is no cell border: it stays in its cell, read as `|` (train-head-step-nits
+// H-7), and a row ending in one has no closing pipe.
 function tableRows(text) {
   return text.split(/\r?\n/).filter((l) => l.trim().startsWith('|'))
-    .map((l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim()));
+    .map((l) => l.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.replaceAll('\\|', '|').trim()));
 }
 
 // The [blocking] / [important] findings of a verdict text, by disposition: { fixed, refuted, undisposed }. A "fixed in <sha>"

@@ -249,6 +249,14 @@ test('train-head-gate T7 F6 a run of the other character does not close a fence'
   assert.deepEqual(rowOfText(`${table(FAILS)}\n\`\`\`\n~~~\n${PASSES}\`\`\`\n`), RED);
 });
 
+test('train-head-step-nits AC-7 T14 a train head row whose summary holds an escaped pipe reads by its last cell', () => {
+  const ranOn = { baseSha: SHA7, branchHead: SHA40 };
+  assert.deepEqual(read(row('pass: a \\| b')), { row: 'pass' });
+  assert.deepEqual(read(row(`fail: x \\| y ${ran()}`)), { row: 'red', paths: [], ranOn });
+  assert.deepEqual(read(row(`conflict: \`src/a.mjs\` \\| note ${ran()}`)), { row: 'conflict', paths: ['src/a.mjs'], ranOn });
+  assert.deepEqual(read(row('pass: x \\|', { close: '' })), { row: 'pass' }, 'a row ending in an escaped pipe has no closing pipe');
+});
+
 // ---------------------------------------------------------------- T8 to T11: item 1, the steps and staleness (D-5, D-6)
 
 const OWN = 'node scripts/test-suite.mjs --own-files';
@@ -332,6 +340,40 @@ test('train-head-gate T8 tasksItem: a failing row is read as written on a rerun 
       prove(root, M, GATE_ROW, row(`${result}${tail}`));
       assert.deepEqual(itemOne(root, needed()).details.trainHead, found(name, paths), `${name}: ${label}`);
     }
+  }
+});
+
+// ship/feat holds its record at F over the origin/main commit B; a failing row recorded (base B, branch F), then `files` committed on top.
+function failedAt(result, files) {
+  const root = branched({ changes: { feat: CHANGE } });
+  const B = git(root, 'rev-parse', 'origin/main');
+  const F = adding(root, { 'docs/adr/x.md': '# x\n' });
+  const head = files ? adding(root, files) : F;
+  prove(root, head, GATE_ROW, row(`${result} ${ran(B, F)}`));
+  return root;
+}
+const OPENSPEC_FIX = { 'openspec/specs/demo/spec.md': '# demo\n' };
+const OWN_EVIDENCE = { 'openspec/changes/feat/evidence.md': 'Commit: x\n', 'openspec/changes/feat/proof/train-head.txt': 'run\n' };
+
+test('train-head-step-nits AC-4 T1 a failing row is set aside when the branch changed only openspec/ since the run', () => {
+  for (const [name, result] of FAILING) {
+    const item = itemOne(failedAt(result, OPENSPEC_FIX), needed());
+    assert.deepEqual([item.status, item.reason], ['open', NO_ROW], name);
+    assert.deepEqual(item.details.trainHead, { ...found('missing'), setAside: 'openspec-only' }, name);
+  }
+});
+
+test('train-head-step-nits AC-4 T2 a failing row is read as written when the branch also changed a path outside openspec/', () => {
+  for (const [name, result, paths] of FAILING) {
+    const item = itemOne(failedAt(result, { ...OPENSPEC_FIX, 'src/fix.txt': 'fix\n' }), needed());
+    assert.deepEqual(item.details.trainHead, found(name, paths), name);
+  }
+});
+
+test('train-head-step-nits AC-4 T3 a failing row is read as written when nothing but the run\'s own evidence changed', () => {
+  for (const [name, result, paths] of FAILING) {
+    assert.deepEqual(itemOne(failedAt(result, null), needed()).details.trainHead, found(name, paths), `${name}: the head at the run's branch`);
+    assert.deepEqual(itemOne(failedAt(result, OWN_EVIDENCE), needed()).details.trainHead, found(name, paths), `${name}: an evidence commit`);
   }
 });
 
@@ -769,4 +811,71 @@ test('train-head-gate T15 classifyJoin: with no JSON the first stderr line is th
   assert.deepEqual(classifyJoin({ resolved: false, conflicts: [] }, ''), nothing);
   assert.deepEqual(classifyJoin({ resolved: false }, '  \n'), nothing);
   assert.deepEqual(classifyJoin(null, undefined), nothing);
+});
+
+// ---------------------------------------------------------------- T14 and J8: train-head-doc-nits (AC-1, AC-3)
+
+// Invariant: the verifier's trainHead bullet, in all three copies, sends a conducted run through the test slot. Layer: text pin of the agent files. Suite: this file.
+test('train-head-gate T14 pr-verifier and its copies run the step through the test slot in a conducted run', () => {
+  const from = '- When the `verify` hand-off\'s detail names `trainHead`';
+  const to = '  - exit 0, `passed`';
+  for (const path of VERIFIERS) {
+    const text = repoText(path);
+    const start = text.indexOf(from);
+    assert.notEqual(start, -1, `${path}: no trainHead bullet`);
+    const end = text.indexOf(to, start);
+    assert.notEqual(end, -1, `${path}: no exit 0 line after the trainHead bullet`);
+    const bullet = text.slice(start, end);
+    for (const part of [
+      'In a conducted run (a roadmap tick\'s session',
+      'node <pack>/hooks/roadmap-loop.mjs test-run --change <id> --kind gate -- <trainHead.command>',
+      'the test slot of ADR 0044 decision 13',
+    ]) assert.ok(bullet.includes(part), `${path}: the trainHead bullet lacks ${part}`);
+  }
+});
+
+// Invariant: the delivery-train spec says a held change that lacks its simulated-head row is handed verify first. Layer: text pin of the spec (the change's delta, else the canonical spec after the archive). Suite: this file.
+test('train-head-gate T14 the delivery-train spec says a held change without its simulated-head row is handed verify first', () => {
+  const delta = 'openspec/changes/train-head-doc-nits/specs/delivery-train/spec.md';
+  let spec;
+  try { spec = repoText(delta); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+    spec = repoText('openspec/specs/delivery-train/spec.md');
+  }
+  const head = '### Requirement: A change taken off returns to its own cycle';
+  const start = spec.indexOf(head);
+  assert.notEqual(start, -1, 'the requirement is missing');
+  const next = spec.indexOf('\n### Requirement:', start + head.length);
+  const block = spec.slice(start, next === -1 ? undefined : next).replace(/\s+/g, ' ');
+  for (const part of [
+    'A held change that lacks the simulated-head row it needs SHALL first be handed `verify`, whether or not that train is open.',
+    '#### Scenario: Held by the owner without its simulated-head row',
+    'its evidence holds no `train head` row',
+    '`beta`\'s next action is `verify`, carrying the simulated-head step',
+    'never `wait-train` or `rejoin-train`',
+    'the held entry no longer applies',
+  ]) assert.ok(block.includes(part), `the requirement lacks ${part}`);
+});
+
+// Invariant: a held change that needs the row and has none is handed verify whatever the state of the train's pull request. Layer: nextStep. Suite: this file (J6 holds MERGED).
+test('train-head-gate J8 nextStep: a change the owner held off a train whose pull request is open or closed, that needs the row and has none, is verify carrying the step', () => {
+  for (const prState of ['OPEN', 'CLOSED']) {
+    const held = state({ train: { ...TRAIN, left: { n: 4, number: 20, state: prState, why: 'held', detail: 'red on its own head', failure: null } }, items: { 1: ITEM('missing') } });
+    const next = nextStep(held);
+    assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], prState);
+  }
+});
+
+// Invariant: the accepted record names the two rules the delivery checker applies to a failing row (set aside after a base merge; a base merge for a red run the base caused). Layer: the ADR text. Suite: this file.
+test('train-head-gate T14 ADR 0046 names the set-aside rule and the base merge of a red run the base caused', () => {
+  const adr = repoText('docs/adr/0046-train-head-gate.md').replace(/\s+/g, ' ');
+  const between = (from, to) => {
+    const start = adr.indexOf(from);
+    assert.notEqual(start, -1, `the record lacks ${from}`);
+    return adr.slice(start, adr.indexOf(to, start));
+  };
+  const five = between('5. **Staleness follows the evidence.**', ' 6. **');
+  const six = between('6. **Failure holds the delivery.**', ' 7. **');
+  for (const part of ['A failing row is the one exception', 'set aside', 'A failing row is set aside once the branch merged its base']) assert.ok(five.includes(part), `decision 5 lacks ${part}`);
+  assert.ok(six.includes('when the output shows the failure comes from what the base brought'), 'decision 6 lacks the base merge of a red run the base caused');
 });
