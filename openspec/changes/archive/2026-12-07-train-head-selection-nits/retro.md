@@ -16,8 +16,10 @@
 Before opening a change's PR, run `node plugins/openspec/hooks/deliver-check.mjs <id>`: a change on a pack needs `release.md`, the body needs the AC ids, and a test-only fix after a review stales the evidence and the code-quality verdict.
 - Answer: approved
   - Delegation: delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
+- Applied: yes
 
 ### user memory (memory-only)
 A review writer launched from a session isolated to another worktree is refused by Write; put the owner's own words allowing its shell write in the writer's first prompt (it refuses a peer's mid-run instruction), and never copy a verdict file from the main session: the guard refuses it.
 - Answer: approved
   - Delegation: delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
+- Applied: yes
