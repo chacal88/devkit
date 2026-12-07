@@ -1,0 +1,3 @@
+Merge pull request #2 from chacal88/train/1
+
+devkit train 1: direct merge. GitHub reported pull request #2 CLEAN at 34c91d5708cf6315249aa8e803560ec48e176547 (every required check passed, no conflict), where auto-merge is refused or not needed.
