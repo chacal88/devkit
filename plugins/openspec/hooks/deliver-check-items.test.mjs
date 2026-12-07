@@ -9,7 +9,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import {
   parseShip, parseMergeMethod, shipConfig, SHIP_MODES, shipMode, ShipConfigError, parseCommitLine, gitFacts, staleness, reviewsItem, tasksItem,
   parseTasks, readPhases, findingsItem, acceptanceItem, makeGh, fetchPr, prItem, checksItem, conversationItem, bodyItem, nextStep, readReviewMd,
-  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, criteriaIds, fencedLines, trainHeadRow, parseTrainRecord,
+  summarize, collectState, buildReport, locateChange, schemaOf, approvalState, RELEASE_FILE, ciMain, planDigest, releaseNoteHash, criteriaIds, fencedLines, trainHeadRow, parseTrainRecord,
 } from './deliver-check.mjs';
 import * as DC from './deliver-check.mjs';
 import { findingLine, consolidate, outcomeOf, validateStage1 } from '../../core/skills/review-change/scripts/review-round.mjs';
@@ -17,7 +17,7 @@ import { git, gitRepo, put, commitAll, proposalWith, fakeGh, check, shipRepo, ru
 import {
   here, review, reviews, withReviews, base, head, mergeHistory, mergeMain, onlyOpenspec, s7, gateRow, ev, acRow, changeFiles, callGh, PR_FIELDS,
   OLD_FLAG, versionsOf, conversation, tick, devkitRepo, readinessHash, approvalMd, planRepo, reviewAt, fullEvidence, driveToReady, readyRepo,
-  committedChange, itemsOf, bothEvidenceCurrent, state, open, blocked, rejectedState, BOTH, withPr, pr5, who, assoc, thread, ann,
+  committedChange, itemsOf, bothEvidenceCurrent, state, open, blocked, rejectedState, BOTH, withPr, pr5, who, assoc, thread, ann, REL_CONFIG, NOTE_TEXT,
 } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -1670,7 +1670,7 @@ test('stop-plan-approval: a change with a ticked task keeps running without appr
   assert.equal(planRepo().state().started, false);
 });
 
-test('stop-plan-approval: devkit-lite never gets this row, and its JSON has no approval object', () => {
+test('stop-plan-approval: devkit-lite on flow 1 or 2 never gets this row, and its JSON has no approval object', () => {
   const t = shipRepo();
   put(t.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [ ] 1.1 code\n' });
   const s = collectState(t.root, 'feat', { env: t.env });
@@ -1687,6 +1687,104 @@ test('stop-plan-approval: the CLI exits 1 with the summary and the approval obje
   assert.equal(j.summary, "waiting for the owner's plan approval");
   assert.equal(j.approval.ok, false);
   assert.match(runCli(t, ['feat']).out, /next: stop-plan-approval/);
+});
+
+// lite-plan-approval T5 (D-5). Invariant (AC-4, AC-5, AC-7): a `devkit-lite` change on flow version 3 stops at `stop-plan-approval` until approval.md records
+// the plan digest now (and the release note), before and after the first tick, with `readiness: null` and the JSON `approval` object; a change on flow 1 or 2
+// never gets the row. Layer: `collectState` and `nextStep`. Suite: deliver-check-items.
+const LITE3_PIN = { 'openspec/changes/feat/.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 3\n' };
+const liteThree = (opts) => {
+  const t = shipRepo(opts);
+  put(t.root, { ...LITE3_PIN, 'openspec/changes/feat/tasks.md': '## 1. First\n- [ ] 1.1 code\n' });
+  t.dir = join(t.root, 'openspec', 'changes', 'feat');
+  t.state = () => collectState(t.root, 'feat', { env: t.env });
+  t.approve = (extra = '') => put(t.root, { 'openspec/changes/feat/approval.md': `# Plan approval: feat\n\n- Status: APPROVED\n- Plan: ${planDigest(t.dir)}\n${extra}- Date: 2026-12-06\n- Owner's words: "Aprovo"\n` });
+  return t;
+};
+
+test('lite-plan-approval T5 stop-plan-approval: a flow 3 lite change with no approval.md stops, with readiness null, the plan digest and the file', () => {
+  const t = liteThree();
+  const s = t.state();
+  assert.equal(s.needsReadiness, false);
+  assert.equal(s.started, false);
+  const n = nextStep(s);
+  assert.equal(n.step, 'stop-plan-approval');
+  assert.equal(n.reason, 'no recorded owner approval');
+  assert.equal(n.readiness, null);
+  assert.equal(n.plan, planDigest(t.dir));
+  assert.equal(n.file, 'openspec/changes/feat/approval.md');
+  assert.equal('release' in n, false, 'a change with no note names none');
+  const report = buildReport(s);
+  assert.equal(report.approval.readiness, null);
+  assert.deepEqual(Object.keys(report.approval), ['status', 'recorded', 'readiness', 'plan', 'recordedPlan', 'ok']);
+  assert.equal(report.approval.ok, false);
+});
+
+test('lite-plan-approval T5 stop-plan-approval: a current approval.md lets implement start, and a plan edit asks again with its reason, before and after the start', () => {
+  const t = liteThree();
+  t.approve();
+  assert.equal(nextStep(t.state()).step, 'implement');
+  assert.equal(buildReport(t.state()).approval.ok, true);
+  put(t.root, { 'openspec/changes/feat/proposal.md': '# Proposal\n\nedited before any tick\n' });
+  const before = nextStep(t.state());
+  assert.equal(before.step, 'stop-plan-approval', 'before the start');
+  assert.equal(before.reason, 'plan changed after approval');
+  assert.equal(before.readiness, null);
+  t.approve();
+  put(t.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [x] 1.1 code\n- [ ] 1.2 more\n' });
+  const after = t.state();
+  assert.equal(after.started, true);
+  assert.equal(nextStep(after).step, 'stop-plan-approval', 'after the start the approval records a plan the files no longer match');
+  assert.equal(nextStep(after).reason, 'plan changed after approval');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: a tick and evidence.md leave the approval, and a started change with no approval.md stops too', () => {
+  const t = liteThree();
+  t.approve();
+  put(t.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [x] 1.1 code\n', 'openspec/changes/feat/evidence.md': '# Evidence\n' });
+  assert.equal(t.state().started, true);
+  assert.notEqual(nextStep(t.state()).step, 'stop-plan-approval');
+  const bare = liteThree();
+  put(bare.root, { 'openspec/changes/feat/tasks.md': '## 1. First\n- [x] 1.1 code\n- [ ] 1.2 more\n' });
+  const n = nextStep(bare.state());
+  assert.equal(n.step, 'stop-plan-approval', 'no started exemption');
+  assert.equal(n.reason, 'no recorded owner approval');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: the release note is part of the approval, and the step names its hash', () => {
+  const t = liteThree({ extra: REL_CONFIG });
+  put(t.root, { 'openspec/changes/feat/release.md': NOTE_TEXT });
+  t.approve();
+  const n = nextStep(t.state());
+  assert.equal(n.step, 'stop-plan-approval');
+  assert.equal(n.reason, 'release note changed after approval');
+  assert.equal(n.release, releaseNoteHash(t.dir));
+  t.approve(`- Release note: ${releaseNoteHash(t.dir)}\n`);
+  assert.equal(nextStep(t.state()).step, 'implement');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: the CLI exits 1 with the approval object of a flow 3 lite change', () => {
+  const t = liteThree();
+  const r = runCli(t, ['feat', '--json']);
+  assert.equal(r.code, 1);
+  const j = JSON.parse(r.out);
+  assert.equal(j.next.step, 'stop-plan-approval');
+  assert.equal(j.next.readiness, null);
+  assert.equal(j.approval.ok, false);
+  assert.equal(j.summary, "waiting for the owner's plan approval");
+  t.approve();
+  assert.equal(JSON.parse(runCli(t, ['feat', '--json']).out).next.step, 'implement');
+});
+
+test('lite-plan-approval T5 stop-plan-approval: a flow 1 or 2 lite change never gets the row and its JSON has no approval object', () => {
+  for (const pin of ['x-devkit-flow: 1\n', 'x-devkit-flow: 2\n', '']) {
+    const t = shipRepo();
+    put(t.root, { 'openspec/changes/feat/.openspec.yaml': `schema: devkit-lite\n${pin}`, 'openspec/changes/feat/tasks.md': '## 1. First\n- [ ] 1.1 code\n' });
+    const s = collectState(t.root, 'feat', { env: t.env });
+    assert.equal(s.approval, null, pin);
+    assert.notEqual(nextStep(s).step, 'stop-plan-approval', pin);
+    assert.equal('approval' in buildReport(s), false, pin);
+  }
 });
 
 test('approvalState: no file, a current file and a stale file', () => {

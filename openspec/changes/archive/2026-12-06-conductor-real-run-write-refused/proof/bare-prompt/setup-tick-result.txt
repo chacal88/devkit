@@ -1,0 +1,16 @@
+RESULT (turns 18): The tick ran and claimed `wr-refused`; the drive stopped at an owner gate on the first `helper-next`:
+
+**wr-refused waits for your delivery by hand.** — the loop ended the drive with `waiting-for-owner` / `waiting-by-hand`: *"This project delivers each change by hand: wr-refused stops here, and the session writes no code for it."* The claim is released and the owner line recorded (and pushed).
+
+Where the change stands: plan stages all `result=passed` (proposal, requirements, tasks), branch `wr-refused`, worktree `.claude/worktrees/wr-refused`, stage `implementation`. Phase 1 is two unticked tasks — write `openspec/standing-answers.md` holding `- wr-refused: written by the implement stage`, then the gate `sh scripts/gate-wr-refused.sh` (AC-1).
+
+One thing I could not complete, and it's a script mismatch rather than a judgment call: the tick's rule says to write that gate's request file, but `roadmap-loop.mjs request` refuses the gate id the loop itself recorded —
+
+```
+unknown-gate: by-hand is not a gate id (grill, mockup, approval, retro,
+review-round, pr-decision, merge, decision, budget, task-left)
+```
+
+`by-hand` appears nowhere in `roadmap-loop.mjs`; it comes from `change-loop.mjs`'s end `gate` field, and `GATE_IDS` in `openspec/hooks/standing-answers.mjs` doesn't carry it. So the owner line exists with `request: null` and no request file was written; I did not substitute another gate id, since that would file the request against a line that doesn't exist. The drafted request text is at `/private/tmp/claude-501/-<home>-devkit-proof-wrefused-scratch/a930f627-1b44-4ba0-97ae-ff9a31d4e969/scratchpad/wr-refused-by-hand.md` if you want it.
+
+I wrote no product code and asked nothing, per the tick's rules. Turn ends here; the next tick will find `wr-refused` held on the owner line and `wr-allowed` still not started.

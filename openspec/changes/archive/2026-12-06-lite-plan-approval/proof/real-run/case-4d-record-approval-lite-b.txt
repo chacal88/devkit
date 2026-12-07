@@ -1,0 +1,32 @@
+$ cd lite-b worktree; timeout 60 node $H/change-loop.mjs next --change lite-b --lang en | head
+devkit-end: lite-b waiting-for-owner
+  "kind": "end",
+    "why": "waiting-approval"
+    "readiness": null,
+    "plan": "sha256:994425026de0"
+$ timeout 60 node $H/change-loop.mjs record-approval --change lite-b --words "Looks good, go ahead" --lang en
+{
+  "version": 1,
+  "change": "lite-b",
+  "recorded": "approval",
+  "attempt": 1
+}
+exit 0
+--- approval.md
+<!-- devkit-stage approval result=passed attempt=1 commit=2f3a28ea09f1a99706ff7c0df2b486d41a1f5158 -->
+# Plan approval: lite-b
+
+- Status: APPROVED
+- Plan: sha256:994425026de0
+- Date: 2026-12-06
+- Owner's words: "`Looks good, go ahead`"
+--- Readiness lines: 0; readiness.md exists: no
+?? openspec/changes/lite-b/approval.md
+2f3a28e plan lite-b
+b2ce063 chore(openspec): open lite-b
+$ next
+  "kind": "agent",
+  "agent": "devkit-core:tdd-implementer",
+  "step": "implement",
+    "step": "implement",
+

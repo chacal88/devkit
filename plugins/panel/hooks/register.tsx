@@ -3,8 +3,10 @@
 // clone under In progress shows that change's panel and "› Roadmap" the roadmap panel again. The band (D-11) sits above the prompt
 // box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press
 // (D-20), or the help panel (D-10); a back link clears its subject itself, and a close the person raises clears it too. No link is
-// drawn. The reads of D-4: on open the session's branch; then, every read, the state of the session's change and of the change
-// shown with the board, whose in-progress rows carry every other change's state (D-22), and, once a state names its root, the shown change's `flow-check`, `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
+// drawn. The reads of D-4: on open the session's branch and this machine's name (`hostname`, cut at its first dot), the name kept in
+// the module's memory only and drawn only on the main pane, never in a text form (`/devkit-panel status` and the tool print `esta
+// máquina`); then, every read, the state of the session's change and of the change
+// shown with the board, whose in-progress rows carry every other change's state (D-22), and, once a state names its root, the shown change's `tasks.md` and `proposal.md`, or the `tasks.md` alone of the session's change
 // behind another panel; on open, on Refresh, at a main-loop turn's end and every 5 minutes, each only while the pane is open, one
 // read at a time, under one cap of 4 processes, and paused 15 minutes after a rate-limit line (D-12). `/devkit-panel status
 // [roadmap|change|stage|help]` and the tool print a screen from the last read. Nothing here submits or fills a prompt, calls a tool,
@@ -22,7 +24,7 @@ import { langOf } from './i18n'
 import type { Lang } from './i18n'
 import type { Board } from './model'
 import { isDevkitProject, locateChecker, readProject } from './project'
-import { READS_AT_ONCE, readBoard, readChange, readDocument, readSessionChange, slotsOf } from './reads'
+import { READS_AT_ONCE, readBoard, readChange, readDocument, readMachine, readSessionChange, slotsOf } from './reads'
 import type { ChangeReads, ReadAnswer } from './reads'
 import { roadmapRows } from './roadmap-panel'
 import type { RoadmapCtx } from './roadmap-panel'
@@ -59,6 +61,12 @@ const unfolded = atom({ plugin: 'devkit-panel', key: 'unfolded' } as const, {})
 /** The second pane's subject (D-5, D-6): set by the press that opens it, cleared by its close. */
 const detail = atom({ plugin: 'devkit-panel', key: 'detail' } as const, null, { shape: 'panels-1' })
 
+/**
+ * This machine's name, read once when the pane opens (`hostname`, outside the slots) and kept here, in the module's memory only: never an
+ * atom of `$.state`, never written. Only the main pane draws it; the text forms print `esta máquina`. Reset by a reload.
+ */
+let thisMachine: string | undefined
+
 /** The read under way, if any: a trigger during it gets its promise (D-12). Reset by a reload. */
 let inFlight: Promise<void> | undefined
 
@@ -83,19 +91,17 @@ const shownIdOf = (s: PanelsShown): string | null => (s.kind === 'change' ? s.id
 
 /**
  * The change panel's view of one change (D-5): `change` from this read, its state kept from the last good read of the same id when
- * this one gave none (an earlier `change` or `own` of it); its stage results kept likewise; its `tasks.md` phases and summary only
+ * this one gave none (an earlier `change` or `own` of it), its stage results with it; its `tasks.md` phases and summary only
  * from this read (a failed or rootless read draws no phase part).
  */
 const changeOf = (id: string, isSession: boolean, reads: ChangeReads, prev: PanelView, at: number): PanelsChange => {
   const last = prev.change?.id === id ? prev.change : undefined
   const lastState = last?.state ?? (prev.own?.id === id ? prev.own.state : undefined)
   const state = reads.state.value !== undefined ? { at, value: reads.state.value } : lastState
-  const flow = reads.flow?.value !== undefined ? { at, value: reads.flow.value } : last?.flow
   return {
     id,
     isSession,
     ...(state !== undefined ? { state } : {}),
-    ...(flow !== undefined ? { flow } : {}),
     ...(reads.phases !== undefined ? { phases: reads.phases } : {}),
     ...(reads.summary !== undefined ? { summary: reads.summary } : {}),
   }
@@ -132,6 +138,7 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
   try {
     if (isOpening) {
       const found = await readSessionChange($, root)
+      thisMachine = await readMachine($, root)
       await update($, sessionChange, () => found)
       await update($, shown, (): PanelsShown => (found === null ? ROADMAP : { kind: 'change', id: found }))
     }
@@ -149,7 +156,7 @@ const readOnce = async ($: EngineInterface, lang: Lang, isOpening: boolean): Pro
     const ownAnswer = (id: string): ReadAnswer<PanelsState> | undefined =>
       id === shownId ? shownDone?.state : id === own ? ownDone?.state : undefined
     const at = await $.clock.now()
-    const isLimited = board.isLimited || [shownDone, ownDone].some(d => d?.state.isLimited === true || d?.flow?.isLimited === true)
+    const isLimited = board.isLimited || [shownDone, ownDone].some(d => d?.state.isLimited === true)
     await update($, view, (prev): PanelView => {
       const boards = board.value !== undefined ? { at, value: board.value } : prev.boards
       // a board id takes its row's entry (none for a null row: the board is its one source); the change shown and the session's change
@@ -295,9 +302,9 @@ async function openStage($: EngineInterface): Promise<void> {
 /** What the screens draw from: the last read, the panel shown, the session's change, the clock, a read under way and the folds. */
 type Drawn = { v: PanelView; show: PanelsShown; own: string | null; ctx: RoadmapCtx }
 
-async function drawnNow($: EngineInterface): Promise<Drawn> {
+async function drawnNow($: EngineInterface, isPane = false): Promise<Drawn> {
   const [v, busy, now, open, show, own] = await Promise.all([read($, view), read($, isReading), $.clock.now(), read($, unfolded), read($, shown), read($, sessionChange)])
-  return { v, show, own, ctx: { now, busy, unfolded: open } }
+  return { v, show, own, ctx: { now, busy, unfolded: open, ...(isPane && thisMachine !== undefined ? { machine: thisMachine } : {}) } }
 }
 
 /**
@@ -408,7 +415,7 @@ export const register: Register = (on, options) => {
 
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text, Button, Code, Markdown } = $.ui.resolve(e)
-    return renderRows({ Box, Text, Button, Code, Markdown }, mainRows(await drawnNow($), text), press => pressed($, press, lang, text))
+    return renderRows({ Box, Text, Button, Code, Markdown }, mainRows(await drawnNow($, true), text), press => pressed($, press, lang, text))
   })
 
   // the second pane (D-6): the stage detail of the change shown or the help panel; with no subject (closed) it holds nothing

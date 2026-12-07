@@ -1,0 +1,5 @@
+# the planner hand-off is confirmed (the driver starts the planner; notes cleared); then the revised plan is asked again
+$ confirm --change lite-d --lang en --view <planner view>
+{"kind":"agent","stage":"approval","agent":"change-planner","step":"","progress_key":"end/waiting-for-owner/waiting-approval/approval","brief":"Change lite-d (devkit-lite script), stage approval: the owner did not approve the plan and asked: `drop the export of dates`; revise the plan. Work only in /var","question":""}
+$ next --view compozy
+{"kind":"approval","stage":"approval","agent":"","step":"","progress_key":"end/waiting-for-owner/waiting-approval/approval","brief":"","question":"The plan of lite-d is written. Read it and tell me whether you approve it; I go on as soon"}

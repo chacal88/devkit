@@ -1,0 +1,1516 @@
+=== mutation K1A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (8.498848ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (2.26547ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (1.485271ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (3.760179ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.825786ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (1.073833ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.93289ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.318064ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.776257ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.951986ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.890441ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.712356ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.593292ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.595014ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (2.961213ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (1.095599ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.811648ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.782807ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.597039ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (0.857556ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.036894ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (1.936118ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.007395ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (0.767534ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.085934ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.033414ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.23265ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.086674ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.28202ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.755531ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (2.744121ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.753482ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.587334ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (2.074905ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (3.047233ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (0.898915ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.522304ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.733654ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.624972ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.944473ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.728497ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.508579ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.816433ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.749073ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.551108ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.673516ms)
+✖ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.164919ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.713352ms)
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.964361ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.733486ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.731986ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.657164ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.659342ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.482945ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.57024ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.537823ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.42134ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 55
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 358.855099
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:814:1
+✖ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.164919ms)
+  AssertionError [ERR_ASSERTION]: First, a label line that appears twice (two start lines, or two end lines) is refused with `refused — commit body: repeated label`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:815:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:825:1
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.964361ms)
+  AssertionError [ERR_ASSERTION]: First, a label line that appears twice (two start lines, or two end lines) is refused with `refused — commit body: repeated label`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:827:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 55 pass, 2 fail, 0.4s, concurrency 3
+--- restored K1A: sha256 match: yes
+=== mutation K2A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (8.335645ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (5.65673ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (5.60648ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.946219ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.969021ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (2.435009ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.971478ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (2.056582ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (4.91099ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (1.0476ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (1.07051ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.418445ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.377881ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.462542ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (1.002236ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (3.910498ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.837693ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (2.362387ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (3.346109ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.403441ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.284654ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (3.205686ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.906424ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.457906ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (4.527154ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.154479ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.346181ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (0.912751ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (4.527731ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (1.034547ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (8.057401ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.84725ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (2.908359ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (2.705222ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (2.028582ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.724826ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.843124ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.850921ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.549085ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (1.04939ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.809605ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.710821ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (1.103389ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.043393ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.719385ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.94476ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.256304ms)
+✖ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.572851ms)
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.202654ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.784453ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.917437ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.992643ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.825303ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.477601ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.574377ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.534361ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.584734ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 55
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 451.820606
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:819:1
+✖ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.572851ms)
+  AssertionError [ERR_ASSERTION]: Second, an end line with no start line before it, an end line that comes before the start line included, is refused with `refused — commit body: no start line`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:820:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:825:1
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.202654ms)
+  AssertionError [ERR_ASSERTION]: Second, an end line with no start line before it, an end line that comes before the start line included, is refused with `refused — commit body: no start line`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:827:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.6s
+FAIL 0.6s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 55 pass, 2 fail, 0.6s, concurrency 3
+--- restored K2A: sha256 match: yes
+=== mutation K3A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (5.719145ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (5.498913ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (1.311903ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.841083ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.687074ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.980331ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.715171ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.3329ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.482214ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.913847ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.666314ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.400712ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.305091ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.324842ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.728085ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (1.071881ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.691312ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.490723ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.972244ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.398565ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.00336ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.132842ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (0.854737ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (0.723049ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.532074ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (0.499248ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (0.889604ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (0.901091ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.166521ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.882735ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.124472ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.828441ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (3.166619ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (2.37926ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (1.022648ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (0.968752ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.551975ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.505885ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.428237ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.676445ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.441226ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.344861ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.65699ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.666044ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.536468ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.854848ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.047225ms)
+✖ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.168872ms)
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.931979ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.993121ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (1.024286ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.881808ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.831099ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.380329ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.476844ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.442405ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.380581ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 55
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 353.83537
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:819:1
+✖ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.168872ms)
+  AssertionError [ERR_ASSERTION]: Second, an end line with no start line before it, an end line that comes before the start line included, is refused with `refused — commit body: no start line`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:820:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:825:1
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.931979ms)
+  AssertionError [ERR_ASSERTION]: Second, an end line with no start line before it, an end line that comes before the start line included, is refused with `refused — commit body: no start line`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:827:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 55 pass, 2 fail, 0.5s, concurrency 3
+--- restored K3A: sha256 match: yes
+=== mutation K3B: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (5.315959ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.828209ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (2.738437ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.553105ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.715229ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.958991ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.848306ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.229405ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.336544ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.649442ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.516347ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.52321ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.509093ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.43201ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.844085ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.821958ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.672979ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.8509ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (2.137021ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.308562ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.121936ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.687912ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.561473ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.238916ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.068114ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.063805ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.200206ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.032734ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.250597ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.80668ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (2.76012ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.949954ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (3.962661ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (1.922202ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.871136ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.121359ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.450972ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.469697ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.429819ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.644061ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.474938ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.385415ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.54255ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.465585ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.325006ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.451243ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.664919ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.533261ms)
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.143222ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.5319ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.562794ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.798064ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.793966ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.603806ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.724634ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.470151ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.417659ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 270.052039
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:825:1
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.143222ms)
+  AssertionError [ERR_ASSERTION]: sentence 3 follows sentence 2
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:829:49)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.3s, concurrency 3
+--- restored K3B: sha256 match: yes
+=== mutation K3C: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (5.630444ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.562853ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (3.145642ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.675138ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.704237ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (1.014006ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.974379ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.478068ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (2.11646ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (1.115465ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (1.044949ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.702658ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.648152ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.39923ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.573995ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.984975ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.792648ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.791503ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (3.350421ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.569555ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.269139ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.853275ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.575425ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.298878ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.901152ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (2.495261ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.325633ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (3.576181ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (5.555122ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (1.051379ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (4.17461ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (1.212831ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.91478ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (5.470918ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (1.47244ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.532059ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.867449ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.823343ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.791134ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (1.057646ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.890741ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.68077ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.965258ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.855773ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.603072ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.776387ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.186632ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.936812ms)
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.829484ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.936488ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.989559ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.926013ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.94911ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.53732ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.570104ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.706106ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.627445ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 440.435046
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:825:1
+✖ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.829484ms)
+  AssertionError [ERR_ASSERTION]: Check the faults below in this order and refuse at the first that holds.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:827:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.5s, concurrency 3
+--- restored K3C: sha256 match: yes
+=== mutation K4A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (7.51737ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.327538ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (3.061186ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.872252ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.810959ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (1.058772ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.875615ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.22738ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.630393ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.919462ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.951596ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.60954ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.544882ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.370625ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.773626ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.609745ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.589395ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.389739ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.876919ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (2.140013ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.078094ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.821342ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.475066ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.320361ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.059681ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.051071ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (4.400304ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.056067ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.332605ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.942321ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.978333ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.889851ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (3.936711ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (3.718367ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (1.334161ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.127242ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.568715ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.503485ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.475789ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.773637ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.526699ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.378079ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.612549ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.612181ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.399465ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.494746ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.857282ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.741337ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.903086ms)
+✖ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (1.241586ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.802777ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.753591ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.613077ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.392839ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.624053ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.517487ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.519763ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 421.630066
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:839:1
+✖ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (1.241586ms)
+  AssertionError [ERR_ASSERTION]: when the prompt holds either of its label lines: check the two lines
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:841:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.5s, concurrency 3
+--- restored K4A: sha256 match: yes
+=== mutation K5A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (5.507223ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.799741ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (3.162494ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.5779ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.510985ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.965945ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.602619ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.872056ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.362508ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.714168ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.896768ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.682828ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.5999ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.671196ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.907102ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (1.09088ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.807611ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.772763ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (4.213397ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.401582ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (2.783963ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.39203ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.430004ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.200636ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.207209ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (3.267324ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.276104ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (2.201641ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.346055ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.856671ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.37791ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.969151ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (3.525596ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (3.342011ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (1.53536ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.675366ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.913702ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.983321ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.899603ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (1.298204ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.993954ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.725116ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (1.083264ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.032413ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.588897ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.732226ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.080597ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.096944ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.232879ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (1.015796ms)
+✖ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (1.757669ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.892287ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.997811ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.821256ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.755031ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.86487ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.758707ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 372.753041
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:845:1
+✖ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (1.757669ms)
+  AssertionError [ERR_ASSERTION]: the staged content (`git diff --cached`), all of it however large.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:846:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.5s, concurrency 3
+--- restored K5A: sha256 match: yes
+=== mutation K6A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (8.809501ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (2.276079ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (1.557113ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (4.650721ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.873281ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (2.187093ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (1.063793ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.529394ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (2.127533ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (1.141767ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.988414ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.66575ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.562186ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.579714ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (1.838218ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (1.063392ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.845373ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (1.378886ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.777692ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.227835ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.171784ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.421585ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.462722ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.313793ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.112623ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (0.972726ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.140542ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.11731ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.301849ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.82014ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.532954ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.921498ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.770082ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (5.514101ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.886106ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.019132ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.521611ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.428147ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.532076ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.898537ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.598706ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.395019ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.752513ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.538885ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.465323ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.505335ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.784169ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.666853ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.809914ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.553503ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.687315ms)
+✖ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (1.367769ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.73553ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.498659ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.674487ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.617783ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.561594ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 456.099323
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:850:1
+✖ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (1.367769ms)
+  AssertionError [ERR_ASSERTION]: and the line `End of commit body (from the caller).`, each alone on its line, before the attribution block
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:851:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.6s, concurrency 3
+--- restored K6A: sha256 match: yes
+=== mutation K7A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (8.182394ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (2.454881ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (1.634108ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (5.41928ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (1.066154ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (1.19683ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (2.182118ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.516241ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (2.095193ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (1.1368ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.997117ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.720701ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.739081ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.661245ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (4.275229ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (1.146661ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (1.670472ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (1.052539ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (1.042873ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (2.607134ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.377129ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.877864ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.632402ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.552475ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.330028ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.704897ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.561317ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.40051ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.661605ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (1.069778ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (4.158801ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (1.373539ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (1.067491ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (3.684742ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (24.202098ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (2.897373ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (1.031573ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.89983ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (1.944115ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (1.400999ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.972153ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.861124ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (1.131666ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.029639ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.969194ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.86699ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.149437ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.096571ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.295391ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (1.010582ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.884591ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.975818ms)
+✖ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (1.946345ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.716544ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.892475ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.830039ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.668788ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 498.097145
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:855:1
+✖ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (1.946345ms)
+  AssertionError [ERR_ASSERTION]: followed only by the attribution lines that Attribution below gives; write only the title, from the staged diff.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:856:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.6s
+FAIL 0.6s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.6s, concurrency 3
+--- restored K7A: sha256 match: yes
+=== mutation K8A: mutated plugins/core/skills/commit-message-guidelines/SKILL.md (sha256 before: 2bbbf958eb0ca1a00ac36b03b6ea8d47b1f0fed9019fdfe508a7434689747bab)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (3.596337ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.010145ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (1.968218ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.354657ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.361184ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.455805ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.473534ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.536535ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (0.819242ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.414268ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.363028ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.23179ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.228345ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.240361ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.332954ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.46174ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.33165ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.30229ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.698073ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.050401ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (0.884506ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (1.61218ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (0.68021ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (0.581389ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.503433ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (0.466532ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (0.843734ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (0.783434ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (0.970505ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.596441ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (1.973207ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.490091ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (1.671875ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (1.366772ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.684867ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (0.726181ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.387813ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.40124ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.31622ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.528863ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.331819ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.231027ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.412217ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.329178ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.275229ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.379068ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.539677ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.505691ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.689688ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.491573ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.513331ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.537281ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.523766ms)
+✖ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.896852ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.398918ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.397485ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.3606ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 288.624954
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:860:1
+✖ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.896852ms)
+  AssertionError [ERR_ASSERTION]: and the staged content (`git diff --cached`), before the subject or the body
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:861:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.4s, concurrency 3
+--- restored K8A: sha256 match: yes
+=== mutation K9A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (4.440631ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.091498ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (0.686855ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (1.563411ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.355121ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.537053ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.411569ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.590735ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (0.841321ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.429352ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.378668ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.354401ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.232739ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.231934ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.401218ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.455872ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.414184ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.329323ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.404945ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (0.712451ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (0.625388ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (1.505841ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (0.705004ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (0.561644ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.523786ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (0.487477ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (0.549324ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (0.456023ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (0.57433ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.381524ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (1.816136ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.428918ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.376456ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (2.823004ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.907704ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (0.721465ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.39168ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.351019ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.387473ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.497914ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.365843ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.24921ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.380368ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.37791ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.257322ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.340152ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.522823ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.409501ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.562291ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.507369ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.458543ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.415336ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.424791ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.287566ms)
+✖ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.916745ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.399586ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.292298ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.561612
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:865:1
+✖ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.916745ms)
+  AssertionError [ERR_ASSERTION]: Every other message is committed with `git commit -F <file>`.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:868:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.4s, concurrency 3
+--- restored K9A: sha256 match: yes
+=== mutation K9B: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (4.365428ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.189914ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (3.141071ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.874244ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.896126ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (1.010735ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.789887ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.110832ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.667694ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.961847ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.828097ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.657032ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.534683ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.580396ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.919363ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (1.043231ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.837854ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.859043ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (1.060428ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.03669ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (0.751316ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.522988ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.623201ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.217247ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.18353ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.003608ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.001237ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.016919ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (4.444923ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.875905ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.263875ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.776115ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (2.787884ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (2.181178ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.865879ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.116582ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.464518ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.457863ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.403916ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.63219ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.419343ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.321584ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.494013ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.57512ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.342331ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.450303ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.598721ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.498697ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.626639ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.549018ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.657835ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.500178ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.536964ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.371702ms)
+✖ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (1.487659ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.474781ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.385918ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320.262713
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:865:1
+✖ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (1.487659ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:869:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.4s, concurrency 3
+--- restored K9B: sha256 match: yes
+=== mutation K9C: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (6.459417ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.595406ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (0.993496ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (2.241275ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.465464ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.861263ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.666803ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.723849ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.127784ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.565175ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.627828ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.468868ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.489801ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.533524ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.807647ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.935659ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.717113ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.72992ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.939291ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.367579ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.049257ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (2.740807ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.484257ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.278496ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.070255ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.156397ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.182117ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.04844ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.286454ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.891499ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (2.587365ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.541943ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.494515ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (3.691088ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.8729ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.010015ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.475875ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.457512ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.423307ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.68162ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.472584ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.355333ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.505903ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.47618ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.308847ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.428016ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.767568ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.807829ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.045048ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.87857ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.915726ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.829932ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.831683ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.582395ms)
+✖ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (1.603199ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.726114ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.464002ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 345.616909
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:865:1
+✖ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (1.603199ms)
+  AssertionError [ERR_ASSERTION]: A message that holds a caller's body (Receives) is committed with `git commit --cleanup=verbatim -F <file>`, so git strips no line or space of it.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:868:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.4s, concurrency 3
+--- restored K9C: sha256 match: yes
+=== mutation K10A: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (8.432347ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (2.414823ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (1.622559ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (4.804666ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.938313ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (2.26694ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (1.062287ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (1.447376ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.862974ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (1.160541ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.98699ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.748519ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.642283ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.667515ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.876823ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (4.212241ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.879999ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.837021ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (1.147505ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.596178ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.10922ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (3.052299ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.596012ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.727596ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (1.453344ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.000573ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (4.634439ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.230215ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.400315ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (1.10387ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.710189ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.994146ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (0.951613ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (3.336953ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (2.006029ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (1.688241ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.991912ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.963983ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.884273ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (1.269984ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.969304ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.73621ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (1.069799ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (1.001379ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.698073ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.843411ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (1.249976ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.150973ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.364717ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (1.098913ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (1.203752ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (1.119907ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (1.163834ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.776741ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.94489ms)
+✖ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (2.000882ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.843832ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 424.757891
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:879:1
+✖ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (2.000882ms)
+  AssertionError [ERR_ASSERTION]: State in the title or body a remark of the caller's prompt about the call's timing (that review comes next, that the commit comes before review, when or how fast the caller wants it): it is a fact about the call, not about the change.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:881:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.5s
+FAIL 0.5s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.5s, concurrency 3
+--- restored K10A: sha256 match: yes
+=== mutation K10B: mutated plugins/core/agents/commit-and-pr.md (sha256 before: 1e1cc30b51714c74d99dfa5e3336b343d7eed9c64086873f526c08af296cf2cd)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (6.451229ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.283808ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (2.502104ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.499634ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.630882ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.592328ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.518898ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.694781ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.072353ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.545694ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.450439ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.372268ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.290545ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.286026ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.501873ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.542267ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.409348ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.40671ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.871809ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (1.302708ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (1.029466ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (1.966916ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (0.877369ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (0.719313ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.653278ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (0.659668ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (0.98995ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (1.004776ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (1.247901ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (1.027851ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (2.615475ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.516316ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (1.985379ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (1.925988ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.828547ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (0.874564ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.448735ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.563993ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.418713ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.665424ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.484301ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.361991ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.532797ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.469209ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.453413ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.536649ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.856725ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.836822ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.730656ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.675122ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.6ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.526883ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.549259ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.377855ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.487763ms)
+✖ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (1.072668ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.39082ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.801954
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:879:1
+✖ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (1.072668ms)
+  AssertionError [ERR_ASSERTION]: A caller's body is still written byte for byte, whatever it says.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:881:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.4s, concurrency 3
+--- restored K10B: sha256 match: yes
+=== mutation K11A: mutated plugins/core/skills/commit-message-guidelines/SKILL.md (sha256 before: 2bbbf958eb0ca1a00ac36b03b6ea8d47b1f0fed9019fdfe508a7434689747bab)
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-attribution AC-1 T1 the commit hand-off to the commit agent ends with the attribution request once (4.68465ms)
+✔ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (1.282101ms)
+✔ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (3.112943ms)
+✔ commit-attribution AC-1 T4 the open-archive-pr hand-off to the commit agent ends with the attribution request once (0.476039ms)
+✔ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.437535ms)
+✔ commit-attribution AC-1 T6 the implement hand-off does not carry the attribution request (0.649745ms)
+✔ commit-attribution AC-1 T7 the resolve-release-conflict hand-off does not carry the attribution request (0.494809ms)
+✔ commit-attribution AC-1 T8 the verify hand-off does not carry the attribution request (0.731483ms)
+✔ commit-attribution AC-1 T9 the proposal hand-off does not carry the attribution request (1.015701ms)
+✔ commit-attribution AC-1 T10 the readiness hand-off does not carry the attribution request (0.661084ms)
+✔ commit-attribution AC-1 T11 a commit step handed to another agent carries no request (0.604159ms)
+✔ commit-attribution AC-1 T12 withAttribution appends the request for the commit agent (0.384755ms)
+✔ commit-attribution AC-1 T13 withAttribution leaves another agent's text as it is (0.317627ms)
+✔ commit-attribution AC-1 T14 withAttribution leaves a text with no agent as it is (0.397605ms)
+✔ commit-attribution AC-1 T15 the request names the header, the labels, none and verbatim, and no line of its own (0.520728ms)
+✔ commit-attribution AC-1 T16 the Loop agent item of the devkit skill names the block for the commit agent (0.686233ms)
+✔ commit-attribution AC-1 T17 the Loop agent item (the plain push after a release merge) of the devkit skill names the block for the commit agent (0.409318ms)
+✔ commit-attribution AC-1 T18 the roadmap agent item of the devkit skill names the block for the commit agent (0.395988ms)
+✔ commit-attribution AC-1 T19 the project agent item of the devkit skill names the block for the commit agent (0.656758ms)
+✔ commit-attribution AC-1 T20 the request, the ship-change skill and the agent share one block format (0.900798ms)
+✔ commit-trailer-block AC-1 T1 the shape names trailer form, the last paragraph after a blank line and one line each (0.839085ms)
+✔ commit-trailer-block AC-1 T2 the example ends with a separated block of two trailer lines (1.867569ms)
+✔ commit-trailer-block AC-1 T3 a glued block and a block split by a blank line are not the shape (1.192825ms)
+✔ commit-trailer-block AC-2 AC-3 T4 the shape holds for the caller's lines and for the environment's (1.210904ms)
+✔ commit-trailer-block AC-4 T5 none writes no block and runs neither check (0.835928ms)
+✔ commit-trailer-block AC-5 T6 a line not of trailer form goes byte for byte in a paragraph of its own before the block, order kept (1.012678ms)
+✔ commit-trailer-block AC-6 T7 a body footer goes in a paragraph before the block, never in it (1.142827ms)
+✔ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (0.937299ms)
+✔ commit-trailer-block AC-8 T9 after the commit git log confirms, and a miss means no push, no amend and refused with the sha and the lines (3.981301ms)
+✔ commit-trailer-block AC-7 AC-8 T10 every message the agent writes is checked, and a call that writes none is not (0.578765ms)
+✔ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (2.664593ms)
+✔ commit-trailer-block AC-5 T12 the caller's lines are placed as the shape states, each group in the block's order, and the footer lines end the PR body (0.689026ms)
+✔ commit-trailer-block AC-7 T13 a message with no attribution line of trailer form takes neither check (2.043596ms)
+✔ commit-trailer-block AC-8 AC-9 T14 the flow page scopes the refusal to the call that made the commit (1.949137ms)
+✔ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (0.773447ms)
+✔ commit-trailer-loose-ends AC-2 L2 a refused ordinary or archive call gives PR none (refused), and no other value is made up (0.929222ms)
+✔ commit-trailer-loose-ends AC-3 L3 the message file is removed once git commit has run, whatever its result (0.488656ms)
+✔ commit-trailer-loose-ends AC-4 L4 every later command uses the path mktemp printed (0.43389ms)
+✔ commit-trailer-loose-ends AC-5 L5 the Escalate bullet shows the sha and each missing line (0.436714ms)
+✔ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (0.617191ms)
+✔ commit-message-from-diff AC-4 AC-1 M2 every statement of what changed is found in the staged diff, the proposal gives the why and the change id the scope (0.455706ms)
+✔ commit-message-from-diff AC-4 AC-2 M3 a commit of the change's own folder says so and claims no product change (0.31287ms)
+✔ commit-message-from-diff AC-4 AC-3 M4 a caller's body between the two labelled lines is kept byte for byte, followed only by the attribution lines (0.513264ms)
+✔ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.456464ms)
+✔ commit-message-from-diff AC-4 M6 a why summary without the two lines is motivation only (0.328976ms)
+✔ commit-message-from-diff AC-5 M7 the commit-message-guidelines skill writes the message from the staged diff (0.434767ms)
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (0.675966ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (0.501816ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (0.655724ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.510624ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.531924ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.520712ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.505197ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.374157ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.444835ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.451752ms)
+✖ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.979722ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 56
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 306.957435
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:887:1
+✖ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.979722ms)
+  AssertionError [ERR_ASSERTION]: **A remark about the call's timing** (that review comes next, that the commit comes before review, when or how fast it is wanted) is a fact about the call, not about the change: it stays out of the subject and the body.
+      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:715:73)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:888:3)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 57 tests, 56 pass, 1 fail, 0.4s, concurrency 3
+--- restored K11A: sha256 match: yes
+=== final run, command of 1.2
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+✔ commit-message-loose-ends AC-1 K1 a repeated label line is refused with repeated label (7.425633ms)
+✔ commit-message-loose-ends AC-2 K2 an end line before the start line is refused with no start line (1.380288ms)
+✔ commit-message-loose-ends AC-3 K3 each fault gives its own refusal, checked in a stated order (1.984328ms)
+✔ commit-message-loose-ends AC-4 K4 precondition 5 runs when the prompt holds either of its label lines (0.727452ms)
+✔ commit-message-loose-ends AC-4 K5 the staged diff is read all of it however large (0.864714ms)
+✔ commit-message-loose-ends AC-4 K6 each label line of a caller's body is alone on its line (0.620429ms)
+✔ commit-message-loose-ends AC-4 K7 with a caller's body the agent writes only the title, from the staged diff (0.580752ms)
+✔ commit-message-loose-ends AC-4 K8 the skill reads the staged content with git diff --cached (0.674419ms)
+✔ commit-message-loose-ends AC-5 K9 step 3 names each commit command in a sentence of its own (0.811849ms)
+✔ commit-message-loose-ends AC-6 K10 the agent states no timing remark and still keeps a caller's body byte for byte (0.647882ms)
+✔ commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of a message (0.471399ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 324.980286
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: pass 0.4s
+pass 0.4s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+suite: 1 files, 11 tests, 11 pass, 0 fail, 0.4s, concurrency 3
+=== git diff --stat after the last restore equals the one before the first mutation
+DONE

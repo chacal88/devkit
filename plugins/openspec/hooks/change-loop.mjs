@@ -40,9 +40,9 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
-import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
-import { collectState, buildReport, parseTasks, locateChange, approvalState, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, asksLiteApproval, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
+import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages, stageResultsOf } from './flow-check.mjs';
+import { collectState, buildReport, parseTasks, locateChange, approvalState, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
 import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim } from './run-file.mjs';
@@ -260,6 +260,7 @@ export const MESSAGES = {
     'flow-ahead': 'The change {id} follows version {version} of its script\'s flow, newer than the installed version {installed}: update devkit in this project before moving it.',
     'waiting-approval': 'The plan of {id} is written and reviewed. Read it and tell me whether you approve it; I go on as soon as you answer.',
     'waiting-approval-again': 'The plan of {id} changed after your approval, so it needs your approval again.',
+    'short-plan-written': 'The plan of {id} is written. Read it and tell me whether you approve it; I go on as soon as you answer.',
     'waiting-mockup': 'The mock-up of {id} is drawn. Look at it and tell me whether you approve it or what to change; I go on as soon as you answer.',
     'waiting-retro': 'The retro of {id} has proposals for you: approve or reject each one, and I archive the change.',
     'forced-merge': 'You merged pull request #{number} of {id} with {count} items still open. I write them into its retro, and then the change is archived.',
@@ -585,6 +586,7 @@ export const MESSAGES = {
     'flow-ahead': 'A change {id} segue a versão {version} do fluxo do roteiro, mais nova que a versão instalada {installed}: atualize o devkit neste projeto antes de mudá-la.',
     'waiting-approval': 'O plano de {id} está escrito e revisado. Leia e me diga se aprova; eu sigo assim que você responder.',
     'waiting-approval-again': 'O plano de {id} mudou depois da sua aprovação, então precisa ser aprovado de novo.',
+    'short-plan-written': 'O plano de {id} está escrito. Leia e me diga se aprova; eu sigo assim que você responder.',
     'waiting-mockup': 'O mock-up de {id} está desenhado. Veja e me diga se aprova ou o que mudar; eu sigo assim que você responder.',
     'waiting-retro': 'A retro de {id} tem propostas para você: aprove ou recuse cada uma, e eu arquivo a change.',
     'forced-merge': 'Você fez o merge do pull request #{number} de {id} com {count} itens ainda abertos. Eu os registro na retro, e depois a change é arquivada.',
@@ -1331,6 +1333,8 @@ export function decide(facts) {
     const plan = facts.plan?.plan ?? row.plan ?? null;
     return { readiness: facts.approval?.readiness ?? row.readiness ?? null, ...(plan !== null ? { plan } : {}), ...(release !== null ? { release } : {}) };
   };
+  // The short script's flow version 3 asks the plan approval with its own reply (lite-plan-approval D-7); the `why` stays `waiting-approval`.
+  const approvalReply = isLiteApprovalFlow(flow) ? 'short-plan-written' : 'waiting-approval';
   // GitHub did not answer: a wait on GitHub, never a stop (`what` silent).
   const silent = (stageId, error) => waiting('waiting-on-github', 'waiting-github', stageId, { what: 'silent' }, { error: error ?? '' });
 
@@ -1463,7 +1467,7 @@ export function decide(facts) {
       }
       return blocked('unknown-step', {}, n.stage);
     }
-    if (e.state === 'waiting-for-owner' && e.stage === 'approval' && e.reasonCode === 'owner-pending') return waiting('waiting-for-owner', 'waiting-approval', 'approval', {}, approvalDetail());
+    if (e.state === 'waiting-for-owner' && e.stage === 'approval' && e.reasonCode === 'owner-pending') return finish('waiting-for-owner', 'waiting-approval', approvalReply, {}, 'approval', approvalDetail());
     if (e.state === 'waiting-for-owner' && e.stage === 'approval' && e.reasonCode === 'approval-stale') return waiting('waiting-for-owner', 'waiting-approval-again', 'approval', {}, approvalDetail());
     if (e.state === 'waiting-for-owner' && e.stage === 'mockup' && e.reasonCode === 'owner-pending') {
       return waiting('waiting-for-owner', 'waiting-mockup', 'mockup', {}, { file: `openspec/changes/${ctx.id}/mockup.md`, folder: `openspec/changes/${ctx.id}/mock/` });
@@ -1577,8 +1581,9 @@ export function decide(facts) {
       default: break;
     }
     if (step === 'stop-plan-approval') {
-      const again = facts.approval?.status === 'APPROVED' && Boolean(facts.approval.recorded);
-      return waiting('waiting-for-owner', again ? 'waiting-approval-again' : 'waiting-approval', currentId, {}, approvalDetail(row.next));
+      const again = facts.approval?.status === 'APPROVED' && Boolean(isLiteApprovalFlow(flow) ? facts.approval.recordedPlan : facts.approval.recorded);
+      return again ? waiting('waiting-for-owner', 'waiting-approval-again', currentId, {}, approvalDetail(row.next))
+        : finish('waiting-for-owner', 'waiting-approval', approvalReply, {}, currentId, approvalDetail(row.next));
     }
     const number = row.next.number ?? row.delivered?.next?.number;
     const named = Object.fromEntries(['branch', 'base', 'list'].filter((k) => row.next[k] !== undefined).map((k) => [k, row.next[k]]));
@@ -1699,7 +1704,7 @@ export function isPlanStage(start, id, action) {
 // unreadable setting, no openspec CLI) are thrown; a delivery checker that throws becomes the `unreadable` end.
 // `fetchBase` is a `baseFetches()` record: given, the base is fetched (once per record) before the delivery checkers read it, and
 // the action carries `baseFetch`; absent (`state`, the locks), nothing is fetched.
-export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after = null, openspec, gh, claims, budget = false, fetchBase = false, strictModels = false, retry = false, handOffs, redGate = null, stages = false } = {}) {
+export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after = null, openspec, gh, claims, budget = false, fetchBase = false, strictModels = false, retry = false, handOffs, redGate = null, stages = false, stageResults = false } = {}) {
   const clean = cleanOf(env);
   let baseFetch = null;
   const start = findRoot(cwd);
@@ -1779,7 +1784,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     report,
     after,
     fingerprint: facts.fingerprint ?? fingerprint(found.root, facts.head ?? null),
-    approval: approvalState(dir, { release: namesReleaseTag(found.root) }),
+    approval: approvalState(dir, { release: namesReleaseTag(found.root), byPlan: isLiteApprovalFlow(flow) }),
     plan: planRevision(dir),
     tests: readTestSettings(found.root),
     decisions: decisionRecords(found.root, dir),
@@ -1810,6 +1815,8 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   if (action.state.title !== null) action.sessionTitle = action.state.title;
   // The ids of the stages that apply, for the state command only (run-status-bar D-4): `next` never asks, so its action keeps its shape.
   if (stages) action.stages = appliedStages(facts, flow);
+  // Each of those stages' result, in the call's language, for the state command only (change-state-stage-results D-3).
+  if (stageResults) action.stageResults = stageResultsOf(facts, report, flow, normalizeLang(lang));
   // The Jira task the change records, and the write-back question the developer is still owed (jira-entry D-6).
   const task = recordedTask(readRequirements({ root: found.root, id }));
   if (task) {
@@ -2094,8 +2101,9 @@ export function acceptDecisions(cwd, id, { lang = 'pt-BR' } = {}) {
   const located = locateChange(root, id);
   if (!located) throw new LoopUsageError(`unknown change ${id}`);
   const refuse = (error) => new LoopRefusal(error, render(l, 'blocked', { id, why: 'cannot-accept', error }));
-  const approval = approvalState(located.dir);
-  if (!approval.ok) throw refuse(noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
+  const byPlan = asksLiteApproval(root, located.dir); // the short script's flow version 3: the plan digest, no readiness (lite-plan-approval D-7)
+  const approval = approvalState(located.dir, { byPlan });
+  if (!approval.ok) throw refuse(byPlan ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
   const approvalFile = join(located.dir, 'approval.md');
   const date = readValue(approvalFile, 'Date');
   if (!date) throw refuse('approval.md has no Date line');
@@ -2279,8 +2287,10 @@ export function listingIds(start, runs, { env, gh } = {}) {
 // One change's entry of the state command (ADR 0017 decision 1, coordination-panels D-22): its id, `changeState`'s fields and the action's
 // script, root, branch and stages (null when the action lists none). The state command and the JSON board's in-progress rows both build
 // it here. Pure.
-export function stateEntryOf(action, facts, { lang } = {}) {
-  return { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+export function stateEntryOf(action, facts, { lang, stageResults = false } = {}) {
+  const entry = { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+  // The state command's entry ends with the stage results; the JSON board's rows ask for none and keep today's keys (change-state-stage-results D-4).
+  return stageResults ? { ...entry, stageResults: action.stageResults ?? null } : entry;
 }
 
 // The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
@@ -2314,11 +2324,11 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     const unplaced = unplacedAction(start, cid);
     if (unplaced && (days ??= archivedDates(start, { env, gh })).has(cid) && !createdAfter(unplaced.root, cid, days.get(cid))) action = archivedStandIn(cid);
     else if (unplaced) action = unplaced;
-    else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true });
+    else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true, stageResults: true });
     else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds, index }), { lang: l });
+    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds, index }), { lang: l, stageResults: true });
   });
 }
 
@@ -3341,9 +3351,10 @@ const headOf = (root) => tryGit(root, ['rev-parse', 'HEAD']) || 'none';
 // (coordinator-loop-fixes D-7), then, with `release` (the hash of the change's release.md), the `- Release note:` line that records
 // the note the owner approves (release-at-merge D-9).
 export function approvalText({ id, attempt, commit, readiness: hash, plan = null, release = null, date, words }) {
+  const readinessLine = hash ? `- Readiness: ${hash}\n` : ''; // the short script's flow version 3 has no readiness to record
   const planLine = plan ? `- Plan: ${plan}\n` : '';
   const note = release ? `- Release note: ${release}\n` : '';
-  return `<!-- devkit-stage approval result=passed attempt=${attempt} commit=${commit} -->\n# Plan approval: ${id}\n\n- Status: APPROVED\n- Readiness: ${hash}\n${planLine}${note}- Date: ${date}\n- Owner's words: "\`${words}\`"\n`;
+  return `<!-- devkit-stage approval result=passed attempt=${attempt} commit=${commit} -->\n# Plan approval: ${id}\n\n- Status: APPROVED\n${readinessLine}${planLine}${note}- Date: ${date}\n- Owner's words: "\`${words}\`"\n`;
 }
 
 // The text of mockup.md after the owner's answer, in the form of the `stop-mockup-approval` row: `approve` or `changes`.
@@ -3365,13 +3376,14 @@ const stateFor = (cwd, id, kind, ctx) => {
 export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
   const st = stateFor(cwd, id, 'approval', { env, lang, openspec, gh });
   const dir = changeFolder(st.action, id);
-  const approval = approvalState(dir, { release: namesReleaseTag(st.action.root) });
+  const byPlan = asksLiteApproval(st.action.root, dir); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
+  const approval = approvalState(dir, { release: namesReleaseTag(st.action.root), byPlan });
   const hash = approval.readiness;
-  if (!hash) throw refusal('the plan has no readiness.md to approve');
+  if (!byPlan && !hash) throw refusal('the plan has no readiness.md to approve');
   const file = join(dir, 'approval.md');
   const earlier = existsSync(file) ? parseStageHeader(readFileSync(file, 'utf8')) : null;
   const attempt = earlier && !earlier.malformed ? earlier.attempt + 1 : 1;
-  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
+  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: byPlan ? null : hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
   return { version: 1, change: id, recorded: 'approval', attempt };
 }
 

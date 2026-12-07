@@ -1,0 +1,18 @@
+git -C /var/tmp/devkit-lite-plan-approval/real-run/project remote -v
+origin	/var/tmp/devkit-lite-plan-approval/real-run/origin.git (fetch)
+origin	/var/tmp/devkit-lite-plan-approval/real-run/origin.git (push)
+
+git -C /var/tmp/devkit-lite-plan-approval/real-run/project worktree list
+/var/tmp/devkit-lite-plan-approval/real-run/project                          acec914 [main]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a d92fa16 [lite-a]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-b a991f22 [lite-b]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-c 39e16d7 [lite-c]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-d 7d99cd3 [lite-d]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-f c0b5da4 [lite-f]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-g 0014cc1 [lite-g]
+/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-h 5a3f4cb [lite-h]
+
+ls /var/tmp/devkit-lite-plan-approval/real-run
+origin.git
+out
+project

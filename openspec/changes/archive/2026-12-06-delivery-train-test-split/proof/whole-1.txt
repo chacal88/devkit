@@ -1,0 +1,42 @@
+## whole suite 1, load before: 7.91 9.73 8.39
+pass 67.0s plugins/openspec/hooks/project-loop-documents.test.mjs
+pass 175.7s plugins/openspec/hooks/project-loop-next.test.mjs
+pass 144.5s plugins/openspec/hooks/project-loop-rounds.test.mjs
+pass 55.2s plugins/openspec/hooks/project-loop-start.test.mjs
+pass 1.8s plugins/openspec/hooks/refused-commit.test.mjs
+pass 62.7s plugins/openspec/hooks/release-merge.test.mjs
+pass 25.4s plugins/openspec/hooks/release-note.test.mjs
+pass 28.1s plugins/openspec/hooks/release-tags.test.mjs
+pass 9.9s plugins/openspec/hooks/request-file.test.mjs
+pass 377.8s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 149.2s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+pass 105.2s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 110.2s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+pass 74.4s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 404.4s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 281.2s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 153.4s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 51.3s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 76.0s plugins/openspec/hooks/stage-models-spend.test.mjs
+pass 94.0s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 0.3s plugins/openspec/hooks/standing-answers.test.mjs
+pass 33.1s plugins/openspec/hooks/status-line.test.mjs
+pass 0.9s plugins/openspec/hooks/test-map-skills.test.mjs
+pass 4.3s plugins/openspec/hooks/test-slots.test.mjs
+pass 104.6s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.8s plugins/openspec/hooks/test-tmp.test.mjs
+pass 21.1s plugins/openspec/hooks/tick-gate.test.mjs
+pass 3.3s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 42.7s plugins/openspec/hooks/train-head.test.mjs
+pass 10.9s plugins/openspec/hooks/validate-type.test.mjs
+pass 220.6s plugins/openspec/hooks/version-pin.test.mjs
+pass 16.3s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 0.8s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 26.0s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 1.4s plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs
+pass 1.4s plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs
+pass 2.6s plugins/openspec/skills/devkit/scripts/project-settings.test.mjs
+pass 13.1s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+pass 2.2s plugins/openspec/skills/devkit/scripts/ship-entry.test.mjs
+suite: 93 files, 5379 tests, 5375 pass, 0 fail, 1220.8s, concurrency 6
+exit 0

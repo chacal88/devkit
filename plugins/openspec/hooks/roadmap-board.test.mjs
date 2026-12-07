@@ -297,11 +297,17 @@ const writeRunFile = (root, name, places, over = {}) => {
   writeFileSync(file, JSON.stringify({ version: 1, session: 'S1', places, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [], held: false, holding: false, ...over }));
   return file;
 };
-// The entry `change-loop.mjs state --change <id>` prints for the change, on the same repository, with no GitHub.
-const stateOfCmd = (root, id, lang = 'en') => {
+// The entry `change-loop.mjs state --change <id>` prints for the change, on the same repository, with no GitHub. A board row carries the
+// state command's entry less its `stageResults` (change-state-stage-results D-4): the entry must hold the key (an array or null), and
+// the helper returns it without, or whole with `whole`.
+const stateOfCmd = (root, id, lang = 'en', { whole = false } = {}) => {
   const r = CL.main(['state', '--change', id, '--lang', lang], { cwd: root, env: cleanEnv, gh: OFFLINE });
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  return JSON.parse(r.stdout).changes[0];
+  const entry = JSON.parse(r.stdout).changes[0];
+  assert.ok(Object.hasOwn(entry, 'stageResults') && (entry.stageResults === null || Array.isArray(entry.stageResults)), 'the entry holds stageResults, an array or null');
+  if (whole) return entry;
+  const { stageResults, ...row } = entry;
+  return row;
 };
 const board = (root, lang = 'en', extra = []) => {
   const r = cmd(root, ['status', '--board', '--lang', lang, ...extra]);
@@ -818,10 +824,30 @@ test('T-26 stateEntryOf is the change id, changeState\'s fields, then the action
 test('T-26 the state command\'s entry is stateEntryOf of the change\'s action and its run facts (stateEntries calls it)', () => {
   const t = stateRepo();
   for (const lang of ['en', 'pt-BR']) {
-    const action = CL.nextAction(t.main, 'ph', { env: cleanEnv, lang, gh: OFFLINE, stages: true });
+    const action = CL.nextAction(t.main, 'ph', { env: cleanEnv, lang, gh: OFFLINE, stages: true, stageResults: true });
     const runFacts = runFactsOf(CL.readRun(RL.runFilePath(t.main, 'default')), 'ph', { onRoadmap: true });
-    assert.deepEqual(stateOfCmd(t.main, 'ph', lang), CL.stateEntryOf(action, runFacts, { lang }), lang);
+    assert.deepEqual(stateOfCmd(t.main, 'ph', lang, { whole: true }), CL.stateEntryOf(action, runFacts, { lang, stageResults: true }), lang);
   }
+});
+
+// Invariant (B1, change-state-stage-results D-4, layer change-loop.mjs#stateEntryOf, suite roadmap-board): the option appends the action's
+// results after `stages`, or null when it has none; without the option the entry is today's, key for key.
+test('stateEntryOf with the stageResults option appends the action\'s results after stages, or null when it has none, and adds no key without it', () => {
+  const results = [{ id: 'open', title: 'Open', state: 'passed' }];
+  const runFacts = runFactsOf({}, 'a', { onRoadmap: true });
+  const withResults = { ...impl('a'), stageResults: results };
+  const on = CL.stateEntryOf(withResults, runFacts, { lang: 'en', stageResults: true });
+  assert.deepEqual(Object.keys(on).slice(-2), ['stages', 'stageResults']);
+  assert.deepEqual(on.stageResults, results, 'the action\'s results');
+  assert.equal(CL.stateEntryOf(impl('a'), runFacts, { lang: 'en', stageResults: true }).stageResults, null, 'an action with none');
+  const off = CL.stateEntryOf(withResults, runFacts, { lang: 'en' });
+  assert.equal(Object.hasOwn(off, 'stageResults'), false, 'without the option');
+  assert.deepEqual(Object.keys(off), Object.keys(on).slice(0, -1));
+});
+
+// Invariant (B2): the JSON board's rows are unchanged, so its text holds no stage results.
+test('the JSON board\'s text holds no stageResults', () => {
+  assert.equal(JSON.stringify(printedBoard()).includes('stageResults'), false);
 });
 
 // Invariant (AC-18): the text board survives a change it cannot read. A change a named roadmap lists that is open only in a worktree

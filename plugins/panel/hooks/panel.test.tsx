@@ -8,7 +8,8 @@
 // passes its time limit keeps that read's last good answer; the roadmap panel and the band draw from the last read; the second pane
 // opens only on a press, focused and closed by Esc, and draws the help panel from the project's config. Since task 5.1: a session on a
 // change's branch opens on that change's panel, a press on an in-progress line shows that change's and "› Roadmap" the roadmap panel;
-// the change shown gets its `flow-check`, `tasks.md` and `proposal.md` only after its state names their root; the stage detail's
+// the change shown gets its `tasks.md` and `proposal.md` only after its state names their root, and its stage results come in that
+// state (no `flow-check` is ever run); the stage detail's
 // back link clears its subject and closes it; `/devkit-panel status [roadmap|change|stage|help]` prints a screen from the last read,
 // runs nothing and switches nothing; no press, trigger or render fills, submits, calls a tool or writes.
 
@@ -16,7 +17,7 @@ import { expect, mock, test } from 'claude-code/testing'
 import type { Engine, MockClock, TestBody } from 'claude-code/testing'
 
 import { BOARD_STDOUT } from './fixtures/board'
-import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN } from './fixtures/flow'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, resultsOfCapture } from './fixtures/flow'
 import { PROPOSAL_TEXT } from './fixtures/proposal'
 import { MOCK } from './look'
 import { rowsText } from './rows'
@@ -50,12 +51,21 @@ type Answer = Run | { reject: string }
 
 const MARKET = JSON.stringify({ name: 'devkit', plugins: [{ name: 'devkit-openspec', source: './plugins/openspec' }] })
 const SCRIPTS = '/w/plugins/openspec/hooks'
-/** One change's state, in the shape of `change-loop.mjs state --change <id>` (the real ones are captured in task 2.1). */
-const stateOf = (id: string, state = 'running', fields: Record<string, unknown> = {}): string =>
-  JSON.stringify({
+/** The capture of a language (fixtures/flow.ts), and its stage ids. */
+const captureIn = (lang: string): string => (lang === 'en' ? FLOW_NOT_APPLICABLE_STDOUT_EN : FLOW_NOT_APPLICABLE_STDOUT)
+/** The stage results of the capture of `lang`: the whole capture, as the old flow answer was (the rows still follow the state's `stages`). */
+const resultsFor = (lang: string): unknown[] => resultsOfCapture(captureIn(lang), (JSON.parse(captureIn(lang)) as { stages: { id: string }[] }).stages.map(s => s.id))
+/**
+ * One change's state, in the shape of `change-loop.mjs state --change <id>` (the real ones are captured in task 2.1), its `stageResults`
+ * the capture's in `lang` unless `fields` gives them (`null`: a state of an older devkit-openspec, which carries none).
+ */
+const stateOf = (id: string, state = 'running', fields: Record<string, unknown> = {}, lang = 'pt-BR'): string => {
+  const stages = Array.isArray(fields.stages) ? (fields.stages as string[]) : ['requirements', 'implementation']
+  return JSON.stringify({
     version: 1,
-    changes: [{ change: id, state, reason: null, stage: 'implementation', stageTitle: 'Implementation', phase: 1, title: 'x', script: 'devkit', root: `/w/.claude/worktrees/${id}`, branch: id, stages: ['requirements', 'implementation'], ...fields }],
+    changes: [{ change: id, state, reason: null, stage: 'implementation', stageTitle: 'Implementation', phase: 1, title: 'x', script: 'devkit', root: `/w/.claude/worktrees/${id}`, branch: id, stages, stageResults: resultsFor(lang), ...fields }],
   })
+}
 const ok = (stdout: string): Run => ({ exitCode: 0, stdout, stderr: '' })
 const timedOut = (ms = READ_LIMIT_MS): Answer => ({ reject: `timed out after ${ms} ms` })
 /** A board of version 1 whose roadmaps hold these in-progress lines (and, when given, ready and stuck ones). */
@@ -88,7 +98,10 @@ const rowStateOf = (answer: Answer): unknown => {
     if (typeof parsed !== 'object' || parsed === null) return null
     const { version, changes } = parsed as { version?: unknown; changes?: unknown }
     const first: unknown = Array.isArray(changes) ? changes[0] : undefined
-    return version === 1 && typeof first === 'object' && first !== null ? first : null
+    if (version !== 1 || typeof first !== 'object' || first === null) return null
+    // a board row is the state command's entry less its stage results (change-state-stage-results D-4)
+    const { stageResults: _results, ...row } = first as Record<string, unknown>
+    return row
   } catch {
     return null
   }
@@ -121,11 +134,11 @@ type World = {
   runs: { argv: readonly string[]; cwd?: string; env?: Record<string, string>; timeoutMs?: number }[]
   /** What the branch read (`git rev-parse --abbrev-ref HEAD`) answers. */
   branch: Answer
+  /** What `hostname` answers: the pane reads this machine's name once when it opens. The name here is made up. */
+  host: Answer
   /** What the board answers (its in-progress rows filled from `state`, `filledBoard`), and what `state --change <id>` answers for each id. */
   board: Answer
-  state: (id: string) => Answer
-  /** What `flow-check.mjs <id> --json --lang <lang>` answers: by default the real capture of the run's language (fixtures/flow.ts). */
-  flow: (id: string, lang: string) => Answer
+  state: (id: string, lang: string) => Answer
   /** The runs started and not yet answered, and the most at once. */
   active: number
   maxActive: number
@@ -157,9 +170,9 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
     clock,
     runs: [],
     branch: ok('main\n'),
+    host: ok('mesa-7.local\n'),
     board: ok(BOARD_STDOUT),
-    state: id => ok(stateOf(id)),
-    flow: (_, lang) => ok(lang === 'en' ? FLOW_NOT_APPLICABLE_STDOUT_EN : FLOW_NOT_APPLICABLE_STDOUT),
+    state: (id, lang) => ok(stateOf(id, 'running', {}, lang)),
     active: 0,
     maxActive: 0,
     reads: [],
@@ -203,11 +216,12 @@ const world = (on: On, { devkit = true, scripts = true, schema = 'devkit-lite' }
       const script = String(e.argv[1] ?? '')
       const ran = (answer: Answer) => ('reject' in answer ? { deny: answer.reject } : { value: { ...answer, isStdoutTruncated: false, isStderrTruncated: false } })
       if (e.argv[0] === 'git') return ran(w.branch)
-      if (script.endsWith('/roadmap-loop.mjs')) return ran(filledBoard(w.board, w.state))
+      if (e.argv[0] === 'hostname') return ran(w.host)
+      // the language the run asks for: the state's stage results are the capture's in it
+      const lang = String(e.argv[e.argv.indexOf('--lang') + 1])
+      if (script.endsWith('/roadmap-loop.mjs')) return ran(filledBoard(w.board, id => w.state(id, lang)))
       const at = e.argv.indexOf('--change')
-      if (script.endsWith('/change-loop.mjs') && at > 0) return ran(w.state(String(e.argv[at + 1])))
-      // the stage results of the change the change panel shows, in the language the run asks for
-      if (script.endsWith('/flow-check.mjs') && e.argv.includes('--json')) return ran(w.flow(String(e.argv[2]), String(e.argv[e.argv.indexOf('--lang') + 1])))
+      if (script.endsWith('/change-loop.mjs') && at > 0) return ran(w.state(String(e.argv[at + 1]), lang))
       return { deny: `unexpected command: ${e.argv.join(' ')}` }
     } finally {
       w.active -= 1
@@ -396,6 +410,7 @@ test('AC-12 on open the pane reads the branch, then runs the board, whose in-pro
   await openPane($, w)
   expect(w.runs).toEqual([
     { argv: ['git', '-C', '/w', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: 10_000 },
+    { argv: ['hostname'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: 10_000 },
     { argv: ['node', `${SCRIPTS}/roadmap-loop.mjs`, 'status', '--board', '--lang', 'pt-BR'], cwd: '/w', env: { DEVKIT_HOST: 'app' }, timeoutMs: READ_LIMIT_MS },
   ])
 })
@@ -653,11 +668,11 @@ test('D-4 D-13 D-22 a board row with state null draws its line with no dots, no 
   await openPane($, w)
   expect(stateRuns(w)).toEqual([])
   const text = await statusLines($)
-  expect(between(text, 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '◐ b'])
+  expect(between(text, 'Em andamento · 2', '')).toEqual(['◐ a · 1 de 2 etapas ›', '  implementation · Claude age', '  ✓●', '  esta máquina · Abrir', '◐ b', '  esta máquina · Abrir'])
   expect(text.filter(l => l.includes('Não foi possível') || l.includes('passou do limite'))).toEqual([])
   // in the pane a divider is spacing, so the next row is the next group's heading
   const pane = await paneLines($)
-  expect(pane.slice(pane.indexOf('◐ b'), pane.indexOf('◐ b') + 2)).toEqual(['◐ b', 'Prontas para começar 0'])
+  expect(pane.slice(pane.indexOf('◐ b'), pane.indexOf('◐ b') + 3)).toEqual(['◐ b', 'mesa-7 Abrir', 'Prontas para começar 0'])
 })
 
 test('D-4 with no earlier answer a timed-out board draws only its line: no board, no state read', async ($, on) => {
@@ -724,7 +739,7 @@ test('D-4 in English a failed and a timed-out state read each name their change:
   // the pane opens on feat's panel; a's line is pressed on the roadmap panel
   await pressPane($, w, 'roadmap')
   await pressPane($, w, 'change:a')
-  expect(between(await statusLines($, 'roadmap'), 'In progress · 2', '')).toEqual(['Could not read the state of feat: boom', '◐ feat', 'The read of the state of a passed its 30 s limit', '◐ a'])
+  expect(between(await statusLines($, 'roadmap'), 'In progress · 2', '')).toEqual(['Could not read the state of feat: boom', '◐ feat', '  this machine · Open', 'The read of the state of a passed its 30 s limit', '◐ a', '  this machine · Open'])
 })
 
 test('D-4 a board answer that is not JSON is the error line of the run', async ($, on) => {
@@ -784,6 +799,45 @@ test('D-7 in English the roadmap panel reads in English', { options: { language:
   expect(text.at(-1)).toBe('Updated now · next in 5 min')
 })
 
+// panels-board-extras 1.3: the counts line sits right after the Now box's foot, the who-owes line closes the boards and the help link
+// keeps its own space after it, on both surfaces and in both languages.
+const COUNTS_FIXTURE = { 'pt-BR': 'entregues 69 · trabalhando 1 · esperando você 2 · na fila 9 · esperando outra change 1', en: 'delivered 69 · working 1 · waiting for you 2 · in line 9 · waiting on another change 1' }
+const OWES_FIXTURE = { 'pt-BR': 'quem deve: você (2) · agentes (1)', en: 'who owes: you (2) · agents (1)' }
+
+test('panels-board-extras the counts line follows the Now box and the who-owes line precedes the help link, on both surfaces, in pt-BR', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text[HEAD.length]).toBe(COUNTS_FIXTURE['pt-BR'])
+  const owes = text.indexOf(OWES_FIXTURE['pt-BR'])
+  expect(owes).toBeGreaterThan(0)
+  expect(text[owes + 1]).toBe('')
+  expect(text[owes + 2]).toBe('› Como usar · comandos')
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    expect(pane[HEAD.length]).toBe(COUNTS_FIXTURE['pt-BR'])
+    expect(pane.indexOf(OWES_FIXTURE['pt-BR'])).toBeGreaterThan(0)
+    expect(pane.indexOf(OWES_FIXTURE['pt-BR'])).toBeLessThan(pane.indexOf('› Como usar comandos'))
+  }
+})
+
+test('panels-board-extras the counts line and the who-owes line read in English with the language option', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text[HEAD.length]).toBe(COUNTS_FIXTURE.en)
+  const owes = text.indexOf(OWES_FIXTURE.en)
+  expect(owes).toBeGreaterThan(0)
+  expect(text[owes + 2]).toBe('› How to use · commands')
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    expect(pane[HEAD.length]).toBe(COUNTS_FIXTURE.en)
+    expect(pane.indexOf(OWES_FIXTURE.en)).toBeLessThan(pane.indexOf('› How to use commands'))
+  }
+})
+
 test('D-7 a project with no roadmap file reads that it has no roadmap', async ($, on) => {
   const w = world(on)
   w.board = ok(JSON.stringify({ version: 1, roadmaps: [], invalid: [] }))
@@ -817,7 +871,7 @@ test('D-13 a stuck line and a line never read: two wait for you, the never-read 
   await openPane($, w)
   const text = await statusLines($)
   expect(text.slice(5, 8)).toEqual(['Agora · você age', '2 changes esperam você', 'k: a step of the archive failed'])
-  expect(after(text, '◐ unread')).toBe('')
+  expect(after(text, '◐ unread')).toBe('  esta máquina · Abrir')
   expect(after(text, '◐ w · 1 de 2 etapas ›')).toBe('  implementation · você age')
 })
 
@@ -1522,7 +1576,7 @@ test('D-8 #15 D-13 the change panel\'s › Roadmap reads the archived of the tot
   expect(await statusLines($)).toContain('› Roadmap · 69 de 86 arquivadas')
 })
 
-test('D-4 the session\'s change shown: its state read first, with the board, then flow-check in the root its state names and its tasks.md and proposal.md under it, none before the state lands', async ($, on) => {
+test('D-4 the session\'s change shown: its state read first, with the board, then its tasks.md and proposal.md under the root its state names, and no flow-check', async ($, on) => {
   const w = world(on)
   onFeat(w)
   const held = gate()
@@ -1530,34 +1584,32 @@ test('D-4 the session\'s change shown: its state read first, with the board, the
   await start($)
   await openPane($, w)
   expect(stateIds(w)).toEqual(['feat'])
-  expect(flowRuns(w)).toEqual([])
   expect(w.reads.filter(p => p === FEAT_TASKS || p === FEAT_PROPOSAL)).toEqual([])
   w.hold = undefined
   held.release()
   await settle(w)
-  expect(flowRuns(w)).toEqual([
-    { argv: ['node', `${SCRIPTS}/flow-check.mjs`, 'feat', '--json', '--lang', 'pt-BR'], cwd: '/w/.claude/worktrees/feat', env: { DEVKIT_HOST: 'app' }, timeoutMs: STATE_LIMIT_MS },
-  ])
+  expect(flowRuns(w)).toEqual([])
   expect(w.reads).toContain(FEAT_TASKS)
   expect(w.reads).toContain(FEAT_PROPOSAL)
   const text = await statusLines($)
-  // the proposal's summary line, and the current stage row from the stage results and tasks.md
+  // the proposal's summary line, and the current stage row from the state's stage results and tasks.md
   expect(text[3]).toBe('The devkit pane shows the change this conversation conducts (what it is, where it stands in the flow, what is pending, its documents) and the other open changes, as the owner\'s approved mock draws it.')
   expect(text).toContain('● Implementação · fase 1 de 2 · 3 de 5 tarefas ›')
 })
 
-test('D-4 D-19 in English the shown change\'s flow-check runs with --lang en and its rows read the English capture', { options: { language: 'en' } }, async ($, on) => {
+test('D-4 D-19 in English the state read runs with --lang en and its stage results draw the English rows', { options: { language: 'en' } }, async ($, on) => {
   const w = world(on)
   onFeat(w)
   await start($)
   await openPane($, w)
-  expect(flowRuns(w).map(r => r.argv.slice(-2))).toEqual([['--lang', 'en']])
+  expect(flowRuns(w)).toEqual([])
+  expect(stateRuns(w).map(r => r.argv.slice(-2))).toEqual([['--lang', 'en']])
   const text = await statusLines($)
   expect(text.slice(0, 3)).toEqual(['devkit · tech lead ↻ Refresh', 'This conversation runs', 'feat'])
   expect(text).toContain('● Implementation · phase 1 of 2 · 3 of 5 tasks ›')
 })
 
-test('D-4 a pressed change: its state read first, on the press and once, then flow-check in the other worktree its state names and its tasks.md and proposal.md there', async ($, on) => {
+test('D-4 a pressed change: its state read first, on the press and once, then its tasks.md and proposal.md in the other worktree its state names, and no flow-check', async ($, on) => {
   const w = world(on)
   await start($)
   await openPane($, w)
@@ -1566,16 +1618,13 @@ test('D-4 a pressed change: its state read first, on the press and once, then fl
   const { runs, reads } = since()
   const nodes = runs.filter(r => r.argv[0] === 'node')
   expect(nodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf)).toEqual(['coordination-panels'])
-  const stateAt = nodes.findIndex(r => String(r.argv[1]).endsWith('/change-loop.mjs'))
-  const flowAt = nodes.findIndex(r => String(r.argv[1]).endsWith('/flow-check.mjs'))
-  expect(stateAt).toBe(0)
-  expect(flowAt).toBeGreaterThan(stateAt)
-  expect(nodes[flowAt]?.cwd).toBe(PANELS_ROOT)
+  expect(nodes.findIndex(r => String(r.argv[1]).endsWith('/change-loop.mjs'))).toBe(0)
+  expect(nodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toEqual([])
   expect(reads).toContain(PANELS_TASKS)
   expect(reads).toContain(PANELS_PROPOSAL)
 })
 
-/** The shown change's state read answers `answer`: no flow-check, no file of its worktree read, its failed-read line and no stage rows. */
+/** The shown change's state read answers `answer`: no file of its worktree read, its failed-read line, no stage rows and no flow-check. */
 const unreadShown = (answer: Answer, line: string): TestBody => async ($, on) => {
   const w = world(on)
   onFeat(w)
@@ -1593,14 +1642,14 @@ test('D-4 step 3 a state read of the shown change past its time limit starts non
 test('D-4 step 3 a state answer of the shown change of a newer version starts none of its reads and draws the newer line with no stage rows', unreadShown(ok(JSON.stringify({ version: 2, changes: [] })), 'O devkit-openspec é mais novo que este painel.'))
 test('D-4 step 3 a state answer of the shown change with no root starts none of its reads and draws its no-worktree line with no stage rows', unreadShown(ok(stateOf('feat', 'running', { root: null })), 'A change feat não tem worktree neste clone.'))
 
-test('D-4 flow-check and proposal.md only for the change the change panel shows, not for the other changes in progress', async ($, on) => {
+test('D-4 proposal.md only for the change the change panel shows, and flow-check for none', async ($, on) => {
   const w = world(on)
   onFeat(w)
   w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 'b' }] }]))
   await start($)
   await openPane($, w)
   expect(stateIds(w)).toEqual(['feat'])
-  expect(flowRuns(w).map(idOf)).toEqual(['feat'])
+  expect(flowRuns(w)).toEqual([])
   expect(w.reads.filter(p => p.endsWith('/proposal.md'))).toEqual([FEAT_PROPOSAL])
   expect(w.reads.filter(p => p.endsWith('/tasks.md'))).toEqual([FEAT_TASKS])
 })
@@ -1616,7 +1665,7 @@ test('D-4 D-5 a pressed change that differs is read while shown, the session\'s 
   const shown = shownSince()
   const nodes = shown.runs.filter(r => r.argv[0] === 'node')
   expect(nodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf).sort()).toEqual(['coordination-panels', 'feat'])
-  expect(nodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs')).map(r => [idOf(r), r.cwd])).toEqual([['coordination-panels', PANELS_ROOT]])
+  expect(nodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toEqual([])
   expect(shown.reads.filter(p => p.endsWith('.md')).sort()).toEqual([FEAT_TASKS, PANELS_PROPOSAL, PANELS_TASKS].sort())
   // `change` and `own` held at once: the panel shows the pressed change, the band the session's own
   expect((await statusLines($)).slice(0, 3)).toEqual([CHANGE_TITLE, 'Change', 'coordination-panels'])
@@ -1630,6 +1679,42 @@ test('D-4 D-5 a pressed change that differs is read while shown, the session\'s 
   expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/change-loop.mjs')).map(idOf)).toEqual(['feat'])
   expect(laterNodes.filter(r => String(r.argv[1]).endsWith('/flow-check.mjs'))).toEqual([])
   expect(later.reads.filter(p => p.endsWith('.md'))).toEqual([FEAT_TASKS])
+})
+
+test('AC-5 no flow-check on open, Refresh, a turn\'s end and the timer, and the change panel draws the stage rows, Now box, agents and documents of its state\'s results', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  await start($)
+  await openPane($, w)
+  const drawn = ['✓ Requisitos · grill', '● Implementação · fase 1 de 2 · 3 de 5 tarefas ›', 'Subagentes · 1 rodando', '● tdd-implementer · implementação · rodando ›', '✓ change-coordinator · requisitos · entregou', 'Documentos']
+  const after = async (): Promise<void> => {
+    await settle(w)
+    expect(flowRuns(w)).toEqual([])
+    const text = await statusLines($)
+    for (const line of drawn) expect(text).toContain(line)
+  }
+  await after()
+  await pressPane($, w, 'refresh')
+  await after()
+  await turn($)
+  await after()
+  await w.clock.advance(TICK_MS)
+  await after()
+  expect(stateIds(w).filter(id => id === 'feat').length).toBeGreaterThanOrEqual(4)
+})
+
+test('AC-6 an older devkit-openspec\'s state with no stageResults draws the change panel by position, with no error line and no flow-check', async ($, on) => {
+  const w = world(on)
+  onFeat(w)
+  w.state = id => ok(stateOf(id, 'running', { stages: ['requirements', 'implementation'], stageResults: undefined }))
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(flowRuns(w)).toEqual([])
+  expect(text.slice(0, 3)).toEqual(['devkit · tech lead ↻ Atualizar', 'Esta conversa conduz', 'feat'])
+  expect(text).toContain('✓ requirements')
+  expect(text).toContain('● implementation · fase 1 de 2 · 3 de 5 tarefas ›')
+  expect(text.some(l => l.startsWith('Subagentes') || l === 'Documentos' || l.startsWith('Não foi possível'))).toBe(false)
 })
 
 test('D-9 D-6 the current stage row opens the stage detail in the second pane, focused and closed by Esc; its bar is two Boxes with a percentage width', async ($, on) => {
@@ -1978,4 +2063,162 @@ test('change-state-time D-8 rowsText prints a heading\'s time before its pill an
   expect(rowsText([{ kind: 'heading', key: 'h', text: 'Agora', pill: { text: 'Claude age', who: 'claude' } }])).toEqual(['Agora · Claude age'])
   expect(rowsText([{ kind: 'line', key: 'l', text: 'a', sub: 'design · você age', time: { text: '5 h', who: 'owner' } }])).toEqual(['a', '  design · você age · 5 h'])
   expect(rowsText([{ kind: 'line', key: 'l', text: 'a', time: { text: '5 h', who: 'owner' } }])).toEqual(['a'])
+})
+
+// ---------------------------------------------------------------- the machine row of a card (panels-board-extras 2.3)
+// Invariant: a line's `machine` row prints as `  <text> · <label>` (`  <text>` with no Open press) after the marks line, and a line
+// with no `machine` prints no extra line. Layer: `rowsText`, called directly. The drawn Box and Button: the pane tests below.
+
+test('panels-board-extras 2.3 rowsText prints a line\'s machine row last, with its Open label, or alone with no Open press', () => {
+  const press = { key: 'open:a', action: { kind: 'change' as const, id: 'a' } }
+  const base = { kind: 'line' as const, key: 'l', text: 'a', sub: 'design · você age', marks: ['done' as const, 'now' as const] }
+  expect(rowsText([{ ...base, machine: { text: 'mesa-7', open: { label: 'Abrir', press } } }])).toEqual(['a', '  design · você age', '  ✓●', '  mesa-7 · Abrir'])
+  expect(rowsText([{ ...base, machine: { text: 'mesa-7' } }])).toEqual(['a', '  design · você age', '  ✓●', '  mesa-7'])
+  expect(rowsText([base])).toEqual(['a', '  design · você age', '  ✓●'])
+})
+
+// ---------------------------------------------------------------- this machine's name, read at open (panels-board-extras 2.5)
+// Invariants: the pane runs `hostname` once when it opens, between the branch read and the board, and on no other trigger; the name
+// is kept in memory and drawn on the pane only (every text form prints `esta máquina`); a name that cannot be read draws `esta
+// máquina` on the pane too; an Open press shows that change's panel and does what a press on its id does, with no `hostname`. The
+// name used here is made up. Layer: the pane through register.tsx and the mod harness. Suite: `plugin test plugins/panel`.
+
+const hostRuns = (w: World) => w.runs.filter(r => r.argv[0] === 'hostname')
+const ONE_CARD = boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }])
+
+test('panels-board-extras 2.5 the opening runs hostname once between the branch read and the board; Refresh, a turn end and a tick add none; closing and opening again adds one', async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  expect(w.runs.map(r => r.argv[0])).toEqual(['git', 'hostname', 'node'])
+  expect(hostRuns(w)).toHaveLength(1)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.press({ key: 'refresh' })
+  await settle(w)
+  await turn($)
+  await settle(w)
+  await w.clock.advance(TICK_MS)
+  await settle(w)
+  await ui.unmount()
+  expect(boardRuns(w).length).toBeGreaterThanOrEqual(4)
+  expect(hostRuns(w)).toHaveLength(1)
+  await command($)
+  await command($)
+  await settle(w)
+  expect(hostRuns(w)).toHaveLength(2)
+})
+
+test('panels-board-extras 2.5 the pane draws the name on a card on both surfaces, after the card', async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  for (const surface of SURFACES) {
+    const pane = await paneLines($, surface)
+    const at = pane.indexOf('mesa-7 Abrir')
+    expect(pane.slice(at - 3, at + 2)).toEqual(['◐ a 1 de 2 etapas ›', 'implementation · Claude age', '✓ ●', 'mesa-7 Abrir', 'Prontas para começar 0'])
+  }
+})
+
+test('panels-board-extras 2.5 the drawn card holds a machine Box with the name as Text and an Open Button; a card with no machine row draws none', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell' }] }]))
+  await start($)
+  await openPane($, w)
+  const tree = await treeAt($, 100)
+  const boxes = tree.filter(n => n.type === 'Box' && String(n.props?.key ?? '').endsWith(':machine'))
+  expect(boxes.map(b => String(b.props?.key))).toEqual(['row:board:default:line:a:machine'])
+  const inside = nodesOf(boxes[0])
+  expect(inside.filter(n => n.type === 'Text').map(textOfNode)).toEqual(['mesa-7'])
+  const buttons = inside.filter(n => n.type === 'Button')
+  expect(buttons).toHaveLength(1)
+  expect(buttons[0]?.props?.label).toBe('Abrir')
+  expect(buttons[0]?.props?.key).toBe('open:a')
+})
+
+test('panels-board-extras 2.5 /devkit-panel status, status roadmap and the status tool print this machine and never the name', async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  const shown = [await statusLines($), await statusLines($, 'roadmap'), String((await $.tool.call({ tool: 'mcp__devkit-panel__status' })).result).split('\n')]
+  for (const text of shown) {
+    expect(text).toContain('  esta máquina · Abrir')
+    expect(text.filter(l => l.includes('mesa-7'))).toEqual([])
+  }
+})
+
+test('panels-board-extras 2.5 in English the text form prints this machine · Open and the pane draws the name', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  w.board = ok(ONE_CARD)
+  await start($)
+  await openPane($, w)
+  const text = await statusLines($)
+  expect(text).toContain('  this machine · Open')
+  expect(text.filter(l => l.includes('mesa-7'))).toEqual([])
+  expect(await paneLines($)).toContain('mesa-7 Open')
+})
+
+for (const [name, host] of [
+  ['an exit 1', { exitCode: 1, stdout: '', stderr: 'no\n' }],
+  ['a rejection', { reject: 'timed out after 10000 ms' }],
+  ['an empty output', ok('')],
+  ['a name starting with a dash', ok('-x\n')],
+] as [string, Answer][]) {
+  test(`panels-board-extras 2.5 with hostname giving ${name} the pane reads this machine and the board read still runs`, async ($, on) => {
+    const w = world(on)
+    w.board = ok(ONE_CARD)
+    w.host = host
+    await start($)
+    await openPane($, w)
+    expect(boardRuns(w)).toHaveLength(1)
+    expect(await paneLines($)).toContain('esta máquina Abrir')
+  })
+}
+
+test('panels-board-extras 2.5 a press on open:a shows a\'s change panel, runs what a press on change:a runs and no hostname, calls no tool and fills no prompt', async ($, on) => {
+  const board = boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }])
+  const runsAfter = async (key: string, w: World): Promise<string[]> => {
+    w.board = ok(board)
+    await openPane($, w)
+    const before = w.runs.length
+    await pressPane($, w, key)
+    return w.runs.slice(before).map(r => r.argv.join(' '))
+  }
+  const open = world(on)
+  await start($)
+  const viaOpen = await runsAfter('open:a', open)
+  expect(await statusLines($, 'change')).not.toEqual(['Nenhuma change lida.'])
+  expect(viaOpen.length).toBeGreaterThan(0)
+  expect(viaOpen.some(l => l.startsWith('hostname'))).toBe(false)
+  expect(open.calls).toEqual([])
+  expect(open.forbidden).toEqual([])
+  expect(viaOpen.every(l => !l.startsWith('hostname'))).toBe(true)
+})
+
+test('panels-board-extras 2.5 a press on change:a runs the same processes a press on open:a runs', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }] }]))
+  await start($)
+  await openPane($, w)
+  const before = w.runs.length
+  await pressPane($, w, 'change:a')
+  const viaChange = w.runs.slice(before).map(r => r.argv.join(' '))
+  await pressPane($, w, 'roadmap')
+  const mid = w.runs.length
+  await pressPane($, w, 'open:a')
+  expect(w.runs.slice(mid).map(r => r.argv.join(' '))).toEqual(viaChange)
+})
+
+test('panels-board-extras 2.5 a card on another machine has no open: and no change: press in the pane', async ($, on) => {
+  const w = world(on)
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell' }] }]))
+  await start($)
+  await openPane($, w)
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'open:a' })).toBeDefined()
+  expect(await ui.find({ key: 'open:s' })).toBeUndefined()
+  expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  await ui.unmount()
 })

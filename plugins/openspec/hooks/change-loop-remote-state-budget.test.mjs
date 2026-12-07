@@ -13,6 +13,7 @@ import {
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
 import * as changeLoopModule from './change-loop.mjs';
+import { main as flowCheck } from './flow-check.mjs';
 import { readDevkitSettings, MESSAGES, render, main, LoopUsageError } from './change-loop.mjs';
 import {
   LOOP, PLANNER, configRepo, shape, says, buildRep, build, next, parsed, deliveredChange, startRun, body, snapshot, devkitRepo, openRun,
@@ -1294,11 +1295,20 @@ test('change-state AC-1 command: one change prints its state, reason, stage and 
   const root = approvedChange();
   const r = stateCmd(root, ['--change', 'feat']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
+  // The stage results the command prints: flow-check's own stages for the listed ids, in D-1's ten keys (change-state-stage-results).
+  const STAGE_IDS = ['open', 'requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval', 'implementation', 'evidence', 'review', 'delivery', 'retro'];
+  const flowRun = flowCheck(['feat', '--json', '--lang', 'en'], { cwd: root, env: cleanEnv });
+  assert.equal(flowRun.code, 1, flowRun.stdout + flowRun.stderr); // waiting for the owner's approval
+  const projection = JSON.parse(flowRun.stdout).stages.filter((s) => STAGE_IDS.includes(s.id)).map((s) => ({
+    id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText,
+  }));
+  assert.equal(projection.length, STAGE_IDS.length);
   assert.equal(r.stdout, `${JSON.stringify({ version: 1, changes: [{
     change: 'feat', state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'your approval of the plan' },
     stage: 'approval', stageTitle: 'Owner\'s approval', phase: null, stageIcon: '📝', stateIcon: '🙋', title: '🙋 📝 feat', since: null,
     script: 'devkit', root: realpathSync(root), branch: 'main',
-    stages: ['open', 'requirements', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval', 'implementation', 'evidence', 'review', 'delivery', 'retro'],
+    stages: STAGE_IDS,
+    stageResults: projection,
   }] }, null, 2)}\n`);
   const pt = entryOf(stateCmd(root, ['--change', 'feat'], cleanEnv, {}) && main(['state', '--change', 'feat', '--lang', 'pt-BR'], { cwd: root, env: cleanEnv }));
   assert.deepEqual([pt.state, pt.reason.code, pt.stage, pt.stateIcon, pt.title], ['waiting-for-owner', 'waiting-approval', 'approval', '🙋', '🙋 📝 feat']);

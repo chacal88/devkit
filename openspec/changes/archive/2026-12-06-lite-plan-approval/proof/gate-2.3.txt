@@ -1,0 +1,4 @@
+python3 scripts/check.py; python3 scripts/gen-catalog.py --check; grep checks; load 8.42 9.97 10.96 11/2683 1699331
+all checks passed
+grep prints nothing above
+1

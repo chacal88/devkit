@@ -1,0 +1,19 @@
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/panel/README.md, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/model.ts, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/reads.ts, plugins/panel/hooks/register.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/rows.tsx, plugins/panel/hooks/screens.test.tsx, plugins/panel/hooks/text.ts
+pass 73.9s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+pass 60.3s plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+pass 69.8s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 32.4s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 13.9s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 24.1s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 79.9s plugins/openspec/hooks/flow-check.test.mjs
+pass 107.9s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 31.1s plugins/openspec/hooks/test-suite.test.mjs
+suite: 9 files, 927 tests, 927 pass, 0 fail, 172.7s, concurrency 3

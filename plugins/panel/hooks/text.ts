@@ -38,6 +38,9 @@ export type PanelText = {
     caption: string
     nextCaption: string
     count: (archived: number, total: number) => string
+    /** The counts line under the Now box and the who-owes line after the last board. */
+    counts: (delivered: number, working: number, forYou: number, inLine: number, afterAnother: number) => string
+    owes: (you: number, agents: number) => string
     places: (places: number) => string
     noRun: string
     rounds: string
@@ -50,6 +53,9 @@ export type PanelText = {
     phase: (phase: number, phases: number) => string
     otherMachine: (machine: string) => string
     anotherMachine: string
+    /** What a card of this clone draws for its machine when the pane has no name, and the label of its Open press. */
+    thisMachine: string
+    open: string
     ready: string
     nextInLine: string
     waiting: string
@@ -202,6 +208,8 @@ export const PT_BR: PanelText = {
     caption: 'Esta conversa cuida do roadmap',
     nextCaption: 'Roadmap',
     count: (a, t) => `${a} de ${t} changes arquivadas. ${t - a === 1 ? 'Falta 1' : `Faltam ${t - a}`}.`,
+    counts: (d, w, y, l, o) => `entregues ${d} · trabalhando ${w} · esperando você ${y} · na fila ${l} · esperando outra change ${o}`,
+    owes: (y, a) => `quem deve: você (${y}) · agentes (${a})`,
     places: p => `até ${p} changes ao mesmo tempo, nesta execução`,
     noRun: 'sem execução em andamento',
     rounds: 'Rodadas',
@@ -213,6 +221,8 @@ export const PT_BR: PanelText = {
     phase: (p, ps) => `fase ${p} de ${ps}`,
     otherMachine: m => `aberta em ${m}`,
     anotherMachine: 'aberta em outra máquina',
+    thisMachine: 'esta máquina',
+    open: 'Abrir',
     ready: 'Prontas para começar',
     nextInLine: 'próxima da fila',
     waiting: 'Esperando outra change',
@@ -368,6 +378,8 @@ export const EN: PanelText = {
     caption: 'This conversation looks after the roadmap',
     nextCaption: 'Roadmap',
     count: (a, t) => `${a} of ${t} changes archived. ${t - a} left.`,
+    counts: (d, w, y, l, o) => `delivered ${d} · working ${w} · waiting for you ${y} · in line ${l} · waiting on another change ${o}`,
+    owes: (y, a) => `who owes: you (${y}) · agents (${a})`,
     places: p => `up to ${p} changes at a time, in this run`,
     noRun: 'no run under way',
     rounds: 'Rounds',
@@ -379,6 +391,8 @@ export const EN: PanelText = {
     phase: (p, ps) => `phase ${p} of ${ps}`,
     otherMachine: m => `open on ${m}`,
     anotherMachine: 'open on another machine',
+    thisMachine: 'this machine',
+    open: 'Open',
     ready: 'Ready to start',
     nextInLine: 'next in line',
     waiting: 'Waiting for another change',

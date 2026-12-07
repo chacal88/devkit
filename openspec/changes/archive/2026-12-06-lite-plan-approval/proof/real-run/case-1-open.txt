@@ -1,0 +1,12 @@
+cd $P && printf "Add a CSV export\nwith two lines\n" | timeout 60 node $H/change-loop.mjs open lite-a --script devkit-lite --why small --lang en
+devkit-run: lite-a
+{
+  "version": 1,
+  "change": "lite-a",
+  "script": "devkit-lite",
+  "worktree": "/var/tmp/devkit-lite-plan-approval/real-run/project/.claude/worktrees/lite-a",
+  "branch": "lite-a",
+  "base": "origin/main",
+  "reply": "I opened the change lite-a on the short script, because it is a small change that is easy to undo. Next come a few questions about your request; to use the full script instead, say so before the plan is written."
+}
+exit 0

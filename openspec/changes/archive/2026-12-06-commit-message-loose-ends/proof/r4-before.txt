@@ -1,0 +1,25 @@
+### git rev-parse HEAD
+72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git for-each-ref origin
+refs/heads/demo 72c3b71f0c479f2a558e7ac2840683068973f66a
+refs/heads/main 72c3b71f0c479f2a558e7ac2840683068973f66a
+
+### git diff --cached
+
+### git diff
+diff --git a/src/greet.txt b/src/greet.txt
+index ce01362..50b4914 100644
+--- a/src/greet.txt
++++ b/src/greet.txt
+@@ -1 +1 @@
+-hello
++hello, friend
+
+### git status --short
+ M src/greet.txt
+
+### git log -1 --format=%B
+chore: seed
+
+

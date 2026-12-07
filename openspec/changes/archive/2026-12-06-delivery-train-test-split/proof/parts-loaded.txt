@@ -1,0 +1,20 @@
+## alone: plugins/openspec/hooks/delivery-train-after.test.mjs (load 7.72 8.07 5.65)
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 84.7s
+suite: 1 files, 34 tests, 34 pass, 0 fail, 84.7s, concurrency 6
+## alone: plugins/openspec/hooks/delivery-train-after-citations.test.mjs (load 7.65 9.48 7.37)
+=== plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+=== plugins/openspec/hooks/delivery-train-after-citations.test.mjs: pass 86.6s
+suite: 1 files, 87 tests, 87 pass, 0 fail, 86.6s, concurrency 6
+## alone: plugins/openspec/hooks/delivery-train-after-real-run.test.mjs (load 7.39 8.98 7.38)
+=== plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+=== plugins/openspec/hooks/delivery-train-after-real-run.test.mjs: pass 78.6s
+suite: 1 files, 3 tests, 3 pass, 0 fail, 78.6s, concurrency 6
+## alone: plugins/openspec/hooks/delivery-train-depart.test.mjs (load 7.06 8.58 7.38)
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs: pass 80.5s
+suite: 1 files, 23 tests, 23 pass, 0 fail, 80.5s, concurrency 6
+## alone: plugins/openspec/hooks/delivery-train-depart-failures.test.mjs (load 7.02 8.26 7.37)
+=== plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart-failures.test.mjs: pass 110.7s
+suite: 1 files, 26 tests, 26 pass, 0 fail, 110.7s, concurrency 6

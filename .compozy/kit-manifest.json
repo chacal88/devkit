@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "pack": "0.8.2",
+  "pack": "0.8.4",
   "inputs": {
     "__TIMEZONE__": "America/Sao_Paulo",
     "__SCREEN_MAP__": "",
@@ -15,13 +15,13 @@
     "agents/change-planner/AGENT.md": "sha256:4e7ebb331406ddaf81319c6377028d4894091b12f21ec0f27e46acd8c176c744",
     "agents/code-quality-reviewer/AGENT.md": "sha256:883c3fe0cca20bd05feabe01479c4b4d4362284e910508f172568f855b40d383",
     "agents/codebase-researcher/AGENT.md": "sha256:b01fcb0b696bbea9c00093edfd1983b40e6f269ea1fa7ba9f9fc71756ffbf89c",
-    "agents/commit-and-pr/AGENT.md": "sha256:72bbd048d776cf21707b2b5a1a06bdcd9dc4482efb41ec5e1cf355609e0be41d",
+    "agents/commit-and-pr/AGENT.md": "sha256:16407f6347665e0235691dfefc9b1a26ff33c634c3e35c9797c803421768845e",
     "agents/e2e-tester/AGENT.md": "sha256:c9ccfa9290d2a071032ea95e0562dc658e26b3fa4e344633e5fbd0ac423e7460",
     "agents/finding-verifier/AGENT.md": "sha256:19e7bdca59e68395ec12a69d13852f53a90758f4cb5a3bb6b441e1af68a3f486",
     "agents/openspec-validator/AGENT.md": "sha256:c871dad0e13ab4efdc2ab8f2954d493c4a638750c76374e6468b4c764e87ee27",
     "agents/plan-readiness-reviewer/AGENT.md": "sha256:1d59e8463207981d848076ac39a25a2d291f4854f5bfd8636473b7ff12c1c6e5",
     "agents/plan-reality-auditor/AGENT.md": "sha256:bd11c85264ef4863b592816d393d0e9b0124d62d5c8178444c41814136b2e465",
-    "agents/pr-verifier/AGENT.md": "sha256:9bb4d3db3ecf7759b6011ca12af7ef073266c1844f2139606f4efda78e19fe60",
+    "agents/pr-verifier/AGENT.md": "sha256:2cce628e6befc295febe055e0bd31e6fbf24582c20fd7487af48d6d863f17f99",
     "agents/requirements-triage/AGENT.md": "sha256:5425b90895f0a7bfd5f684528e6256a86be3383bbf0b6cc43059319fb6f2cc5e",
     "agents/screen-designer/AGENT.md": "sha256:0a2e566e8e985924bdf2ccda95aeffb2fad263c001c49379f38f656f87f34190",
     "agents/security-reviewer/AGENT.md": "sha256:c6afda5677bcb511cc6c622ac557af0b91cf2839c60f2c9e3e1786b282443ac7",

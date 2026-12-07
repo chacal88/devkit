@@ -1,6 +1,7 @@
 # ADR 0016: Stage roles write their own files, and a stage that does not apply may leave none
 
 - Status: accepted
+- Amended by ADR 0052 (0052-lite-plan-approval.md)
 - Date: 2026-11-21
 - Change: stage-roles
 - Amends: ADR 0010 (0010-openspec-as-the-harness.md), decision 3's sentence on a stage that does not apply and decision 8's sentence on product code; ADR 0011 (0011-the-change-coordinator-is-the-owners-session.md), decision 3
@@ -14,6 +15,8 @@ sets them before its first phase, after the operator's approval.") is replaced b
 names leaves with the old kit, and on CompozyOS the records are accepted by the same
 `accept-decisions` script as on the Claude driver, which the loop runs with no agent right after the
 recorded plan approval. The rest of this record is unchanged.
+
+Note (lite-plan-approval, 2026-12-06): ADR 0052 (0052-lite-plan-approval.md) amends decision 2's last sentence (on a script without a readiness stage, the guard keeps product code open to every agent) for a `devkit-lite` change on flow version 3 or later: its product code stays closed to every agent and to the main session until the owner's plan approval is recorded in `approval.md`, and is open as before after it. For flow versions 1 and 2 the sentence holds unchanged, and the rest of this record is unchanged.
 
 Round 16 ships the roles of four stages that the scripts declared and nobody ran: the screen
 designer (the mock-up), the ADR author (decisions and ADRs), the test runner (the unit suite) and the

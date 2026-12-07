@@ -28,7 +28,7 @@ export type PanelsRoadmap = {
 }
 /** The board: every valid roadmap, `default` first, and the invalid roadmap files by path. */
 export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[] }
-/** One change of `change-loop.mjs state --change <id>` (version 1): its state and reason, its stage, phase, worktree root and branch, and its stages (`null` when they cannot be read). */
+/** One change of `change-loop.mjs state --change <id>` (version 1): its state and reason, its stage, phase, worktree root and branch, its stages (`null` when they cannot be read) and each stage's result (`null` when the state carries none: a board row, or an older devkit-openspec). */
 export type PanelsState = {
   change: string
   state: string
@@ -43,10 +43,10 @@ export type PanelsState = {
   root: string | null
   branch: string | null
   stages: string[] | null
+  stageResults: PanelsStageResult[] | null
 }
-/** One stage of `flow-check.mjs <id> --json` (version 1). */
-export type PanelsFlowStage = {
-  n: number
+/** One stage's result as the state command prints it in `stageResults` (version 1), its title and reason in the call's language. */
+export type PanelsStageResult = {
   id: string
   title: string
   file: string | null
@@ -57,13 +57,6 @@ export type PanelsFlowStage = {
   skills: string[]
   reasonCode: string
   reason: string
-}
-/** `flow-check.mjs <id> --json` (version 1), the part the change panel and the stage detail draw: every stage, and the next one. */
-export type PanelsFlow = {
-  change: string
-  schema: string
-  stages: PanelsFlowStage[]
-  next: { stage: string; role: string; skills: string[]; reason: string } | null
 }
 /** One phase of `tasks.md` as `readPhases` reads it (D-3): its tasks done and total (its gate task included), its open tasks and its first gate task. */
 export type PanelsPhase = {
@@ -90,12 +83,11 @@ export type PanelsReadError = { kind: 'timeout'; seconds: number } | { kind: 'fa
 /** A read's last good answer and when it was read (D-4). */
 export type PanelsKept<T> = { at: number; value: T }
 
-/** The reads of the change the change panel shows (D-4 step 3, D-5): its state, stage results, `tasks.md` phases and proposal summary. */
+/** The reads of the change the change panel shows (D-4 step 3, D-5): its state (the stage results come in it), `tasks.md` phases and proposal summary. */
 export type PanelsChange = {
   id: string
   isSession: boolean
   state?: PanelsKept<PanelsState>
-  flow?: PanelsKept<PanelsFlow>
   phases?: PanelsPhases
   summary?: string
 }

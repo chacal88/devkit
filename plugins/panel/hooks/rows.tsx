@@ -32,7 +32,8 @@ export type Press = { key: string; action: Action }
 /**
  * One row of a screen. `title` the title bar with its button; `caption` a dim line; `text` a body line; `heading` a left and a right
  * text (a pill, or a press); `line` a glyph, a text, a right text, a line under it and the stage marks, on a tint when it is acting,
- * its text a press or plain (no link: the pane draws no Link, D-20); `markdown` a document's text, drawn with the Markdown element;
+ * its text a press or plain (no link: the pane draws no Link, D-20), and, under a card of this clone, its `machine` row: the machine's
+ * name and, with `open`, a plain button that shows that change's panel; `markdown` a document's text, drawn with the Markdown element;
  * `wagons` chips in a wrapping row; `bar` a share done as two Boxes, with its label; `code` a command; `box` rows on the Now box's
  * tint; `space` a divider of `rows` rows; `foot` the footer.
  */
@@ -53,6 +54,7 @@ export type Row =
       marks?: StageMark[]
       tint?: boolean
       press?: Press
+      machine?: { text: string; open?: { label: string; press: Press } }
     }
   | { kind: 'markdown'; key: string; text: string }
   | { kind: 'wagons'; key: string; chips: string[] }
@@ -98,7 +100,7 @@ const rowText = (row: Row): string[] => {
     }
     case 'line': {
       const head = `${row.glyph === undefined ? '' : `${row.glyph.char} `}${row.text}${row.right === undefined ? '' : ` · ${row.right}`}`
-      return [head, ...(row.sub === undefined ? [] : [`  ${row.sub}${row.time === undefined ? '' : ` · ${row.time.text}`}`]), ...(row.marks === undefined || row.marks.length === 0 ? [] : [`  ${marksText(row.marks)}`])]
+      return [head, ...(row.sub === undefined ? [] : [`  ${row.sub}${row.time === undefined ? '' : ` · ${row.time.text}`}`]), ...(row.marks === undefined || row.marks.length === 0 ? [] : [`  ${marksText(row.marks)}`]), ...(row.machine === undefined ? [] : [`  ${row.machine.text}${row.machine.open === undefined ? '' : ` · ${row.machine.open.label}`}`])]
     }
     case 'wagons':
       return [row.chips.join(' · ')]
@@ -198,6 +200,7 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
         const isTint = row.tint === true
         const onTint = isOnTint || isTint
         const press = row.press
+        const open = row.machine?.open
         // the line's text: a press (a change, the stage detail, a document) or plain text
         const label =
           press !== undefined ? (
@@ -239,6 +242,14 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
                     {MARK_GLYPH[run.mark].repeat(run.n)}
                   </Text>
                 ))}
+              </Box>
+            )}
+            {row.machine !== undefined && (
+              <Box key={`${key}:machine`} flexDirection="row" columnGap={1} paddingLeft={2} width="100%" minWidth={0}>
+                <Text size="caption" wrap="wrap" {...dim(onTint)}>
+                  {row.machine.text}
+                </Text>
+                {open !== undefined && <Button key={open.press.key} plain label={open.label} onPress={() => onPress(open.press)} />}
               </Box>
             )}
           </Box>

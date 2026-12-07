@@ -1,0 +1,86 @@
+start plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs
+✔ delivery-train AC-4: one departure cuts train/<n>, joins in order, renumbers on the train only, opens one pull request; a second request starts none (4268.642103ms)
+✔ delivery-train AC-4: the boarding order is the time of the newest review commit, ties by pull request number, an archive by its head (3197.27709ms)
+✔ delivery-train P9 boarded set: a change that is not boarded, a train head and a branch of two change names are left out (2748.692815ms)
+✔ delivery-train P9 boarded set: a branch whose name holds two active change ids and equals neither is skipped and listed; the id equal to the last segment wins (1375.537455ms)
+✔ delivery-train AC-5: the suite runs once at the train's head, into the record committed on the train branch (1974.596969ms)
+✔ delivery-train AC-7: two changes that pass alone and fail together: the later leaves with the failure, the rest departs after one more run (2193.614759ms)
+✔ delivery-train P8: a culprit first with a green base leaves red and the others depart (2293.050395ms)
+✔ delivery-train P8: a culprit first with a red base blocks, nobody leaves and nothing is created (2096.200097ms)
+✔ delivery-train P8: a train that empties leaves every change with its failure, writes its record outside the checkout and creates no train branch (5002.980195ms)
+✔ train-empty-failure-text AC-4: a train emptied only by a conflict writes its record, and its left entry carries no failure (1072.598531ms)
+✔ delivery-train AC-8: a release-only conflict is resolved by rule; a product conflict takes the change off with its path (3070.555195ms)
+✔ delivery-train AC-8: a conflict between two boarded changes names the one that came later, and the train still runs the suite once (1971.371675ms)
+✔ delivery-train AC-4: nothing boarded creates nothing; a project without the key is blocked; a closed train is not under way (296.73458ms)
+✔ delivery-train P9 depart: the train after a merged one takes the next number, counting branches and records (1049.365273ms)
+✔ delivery-train P9 depart: the train branch tracks origin/<base>, so git branch -d accepts it once the base holds the merged train (1322.504654ms)
+✔ delivery-train P9 depart: a lock younger than six hours stops the departure and names the file; one older is taken over and released (1427.792608ms)
+✔ delivery-train P9 depart: GitHub silent fails the departure with the error, and the lock is released (215.452559ms)
+✔ delivery-train draft T16: a draft change and a draft archive are skipped with the reason; a ready one departs alone (2755.996106ms)
+✔ delivery-train draft T17: one pair takes a pull request off; the train joins the others and the record holds the held row (1758.698047ms)
+✔ delivery-train draft T18: two pairs, an archive among them, are held with their own reasons in boarding order (2738.397928ms)
+✔ delivery-train draft T19: --leave of a number outside the boarded set, or of a skipped draft, is refused and nothing is built (6791.333647ms)
+✔ delivery-train draft T20: every boarded pull request held empties the train with no worktree and no run, and they stay boarded (3983.234118ms)
+✔ delivery-train draft T21: held plus every other red empties the train, and the stay sentence names the held only (1722.498224ms)
+✔ train-failure-record AC-1 AC-2 a red leaver's record names its failing tests and the record's commit adds their TAP files (2201.092189ms)
+✔ train-failure-record AC-1 the named tests are those of the smallest red prefix's run (4156.022696ms)
+✔ train-failure-record AC-1 held: a held entry beside a red leaver, both in Left, a failure section and TAP files for the red one only (2897.107302ms)
+✔ train-failure-record AC-7 tests: past 50 failing tests the record names 50 and counts the rest (2140.831935ms)
+✔ train-failure-record AC-7 error: an error over 20 lines keeps 20 and says how many lines were left out (2180.279106ms)
+✔ train-failure-record AC-7 tap bytes: a TAP file over 256 KB is cut at a line start and the record marks it cut (2532.58571ms)
+✔ train-failure-record AC-7 tap files: past 20 failing files 20 TAP files are kept and the rest are named (2373.784293ms)
+✔ train-failure-record AC-7 size: two leavers past 40000 characters name tests while the text fits and count the rest per leaver (3840.012298ms)
+✔ train-failure-record AC-8 no report: the tail only, and the train branch holds no folder (2180.041094ms)
+✔ train-failure-record AC-8 other part: a red part after a green report keeps the tail only (2406.412875ms)
+✔ train-failure-record AC-8 unread: a report the departure cannot read is named with its reason and the result is that of no report (2795.560901ms)
+✔ train-failure-record AC-8 green: a green run whose report names a failing test counts as passed (1921.626291ms)
+✔ train-failure-record AC-3 emptied: an emptied train keeps its leavers' TAP files beside its record, with no commit and the root status unchanged (2364.615669ms)
+✔ train-failure-record AC-3 replaced: the next empty departure of the same number replaces the folder (2783.522761ms)
+✔ train-failure-record AC-3 none kept: an empty departure that keeps no TAP file removes the folder of its number (1976.86347ms)
+✔ train-failure-record AC-3 held only: a train emptied by held entries only removes a stale folder of its number and makes none (1727.739739ms)
+✔ train-failure-record AC-3 conflict only: a train emptied by a conflict only removes a stale folder of its number and makes none (1414.82075ms)
+✔ train-failure-record AC-3 held and red: a train emptied by a held entry and a red leaver keeps the red one's TAP files only (1774.290464ms)
+✔ train-failure-record AC-3 drafts only: a departure that boards only drafts ends nothing and leaves devkit-trains as it was (1549.907381ms)
+✔ train-failure-record AC-4 report: a red base writes its record outside the checkout with its failing tests and TAP files, and the reply names it (2123.37465ms)
+✔ train-failure-record AC-4 no report: a red base with no report writes the tail only and removes a stale folder of its number (2111.656916ms)
+✔ train-failure-record AC-4 earlier entries: a red base after held, conflicted and earlier red entries lists none of them and keeps the base's TAP files only (4267.261107ms)
+✔ train-failure-record AC-10 a departure on devkit's own runner names the failing test and keeps its file's TAP (2854.603135ms)
+✔ train-failure-record AC-2 long path: a failing file whose TAP name passes 200 bytes is committed under its 200-byte hashed name and the train departs (2304.102751ms)
+✔ train-failure-record AC-8 copy error: a departure whose TAP folder path is held by a file names the failing file as not kept and departs (2347.024533ms)
+✔ train-failure-record AC-2 archive: an archive taken off red keeps its TAP files under the prefix archive-<id> (2432.422859ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 49
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119158.503616
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs: pass 119.2s
+pass 119.2s plugins/openspec/hooks/delivery-train-depart.test.mjs
+suite: 1 files, 49 tests, 49 pass, 0 fail, 119.2s, concurrency 6
+	Command being timed: "env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs"
+	User time (seconds): 67.06
+	System time (seconds): 55.37
+	Percent of CPU this job got: 102%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:59.31
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 87512
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 11
+	Minor (reclaiming a frame) page faults: 9500109
+	Voluntary context switches: 97970
+	Involuntary context switches: 7285
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 413624
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+ 15:04:34 up 4 days,  4:18,  6 users,  load average: 1.73, 2.29, 3.50
