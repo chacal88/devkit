@@ -159,7 +159,7 @@ unedited `deliver-check-items.test.mjs` cover it. (3) The compozy fixture reads 
   plugins/openspec/hooks/change-loop-compozy-record.test.mjs
   plugins/openspec/hooks/change-loop-guard-modes.test.mjs
   plugins/openspec/hooks/deliver-check-items.test.mjs` exits 0. All saved in `proof/greps.txt`.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green
   (AC-2, AC-3); its output saved as `proof/gate-phase-1.txt`, and its `tier: direct`, `selected` and
   `suite:` lines are its own `pass` row in `evidence.md`.
 
@@ -180,7 +180,7 @@ unedited `deliver-check-items.test.mjs` cover it. (3) The compozy fixture reads 
   plugins/openspec/hooks/change-loop-compozy.test.mjs` ends `# exit 0` with one test passing, saved in
   `proof/compozy-test.txt`; `git diff -U0` of the file shows added lines only, except the import list from
   `./change-loop-fixtures.mjs`, which changes only to add `PR_CONFIG`.
-- [ ] 2.4 The scope proof (AC-3): `git diff --name-only origin/main -- . ':(exclude)openspec/changes'`
+- [x] 2.4 The scope proof (AC-3): `git diff --name-only origin/main -- . ':(exclude)openspec/changes'`
   and `git status --short`, saved with their commands in `proof/scope.txt`. Check: the paths listed are
   exactly the seven files named at the top of this plan; the three unedited test files of AC-3 are not
   among them.
