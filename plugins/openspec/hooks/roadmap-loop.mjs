@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -2816,26 +2816,37 @@ function nextCmd(args, ctx) {
   return { code: 0, stdout: `${decisionText(decision)}${decisionJson(decision)}`, stderr: '' };
 }
 
-// The state entry of each change of this clone as `change-loop.mjs state` prints it (one `stateEntries` call, ADR 0017 decision 1), keyed by
-// change id, each with its folder left out (`root` null: a path of this machine is no path on the machine that reads it). The state command
-// fails as a whole when one change cannot be read; that gives an empty map, so every `state` of the probe's answer is null (D-1).
-function probeStates(ctx, lang) {
+// The state entry of the changes this machine holds, as `change-loop.mjs state` prints it, keyed by change id, each with its folder left out
+// (`root` null: a path of this machine is no path on the machine that reads it). A change is held when `claims` (the `remoteClaims` answer)
+// names this machine for it, or when a run file of this clone's `occupied` holds its place (read once, by `ctx.runIndex`; a throw reads as no
+// place held). `ids` are the changes `statusJson` prints; with none held no call is made. The held ids go to ONE `stateEntries` read in one
+// `try`: the state command fails as a whole when one of them cannot be read, and then the map is empty, so every `state` of the answer is
+// null (change-state-other-machine D-1, ADR 0017 decision 1).
+function probeStates(ctx, lang, { start, claims, ids }) {
+  const held = new Set();
   try {
-    return new Map(stateEntries(ctx.cwd, { lang, env: ctx.env, openspec: ctx.openspec, gh: ctx.gh }).map((e) => [e.change, { ...e, root: null }]));
+    for (const e of ctx.runIndex(start)) for (const id of Object.keys(e.run.occupied ?? {})) held.add(id);
+  } catch { /* the run files cannot be read: only the claimed side selects */ }
+  const selected = ids.filter((id) => claims.claims.get(id)?.machine === thisMachine() || held.has(id));
+  if (!selected.length) return new Map();
+  try {
+    return new Map(stateEntries(ctx.cwd, { ids: selected, lang, env: ctx.env, openspec: ctx.openspec, gh: ctx.gh }).map((e) => [e.change, { ...e, root: null }]));
   } catch {
     return new Map();
   }
 }
 
 // `status --json` (D-6): what another machine's probe prints, one object with every unfinished change of this clone, its place in words, its
-// icon, whether it waits for a place and its state entry (`state`, null when it cannot be read; change-state-other-machine D-1). It reads no
-// roadmap and no run file, probes nothing and writes nothing; the claims are read once.
+// icon, whether it waits for a place and its state entry (`state`: the entry of a change this machine claims or holds a place for, null for
+// any other and when the states cannot be read; change-state-other-machine D-1). It reads the run files only for the places held here
+// (`probeStates`), writes nothing and probes nothing; the claims are read once.
 function statusJson(ctx, opts) {
   const lang = normalizeLang(opts.value['--lang']);
   const start = rootOf(ctx.cwd);
   const claims = remoteClaims(start, { env: ctx.env, gh: ctx.gh });
-  const states = probeStates(ctx, lang);
-  const changes = unfinished(start, { env: ctx.env, gh: ctx.gh }).map((u) => {
+  const listed = unfinished(start, { env: ctx.env, gh: ctx.gh });
+  const states = probeStates(ctx, lang, { start, claims, ids: listed.map((u) => u.id) });
+  const changes = listed.map((u) => {
     const entry = { id: u.id, where: '', icon: null, waitsForPlace: false };
     try { entry.where = whereOf(u, u.id, { lang, env: ctx.env, openspec: ctx.openspec, gh: ctx.gh }); } catch { /* a change that cannot be read has no place in words */ }
     try {
@@ -3200,7 +3211,7 @@ function failure(argv, e) {
   return { code: 3, stdout: `${JSON.stringify({ version: 1, error: message, reply })}\n`, stderr: `roadmap-loop: ${message}\n` };
 }
 
-const contextOf = ({ env = process.env, cwd = process.cwd(), stdin = '', openspec, gh, load, sleep, lockSleep, ssh } = {}) => ({ env, cwd, stdin, openspec, gh, sleep, lockSleep, ssh, load: load ?? (() => readLoad()) });
+const contextOf = ({ env = process.env, cwd = process.cwd(), stdin = '', openspec, gh, load, sleep, lockSleep, ssh, runIndex = runIndexOf } = {}) => ({ env, cwd, stdin, openspec, gh, sleep, lockSleep, ssh, runIndex, load: load ?? (() => readLoad()) });
 
 // Runs the command: { code, stdout, stderr }. `wait` and `hold` sleep, so they run through `runCommand`.
 export function main(argv, opts = {}) {

@@ -70,7 +70,7 @@ task with `git status --short`.
   the changes outside the roadmaps" and "The JSON board lists the unfinished changes no roadmap lists"
   until the sibling's archive (Workflow follow-up). `python3 scripts/check.py`: exit 0, `all checks
   passed`.
-- [ ] 1.2 Write the openspec tests of design.md's table: J1 to J8 and C1 to C4 in
+- [x] 1.2 Write the openspec tests of design.md's table: J1 to J8 and C1 to C4 in
   `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs`; B1 to B9, O1 and the comment edits E2
   and E3 in `plugins/openspec/hooks/roadmap-board.test.mjs`; the edit E1 in
   `plugins/openspec/hooks/roadmap-named.test.mjs` (AC-1 to AC-4). K1 to K4 and K8 are not edited.
@@ -111,7 +111,7 @@ task with `git status --short`.
   board does not read an older answer as D-3 says (stop the change: a defect outside this plan). C3 is
   never moved to the expected-red list, since 1.4's check (the command of 1.3 passes) would then fail
   whatever 1.4 edits.
-- [ ] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
+- [x] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
   `stateEntries` and `runIndexOf` in the import lists, `probeStates`, `statusJson`'s `state`, the exported `remoteStateOf`
   and `rowStateOf` (its fourth parameter `local`, design D-2), `boardJsonOf`'s state through
   `rowStateOf`, every row of the merged `outsideJsonOf` through `rowStateOf` with `local =
@@ -134,7 +134,7 @@ task with `git status --short`.
   "stateEntries(" plugins/openspec/hooks/roadmap-loop.mjs` prints one call, inside `probeStates`, with
   `ids`; `grep -n "function remoteStateOf\|function rowStateOf\|function probeStates"
   plugins/openspec/hooks/roadmap-loop.mjs` prints one line each.
-- [ ] 1.5 `docs/openspec-flow.md` lines 328 ("Other machines") and 362 ("What it reads"), as design.md D-9
+- [x] 1.5 `docs/openspec-flow.md` lines 328 ("Other machines") and 362 ("What it reads"), as design.md D-9
   says (AC-1, AC-2). Reopened 2026-12-07: line 328's sentence written in `9a588c5c` says each machine's
   answer carries "each of its changes' state entry", which the revised rule makes untrue; it becomes the
   sentence of design.md D-9. Line 362 stands. Check: `python3 scripts/check.py` passes; `git diff
