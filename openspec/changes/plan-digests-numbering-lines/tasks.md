@@ -71,13 +71,13 @@ canonical spec or doc is edited (D-8, D-10). Record the machine's load next to e
 
 ## 2. Validation and evidence
 
-- [ ] 2.1 Conductor: merge the base before the last verification. When
+- [x] 2.1 Conductor: merge the base before the last verification. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise commit the
   phase-1 work, run `git merge --no-ff origin/main` and, when it brings a change to a file design D-6
   names, edit `proposal.md` and `tasks.md` in the same commit (CLAUDE.md) and run the gate of 1.4
   again. Done when the `merge-base` command exits 0 and
   `openspec validate plan-digests-numbering-lines --type change --strict` passes.
-- [ ] 2.2 Run the touched test file alone, on the fake git and once on real git with no other test
+- [x] 2.2 Run the touched test file alone, on the fake git and once on real git with no other test
   run on the machine:
   `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs`
   and
@@ -87,9 +87,9 @@ canonical spec or doc is edited (D-8, D-10). Record the machine's load next to e
   `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
   saved to `proof/alone-unselected.txt`. Check: each output ends with `# fail 0`; the first two name
   R1 to R7 and F1 to F4 as passing.
-- [ ] 2.3 Check that no ADR, canonical spec, doc or test map changed:
+- [x] 2.3 Check that no ADR, canonical spec, doc or test map changed:
   `git diff --stat origin/main -- docs scripts/test-map.json openspec/specs` prints nothing.
-- [ ] 2.4 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate plan-digests-numbering-lines --type change --strict`
+- [x] 2.4 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check && claude plugin validate . && openspec validate plan-digests-numbering-lines --type change --strict`
   green, its output saved to `proof/gate-own.txt` with the `selected` and `suite:` lines of the
   `test-suite.mjs` run; AC-1, AC-2, AC-3, AC-4, AC-5.
 
