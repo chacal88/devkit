@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, copyFileSync, existsSync, readFileSync, readdirSync, symlinkSync, realpathSync, rmSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -846,6 +846,82 @@ test('suite-socket-path AC-4 a TMPDIR of exactly the longest base keeps the run 
   } finally {
     cleanup();
   }
+});
+
+// ---------------------------------------------------------------- suite-tmpdir-nested-root: the nested run roots
+// Invariant: the bytes a nested run adds under a file's TMPDIR are the parts `start()` of this file and the nested script give it
+// (the /devkit-b-XXXXXX base and the run root's name), so the longest real folder that leaves room for it is 12 bytes up to 100 files.
+// Layer: scripts/test-suite.mjs#nestedTmpLimit and its constants. Suite: test-suite.test.mjs.
+test('suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file\'s own nested runs take', () => {
+  assert.equal(suiteScript.NESTED_BASE_BYTES, Buffer.byteLength('/' + basename(tmpFolder('devkit-b-'))));
+  assert.equal(suiteScript.nestedTmpLimit(1), 12);
+  assert.equal(suiteScript.nestedTmpLimit(100), 12);
+  assert.equal(suiteScript.nestedTmpLimit(101), 11);
+  assert.equal(
+    suiteScript.nestedTmpLimit(1) + suiteScript.RUN_ROOT_NAME_BYTES + suiteScript.placeBytes(1) + suiteScript.NESTED_RUN_ROOT_BYTES,
+    suiteScript.runRootLimit(1),
+  );
+});
+
+// Invariant: the nested limit is in bytes and inclusive: 12 bytes fit, 13 do not, a non-ASCII byte counts as its bytes.
+// Layer: scripts/test-suite.mjs#nestedRunRootFits. Suite: test-suite.test.mjs.
+test('suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts', () => {
+  for (const fileCount of [1, suiteFiles(REPO_ROOT).length]) {
+    assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(11), fileCount), true, `11 characters, ${fileCount} files`);
+    assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(12), fileCount), false, `12 characters, ${fileCount} files`);
+    assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(9), fileCount), true, `12 bytes, ${fileCount} files`);
+    assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(10), fileCount), false, `13 bytes, ${fileCount} files`);
+  }
+});
+
+// Invariant: the warning is one line naming the folder, its bytes, the limit and "shorten TMPDIR", printed only for a long folder
+// when a nesting file is chosen. Layer: scripts/test-suite.mjs#nestedRunRootLine. Suite: test-suite.test.mjs.
+test('suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, its bytes, the limit and shorten TMPDIR, only for a long folder with a nesting file', () => {
+  const [nesting] = suiteScript.NESTING_FILES;
+  const chosen = [nesting, `${HOOKS}/a${TEST_EXT}`];
+  const line = suiteScript.nestedRunRootLine({ runRoot: '/var/tmp/devkit-suite/devkit-suite-abcdef', chosen, fileCount: 2 });
+  assert.equal(typeof line, 'string');
+  assert.ok(line.startsWith('nested run root: TMPDIR /var/tmp/devkit-suite takes 21 bytes, over 12, '), line);
+  assert.ok(line.endsWith('shorten TMPDIR to 12 bytes or fewer'), line);
+  assert.equal(line.includes('\n'), false, 'one line');
+  assert.equal(suiteScript.nestedRunRootLine({ runRoot: '/var/tmp/ds/devkit-suite-abcdef', chosen, fileCount: 2 }), null, '11 bytes fit');
+  assert.equal(suiteScript.nestedRunRootLine({ runRoot: '/var/tmp/d12/devkit-suite-abcdef', chosen, fileCount: 2 }), null, '12 bytes fit');
+  assert.equal(
+    suiteScript.nestedRunRootLine({ runRoot: '/var/tmp/devkit-suite/devkit-suite-abcdef', chosen: [`${HOOKS}/a${TEST_EXT}`], fileCount: 2 }),
+    null,
+    'no nesting file chosen',
+  );
+});
+
+// Invariant: the warning is a print only: with a long TMPDIR and the nesting file it is printed once, and the exit code and the run root's
+// base are those of a run without it; a selection without the nesting file prints none. Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
+test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else', async () => {
+  const root = tree({ [`${HOOKS}/test-suite${TEST_EXT}`]: probe(), [`${HOOKS}/a${TEST_EXT}`]: probe() });
+  const base = tmpFolder('devkit-b-');
+  const real = realpathSync(base);
+  assert.ok(Buffer.byteLength(real) > 12, `this test needs a real TMPDIR over 12 bytes, as the suite's own runs have; the nested run root line names that need: ${real}`);
+  assert.equal(runParent(base, 2), real, 'the run root stays under the base');
+  const first = await run(root, [], { base });
+  assert.equal(first.code, 0, either(first));
+  const lines = first.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
+  assert.equal(lines.length, 1, first.stdout);
+  assert.ok(lines[0].startsWith(`nested run root: TMPDIR ${real} takes `), lines[0]);
+  assert.deepEqual(runRootLines(first), []);
+  assert.deepEqual(readdirSync(base), []);
+  const second = await run(root, [`${HOOKS}/a${TEST_EXT}`], { base });
+  assert.equal(second.code, 0, either(second));
+  assert.equal(second.stdout.split('\n').some((line) => line.startsWith('nested run root: ')), false, second.stdout);
+  assert.deepEqual(runRootLines(second), []);
+});
+
+// Invariant: CONTRIBUTING.md states the number the script computes and names the line. Layer: the text of CONTRIBUTING.md. Suite: test-suite.test.mjs.
+test('suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line', () => {
+  const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+  const paragraph = contributing.split('\n\n').find((part) => part.includes('so the run root takes at most 71'));
+  assert.ok(paragraph, 'no paragraph holds the run root limit');
+  assert.ok(paragraph.includes(`${suiteScript.nestedTmpLimit(suiteFiles(REPO_ROOT).length)} bytes`), 'the nested limit in bytes');
+  assert.ok(paragraph.includes('`nested run root:`'), 'the line');
+  assert.ok(paragraph.includes('/var/tmp/ds'), 'the short TMPDIR for gate runs');
 });
 
 // ---------------------------------------------------------------- selective-tests-by-map-2: the selection (D-5)

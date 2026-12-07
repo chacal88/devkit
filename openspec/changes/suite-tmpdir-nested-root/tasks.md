@@ -122,27 +122,27 @@ mitigation: T-1 pins `nestedTmpLimit(101) === 11` and the retro adds a line when
 
 ## 1. The nested run root warning
 
-- [ ] 1.1 The base greps of H-5, run again on the working tree: `grep -n "runRootLines\|startsWith('run root: ')"
+- [x] 1.1 The base greps of H-5, run again on the working tree: `grep -n "runRootLines\|startsWith('run root: ')"
   plugins/openspec/hooks/test-suite.test.mjs`, `grep -rn "test-suite\${TEST_EXT}\|hooks/test-suite.test.mjs'"
   plugins/openspec/hooks/*.mjs`, `grep -rln "test-suite.mjs" plugins scripts --include=*.mjs | grep -v
   "\.test\.mjs$"` and `grep -rn "CONTRIBUTING" plugins/openspec/hooks/*.test.mjs`, saved with their
   commands in `proof/greps.txt`. Check: every hit is one H-5 names; a hit it does not name stops the
   phase and goes back to the planner.
-- [ ] 1.2 Red: the tests T-1 to T-5 of H-3 in `plugins/openspec/hooks/test-suite.test.mjs` (AC-1, AC-2,
+- [x] 1.2 Red: the tests T-1 to T-5 of H-3 in `plugins/openspec/hooks/test-suite.test.mjs` (AC-1, AC-2,
   AC-3), then `node scripts/test-suite.mjs --test-name-pattern="^suite-tmpdir-nested-root "
   plugins/openspec/hooks/test-suite.test.mjs` saved as `proof/red.txt`. Check: the run exits 1, its
   output names T-1 to T-5 each as failing (the functions are undefined, no line is printed, the paragraph
   lacks the sentence) and no other test of the file fails.
-- [ ] 1.3 The constants and functions of H-2 in `scripts/test-suite.mjs`: `NESTED_BASE_BYTES`,
+- [x] 1.3 The constants and functions of H-2 in `scripts/test-suite.mjs`: `NESTED_BASE_BYTES`,
   `NESTED_RUN_ROOT_BYTES`, `NESTING_FILES`, `placeBytes` (and `runRootLimit` calling it),
   `nestedTmpLimit`, `nestedRunRootFits` (AC-1). Check: `node scripts/test-suite.mjs
   --test-name-pattern="^suite-tmpdir-nested-root AC-1 |^suite-socket-path AC-4 "
   plugins/openspec/hooks/test-suite.test.mjs` exits 0 with T-1, T-2 and the `runRootLimit` tests passing.
-- [ ] 1.4 `nestedRunRootLine` and the two lines of `main()` of H-2, and the clause of the script's header
+- [x] 1.4 `nestedRunRootLine` and the two lines of `main()` of H-2, and the clause of the script's header
   comment (AC-2). Check: `node scripts/test-suite.mjs --test-name-pattern="^suite-tmpdir-nested-root AC-2
   |^suite-socket-path " plugins/openspec/hooks/test-suite.test.mjs` exits 0 with T-3, T-4 and every
   `suite-socket-path` test passing.
-- [ ] 1.5 The sentence of H-4 in `CONTRIBUTING.md` line 62, in the same paragraph (AC-3). Check: `node
+- [x] 1.5 The sentence of H-4 in `CONTRIBUTING.md` line 62, in the same paragraph (AC-3). Check: `node
   scripts/test-suite.mjs --test-name-pattern="^suite-tmpdir-nested-root AC-3 |^suite-speed AC-[78] |^selective-tests-by-map-2 AC-5 T-30 "
   plugins/openspec/hooks/test-suite.test.mjs` exits 0, and `python3 scripts/check.py` prints `all checks
   passed`.
