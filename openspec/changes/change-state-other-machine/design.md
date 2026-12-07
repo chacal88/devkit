@@ -3,36 +3,62 @@
 Change: `change-state-other-machine` · Date: 2026-12-06 · Owner: Kaue (chacal88) · PRD / tech spec:
 n/a (`requirements.md`, `proposal.md`, `specs/roadmap-coordination/spec.md`,
 `specs/devkit-panel/spec.md`, `release.md`, `decisions.md`). Plan base: `57d1def4` on `main` `39087e63`.
-Line numbers below are those of the plan base; the merge of task 1.1 moves them, and the implementer
-re-locates each edit by its function name.
+Task 1.1 merged `origin/main` `64de2284` (train 82, `board-change-outside-roadmaps` included, PR 381) into
+this branch: merged head `23d7bd2c`. Line numbers below are those of the merged head; the implementer
+still re-locates each edit by its function name.
 
 ## Context
 
-Another machine is asked once per board read: `askMachines` (`roadmap-loop.mjs` line 674) sends
-`machine-probe.mjs` over SSH (`askMachine`, line 150), which runs the installed pack's `roadmap-loop.mjs
-status --json --lang <l>` in the machine's folder and prints its object. `statusJson` (line 2485) builds
+Another machine is asked once per board read: `askMachines` (`roadmap-loop.mjs` line 696) sends
+`machine-probe.mjs` over SSH (`askMachine`, line 151), which runs the installed pack's `roadmap-loop.mjs
+status --json --lang <l>` in the machine's folder and prints its object. `statusJson` (line 2799) builds
 that object: `{ version: 1, machine, changes: [{ id, where, icon, waitsForPlace }] }`, one entry per
 unfinished change of the clone, from `whereOf` and `nextAction`. The answer lands in `f.machines[i].changes`
-(`answered: false` and `changes: []` for a machine that did not answer), which `entriesOf` (line 211, the
-`elsewhere` branch, line 222) reads for the text board's `where`.
+(`answered: false` and `changes: []` for a machine that did not answer), which `entriesOf` (line 212, the
+`elsewhere` branch, line 223) reads for the text board's `where`.
 
-The JSON board puts a state entry on each in-progress row through `boardJsonOf`'s `stateOf` (line 506):
+The JSON board puts a state entry on each in-progress row through `boardJsonOf`'s `stateOf` (line 508):
 `stateEntryOf(f.actions[id], f.stateFacts[id], { lang })` when `p.machine === null`, else `null`. ADR 0042
 decision 2 wrote that rule ("`null` when ... the row is open on another machine") and its consequence
-accepted the gap ("the probe's object, out of scope"). `change-state-stage-results` (merged) added
-`stageResults` to the state command's entry and kept it off the board's rows (ADR 0053 decision 1).
+accepted the gap ("the probe's object, out of scope"). `change-state-stage-results` (archived
+2026-12-06) added `stageResults` to the state command's entry and kept it off the board's rows (ADR 0053
+decision 1).
+
+`board-change-outside-roadmaps` (merged in train 82, archive pending) added the board's top-level
+`outside` key. `statusBoard` (line 2851) reads the first roadmap's facts with `outside: true`
+(`collectRoadmap`'s `outsideFacts`, line 843: `{ actions, stateFacts, phases }` of each unfinished change
+no roadmap lists) and calls `outsideJsonOf(first, { listed, remote: shared.outsideClaims.claims })`
+(line 2870). `outsideJsonOf` (line 545) builds two kinds of row:
+
+- `own`, the changes of this clone (line 548): `{ id, machine: null, phases, state }`, `state` built
+  inline by `stateEntryOf(read.actions[id], read.stateFacts[id], { lang })` from `f.outsideFacts`
+  (line 550), null when either is missing;
+- `far`, the claims on `origin` (`sharedReads`' `outsideClaims`, line 715, read from the remote-tracking
+  refs only) that were read here, that no roadmap lists and that are no row or unfinished change of this
+  clone (line 553): `{ id, machine: c.machine ?? null, phases: null, state: null }`, so the machine its
+  claim names is carried and the state is always null.
+
+The `first` facts `outsideJsonOf` receives come from `collectRoadmap`, which returns `machines: asked`
+(line 868), `asked` being `shared.asked`, the one `askMachines` call of `sharedReads` (line 716). So at
+that call site `f.machines` holds every listed machine's answer, the same one the in-progress rows read:
+no edit of `statusBoard`, `sharedReads` or `collectRoadmap` is needed for the `outside` rows to read it.
 
 The state command's entries are built by `stateEntries(cwd, { id, lang, env, openspec, gh })`
-(`change-loop.mjs` line 2306, already exported): every unfinished change and every id a run file names,
+(`change-loop.mjs` line 2324, already exported): every unfinished change and every id a run file names,
 in id order, each through `stateEntryOf(..., { stageResults: true })`; it throws when one id cannot be
 read.
 
-In the pane, `inProgressRows` (`plugins/panel/hooks/roadmap-panel.ts` line 106) returns for a row with
-`machine !== null` one bare line (glyph, id, `sub: where`) and reads nothing else (lines 115 to 118).
-`model.ts`'s `inProgressOf` (line 78) already parses any row's `state`. `register.tsx`'s `rowStatesOf`
-(line 111) puts only rows with `machine === null` into the pane's `states` map, and every figure reads
-that map: `firstWaiting` and `nowBox` (`roadmap-panel.ts` lines 61 and 74), `owedIds`, `actingCount` and
-`boardCounts` (`model.ts` lines 152, 162, 174), and the band (`band.tsx` line 38).
+In the pane, `inProgressRows` (`plugins/panel/hooks/roadmap-panel.ts` line 107) returns for a row with
+`machine !== null` one bare line (glyph, id, `sub: where`) and reads nothing else (lines 116 to 119). The
+sibling's `outsideRows` (line 202) draws each `outside` row through `inProgressRows` under the key prefix
+`outside`. `model.ts`'s `inProgressOf` (line 78) already parses any row's `state`, and `parseBoard`
+(line 98) reads `outside` with it. `register.tsx`'s `rowStatesOf` (line 111) puts only rows with
+`machine === null` into the pane's `states` map, the board's in-progress rows and then (line 115) the
+`outside` rows, and every figure reads that map: `firstWaiting` and `nowBox` (`roadmap-panel.ts` lines 62
+and 75), `owedIds`, `actingCount`, `boardCounts` and the sibling's `owesCounts` (`model.ts` lines 152,
+162, 174, 185), and the band (`band.tsx` line 38). `owesCounts` adds each `outside` row by
+`whoActs(states[id])`: one waiting for the owner to `you`, any other (a row on another machine included,
+since the map never holds it) to `agents`.
 
 ## Decisions
 
@@ -45,9 +71,11 @@ function in `roadmap-loop.mjs`, beside `statusJson`:
   A2); on any throw, an empty `Map`.
 - `statusJson` calls it once, before its loop, and sets `entry.state = states.get(u.id) ?? null` after
   the existing `try` blocks. The listing's other ids (a run file's starts or declared ends that are not
-  unfinished changes) are not printed: `changes` keeps today's ids and order.
-- `stateEntries` is added to the import list from `./change-loop.mjs` (line 49); `change-loop.mjs` is not
-  edited.
+  unfinished changes) are not printed: `changes` keeps today's ids and order. A change of that clone that
+  no roadmap lists is an unfinished change there, so it is printed with its `state` like any other (the
+  `outside` rows of D-2 read it).
+- `stateEntries` is added to the import list from `./change-loop.mjs` (lines 49 to 53); `change-loop.mjs`
+  is not edited.
 
 One call means a change that cannot be read makes every `state` of that answer `null` (the state
 command fails as a whole the same way); `where`, `icon` and `waitsForPlace` keep their own per-change
@@ -66,28 +94,49 @@ D-2).
   c.id === id)?.state`; when `isObject(s)` it returns `s` without its `stageResults` key and with `root:
   null` (every other key in the order the probe printed it), else `null`. A machine that did not answer
   has `changes: []`, an older probe prints no `state`, a probe that could not read its states prints
-  `null`: each reads `null` (AC-3). It reads the same place `entriesOf` reads `known` from (line 223);
+  `null`: each reads `null` (AC-3). It reads the same place `entriesOf` reads `known` from (line 224);
   `entriesOf` is not edited.
-- `rowStateOf(f, p, lang)`: `p.machine === null` gives today's `stateOf` value, `stateEntryOf(f.actions[p.id],
-  f.stateFacts[p.id], { lang })` when both exist, else `null` (AC-4, byte-identical); any other `p.machine`
-  gives `remoteStateOf(f, p.machine, p.id)`.
+- `rowStateOf(f, p, lang, local = f)`: `local` holds the facts of this clone's rows, `{ actions,
+  stateFacts }` (the roadmap's `f` itself by default). `p.machine === null` gives `stateEntryOf(
+  local.actions[p.id], local.stateFacts[p.id], { lang })` when `local.actions?.[p.id]` and
+  `local.stateFacts?.[p.id]` both exist, else `null` (AC-4, byte-identical to today's `stateOf` with the
+  default `local`); any other `p.machine` gives `remoteStateOf(f, p.machine, p.id)`.
 
-`boardJsonOf`'s inline `stateOf` (line 506) is replaced by `rowStateOf(f, p, lang)`; its header comment
-(lines 501 to 502) says a remote row carries its machine's answer. After the merge of
-`board-change-outside-roadmaps` (task 1.1), its `outsideJsonOf` takes each entry's state through
-`rowStateOf` too, so a change outside the roadmaps that is open on another machine follows the same rule
-with no second copy. Rejected: passing the probe's entry whole (the board's rows would carry
-`stageResults` and another machine's folder, against AC-2 and ADR 0053 decision 1); rebuilding the entry
-here from the probe's `where` and `icon` (a second builder, and no stages to draw).
+`boardJsonOf`'s inline `stateOf` (line 508) is replaced by `rowStateOf(f, p, lang)`; its header comment
+(lines 501 to 504) says a remote row carries its machine's answer.
 
-**D-3 What stays.** The text board (`boardRows`, `remoteText`, line 576), `entriesOf`, `boardPlaces`'s
-remote branch (line 456: `machine: far.machine ?? null`, so a claim with no machine name stays a row with
+The merged `outsideJsonOf` (line 545) takes every row's state through the same `rowStateOf`, with
+`local = f.outsideFacts ?? {}`; its inline `stateEntryOf` (line 550) goes, so `rowStateOf` holds the one
+`stateEntryOf` call of `roadmap-loop.mjs`:
+
+- an `own` row (`machine: null`) gets the value it gets today: the same `stateEntryOf` of
+  `f.outsideFacts`' action and run facts, null when either is missing or `outsideFacts` is absent (the
+  sibling's O-2, O-11 to O-13 hold unchanged);
+- a `far` row whose claim names a machine gets `remoteStateOf(f, c.machine, id)`: the probe's answer for
+  that id in `f.machines`, found by `host === c.machine` and then its `changes` entry by `id`, exactly as
+  an in-progress row open on another machine; null when that machine is not listed, did not answer, did
+  not list the change or printed no `state` (the sibling's O-4 and O-5, which list no machine, hold);
+- a `far` row whose claim names no machine (`machine: null`) takes the `machine === null` branch with
+  `f.outsideFacts`, which never holds its id (`far` leaves out every unfinished change of this clone, line
+  552), so its state stays null, as D-3 keeps for a roadmap line claimed with no machine name.
+
+`outsideJsonOf`'s selection and order of rows, its `phases` and its header comment's other words are
+unchanged; the comment (lines 540 to 544) says a row on another machine carries its machine's answer.
+Rejected: passing the probe's entry whole (the board's rows would carry `stageResults` and another
+machine's folder, against AC-2 and ADR 0053 decision 1); rebuilding the entry here from the probe's
+`where` and `icon` (a second builder, and no stages to draw); routing only the `far` rows through
+`rowStateOf` and keeping the inline `stateEntryOf` for the `own` rows (two copies of the local rule, and
+task 1.4's count of one `stateEntryOf(` call would fail); a second helper for the `outside` block.
+
+**D-3 What stays.** The text board (`boardRows`, `remoteText`, line 598), `entriesOf`, `boardPlaces`'s
+remote branch (line 458: `machine: far.machine ?? null`, so a claim with no machine name stays a row with
 `machine: null` and no state, as today), `askMachines`, `askMachine`, `machine-probe.mjs`, the `machines`
-setting and the claim on `origin` are not edited (A1, A5). The machines are asked once each per board
-read, as before, and no row adds an SSH call (AC-4).
+setting, the claim on `origin`, `sharedReads`, `collectRoadmap` and `statusBoard` are not edited (A1, A5).
+The machines are asked once each per board read, as before, and no row adds an SSH call (AC-4): the
+`outside` rows read the same answers.
 
 **D-4 The remote line in the pane.** In `plugins/panel/hooks/roadmap-panel.ts`, the drawing of a state
-(lines 126 to 142) moves into one helper, `stateLine(state, line, text, ctx)`, which returns the fields a
+(lines 127 to 146) moves into one helper, `stateLine(state, line, text, ctx)`, which returns the fields a
 line takes from a state: `glyph` (`◐` in `MOCK.accent` for the owner, else `MOCK.done`), `right` (the
 stage count when `stageCount` is defined and `stages` is not null), the sub text `${stage}${who}` (the
 stage title inlined with its phase when `state.phase` and `line.phases` are not null), `time` (from
@@ -101,89 +150,114 @@ stage title inlined with its phase when `state.phase` and `line.phases` are not 
   time ` · 12 min` the row draws after the sub), no `press`, no `machine`, no error line (AC-5). It reads
   `line.state` only, never the pane's `states` map.
 
+`outsideRows` (line 202) is not edited: it draws each `outside` row through `inProgressRows`, so a row of
+`outside` open on another machine draws through this branch under its `outside:line:<id>` key.
+
 The mock of these cards is `mock/in-progress-group.html`; `mockup.md` maps each of its elements (id, sub,
 stage count, dots, time, glyph, tint, absent press and absent machine row) to the field and function above.
 Card 3 (`state` null) is today's row: the tests that pin it compare against the current output and are not
-edited. Card 2b's accent moves neither the owes line nor the Now box: test S2 is that one guard.
+edited. Card 2b's accent moves neither the owes line nor the Now box: tests S2 and S7 are those guards.
 The words lead the sub so the time stays next to who acts, as on a card of this clone. The glyph and tint
 follow who acts, as on a card of this clone; the figures do not (D-5). `changePress`'s comment ("A line
-on another machine has none") and `inProgressRows`' comment (line 105) say so. No label is added: the
-words are `text.roadmap.otherMachine` and `anotherMachine`, the rest the labels a card of this clone uses.
-Rejected: the words on a machine row with no Open press (the requirements and the current spec keep a
-remote card with no machine row); a remote row in the `states` map (the Now box and the counts would
+on another machine has none", line 100) and `inProgressRows`' comment (line 106) say so. No label is
+added: the words are `text.roadmap.otherMachine` and `anotherMachine`, the rest the labels a card of this
+clone uses. Rejected: the words on a machine row with no Open press (the requirements and the current spec
+keep a remote card with no machine row); a remote row in the `states` map (the Now box and the counts would
 count it, against AC-6).
 
-**D-5 The figures stay with this clone (AC-6).** `rowStatesOf` (`register.tsx` line 111) keeps its
-`l.machine === null` filter and is not edited; `nowBox`, `firstWaiting`, `owedIds`, `actingCount`,
-`boardCounts`, `inProgressSum` and the band are not edited. So a remote row never counts as waiting for
-the owner whatever its state says, and keeps counting where it counted before (in progress, and working
-in the counts and owes lines, as the spec's "Two boards" scenario reads today). `model.ts`'s parser is
-not edited: `inProgressOf` already reads a remote row's state with `stateEntryOf`, a missing
-`stageResults` as `null`.
+**D-5 The figures stay with this clone (AC-6).** `rowStatesOf` (`register.tsx` line 111) keeps its two
+`l.machine === null` filters (the board's rows and, line 115, the `outside` rows) and is not edited;
+`nowBox`, `firstWaiting`, `owedIds`, `actingCount`, `boardCounts`, `owesCounts`, `inProgressSum` and the
+band are not edited. So a remote row never counts as waiting for the owner whatever its state says, and
+keeps counting where it counted before: a roadmap's remote row in progress and working in the counts and
+owes lines (as the spec's "Two boards" scenario reads today), an `outside` remote row among the agents of
+the owes line (`owesCounts` reads `states[id]`, which never holds it). The `devkit-panel` delta's MODIFIED
+"The roadmap panel ends with who owes the next action" says so, with a scenario. `model.ts`'s parser is not
+edited: `inProgressOf` already reads a remote row's state with `stateEntryOf`, a missing `stageResults` as
+`null`, in a group and under `outside`.
 
 **D-6 Comments and types.** `plugins/panel/types/index.d.ts` line 7: `PanelsInProgress`' comment says
 the state is `null` with no readable action, and on another machine when that machine did not answer or
 printed no state; a remote row's entry has no `stageResults` and a null `root`. The code comments of
-`statusJson` (line 2483), `boardJsonOf` (lines 499 to 502) and the usage comment of line 17 (`status
---json` is what another machine's probe runs) gain the `state` key where they list the object.
+`statusJson` (lines 2797 to 2798), `boardJsonOf` (lines 501 to 504), `outsideJsonOf` (lines 540 to 544)
+and the usage comment of line 17 (`status --json` is what another machine's probe runs) gain the `state`
+key where they list the object.
 
 **D-7 Siblings on the same functions.** Coordinator's order, 2026-12-06: `board-change-outside-roadmaps`
-lands first and this change second; `change-state-stage-results` is merged (archive pending). The
-functions this change edits or relies on, by name:
+lands first and this change second. It landed in train 82 (PR 381), and task 1.1 merged it (merged head
+`23d7bd2c`); its folder is still under `openspec/changes/` (archive pending). `change-state-stage-results`
+is archived (`openspec/changes/archive/2026-12-06-change-state-stage-results/`). What the merge left on
+the functions this change edits or relies on, by name:
 
-| Function | File | This change | `board-change-outside-roadmaps` (as the coordinator describes it) |
+| Function | File | This change | `board-change-outside-roadmaps` (merged) |
 |---|---|---|---|
-| `statusJson` | `roadmap-loop.mjs` | edits (D-1) | none |
+| `statusJson` | `roadmap-loop.mjs` | edits (D-1) | not edited |
 | `probeStates` | `roadmap-loop.mjs` | new (D-1) | none |
 | `remoteStateOf`, `rowStateOf` | `roadmap-loop.mjs` | new (D-2) | none |
-| `boardJsonOf` (`stateOf`) | `roadmap-loop.mjs` | edits (D-2) | may edit (the top-level `outside` key) |
-| `outsideJsonOf` | `roadmap-loop.mjs` | edits after the merge: its state through `rowStateOf` (D-2) | new |
-| `boardPlaces`, `collectRoadmap`, `statusBoard` | `roadmap-loop.mjs` | read, not edited | edits |
-| `entriesOf`, `askMachines`, `askMachine` | `roadmap-loop.mjs` | read, not edited | none |
-| `stateEntries`, `stateEntryOf` | `change-loop.mjs` | called, not edited | none |
-| `inProgressRows`, new `stateLine` | `roadmap-panel.ts` | edits (D-4) | `outsideRows` reuses `inProgressRows` |
-| `rowStatesOf` | `register.tsx` | read, not edited (D-5) | edits |
-| `parseBoard`, `inProgressOf` | `model.ts` | read, not edited | edits `parseBoard` |
-| `boardCounts`, `owedIds`, `actingCount` | `model.ts` | read, not edited | edits `boardCounts` |
-| `boardWith` (test helper) | `panel.test.tsx` | edits (H1) | unknown |
-| `fixtures/board.ts` | panel fixtures | not edited | edits |
+| `boardJsonOf` (`stateOf`) | `roadmap-loop.mjs` | edits (D-2) | not edited (the `outside` key is `statusBoard`'s) |
+| `outsideJsonOf` | `roadmap-loop.mjs` | edits: every row's state through `rowStateOf` (D-2) | new: `own` rows `machine: null` with the `outsideFacts` entry, `far` rows `machine: c.machine ?? null` with `state: null` |
+| `boardPlaces`, `collectRoadmap`, `sharedReads`, `statusBoard` | `roadmap-loop.mjs` | read, not edited | edited: the `unlisted` flag, `outsideFacts`, `outsideClaims`, the `outside` key; `f.machines` reaches `outsideJsonOf` through `first` |
+| `entriesOf`, `askMachines`, `askMachine` | `roadmap-loop.mjs` | read, not edited | not edited |
+| `stateEntries`, `stateEntryOf` | `change-loop.mjs` | called, not edited | not edited |
+| `inProgressRows`, new `stateLine` | `roadmap-panel.ts` | edits (D-4) | not edited; the new `outsideRows` calls `inProgressRows` |
+| `rowStatesOf` | `register.tsx` | read, not edited (D-5) | edited: the `outside` rows of this clone added |
+| `parseBoard`, `inProgressOf` | `model.ts` | read, not edited | `parseBoard` reads `outside` |
+| `boardCounts`, `owedIds`, `actingCount`, `owesCounts` | `model.ts` | read, not edited | new `owesCounts` |
+| `boardWith` (test helper) | `panel.test.tsx` | edits (H1) | not edited; new `withOutside` (not edited here) |
+| `fixtures/board.ts` | panel fixtures | not edited | edited: one `outside` row of this clone, `state` null |
 
-Since `outsideRows` reuses `inProgressRows`, an outside row open on another machine draws through D-4
-with no edit there. Task 1.1 merges `origin/main` after the sibling lands, before the first gate, and in
-the same commit moves this file's line numbers, the test table and the spec deltas' MODIFIED texts onto
-what the sibling left (CLAUDE.md, base merges). If the merged `outsideJsonOf` gives an entry no
-`machine` (so no outside entry can be open on another machine), the implementer stops and reports: test
-O1 and D-2's last paragraph change, which is a plan revision.
+The merged `outsideJsonOf` gives a `far` entry the machine its claim names, so the stop D-7 planned (an
+entry with no `machine`) does not apply: D-2 routes those entries through `rowStateOf`.
+
+Spec deltas: the sibling's deltas add the requirements "The JSON board lists the unfinished changes no
+roadmap lists" and "The outside list leaves the text board and the roadmaps' boards as they are"
+(`roadmap-coordination`) and "The roadmap panel draws the changes outside the roadmaps" (`devkit-panel`),
+and modify "The roadmap panel ends with who owes the next action". This change's deltas MODIFY those four
+from the sibling's text, every sentence and scenario kept: a sentence on a row open on another machine,
+the WHEN of the scenarios that pin a remote `outside` row's `state: null` narrowed to no machine answering,
+and one scenario each for an `outside` row on another machine with its state. `openspec validate --strict`
+passes, and notes that archive would refuse the two MODIFIED blocks of requirements the sibling ADDED
+until the sibling's archive writes them into `openspec/specs/`: the sibling's archive lands before this
+change's archive (Workflow follow-up of tasks.md). The MODIFIED requirements this plan had before the
+merge ("The status command prints every roadmap's board as JSON", "The status board names the roadmap of
+a named roadmap's open change", and the three `devkit-panel` ones) are not touched by the sibling's deltas
+and keep their text, which is the canonical text of this merged tree.
 
 **D-8 The decision record.** ADR 0042 decision 2 says an in-progress row's state is `null` when "the row
 is open on another machine", and its consequences accept "A change open only on another machine has no
 state on this clone ... (Accepted: the probe's object, out of scope)". This change reverses that, so it
 carries `docs/adr/change-state-other-machine.md` (status `proposed`, unnumbered, ADR 0034), listed by
 `decisions.md`, amending that part of decision 2 and that consequence; ADR 0042 is not edited. ADR 0053
-decision 1 (the rows carry no `stageResults`) holds for a remote row too. The project keeps no ADR index
-file and `openspec/config.yaml`'s ADR list is not edited (as `change-state-stage-results` did). The owner
-accepts the record before the first review round; the delivery numbers it and runs the train-head step
-(ADR 0046).
+decision 1 (the rows carry no `stageResults`) holds for a remote row too, in a group or under `outside`.
+The project keeps no ADR index file and `openspec/config.yaml`'s ADR list is not edited (as
+`change-state-stage-results` did). The owner accepts the record before the first review round; the
+delivery numbers it and runs the train-head step (ADR 0046).
 
 **D-9 Documents.**
 
-- `docs/openspec-flow.md` line 326 ("Other machines"), after the sentence that begins "`/devkit status`
+- `docs/openspec-flow.md` line 328 ("Other machines"), after the sentence that begins "`/devkit status`
   lists what is open on each machine": one sentence saying that each machine's answer also carries each
   of its changes' state entry (`status --json`'s `state`, its folder left out), so the JSON board's row
-  and the roadmap panel show a remote change's stage, who acts and time; a machine that does not answer
-  or runs an older devkit-openspec shows the row as before.
-- `docs/openspec-flow.md` line 360 ("What it reads"): "whose in-progress rows carry each change's state
-  entry" gains "(a row open on another machine, the entry its machine answered)".
+  (in a roadmap's group or under `outside`) and the roadmap panel show a remote change's stage, who acts
+  and time; a machine that does not answer or runs an older devkit-openspec shows the row as before.
+- `docs/openspec-flow.md` line 362 ("What it reads"): "whose in-progress rows and `outside` rows carry
+  each change's state entry" gains "(a row open on another machine, the entry its machine answered)".
 - `plugins/panel/README.md` line 20: "A line open on another machine says so and has no press and no
   machine row." becomes: it says so and, when its machine answered with its state, shows its stage, who
   acts, the stage count, the dots and the time; it has no press and no machine row, and the Now box and
-  the counts never count it as waiting for you. Line 32's "(a row with no entry, or open on another
-  machine, is drawn with no state)" becomes "(a row open on another machine carries the entry its
-  machine's probe answered, less its stage results and its folder; a row with no entry is drawn with no
-  state)".
-- No test reads these sentences (searched: `says so and has no press`, `open on another machine, is
-  drawn`, `lists what is open on each machine`, `whose in-progress rows carry each change`, in
-  `plugins/`, `scripts/` and `.compozy/`).
+  the counts never count it as waiting for you. In the same line, the owes sentence's "(one waiting for
+  you in n, any other in m; an archived one in neither)" becomes "(one of this clone waiting for you in
+  n, any other in m, one open on another machine whatever its state; an archived one of this clone in
+  neither)", and the outside block's "one open on another machine says so and has no press" gains "and
+  shows its state as under In progress". Line 32's "(the board's `outside` rows of this clone carry their
+  entries too; a row with no entry, or open on another machine, is drawn with no state)" becomes "(the
+  board's `outside` rows of this clone carry their entries too; a row open on another machine carries the
+  entry its machine's probe answered, less its stage results and its folder; a row with no entry is drawn
+  with no state)".
+- No test reads these sentences (searched on the merged head: `says so and has no press`, `open on
+  another machine, is drawn`, `lists what is open on each machine`, `whose in-progress rows`, `one waiting
+  for you in n`, in `plugins/`, `scripts/` and `.compozy/`; the hits are code comments of `register.tsx`
+  and `panel.test.tsx` line 3, which pin nothing).
 
 **D-10 The real runs.** Two, both in phase 1, saved under `proof/` as extracted lines (home folder written
 `~`, no raw transcript):
@@ -195,17 +269,18 @@ accepts the record before the first review round; the delivery numbers it and ru
   (`machine-probe.mjs` `STATE_TIMEOUT_MS`); a branch time above 10 s is reported to the coordinator
   before the gate.
 - `proof/real-run-board.txt`: a scratch script (scratchpad, never in the tree) builds the two clones of
-  `remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: 'avel' })` and opens `bbb` on the main clone (the
-  fixtures of `roadmap-loop-upfront-fixtures.mjs`, real git), then runs through `roadmap-loop.mjs`'s
-  `main` with an injected ssh: (1) `localSsh`, the real `machine-probe.mjs` piping the real `status
-  --json` of the other clone; (2) `silentSsh`; (3) an ssh that runs the base pack's probe (an
-  `installed_plugins.json` pointing at the base copy), the older probe with no `state`; (4) `localSsh`
-  after `aaa`'s `.openspec.yaml` is made a directory in the other clone, the failure path. Each run
-  prints `status --board --lang en --machines <avel>`'s rows of `aaa` and `bbb` and the ssh calls; run
-  (1) also prints `change-loop.mjs state --change aaa --lang en` in the other clone and a deep-equal check
-  of the row against it less `stageResults`, `root` null. Run (1)'s board stdout, folders rewritten to
-  `/w/...`, becomes `plugins/panel/hooks/fixtures/remote-run.ts` (`REMOTE_BOARD_STDOUT`, a String.raw
-  literal) for test S5.
+  `remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: 'avel', zzz: 'avel' })` (`zzz` on no roadmap, open on
+  the other clone) and opens `bbb` on the main clone (the fixtures of
+  `roadmap-loop-upfront-fixtures.mjs`, real git), then runs through `roadmap-loop.mjs`'s `main` with an
+  injected ssh: (1) `localSsh`, the real `machine-probe.mjs` piping the real `status --json` of the
+  other clone; (2) `silentSsh`; (3) an ssh that runs the base pack's probe (an `installed_plugins.json`
+  pointing at the base copy), the older probe with no `state`; (4) `localSsh` after `aaa`'s
+  `.openspec.yaml` is made a directory in the other clone, the failure path. Each run prints `status
+  --board --lang en --machines <avel>`'s rows of `aaa` and `bbb`, its `outside` row of `zzz` and the ssh
+  calls; run (1) also prints `change-loop.mjs state --change aaa --lang en` and `--change zzz` in the
+  other clone and a deep-equal check of each row against its entry less `stageResults`, `root` null. Run
+  (1)'s board stdout, folders rewritten to `/w/...`, becomes `plugins/panel/hooks/fixtures/remote-run.ts`
+  (`REMOTE_BOARD_STDOUT`, a String.raw literal) for test S5.
 
 ## Rollback
 
@@ -214,15 +289,15 @@ panel ignores them, and a reverted board prints `null` on remote rows again. Not
 
 ## Implementation plan
 
-Dependency order: the merge of the sibling (task 1.1); the probe and the board in `roadmap-loop.mjs`,
-their tests and the real runs (phase 1); then the pane's drawing, its tests and the capture (phase 2),
-which reads what phase 1 prints.
+Dependency order: the merge of the sibling (task 1.1, done at `23d7bd2c`); the probe and the board in
+`roadmap-loop.mjs`, their tests and the real runs (phase 1); then the pane's drawing, its tests and the
+capture (phase 2), which reads what phase 1 prints.
 
 **Per surface.**
 
-- `plugins/openspec`: D-1 to D-3, D-6; tests J1 to J3, C1 to C3, B1 to B7, O1, edit E1, comment edits E2
-  and E3; `docs/openspec-flow.md` lines 326 and 360.
-- `plugins/panel`: D-4 to D-6; tests M1, S1 to S6, P1, helper edit H1, fixture `remote-run.ts`;
+- `plugins/openspec`: D-1 to D-3, D-6; tests J1 to J3, C1 to C4, B1 to B7, O1, edit E1, comment edits E2
+  and E3; `docs/openspec-flow.md` lines 328 and 362.
+- `plugins/panel`: D-4 to D-6; tests M1, S1 to S7, P1, P2, helper edit H1, fixture `remote-run.ts`;
   `plugins/panel/README.md` lines 20 and 32; `types/index.d.ts` line 7.
 
 **Files.**
@@ -231,86 +306,94 @@ which reads what phase 1 prints.
 |---|---|
 | Modify | `plugins/openspec/hooks/roadmap-loop.mjs` (D-1, D-2, D-6) |
 | Modify | `plugins/openspec/hooks/roadmap-board.test.mjs` (B1 to B7, O1, E2, E3) |
-| Modify | `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs` (J1 to J3, C1 to C3) |
+| Modify | `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs` (J1 to J3, C1 to C4) |
 | Modify | `plugins/openspec/hooks/roadmap-named.test.mjs` (E1) |
-| Modify | `docs/openspec-flow.md` (lines 326 and 360) |
+| Modify | `docs/openspec-flow.md` (lines 328 and 362) |
 | Modify | `plugins/panel/hooks/roadmap-panel.ts` (D-4), `plugins/panel/types/index.d.ts` (D-6) |
 | Create | `plugins/panel/hooks/fixtures/remote-run.ts` (D-10, S5) |
-| Modify | `plugins/panel/hooks/model.test.tsx` (M1), `screens.test.tsx` (S1 to S6), `panel.test.tsx` (P1, H1) |
+| Modify | `plugins/panel/hooks/model.test.tsx` (M1), `screens.test.tsx` (S1 to S7), `panel.test.tsx` (P1, P2, H1) |
 | Modify | `plugins/panel/README.md` (lines 20 and 32) |
 | Create (plan) | `docs/adr/change-state-other-machine.md`, this change's `decisions.md` |
-| Not edited | `plugins/openspec/hooks/change-loop.mjs` (`stateEntries` is already exported), `machine-probe.mjs`, `plugins/panel/hooks/model.ts`, `register.tsx`, `band.tsx`, `text.ts` (no new label), `fixtures/board.ts`, `scripts/test-map.json` (no file added or moved under the suite's folders; `plugins/panel/` is one prefix key), ADR 0042, `openspec/config.yaml`, `plugins/openspec/README.md` (names no field of the probe; searched) |
+| Not edited | `plugins/openspec/hooks/change-loop.mjs` (`stateEntries` is already exported), `machine-probe.mjs`, `plugins/panel/hooks/model.ts`, `register.tsx`, `band.tsx`, `text.ts` (no new label), `fixtures/board.ts`, `scripts/test-map.json` (no file added or moved under the suite's folders; `plugins/panel/` is one prefix key), ADR 0042, `openspec/config.yaml`, `plugins/openspec/README.md` (names no field of the probe; searched), the sibling's change folder |
 
 ## Tests
 
-**Search of the replaced rules and pinned shapes.** Searched every `*.test.mjs`, `*.test.tsx` and fixture
-under `plugins/`, `scripts/` and `.compozy/` for `waitsForPlace`, `status', '--json'`, `machine:` with
-`avell`/`avel`/`''`, `anotherMachine`, `otherMachine`, `aberta em`, `open on `, `state: null`, `machine
-!== null`, `STATE_PATHS`, `printedBoard`, `machinesWorld`, `answered(`, `avelAnswers`, `rowStatesOf`,
-`boardWith(`, and the doc sentences of D-9. Every hit that asserts a touched shape is a row below. Read
-and found not to pin it: `roadmap-loop-upfront-board.test.mjs` (machines answers with no `state`, text
-board only), `change-loop-remote-worker.test.mjs` (claims, no probe keys), `status-line.test.mjs`.
+**Search of the replaced rules and pinned shapes.** Searched, on the merged head, every `*.test.mjs`,
+`*.test.tsx` and fixture under `plugins/`, `scripts/` and `.compozy/` for `waitsForPlace`, `status',
+'--json'`, `machine:` with `avell`/`avel`/`''`, `anotherMachine`, `otherMachine`, `aberta em`, `open on `,
+`state: null`, `machine !== null`, `STATE_PATHS`, `printedBoard`, `printedOutside`, `machinesWorld`,
+`answered(`, `avelAnswers`, `rowStatesOf`, `boardWith(`, `withOutside`, `outsideJsonOf`, `owesCounts`,
+`claimOf(`, and the doc sentences of D-9. Every hit that asserts a touched shape is a row below. Read and
+found not to pin it: `roadmap-loop-upfront-board.test.mjs` (machines answers with no `state`, text board
+only), `change-loop-remote-worker.test.mjs` (claims, no probe keys), `status-line.test.mjs`.
 
 **Invariant, layer, suite.** The openspec rows run in the node suite (`node scripts/test-suite.mjs`, the
 fake git by default, ADR 0041; the files of `roadmap-loop.mjs`'s `direct` map entry run at the phase
 gate, `roadmap-named.test.mjs` only at the evidence gate); the panel rows run in the pack's own suite
 (`claude plugin test plugins/panel`, the bundled binary of `CONTRIBUTING.md`), which the node suite does
-not read (ADR 0026 decision 6). "Before" is the plan base.
+not read (ADR 0026 decision 6). "Before" is the merged head `23d7bd2c`.
 
 | Id | File and test | Invariant | AC (variant) | Before | After |
 |---|---|---|---|---|---|
 | J1 | `roadmap-loop-upfront-check.test.mjs`, new: `change-state-other-machine AC-1 status --json carries after its four keys each change's state, the entry state --change prints with root null` (the AC-12 setup: `xxx` opened in `t.other`; `cmd(t.other, ['status', '--json', '--lang', 'en'])` beside change-loop's `main(['state', '--change', 'xxx', '--lang', 'en'])` in `t.other`) | keys `id, where, icon, waitsForPlace, state` in that order; `state` deep-equals the command's entry with `root: null`; the command's own `root` is not null; `stageResults` kept | AC-1 (a readable change; the other keys unchanged) | fails | passes |
-| J2 | same file, new: `... AC-1 a change whose state cannot be read has state null, and status --json still exits 0 with its other keys` (two open changes; one's `.openspec.yaml` made a directory, as `roadmap-named.test.mjs` line 1299 does) | exit 0; that change's `where` is `''` and `icon` `null` as today; every `state` is `null` (the one read failed, D-1), asserted for both ids | AC-1 (unreadable) | fails | passes |
+| J2 | same file, new: `... AC-1 a change whose state cannot be read has state null, and status --json still exits 0 with its other keys` (two open changes; one's `.openspec.yaml` made a directory, as `roadmap-named.test.mjs` line 1302 does) | exit 0; that change's `where` is `''` and `icon` `null` as today; every `state` is `null` (the one read failed, D-1), asserted for both ids | AC-1 (unreadable) | fails | passes |
 | J3 | same file, new: `... AC-1 the probe through the injected ssh carries the other clone's state, root null` (`askMachine` with `localSsh`, the real `machine-probe.mjs` and `status --json`) | `data.changes[0].state.change` is `xxx`, `root` null, `stageResults` an array | AC-1 (through the probe) | fails | passes |
 | C1 | same file, new: `... AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and avel is asked once` (`remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: 'avel' })`, `bbb` opened on `t.main`; `cmd(t.main, ['status', '--board', '--lang', 'en', '--machines', <avel at t.other>], { ssh: localSsh(calls) })`) | `aaa`'s row `state` deep-equals `state --change aaa` in `t.other` less `stageResults`, `root: null`; `bbb`'s row equals `state --change bbb` in `t.main` less `stageResults`; the ssh calls are exactly one `state` call to `avel` | AC-2, AC-4 (no probe per row) | fails | passes |
 | C2 | same file, new: `... AC-3 status --board with a machine that does not answer: the remote row's state is null` (`silentSsh`) | `aaa`'s row `{ id, machine: 'avel', phases: null, state: null }` | AC-3 (no answer) | passes | passes |
 | C3 | same file, new: `... AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before` (an ssh answering `{"version":1,"machine":"avel","changes":[{"id":"aaa","where":"Proposal","icon":null,"waitsForPlace":false}]}`) | JSON row `state: null`; `status`'s text row of `aaa` reads `Proposal · avel` | AC-3 (no `state`) | passes | passes |
+| C4 | same file, new: `... AC-2 AC-3 an outside change open only on avel carries avel's answer for it, and null when avel is silent` (`remoteProject(['[ ] aaa'], { zzz: 'avel' })`; `status --board ... --machines <avel at t.other>` once with `localSsh(calls)`, once with `silentSsh`) | asserts each: with `localSsh`, `outside` is `[{ id: 'zzz', machine: 'avel', phases: null, state }]`, `state` deep-equal to `state --change zzz` in `t.other` less `stageResults`, `root: null`, and the ssh calls are one `state` call; with `silentSsh`, the same row with `state: null` | AC-2 (outside block), AC-3 (outside block, no answer), AC-4 (one call) | fails | passes |
 | B1 | `roadmap-board.test.mjs`, new beside T-25: `change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe's order` (pure: `machinesWorld()` with `bbb`'s answer gaining `state`, an entry with `stageResults` and `root: '/x/bbb'`) | the row's state equals the answer less `stageResults`, `root: null`; its keys are `entryOf`'s keys | AC-2 | fails | passes |
 | B2 | same file, new: `... AC-3 a remote row of a machine that did not answer carries state null` (`answered: false, changes: []`) | null | AC-3 (no answer) | passes | passes |
 | B3 | same file, new: `... AC-3 a remote row whose machine's answer has no state key carries state null` (`machinesWorld()` as is: `bbb` answered with no `state`) | null | AC-3 (no `state`) | passes | passes |
 | B4 | same file, new: `... AC-3 a state null, a string or an array in the answer reads null` (one assert per value) | `isObject` guard | AC-3 (probe failed) | passes | passes |
 | B5 | same file, new: `... AC-3 a remote row its machine's answer does not list carries state null` (`ccc` of `machinesWorld`, with `bbb` answering a state) | lookup by id | AC-3 | passes | passes |
 | B6 | same file, new: `... AC-3 AC-4 a state in the answer changes neither the text board nor the row of this clone` (`boardOf` of the world with and without `bbb`'s `state` equal; `aaa`'s row equals `entryOf(f, 'aaa')` in both) | text board and local row unchanged | AC-3 (otherwise the same), AC-4 | passes | passes |
-| B7 | same file, new: `... rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf` (three conditions, one assert each) | the one rule (D-2) | AC-2, AC-4 | fails | passes |
-| O1 | same file, new after task 1.1: `... an outside entry open on another machine takes its state by rowStateOf, as an in-progress row does` (the merged `outsideJsonOf` on a world with an outside change whose `machine` is `avell` and whose answer carries a state) | the outside block follows D-2 | AC-2 (outside block) | fails | passes |
-| E1 | `roadmap-named.test.mjs` lines 1314 to 1322, edited: the key list becomes `['id', 'where', 'icon', 'waitsForPlace', 'state']`, the title `... and status --json keeps its four fields and adds state` | the probe's key list | AC-1 (other keys unchanged) | passes | fails until edited |
-| E2 | `roadmap-board.test.mjs` lines 647 to 651, comment only: the invariant says a row open on another machine carries its machine's answer less `stageResults`, `null` without one | none (comment) | none | passes | passes |
-| E3 | `roadmap-board.test.mjs` lines 1097 to 1100, comment only: "a row open on another machine keeps `state: null`" gains "when its machine's answer carries none" | none (comment) | none | passes | passes |
-| K1 | `roadmap-board.test.mjs` T-12 pure (line 233), T-25 (line 810), T-27 (line 1116), not edited: `machinesWorld`'s answers carry no `state` | an older answer gives null | AC-3 | passes | passes |
-| K2 | `roadmap-board.test.mjs` T-12 on repositories (line 343), not edited: no `machines` setting, so no probe | no answer, null | AC-3 | passes | passes |
-| K3 | `roadmap-board.test.mjs` T-20 (lines 520 to 571), `GOLDEN` (line 87 on), T-26 (lines 816 to 830), not edited: `printedBoard` and the golden texts use `machinesWorld` as is | the board's key paths and text | AC-3, AC-4 | passes | passes |
+| B7 | same file, new: `... rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; the facts given as local are read instead of f's; a remote row is remoteStateOf` (four conditions, one assert each) | the one rule (D-2) | AC-2, AC-4 | fails | passes |
+| O1 | same file, new after the sibling's `outside` tests: `change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row's state by rowStateOf: a far row from its machine's answer, a far row with no answer or no machine null, an own row its outsideFacts entry` (pure: `plainWorld()` with `outsideFacts: outsideFactsOf('off')`, `machines: [avellAnswer]` whose `changes` give `far` a state with `stageResults` and `root: '/x/far'`, `remote` holding `far` and `quiet` claimed by `avell` and `anon` with no machine) | asserts each: `far`'s state is the answer less `stageResults`, `root: null`; `quiet` (not in the answer) and `anon` (no machine) are null; `off`'s state deep-equals `outsideEntry('off')`, as before | AC-2 (outside block), AC-3 (outside block, unlisted and no machine), AC-4 (own row unchanged) | fails | passes |
+| E1 | `roadmap-named.test.mjs` lines 1316 to 1324, edited: the key list becomes `['id', 'where', 'icon', 'waitsForPlace', 'state']`, the title `... and status --json keeps its four fields and adds state` | the probe's key list | AC-1 (other keys unchanged) | passes | fails until edited |
+| E2 | `roadmap-board.test.mjs` lines 655 to 659, comment only: the invariant says a row open on another machine carries its machine's answer less `stageResults`, `null` without one | none (comment) | none | passes | passes |
+| E3 | `roadmap-board.test.mjs` lines 1105 to 1108, comment only: "a row open on another machine keeps `state: null`" gains "when its machine's answer carries none" | none (comment) | none | passes | passes |
+| K1 | `roadmap-board.test.mjs` T-12 pure (line 233), T-25 (line 818), T-27 (line 1124), not edited: `machinesWorld`'s answers carry no `state` | an older answer gives null | AC-3 | passes | passes |
+| K2 | `roadmap-board.test.mjs` T-12 on repositories (line 339), not edited: no `machines` setting, so no probe | no answer, null | AC-3 | passes | passes |
+| K3 | `roadmap-board.test.mjs` T-20 (lines 517 to 580, `printedOutside`'s far row included), `GOLDEN` (line 87 on), T-26 (lines 824 to 838), not edited: `printedBoard` and the golden texts use `machinesWorld` and `plainWorld` as they are | the board's key paths and text | AC-3, AC-4 | passes | passes |
 | K4 | `roadmap-loop-upfront-check.test.mjs` lines 169 to 197 (remote AC-5 status), 262 to 283, 293 to 310 (remote AC-12 probe), not edited | text board and the probe's other keys | AC-3, AC-1 | passes | passes |
-| M1 | `model.test.tsx`, new beside line 79: `change-state-other-machine parseBoard reads a remote row's state as an entry, stageResults null and root null` | the parser takes a remote state | AC-2, AC-5 | passes | passes |
-| K5 | `model.test.tsx` lines 79 to 80, 300 to 325 (boardCounts counts a remote id as working), 367, not edited | figures as today | AC-6 | passes | passes |
+| K8 | `roadmap-board.test.mjs`, the sibling's `outside O-2`, `O-4`, `O-5`, `O-11` to `O-13` (lines 1199 to 1245, 1293 to 1322), not edited: no machine is listed, so a far row stays `state: null` and an own row keeps its `outsideFacts` entry | the `outside` rows without an answer | AC-3 (outside block), AC-4 | passes | passes |
+| M1 | `model.test.tsx`, new beside line 80: `change-state-other-machine parseBoard reads a remote row's state as an entry, stageResults null and root null, in a group and under outside` | the parser takes a remote state | AC-2, AC-5 | passes | passes |
+| K5 | `model.test.tsx` lines 80 to 81, 327 to 352 (boardCounts counts a remote id as working), 394, and the sibling's `owesCounts` tests (lines 722 to 769, `outside P-15` a remote row to agents), not edited | figures as today | AC-6 | passes | passes |
 | S1 | `screens.test.tsx`, new: `change-state-other-machine AC-5 a line on another machine with a state reads open on it, then its stage and who acts, with the stage count, the marks and the time, in both languages` (`ONE({ inProgress: [{ id: 's', machine: 'avell', phases: 6, state: stateOf('s', { since: <12 min ago> }) }] })`, no `states` entry for `s`) | sub `aberta em avell · implementação, fase 2 de 6 · Claude age` (en, from an entry whose `stageTitle` is `Implementation`: `open on avell · implementation, phase 2 of 6 · Claude acts`), `right` the stage count, the marks of `stageMarks`, time `12 min`, no `press`, no `machine` | AC-5 (with state, named machine, both languages) | fails | passes |
-| S2 | same file, new: `... AC-5 AC-6 a line on another machine waiting for the owner has the accent and the tint, and the Now box, the counts and the owes line do not count it` (one board: `a` running of this clone with its state in `states`, `s` on `avell` whose row state is `waiting-for-owner`) | the line's glyph `MOCK.accent`, `tint: true`, sub ends `você age`; the Now box's headline `text.now.nothingWaits`; the counts line `esperando você 0`; the owes line `você (0)` | AC-5 (owner), AC-6 | fails | passes |
+| S2 | same file, new: `... AC-5 AC-6 a line on another machine waiting for the owner has the accent and the tint, and the Now box, the counts and the owes line do not count it` (one board: `a` running of this clone with its state in `states`, `s` on `avell` whose row state is `waiting-for-owner`) | the line's glyph `MOCK.accent`, `tint: true`, sub ends `você age`; the Now box's headline `text.now.nothingWaits`; the counts line `esperando você 0`; the owes line `você (0)` | AC-5 (owner), AC-6 (a roadmap's row) | fails | passes |
 | S3 | same file, new: `... AC-5 a line on a machine with no name and a state reads open on another machine first` (`machine: ''`) | sub starts `aberta em outra máquina · ` (en `open on another machine · `) | AC-5 (unnamed machine) | fails | passes |
 | S4 | same file, new: `... AC-5 a line on another machine draws its row's state only, never the pane's states map` (row state at `proposal`, `states.s` at `implementation`) | the sub and count are the row's | AC-5, AC-6 | fails | passes |
-| S5 | same file, new: `... AC-5 the real board of D-10 draws the remote card of aaa from avel's answer` (`fixtures/remote-run.ts`) | the `aaa` card's sub starts `open on avel · ` and its count and marks equal those `stageMarks` gives for the captured state; no press | AC-5 (real run) | fails | passes |
-| S6 | `screens.test.tsx` lines 1553 to 1558, title edited only: `... a card on another machine with no state on its row carries no time, whatever the pane's states map says`; body unchanged | a remote card ignores the `states` map | AC-5 (no state) | passes | passes |
-| K6 | `screens.test.tsx` lines 296 to 307 (D-7 #13), 355 to 364 (panels-board-extras 2.4), 462 to 500 (`TWO_BOARDS_VIEW`), not edited: their remote rows carry no state | today's row and figures | AC-5 (no state), AC-6 | passes | passes |
+| S5 | same file, new: `... AC-5 the real board of D-10 draws the remote cards of aaa and zzz from avel's answer` (`fixtures/remote-run.ts`) | asserts each: the `aaa` card's and the `outside` `zzz` card's sub start `open on avel · ` and their count and marks equal those `stageMarks` gives for the captured state; no press | AC-5 (real run, a roadmap's row and the outside block) | fails | passes |
+| S6 | `screens.test.tsx` lines 1660 to 1665, title edited only: `... a card on another machine with no state on its row carries no time, whatever the pane's states map says`; body unchanged | a remote card ignores the `states` map | AC-5 (no state) | passes | passes |
+| S7 | same file, new after the sibling's `outside P-19`: `change-state-other-machine AC-5 AC-6 an outside row on avell waiting for the owner draws its state, and the owes line counts it among the agents` (`outsideViewOf([{ ...AVELL, phases: 6, state: <waiting-for-owner entry> }], OWING_STATES)` and the same with only `o4` of `OWING` carrying that state) | asserts each: the `outside:line:av` card's sub starts `aberta em avell · ` and ends `você age`, glyph `MOCK.accent`, `tint: true`, no press, no machine; the owes line of Two boards with that row alone reads `quem deve: você (2) · agentes (4)`; the counts line, the Now box and the band equal those without it | AC-5 (outside block, owner), AC-6 (outside block) | fails | passes |
+| K6 | `screens.test.tsx` lines 296 to 307 (D-7 #13), 355 to 364 (panels-board-extras 2.4), 462 to 500 (`TWO_BOARDS_VIEW`), the sibling's `outside P-7` (lines 597 to 604) and `outside P-19`, `P-20` (lines 624 to 638), not edited: their remote rows carry no state | today's row and figures | AC-5 (no state), AC-6 | passes | passes |
 | H1 | `panel.test.tsx` lines 72 to 83, `boardWith` edited: an in-progress item may carry `state`, written only when given, so every existing call prints the same JSON | helper | none | passes | passes |
 | P1 | `panel.test.tsx`, new: `change-state-other-machine AC-5 AC-6 the pane draws a remote row's state without a state read, no press, and the Now box and the band count nothing waiting` (the world's board: `a` of this clone running, `s` on `avell` with a `waiting-for-owner` state) | no `state --change s` run; no `change:s` or `open:s` press; the card's sub starts `aberta em avell · `; the Now box reads nothing waits; the band's waiting count is 0 | AC-5, AC-6 (end to end) | fails | passes |
-| K7 | `panel.test.tsx` lines 1310 to 1320, 2124 to 2137, 2214 to 2224, not edited | no press, no machine Box on a remote card | AC-5 | passes | passes |
+| P2 | same file, new after the sibling's `outside P-9`: `change-state-other-machine AC-5 the pane draws an outside row on avell from its state with no state read and no press` (`withOutside`'s board with its `s` row given a `running` state in the test's own JSON; `withOutside` not edited) | no `state --change s` run; no `change:s` or `open:s` press; the `outside:line:s` card's sub starts `aberta em avell · ` | AC-5 (outside block, end to end) | fails | passes |
+| K7 | `panel.test.tsx` lines 1310 to 1320, 2124 to 2137, 2214 to 2224, and the sibling's `outside P-9`, `P-10` (lines 2225 to 2298), not edited | no press, no machine Box on a remote card; an outside row of this clone drawn from the board | AC-5 | passes | passes |
 
 Each AC variant and its proof: AC-1 readable J1, unreadable J2, through the probe J3 and
-`proof/real-run-probe.txt`, other keys unchanged J1 and E1; AC-2 B1, C1, B7, O1 and
-`proof/real-run-board.txt` run (1); AC-3 no answer B2, C2 and run (2), no `state` B3, C3 and run (3),
-failed state B4 and run (4), unlisted B5, otherwise the same B6; AC-4 B6, B7, C1 (one SSH call); AC-5
-with state S1, S5, P1, owner S2, unnamed S3, row state only S4, no state K6, S6; AC-6 S2, P1, K5.
+`proof/real-run-probe.txt`, other keys unchanged J1 and E1; AC-2 a roadmap's row B1, C1, B7 and
+`proof/real-run-board.txt` run (1), the `outside` block O1, C4 and run (1); AC-3 no answer B2, C2, C4
+and run (2), no `state` B3, C3 and run (3), failed state B4 and run (4), unlisted B5 and O1, a claim with
+no machine O1, otherwise the same B6, the `outside` block without an answer K8; AC-4 B6, B7, C1, C4 (one
+SSH call), O1 (own row unchanged); AC-5 with state S1, S5, P1, the `outside` block S5, S7, P2, owner S2,
+S7, unnamed S3, row state only S4, no state K6, S6; AC-6 a roadmap's row S2, P1, K5, the `outside` block
+S7, K5.
 
 ## Estimate
 
-Optimistic 6 h, likely 9 h, pessimistic 13 h.
+Optimistic 6.5 h, likely 9.5 h, pessimistic 14 h.
 
 | Deliverable | Hours | Type | Risk |
 |---|---|---|---|
 | Merge of the sibling, the moved lines and deltas (1.1) | 1 | Integration | MEDIUM |
-| openspec tests J1 to J3, C1 to C3, B1 to B7, O1, E1 to E3 and the red run (1.2, 1.3) | 2 | Testing | MEDIUM |
-| `probeStates`, `remoteStateOf`, `rowStateOf`, `statusJson`, `boardJsonOf` (1.4) | 1 | Core | LOW |
+| openspec tests J1 to J3, C1 to C4, B1 to B7, O1, E1 to E3 and the red run (1.2, 1.3) | 2.25 | Testing | MEDIUM |
+| `probeStates`, `remoteStateOf`, `rowStateOf`, `statusJson`, `boardJsonOf`, `outsideJsonOf` (1.4) | 1 | Core | LOW |
 | Doc lines of `docs/openspec-flow.md` (1.5) | 0.25 | Documentation | LOW |
 | Real runs and the capture (1.6, 1.7) | 1.5 | Testing | MEDIUM |
-| Panel tests M1, S1 to S6, P1, H1 and the red run (2.1, 2.2) | 1.5 | Testing | LOW |
+| Panel tests M1, S1 to S7, P1, P2, H1 and the red run (2.1, 2.2) | 1.75 | Testing | LOW |
 | `stateLine`, `inProgressRows`, the type comment (2.3) | 0.75 | Core | LOW |
 | README lines (2.4) | 0.25 | Documentation | LOW |
 | Gates, the real-git rows and the scope check (1.9, 2.5, 2.6, 2.9) | 0.75 | Testing | LOW |
@@ -319,22 +402,24 @@ Optimistic 6 h, likely 9 h, pessimistic 13 h.
 
 | Risk | P × I | Mitigation |
 |---|---|---|
-| The sibling's merge reshapes `boardJsonOf` or `inProgressRows` more than described | MEDIUM × MEDIUM | task 1.1 re-locates by name and moves the table and deltas in the merge commit; an `outsideJsonOf` with no `machine` stops the implementer (D-7) |
+| The sibling's merge reshapes `boardJsonOf` or `inProgressRows` more than described | resolved | task 1.1 read the merged head: neither was edited; `outsideJsonOf` carries the claim's machine (D-2, D-7) |
+| This change's archive runs before the sibling's, so `openspec archive` refuses the MODIFIED blocks of the requirements the sibling ADDED, or overwrites the sibling's owes text | LOW × MEDIUM | the Workflow follow-up of tasks.md: the sibling's archive lands first (the coordinator's order); `openspec validate --strict` names the two blocks until it does |
 | `status --json` grows past the probe's 15 s limit on a machine with many changes, so that machine reads as not answering | LOW × HIGH | D-10 times it before and after on this repository; above 10 s the coordinator is told before the gate |
 | One unreadable change hides every state of its machine's answer (D-1) | LOW × LOW | accepted and tested (J2, run (4)); `where` and `icon` keep their per-change reads, so the text board is unchanged |
 | The two machines' clocks differ, so a remote time is off by their skew | LOW × LOW | accepted: the time is in whole minutes and the clocks are kept by the system |
 | The bundled `claude` binary refuses `plugin test` (rollout switch) | MEDIUM × LOW | `CONTRIBUTING.md`'s recipe (one `-p "ok"` call, then `--help` again) |
-| A reviewer reads the tinted remote card as owed while the figures say 0 | LOW × LOW | D-4 and D-5 state it; the spec scenario of AC-6 says it |
+| A reviewer reads the tinted remote card as owed while the figures say 0, or an `outside` remote card waiting for the owner counted among the agents | LOW × LOW | D-4 and D-5 state it; the spec scenarios of AC-6 say it, for a roadmap's row and for the `outside` block |
 
 ## Assumptions
 
 - `stateEntries` throws on a change it cannot read and returns entries keyed by `change` in id order
-  (`change-loop.mjs` lines 2306 to 2333). If not, J2 fails and the implementer stops and reports.
+  (`change-loop.mjs` lines 2324 to 2351). If not, J2 fails and the implementer stops and reports.
 - The probe of the other machine is the same devkit-openspec version (ADR 0020, "Every machine needs the
-  same devkit-openspec version" in `docs/openspec-flow.md` line 326); an older one prints no `state` and
+  same devkit-openspec version" in `docs/openspec-flow.md` line 328); an older one prints no `state` and
   reads as today (AC-3).
-- `board-change-outside-roadmaps` lands with an `outside` entry shaped as an in-progress row (`id`,
-  `machine`, `phases`, `state`), as the coordinator described on 2026-12-06; D-7 says what happens if not.
+- The `outside` rows open on another machine name the machine of the claim (`c.machine`), the same name
+  `entriesOf` compares with `m.host` for a roadmap line (read on the merged head, `outsideJsonOf` line
+  556 and `entriesOf` line 224).
 - `plugins/panel/` is one prefix key of `scripts/test-map.json`, so the new fixture needs no map edit.
 
 ## Dependencies
@@ -343,8 +428,10 @@ Optimistic 6 h, likely 9 h, pessimistic 13 h.
   amended by ADR [change-state-other-machine].
 - `remote-worker` (archived 2026-11-23): `askMachines`, `machine-probe.mjs`, `status --json`.
 - `coordination-panels` (archived 2026-11-29): D-6 (no press on a remote line), D-22 (the row's entry).
-- `change-state-stage-results` (merged, archive pending): `stageResults`, and the text of its
-  `roadmap-coordination` delta this plan's MODIFIED requirement starts from.
-- `board-change-outside-roadmaps` (lands first): the `outside` block, `outsideJsonOf`, `outsideRows`.
+- `change-state-stage-results` (archived 2026-12-06): `stageResults`, and the canonical text of the
+  `roadmap-coordination` requirement this plan's MODIFIED block starts from.
+- `board-change-outside-roadmaps` (merged in train 82, PR 381; archive pending, and it lands before this
+  change's archive): the `outside` block, `outsideJsonOf`, `outsideRows`, `owesCounts`, and the text of
+  the four requirements this plan's deltas modify after it.
 - ADR 0034 (release note, unnumbered ADR), ADR 0036 and ADR 0037 (the gates), ADR 0041 (the fake git),
   ADR 0046 (the train-head step).

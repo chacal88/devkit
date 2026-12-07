@@ -112,3 +112,56 @@ its text, and this rule SHALL leave `status --json` as it is.
 #### Scenario: In Portuguese
 - **WHEN** the language is pt-BR
 - **THEN** the row of `a1` ends with ` · do roadmap alpha`
+
+### Requirement: The JSON board lists the unfinished changes no roadmap lists
+`roadmap-loop.mjs status --board` SHALL print a top-level `outside` array beside `roadmaps` and
+`invalid`, `version` still 1: one row per change unfinished in this clone, or open on another machine by
+its claim on `origin`, that no valid roadmap lists, with the keys `id`, `machine`, `phases` and `state` of
+an in-progress row. A row of this clone SHALL carry the state command's entry for the change. A row open
+on another machine SHALL take its `state` by the rule of an in-progress row open on another machine: the
+entry its machine's probe answered for the change less its `stageResults` and with `root` null, or null
+when that machine was not asked, did not answer, did not list the change or answered with no `state`.
+
+#### Scenario: A change no roadmap lists
+- **WHEN** the change `loose` is unfinished in this clone with three phases in its `tasks.md`, the roadmaps `default` and `alpha` do not list it, and `status --board --lang en` runs
+- **THEN** it exits 0 and `outside` is `[{ "id": "loose", "machine": null, "phases": 3, "state": <entry> }]`, `<entry>` the object `change-loop.mjs state --change loose --lang en` prints for `loose` less its `stageResults`
+
+#### Scenario: Every unfinished change is listed
+- **WHEN** every unfinished change of the project is a line of some roadmap
+- **THEN** `outside` is an empty array
+
+#### Scenario: No roadmap
+- **WHEN** the project has no valid roadmap file
+- **THEN** `roadmaps` and `outside` are empty arrays and the exit code is 0
+
+#### Scenario: A change another roadmap lists
+- **WHEN** `a1` is unfinished in this clone and only the named roadmap `alpha` lists it
+- **THEN** `a1` is not under `outside`, and `alpha`'s board places it as before
+
+#### Scenario: Roadmap lines the text board files outside
+- **WHEN** a roadmap holds a line ticked but not archived, a line archived with its line unticked and a line whose change began under the previous script
+- **THEN** none of the three is under `outside`
+
+#### Scenario: A change open only on another machine
+- **WHEN** a change no roadmap lists is not unfinished here and its branch on `origin`, current in this clone's remote-tracking refs, holds a claim naming the machine `avell`, and no machine answers with its state
+- **THEN** `outside` holds `{ "id": <id>, "machine": "avell", "phases": null, "state": null }`, after the rows of this clone
+
+#### Scenario: A change open only on a machine that answered with its state
+- **WHEN** the machines setting lists `avel`, `zzz` is on no roadmap and open only on `avel` by its claim on `origin`, and `avel`'s probe answers with `zzz`'s `state`
+- **THEN** `outside`'s row of `zzz` is `{ "id": "zzz", "machine": "avel", "phases": null, "state": <entry> }`, `<entry>` that answer's entry less its `stageResults` with `root` null, and `avel` was asked once for the whole board
+
+#### Scenario: A claim this clone cannot read
+- **WHEN** a branch on `origin` that no roadmap lists has a remote-tracking ref that is missing or not current here
+- **THEN** it is not under `outside`, and no GitHub call is made to read it
+
+### Requirement: The outside list leaves the text board and the roadmaps' boards as they are
+The `outside` key SHALL change no line of the text `/devkit status`, in either language, and no row of
+any roadmap's groups in the JSON board, the rows of lines open on another machine included.
+
+#### Scenario: The text board
+- **WHEN** `status` runs on a project with an unfinished change no roadmap lists, in `en` and in `pt-BR`
+- **THEN** it prints, byte for byte, the text it printed before this requirement, that change a row of "Outside the roadmap" (`Fora do roadmap`)
+
+#### Scenario: The roadmaps' groups
+- **WHEN** `status --board` runs on a project with a line under way here, a line open only on the machine `avell` and an unlisted change open only on `avell`, and no machine is asked
+- **THEN** every roadmap's `groups` are what they are without the unlisted change, the remote line still `{ "id": <id>, "machine": "avell", "phases": null, "state": null }` in its board's in-progress group

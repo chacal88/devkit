@@ -6,7 +6,8 @@ n/a (sources: [requirements.md](requirements.md), grill passed, assumptions A1 t
 consequence "the probe's object, out of scope"; [release.md](release.md); [decisions.md](decisions.md)).
 Script: `devkit-lite`; the how is in [design.md](design.md) (D-1 to D-10, the test table) and the steps
 in [tasks.md](tasks.md). Plan base: `57d1def4` on `main` `39087e63` (train 78); no fetch was made for
-this plan.
+this plan. Task 1.1 merged `origin/main` `64de2284` (train 82, with `board-change-outside-roadmaps`):
+merged head `23d7bd2c`.
 
 ## Why
 
@@ -26,13 +27,17 @@ derives (ADR 0017 decision 1).
 - `roadmap-loop.mjs status --board`: an in-progress row open on another machine carries, as `state`,
   the entry that machine's probe answered for the change, less `stageResults` and with `root` null;
   `null` when the machine did not answer, did not list the change, or answered with no `state` (an
-  older devkit-openspec). One shared rule (`rowStateOf`) gives the state of every row, so the block of
-  changes outside the roadmaps that the sibling `board-change-outside-roadmaps` adds takes it too.
-  Rows of this clone, the text board, `entriesOf` and the asking of the machines are unchanged.
+  older devkit-openspec). One shared rule (`rowStateOf`) gives the state of every row, the rows of the
+  board's `outside` key (the changes no roadmap lists, added by the merged sibling
+  `board-change-outside-roadmaps`) included: an `outside` row open on another machine carries its
+  machine's answer the same way, and an `outside` row of this clone keeps its entry. Rows of this clone,
+  the text board, `entriesOf` and the asking of the machines are unchanged.
 - The roadmap panel draws such a row from its own `state`: `aberta em <machine>` followed by the stage,
   who acts, the stage count, the dots and the time, with no press and no Open row; with no state,
-  today's row. The Now box, the counts line, the owes line and the band keep reading only the states of
-  this clone's rows, so a remote row never counts as waiting for the owner.
+  today's row; a row of the `outside` block open on another machine is drawn the same way. The Now box,
+  the counts line, the owes line and the band keep reading only the states of this clone's rows, so a
+  remote row never counts as waiting for the owner (an `outside` row on another machine stays among the
+  agents of the owes line, whatever its state).
 - A decision record, ADR [change-state-other-machine] (status `proposed`, numbered at the merge, ADR
   0034), amends ADR 0042 decision 2 and its consequence; `decisions.md` lists it.
 - Documents: `docs/openspec-flow.md` ("Other machines", "What it reads"), `plugins/panel/README.md`
@@ -70,33 +75,45 @@ None.
   an in-progress row" no longer saying a remote row is always null, four scenarios added for AC-2 to
   AC-4); the MODIFIED requirement "The status board names the roadmap of a named roadmap's open change"
   (its last sentence, "`status --json` SHALL be unchanged", now says that rule leaves `status --json`
-  as it is; scenarios kept).
-- `devkit-panel`: three MODIFIED requirements. "A line under In progress shows the change's stages and
+  as it is; scenarios kept); the MODIFIED requirement "The JSON board lists the unfinished changes no
+  roadmap lists" (the sibling's text, a sentence on an `outside` row open on another machine, its
+  scenario "A change open only on another machine" narrowed to no machine answering, one scenario
+  added); the MODIFIED requirement "The outside list leaves the text board and the roadmaps' boards as
+  they are" (the sibling's text, its scenario "The roadmaps' groups" narrowed to no machine asked).
+- `devkit-panel`: five MODIFIED requirements. "A line under In progress shows the change's stages and
   who acts" (a remote line draws from its row's state; the scenario "Another machine" names a row with
   no state; two scenarios added for AC-5 and AC-6); "A line under In progress and the Now box show how
   long the change has been in its state" (a remote line's time from its row's state; the scenario "No
   time known" names a remote row with no state; one scenario added); "A card of this clone names its
   machine and opens its change" (the scenario "A card on another machine" names a row with no state;
-  one scenario added).
+  one scenario added); "The roadmap panel draws the changes outside the roadmaps" (the sibling's text, a
+  remote row drawn with its state; its scenario "A change outside on another machine" names a row with no
+  state, one scenario added); "The roadmap panel ends with who owes the next action" (the sibling's text,
+  an `outside` change open on another machine among the agents whatever its state; its scenario "A change
+  outside that is archived" names a row of this clone; one scenario added). The four requirements of the
+  sibling's deltas are modified from its text, every sentence and scenario kept; the sibling's archive
+  lands before this change's (design D-7).
 
 ## Impact
 
 - `plugins/openspec` (minor): `hooks/roadmap-loop.mjs` (`statusJson`, a new `probeStates`, a new
-  exported `remoteStateOf` and `rowStateOf`, `boardJsonOf`'s `stateOf`, the import of `stateEntries`);
+  exported `remoteStateOf` and `rowStateOf`, `boardJsonOf`'s `stateOf`, `outsideJsonOf`'s state, the
+  import of `stateEntries`);
   tests in `roadmap-board.test.mjs`, `roadmap-loop-upfront-check.test.mjs` and `roadmap-named.test.mjs`
   (design.md, test table). `change-loop.mjs` and `machine-probe.mjs` are not edited.
 - `plugins/panel` (minor): `hooks/roadmap-panel.ts` (`inProgressRows`, a shared line builder),
   `types/index.d.ts` (a comment), a new capture `hooks/fixtures/remote-run.ts`, `README.md`, and
-  `model.test.tsx`, `screens.test.tsx`, `panel.test.tsx`. `model.ts` and `register.tsx` are read, not
-  edited (design D-5).
-- Docs: `docs/openspec-flow.md` (lines 326 and 360), the new ADR, `decisions.md`.
+  `model.test.tsx`, `screens.test.tsx`, `panel.test.tsx`. `model.ts` (`owesCounts` included) and
+  `register.tsx` are read, not edited (design D-5); `outsideRows` draws through `inProgressRows`.
+- Docs: `docs/openspec-flow.md` (lines 328 and 362), the new ADR, `decisions.md`.
 - Tests: no test file is added or moved under the suite's folders, so `scripts/test-map.json` is not
   edited; `plugins/panel/` is one prefix key of the map and covers the new fixture.
-- Dependencies: `board-change-outside-roadmaps` lands first (coordinator's order, 2026-12-06; it adds
-  the `outside` block, `outsideJsonOf` and `outsideRows`); this change merges it before its first gate
-  (task 1.1). `change-state-stage-results` (merged, archive pending) gives `stageResults` and the
-  delta text of the JSON board requirement this plan modifies. `remote-worker` (archived) gives the
-  probe and `askMachines`.
+- Dependencies: `board-change-outside-roadmaps` landed first (coordinator's order, 2026-12-06; train
+  82, PR 381; it adds the `outside` block, `outsideJsonOf`, `outsideRows` and `owesCounts`); task 1.1
+  merged it at `23d7bd2c`, and its archive lands before this change's (four of this change's MODIFIED
+  requirements start from its deltas). `change-state-stage-results` (archived 2026-12-06) gives
+  `stageResults` and the canonical text of the JSON board requirement this plan modifies.
+  `remote-worker` (archived) gives the probe and `askMachines`.
 - Decisions cited: ADR 0017 decision 1; ADR 0020 decisions 2 and 7; ADR 0042 decisions 1 and 2, its
   consequence on a remote change; ADR 0053 decision 1 (the rows carry no `stageResults`); ADR 0034
   (release note, unnumbered ADR); ADR 0036 and ADR 0037 (gates); ADR 0041 (fake git); ADR 0046 (train
