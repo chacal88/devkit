@@ -802,7 +802,7 @@ test('D-7 in English the roadmap panel reads in English', { options: { language:
 // panels-board-extras 1.3: the counts line sits right after the Now box's foot, the who-owes line closes the boards and the help link
 // keeps its own space after it, on both surfaces and in both languages.
 const COUNTS_FIXTURE = { 'pt-BR': 'entregues 69 · trabalhando 1 · esperando você 2 · na fila 9 · esperando outra change 1', en: 'delivered 69 · working 1 · waiting for you 2 · in line 9 · waiting on another change 1' }
-const OWES_FIXTURE = { 'pt-BR': 'quem deve: você (2) · agentes (1)', en: 'who owes: you (2) · agents (1)' }
+const OWES_FIXTURE = { 'pt-BR': 'quem deve: você (2) · agentes (2)', en: 'who owes: you (2) · agents (2)' }
 
 test('panels-board-extras the counts line follows the Now box and the who-owes line precedes the help link, on both surfaces, in pt-BR', async ($, on) => {
   const w = world(on)
@@ -2220,5 +2220,79 @@ test('panels-board-extras 2.5 a card on another machine has no open: and no chan
   expect(await ui.find({ key: 'open:a' })).toBeDefined()
   expect(await ui.find({ key: 'open:s' })).toBeUndefined()
   expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  await ui.unmount()
+})
+
+// ---------------------------------------------------------------- board-change-outside-roadmaps 2.4: the rows no roadmap lists, in the pane
+// Invariants (AC-6): an `outside` row of this clone carries its state entry like a board row, so its line is drawn from the board and no
+// `state --change` runs for it; its id's press and its Open press show that change's panel and run what a press on a board line runs;
+// a row on another machine has neither press and no state read. Layer: the mounted pane and `/devkit-panel status roadmap`.
+
+/** A board answer with these `outside` rows added to `boardWith`'s: a row of this clone carries the entry the state command gives it, one on another machine none (the fixture's own outside row is left as it is). */
+const withOutside = (board: string, outside: { id: string; machine: string | null }[]): string =>
+  JSON.stringify({
+    ...(JSON.parse(board) as Record<string, unknown>),
+    outside: outside.map(o => ({ ...o, phases: null, state: o.machine === null ? rowStateOf(ok(stateOf(o.id))) : null })),
+  })
+const LOOSE_BOARD = withOutside(boardWith([{ name: 'default', inProgress: [{ id: 'bl1' }] }]), [
+  { id: 'loose', machine: null },
+  { id: 's', machine: 'avell' },
+])
+
+test('outside P-10 an outside row\'s state is drawn from the board and no state --change runs for it', async ($, on) => {
+  const w = world(on)
+  w.board = ok(LOOSE_BOARD)
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).not.toContain('loose')
+  expect(stateIds(w)).not.toContain('s')
+  const text = await statusLines($, 'roadmap')
+  expect(between(text, 'Fora dos roadmaps · 2', '')).toEqual([
+    'Changes não terminadas que nenhum roadmap lista',
+    '◐ loose · 1 de 2 etapas ›',
+    '  implementation · Claude age',
+    '  ✓●',
+    '  esta máquina · Abrir',
+    '◐ s',
+    '  aberta em avell',
+  ])
+})
+
+test('outside P-10 in English an outside row\'s state is drawn from the board and no state --change runs for it', { options: { language: 'en' } }, async ($, on) => {
+  const w = world(on)
+  w.board = ok(LOOSE_BOARD)
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).not.toContain('loose')
+  const text = await statusLines($, 'roadmap')
+  expect(between(text, 'Outside the roadmaps · 2', '').slice(0, 3)).toEqual(['Unfinished changes that no roadmap lists', '◐ loose · 1 of 2 stages ›', '  implementation · Claude acts'])
+})
+
+test('outside P-9 a press on an outside line in the pane shows its change panel and runs no session', async ($, on) => {
+  const w = world(on)
+  w.board = ok(LOOSE_BOARD)
+  await start($)
+  await openPane($, w)
+  const normalized = (from: number, id: string): string[] => w.runs.slice(from).map(r => r.argv.join(' ').split(id).join('<id>'))
+  // what a press on a board line runs
+  let from = w.runs.length
+  await pressPane($, w, 'change:bl1')
+  const onBoardLine = normalized(from, 'bl1')
+  await pressPane($, w, 'roadmap')
+  for (const key of ['change:loose', 'open:loose']) {
+    from = w.runs.length
+    await pressPane($, w, key)
+    expect([key, normalized(from, 'loose')]).toEqual([key, onBoardLine])
+    expect((await statusLines($)).slice(0, 3)).toEqual([CHANGE_TITLE, 'Change', 'loose'])
+    await pressPane($, w, 'roadmap')
+  }
+  expect(w.calls).toEqual([])
+  expect(w.forbidden).toEqual([])
+  expect(w.opens).toEqual(['devkit-panel'])
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'change:loose' })).toBeDefined()
+  expect(await ui.find({ key: 'open:loose' })).toBeDefined()
+  expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  expect(await ui.find({ key: 'open:s' })).toBeUndefined()
   await ui.unmount()
 })

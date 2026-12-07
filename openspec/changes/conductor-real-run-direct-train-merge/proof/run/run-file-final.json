@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "session": "local_1c5b570b-bc74-4e1e-ab7a-b0b598ecdf48",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-07T00:47:00.973Z",
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": null,
+  "ended": {
+    "why": "done",
+    "at": "2026-12-07T00:46:50.075Z",
+    "task": "devkit-roadmap-tick-cdm-scratch-e83dd117"
+  },
+  "queue": [
+    "item-m"
+  ],
+  "claims": {},
+  "holds": {
+    "item-m": {
+      "kind": "archived",
+      "at": "2026-12-07T00:44:10.209Z",
+      "recheckAt": null,
+      "params": {}
+    }
+  },
+  "ownerWaits": {
+    "@run": {
+      "gate": "task-left",
+      "questions": [
+        "devkit-roadmap-tick-cdm-scratch-e83dd117"
+      ],
+      "request": null,
+      "summary": null,
+      "at": "2026-12-07T00:46:50.075Z",
+      "shown": [],
+      "pushedAt": "2026-12-07T00:47:00.972Z"
+    }
+  },
+  "train": {
+    "claim": null,
+    "hold": null
+  },
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-12-06T22:18:55.965Z"
+  },
+  "liveChecked": {}
+}
