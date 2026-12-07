@@ -1,0 +1,73 @@
+ 19:57:47 up 4 days,  9:11,  6 users,  load average: 1.67, 1.32, 2.52
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs, plugins/openspec/hooks/train-loop.mjs
+start plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/test-suite.test.mjs
+start plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs
+=== plugins/openspec/hooks/delivery-train-archives.test.mjs: pass 17.7s
+start plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 42.1s
+start plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs: pass 71.0s
+start plugins/openspec/hooks/train-head-gate.test.mjs
+=== plugins/openspec/hooks/train-head-gate.test.mjs
+=== plugins/openspec/hooks/train-head-gate.test.mjs: pass 4.6s
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+=== plugins/openspec/hooks/delivery-train-after-citations.test.mjs: pass 75.6s
+start plugins/openspec/hooks/train-head.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs
+=== plugins/openspec/hooks/delivery-train-after.test.mjs: pass 62.0s
+start plugins/openspec/hooks/git-seam.test.mjs
+=== plugins/openspec/hooks/git-seam.test.mjs
+=== plugins/openspec/hooks/git-seam.test.mjs: pass 1.0s
+start plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/train-head.test.mjs
+train-head: running touch $MARKER in /var/tmp/ds/devkit-suite-B6NAl5/83/devkit-train-head-qYslxW/head
+=== plugins/openspec/hooks/train-head.test.mjs: pass 39.7s
+start plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: pass 61.0s
+start plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart.test.mjs: pass 67.0s
+start plugins/openspec/hooks/test-tmp.test.mjs
+=== plugins/openspec/hooks/test-tmp.test.mjs
+=== plugins/openspec/hooks/test-tmp.test.mjs: pass 0.7s
+start plugins/openspec/hooks/test-map-skills.test.mjs
+=== plugins/openspec/hooks/test-map-skills.test.mjs
+=== plugins/openspec/hooks/test-map-skills.test.mjs: pass 0.7s
+=== plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+=== plugins/openspec/hooks/delivery-train-after-real-run.test.mjs: pass 63.3s
+=== plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+=== plugins/openspec/hooks/delivery-train-depart-failures.test.mjs: pass 73.6s
+pass 75.6s plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+pass 63.3s plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+pass 62.0s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 17.7s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 73.6s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+pass 67.0s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 61.0s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 1.0s plugins/openspec/hooks/git-seam.test.mjs
+pass 71.0s plugins/openspec/hooks/guard.test.mjs
+pass 0.7s plugins/openspec/hooks/test-map-skills.test.mjs
+pass 42.1s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.7s plugins/openspec/hooks/test-tmp.test.mjs
+pass 4.6s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 39.7s plugins/openspec/hooks/train-head.test.mjs
+suite: 14 files, 816 tests, 816 pass, 0 fail, 206.7s, concurrency 3
