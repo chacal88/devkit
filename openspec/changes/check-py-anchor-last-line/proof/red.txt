@@ -1,0 +1,47 @@
+$ env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=<the H-2 test name> plugins/openspec/hooks/guard.test.mjs  (scripts/check.py temporarily at its HEAD copy)
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✖ check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named (42.642667ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.446167
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:800:1
+✖ check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named (42.642667ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/. Input:
+  
+  'Traceback (most recent call last):\n' +
+    '  File "/Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/scripts/check.py", line 453, in <module>\n' +
+    '    main()\n' +
+    '    ~~~~^^\n' +
+    '  File "/Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/scripts/check.py", line 444, in main\n' +
+    '    check_panel_parity()\n' +
+    '    ~~~~~~~~~~~~~~~~~~^^\n' +
+    '  File "/Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/scripts/check.py", line 253, in check_panel_parity\n' +
+    '    rule = source.split(anchor, 1)[1].split("\\n")[1]\n' +
+    '           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^\n' +
+    'IndexError: list index out of range\n'
+  
+      at parityProblem (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/plugins/openspec/hooks/guard.test.mjs:757:10)
+      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/plugins/openspec/hooks/guard.test.mjs:805:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Traceback (most recent call last):\n  File "/Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/scripts/check.py", line 453, in <module>\n    main()\n    ~~~~^^\n  File "/Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/scripts/check.py", line 444, in main\n    check_panel_parity()\n    ~~~~~~~~~~~~~~~~~~^^\n  File "/Users/kauesantos/Documents/devkit/.claude/worktrees/check-py-anchor-last-line/scripts/check.py", line 253, in check_panel_parity\n    rule = source.split(anchor, 1)[1].split("\\n")[1]\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n',
+    expected: /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3
+exit code: 1

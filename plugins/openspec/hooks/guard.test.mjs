@@ -755,6 +755,7 @@ function parityProblem(edits, expected) {
   const r = lint(parityTree(edits));
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, expected);
+  return r;
 }
 
 test('check.py panel parity: the repository\'s own grammar.ts, deliver-check.mjs and guard.mjs give no problem', () => {
@@ -794,6 +795,17 @@ test('check.py panel parity: a name locateChange changes is a NOT_IDS problem', 
 test('check.py panel parity: a deliver-check.mjs without the locateChange anchor is a NOT_IDS problem', () => {
   parityProblem({ [PARITY_DELIVER]: (t) => t.replace(PARITY_ANCHOR, 'export function locateChange(root, name) {') },
     /grammar\.ts: no `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/);
+});
+
+test('check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named', () => {
+  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else.
+  const cut = (t) => t.slice(0, t.indexOf(PARITY_ANCHOR) + PARITY_ANCHOR.length);
+  const named = /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/;
+  for (const edit of [cut, (t) => cut(t) + '\n']) {
+    const r = parityProblem({ [PARITY_DELIVER]: edit }, named);
+    assert.doesNotMatch(r.out, /Traceback/);
+    assert.doesNotMatch(r.out, /IndexError/);
+  }
 });
 
 test('check.py panel parity: a grammar.ts without NOT_IDS is a problem', () => {

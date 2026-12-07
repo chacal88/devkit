@@ -250,8 +250,11 @@ def check_panel_parity():
         problems.append(f"{rel}: no `{anchor}` anchor in {where} to compare NOT_IDS with")
     else:
         # The rule is the line after the anchor: its names are the `id === '<x>'` operands.
-        rule = source.split(anchor, 1)[1].split("\n")[1]
-        if sorted(re.findall(r"id === '([^']*)'", rule)) != sorted(re.findall(r"'([^']*)'", ids.group(1))):
+        # An anchor with no line after it (or only blank ones) is a named problem, not a crash.
+        after = source.split(anchor, 1)[1].split("\n")[1:]
+        if not any(line.strip() for line in after):
+            problems.append(f"{rel}: no rule line after the `{anchor}` anchor in {where} to compare NOT_IDS with")
+        elif sorted(re.findall(r"id === '([^']*)'", after[0])) != sorted(re.findall(r"'([^']*)'", ids.group(1))):
             problems.append(f"{rel}: copy of NOT_IDS differs from {where}#locateChange")
 
 
