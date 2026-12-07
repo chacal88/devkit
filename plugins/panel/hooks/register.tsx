@@ -107,10 +107,11 @@ const changeOf = (id: string, isSession: boolean, reads: ChangeReads, prev: Pane
   }
 }
 
-/** The state entry of each in-progress row of this clone, by id in board order, an id on two boards once (its first row); null for a row that carries none (D-22). */
+/** The state entry of each in-progress row of this clone, by id in board order, an id on two boards once (its first row); null for a row that carries none (D-22). The board's `outside` rows of this clone follow, kept the same way. */
 const rowStatesOf = (board: Board): Map<string, PanelsState | null> => {
   const rows = new Map<string, PanelsState | null>()
   for (const r of board.roadmaps) for (const l of r.groups.inProgress) if (l.machine === null && !rows.has(l.id)) rows.set(l.id, l.state)
+  for (const l of board.outside) if (l.machine === null && !rows.has(l.id)) rows.set(l.id, l.state)
   return rows
 }
 

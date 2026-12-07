@@ -100,6 +100,32 @@ test('parseBoard reads a row whose state is not an object as null: a string, a n
   expect([rowStateOf('running'), rowStateOf(3), rowStateOf([ENTRY])]).toEqual([null, null, null])
 })
 
+// Invariant (board-change-outside-roadmaps AC-5): `outside` holds the board's rows no roadmap lists, read as an in-progress row is;
+// a board with no such key, or one that is not an array, reads as an empty list. Layer: `parseBoard`, called directly.
+/** A board with the given `outside` value (left out when undefined), through the parser. */
+const outsideOf = (outside: unknown) => {
+  const raw: Record<string, unknown> = { version: 1, roadmaps: [], invalid: [] }
+  if (outside !== undefined) raw.outside = outside
+  return valueOf(parseBoard(JSON.stringify(raw))).outside
+}
+
+test('outside P-1 parseBoard reads the outside rows with the in-progress row mapping', () => {
+  const rows = outsideOf([
+    { id: 'o1', machine: null, phases: 3, state: ENTRY },
+    { id: 's', machine: 'avell', phases: null, state: null },
+    { machine: null, phases: null, state: null },
+  ])
+  expect(rows).toEqual([
+    { id: 'o1', machine: null, phases: 3, state: valueOf(parseState(JSON.stringify({ version: 1, changes: [ENTRY] }))) },
+    { id: 's', machine: 'avell', phases: null, state: null },
+  ])
+  expect(FIXTURE_BOARD.outside).toEqual([{ id: 'roadmap-run-preopens-sessions', machine: null, phases: null, state: null }])
+})
+
+test('outside P-2 parseBoard reads a board with no outside key, or one that is not an array, as an empty list', () => {
+  expect([outsideOf(undefined), outsideOf('o1'), outsideOf({ id: 'o1' }), outsideOf(null)]).toEqual([[], [], [], []])
+})
+
 test('parseBoard declines a version 2 answer as newer', () => {
   expect(parseBoard(JSON.stringify({ version: 2, roadmaps: [] }))).toEqual({ isRead: false, why: 'newer' })
 })
@@ -572,6 +598,11 @@ const leaves = (value: unknown, path: string): [string, string][] => {
 test('the count line with one line left is singular in pt-BR, and reads 1 left. in English', () => {
   expect(PT_BR.roadmap.count(73, 74)).toBe('73 de 74 changes arquivadas. Falta 1.')
   expect(EN.roadmap.count(73, 74)).toBe('73 of 74 changes archived. 1 left.')
+})
+
+test('outside P-3 the block\'s labels in each language', () => {
+  expect([PT_BR.roadmap.outside, PT_BR.roadmap.outsideNote]).toEqual(['Fora dos roadmaps', 'Changes não terminadas que nenhum roadmap lista'])
+  expect([EN.roadmap.outside, EN.roadmap.outsideNote]).toEqual(['Outside the roadmaps', 'Unfinished changes that no roadmap lists'])
 })
 
 test('the two label tables have the same keys', () => {

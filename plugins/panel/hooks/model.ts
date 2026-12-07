@@ -1,5 +1,5 @@
 // The new pane's model (coordination-panels D-3, D-13): the parsers of what it reads, version 1 and tolerant of missing fields (the
-// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), who acts, the stage count and marks, and the figures for the whole project. Pure.
+// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), the board's `outside` rows (the changes no roadmap lists), who acts, the stage count and marks, and the figures for the whole project. Pure.
 
 import type { PanelsBoard, PanelsGroups, PanelsInProgress, PanelsRoadmap, PanelsRound, PanelsStageResult, PanelsState } from '../types'
 
@@ -109,7 +109,7 @@ export const parseBoard = (stdout: string): Parsed<Board> => {
       groups: groupsOf(r.groups),
     }),
   )
-  return { isRead: true, value: { roadmaps, invalid: strings(read.value.invalid) } }
+  return { isRead: true, value: { roadmaps, invalid: strings(read.value.invalid), outside: inProgressOf(read.value.outside) } }
 }
 
 /** `change-loop.mjs state --change <id>` (version 1): its one entry, `changes[0]`. */

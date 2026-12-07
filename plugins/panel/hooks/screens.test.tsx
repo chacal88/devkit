@@ -539,6 +539,89 @@ test('panels-board-extras a board list with no roadmap draws neither the counts 
   expect(en.filter(l => l.startsWith('delivered ') || l.startsWith('who owes'))).toEqual([])
 })
 
+// ---------------------------------------------------------------- board-change-outside-roadmaps 2.3: the block of the changes no roadmap lists
+// Invariants (AC-6): the block is drawn once, after the last board and before the who-owes line, its heading counting its rows and
+// followed by its note; each row is drawn as an In-progress line under its own key, so a row of this clone presses to its change's
+// panel and carries the machine row, and a row on another machine reads `aberta em <machine>` with none; with no row nothing is drawn.
+// Layer: `roadmap-panel.ts` and `rows.tsx` (`rowsText`), called directly.
+
+/** `TWO_BOARDS_VIEW`'s boards with these rows under `outside`, and its states read with these more. */
+const OUTSIDE_BOARD = TWO_BOARDS_VIEW.boards?.value
+const outsideViewOf = (outside: Board['outside'], states: Record<string, StateEntry> = {}): PanelsView => {
+  if (OUTSIDE_BOARD === undefined) throw new Error('no board')
+  return viewOf({ ...OUTSIDE_BOARD, outside }, { a: stateOf('a'), w: stateOf('w', { state: 'waiting-for-owner' }), ...states })
+}
+const LOOSE = { id: 'o1', machine: null, phases: null, state: null }
+const AVELL = { id: 'av', machine: 'avell', phases: null, state: null }
+const OWES_PT = 'quem deve: você (2) · agentes (3)'
+
+test('outside P-4 the block follows alpha\'s last line and precedes the who-owes line, its heading counting the rows, in both languages', () => {
+  const v = outsideViewOf([LOOSE, { ...LOOSE, id: 'o2' }])
+  const pt = textOf(v)
+  const at = pt.indexOf('Fora dos roadmaps · 2')
+  expect(at).toBeGreaterThan(0)
+  expect(pt.slice(at - 2, at)).toEqual(['› Arquivadas · 2', ''])
+  expect(pt.slice(at, at + 4)).toEqual(['Fora dos roadmaps · 2', 'Changes não terminadas que nenhum roadmap lista', '◐ o1', '  esta máquina · Abrir'])
+  expect(pt.indexOf(OWES_PT)).toBeGreaterThan(pt.indexOf('◐ o2'))
+  expect(pt.filter(l => l.startsWith('Fora dos roadmaps'))).toHaveLength(1)
+  const en = textOf(v, EN)
+  expect(en.slice(en.indexOf('Outside the roadmaps · 2'), en.indexOf('Outside the roadmaps · 2') + 2)).toEqual(['Outside the roadmaps · 2', 'Unfinished changes that no roadmap lists'])
+  expect(en.indexOf('who owes: you (2) · agents (3)')).toBeGreaterThan(en.indexOf('Outside the roadmaps · 2'))
+  const heading = roadmapRows(v, PT_BR, CTX).find(r => r.kind === 'heading' && r.key === 'outside:heading')
+  expect(heading?.kind === 'heading' ? heading.right : undefined).toBe('2')
+})
+
+test('outside P-5 a row of this clone is the line In progress gives, but its key: a read card, a never-read card and the machine row', () => {
+  const read = stateOf('o1', { state: 'waiting-for-owner' })
+  const v = outsideViewOf([LOOSE, { ...LOOSE, id: 'o2' }], { o1: read })
+  const outside = cardOf(v, CTX, 'o1')
+  const onBoard = cardOf(viewOf(ONE({ inProgress: [{ id: 'o1' }] }), { o1: read }), CTX, 'o1')
+  expect(outside).toBeDefined()
+  expect(outside?.key).toBe('outside:line:o1')
+  expect({ ...outside, key: '' }).toEqual({ ...onBoard, key: '' })
+  expect(outside?.tint).toBe(true)
+  const unread = cardOf(v, CTX, 'o2')
+  expect(unread?.key).toBe('outside:line:o2')
+  expect(unread?.machine).toEqual({ text: 'esta máquina', open: { label: 'Abrir', press: openPress('o2') } })
+  expect([unread?.right, unread?.sub, unread?.marks]).toEqual([undefined, undefined, undefined])
+})
+
+test('outside P-6 the outside line and its Abrir press show that change\'s panel', () => {
+  const card = cardOf(outsideViewOf([LOOSE]), CTX, 'o1')
+  expect(card?.press).toEqual(changePress('o1'))
+  expect(card?.press).toEqual({ key: 'change:o1', action: { kind: 'change', id: 'o1' } })
+  expect(card?.machine?.open?.press).toEqual({ key: 'open:o1', action: { kind: 'change', id: 'o1' } })
+})
+
+test('outside P-7 a row on avell reads aberta em avell with no press and no machine row, in both languages', () => {
+  const v = outsideViewOf([AVELL])
+  const card = cardOf(v, CTX, 'av')
+  expect(card?.key).toBe('outside:line:av')
+  expect([card?.press, card?.machine]).toEqual([undefined, undefined])
+  expect(between(textOf(v), 'Fora dos roadmaps · 1', '')).toEqual(['Changes não terminadas que nenhum roadmap lista', '◐ av', '  aberta em avell'])
+  expect(between(textOf(v, EN), 'Outside the roadmaps · 1', '')).toEqual(['Unfinished changes that no roadmap lists', '◐ av', '  open on avell'])
+})
+
+test('outside P-8 with outside empty or missing no row of the block is drawn and the text is the text without it', () => {
+  const without = valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default', groups: {} }], invalid: [] })))
+  const empty = valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default', groups: {} }], invalid: [], outside: [] })))
+  for (const board of [without, empty]) {
+    const v = viewOf(board)
+    expect(roadmapRows(v, PT_BR, CTX).filter(r => r.key.startsWith('outside'))).toEqual([])
+    expect(textOf(v).filter(l => l.startsWith('Fora dos roadmaps') || l.startsWith('Changes não terminadas'))).toEqual([])
+  }
+  expect(textOf(viewOf(without))).toEqual(textOf(viewOf(empty)))
+})
+
+test('outside P-11 on the fixture the block sits after the last board and before the who-owes line', () => {
+  const lines = textOf(FIXTURE_VIEW)
+  const at = lines.indexOf('Fora dos roadmaps · 1')
+  const lastBoardEnd = lines.map(l => l.startsWith('› Arquivadas')).lastIndexOf(true)
+  expect(at).toBeGreaterThan(lastBoardEnd)
+  expect(lines.slice(at, at + 3)).toEqual(['Fora dos roadmaps · 1', 'Changes não terminadas que nenhum roadmap lista', '◐ roadmap-run-preopens-sessions'])
+  expect(lines.findIndex(l => l.startsWith('quem deve'))).toBeGreaterThan(at + 2)
+})
+
 test('panels-board-extras one board with its Archived unfolded lists its ids, an empty line, then the who-owes line', () => {
   const v = viewOf(ONE({ archived: ['c1', 'c2'], inProgress: [{ id: 'a' }] }, { archived: 2, total: 3 }), { a: stateOf('a') })
   const lines = textOf(v, PT_BR, { ...CTX, unfolded: { 'archived:default': true } })

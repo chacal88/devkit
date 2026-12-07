@@ -173,7 +173,7 @@ tests under the prefix `outside` in the file named.
 
 ## 2. The block on the roadmap panel (phase 2)
 
-- [ ] 2.1 The reader (AC-5): in `plugins/panel/types/index.d.ts`, `PanelsBoard` becomes `{ roadmaps:
+- [x] 2.1 The reader (AC-5): in `plugins/panel/types/index.d.ts`, `PanelsBoard` becomes `{ roadmaps:
   PanelsRoadmap[]; invalid: string[]; outside: PanelsInProgress[] }`, its comment naming the rows no
   roadmap lists; in `plugins/panel/hooks/model.ts`, `parseBoard` returns `outside:
   inProgressOf(read.value.outside)` (a missing or non-array value reads as `[]`, a row with no id is
@@ -181,12 +181,12 @@ tests under the prefix `outside` in the file named.
   `plugins/panel/hooks/model.test.tsx`, and on the fixture `FIXTURE_BOARD.outside` equals `[{ id:
   'roadmap-run-preopens-sessions', machine: null, phases: null, state: null }]`. A broken JSON answer
   stays `not-json` (the existing test). Check: under the run rule, the panel gate part passes.
-- [ ] 2.2 The labels (AC-6): in `plugins/panel/hooks/text.ts`, `roadmap.outside` (`Fora dos roadmaps`,
+- [x] 2.2 The labels (AC-6): in `plugins/panel/hooks/text.ts`, `roadmap.outside` (`Fora dos roadmaps`,
   `Outside the roadmaps`) and `roadmap.outsideNote` (`Changes não terminadas que nenhum roadmap lista`,
   `Unfinished changes that no roadmap lists`) in `PanelText` and both tables; `hooks/i18n.ts` does not
   change (it holds no label). Test `outside P-3 the block's labels in each language` in `model.test.tsx`.
   Check: under the run rule, the panel gate part passes and the two label-table tests pass unchanged.
-- [ ] 2.3 The block (AC-6): in `plugins/panel/hooks/roadmap-panel.ts`, `outsideRows(board, v, states,
+- [x] 2.3 The block (AC-6): in `plugins/panel/hooks/roadmap-panel.ts`, `outsideRows(board, v, states,
   text, ctx): Row[]`, beside `boardRows`: none when `board.outside` is empty; else `space('outside', 2)`,
   `{ kind: 'heading', key: 'outside:heading', text: t.outside, right: '<n>' }`, `{ kind: 'caption', key:
   'outside:note', text: t.outsideNote }` and, per row, `inProgressRows('outside', row, v, states, text,
@@ -196,7 +196,7 @@ tests under the prefix `outside` in the file named.
   P-8 and P-11 in `plugins/panel/hooks/screens.test.tsx`, each section's comment naming its invariant, on
   `TWO_BOARDS_VIEW`'s boards with an `outside` and on `FIXTURE_VIEW`. Check: under the run rule, the panel
   gate part passes; `git diff origin/main -- plugins/panel/hooks/screens.test.tsx` removes no line.
-- [ ] 2.4 The states of the rows and the pane (AC-6): in `plugins/panel/hooks/register.tsx`,
+- [x] 2.4 The states of the rows and the pane (AC-6): in `plugins/panel/hooks/register.tsx`,
   `rowStatesOf` also takes each `board.outside` row with `machine` null, once per id, so its entry is kept
   as a board row's is; the comment of `rowStatesOf` says so. Tests P-9 and P-10 in
   `plugins/panel/hooks/panel.test.tsx` (the `world` mock's board an answer with an `outside` row
@@ -205,13 +205,13 @@ tests under the prefix `outside` in the file named.
   a press on `change:loose` and on `open:loose` in the pane shows `loose`'s panel, runs the processes a
   press on a board line runs, calls no tool and fills no prompt; the pane has no `change:s` or `open:s`.
   Check: under the run rule, the panel gate part passes and `AC-11 AC-14 ...` passes unchanged.
-- [ ] 2.5 The documents, second part (AC-6): `plugins/panel/README.md`'s roadmap panel bullet names the
+- [x] 2.5 The documents, second part (AC-6): `plugins/panel/README.md`'s roadmap panel bullet names the
   block after the last board (heading with its count, the note, one line per change as under In progress,
   absent when empty) and its "What it reads" item says the board's `outside` rows carry their entries too;
   `docs/openspec-flow.md`'s "What it shows" names the block and its "What it reads" the `outside` rows.
   No test asserts those sentences (searched `plugins/`, `scripts/` and every test file). Check: `python3
   scripts/check.py` passes.
-- [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-5, AC-6); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
+- [x] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-5, AC-6); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
 
 ## 3. The who-owes line, the base merge, the real run and the evidence gate (phase 3)
 

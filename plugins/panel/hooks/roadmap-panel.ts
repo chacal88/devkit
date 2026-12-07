@@ -1,6 +1,7 @@
 // The roadmap panel (coordination-panels D-7, `mock/Manager.dc.html`), element by element: the title with Refresh, one board per
 // roadmap of the read (`default` first, each next one under a two-row space and the caption `Roadmap`), the Now box once in the first
-// board with the figures of every board (D-13), each board's rounds strip and its groups, the help link under the last board and the
+// board with the figures of every board (D-13), each board's rounds strip and its groups, the block of the changes no roadmap lists
+// after the last board (drawn as In-progress lines, absent when empty), the who-owes line, the help link and the
 // footer. A read that failed draws its error line above its last good answer (D-4). Pure: the view and the labels in, rows out.
 
 import type { PanelsReadError, PanelsRoadmap, PanelsRound, PanelsView } from '../types'
@@ -197,6 +198,18 @@ const boardRows = (r: PanelsRoadmap, i: number, board: Board, v: PanelsView, sta
   return rows
 }
 
+/** The block of the unfinished changes no roadmap lists (board-change-outside-roadmaps): its heading with the count, its note, then each row drawn as an In-progress line under its own key. None when `board.outside` is empty. */
+const outsideRows = (board: Board, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
+  if (board.outside.length === 0) return []
+  const rows: Row[] = [
+    space('outside', 2),
+    { kind: 'heading', key: 'outside:heading', text: text.roadmap.outside, right: `${board.outside.length}` },
+    { kind: 'caption', key: 'outside:note', text: text.roadmap.outsideNote },
+  ]
+  for (const row of board.outside) rows.push(...inProgressRows('outside', row, v, states, text, ctx))
+  return rows
+}
+
 /** The roadmap panel's rows (D-7). */
 export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[] => {
   const rows: Row[] = [{ kind: 'title', key: 'title', text: text.roadmap.title, button: { label: text.refresh, press: { key: 'refresh', action: { kind: 'refresh' } } } }]
@@ -207,6 +220,7 @@ export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Ro
     if (board.roadmaps.length === 0) rows.push({ kind: 'text', key: 'no-roadmap', text: text.noRoadmap })
     const states = statesOf(v)
     board.roadmaps.forEach((r, i) => rows.push(...boardRows(r, i, board, v, states, text, ctx)))
+    rows.push(...outsideRows(board, v, states, text, ctx))
     if (board.roadmaps.length > 0) {
       const c = boardCounts(board, states)
       rows.push(space('owes'), { kind: 'text', key: 'owes', text: text.roadmap.owes(c.forYou, c.working) })
