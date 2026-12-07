@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Accepted by: the owner, on 2026-12-05, in the approval of the plan of change push-after-refused-commit (openspec/changes/push-after-refused-commit/approval.md)
+- Amended by ADR 0055 (0055-refused-marker-unwritable.md) (the owner, 2026-12-07: `Aceito a ADR e as edições na 0048`)
 - Date: 2026-12-05
 - Change: push-after-refused-commit
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 3 (the loop's ends, each with its
@@ -59,9 +60,11 @@ where it lives, when it holds, the step it uses and how the hold ends.
   same path in the change, the archive and the support branch.
 - Positive: the marker is read as a fact on every pass (ADR 0017), so a marker left behind by a pushed,
   rewritten or foreign commit costs nothing and needs no cleanup to keep the loop moving.
-- Negative (known limit): a refusal whose marker the agent could not write still lives only in its
-  reply, as before; the loop reads no marker, so its next step may push the refused commit (Accepted:
-  declared in the plan's `## Workflow follow-up`; a roadmap line at the retro).
+- Negative (known limit): a refusal whose marker the agent could write neither in the git common
+  directory nor, as ADR 0055 adds, under `.claude/devkit-refused/` of the working
+  tree it committed in still lives only in its reply, as before; the loop reads no marker, so its next
+  step may push the refused commit (Accepted: declared in the plan's `## Workflow follow-up`; a roadmap
+  line at the retro).
 - Negative (known limit): the hold stops only what the loop hands. An auto-merge already enabled on
   the change's pull request stays on, ahead of `disable-auto-merge`, so GitHub can still merge the head
   the pull request already has, without the refused commit (Accepted: declared in the plan's

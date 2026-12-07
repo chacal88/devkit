@@ -1,0 +1,25 @@
+scratch /var/tmp/devkit-rmu-proof.4aF7ZZ
+base loop B=f02d154b98ea1079b3040858b37cb81c1439167a
+head under test 6d689fbdd709cbf21afec9e10c1d0a5d012f8c26 plus this worktree's uncommitted state, overlaid in each scratch worktree and committed there with the ship mode pr config (deviation from D-11: the change's files are not committed on the branch yet)
+deviation from D-11 setup: the scratch origin's main is set to the worktree's origin/main f02d154b98ea1079b3040858b37cb81c1439167a
+R1 config commit 4adba9c65d765fa98d393f8056bb6fba00f84b1c
+R1 agent exit 0
+next R1 en exit 2
+next R1 pt-BR exit 2
+next R1 base exit 2
+R2 config commit 8cca6818610db054c9999c987f688817625d5512
+R2 agent exit 0
+next R2 en exit 2
+next R2 pt-BR exit 2
+next R2 base exit 0
+R3 config commit 85d45307d9953307dd04efb5aa5c6ac79b9507ba
+R3 agent exit 0
+next R3 en exit 0
+next R3 pt-BR exit 0
+next R3 base exit 0
+R4 config commit a9f8b50eb9c1bc3f61d6507e92d1b875715900a9
+R4 agent exit 0
+next R4 en exit 0
+next R4 pt-BR exit 0
+next R4 base exit 0
+scratch removed: /var/tmp/devkit-rmu-proof.4aF7ZZ

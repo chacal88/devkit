@@ -1,0 +1,3 @@
+a3e6de5d commit: docs(proof): add proof-R3.txt
+85d45307 commit: chore(proof): head under test, ship mode pr
+6d689fbd branch: Created from refs/remotes/origin/refused-marker-unwritable

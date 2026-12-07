@@ -21,7 +21,10 @@
 
 
 ## Round 56: follow-ups of panels-board-extras
-- [ ] board-read-fits-pane-limit (after: panels-board-extras) — found by panels-board-extras' retro (2026-12-06): the roadmap board read that the pane runs took 221 s by hand, 26 s of it CPU, against the panel's 120 s limit, so the live pane cannot draw the board and the counts, the machine on each card and the Open link of panels-board-extras were proven only on the panel's own render of the real board. Measure the read, cut the part that waits rather than computes so it fits inside the limit, and prove it on the live pane.
+- [x] board-read-fits-pane-limit (after: panels-board-extras) — found by panels-board-extras' retro (2026-12-06): the roadmap board read that the pane runs took 221 s by hand, 26 s of it CPU, against the panel's 120 s limit, so the live pane cannot draw the board and the counts, the machine on each card and the Open link of panels-board-extras were proven only on the panel's own render of the real board. Measure the read, cut the part that waits rather than computes so it fits inside the limit, and prove it on the live pane.
 
 ## Round 62: follow-ups of board-change-outside-roadmaps
 - [ ] board-roadmap-lines-outside-block (after: board-change-outside-roadmaps) — found by board-change-outside-roadmaps' retro (2026-12-07): the text status block also lists roadmap lines ticked but not archived, archived with the line not ticked, and begun under the previous script, and the JSON board and the panels carry none; give them those three kinds of line from the one classifier the text board reads.
+
+## Round 68: follow-ups of board-read-fits-pane-limit
+- [ ] board-read-live-pane (after: board-read-fits-pane-limit) — found by board-read-fits-pane-limit's retro (2026-12-07): the roadmap board read the pane runs now takes 51 s to 57 s on this clone under load 21 to 42 (88 s to 91 s before), still mostly synchronous `git` and `openspec` runs; prove on the live pane that the board draws with the counts, the machine on each card and the Open link, and cut the remaining reads only if the live pane shows a read near its 120 s limit.
