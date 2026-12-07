@@ -679,6 +679,7 @@
       "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
       "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs"
@@ -1332,6 +1333,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
@@ -1559,6 +1561,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
@@ -2074,7 +2077,8 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
     ],
     "plugins/openspec/hooks/merge-setup.mjs": [
-      "plugins/openspec/hooks/merge-setup.test.mjs"
+      "plugins/openspec/hooks/merge-setup.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs"
     ],
     "plugins/openspec/hooks/project-loop.mjs": [
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -2090,6 +2094,7 @@
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
       "plugins/openspec/hooks/change-state-since.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-sessions.test.mjs",
