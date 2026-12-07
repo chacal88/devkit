@@ -22,3 +22,24 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+# Review: refused-marker-unwritable, round 2
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | cacfa00 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Scoped round 2: adr-reviewer only (the last round of 2); its finding F1 was fixed in cacfa00a on the owner's word of 2026-12-07 (Sim, edita a 0017). The three nits of round 1 are follow-up lines in tasks.md.
+
+## Next
+Ready to ship.
