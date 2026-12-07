@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=2 commit=1da9e21df3b3cd996eb8789cd591ddcc6e0e707c -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=8b13d6672f006b072c85514187751b146ecb2597 -->
 # Proposal
 
 Change: `train-head-orphan-registration` · Date: 2026-12-07 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
