@@ -6,7 +6,7 @@
 
 import type { PanelsReadError, PanelsRoadmap, PanelsRound, PanelsView } from '../types'
 import { MOCK } from './look'
-import { actingCount, archivedCut, boardCounts, inlineTitle, inProgressSum, stageCount, stageMarks, whoActs } from './model'
+import { actingCount, archivedCut, boardCounts, inlineTitle, inProgressSum, owesCounts, stageCount, stageMarks, whoActs } from './model'
 import type { Board, StateEntry } from './model'
 import type { Glyph, Press, Row } from './rows'
 import type { PanelText } from './text'
@@ -222,8 +222,8 @@ export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Ro
     board.roadmaps.forEach((r, i) => rows.push(...boardRows(r, i, board, v, states, text, ctx)))
     rows.push(...outsideRows(board, v, states, text, ctx))
     if (board.roadmaps.length > 0) {
-      const c = boardCounts(board, states)
-      rows.push(space('owes'), { kind: 'text', key: 'owes', text: text.roadmap.owes(c.forYou, c.working) })
+      const owes = owesCounts(board, states)
+      rows.push(space('owes'), { kind: 'text', key: 'owes', text: text.roadmap.owes(owes.you, owes.agents) })
     }
     rows.push(space('help', 2), { kind: 'heading', key: 'help', text: text.helpLink.label, right: text.helpLink.hint, dim: true, press: { key: 'help', action: { kind: 'help' } } })
   }

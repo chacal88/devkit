@@ -529,7 +529,8 @@ test('panels-board-extras on the fixture the who-owes figures equal actingCount 
   const states = { 'coordination-panels': PANELS }
   const counts = boardCounts(FIXTURE, states)
   expect(counts.forYou).toBe(actingCount(FIXTURE, states))
-  expect(textOf(FIXTURE_VIEW)).toContain(`quem deve: você (${actingCount(FIXTURE, states)}) · agentes (${counts.working})`)
+  // the fixture's one outside row is never read: it adds one to the agents figure and nothing to the owner's
+  expect(textOf(FIXTURE_VIEW)).toContain(`quem deve: você (${actingCount(FIXTURE, states)}) · agentes (${counts.working + 1})`)
 })
 
 test('panels-board-extras a board list with no roadmap draws neither the counts line nor the who-owes line', () => {
@@ -553,7 +554,7 @@ const outsideViewOf = (outside: Board['outside'], states: Record<string, StateEn
 }
 const LOOSE = { id: 'o1', machine: null, phases: null, state: null }
 const AVELL = { id: 'av', machine: 'avell', phases: null, state: null }
-const OWES_PT = 'quem deve: você (2) · agentes (3)'
+const OWES_PT = 'quem deve: você (2) · agentes (5)'
 
 test('outside P-4 the block follows alpha\'s last line and precedes the who-owes line, its heading counting the rows, in both languages', () => {
   const v = outsideViewOf([LOOSE, { ...LOOSE, id: 'o2' }])
@@ -566,7 +567,7 @@ test('outside P-4 the block follows alpha\'s last line and precedes the who-owes
   expect(pt.filter(l => l.startsWith('Fora dos roadmaps'))).toHaveLength(1)
   const en = textOf(v, EN)
   expect(en.slice(en.indexOf('Outside the roadmaps · 2'), en.indexOf('Outside the roadmaps · 2') + 2)).toEqual(['Outside the roadmaps · 2', 'Unfinished changes that no roadmap lists'])
-  expect(en.indexOf('who owes: you (2) · agents (3)')).toBeGreaterThan(en.indexOf('Outside the roadmaps · 2'))
+  expect(en.indexOf('who owes: you (2) · agents (5)')).toBeGreaterThan(en.indexOf('Outside the roadmaps · 2'))
   const heading = roadmapRows(v, PT_BR, CTX).find(r => r.kind === 'heading' && r.key === 'outside:heading')
   expect(heading?.kind === 'heading' ? heading.right : undefined).toBe('2')
 })
@@ -611,6 +612,29 @@ test('outside P-8 with outside empty or missing no row of the block is drawn and
     expect(textOf(v).filter(l => l.startsWith('Fora dos roadmaps') || l.startsWith('Changes não terminadas'))).toEqual([])
   }
   expect(textOf(viewOf(without))).toEqual(textOf(viewOf(empty)))
+})
+
+// Invariants (AC-7): the who-owes line counts the outside changes too (one waiting for the owner in n, any other in m, an archived one in
+// neither); the five counts, the Now box and the band count the roadmaps only. Layer: `roadmapRows` and `bandLine`, called directly.
+
+/** `TWO_BOARDS_VIEW`'s four outside rows: o1 waits for the owner, o2 runs, o3 was never read, o4 is open on avell. */
+const OWING = [LOOSE, { ...LOOSE, id: 'o2' }, { ...LOOSE, id: 'o3' }, { ...LOOSE, id: 'o4', machine: 'avell' }]
+const OWING_STATES = { o1: stateOf('o1', { state: 'waiting-for-owner' }), o2: stateOf('o2', { state: 'running' }) }
+
+test('outside P-19 the who-owes line of Two boards with o1 to o4 reads you (3) and agents (6), in both languages', () => {
+  const v = outsideViewOf(OWING, OWING_STATES)
+  expect(textOf(v)).toContain('quem deve: você (3) · agentes (6)')
+  expect(textOf(v, EN)).toContain('who owes: you (3) · agents (6)')
+})
+
+test('outside P-20 the counts line, the Now box and the band read the same with outside changes', () => {
+  const without = outsideViewOf([], OWING_STATES)
+  const withRows = outsideViewOf(OWING, OWING_STATES)
+  const countsOf = (v: PanelsView): string[] => textOf(v).filter(l => l.startsWith('entregues '))
+  expect(countsOf(withRows)).toEqual([COUNTS_PT])
+  expect(countsOf(withRows)).toEqual(countsOf(without))
+  expect(textOf(withRows).slice(0, 9)).toEqual(textOf(without).slice(0, 9))
+  expect(bandLine(withRows, PT_BR)).toEqual(bandLine(without, PT_BR))
 })
 
 test('outside P-11 on the fixture the block sits after the last board and before the who-owes line', () => {

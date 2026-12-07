@@ -215,7 +215,7 @@ tests under the prefix `outside` in the file named.
 
 ## 3. The who-owes line, the base merge, the real run and the evidence gate (phase 3)
 
-- [ ] 3.1 The who-owes figures (AC-7): in `plugins/panel/hooks/model.ts` export `owesCounts(board,
+- [x] 3.1 The who-owes figures (AC-7): in `plugins/panel/hooks/model.ts` export `owesCounts(board,
   states): { you: number; agents: number }`: `you` starts at `boardCounts(board, states).forYou` and
   `agents` at its `working`; each `board.outside` row, each id once and none already in a board's
   in-progress or stuck group, adds nothing when `states[id]` reads `archived`, one to `you` when
@@ -228,7 +228,7 @@ tests under the prefix `outside` in the file named.
   in-progress group counts once; `P-18` an empty `outside` gives `boardCounts`' `forYou` and `working`.
   Tests P-19 and P-20 in `screens.test.tsx`. Edit the two pinned tests of the table above. Check: under
   the run rule, the panel gate part passes and the seven `actingCount ...` tests pass unchanged.
-- [ ] 3.2 The documents, third part (AC-7): `plugins/panel/README.md`'s who-owes sentence says n and m
+- [x] 3.2 The documents, third part (AC-7): `plugins/panel/README.md`'s who-owes sentence says n and m
   count the outside changes too (one waiting for you in n, any other in m) while the five counts, the Now
   box and the band count only the roadmaps. No test asserts it (searched as in 2.5). Check: `python3
   scripts/check.py` passes.

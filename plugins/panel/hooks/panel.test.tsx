@@ -802,7 +802,7 @@ test('D-7 in English the roadmap panel reads in English', { options: { language:
 // panels-board-extras 1.3: the counts line sits right after the Now box's foot, the who-owes line closes the boards and the help link
 // keeps its own space after it, on both surfaces and in both languages.
 const COUNTS_FIXTURE = { 'pt-BR': 'entregues 69 · trabalhando 1 · esperando você 2 · na fila 9 · esperando outra change 1', en: 'delivered 69 · working 1 · waiting for you 2 · in line 9 · waiting on another change 1' }
-const OWES_FIXTURE = { 'pt-BR': 'quem deve: você (2) · agentes (1)', en: 'who owes: you (2) · agents (1)' }
+const OWES_FIXTURE = { 'pt-BR': 'quem deve: você (2) · agentes (2)', en: 'who owes: you (2) · agents (2)' }
 
 test('panels-board-extras the counts line follows the Now box and the who-owes line precedes the help link, on both surfaces, in pt-BR', async ($, on) => {
   const w = world(on)

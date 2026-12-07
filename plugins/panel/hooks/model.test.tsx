@@ -22,6 +22,7 @@ import {
   inProgressSum,
   machineOf,
   owedIds,
+  owesCounts,
   parseBoard,
   parseState,
   stageCount,
@@ -716,4 +717,53 @@ test("a failed run's error line is the JSON error, else stderr's first line, els
   expect(checkerError({ exitCode: 3, stdout: '{"error":"bad flow"}', stderr: 'ignored' })).toBe('bad flow')
   expect(checkerError({ exitCode: 1, stdout: 'not json', stderr: '\n  first line  \nsecond' })).toBe('first line')
   expect(checkerError({ exitCode: 7, stdout: '', stderr: '  \n' })).toBe('exit 7')
+})
+
+// ---------------------------------------------------------------- board-change-outside-roadmaps 3.1: the who-owes figures
+// Invariant (AC-7): `owesCounts` is `boardCounts`' forYou and working plus the outside rows, each id once and none already in a board's
+// in-progress or stuck group: an archived row adds nothing, a row whose state waits for the owner adds to `you`, any other row (running,
+// never read, on another machine) adds to `agents`. Layer: `owesCounts`, called directly.
+
+/** One default roadmap with these groups (`a` in progress by default), and these rows under `outside`, through the parser. */
+const owesBoardOf = (outside: unknown[], groups: Record<string, unknown[]> = { inProgress: [{ id: 'a', machine: null }] }): Board =>
+  valueOf(parseBoard(JSON.stringify({ version: 1, roadmaps: [{ name: 'default', groups }], invalid: [], outside })))
+const outsideRow = (id: string, machine: string | null = null) => ({ id, machine, phases: null, state: null })
+const BASE_STATES = { a: stateOf('a', 'running') }
+
+test('outside P-12 an outside row waiting for the owner adds one to you', () => {
+  expect(owesCounts(owesBoardOf([outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'waiting-for-owner') })).toEqual({ you: 1, agents: 1 })
+})
+
+test('outside P-13 an outside row running adds one to agents, and an id twice in outside counts once', () => {
+  expect(owesCounts(owesBoardOf([outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'running') })).toEqual({ you: 0, agents: 2 })
+  expect(owesCounts(owesBoardOf([outsideRow('o1'), outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'running') })).toEqual({ you: 0, agents: 2 })
+})
+
+test('outside P-14 an outside row never read adds one to agents', () => {
+  expect(owesCounts(owesBoardOf([outsideRow('o1')]), BASE_STATES)).toEqual({ you: 0, agents: 2 })
+})
+
+test('outside P-15 an outside row on another machine adds one to agents', () => {
+  expect(owesCounts(owesBoardOf([outsideRow('s', 'avell')]), BASE_STATES)).toEqual({ you: 0, agents: 2 })
+})
+
+test('outside P-16 an outside row archived adds to neither', () => {
+  expect(owesCounts(owesBoardOf([outsideRow('o1')]), { ...BASE_STATES, o1: stateOf('o1', 'archived') })).toEqual({ you: 0, agents: 1 })
+})
+
+test('outside P-17 an outside id also in a board\'s in-progress or stuck group counts once', () => {
+  expect(owesCounts(owesBoardOf([outsideRow('a')]), BASE_STATES)).toEqual({ you: 0, agents: 1 })
+  expect(owesCounts(owesBoardOf([outsideRow('a')]), { a: stateOf('a', 'waiting-for-owner') })).toEqual({ you: 1, agents: 0 })
+  const stuck = owesBoardOf([outsideRow('k')], { inProgress: [{ id: 'a', machine: null }], stuck: [{ id: 'k', reason: 'r' }] })
+  expect(owesCounts(stuck, { ...BASE_STATES, k: stateOf('k', 'running') })).toEqual({ you: 1, agents: 1 })
+})
+
+test('outside P-18 an empty or missing outside gives boardCounts\' forYou and working', () => {
+  const states = { a: stateOf('a', 'running'), w: stateOf('w', 'waiting-for-owner') }
+  const groups = { inProgress: [{ id: 'a', machine: null }, { id: 'w', machine: null }] }
+  for (const board of [owesBoardOf([], groups), boardOf([{ name: 'default', groups }])]) {
+    const c = boardCounts(board, states)
+    expect(owesCounts(board, states)).toEqual({ you: c.forYou, agents: c.working })
+    expect(owesCounts(board, states)).toEqual({ you: 1, agents: 1 })
+  }
 })

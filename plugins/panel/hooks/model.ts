@@ -178,6 +178,23 @@ export const boardCounts = (board: Board, states: Readonly<Record<string, StateE
   return { delivered: archivedSum(board), working, forYou: owed.size, inLine: idsOf(r => r.groups.ready).size, afterAnother: idsOf(r => r.groups.waiting).size }
 }
 
+/**
+ * The who-owes line's figures: `boardCounts`' forYou and working, plus each outside row (an id once, none already in a board's in-progress
+ * or stuck group): an archived one adds nothing, one waiting for the owner adds to `you`, any other (running, never read, on another machine) to `agents`.
+ */
+export const owesCounts = (board: Board, states: Readonly<Record<string, StateEntry>>): { you: number; agents: number } => {
+  const c = boardCounts(board, states)
+  const onBoards = new Set(board.roadmaps.flatMap(r => [...r.groups.inProgress, ...r.groups.stuck].map(l => l.id)))
+  let you = c.forYou
+  let agents = c.working
+  for (const id of new Set(board.outside.map(l => l.id))) {
+    if (onBoards.has(id) || states[id]?.state === 'archived') continue
+    if (whoActs(states[id]) === 'owner') you += 1
+    else agents += 1
+  }
+  return { you, agents }
+}
+
 /** The first `n` ids, and how many more there are. */
 export const archivedCut = (ids: readonly string[], n: number): { shown: string[]; more: number } => ({
   shown: ids.slice(0, n),
