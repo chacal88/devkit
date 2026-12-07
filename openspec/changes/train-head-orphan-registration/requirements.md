@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
 # Requirements
 
 ## Request
