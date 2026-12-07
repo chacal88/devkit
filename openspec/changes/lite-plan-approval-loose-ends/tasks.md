@@ -184,7 +184,7 @@ unedited `deliver-check-items.test.mjs` cover it. (3) The compozy fixture reads 
   and `git status --short`, saved with their commands in `proof/scope.txt`. Check: the paths listed are
   exactly the seven files named at the top of this plan; the three unedited test files of AC-3 are not
   among them.
-- [ ] 2.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to
+- [x] 2.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to
   AC-5); run after the merge of `origin/main` named in the follow-up; its output saved as
   `proof/gate-evidence.txt`, and its `selected` and `suite:` lines are its own `pass` row in
   `evidence.md`.
