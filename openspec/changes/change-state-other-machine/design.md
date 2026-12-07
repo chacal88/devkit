@@ -34,6 +34,12 @@ a second ADDED requirement of the `roadmap-coordination` delta ("The probe's sta
 amount per change", one scenario), task 1.6 and
 the Workflow follow-up of tasks.md follow. The probe's 15 s limit stays as context only.
 
+Readiness round 3 (head `81a30430`) fixes, artifacts only: the cpu-s deltas of `proof/timing-loaded.txt`
+corrected (F-1); D-10's `proof/real-run-probe.txt` and task 1.6 describe the loaded-pair measurement,
+with no idle run (F-2, superseding the idle comparison of F-2 of attempt 1 above); the test table's
+"Before" column and a new paragraph under it state per test file what is red and green at the base, each
+file run alone there by task 1.3b under the `Red at the base` rule of `openspec/config.yaml` (F-3).
+
 ## Context
 
 Another machine is asked once per board read: `askMachines` (`roadmap-loop.mjs` line 696) sends
@@ -387,23 +393,23 @@ delivery numbers it and runs the train-head step (ADR 0046).
 **D-10 The real runs.** Two, both in phase 1, saved under `proof/` as extracted lines (home folder written
 `~`, no raw transcript):
 
-- `proof/real-run-probe.txt` (revised 2026-12-07; the file of the first rule is replaced, its base line
-  kept in `proof/base-probe-timeout.txt`; its idle timing is superseded by the time check below, which
-  the coordinator approved on the loaded pairs): in this worktree, on an idle machine, three timed commands
-  back to back, each with `/usr/bin/time -p`: the base pack's `status --json --lang en` (`git archive
-  39087e63 plugins/openspec` into the scratchpad), the branch's `node plugins/openspec/hooks/roadmap-loop.mjs
-  status --json --lang en`, and `node plugins/openspec/hooks/change-loop.mjs state --change <c> --lang en`
-  for the first selected change `c` (the per-change cost). Idle means: `/var/tmp/devkit-suite/whole-suite.lock`
-  absent, no suite and no other timed run on the machine, and the 1-minute load under a quarter of the
-  core count; the `uptime` line is saved before each timed command, and a command run above that load is
-  run again. A scratch script (scratchpad) prints, per change of the branch's answer, its keys, its claim's
-  machine (`remoteClaims`, `none` without a claim), whether a run file's `occupied` holds it (`runIndexOf`),
-  whether it is selected (claimed by `thisMachine()` or held), and `state.change`, `state.root` and the
-  length of `state.stageResults` or `state null`. The lines kept: those, the count `n` of selected changes,
-  and the three `real`, `user` and `sys` lines. The checks: every change has the keys `id, where, icon,
-  waitsForPlace, state` in that order; a selected change's `state.change` is its id and its `state.root`
-  null (a selected change with `state null` is named, with the error of its own `state --change` run); an
-  unselected change has `state null`; the base has no `state`.
+- `proof/real-run-probe.txt` (revised 2026-12-07 to the loaded-pair measurement the coordinator approved
+  as the owner's delegate; the idle three-command run of the first revision is dropped and no idle run is
+  owed; the file of the first rule is replaced, its base line kept in `proof/base-probe-timeout.txt`): the
+  record of the branch's run in the time check below, the branch2 run of `proof/timing-loaded.txt`
+  (`node plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en` at `3aff8c71`, from this
+  worktree's root, its stdout and its git and gh call log kept in the scratchpad). A scratch script
+  extracts from that stdout and call log, and from the base2 run's stdout of the same pair: per change
+  of the branch's answer, whether it is selected, its keys, `state.change`, `state.root` and the length
+  of `state.stageResults` or `state null`, and the calls naming it in the base2 and branch2 call logs;
+  the count `n` of selected changes; and the base2 run's keys. The run saved no claim (the call log holds
+  the commands, not their output), so a change carrying a state is read as selected (claimed by
+  `thisMachine()` or placed here) and one with `state null` as unselected; the call counts show the
+  branch read no state for an unselected change (as many calls naming it as the base run). The file's
+  first line is `# <command> at 3aff8c71602cc018c19bab218ea6056d42893d71` and its last `# exit 0`, as
+  every saved output of tasks.md. The checks: every change has the keys `id, where, icon, waitsForPlace,
+  state` in that order; a selected change's `state.change` is its id and its `state.root` null; an
+  unselected change has `state null` and no more calls naming it than in base2; the base has no `state`.
 - The time check (revised 2026-12-07, AC-7): `proof/timing-loaded.txt` holds it, two alternating pairs
   of the base's and the branch's `status --json --lang en` run back to back from this worktree's root,
   each with `real`, `user`, `sys`, the git and gh calls counted by a `PATH` shim, the changes listed, the
@@ -413,7 +419,7 @@ delivery numbers it and runs the train-head step (ADR 0046).
   cpu-s (user plus sys), 400 git calls and 6 gh calls over the base on the same repository; the git and
   gh call counts decide, the cpu-s is recorded beside them, and a probe on a machine with `n` selected
   changes costs the base plus `n` times that. Each pair's delta divided by its 4 selected changes: pair
-  1 cpu 23.3 / 4 = 5.8 s, git 1365 / 4 = 341, gh 17 / 4 = 4.3; pair 2 cpu 28.4 / 4 = 7.1 s, git 1301 / 4
+  1 cpu 23.4 / 4 = 5.85 s, git 1365 / 4 = 341, gh 17 / 4 = 4.3; pair 2 cpu 27.8 / 4 = 6.95 s, git 1301 / 4
   = 325, gh 22 / 4 = 5.5: every figure is within the bound, so AC-7 passes. The probe's own limit, 15 s
   (`STATE_TIMEOUT_MS`, `machine-probe.mjs` line 36), is context only: the base alone takes 78 to 113 s
   real on this repository, past it without this change (a follow-up of `main`, tasks.md).
@@ -521,7 +527,9 @@ edited tests pass `thisMachine()` to it.
 fake git by default, ADR 0041; the files of `roadmap-loop.mjs`'s `direct` map entry run at the phase
 gate, `roadmap-named.test.mjs` only at the evidence gate); the panel rows run in the pack's own suite
 (`claude plugin test plugins/panel`, the bundled binary of `CONTRIBUTING.md`), which the node suite does
-not read (ADR 0026 decision 6). "Before" is the merged head `23d7bd2c`.
+not read (ADR 0026 decision 6). "Before" is the base: the product files of `origin/main` (`a272fc01`,
+merged at `d3b79123`) with this branch's test files and fixture copied in, each test file run alone
+there (task 1.3b; the paragraph "Red and green at the base, per test file" below the table).
 
 | Id | File and test | Invariant | AC (variant) | Before | After |
 |---|---|---|---|---|---|
@@ -536,7 +544,7 @@ not read (ADR 0026 decision 6). "Before" is the merged head `23d7bd2c`.
 | N1 | `roadmap-named.test.mjs`, new right after `roadmap-named-nits AC-2 R1`: `change-state-other-machine stateEntries with ids gives the entries of those ids in that order, reading each run file once, and throws when one of them cannot be read` (R1's `twoRoadmaps()` world and its `call` and `countReads`; then the `ids` cases) | asserts each: `call({ ids: ['d1', 'a2'] })` gives `[['d1', ...], ['a2', ...]]` by `[e.change, e.state, e.reason.code]` in that order, each entry deep-equal to `call({ id })`'s for that id, and the counts `{ [defaultFile]: 1, [alphaRun]: 1 }`; `call({ ids: [] })` gives `[]`; `call({ ids: ['d1', 'nope'] })` throws `no change named nope`; `call({ id: 'a2', ids: ['d1'] })` gives `['a2']` (`id` wins); the call with neither `id` nor `ids` returns exactly the listing it returns on `origin/main` (default `ids` null: every other caller unchanged) | none (the single read of D-1 that AC-1 relies on) | fails | passes |
 | C1 | same file, edited (line 380): `... AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and the machine is asked once` (`remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: thisMachine() })`, `bbb` opened on `t.main`; `cmd(t.main, ['status', '--board', '--lang', 'en', '--machines', <thisMachine() at t.other>], { ssh: localSsh(calls) })`: both clones run on this host, so the other clone's probe reads `aaa`'s claim as its own) | `aaa`'s row `machine` is `thisMachine()` and its `state` deep-equals `state --change aaa` in `t.other` less `stageResults`, `root: null`; `bbb`'s row equals `state --change bbb` in `t.main` less `stageResults`; the ssh calls are exactly one `state` call to that host | AC-2, AC-4 (no probe per row) | fails | passes |
 | C2 | same file, new: `... AC-3 status --board with a machine that does not answer: the remote row's state is null` (`silentSsh`) | `aaa`'s row `{ id, machine: 'avel', phases: null, state: null }` | AC-3 (no answer) | passes | passes |
-| C3 | same file, new: `... AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before` (an ssh answering `{"version":1,"machine":"avel","changes":[{"id":"aaa","where":"Proposal","icon":null,"waitsForPlace":false}]}`) | JSON row `state: null`; `status`'s text row of `aaa` reads `Proposal · avel` | AC-3 (no `state`) | passes (read on the code: at `d140894a` `boardJsonOf`'s `stateOf` gives every row with a machine `null`, and the text row comes from `entriesOf` and `remoteText`, which this change does not edit; so C3 gives the same result before and after task 1.4. The red run of the first rule, `proof/red-1.txt`, recorded it failing with no message: task 1.3 records it and the coordinator decides) | passes |
+| C3 | same file, new: `... AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before` (an ssh answering `{"version":1,"machine":"avel","changes":[{"id":"aaa","where":"Proposal","icon":null,"waitsForPlace":false}]}`) | JSON row `state: null`; `status`'s text row of `aaa` reads `Proposal · avel` | AC-3 (no `state`) | passes (the base's `boardJsonOf` gives every row with a machine `state: null`, and the text row comes from `entriesOf` and `remoteText`, which this change does not edit; the three-file red run of task 1.3, `proof/red-1.txt`, recorded C3 failing on a test-side fault, its regex `/^aaa +Proposal · avel$/m` missing the row's two leading spaces, fixed test-side to `/^ *aaa +Proposal · avel$/m`, the coordinator's outcome 2; with that fix C3 passes at the base, which task 1.3b's alone run of the file records) | passes |
 | C4 | same file, edited (line 406): `... AC-2 AC-3 an outside change open only on another machine carries that machine's answer for it, and null when it is silent` (`remoteProject(['[ ] aaa'], { zzz: thisMachine() })`; `status --board ... --machines <thisMachine() at t.other>` once with `localSsh(calls)`, once with `silentSsh`) | asserts each: with `localSsh`, `outside` is `[{ id: 'zzz', machine: thisMachine(), phases: null, state }]`, `state` deep-equal to `state --change zzz` in `t.other` less `stageResults`, `root: null`, and the ssh calls are one `state` call; with `silentSsh`, the same row with `state: null` | AC-2 (outside block), AC-3 (outside block, no answer), AC-4 (one call) | fails | passes |
 | B1 | `roadmap-board.test.mjs`, new beside T-25: `change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe's order` (pure: `machinesWorld()` with `bbb`'s answer gaining `state`, an entry with `stageResults` and `root: '/x/bbb'`) | the row's state equals the answer less `stageResults`, `root: null`; its keys are `entryOf`'s keys | AC-2 | fails | passes |
 | B2 | same file, new: `... AC-3 a remote row of a machine that did not answer carries state null` (`answered: false, changes: []`) | null | AC-3 (no answer) | passes | passes |
@@ -585,6 +593,27 @@ S7, unnamed S3, row state only S4, no state K6, S6; AC-6 a roadmap's row S2, P1,
 S7, K5; AC-7 (one variant per figure: cpu-s, git calls, gh calls) no test, the real run
 `proof/timing-loaded.txt` (task 1.6), whose two pairs state each figure against the bound.
 
+**Red and green at the base, per test file.** Under the `Red at the base` rule of `openspec/config.yaml`,
+each test file this plan states red or green at the base is run alone at the base by task 1.3b and its
+output saved under `proof/`; the evidence row of a file with red tests reads "pass: red on the base as
+the plan expects", and that of `model.test.tsx`, which has none, "pass: green on the base as the plan
+expects", each with the measured numbers, never "fail". What each file is planned to give at the base (`origin/main` `a272fc01` with this branch's
+test files and `plugins/panel/hooks/fixtures/remote-run.ts`):
+
+| Test file | Red at the base (fail) | Green at the base (pass) | Saved as |
+|---|---|---|---|
+| `plugins/openspec/hooks/roadmap-board.test.mjs` | B1, B7, B8, B9, O1 (5) | B2 to B6, E2, E3, K1 to K3, K8 and every other test of the file | `proof/red-1-roadmap-board.txt` |
+| `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs` | J1 to J8, C1, C4 (10) | C2, C3 (C3 with its test-side regex fix), K4 and every other test of the file | `proof/red-1-upfront-check.txt` |
+| `plugins/openspec/hooks/roadmap-named.test.mjs` | N1, E1 (the edited key list, `round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state`) (2) | every other test of the file, R1 included | `proof/red-1-roadmap-named.txt` |
+| `plugins/panel/hooks/model.test.tsx` | none | M1, K5 and every other test of the file | `proof/red-2-model.txt` |
+| `plugins/panel/hooks/screens.test.tsx` | S1, S2, S3, S4, S5, S7 (6; S5 reads the fixture of task 1.7, absent from the earlier `proof/red-2.txt`) | S6, K6 and every other test of the file | `proof/red-2-screens.txt` |
+| `plugins/panel/hooks/panel.test.tsx` | P1, P2 (2) | H1's callers, K7 and every other test of the file | `proof/red-2-panel.txt` |
+
+This corrects the earlier statements: the three-file run `proof/red-1.txt` (18 failures, C3 among them)
+recorded C3 failing on its own regex; with the regex fixed, C2 and C3 are planned green at the base, so
+the openspec files' planned red count is 17, and the panel's 8 (S5 added to the 7 of `proof/red-2.txt`). `proof/red-1.txt` and `proof/red-2.txt` stay as the record of tasks 1.3 and 2.2; the six files
+above are the runs the rule reads.
+
 ## Estimate
 
 Work estimate of the whole change, not gate time (the gates take minutes: about 3 to 4 min for `--own-files --direct` and 5 to 8 min for `--own-files` on a change on `change-loop.mjs`, per CLAUDE.md): optimistic 9 h, likely 12.75 h, pessimistic 18 h (the revision adds 1.75 h to the likely, the readiness
@@ -597,7 +626,7 @@ gate another 0.75 h).
 | openspec tests J1 to J8, N1, C1 to C4, B1 to B9, O1, E1 to E3 and the red run (1.2, 1.3; the revision rewrites J1, J5, J6, C1, C4 and adds J2 to J4, J7, J8 and N1) | 3.5 | Testing | MEDIUM |
 | `probeStates` (the selection and the one read for the selected ids, revised), `stateEntries`' `ids` option, the `runIndex` seam of `contextOf`, `remoteStateOf`, `rowStateOf`, `statusJson`, `boardJsonOf`, `outsideJsonOf` (1.4) | 2 | Core | LOW |
 | Doc lines of `docs/openspec-flow.md` (1.5) | 0.25 | Documentation | LOW |
-| Real runs and the capture (1.6 idle, three timed commands; 1.7 with run (5) and the name rewrite) | 2.25 | Testing | MEDIUM |
+| Real runs and the capture (1.6 the loaded pairs and the probe record; 1.7 with run (5) and the name rewrite) | 2.25 | Testing | MEDIUM |
 | Panel tests M1, S1 to S7, P1, P2, H1 and the red run (2.1, 2.2) | 1.75 | Testing | LOW |
 | `stateLine`, `inProgressRows`, the type comment (2.3) | 0.75 | Core | LOW |
 | README lines (2.4) | 0.25 | Documentation | LOW |

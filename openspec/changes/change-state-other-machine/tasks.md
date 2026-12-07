@@ -14,7 +14,10 @@ chose option (ii) on F-1): one `stateEntries` read for the selected ids, through
 `stateEntries` in `change-loop.mjs` (test N1), and any failure of that read makes every `state` null
 (J5, run (4)); tasks 1.2, 1.3, 1.4, 1.7 and 2.6 follow. Third revision of 2026-12-07 (the coordinator,
 as the owner's delegate, approved the cost bound AC-7 on `proof/timing-loaded.txt`): task 1.6 states the
-bound's result, and the Workflow follow-up names two follow-ups of `main`.
+bound's result, and the Workflow follow-up names two follow-ups of `main`. Readiness round 3 (head
+`81a30430`), artifacts only: the cpu-s figures of 1.6 corrected (F-1); task 1.6 describes the loaded-pair
+measurement and `proof/real-run-probe.txt` its record (F-2); task 1.3b runs each test file alone at the
+base under the `Red at the base` rule (F-3); tasks 1.3 and 2.2 name their real base and S5's absence.
 
 Work only in this change's worktree, on its branch. The implementer makes no design choice: every edit
 is fixed in `design.md` (D-1 to D-10 and the test table, rows J, C, B, O, E, K, M, S, H and P) and below.
@@ -97,12 +100,14 @@ task with `git status --short`.
   `23d7bd2c` changes no line of `machinesWorld`, `GOLDEN`, `STATE_PATHS`, `printedBoard`, T-12, T-20,
   T-25, T-26, T-27 or the sibling's `outside O-*` tests but the two comments.
 - [x] 1.3 The red run, before any edit of a product file (expected to fail; no gate): in a scratch
-  worktree at `d140894a` (the plan head before any product edit) with the test files of task 1.2 copied
-  in, `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3
+  worktree at `origin/main` `ff506cc3` (as `proof/red-1.txt` line 1 records; the plan first named
+  `d140894a`, the plan head before any product edit, and the run was made on `origin/main` instead) with
+  the three openspec test files of task 1.2 at `3aff8c71` copied in, `env TMPDIR=/var/tmp/ds node
+  scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
   plugins/openspec/hooks/roadmap-named.test.mjs`, saved as `proof/red-1.txt`, replacing the file of the
   first rule. Check: it ends `# exit 1`; J1 to J8, N1, C1, C4, B1, B7 to B9, O1 and E1 fail; C2, B2 to B6, K1
-  to K4 and K8 pass. C3 is planned to pass: read on the code at `d140894a`, `boardJsonOf`'s `stateOf`
+  to K4 and K8 pass. C3 is planned to pass: read on the base code, `boardJsonOf`'s `stateOf`
   (line 508) gives every row with a machine `state: null`, and the text row of `aaa` comes from
   `entriesOf` (line 224) and `remoteText` (line 598), which this change does not edit (design D-3); so
   C3 gives the same result before and after task 1.4, and no product edit of this plan can turn it
@@ -114,7 +119,38 @@ task with `git status --short`.
   board does not read an older answer as D-3 says (stop the change: a defect outside this plan). C3 is
   never moved to the expected-red list, since 1.4's check (the command of 1.3 passes) would then fail
   whatever 1.4 edits.
-  Done: `proof/red-1.txt`: `suite: 3 files, 484 tests, 466 pass, 18 fail, 155.5s, concurrency 3`, ends `# exit 1`; C3's own regex was the test-side fault the file records and C3 passes on the base.
+  Done: `proof/red-1.txt`: `suite: 3 files, 484 tests, 466 pass, 18 fail, 155.5s, concurrency 3`, ends `# exit 1`; C3 is among the 18 failures, on its own regex, the test-side fault the file records (the coordinator's outcome 2: fixed to `/^ *aaa +Proposal · avel$/m`). The run of C3's file alone at the base with that fix, which the `Red at the base` rule asks for, is task 1.3b.
+- [ ] 1.3b The red and green runs at the base, one test file alone per run (the `Red at the base` rule
+  of `openspec/config.yaml`; design.md, "Red and green at the base, per test file"; no gate; made under
+  the coordinator's suite slot, with the conditions of "How every test run is made"). Setup: the scratch
+  worktree `/var/tmp/ds/red-wt` moved to `origin/main` `a272fc01` (the base merged at `d3b79123`; its
+  copied test files of task 1.3 are discarded first, a destructive checkout of a scratch worktree, so
+  the conductor asks the coordinator's authorization for it), then this branch's
+  `plugins/openspec/hooks/roadmap-board.test.mjs`, `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs`,
+  `plugins/openspec/hooks/roadmap-named.test.mjs`, `plugins/panel/hooks/model.test.tsx`,
+  `plugins/panel/hooks/screens.test.tsx`, `plugins/panel/hooks/panel.test.tsx` and
+  `plugins/panel/hooks/fixtures/remote-run.ts` copied in at this worktree's `git rev-parse HEAD`; `git -C
+  /var/tmp/ds/red-wt status --short` lists those seven paths and no other. The node runs, from
+  `/var/tmp/ds/red-wt`, one at a time: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs
+  --concurrency=3 <file>` for each of the three openspec files, saved as `proof/red-1-roadmap-board.txt`,
+  `proof/red-1-upfront-check.txt` and `proof/red-1-roadmap-named.txt`. The panel runs: `plugin test`
+  takes a folder and runs every `*.test.tsx` under it (`<claude-bin> plugin test --help`: `Usage: claude
+  plugin test [dir]`), so for each panel test file a copy of `/var/tmp/ds/red-wt/plugins/panel` at
+  `/var/tmp/ds/red-panel-<name>/panel` keeps that file and drops the other two `*.test.tsx`, then
+  `<claude-bin> plugin test /var/tmp/ds/red-panel-<name>/panel`, saved as `proof/red-2-model.txt`,
+  `proof/red-2-screens.txt` and `proof/red-2-panel.txt`. Each saved file: first line `# <command> at
+  <git -C /var/tmp/ds/red-wt rev-parse HEAD>`, a second line naming the branch head the seven files were
+  copied from, then the run's `suite:` line (node) or its `pass`, `fail` and `Ran` lines (panel), every
+  failing test's line, and last line `# exit <code>`; the home folder written `~`. Check, per design.md's
+  table: `red-1-roadmap-board.txt` fails exactly B1, B7, B8, B9 and O1 (5) and ends `# exit 1`;
+  `red-1-upfront-check.txt` fails exactly J1 to J8, C1 and C4 (10), C2 and C3 absent from its failing
+  lines, and ends `# exit 1`; `red-1-roadmap-named.txt` fails exactly N1 and E1 (2) and ends `# exit 1`;
+  `red-2-model.txt` fails none and ends `# exit 0`; `red-2-screens.txt` fails exactly S1 to S5 and S7
+  (6) and ends `# exit 1`; `red-2-panel.txt` fails exactly P1 and P2 (2) and ends `# exit 1`; `grep -c
+  "/Users"` prints 0 on each. A file that fails a test the table states green, or passes one it states
+  red, stops the task and is reported to the coordinator. The pr-verifier writes one row per file, a red
+  file's reading "pass: red on the base as the plan expects" and `model.test.tsx`'s "pass: green on the
+  base as the plan expects", each with its measured counts.
 - [x] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
   `stateEntries` and `runIndexOf` in the import lists, `probeStates`, `statusJson`'s `state`, the exported `remoteStateOf`
   and `rowStateOf` (its fourth parameter `local`, design D-2), `boardJsonOf`'s state through
@@ -144,31 +180,36 @@ task with `git status --short`.
   sentence of design.md D-9. Line 362 stands. Check: `python3 scripts/check.py` passes; `git diff
   origin/main -- docs/openspec-flow.md` changes only those two lines; `grep -c "each of its changes' state
   entry" docs/openspec-flow.md` prints 0.
-- [x] 1.6 The real run of the probe on this repository (design.md D-10, AC-1), revised 2026-12-07: `git
-  archive 39087e63 plugins/openspec | tar -x -C <scratch>/base`; on an idle machine as D-10 defines it
-  (the lock absent, no suite or other timed run, the 1-minute load under a quarter of the core count,
-  the `uptime` line saved before each command), from this worktree's root, back to back: `/usr/bin/time
-  -p node <scratch>/base/plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en`, `/usr/bin/time
-  -p node plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en`, and `/usr/bin/time -p node
-  plugins/openspec/hooks/change-loop.mjs state --change <c> --lang en` for the first selected change `c`.
-  A scratch script (scratchpad) prints, per change of the branch's answer, the lines D-10 lists (keys,
-  claim machine, held, selected, `state.change`, `state.root`, the length of `state.stageResults` or
-  `state null`), and the count `n` of selected changes. Save as `proof/real-run-probe.txt`, replacing the
-  file of the first rule (its base line is kept in `proof/base-probe-timeout.txt`), the commands, those
-  lines, the `uptime` lines and the three `real`, `user` and `sys` lines. Check: every change of the
-  branch's run has the keys `id, where, icon, waitsForPlace, state` in that order; each selected change
-  has `state.change` equal to its `id` and `state.root` null (a selected change with `state null` is
-  named with its own `state --change` error); each unselected change has `state null`; the base's run has
-  no `state`. The time check, two lines: the branch's `real` set against the base's `real` plus `n` times
-  the per-change `real`; and the branch's `real` set against the probe's 15 s limit (`STATE_TIMEOUT_MS`,
-  `plugins/openspec/hooks/machine-probe.mjs` line 36), the reference the idle time is read against, since
-  a probe past it reads as a machine that did not answer (`under` or `over`). Revised 2026-12-07 (AC-7,
-  design.md D-10): the time check is the loaded one of `proof/timing-loaded.txt`, two alternating base
-  and branch pairs with their load, git and gh calls counted, and its bound is the one the coordinator
-  approved as the owner's delegate: per selected change at most 8 cpu-s, 400 git calls and 6 gh calls
-  over the base, the call counts deciding, the cpu-s recorded beside them; the 15 s limit is context
-  only, and no idle run is owed.
-  Done: the loaded timing is in `proof/timing-loaded.txt` (per selected change about 10 to 12 s real at load 13 to 38, the base alone 78 to 113 s real, over the 15 s limit without this change). AC-7 against the approved bound, each pair's delta divided by its 4 selected changes: pair 1 cpu 23.3 / 4 = 5.8 s (bound 8: pass), git 1365 / 4 = 341 (bound 400: pass), gh 17 / 4 = 4.3 (bound 6: pass); pair 2 cpu 28.4 / 4 = 7.1 s (pass), git 1301 / 4 = 325 (pass), gh 22 / 4 = 5.5 (pass). AC-7 passes on both pairs.
+- [x] 1.6 The real run of the probe on this repository (design.md D-10, AC-1, AC-7), revised 2026-12-07
+  to the loaded-pair measurement the coordinator approved as the owner's delegate (no idle run is owed,
+  and the idle three-command run of the first revision is dropped). The run: `git archive` of
+  `plugins/openspec` at `origin/main` `ff506cc3^` into the scratchpad as the base pack; from this
+  worktree's root at `3aff8c71`, two alternating pairs back to back, base then branch, each command
+  `/usr/bin/time -p node <pack>/plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en` with
+  git and gh counted by a `PATH` shim and the 1/5/15-minute load saved at its start and end; each
+  command's stdout and call log kept in the scratchpad. Saved: `proof/timing-loaded.txt`, the four
+  runs' `real`, `user`, `sys`, git and gh calls, changes, changes with a state and load, and each pair's
+  delta; `proof/real-run-probe.txt`, extracted by a scratch script from the branch2 run's saved stdout
+  and call log and the base2 run's stdout, replacing the file of the first rule (whose base line is kept
+  in `proof/base-probe-timeout.txt`): first line `# node plugins/openspec/hooks/roadmap-loop.mjs status
+  --json --lang en at 3aff8c71602cc018c19bab218ea6056d42893d71`, last line `# exit 0`, and, per change of
+  the branch's answer, whether it is selected, its keys, `state.change`, `state.root` and the length of
+  `state.stageResults` or `state null`, and the calls naming it in the base2 and branch2 call logs; the
+  count `n` of selected changes; the base2 run's keys. The run saved no claim, so the file reads a
+  change as selected (claimed by this machine or placed here) when it carries a state and unselected
+  when its state is null, and the call counts show that the branch read no state for an unselected
+  change. Check: `proof/real-run-probe.txt` starts and ends with those two lines and `grep -c "/Users"`
+  on it prints 0; every change of the branch's run has the keys `id, where, icon, waitsForPlace, state`
+  in that order; each selected change has `state.change` equal to its `id` and `state.root` null; each
+  unselected change has `state null` and no more calls naming it in branch2 than in base2; the base2
+  run has no `state` key. The time check is AC-7's bound on `proof/timing-loaded.txt`: per selected
+  change, each pair's delta over `n` is at most 8 cpu-s, 400 git calls and 6 gh calls over the base, the
+  call counts deciding, the cpu-s recorded beside them; the probe's 15 s limit (`STATE_TIMEOUT_MS`,
+  `plugins/openspec/hooks/machine-probe.mjs` line 36) is context only.
+  Probe file: `proof/real-run-probe.txt`: 5 changes, `n = 4` selected with `state.change` equal to the id
+  and `state.root` null, `boarded-pr-body-ac-ids` unselected with `state null` and 7 calls naming it in
+  both base2 and branch2; every change's keys in order; the base2 run carries no `state`.
+  Done: the loaded timing is in `proof/timing-loaded.txt` (per selected change about 10 to 12 s real at load 13 to 38, the base alone 78 to 113 s real, over the 15 s limit without this change). AC-7 against the approved bound, each pair's delta divided by its 4 selected changes: pair 1 cpu 23.4 / 4 = 5.85 s (bound 8: pass), git 1365 / 4 = 341 (bound 400: pass), gh 17 / 4 = 4.3 (bound 6: pass); pair 2 cpu 27.8 / 4 = 6.95 s (pass), git 1301 / 4 = 325 (pass), gh 22 / 4 = 5.5 (pass). AC-7 passes on both pairs.
 - [x] 1.7 The real run of the board through the probe (design.md D-10, AC-1 to AC-5), revised
   2026-12-07: the scratch script of D-10 with its five runs (on clones claimed by `thisMachine()`:
   `localSsh`, `silentSsh`, the base pack's probe, the unreadable change; on clones claimed by `avel` with
@@ -201,7 +242,9 @@ task with `git status --short`.
   Done: M1, S1 to S7, H1, P1 and P2 are in the three test files (S5 written with the fixture in 1.7); the panel's `plugin test` is green with them: `470 pass`, `0 fail`.
 - [x] 2.2 The red run, before any edit of a panel product file (expected to fail; no gate):
   `<claude-bin> plugin test plugins/panel`, saved as `proof/red-2.txt`. Check: it exits non-zero, the
-  failures name S1 to S5, S7, P1 and P2, and M1, S6 and K5 to K7 pass; no product file of `plugins/panel` is in
+  failures name S1 to S4, S7, P1 and P2 (S5 reads the fixture of task 1.7, which this run precedes, so
+  it is not in the run; its red at the base is recorded by task 1.3b's `proof/red-2-screens.txt`), and
+  M1, S6 and K5 to K7 pass; no product file of `plugins/panel` is in
   `git diff --stat` yet.
   Done: `proof/red-2.txt`: `7 fail`, `# exit 1`, naming S1 to S4, S7, P1 and P2 (S5 is not in it: it needs the real capture of 1.7, written after that run; S5 passes on the product edit of 2.3).
 - [x] 2.3 The panel's product edits of design.md D-4 and D-6: `stateLine` and `inProgressRows` in
@@ -245,8 +288,11 @@ task with `git status --short`.
   every state, J7 the claim read with no machine name, J8 the run files unreadable), N1, C1 to C4, B1 to B9, O1, E1,
   `proof/real-run-probe.txt` and `proof/real-run-board.txt`; AC-5 and AC-6 from the panel's `plugin test`
   run, S5 and S7; AC-7 from `proof/timing-loaded.txt` (one row per figure: cpu-s, git calls, gh calls);
-  `proof/red-1.txt` and `proof/red-2.txt` as the red runs; each gate part and each real-git
-  file its own row.
+  the six files of task 1.3b as the red and green runs at the base, one row per file, worded as the
+  `Red at the base` rule says ("pass: red on the base as the plan expects", or "pass: green on the base
+  as the plan expects" for `model.test.tsx`, with the measured counts, never "fail"), `proof/red-1.txt`
+  and `proof/red-2.txt` cited as the earlier records of tasks 1.3 and 2.2 with no row of their own;
+  each gate part and each real-git file its own row.
 - A merge of the base after phase 2 that brings a change of the panel or of `roadmap-loop.mjs` redoes
   2.9's `plugin test` part (the train's command does not run it) and the `--own-files` part.
 - The delivery reads `release.md` (`devkit-openspec: minor`, `devkit-panel: minor`), writes the versions,
@@ -263,7 +309,7 @@ task with `git status --short`.
   limit is reached on a real machine" is named in that line.
 - Follow-up of `main` (2), not this change: reduce the git calls of `change-loop.mjs state`, about 330
   per selected change (`proof/timing-loaded.txt`: 1365 and 1301 extra git calls for 4 selected changes;
-  `proof/real-run-probe.txt`: 335 `git -C` calls for one change's state), the bulk of what AC-7 bounds.
+  `proof/base-probe-timeout.txt`: 335 `git -C` calls for one change's state), the bulk of what AC-7 bounds.
 - Candidate follow-up: per-change isolation of an unreadable state (one change the state command cannot
   read would null only its own `state`, the others keeping theirs; it would amend ADR
   [change-state-other-machine] decision 1 and its consequence). Measured reason: none yet; it is opened
