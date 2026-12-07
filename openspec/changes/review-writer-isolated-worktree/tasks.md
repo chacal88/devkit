@@ -115,7 +115,7 @@ so each stays unchanged and green.
   `openspec/changes/review-writer-isolated-worktree/proof/real-run.md` holds the four rows, each with exit 0
   from `check-file`, before the first review round; a case whose host did not refuse the Write tool says
   so in its row.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green, output saved as `openspec/changes/review-writer-isolated-worktree/proof/evidence-gate-own-files.txt`; covers AC-1, AC-2, AC-3, AC-4 and AC-5.
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && node plugins/compozy/kit/scripts/gen-agents.mjs --check` green, output saved as `openspec/changes/review-writer-isolated-worktree/proof/evidence-gate-own-files.txt`; covers AC-1, AC-2, AC-3, AC-4 and AC-5.
 
 ## Estimate and risks
 
