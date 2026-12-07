@@ -29,7 +29,7 @@ canonical spec or doc is edited (D-8, D-10). Record the machine's load next to e
 
 ## 1. The baseline reading of the approval's digests
 
-- [ ] 1.1 Conductor: commit the plan files of this folder. When
+- [x] 1.1 Conductor: commit the plan files of this folder. When
   `git merge-base --is-ancestor origin/main HEAD` exits 0 nothing is merged; otherwise run
   `git merge --no-ff origin/main` and, when it moves a function, a line or a caller design D-6 names,
   edit `proposal.md`, `design.md` and `tasks.md` in the same commit (CLAUDE.md). Done when that
