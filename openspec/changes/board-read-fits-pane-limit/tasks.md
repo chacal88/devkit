@@ -199,8 +199,9 @@ reference line, not re-run.
 The file `openspec/changes/board-read-fits-pane-limit/proof/board-timing.md` holds the extracted lines:
 the commands as run (home written `~`), the table of step 4, step 5's result, and for reference the
 planning run's numbers (105.4 s at load 15.6; 85 calls, 54 distinct by directory and arguments) and the
-measurements behind revision B (base 96.4 s, revision A 80.8 s). AC-4 passes when both `after` runs
-exit 0 under the alarm; `evidence.md` copies the `before` and `after` seconds.
+measurements behind revision B (base 96.4 s, revision A 80.8 s). AC-4 (revised, see proposal.md) passes when both `after` runs
+exit 0 under the alarm and each is shorter than the `before` run of its pair at the recorded load, and the
+`after` call count is below the `before` one; `evidence.md` copies the `before` and `after` seconds.
 
 ## Test table
 
@@ -348,7 +349,7 @@ number, the rollup read, the checks read, the merge-state read) and no caller pa
   `openspec/specs/roadmap-coordination/spec.md` takes it at the archive, never by hand). Check:
   `openspec validate board-read-fits-pane-limit --type change --strict` passes;
   `git diff origin/main -- openspec/specs/` is empty.
-- [ ] 2.5 The real run of H-6, before (the unscoped base) and after (revision B), with the pane's argv
+- [x] 2.5 The real run of H-6, before (the unscoped base) and after (revision B), with the pane's argv
   under the 120 s alarm, on the tree of 2.2 with revision B's key. Check: `proof/board-timing.md` holds
   the four runs' exit codes, seconds, loads and call counts by both keys, each `after` run exits 0 and
   logs no read-only call twice by the scope's key, revision A's 80.8 s is its reference line, and step
