@@ -158,6 +158,9 @@
     "docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md": [
       "plugins/openspec/hooks/guard.test.mjs"
     ],
+    "docs/adr/0048-push-after-refused-commit.md": [
+      "plugins/openspec/hooks/refused-commit.test.mjs"
+    ],
     "docs/catalog.md": [
       "plugins/openspec/hooks/guard.test.mjs"
     ],
