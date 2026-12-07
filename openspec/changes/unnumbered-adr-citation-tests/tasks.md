@@ -43,7 +43,7 @@ Tests changed beside the new file (grep of the suite for `scanners` and `KEPT_HU
 ## 2. Evidence
 
 - [x] 2.1 Conductor: merge `origin/main` into the branch right before the evidence gate; if the merge brings an unnumbered ADR, a new test file or an edit of `scanners` or of the `deliver-check.mjs` key, rerun 1.2 and 1.4 and edit `proposal.md` and `tasks.md` in the merge's commit where a stated fact moved.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green after 2.1; covers AC-4 (T6 on the merged repository) and AC-6; the `--own-files` part is its own `pass` row of `evidence.md` with its `selected` lines and `suite:` line, again after any later base merge that stales the evidence.
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green after 2.1; covers AC-4 (T6 on the merged repository) and AC-6; the `--own-files` part is its own `pass` row of `evidence.md` with its `selected` lines and `suite:` line, again after any later base merge that stales the evidence.
 
 ## Workflow follow-up
 
