@@ -252,7 +252,7 @@ this plan states edits `proposal.md`, `design.md` and `tasks.md` in the merge's 
   tdd-implementer; a moved name or shape edits `proposal.md`, `design.md` and `tasks.md` in the merge's
   commit, and a rule of the base joined with a rule of the branch gets a test of each side before the
   next review round (CLAUDE.md). Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 3.3 Conductor, the simulated train head (`devkit.delivery.train_head`, ADR 0046), since the change
+- [x] 3.3 Conductor, the simulated train head (`devkit.delivery.train_head`, ADR 0046), since the change
   adds a decision record: after the last commit outside `openspec/` and with no uncommitted file outside
   `openspec/`, run
   `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/roadmap-run-preopens-sessions/proof/train-head.txt`
@@ -261,7 +261,7 @@ this plan states edits `proposal.md`, `design.md` and `tasks.md` in the merge's 
   `result` is `passed` with exit 0 and `numbered` names the record, and
   `node plugins/openspec/hooks/deliver-check.mjs roadmap-run-preopens-sessions` reports no missing train
   head row once the pr-verifier wrote it.
-- [ ] 3.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to
+- [x] 3.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green; AC-1 to
   AC-10.
 
 Evidence, for the evidence stage after the gate (the pr-verifier writes `evidence.md`; this is what it
