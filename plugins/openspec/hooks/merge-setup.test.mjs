@@ -364,9 +364,11 @@ test('gh-version 4: ghVersion runs gh --version once and sorts the answer', () =
 });
 
 // ---------------------------------------------------------------- board-read-fits-pane-limit: the read-once scope
-// Invariant: inside a scope a read-only call answered with exit 0 in one directory with the same arguments and input reaches `gh`
-// once; any other call, and every call outside a scope, reaches it every time.
-// Layer: merge-setup.mjs#makeGh's runner, withReadOnceGh, readOnlyGhCall, readOnceOpen, on the fakeGh() of test-fixtures.mjs.
+// Invariant: inside a scope a read-only call answered with exit 0 reaches `gh` once for the same arguments and input, from any
+// directory when it is clone-wide and from one directory otherwise; any other call, and every call outside a scope, reaches it
+// every time.
+// Layer: merge-setup.mjs#makeGh's runner, withReadOnceGh, readOnlyGhCall, clonewideGhCall, readOnceOpen, on the fakeGh() of
+// test-fixtures.mjs.
 // Suite: merge-setup.
 
 const READ_ROUTE = 'repos/{owner}/{repo}/rules/branches/main';
@@ -388,17 +390,19 @@ test('board-read-fits-pane-limit U1: inside a scope a read-only call is made onc
   assert.notEqual(a, b, 'each caller gets its own result object');
 });
 
-// board-read-fits-pane-limit U2: AC-1 (unit), each of the four variants of the key.
+// board-read-fits-pane-limit U2: AC-1 (unit), each of the four variants of the key (the first uses a per-directory call: the route is
+// clone-wide, U13).
 test('board-read-fits-pane-limit U2: the key is the directory, the arguments and the input', () => {
   const { g, root } = readWorld();
   const other = gitRepo();
   g.set('api-GET-repos__owner___repo__rules_branches_dev', { stdout: [] });
   g.set('api-GET-repos__owner___repo_', { stdout: {} });
+  g.set('pr-view', { stdout: { number: 12 } });
   const count = () => g.calls().length;
   const base = count();
   M.withReadOnceGh(() => {
-    M.makeGh(root, g.env)(['api', READ_ROUTE]);
-    M.makeGh(other, g.env)(['api', READ_ROUTE]);
+    M.makeGh(root, g.env)(['pr', 'view', '--json', 'number']);
+    M.makeGh(other, g.env)(['pr', 'view', '--json', 'number']);
   });
   assert.equal(count() - base, 2, 'two folders, same arguments: two calls');
 
@@ -592,4 +596,132 @@ test('board-read-fits-pane-limit U11: the scope opens, nests, returns and closes
 
   M.withReadOnceGh(() => { run(['api', READ_ROUTE]); });
   assert.equal(g.calls().length, 2, 'a call made in a closed scope is made again in a new one');
+});
+
+// board-read-fits-pane-limit U12: AC-1 (which reads are shared across directories), each case asserted: the four clone-wide classes, and
+// the shapes that stay per directory, one case per guard.
+test('board-read-fits-pane-limit U12: clonewideGhCall names the four clone-wide classes and nothing else', () => {
+  const clonewide = [
+    ['api', 'repos/{owner}/{repo}'],
+    ['api', READ_ROUTE],
+    ['api', 'repos/{owner}/{repo}/contents/openspec/trains/3.md?ref=abc'],
+    ['pr', 'list', '--state', 'all', '--limit', '100', '--json', 'number'],
+    ['pr', 'list', '--base', 'main', '--state', 'open', '--json', 'number'],
+    ['pr', 'view', '12', '--json', 'state'],
+    ['pr', 'checks', '12', '--required', '--json', 'name'],
+  ];
+  for (const args of clonewide) assert.equal(M.clonewideGhCall(args), true, JSON.stringify(args));
+  const perDirectory = [
+    ['pr', 'view', '--json', 'number'],
+    ['pr', 'checks', '--json', 'name'],
+    ['pr', 'view', 'feat', '--json', 'number'],
+    ['pr', 'view', '--json', 'number', '12'],
+    ['pr', 'list', '--head', 'feat', '--state', 'all'],
+    ['pr', 'list', '-H', 'feat'],
+    ['pr', 'list', '--head=feat'],
+    ['pr', 'list', '-Hfeat'],
+    ['pr', 'view', '12', '-R', 'o/r', '--json', 'number'],
+    ['pr', 'list', '--repo', 'o/r'],
+    ['pr', 'list', '--repo=o/r'],
+    ['pr', 'checks', '12', '-Ro/r'],
+    ['api', 'graphql', '-F', 'owner={owner}', '-F', 'name={repo}', '-f', 'query=query { viewer { login } }'],
+    ['api', 'user'],
+    ['api', 'repos/o/r'],
+    ['api', 'repos/{owner}/{repo}x'],
+    ['api', '-X', 'POST', 'repos/{owner}/{repo}/pulls'],
+    ['pr', 'checks', '12', '--watch'],
+    ['pr', 'merge', '12'],
+    [],
+  ];
+  for (const args of perDirectory) assert.equal(M.clonewideGhCall(args), false, JSON.stringify(args));
+});
+
+// The same call from two checkouts of one clone (`root` and `other`) in one scope: the number of calls `gh` received.
+const fromTwoFolders = (g, args) => {
+  const root = gitRepo();
+  const other = gitRepo();
+  const before = g.calls().length;
+  const [a, b] = M.withReadOnceGh(() => [M.makeGh(root, g.env)(args), M.makeGh(other, g.env)(args)]);
+  return { added: g.calls().length - before, a, b };
+};
+
+// board-read-fits-pane-limit U13: AC-1 (clone-wide class: `gh api repos/{owner}/{repo}...`), one route from two directories.
+test('board-read-fits-pane-limit U13: a repository route asked from two directories reaches gh once', () => {
+  const { g } = readWorld();
+  const r = fromTwoFolders(g, ['api', READ_ROUTE]);
+  assert.equal(r.added, 1);
+  assert.equal(r.a.status, 0);
+  assert.deepEqual(r.a, r.b);
+});
+
+// board-read-fits-pane-limit U14: AC-1 (clone-wide class: `pr list` without `--head`), one list from two directories.
+test('board-read-fits-pane-limit U14: a pull request list without --head asked from two directories reaches gh once', () => {
+  const g = fakeGh();
+  g.set('pr-list-state-all', { stdout: [] });
+  const r = fromTwoFolders(g, ['pr', 'list', '--state', 'all', '--limit', '100', '--json', 'number']);
+  assert.equal(r.added, 1);
+  assert.deepEqual(r.a, r.b);
+});
+
+// board-read-fits-pane-limit U15: AC-1 (clone-wide class: `pr view <n>`), one numbered view from two directories.
+test('board-read-fits-pane-limit U15: a numbered pull request view asked from two directories reaches gh once', () => {
+  const g = fakeGh();
+  g.set('pr-view', { stdout: { number: 12 } });
+  const r = fromTwoFolders(g, ['pr', 'view', '12', '--json', 'number']);
+  assert.equal(r.added, 1);
+  assert.deepEqual(r.a, r.b);
+});
+
+// board-read-fits-pane-limit U16: AC-1 (clone-wide class: `pr checks <n>`), one numbered checks read from two directories.
+test('board-read-fits-pane-limit U16: numbered pull request checks asked from two directories reach gh once', () => {
+  const g = fakeGh();
+  g.set('pr-checks', { stdout: [] });
+  const r = fromTwoFolders(g, ['pr', 'checks', '12', '--required', '--json', 'name']);
+  assert.equal(r.added, 1);
+  assert.deepEqual(r.a, r.b);
+});
+
+// Asked twice from `root` in one scope, then once from `other`: the numbers of calls `gh` received after each step.
+const perFolderCounts = (g, args) => {
+  const root = gitRepo();
+  const other = gitRepo();
+  const before = g.calls().length;
+  let afterRoot = 0;
+  M.withReadOnceGh(() => {
+    const fromRoot = M.makeGh(root, g.env);
+    fromRoot(args);
+    fromRoot(args);
+    afterRoot = g.calls().length - before;
+    M.makeGh(other, g.env)(args);
+  });
+  return { afterRoot, afterOther: g.calls().length - before };
+};
+
+// board-read-fits-pane-limit U17: AC-1 (branch-dependent: `pr view` with no number), each of two variants asserted: one folder, two folders.
+test('board-read-fits-pane-limit U17: a pull request view with no number is asked once per directory', () => {
+  const g = fakeGh();
+  g.set('pr-view', { stdout: { number: 12 } });
+  const c = perFolderCounts(g, ['pr', 'view', '--json', 'number']);
+  assert.equal(c.afterRoot, 1, 'twice from one folder: one call');
+  assert.equal(c.afterOther, 2, 'then from a second folder: a second call');
+});
+
+// board-read-fits-pane-limit U18: AC-1 (branch-dependent: `pr list --head`), each of two variants asserted: one folder, two folders.
+test('board-read-fits-pane-limit U18: a pull request list by head is asked once per directory', () => {
+  const g = fakeGh();
+  g.set('pr-list-head-feat', { stdout: [] });
+  const c = perFolderCounts(g, ['pr', 'list', '--head', 'feat', '--state', 'all', '--json', 'number']);
+  assert.equal(c.afterRoot, 1, 'twice from one folder: one call');
+  assert.equal(c.afterOther, 2, 'then from a second folder: a second call');
+});
+
+// board-read-fits-pane-limit U19: AC-1 (the two classes kept per directory), each of two variants asserted: a GraphQL query, a named repository.
+test('board-read-fits-pane-limit U19: a GraphQL query and a call naming a repository are asked once per directory', () => {
+  const g = fakeGh();
+  g.set('api-graphql', { stdout: {} });
+  const graphql = fromTwoFolders(g, ['api', 'graphql', '-F', 'owner={owner}', '-F', 'name={repo}', '-f', 'query=query { viewer { login } }']);
+  assert.equal(graphql.added, 2, 'a GraphQL query from two folders: two calls');
+  g.set('pr-view', { stdout: { number: 12 } });
+  const named = fromTwoFolders(g, ['pr', 'view', '12', '-R', 'o/r', '--json', 'number']);
+  assert.equal(named.added, 2, 'a call naming a repository from two folders: two calls');
 });

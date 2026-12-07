@@ -1,7 +1,7 @@
 // The read-once scope of `status --board` (board-read-fits-pane-limit H-4). Run by `node scripts/test-suite.mjs`, in a process of its own; alone:
 // `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board-gh-once.test.mjs`.
-// Invariant: one `status --board` run asks `gh` each read-only call once per directory, prints the board it printed before, and no other verb does
-// so (`status` and `next` still repeat a read, an injected `gh` receives every call). Layer: roadmap-loop.mjs#statusCmd through `main`, on a
+// Invariant: one `status --board` run asks `gh` each clone-wide read once and each other read-only call once per directory, prints the board it
+// printed before, and no other verb does so (`status` and `next` still repeat a read, an injected `gh` receives every call). Layer: roadmap-loop.mjs#statusCmd through `main`, on a
 // `deliveredChange` world whose `gh` is a logging shim in front of the fixture's fake. Suite: roadmap-board-gh-once.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 import { cmd, doNext } from './test-fixtures.mjs';
 import { deliveredChange } from './change-loop-fixtures.mjs';
-import { makeGh, readOnlyGhCall, readOnceOpen, OFFLINE_GH } from './merge-setup.mjs';
+import { makeGh, readOnlyGhCall, clonewideGhCall, readOnceOpen, OFFLINE_GH } from './merge-setup.mjs';
 
 fakeGitFile();
 
@@ -41,13 +41,15 @@ function boardWorld() {
   return { d, shimEnv, logOf };
 }
 
-const keyOf = (e) => JSON.stringify([e.cwd, e.argv]);
-// The read-only pairs a log holds more than once (each repeat once).
-const repeated = (log) => {
+// The two keys of a log entry: by directory and arguments, and the scope's own rule (arguments alone for a clone-wide call).
+const dirKey = (e) => JSON.stringify([e.cwd, e.argv]);
+const readKey = (e) => JSON.stringify([clonewideGhCall(e.argv) ? null : e.cwd, e.argv]);
+// The read-only entries a log holds more than once by `key` (each repeat once).
+const repeated = (log, key) => {
   const seen = new Set();
   const again = [];
   for (const e of log.filter((x) => readOnlyGhCall(x.argv))) {
-    const k = keyOf(e);
+    const k = key(e);
     if (seen.has(k)) again.push(k); else seen.add(k);
   }
   return again;
@@ -66,14 +68,27 @@ const board = (w) => {
   return { r, log: w.logOf('board') };
 };
 
-// Invariant: a read repeated in one run reaches `gh` once. Layer: statusCmd through main. Suite: roadmap-board-gh-once.
-test('board-read-fits-pane-limit B1: one status --board run asks each read-only call once per directory', () => {
+// Invariant: a clone-wide read repeated in one run reaches `gh` once from any folder, any other read once per folder. Layer: statusCmd through main.
+// Suite: roadmap-board-gh-once.
+test('board-read-fits-pane-limit B1: one status --board run asks each clone-wide read once and each other read once per directory', () => {
   const w = boardWorld();
   // The fixture does repeat reads when no scope is open: `status` (B4) shows it on this same world, and the red run of this file recorded it.
   const after = board(w);
   assert.equal(after.r.code, 0, after.r.stderr);
   assert.ok(after.log.some((e) => readOnlyGhCall(e.argv)), 'the board made no read-only call');
-  assert.deepEqual(repeated(after.log), []);
+  assert.deepEqual(repeated(after.log, readKey), []);
+});
+
+// Invariant: the fixture's board asks at least one clone-wide read and one branch-dependent read, so B1's two halves are not vacuous; that the
+// widened key spans two folders is U13-U16's (merge-setup.test.mjs): this fixture has one change worktree besides the main one. Layer: statusCmd
+// through main, the board's shim log. Suite: roadmap-board-gh-once.
+test('board-read-fits-pane-limit B6: the board asks clone-wide reads and branch-dependent reads', () => {
+  const w = boardWorld();
+  const after = board(w);
+  assert.equal(after.r.code, 0, after.r.stderr);
+  const reads = after.log.filter((x) => readOnlyGhCall(x.argv));
+  assert.ok(reads.some((x) => clonewideGhCall(x.argv)), 'the board asked no clone-wide read');
+  assert.ok(reads.some((x) => !clonewideGhCall(x.argv)), 'the board asked no branch-dependent read');
 });
 
 // Invariant: the memo changes how often `gh` is asked, not what the board says. Layer: statusCmd through main. Suite: roadmap-board-gh-once.
@@ -124,11 +139,11 @@ test('board-read-fits-pane-limit B4: status and next still repeat what the board
   const w = boardWorld();
   const s = cmd(w.d.t.main, ['status', '--lang', 'en'], { env: w.shimEnv('status'), gh: undefined });
   assert.equal(s.code, 0, s.stderr);
-  assert.ok(repeated(w.logOf('status')).length > 0, 'status repeats no read-only call');
+  assert.ok(repeated(w.logOf('status'), dirKey).length > 0, 'status repeats no read-only call');
 
   const n = boardWorld();
   doNext(n.d.t.main, [], { env: n.shimEnv('next'), gh: undefined });
-  assert.ok(repeated(n.logOf('next')).length > 0, 'next repeats no read-only call');
+  assert.ok(repeated(n.logOf('next'), dirKey).length > 0, 'next repeats no read-only call');
 });
 
 // Invariant: an injected `gh` is never wrapped, so it receives every call, and `OFFLINE_GH` keeps its identity. Layer: statusCmd through main.

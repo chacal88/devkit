@@ -52,7 +52,12 @@ task with `git status --short`.
 | AC-4 | `fits-pane-limit` | 2.5 |
 | AC-5 | `board-only` | 1.1, 1.2, 1.5, 2.1, 2.2, 2.6 |
 
-## The how
+**Found by the phase gate (2026-12-07):** `plugins/openspec/hooks/test-suite.test.mjs` ("fast-suite AC-8 the
+repository's map gives each hook script its direct entry") pins `scripts/test-map.json`'s `direct` keys
+through its `DIRECT_ENTRIES` table; the plan's pinned-test search missed it. The same commit adds
+`roadmap-board-gh-once` to the `merge-setup.mjs` and `roadmap-loop.mjs` entries of that table (invariant: each
+hook script's direct entry is exactly the table's; layer: the repository's map; suite: test-suite).
+
 
 **H-1 The read-once scope (`plugins/openspec/hooks/merge-setup.mjs`, right after `makeGh`).** One
 module-level memo, `null` while no scope is open, and three exports, each preceded by a comment line in
@@ -224,7 +229,7 @@ Every variant of a criterion has its own row or a row that says it asserts each.
 | `U18: a pull request list by head is asked once per directory` | AC-1 (branch-dependent: `pr list --head`), each of two variants asserted: one folder, two folders | fixture `pr-list-head-feat` `{ stdout: [] }`; in one scope, `['pr', 'list', '--head', 'feat', '--state', 'all', '--json', 'number']` from `root` twice: one entry; then from `other`: a second entry |
 | `U19: a GraphQL query and a call naming a repository are asked once per directory` | AC-1 (the two classes this revision keeps per directory), each of two variants asserted | in one scope, each from `root` then `other`: `['api', 'graphql', '-F', 'owner={owner}', '-F', 'name={repo}', '-f', 'query=query { viewer { login } }']` (fixture `api-graphql` `{ stdout: {} }`): two entries; `['pr', 'view', '12', '-R', 'o/r', '--json', 'number']` (fixture `pr-view`): two entries |
 | `B1: one status --board run asks each clone-wide read once and each other read once per directory` | AC-1 (board), each of two variants asserted: clone-wide, per directory | `boardWorld()`, the board run (no `gh` injected): exits 0, makes at least one read-only call, and `repeated(log, readKey)` is empty (no clone-wide argv twice from any folders, no other read-only `[cwd, argv]` twice). Revision A's name ended `asks each read-only call once per directory`, with `keyOf` (now `dirKey`) |
-| `B6: the baseline asks a clone-wide read from two directories` | AC-1 (the guard that B1's clone-wide variant proves something) | `boardWorld()`, the baseline (injected `makeGh`, no memo): exits 0, and its log holds at least one argv with `clonewideGhCall` true from two different `cwd`s; a failure means the fixture asks no clone-wide read across folders, reported to the coordinator, not fixed by editing B1 |
+| `B6: the board asks clone-wide reads and branch-dependent reads` | AC-1 (the guard that B1's two halves prove something) | `boardWorld()`, the board run: exits 0, and its log holds at least one read-only argv with `clonewideGhCall` true and one with it false; that the widened key spans two folders is U13 to U16's (the fixture has one change worktree besides the main one, so it asks no clone-wide read from two folders: found by the first run of B6 as first written, 2026-12-07, and reported to the coordinator) |
 | `B2: the board is the same bytes with and without the memo` | AC-2 | `boardWorld()`: the baseline's `stdout` and the board run's `stdout` are equal strings, both exit 0, and the board parses with `roadmaps` naming `default` then `alpha` |
 | `B3: only status --board runs its gh calls inside the scope` | AC-5, each of three variants: `status --board`, `status`, the roadmap's `next` | on `boardWorld()` with an injected `gh = (args, opts) => { seen.push(readOnceOpen()); return makeGh(d.t.main, d.env)(args, opts); }`: `status --board` makes at least one call and every entry of `seen` is true; `status --lang en` makes at least one call and every entry is false; `doNext` (from `test-fixtures.mjs`, on a fresh `boardWorld()`) makes at least one call and every entry is false; `readOnceOpen()` is false after each `main` returns |
 | `B4: status and next still repeat what the board asks once` | AC-5 (`gh` called as before), each of two variants: `status`, `next` | on a fresh `boardWorld()` each, `gh: undefined`, the shim env: `status --lang en` logs at least one read-only `[cwd, argv]` pair twice; `doNext` logs at least one read-only pair twice |
@@ -313,7 +318,7 @@ number, the rollup read, the checks read, the merge-state read) and no caller pa
 - [x] 1.3 Run the search of "Existing tests that pin what this change touches" again over the edited
   tree and add a row above for any hit not listed. Check: the search's output in
   `proof/pinned-search.txt`; every hit is a row.
-- [ ] 1.4 Revision B: run the search of 1.3 again with `clonewideGhCall` added, over the tree of 1.2,
+- [x] 1.4 Revision B: run the search of 1.3 again with `clonewideGhCall` added, over the tree of 1.2,
   and add a row to either table above for any hit not listed. Check: the new search's output appended to
   `proof/pinned-search.txt` under a `## clonewideGhCall` heading; every hit outside this change's own
   test files is a row.

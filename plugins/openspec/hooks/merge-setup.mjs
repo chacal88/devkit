@@ -52,7 +52,8 @@ export function makeGh(cwd, env = process.env, timeoutMs = GH_TIMEOUT_MS) {
 }
 
 // The read-once scope (board-read-fits-pane-limit): the memo of the open scope, or null while none is open. Inside a scope the
-// runner `makeGh` returns answers a repeat of a read-only call (same directory, arguments and input) that exited 0 from the memo;
+// runner `makeGh` returns answers a repeat of a read-only call (same arguments and input, from any directory when the call is clone-wide, else
+// from the same directory) that exited 0 from the memo;
 // a failure, a cut or any other call is made every time. Synchronous only: every `status --board` read is.
 let readOnce = null;
 
@@ -76,7 +77,7 @@ function readOnceKey(cwd, args, opts) {
   if (readOnce === null || !readOnlyGhCall(args)) return null;
   if (!Object.keys(opts).every((k) => k === 'input' || k === 'timeout')) return null;
   if (opts.input !== undefined && typeof opts.input !== 'string') return null;
-  return JSON.stringify([cwd, args, opts.input ?? null]);
+  return JSON.stringify([clonewideGhCall(args) ? null : cwd, args, opts.input ?? null]);
 }
 
 const isMethodFlag = (t) => t === '--method' || t.startsWith('--method=') || t.startsWith('-X');
@@ -116,6 +117,18 @@ export function readOnlyGhCall(args) {
   }
   if (args[0] === 'pr') return ['view', 'list', 'checks'].includes(args[1]) && !rest.some((t) => t === '--watch' || t === '--web' || t === '-w');
   return false;
+}
+
+// True only for a read-only call whose answer cannot depend on the checkout it runs in, so the scope keys it without the directory: a
+// `gh api` route `repos/{owner}/{repo}` or below it, a `gh pr list` without --head, and a `gh pr view` or `gh pr checks` whose first
+// argument after the verb is a pull request number. A call naming a repository (-R, --repo), a GraphQL query and every other read stay
+// per directory.
+export function clonewideGhCall(args) {
+  if (!readOnlyGhCall(args)) return false;
+  if (args.some((t) => t === '-R' || t === '--repo' || t.startsWith('--repo=') || t.startsWith('-R'))) return false;
+  if (args[0] === 'api') return /^repos\/\{owner\}\/\{repo\}(?:[/?]|$)/.test(args[1]);
+  if (args[1] === 'list') return !args.some((t) => t === '--head' || t === '-H' || t.startsWith('--head=') || t.startsWith('-H'));
+  return /^[0-9]+$/.test(args[2] ?? '');
 }
 
 // The `gh` that is never there: every call fails at once, so a read that needs GitHub reads it as silent and makes no call

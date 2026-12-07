@@ -2387,11 +2387,11 @@ const DIRECT_ENTRIES = {
   'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate'],
   'jira-task.mjs': ['jira-task'],
   'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
-  'merge-setup.mjs': ['merge-setup'],
+  'merge-setup.mjs': ['merge-setup', 'roadmap-board-gh-once'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
+  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
   'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions'], // roadmap-run-preopens-sessions D-15
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line'],
