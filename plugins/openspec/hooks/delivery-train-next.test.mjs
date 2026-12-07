@@ -120,7 +120,7 @@ test('delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three 
     },
     taps: [], label: `change-${id}`, head: headOf(p, id),
   });
-  const leaver = (id) => ({ kind: 'change', id, number: p.changes[id].number, head: headOf(p, id), why: 'red', detail: `Failure of \`${id}\`, below`, failure: Array.from({ length: 80 }, (_, i) => `not ok ${i} - ${id}`).join('\n'), details: detailsOf(id) });
+  const leaver = (id) => ({ kind: 'change', id, number: p.changes[id].number, head: headOf(p, id), why: 'red', detail: `Failure of \`${id}\`, below`, failure: Array.from({ length: 80 }, (_, i) => `not ok ${i} - ${id} ${'x'.repeat(100)}`).join('\n'), details: detailsOf(id) });
   const text = train.writeTrainRecord({
     n: 4, base: 'main', baseSha: p.t.originSha(), suite: SUITE, ranAt: p.t.originSha(), result: 'failed',
     boarded: [{ ...boardedOf(p, 'alpha'), order: 1, at: '2026-11-23T10:00:00Z' }], left: ['beta', 'gamma', 'delta'].map(leaver),

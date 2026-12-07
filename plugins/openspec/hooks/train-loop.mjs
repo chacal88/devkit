@@ -54,6 +54,7 @@ const TAP_FILES = 20;
 const TESTS_TEXT_CHARS = 40000;
 const TAP_NAME_BYTES = 200; // a kept TAP file's name, in bytes of UTF-8 (D-4)
 const NAMES_LIST_CHARS = 4000; // each list of an owner that names items one by one (D-5)
+const NAMES_TEXT_CHARS = 12000; // every list that names items one by one, over one record (train-record-list-budget)
 const BODY_CHARS = 65000; // the train pull request's body, under GitHub's 65,536 characters
 const BODY_FILE = 'devkit-train-body.md';
 
@@ -262,30 +263,38 @@ function tapItem({ file, shown, cut }) {
   return `- ${spanFor(shown)}${cut ? ` (cut: the first ${cut} bytes left out)` : ''}`;
 }
 
-// The items of a list that NAMES_LIST_CHARS still names, whole and in order, joined by `joiner`: `{ named, rest }`, `named` their
-// text and `rest` the count not named (D-5).
-function namesWithin(items, joiner) {
+// The items of a list that NAMES_LIST_CHARS and the record's names budget (`budget.names`, when the field is there) still name, whole
+// and in order, joined by `joiner`: `{ named, rest, by }`, `named` their text, which `budget.names` is spent by, `rest` the count not
+// named and `by` the limit that left the first of them out: 'record' when that item still fits the list's own limit, else 'list' (D-5,
+// train-record-list-budget D-2).
+function namesWithin(items, joiner, budget) {
+  const room = Math.min(NAMES_LIST_CHARS, budget.names ?? Infinity);
+  const taking = (count) => items.slice(0, count).join(joiner).length;
   let count = 0;
-  while (count < items.length && items.slice(0, count + 1).join(joiner).length <= NAMES_LIST_CHARS) count += 1;
-  return { named: items.slice(0, count).join(joiner), rest: items.length - count };
+  while (count < items.length && taking(count + 1) <= room) count += 1;
+  const named = items.slice(0, count).join(joiner);
+  if (budget.names !== undefined) budget.names -= named.length;
+  const by = count < items.length && taking(count + 1) <= NAMES_LIST_CHARS ? 'record' : 'list';
+  return { named, rest: items.length - count, by };
 }
-const restOfList = (count, what) => `${count} ${what} (the list's limit of ${NAMES_LIST_CHARS} characters)`;
+const restOfList = (count, what, by) => `${count} ${what} (${by === 'record' ? `the record's limit of ${NAMES_TEXT_CHARS}` : `the list's limit of ${NAMES_LIST_CHARS}`} characters)`;
 
 // The `### Left out` line of the TAP files past TAP_FILES.
-function tapsNotKept(files) {
-  const { named, rest } = namesWithin(files.map((f) => spanFor(oneLine(f))), ', ');
-  const more = rest ? restOfList(rest, 'more') : '';
+function tapsNotKept(files, budget) {
+  const { named, rest, by } = namesWithin(files.map((f) => spanFor(oneLine(f))), ', ', budget);
+  const more = rest ? restOfList(rest, 'more', by) : '';
   return `- TAP files not kept (limit ${TAP_FILES}): ${[named, more].filter(Boolean).join(', and ')}`;
 }
 
 // The `### Reports not read` lines.
-function reportsNotRead(unread) {
-  const { named, rest } = namesWithin(unread.map((u) => `- ${spanFor(oneLine(u.name))}: ${u.why}`), '\n');
-  return [named, rest ? `- ${restOfList(rest, 'more reports not read')}` : ''].filter(Boolean).join('\n');
+function reportsNotRead(unread, budget) {
+  const { named, rest, by } = namesWithin(unread.map((u) => `- ${spanFor(oneLine(u.name))}: ${u.why}`), '\n', budget);
+  return [named, rest ? `- ${restOfList(rest, 'more reports not read', by)}` : ''].filter(Boolean).join('\n');
 }
 
 // The markdown of an owner's details `{ bounded, taps, label, head }` (D-6): up to four subsections, each only when it has an
-// item; the empty text when none has. `budget` (`{ left }`, one per record) is spent on the failing tests named.
+// item; the empty text when none has. `budget` (`{ left, names? }`, one per record) is spent on the failing tests named (`left`) and
+// on the items the two name lists write (`names`; without it, only each list's own limit applies).
 export function renderDetails({ bounded, taps, label, head }, budget) {
   const sections = [];
   const section = (title, body) => sections.push(`### ${title}\n\n${body}`);
@@ -299,9 +308,9 @@ export function renderDetails({ bounded, taps, label, head }, budget) {
     if (over) leftOut.push(`- ${over} more failing tests are not named (the record's size limit of ${TESTS_TEXT_CHARS} characters).`);
   }
   if (taps.length) section('TAP files', taps.map(tapItem).join('\n'));
-  if (bounded.tapsLeftOut.length) leftOut.push(tapsNotKept(bounded.tapsLeftOut));
+  if (bounded.tapsLeftOut.length) leftOut.push(tapsNotKept(bounded.tapsLeftOut, budget));
   if (leftOut.length) section('Left out', leftOut.join('\n'));
-  if (bounded.unread.length) section('Reports not read', reportsNotRead(bounded.unread));
+  if (bounded.unread.length) section('Reports not read', reportsNotRead(bounded.unread, budget));
   return sections.join('\n\n');
 }
 
@@ -331,10 +340,14 @@ export function writeTrainRecord(record) {
   if (record.runs?.length) {
     out.push('## Runs', '', row(['Run', 'Changes', 'Head', 'Result']), row(['---', '---', '---', '---']), ...record.runs.map((r, i) => row([i + 1, r.changes, `\`${r.head}\``, r.result])), '');
   }
-  // D-9: one budget per record, which the kept raw text of earlier owners has spent first.
+  // D-9 and train-record-list-budget D-1: both budgets are one per record, the failing tests' (`left`) and the name lists' (`names`),
+  // which the kept raw text of earlier owners has spent first.
   const runFailures = record.runFailures ?? [];
   const raw = [...(record.left ?? []).map((l) => l.kept), ...runFailures.filter((f) => typeof f === 'string')].filter(Boolean);
-  const budget = { left: TESTS_TEXT_CHARS - raw.reduce((sum, text) => sum + namedChars(text), 0) };
+  const budget = {
+    left: TESTS_TEXT_CHARS - raw.reduce((sum, text) => sum + namedChars(text), 0),
+    names: Math.max(0, NAMES_TEXT_CHARS - raw.reduce((sum, text) => sum + listedChars(text), 0)),
+  };
   const failureSection = (title, tail, details, kept = null) => {
     const fence = fenceAround(tail);
     out.push(`## ${title}`, '', `${fence}text`, tail, fence, ''); // the tail first: the section's first block is what the parser reads
@@ -393,6 +406,29 @@ function namedChars(raw) {
     if (!block) return sum;
     return sum + lines.slice(at, (block.close ?? lines.length - 1) + 1).join('\n').length;
   }, 0);
+}
+
+// The characters of a record's names budget that kept raw text already writes (train-record-list-budget D-3), by `namesWithin`'s
+// measure, over the lines outside every fence: a `TAP files not kept` line's names, its trailing count removed, and the lines of a
+// `### Reports not read` list, up to its first blank line, its count line removed. A count it cannot find leaves the whole text counted.
+const TAP_LIST_LINE = /^- TAP files not kept \(limit \d+\): (.*)$/;
+const TAP_LIST_COUNT = /(?:^|, and )\d+ more \(the (?:list|record)'s limit of \d+ characters\)$/;
+const REPORTS_COUNT = /^- \d+ more reports not read \(the (?:list|record)'s limit of \d+ characters\)$/;
+function listedChars(raw) {
+  const lines = raw.split('\n');
+  const fenced = fencedLines(raw);
+  let sum = 0;
+  for (const [at, line] of lines.entries()) {
+    if (fenced.has(at + 1)) continue;
+    const tap = TAP_LIST_LINE.exec(line);
+    if (tap) sum += tap[1].replace(TAP_LIST_COUNT, '').length;
+    if (line !== '### Reports not read') continue;
+    const list = [];
+    for (let next = at + 2; next < lines.length && lines[next] !== ''; next += 1) list.push(lines[next]);
+    if (list.length && REPORTS_COUNT.test(list.at(-1))) list.pop();
+    sum += list.join('\n').length;
+  }
+  return sum;
 }
 
 // What `parseTrainRecord` leaves out of a record's failure sections, as raw text for a rewrite (train-failure-record D-6):
