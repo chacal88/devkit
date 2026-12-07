@@ -1,0 +1,126 @@
+# grep -rnF <pattern> --include='*.test.mjs' --include='*.test.tsx' --include='*-fixtures.mjs' plugins scripts (merge-setup.test.mjs excluded: this change's own file) at c21c814f185a56af975e2113d58aaa4f17e48da9
+## '--board'
+plugins/panel/hooks/panel.test.tsx:414:    { argv: ['node', `${SCRIPTS}/roadmap-loop.mjs`, 'status', '--board', '--lang', 'pt-BR'], cwd: '/w', env: { 
+plugins/openspec/hooks/roadmap-board.test.mjs:313:  const r = cmd(root, ['status', '--board', '--lang', lang, ...extra]);
+plugins/openspec/hooks/roadmap-board.test.mjs:386:  const r = cmd(root, ['status', '--board', '--json', '--lang', 'en']);
+plugins/openspec/hooks/roadmap-board.test.mjs:440:  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { gh });
+plugins/openspec/hooks/roadmap-board.test.mjs:946:    const r = cmd(t.main, ['status', '--board', '--lang', lang], { openspec });
+plugins/openspec/hooks/roadmap-board.test.mjs:960:  const r = cmd(t.main, ['status', '--board', '--lang', 'en']);
+plugins/openspec/hooks/roadmap-board.test.mjs:999:  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+plugins/openspec/hooks/roadmap-board.test.mjs:1018:  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+plugins/openspec/hooks/roadmap-board.test.mjs:1254:  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { gh });
+plugins/openspec/hooks/roadmap-board.test.mjs:1298:  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+plugins/openspec/hooks/roadmap-board.test.mjs:1312:  const r = cmd(t.main, ['status', '--board', '--lang', 'en']);
+plugins/openspec/hooks/roadmap-board.test.mjs:1328:  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+## status --board
+plugins/openspec/hooks/roadmap-board.test.mjs:6:// `world` and `conductedWorld`) and `status --board` through roadmap-loop.mjs#main (on `roundRepo` re
+plugins/openspec/hooks/roadmap-board.test.mjs:269:// ---------------------------------------------------------------- T-10 to T-18: `status --board` o
+plugins/openspec/hooks/roadmap-board.test.mjs:384:test('T-16 status --board --json is the usage error, exit 3, and prints no board', () => {
+plugins/openspec/hooks/roadmap-board.test.mjs:399:test('T-17 status --board writes nothing: git status, the branches, the worktrees and the run file a
+plugins/openspec/hooks/roadmap-board.test.mjs:422:// ---------------------------------------------------------------- T-18b: the repository-wide reads
+plugins/openspec/hooks/roadmap-board.test.mjs:424:// Invariant: `status --board` reads what does not depend on the roadmap (the unfinished changes, th
+plugins/openspec/hooks/roadmap-board.test.mjs:445:test('T-18b a second roadmap whose lines open no change adds no GitHub call to status --board', () =
+plugins/openspec/hooks/roadmap-board.test.mjs:460:test('T-18b with shared, status --board asks GitHub for the archive listing once, remoteClaims and t
+plugins/openspec/hooks/roadmap-board.test.mjs:589:// group. Layer: roadmap-loop.mjs#boardPlaces, #boardOf and #boardJsonOf (pure) and `status` / `stat
+plugins/openspec/hooks/roadmap-board.test.mjs:640:test('T-22 status prints the alpha change in its state\'s block naming alpha, and status --board fil
+plugins/openspec/hooks/roadmap-board.test.mjs:658:// roadmap-loop.mjs#boardJsonOf (pure) and `status --board` through #main beside change-loop.mjs `st
+plugins/openspec/hooks/roadmap-board.test.mjs:698:// `status --board` through roadmap-loop.mjs#main beside change-loop.mjs#main `state --change`. Suit
+plugins/openspec/hooks/roadmap-board.test.mjs:863:// that change a row of the "Outside the roadmap" block, and `status --board` (wheres: 'none') reads
+plugins/openspec/hooks/roadmap-board.test.mjs:891:test('AC-18 status --board prints the same boards with and without a worktree holding a change on a 
+plugins/openspec/hooks/roadmap-board.test.mjs:942:test('unreadable-line AC-1 status --board survives a LoopUsageError of an own line, in en and pt-BR'
+plugins/openspec/hooks/roadmap-board.test.mjs:956:test('unreadable-line AC-2 status --board survives a FlowUsageError of an own line whose script cann
+plugins/openspec/hooks/roadmap-board.test.mjs:996:test('unreadable-line AC-4 status --board stops with another error of an own line\'s next action', (
+plugins/openspec/hooks/roadmap-board.test.mjs:1014:test('unreadable-line AC-6 status --board prints every other board and line as with the line readab
+plugins/openspec/hooks/roadmap-board.test.mjs:1107:// removed. Layer: `status --board` through roadmap-loop.mjs#main beside change-loop.mjs#main `stat
+plugins/openspec/hooks/roadmap-board.test.mjs:1151:test('T-21 the guide names status --board and its JSON board (guard of task 1.4\'s sentence)', () =
+plugins/openspec/hooks/roadmap-board.test.mjs:1152:  assert.match(repoText('docs', 'openspec-flow.md'), /`roadmap-loop\.mjs status --board --lang <l>`
+plugins/openspec/hooks/roadmap-board.test.mjs:1160:// roadmap-loop.mjs#collectRoadmap, #boardPlaces, #outsideJsonOf (pure) and `status --board` throug
+plugins/openspec/hooks/roadmap-board.test.mjs:1191:test('outside O-1 status --board lists an unlisted change with its phases and the state command\'s 
+plugins/openspec/hooks/roadmap-board.test.mjs:1214:test('outside O-3 status --board prints outside [] when every unfinished change is listed', () => {
+plugins/openspec/hooks/roadmap-board.test.mjs:1221:test('outside O-4 status --board lists an unlisted change open only on avell with its machine, afte
+plugins/openspec/hooks/roadmap-board.test.mjs:1247:test('outside O-6 status --board leaves out an unlisted branch not fetched here and asks GitHub not
+plugins/openspec/hooks/roadmap-board.test.mjs:1260:test('outside O-7 status --board leaves a change alpha lists out of outside', () => {
+plugins/openspec/hooks/roadmap-board.test.mjs:1275:test('outside O-9 status --board leaves a ticked line whose change is unfinished out of outside, th
+plugins/openspec/hooks/roadmap-board.test.mjs:1293:test('outside O-11 status --board survives a LoopUsageError of an unlisted change: exit 0, its row 
+plugins/openspec/hooks/roadmap-board.test.mjs:1306:test('outside O-12 status --board survives a FlowUsageError of an unlisted change', () => {
+plugins/openspec/hooks/roadmap-board.test.mjs:1324:test('outside O-14 status --board stops with another error of an unlisted change\'s next action', (
+plugins/openspec/hooks/panel-capture-fixtures.mjs:2:// command that prints it (coordination-panels T-20; review round 1, test-coverage F1): fixtures/b
+## statusCmd
+plugins/openspec/hooks/roadmap-named.test.mjs:1182:// Layer: roadmap-loop.mjs#statusCmd and #boardOf (through `status`). Suite: roadmap-named.
+## statusBoard
+plugins/openspec/hooks/roadmap-board.test.mjs:426:// second roadmap whose lines open no change adds no GitHub call. Layer: roadmap-loop.mjs#statusBoar
+## makeGh
+plugins/openspec/hooks/deliver-check-items.test.mjs:11:  parseTasks, readPhases, findingsItem, acceptanceItem, makeGh, fetchPr, prItem, checksItem, co
+plugins/openspec/hooks/deliver-check-items.test.mjs:910:  let it = prItem(root, 'feat', fetchPr(makeGh(root, { ...process.env, PATH: nodeOnly })), git
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:10:import { makeGh, nextStep, collectState, readRetro, unnamedFiles } from './deliver-chec
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:118:test('makeGh/ghError: output past maxBuffer is named, not a bare exit code (review fin
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:196:  n = nextStep(collectState(s.root, 'feat', { env: s.env, gh: makeGh(s.root, s.env, 15
+plugins/openspec/hooks/delivery-models-rows.test.mjs:14:import { makeGh } from './merge-setup.mjs';
+plugins/openspec/hooks/delivery-models-rows.test.mjs:775:  const broken = deliver.findTestPr(makeGh(s.wt, { ...process.env, PATH: '/nonexistent' }), {
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:11:  parseCommitLine, gitFacts, staleness, tasksItem, parseTasks, readPhases, makeGh, ne
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:810:  const r = findChangePr(makeGh(t.root, t.env), t.root, 'feat', { ship: 'merge', bra
+plugins/openspec/hooks/flow-check.test.mjs:13:import { makeGh } from './deliver-check.mjs';
+plugins/openspec/hooks/flow-check.test.mjs:814:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpenspe
+plugins/openspec/hooks/flow-check.test.mjs:893:    const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpens
+plugins/openspec/hooks/flow-check.test.mjs:919:    const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpens
+plugins/openspec/hooks/flow-check.test.mjs:950:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpenspe
+plugins/openspec/hooks/flow-check.test.mjs:1005:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpensp
+plugins/openspec/hooks/flow-check.test.mjs:1066:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpensp
+plugins/openspec/hooks/flow-check.test.mjs:1187:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpensp
+plugins/openspec/hooks/flow-check.test.mjs:1737:  const real = makeGh(wt, p.env);
+plugins/openspec/hooks/flow-check.test.mjs:2494:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpensp
+plugins/openspec/hooks/flow-check.test.mjs:3206:  const { facts, flow } = collectFlow(root, 'feat', { env, gh: makeGh(root, env), openspec: fakeOpensp
+plugins/openspec/hooks/deliver-check-fixtures.mjs:9:import { nextStep, collectState, makeGh, prItem, fetchPr, gitFacts } from './deliver-check.mjs';
+plugins/openspec/hooks/deliver-check-fixtures.mjs:458:  return { root, gh, run: makeGh(root, gh.env) };
+plugins/openspec/hooks/deliver-check-cli.test.mjs:9:import { makeGh, nextStep, collectState, detectHost, watchMinutes } from './deliver-check.mjs';
+plugins/openspec/hooks/deliver-check-cli.test.mjs:90:test('makeGh: a gh call that outlives its timeout is cut, reported as timedOut and read as "timed
+plugins/openspec/hooks/deliver-check-cli.test.mjs:94:  const r = makeGh(tmpRoot(), gh.env, 400)(['api', 'repos/{owner}/{repo}']);
+plugins/openspec/hooks/delivery-train-after-real-run.test.mjs:118:import { listWorktrees, locateChange, collectState, buildReport, makeGh } from '${ho
+plugins/openspec/hooks/delivery-train-after-real-run.test.mjs:125:const base = readRepoSettings(makeGh(cwd, env)).settings.default_branch;
+plugins/openspec/hooks/delivery-train-after-real-run.test.mjs:129:const state = collectState(entry.path, id, { env, gh: makeGh(entry.path, env) });
+plugins/openspec/hooks/deliver-check-archive-fixtures.mjs:4:import { gitFacts, reviewsItem, makeGh, findChangePr } from './deliver-check.mjs';
+plugins/openspec/hooks/deliver-check-archive-fixtures.mjs:38:  return { root, gh, run: makeGh(root, gh.env), find: (branch, over = {}) => findChangePr
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:8:import { gitFacts, reviewsItem, makeGh, nextStep, collectState, findChangePr } from
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1303:const viaOf = (t, branch) => DC.deliveryOf(makeGh(t.root, t.env), t.root, 'feat'
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1440:    const d = DC.deliveryOf(makeGh(t.root, t.env), t.root, 'feat', { ship: 'merg
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1482:  const r = loopMain(['next', '--change', 'feat', '--lang', 'en'], { cwd: t.root
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1710:  return { root, gh, find: (branch) => findChangePr(makeGh(root, gh.env), root, 
+plugins/openspec/hooks/release-tags.test.mjs:19:import { makeGh } from './merge-setup.mjs';
+plugins/openspec/hooks/release-tags.test.mjs:391:  const real = deliver.makeGh(t.root, t.env);
+plugins/openspec/hooks/release-tags.test.mjs:460:  const release = makeGh(s.wt, fake.env);
+plugins/openspec/hooks/test-fixtures.mjs:13:import { makeGh } from './merge-setup.mjs';
+plugins/openspec/hooks/test-fixtures.mjs:408:    ghFor: (r) => makeGh(r, ghAt(r).env),
+plugins/openspec/hooks/test-fixtures.mjs:633:    gh: (cwd) => makeGh(cwd, { ...process.env, ...env }),
+## OFFLINE_GH
+plugins/openspec/hooks/change-state-stages.test.mjs:191:test('run-status-bar AC-5 offline: roadmap-loop defines no offline stub of its own and imports
+plugins/openspec/hooks/change-state-stages.test.mjs:195:  assert.match(setup, /^export const OFFLINE_GH = /m, 'merge-setup exports it');
+plugins/openspec/hooks/change-state-stages.test.mjs:196:  const importedFromSetup = /^import \{[^}]*\bOFFLINE_GH\b[^}]*\} from '\.\/merge-setup\.mjs';
+plugins/openspec/hooks/change-state-stages.test.mjs:200:    assert.doesNotMatch(text, /^(?:export )?(?:const|function) OFFLINE_GH\b/m, `${name} define
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:21:import { OFFLINE_GH } from './merge-setup.mjs';
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:772:  const watch = (session, sleep) => runCommand(['owner-watch', '--session', session, '--int
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:796:  const run = (session) => runCommand(['owner-watch', '--session', session, '--interval', '
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1532:  const lone = nextAction(root, 'a', { env: cleanEnvLoop, lang: 'en', gh: OFFLINE_GH });
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1590:  const r = await runCommand(['test-run', '--train', '--kind', 'suite', ...FLAGS, '--', `c
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1599:  const none = await runCommand(['test-run', '--train', '--kind', 'suite', ...FLAGS, '--',
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1625:const liveCheck = async (root, id, head, extra = {}) => runCommand(['live-check', '--chang
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs:868:const OFFLINE_GH = () => ({ status: 1, stdout: '', stderr: 'offline', missing: false, ti
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs:890:  assert.deepEqual(CL.unfinished(t.main, { env: cleanEnv, gh: OFFLINE_GH }).map((u) => u
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:11:import { OFFLINE_GH } from './merge-setup.mjs';
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:1232:const watchOf = (root, sleep) => runCommand(['owner-watch', '--session', 'W1', '--interval'
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:1257:    const r = await runCommand(['test-run', '--change', 'a', '--kind', 'suite', ...FLAGS, '
+## from './merge-setup.mjs'
+plugins/openspec/hooks/delivery-models-rows.test.mjs:14:import { makeGh } from './merge-setup.mjs';
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:9:import { ghError } from './merge-setup.mjs';
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:21:import { OFFLINE_GH } from './merge-setup.mjs';
+plugins/openspec/hooks/delivery-row-fixtures.mjs:16:import { readRepoSettings } from './merge-setup.mjs';
+plugins/openspec/hooks/deliver-check-cli.test.mjs:8:import { ghError } from './merge-setup.mjs';
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:11:import { OFFLINE_GH } from './merge-setup.mjs';
+plugins/openspec/hooks/project-loop-next.test.mjs:10:import * as MS from './merge-setup.mjs';
+plugins/openspec/hooks/delivery-train-next.test.mjs:14:import * as mergeSetupModule from './merge-setup.mjs';
+plugins/openspec/hooks/test-fixtures.mjs:13:import { makeGh } from './merge-setup.mjs';
+plugins/openspec/hooks/release-tags.test.mjs:19:import { makeGh } from './merge-setup.mjs';
+## import \* as .* from './merge-setup.mjs'
+## withReadOnceGh
+## readOnlyGhCall
+## readOnceOpen
+# exit 0

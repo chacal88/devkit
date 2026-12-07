@@ -4,10 +4,10 @@
 ## ADDED Requirements
 
 ### Requirement: The JSON board asks GitHub each read once per run
-Within one run of `roadmap-loop.mjs status --board`, a read-only `gh` call (a REST read with no method,
-field or input file, a GraphQL query, or the view, list or checks of pull requests) already answered with
-exit status 0 in the same directory, with the same arguments and input, SHALL NOT be made again: the
-repeat SHALL get that answer. The board SHALL be the one printed when every call is made.
+Within one run of `roadmap-loop.mjs status --board`, a read-only `gh` call already answered with exit
+status 0 SHALL NOT be made again with the same arguments and input: from any directory when the call
+cannot depend on the checkout, and from the same directory for every other read-only call. The repeat
+SHALL get that answer. The board SHALL be the one printed when every call is made.
 
 #### Scenario: A read repeated across the board's reads
 - **WHEN** `status --board` runs on a project of two roadmaps whose reads ask `gh pr view` twice in the worktree of a change in delivery
@@ -17,8 +17,16 @@ repeat SHALL get that answer. The board SHALL be the one printed when every call
 - **WHEN** `status --board` runs on a project of two roadmaps, once with each read made every time and once with repeats answered from the run
 - **THEN** both exit 0 and print the same bytes
 
-#### Scenario: Two directories
-- **WHEN** within one board run the same read-only call is made from two different folders
+#### Scenario: A clone-wide read from two directories
+- **WHEN** within one board run the same REST read under `repos/{owner}/{repo}`, the same list of pull requests without `--head`, or the same view or checks of a numbered pull request is made from two worktrees of the clone
+- **THEN** `gh` receives it once for the whole run
+
+#### Scenario: A read of the folder's branch from two directories
+- **WHEN** within one board run the same view or checks of a pull request with no number, or the same list by `--head`, is made from two different folders
+- **THEN** `gh` receives it once from each folder
+
+#### Scenario: A GraphQL query or a named repository
+- **WHEN** within one board run the same GraphQL query, or the same read naming a repository with `-R` or `--repo`, is made from two different folders
 - **THEN** `gh` receives it once from each folder
 
 #### Scenario: A write or a watch is always made

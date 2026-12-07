@@ -17,8 +17,16 @@ board. A large share of the wall time waits on GitHub, and much of that is the s
 made again: in the planning run 85 `gh` calls were made, only 54 of them distinct by directory and
 arguments (the train reads, `gh pr list --state all ...` and `gh api .../contents/openspec/trains/<n>.md?ref=<sha>`,
 three times in each of two folders; `gh pr view` and `gh pr checks <n>` twice in one worktree; and
-more). The cut: within one `status --board` run, a read-only `gh` call already answered in the same
-directory with the same arguments is not made again.
+more). The cut: within one `status --board` run, a read-only `gh` call already answered is not made
+again.
+
+Revision B (approved by the coordinator under the owner's delegation, 2026-12-07). Revision A keyed
+every answer by directory, arguments and input. Measured on this clone with the pane's argv, the
+unscoped base took 96.4 s and revision A 80.8 s, against the 120 s limit: the same repository-wide
+reads (`gh api repos/{owner}/{repo}`, `.../rules/branches/main`, `.../required_status_checks`,
+`.../contents/openspec/trains/<n>.md?ref=<sha>`, `gh pr list --state all`) still repeat once per
+worktree. So a read that cannot depend on the checkout is keyed without the directory, and only a read
+that depends on the folder's branch, or a shape not classified, stays keyed per directory.
 
 ## What Changes
 
@@ -26,11 +34,23 @@ directory with the same arguments is not made again.
   that runs `fn` with a memo of `gh` answers open and closes it when `fn` returns or throws; the
   predicate `readOnlyGhCall(args)`, the allowlist of read shapes (`gh api <route>` with no method flag,
   no field and no input file; `gh api graphql` whose `query=` field is a query, never a mutation;
-  `gh pr view`, `gh pr list`, `gh pr checks` without `--watch` or `--web`); and `readOnceOpen()`, which
-  says whether a scope is open. The runner `makeGh` returns consults the memo while a scope is open: a
-  read-only call already answered with exit status 0 in the same directory, with the same arguments and
-  the same input, gets a copy of that answer and starts no process. A failed or timed-out call is not
-  remembered. Outside a scope the runner is unchanged.
+  `gh pr view`, `gh pr list`, `gh pr checks` without `--watch` or `--web`); the predicate
+  `clonewideGhCall(args)` (revision B), true for a read-only call that cannot depend on the checkout: a
+  `gh api` route `repos/{owner}/{repo}` or below it, `gh pr list` without `--head`, `gh pr view` or
+  `gh pr checks` whose first argument after the verb is a number; and `readOnceOpen()`, which says
+  whether a scope is open. The runner `makeGh` returns consults the memo while a scope is open: a
+  read-only call already answered with exit status 0 gets a copy of that answer and starts no process
+  when the memo holds the same arguments and input from any directory (a clone-wide call) or from the
+  same directory (every other read-only call). A failed or timed-out call is not remembered. Outside a
+  scope the runner is unchanged.
+- The clone-wide classes, decided here: `gh api graphql` stays per directory whatever its fields (its
+  query text can read anything, and the one GraphQL read of the delivery passes `owner={owner}`
+  placeholders, not a named repository; the repeats measured hold no GraphQL call); a call carrying
+  `-R` or `--repo` stays per directory (no caller passes it, and the predicate widens only the shapes
+  it lists); a `gh api` route that names a repository literally, any other route, `gh pr view` or
+  `gh pr checks` with no number or with a branch or URL in its place, and `gh pr list --head` stay per
+  directory. The wider key holds only inside one scope: one `status --board` run reads the checkouts
+  of one clone, whose `{owner}/{repo}` and pull requests are the same from every worktree.
 - `plugins/openspec/hooks/roadmap-loop.mjs`, two lines only: the existing import from
   `./merge-setup.mjs` also takes `withReadOnceGh`, and the `--board` dispatch line of `statusCmd`
   runs `statusBoard` inside the scope. The bodies of `statusBoard`, `sharedReads`, `collectRoadmap` and
@@ -49,17 +69,15 @@ directory with the same arguments is not made again.
 Non-goals (requirements, Out of scope): cutting the `git` and `openspec` reads, making the reads
 asynchronous, raising `READ_LIMIT_MS`; any change to the panel, its text or the board JSON's shape;
 drawing the board on the live pane (dogfood after the release, a workflow follow-up). Also not done: a
-memo keyed by the clone rather than the directory (the planning run counts 27 distinct calls by
-arguments alone against 54 by directory and arguments). The owner confirmed the directory key, and a
-coarser key would have to keep apart the calls that read the folder's branch (`gh pr view` with no
-number); that is a later line if the measured time still runs close to the limit.
+memo kept between runs or shared between clones, and widening the clone-wide classes beyond the four
+named above (a GraphQL read, a call naming a repository, a route outside `repos/{owner}/{repo}`).
 
 ## Acceptance criteria
 
-- AC-1: In one `status --board` run no read-only `gh` call with the same arguments and directory is made twice (a test counts the calls of a fake `gh` over a board of several roadmaps).
+- AC-1: In one `status --board` run no clone-wide read-only `gh` call (a `gh api repos/{owner}/{repo}...` read, `gh pr list` without `--head`, `gh pr view` or `gh pr checks` of a numbered pull request) is made twice, from any directory, and no other read-only `gh` call is made twice from the same directory (tests count the calls of a fake `gh`, per class, and over a board of several roadmaps).
 - AC-2: The board JSON of `status --board` is byte-for-byte the one it printed before, on a fixture of several roadmaps (the cache changes how often `gh` is asked, not what the board says).
 - AC-3: A `gh` call that fails or times out is not remembered as an answer to hide a later retry within the run differently from today: the same failure is returned for the same call, and no other read is affected.
-- AC-4: The real board of this repository read with the pane's own argv and a 120 s kill ends before the limit, with the measured seconds of the run before and after in `evidence.md` (before: 57 s under load 12).
+- AC-4: The real board of this repository read with the pane's own argv and a 120 s kill ends before the limit, with the measured seconds of the run before and after in `evidence.md`, both measured again for this revision (before: the unscoped base, 96.4 s when revision B was planned; revision A's per-directory key: 80.8 s; the grill's first reading: 57 s under load 12).
 - AC-5: No command other than `status --board` gets the cache (a test shows `status` and `next` still call `gh` as before).
 
 ## Capabilities
@@ -85,7 +103,8 @@ None.
 - devkit-panel: no change; the pane's read gets shorter.
 - Docs: none edited. `docs/openspec-flow.md` says `status --board` writes nothing, which stays true; its
   paragraph on the board is the line PR 381 edits, so this change adds no sentence there.
-- Tests: `merge-setup.test.mjs`, the new `roadmap-board-gh-once.test.mjs`, `scripts/test-map.json`. No
+- Tests: `merge-setup.test.mjs`, the new `roadmap-board-gh-once.test.mjs`, `scripts/test-map.json`
+  (revision B edits the first two, already in the tree from revision A, and adds no test file). No
   existing assertion changes: the tests that count an injected `gh` on `status --board` (the T-18b tests
   of `roadmap-board.test.mjs`) keep their counts, because an injected `gh` is not wrapped.
 - Decisions: ADR 0042 (the pane reads one JSON board; the alternative it rejects, a stored per-change
@@ -97,4 +116,7 @@ None.
   touched.
 - Risk: a pull request that changes state between two identical reads of one run is now read once, so
   every row of the board shows the first answer (today two rows could disagree). Accepted: the board is
-  a snapshot of one moment.
+  a snapshot of one moment. With revision B the same holds across worktrees for a clone-wide read: a
+  numbered pull request, the repository settings, a train file at a commit or the list of pull requests
+  read once for the whole board. A read whose answer differs by folder (the pull request of the
+  checked-out branch) keeps the directory in its key, and a shape the predicate does not list does too.

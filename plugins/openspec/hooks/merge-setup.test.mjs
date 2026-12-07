@@ -362,3 +362,234 @@ test('gh-version 4: ghVersion runs gh --version once and sorts the answer', () =
   assert.equal(o.v.why, 'gh --version printed nothing');
   assert.deepEqual(o.calls, [['--version']]);
 });
+
+// ---------------------------------------------------------------- board-read-fits-pane-limit: the read-once scope
+// Invariant: inside a scope a read-only call answered with exit 0 in one directory with the same arguments and input reaches `gh`
+// once; any other call, and every call outside a scope, reaches it every time.
+// Layer: merge-setup.mjs#makeGh's runner, withReadOnceGh, readOnlyGhCall, readOnceOpen, on the fakeGh() of test-fixtures.mjs.
+// Suite: merge-setup.
+
+const READ_ROUTE = 'repos/{owner}/{repo}/rules/branches/main';
+const READ_KEY = 'api-GET-repos__owner___repo__rules_branches_main';
+const readWorld = (fixture = { stdout: [] }) => {
+  const g = fakeGh();
+  g.set(READ_KEY, fixture);
+  return { g, root: gitRepo() };
+};
+
+// board-read-fits-pane-limit U1: AC-1 (unit), one scope, one read-only call twice.
+test('board-read-fits-pane-limit U1: inside a scope a read-only call is made once', () => {
+  const { g, root } = readWorld();
+  const run = M.makeGh(root, g.env);
+  const [a, b] = M.withReadOnceGh(() => [run(['api', READ_ROUTE]), run(['api', READ_ROUTE])]);
+  assert.equal(g.calls().length, 1);
+  assert.equal(a.status, 0);
+  assert.deepEqual(a, b);
+  assert.notEqual(a, b, 'each caller gets its own result object');
+});
+
+// board-read-fits-pane-limit U2: AC-1 (unit), each of the four variants of the key.
+test('board-read-fits-pane-limit U2: the key is the directory, the arguments and the input', () => {
+  const { g, root } = readWorld();
+  const other = gitRepo();
+  g.set('api-GET-repos__owner___repo__rules_branches_dev', { stdout: [] });
+  g.set('api-GET-repos__owner___repo_', { stdout: {} });
+  const count = () => g.calls().length;
+  const base = count();
+  M.withReadOnceGh(() => {
+    M.makeGh(root, g.env)(['api', READ_ROUTE]);
+    M.makeGh(other, g.env)(['api', READ_ROUTE]);
+  });
+  assert.equal(count() - base, 2, 'two folders, same arguments: two calls');
+
+  const b1 = count();
+  M.withReadOnceGh(() => {
+    const run = M.makeGh(root, g.env);
+    run(['api', READ_ROUTE]);
+    run(['api', 'repos/{owner}/{repo}/rules/branches/dev']);
+  });
+  assert.equal(count() - b1, 2, 'one runner, different arguments: two calls');
+
+  const b2 = count();
+  M.withReadOnceGh(() => {
+    const run = M.makeGh(root, g.env);
+    run(['api', READ_ROUTE], { input: 'a' });
+    run(['api', READ_ROUTE], { input: 'b' });
+  });
+  assert.equal(count() - b2, 2, 'same arguments, different input: two calls');
+
+  const b3 = count();
+  M.withReadOnceGh(() => {
+    const run = M.makeGh(root, g.env);
+    run(['api', READ_ROUTE], { timeout: 5000 });
+    run(['api', READ_ROUTE], { timeout: 9000 });
+  });
+  assert.equal(count() - b3, 1, 'a different timeout is the same call');
+});
+
+// board-read-fits-pane-limit U3: AC-1 and AC-5 (the allowlist), one entry per shape the allowlist names.
+test('board-read-fits-pane-limit U3: readOnlyGhCall accepts each read shape', () => {
+  const route = READ_ROUTE;
+  const reads = [
+    ['api', route],
+    ['api', 'repos/{owner}/{repo}/pulls/1/files', '--paginate', '--jq', '.[].filename'],
+    ['api', 'graphql', '-F', 'owner={owner}', '-f', 'query=query($owner: String!) { viewer { login } }'],
+    ['api', 'graphql', '-f', 'query={ viewer { login } }'],
+    ['pr', 'view', '--json', 'number'],
+    ['pr', 'view', '12', '--json', 'number'],
+    ['pr', 'list', '--state', 'all', '--json', 'number'],
+    ['pr', 'checks', '12', '--required', '--json', 'name'],
+  ];
+  for (const args of reads) assert.equal(M.readOnlyGhCall(args), true, JSON.stringify(args));
+});
+
+// board-read-fits-pane-limit U4: AC-5 (no write is remembered), one case per guard of the allowlist.
+test('board-read-fits-pane-limit U4: readOnlyGhCall refuses every other shape, one case per guard', () => {
+  const route = READ_ROUTE;
+  const refused = [
+    ['api', '-X', 'POST', route],
+    ['api', '--method', 'GET', route],
+    ['api', '-XPATCH', route],
+    ['api', '--method=GET', route],
+    ['api', route, '-f', 'a=b'],
+    ['api', route, '-F', 'a=1'],
+    ['api', route, '--field', 'a=b'],
+    ['api', route, '--raw-field', 'a=b'],
+    ['api', route, '--field=a=b'],
+    ['api', route, '-fa=b'],
+    ['api', route, '--input', 'body.json'],
+    ['api', 'graphql', '-f', 'query=mutation { x }'],
+    ['api', 'graphql', '-f', 'query=  mutation { x }'],
+    ['api', 'graphql', '-F', 'owner=x'],
+    ['api', 'graphql', '--input', 'q.json'],
+    ['pr', 'checks', '12', '--watch'],
+    ['pr', 'view', '--web'],
+    ['pr', 'list', '-w'],
+    ['pr', 'merge', '12'],
+    ['pr', 'close', '12'],
+    ['pr', 'edit', '12'],
+    ['pr', 'create'],
+    ['pr', 'comment', '12'],
+    ['run', 'view', '1'],
+    ['repo', 'view'],
+    ['--version'],
+    [],
+  ];
+  for (const args of refused) assert.equal(M.readOnlyGhCall(args), false, JSON.stringify(args));
+});
+
+// board-read-fits-pane-limit U5: AC-5, two variants each asserted: a write and a call with an option the key does not know.
+test('board-read-fits-pane-limit U5: in a scope a write and an unlisted option are made each time', () => {
+  const { g, root } = readWorld();
+  g.set('pr-merge', { stdout: '' });
+  const run = M.makeGh(root, g.env);
+  M.withReadOnceGh(() => {
+    run(['pr', 'merge', '12', '--squash']);
+    run(['pr', 'merge', '12', '--squash']);
+  });
+  assert.equal(g.calls().length, 2, 'a write is made twice');
+  M.withReadOnceGh(() => {
+    run(['api', READ_ROUTE], { stdio: 'pipe' });
+    run(['api', READ_ROUTE], { stdio: 'pipe' });
+  });
+  assert.equal(g.calls().length, 4, 'a call with an unlisted option is made twice');
+});
+
+// board-read-fits-pane-limit U5b: AC-5, a write shape that fails is not remembered either (a refusal is not an answer).
+test('board-read-fits-pane-limit U5b: a write answered with exit 0 is not remembered, each write shape', () => {
+  const { g, root } = readWorld();
+  const run = M.makeGh(root, g.env);
+  g.set('pr-edit', { stdout: '' });
+  g.set('pr-close', { stdout: '' });
+  g.set('api-POST-repos__owner___repo__rules_branches_main', { stdout: {} });
+  const shapes = [
+    ['pr', 'edit', '12', '--title', 'x'],
+    ['pr', 'close', '12'],
+    ['api', '-X', 'POST', READ_ROUTE],
+  ];
+  for (const args of shapes) {
+    const before = g.calls().length;
+    M.withReadOnceGh(() => { run(args); run(args); });
+    assert.equal(g.calls().length - before, 2, JSON.stringify(args));
+  }
+});
+
+// board-read-fits-pane-limit U6: AC-3 (fails), a failed read is not remembered and returns the same failure.
+test('board-read-fits-pane-limit U6: a failed read is made again and returns the same failure', () => {
+  const { g, root } = readWorld({ exit: 1, stderr: 'gh: boom\n' });
+  const run = M.makeGh(root, g.env);
+  const [a, b] = M.withReadOnceGh(() => [run(['api', READ_ROUTE]), run(['api', READ_ROUTE])]);
+  assert.equal(g.calls().length, 2);
+  assert.equal(a.status, 1);
+  assert.equal(a.stderr, 'gh: boom\n');
+  assert.equal(b.status, 1);
+  assert.deepEqual(a, b);
+});
+
+// board-read-fits-pane-limit U7: AC-3 (times out), a read cut by its timeout is not remembered.
+test('board-read-fits-pane-limit U7: a read cut by its timeout is made again', () => {
+  const { g, root } = readWorld({ stdout: [], sleep: 2000 });
+  const run = M.makeGh(root, g.env, 300);
+  const [a, b] = M.withReadOnceGh(() => [run(['api', READ_ROUTE]), run(['api', READ_ROUTE])]);
+  assert.equal(g.calls().length, 2);
+  assert.equal(a.timedOut, true);
+  assert.equal(b.timedOut, true);
+});
+
+// board-read-fits-pane-limit U8: AC-3, the same call later returns what gh returns then, and that answer is remembered.
+test('board-read-fits-pane-limit U8: a failure, then an answer, then the answer from the memo', () => {
+  const g = fakeGh();
+  g.set(READ_KEY, { exit: 1 }, 1);
+  g.set(READ_KEY, { stdout: [] }, 2);
+  const run = M.makeGh(gitRepo(), g.env);
+  const r = M.withReadOnceGh(() => [run(['api', READ_ROUTE]), run(['api', READ_ROUTE]), run(['api', READ_ROUTE])]);
+  assert.deepEqual(r.map((x) => x.status), [1, 0, 0]);
+  assert.equal(g.calls().length, 2);
+});
+
+// board-read-fits-pane-limit U9: AC-3, a failure does not touch the answers remembered for other calls.
+test('board-read-fits-pane-limit U9: a failure does not touch another remembered read', () => {
+  const { g, root } = readWorld();
+  g.set('api-GET-repos__owner___repo__rules_branches_dev', { exit: 1, stderr: 'gh: nope\n' });
+  const run = M.makeGh(root, g.env);
+  const [first, , again] = M.withReadOnceGh(() => [
+    run(['api', READ_ROUTE]),
+    run(['api', 'repos/{owner}/{repo}/rules/branches/dev']),
+    run(['api', READ_ROUTE]),
+  ]);
+  assert.equal(g.calls().length, 2, 'the first route reached gh once, the failing one once');
+  assert.deepEqual(again, first);
+});
+
+// board-read-fits-pane-limit U10: AC-5 (unit), with no scope open every call is made.
+test('board-read-fits-pane-limit U10: outside a scope every call is made', () => {
+  const { g, root } = readWorld();
+  const run = M.makeGh(root, g.env);
+  assert.equal(M.readOnceOpen(), false);
+  run(['api', READ_ROUTE]);
+  run(['api', READ_ROUTE]);
+  assert.equal(g.calls().length, 2);
+});
+
+// board-read-fits-pane-limit U11: AC-5 (the memo never outlives its run), each of five variants of the scope.
+test('board-read-fits-pane-limit U11: the scope opens, nests, returns and closes', () => {
+  const { g, root } = readWorld();
+  const run = M.makeGh(root, g.env);
+  assert.equal(M.withReadOnceGh(() => M.readOnceOpen()), true, 'open inside');
+  assert.equal(M.readOnceOpen(), false, 'closed after');
+  assert.equal(M.withReadOnceGh(() => 7), 7, 'returns what fn returns');
+
+  M.withReadOnceGh(() => {
+    run(['api', READ_ROUTE]);
+    M.withReadOnceGh(() => { run(['api', READ_ROUTE]); });
+    assert.equal(M.readOnceOpen(), true, 'the outer scope stays open after a nested one');
+  });
+  assert.equal(g.calls().length, 1, 'a nested scope shares the outer memo');
+
+  const boom = new Error('x');
+  assert.throws(() => M.withReadOnceGh(() => { throw boom; }), boom);
+  assert.equal(M.readOnceOpen(), false, 'a throw closes the scope it opened');
+
+  M.withReadOnceGh(() => { run(['api', READ_ROUTE]); });
+  assert.equal(g.calls().length, 2, 'a call made in a closed scope is made again in a new one');
+});
