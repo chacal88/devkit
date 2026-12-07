@@ -124,3 +124,10 @@ plugins/openspec/hooks/release-tags.test.mjs:19:import { makeGh } from './merge-
 ## readOnlyGhCall
 ## readOnceOpen
 # exit 0
+
+## clonewideGhCall
+# grep -rnF clonewideGhCall --include='*.test.mjs' --include='*.test.tsx' --include='*-fixtures.mjs' --include='*.mjs' --include='*.ts' --include='*.tsx' plugins scripts, read-only search over the tree of revision B (the write-only pass; no test run), excluding this change's own test files (merge-setup.test.mjs, roadmap-board-gh-once.test.mjs)
+plugins/openspec/hooks/merge-setup.mjs:80:  return JSON.stringify([clonewideGhCall(args) ? null : cwd, args, opts.input ?? null]);
+plugins/openspec/hooks/merge-setup.mjs:126:export function clonewideGhCall(args) {
+# result: no hit outside merge-setup.mjs (the definition and its one use) and this change's own tests; no existing test pins the name, so no row is added
+# exit 0

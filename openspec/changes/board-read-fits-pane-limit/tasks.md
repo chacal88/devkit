@@ -300,14 +300,14 @@ number, the rollup read, the checks read, the merge-state read) and no caller pa
 
 ## 1. The read-once scope
 
-- [ ] 1.1 The U-tests of H-3 in `plugins/openspec/hooks/merge-setup.test.mjs`. Starting point: U1 to
+- [x] 1.1 The U-tests of H-3 in `plugins/openspec/hooks/merge-setup.test.mjs`. Starting point: U1 to
   U11 and U5b of revision A, in the tree. Revision B's part: rewrite the section comment, edit U2's first
   variant, append U12 to U19. Run the file before task 1.2's edit: U12 fails (`clonewideGhCall` is not
   exported), U13 to U16 fail (two calls where one is expected), and every other test passes (U17 to U19
   and the edited U2 already hold under revision A's key). Check:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs`
   exits 1 naming U12 to U16 only; extracted output in `proof/red-1.txt`; covers AC-1, AC-3, AC-5.
-- [ ] 1.2 The H-1 edit in `plugins/openspec/hooks/merge-setup.mjs`. Starting point: revision A's scope,
+- [x] 1.2 The H-1 edit in `plugins/openspec/hooks/merge-setup.mjs`. Starting point: revision A's scope,
   `readOnlyGhCall`, `readOnceOpen` and the runner's memo, in the tree. Revision B's part: add
   `clonewideGhCall` and change the key line of `readOnceKey`, nothing else. Check:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/merge-setup.test.mjs`
@@ -322,13 +322,13 @@ number, the rollup read, the checks read, the merge-state read) and no caller pa
   and add a row to either table above for any hit not listed. Check: the new search's output appended to
   `proof/pinned-search.txt` under a `## clonewideGhCall` heading; every hit outside this change's own
   test files is a row.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (run
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (run
   with the `env TMPDIR=/var/tmp/devkit-suite` prefix, as stated above); its `selected` and `suite:` lines,
   and the load, in `proof/gate-1.txt`; covers AC-1, AC-3, AC-5.
 
 ## 2. The board runs in the scope, and the proof
 
-- [ ] 2.1 The B-tests of H-4 in the new `plugins/openspec/hooks/roadmap-board-gh-once.test.mjs` and the
+- [x] 2.1 The B-tests of H-4 in the new `plugins/openspec/hooks/roadmap-board-gh-once.test.mjs` and the
   H-5 edit of `scripts/test-map.json`. Starting point: B1 to B5 and the map edit of revision A, in the
   tree. Revision B's part: the header's invariant, `dirKey`/`readKey` and `repeated(log, key)`, B1's key
   and name, B6 appended; the map is not edited again. No red run: H-1's revision B key and H-2 are
@@ -336,15 +336,15 @@ number, the rollup read, the checks read, the merge-state read) and no caller pa
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board-gh-once.test.mjs`
   green, naming B1 to B6; extracted output in `proof/board-tests.txt`; if B6 fails, stop and send the
   output to the coordinator (H-4); covers AC-1, AC-2, AC-5.
-- [ ] 2.2 The H-2 edit in `plugins/openspec/hooks/roadmap-loop.mjs`: in the tree from revision A,
+- [x] 2.2 The H-2 edit in `plugins/openspec/hooks/roadmap-loop.mjs`: in the tree from revision A,
   unchanged by revision B. Check: `git diff origin/main -- plugins/openspec/hooks/roadmap-loop.mjs`
   changes the import line, the `--board` dispatch line and adds its comment line, nothing else; the run
   of 2.1 is green; covers AC-1, AC-2, AC-5.
-- [ ] 2.3 The pinned board tests run as they were. Check:
+- [x] 2.3 The pinned board tests run as they were. Check:
   `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`
   green, with no edit to that file (`git diff origin/main -- plugins/openspec/hooks/roadmap-board.test.mjs`
   is empty); extracted output in `proof/pinned-board.txt`.
-- [ ] 2.4 The spec delta is this change's `specs/roadmap-coordination/spec.md` (written with the plan;
+- [x] 2.4 The spec delta is this change's `specs/roadmap-coordination/spec.md` (written with the plan;
   `openspec/specs/roadmap-coordination/spec.md` takes it at the archive, never by hand). Check:
   `openspec validate board-read-fits-pane-limit --type change --strict` passes;
   `git diff origin/main -- openspec/specs/` is empty.
@@ -353,7 +353,7 @@ number, the rollup read, the checks read, the merge-state read) and no caller pa
   the four runs' exit codes, seconds, loads and call counts by both keys, each `after` run exits 0 and
   logs no read-only call twice by the scope's key, revision A's 80.8 s is its reference line, and step
   5's comparison is recorded; covers AC-4 (before and after) and AC-2 on the real board (informational).
-- [ ] 2.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (run with
+- [x] 2.6 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (run with
   the `env TMPDIR=/var/tmp/devkit-suite` prefix, as stated above); its `selected` and `suite:` lines,
   and the load, in `proof/gate-2.txt`; covers AC-1, AC-2, AC-3, AC-5.
 
