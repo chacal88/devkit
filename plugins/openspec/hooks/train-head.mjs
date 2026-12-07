@@ -62,15 +62,18 @@ export function dropHead(root, env, wt) {
   rmSync(wt, { recursive: true, force: true });
 }
 
+// The paths a conflicted join is reported by: the product ones, or every path when all are release files.
+export function joinPaths(conflicts) {
+  const product = conflicts.filter((p) => !RELEASE_FILE.test(p));
+  return product.length ? product : conflicts;
+}
+
 // What an exit 2 of the join means to the step. A join that names an error refused the head by a rule a merge of the base runs
 // too; one that names only paths is a conflict, of the product paths, or of every path when all are release files.
 export function classifyJoin(out, stderr) {
   const conflicts = out?.conflicts ?? [];
   if (out?.error) return { kind: 'error', error: out.error, conflicts };
-  if (conflicts.length) {
-    const product = conflicts.filter((p) => !RELEASE_FILE.test(p));
-    return { kind: 'conflict', conflicts: product.length ? product : conflicts };
-  }
+  if (conflicts.length) return { kind: 'conflict', conflicts: joinPaths(conflicts) };
   return { kind: 'error', error: String(stderr ?? '').trim().split('\n')[0] || 'the join failed with exit 2 and named nothing', conflicts: [] };
 }
 

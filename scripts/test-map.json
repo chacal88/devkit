@@ -1681,6 +1681,13 @@
       "plugins/openspec/hooks/train-head.test.mjs"
     ],
     "plugins/openspec/hooks/train-head.mjs": [
+      "plugins/openspec/hooks/delivery-train-after-citations.test.mjs",
+      "plugins/openspec/hooks/delivery-train-after-real-run.test.mjs",
+      "plugins/openspec/hooks/delivery-train-after.test.mjs",
+      "plugins/openspec/hooks/delivery-train-archives.test.mjs",
+      "plugins/openspec/hooks/delivery-train-depart-failures.test.mjs",
+      "plugins/openspec/hooks/delivery-train-depart.test.mjs",
+      "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/train-head-gate.test.mjs",
       "plugins/openspec/hooks/train-head.test.mjs"
