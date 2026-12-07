@@ -63,7 +63,7 @@ task with `git status --short`.
   until the sibling's archive (Workflow follow-up). `python3 scripts/check.py`: exit 0, `all checks
   passed`.
 - [ ] 1.2 Write the openspec tests of design.md's table: J1 to J3 and C1 to C4 in
-  `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs`; B1 to B7, O1 and the comment edits E2
+  `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs`; B1 to B9, O1 and the comment edits E2
   and E3 in `plugins/openspec/hooks/roadmap-board.test.mjs`; the edit E1 in
   `plugins/openspec/hooks/roadmap-named.test.mjs` (AC-1 to AC-4). K1 to K4 and K8 are not edited. Check: `git
   diff --stat -- plugins scripts` lists only those three test files; `git diff` of
@@ -73,7 +73,7 @@ task with `git status --short`.
   TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
   plugins/openspec/hooks/roadmap-named.test.mjs`, saved as `proof/red-1.txt`. Check: it ends `# exit 1`;
-  J1 to J3, C1, C4, B1, B7, O1 and E1 fail; C2, C3, B2 to B6, K1 to K4 and K8 pass.
+  J1 to J3, C1, C4, B1, B7 to B9, O1 and E1 fail; C2, C3, B2 to B6, K1 to K4 and K8 pass.
 - [ ] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
   `stateEntries` in the import list, `probeStates`, `statusJson`'s `state`, the exported `remoteStateOf`
   and `rowStateOf` (its fourth parameter `local`, design D-2), `boardJsonOf`'s state through
@@ -157,7 +157,7 @@ task with `git status --short`.
   this change's MODIFIED requirements (two in each delta) start from the sibling's deltas, and `openspec
   archive` refuses the two the sibling ADDED until they are in `openspec/specs/` (`openspec validate
   --strict` notes it, design D-7). If this change is due to archive first, the coordinator is told.
-- The pr-verifier writes `evidence.md`: AC-1 to AC-4 from J1 to J3, C1 to C4, B1 to B7, O1, E1,
+- The pr-verifier writes `evidence.md`: AC-1 to AC-4 from J1 to J3, C1 to C4, B1 to B9, O1, E1,
   `proof/real-run-probe.txt` and `proof/real-run-board.txt`; AC-5 and AC-6 from the panel's `plugin test`
   run, S5 and S7; `proof/red-1.txt` and `proof/red-2.txt` as the red runs; each gate part and each real-git
   file its own row.

@@ -295,7 +295,7 @@ capture (phase 2), which reads what phase 1 prints.
 
 **Per surface.**
 
-- `plugins/openspec`: D-1 to D-3, D-6; tests J1 to J3, C1 to C4, B1 to B7, O1, edit E1, comment edits E2
+- `plugins/openspec`: D-1 to D-3, D-6; tests J1 to J3, C1 to C4, B1 to B9, O1, edit E1, comment edits E2
   and E3; `docs/openspec-flow.md` lines 328 and 362.
 - `plugins/panel`: D-4 to D-6; tests M1, S1 to S7, P1, P2, helper edit H1, fixture `remote-run.ts`;
   `plugins/panel/README.md` lines 20 and 32; `types/index.d.ts` line 7.
@@ -305,7 +305,7 @@ capture (phase 2), which reads what phase 1 prints.
 | Action | Path |
 |---|---|
 | Modify | `plugins/openspec/hooks/roadmap-loop.mjs` (D-1, D-2, D-6) |
-| Modify | `plugins/openspec/hooks/roadmap-board.test.mjs` (B1 to B7, O1, E2, E3) |
+| Modify | `plugins/openspec/hooks/roadmap-board.test.mjs` (B1 to B9, O1, E2, E3) |
 | Modify | `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs` (J1 to J3, C1 to C4) |
 | Modify | `plugins/openspec/hooks/roadmap-named.test.mjs` (E1) |
 | Modify | `docs/openspec-flow.md` (lines 328 and 362) |
@@ -348,7 +348,9 @@ not read (ADR 0026 decision 6). "Before" is the merged head `23d7bd2c`.
 | B4 | same file, new: `... AC-3 a state null, a string or an array in the answer reads null` (one assert per value) | `isObject` guard | AC-3 (probe failed) | passes | passes |
 | B5 | same file, new: `... AC-3 a remote row its machine's answer does not list carries state null` (`ccc` of `machinesWorld`, with `bbb` answering a state) | lookup by id | AC-3 | passes | passes |
 | B6 | same file, new: `... AC-3 AC-4 a state in the answer changes neither the text board nor the row of this clone` (`boardOf` of the world with and without `bbb`'s `state` equal; `aaa`'s row equals `entryOf(f, 'aaa')` in both) | text board and local row unchanged | AC-3 (otherwise the same), AC-4 | passes | passes |
-| B7 | same file, new: `... rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; the facts given as local are read instead of f's; a remote row is remoteStateOf` (four conditions, one assert each) | the one rule (D-2) | AC-2, AC-4 | fails | passes |
+| B7 | same file, new: `... rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf` (three conditions, one assert each) | the one rule (D-2) | AC-2, AC-4 | fails | passes |
+| B8 | same file, new: `... rowStateOf reads the facts given as local instead of f's` (`outsideJsonOf`'s own rows: `local = f.outsideFacts`; an id in `f.actions` and not in `local` reads null) | the `local` branch (D-2) | AC-4 | fails | passes |
+| B9 | same file, new: `... outsideJsonOf: a claim with no machine name takes the local branch and stays null` (`far` entry with `machine: null`, probe answering for other ids) | a nameless claim stays null (D-2) | AC-3 | fails | passes |
 | O1 | same file, new after the sibling's `outside` tests: `change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row's state by rowStateOf: a far row from its machine's answer, a far row with no answer or no machine null, an own row its outsideFacts entry` (pure: `plainWorld()` with `outsideFacts: outsideFactsOf('off')`, `machines: [avellAnswer]` whose `changes` give `far` a state with `stageResults` and `root: '/x/far'`, `remote` holding `far` and `quiet` claimed by `avell` and `anon` with no machine) | asserts each: `far`'s state is the answer less `stageResults`, `root: null`; `quiet` (not in the answer) and `anon` (no machine) are null; `off`'s state deep-equals `outsideEntry('off')`, as before | AC-2 (outside block), AC-3 (outside block, unlisted and no machine), AC-4 (own row unchanged) | fails | passes |
 | E1 | `roadmap-named.test.mjs` lines 1316 to 1324, edited: the key list becomes `['id', 'where', 'icon', 'waitsForPlace', 'state']`, the title `... and status --json keeps its four fields and adds state` | the probe's key list | AC-1 (other keys unchanged) | passes | fails until edited |
 | E2 | `roadmap-board.test.mjs` lines 655 to 659, comment only: the invariant says a row open on another machine carries its machine's answer less `stageResults`, `null` without one | none (comment) | none | passes | passes |
@@ -389,7 +391,7 @@ Optimistic 6.5 h, likely 9.5 h, pessimistic 14 h.
 | Deliverable | Hours | Type | Risk |
 |---|---|---|---|
 | Merge of the sibling, the moved lines and deltas (1.1) | 1 | Integration | MEDIUM |
-| openspec tests J1 to J3, C1 to C4, B1 to B7, O1, E1 to E3 and the red run (1.2, 1.3) | 2.25 | Testing | MEDIUM |
+| openspec tests J1 to J3, C1 to C4, B1 to B9, O1, E1 to E3 and the red run (1.2, 1.3) | 2.25 | Testing | MEDIUM |
 | `probeStates`, `remoteStateOf`, `rowStateOf`, `statusJson`, `boardJsonOf`, `outsideJsonOf` (1.4) | 1 | Core | LOW |
 | Doc lines of `docs/openspec-flow.md` (1.5) | 0.25 | Documentation | LOW |
 | Real runs and the capture (1.6, 1.7) | 1.5 | Testing | MEDIUM |

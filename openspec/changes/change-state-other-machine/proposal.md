@@ -27,7 +27,9 @@ derives (ADR 0017 decision 1).
 - `roadmap-loop.mjs status --board`: an in-progress row open on another machine carries, as `state`,
   the entry that machine's probe answered for the change, less `stageResults` and with `root` null;
   `null` when the machine did not answer, did not list the change, or answered with no `state` (an
-  older devkit-openspec). One shared rule (`rowStateOf`) gives the state of every row, the rows of the
+  older devkit-openspec). One shared rule (`rowStateOf(f, p, lang, local = f)`, whose fourth parameter lets `outsideJsonOf` give its
+  rows' own facts, `f.outsideFacts`; a claim with no machine name takes that local branch and stays
+  `null`; tests B8 and B9) gives the state of every row, the rows of the
   board's `outside` key (the changes no roadmap lists, added by the merged sibling
   `board-change-outside-roadmaps`) included: an `outside` row open on another machine carries its
   machine's answer the same way, and an `outside` row of this clone keeps its entry. Rows of this clone,
