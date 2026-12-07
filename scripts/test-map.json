@@ -892,6 +892,7 @@
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/train-head-gate.test.mjs",
+      "plugins/openspec/hooks/unnumbered-adr-citations.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
@@ -2000,7 +2001,8 @@
     "plugins/openspec/hooks/git-seam.test.mjs",
     "plugins/openspec/hooks/guard.test.mjs",
     "plugins/openspec/hooks/test-suite.test.mjs",
-    "plugins/openspec/hooks/test-tmp.test.mjs"
+    "plugins/openspec/hooks/test-tmp.test.mjs",
+    "plugins/openspec/hooks/unnumbered-adr-citations.test.mjs"
   ],
   "direct": {
     "plugins/openspec/hooks/archive-links.mjs": [
