@@ -2601,6 +2601,54 @@ test('run-status-bar AC-3 helper: appliedStages is null for an archived change, 
   assert.notEqual(appliedStages(synth(), FLOW_DEVKIT), null, 'a current change');
 });
 
+// change-state-stage-results (design D-1, D-2): the results the state command carries for the stages `appliedStages` lists.
+const RESULT_KEYS = ['id', 'title', 'file', 'state', 'result', 'attempt', 'role', 'skills', 'reasonCode', 'reason'];
+const resultsOf = (facts, flow, lang = 'en') => FC.stageResultsOf(facts, computeFlow(facts, flow, {}), flow, lang);
+
+// Invariant (F1, checker, flow-check.test.mjs): no results where no stages are listed.
+test('stageResultsOf is null for an archived change, no flow and a previous-script change (change-state-stage-results AC-3)', () => {
+  const archived = synth({}, { archived: true });
+  assert.equal(FC.stageResultsOf(archived, computeFlow(archived, FLOW_DEVKIT, {}), FLOW_DEVKIT, 'en'), null, 'archived');
+  const noFlow = synth();
+  assert.equal(FC.stageResultsOf(noFlow, computeFlow(noFlow, null, {}), null, 'en'), null, 'no flow');
+  const previous = synth({ requirements: { header: null } });
+  assert.equal(FC.stageResultsOf(previous, computeFlow(previous, FLOW_DEVKIT, {}), FLOW_DEVKIT, 'en'), null, 'previous script');
+  assert.notEqual(resultsOf(synth(), FLOW_DEVKIT), null, 'a current change');
+});
+
+// Invariant (F2): the results are those of appliedStages' ids, in flow order.
+test('stageResultsOf keeps appliedStages\' ids in flow order: a header not-applicable stage kept, a rule-flagged stage left out (change-state-stage-results AC-1)', () => {
+  const flow = unshippedFlow(['readiness']);
+  const facts = synth({ mockup: null, decisions: null, readiness: null, 'unit-tests': null, 'e2e-tests': null, design: { result: 'not-applicable' } },
+    { skipped: ['specs'], flags: [], settings: {} });
+  const results = resultsOf(facts, flow);
+  assert.deepEqual(results.map((r) => r.id), appliedStages(facts, flow));
+  assert.equal(results.some((r) => r.id === 'specs'), false, 'a skipped stage is left out');
+  assert.equal(results.find((r) => r.id === 'design').state, 'not-applicable', 'the header not-applicable stage is kept');
+  const all = synth({}, { flags: ['ui'], settings: { 'tests.unit': 'npm test', 'tests.e2e': 'npm run e2e' } });
+  assert.deepEqual(resultsOf(all, FLOW_DEVKIT).map((r) => r.id), FLOW_DEVKIT.stages.map((s) => s.id), 'nothing flagged: the whole flow');
+});
+
+// Invariant (F3): the one mapping, from inLanguage's stages.
+test('stageResultsOf maps inLanguage\'s stages to the ten fields, titleText as title and reasonText as reason, in pt-BR and in en (change-state-stage-results AC-1, AC-2)', () => {
+  const facts = synth({ review: { result: 'failed' }, retro: null });
+  const report = computeFlow(facts, FLOW_DEVKIT, {});
+  for (const lang of ['pt-BR', 'en']) {
+    const said = FC.inLanguage(report, FLOW_DEVKIT, lang).stages;
+    const results = FC.stageResultsOf(facts, report, FLOW_DEVKIT, lang);
+    assert.equal(results.length, said.length, lang);
+    results.forEach((r, i) => {
+      assert.deepEqual(Object.keys(r), RESULT_KEYS, `${lang} ${r.id}: the keys, in order`);
+      const s = said[i];
+      assert.deepEqual(r, { id: s.id, title: s.titleText, file: s.file, state: s.state, result: s.result, attempt: s.attempt, role: s.role, skills: s.skills, reasonCode: s.reasonCode, reason: s.reasonText }, `${lang} ${r.id}`);
+    });
+  }
+  const pt = FC.stageResultsOf(facts, report, FLOW_DEVKIT, 'pt-BR');
+  const en = FC.stageResultsOf(facts, report, FLOW_DEVKIT, 'en');
+  assert.notEqual(pt.find((r) => r.id === 'open').title, en.find((r) => r.id === 'open').title, 'the title follows the language');
+  assert.equal(pt.find((r) => r.id === 'review').state, en.find((r) => r.id === 'review').state, 'the state is the same');
+});
+
 // ---------------------------------------------------------------- stage-ceiling-consecutive: the ceiling counts failures in a row
 
 // A committed devkit change `feat` whose `stage` file is in no commit before the first take (liveChange commits every
