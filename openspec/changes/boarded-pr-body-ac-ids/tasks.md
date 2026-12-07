@@ -87,10 +87,10 @@ The reason string, used verbatim by the code, the tests, the doc and the spec de
 
 ## 2. Evidence
 
-- [ ] 2.1 `openspec validate boarded-pr-body-ac-ids --type change --strict` passes on the working tree.
-- [ ] 2.2 Real-git proof of T1 and T2:
+- [x] 2.1 `openspec validate boarded-pr-body-ac-ids --type change --strict` passes on the working tree.
+- [x] 2.2 Real-git proof of T1 and T2:
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs --test-name-pattern="^boarded-pr-body-ac-ids "`.
   Its `selected` and `suite:` lines go under `proof/` and form a row of their own in `evidence.md` (AC-4).
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` green, after the last merge of
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` green, after the last merge of
   `origin/main`. Its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, handed to the
   pr-verifier (AC-1, AC-2, AC-3, AC-4).
