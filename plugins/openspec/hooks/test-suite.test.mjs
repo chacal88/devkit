@@ -897,21 +897,25 @@ test('suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, 
 // base are those of a run without it; a selection without the nesting file prints none. Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else', async () => {
   const root = tree({ [`${HOOKS}/test-suite${TEST_EXT}`]: probe(), [`${HOOKS}/a${TEST_EXT}`]: probe() });
-  const base = tmpFolder('devkit-b-');
-  const real = realpathSync(base);
-  assert.ok(Buffer.byteLength(real) > 12, `this test needs a real TMPDIR over 12 bytes, as the suite's own runs have; the nested run root line names that need: ${real}`);
-  assert.equal(runParent(base, 2), real, 'the run root stays under the base');
-  const first = await run(root, [], { base });
-  assert.equal(first.code, 0, either(first));
-  const lines = first.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
-  assert.equal(lines.length, 1, first.stdout);
-  assert.ok(lines[0].startsWith(`nested run root: TMPDIR ${real} takes `), lines[0]);
-  assert.deepEqual(runRootLines(first), []);
-  assert.deepEqual(readdirSync(base), []);
-  const second = await run(root, [`${HOOKS}/a${TEST_EXT}`], { base });
-  assert.equal(second.code, 0, either(second));
-  assert.equal(second.stdout.split('\n').some((line) => line.startsWith('nested run root: ')), false, second.stdout);
-  assert.deepEqual(runRootLines(second), []);
+  const { folder: base, cleanup } = exactTmp(30); // 12 < bytes <= 51 whatever this file's own TMPDIR is: the nested run root fits under it and the folder is long
+  try {
+    const real = realpathSync(base);
+    assert.ok(Buffer.byteLength(real) > 12, `this test needs a real TMPDIR over 12 bytes, as the suite's own runs have; the nested run root line names that need: ${real}`);
+    assert.equal(runParent(base, 2), real, 'the run root stays under the base');
+    const first = await run(root, [], { base });
+    assert.equal(first.code, 0, either(first));
+    const lines = first.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
+    assert.equal(lines.length, 1, first.stdout);
+    assert.ok(lines[0].startsWith(`nested run root: TMPDIR ${real} takes `), lines[0]);
+    assert.deepEqual(runRootLines(first), []);
+    assert.deepEqual(readdirSync(base), []);
+    const second = await run(root, [`${HOOKS}/a${TEST_EXT}`], { base });
+    assert.equal(second.code, 0, either(second));
+    assert.equal(second.stdout.split('\n').some((line) => line.startsWith('nested run root: ')), false, second.stdout);
+    assert.deepEqual(runRootLines(second), []);
+  } finally {
+    cleanup();
+  }
 });
 
 // Invariant: CONTRIBUTING.md states the number the script computes and names the line. Layer: the text of CONTRIBUTING.md. Suite: test-suite.test.mjs.
