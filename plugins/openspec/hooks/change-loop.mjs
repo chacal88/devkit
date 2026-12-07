@@ -41,7 +41,7 @@ import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, asksLiteApproval, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
-import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages } from './flow-check.mjs';
+import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages, stageResultsOf } from './flow-check.mjs';
 import { collectState, buildReport, parseTasks, locateChange, approvalState, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
@@ -1722,7 +1722,7 @@ export function isPlanStage(start, id, action) {
 // unreadable setting, no openspec CLI) are thrown; a delivery checker that throws becomes the `unreadable` end.
 // `fetchBase` is a `baseFetches()` record: given, the base is fetched (once per record) before the delivery checkers read it, and
 // the action carries `baseFetch`; absent (`state`, the locks), nothing is fetched.
-export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after = null, openspec, gh, claims, budget = false, fetchBase = false, strictModels = false, retry = false, handOffs, redGate = null, stages = false } = {}) {
+export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after = null, openspec, gh, claims, budget = false, fetchBase = false, strictModels = false, retry = false, handOffs, redGate = null, stages = false, stageResults = false } = {}) {
   const clean = cleanOf(env);
   let baseFetch = null;
   const start = findRoot(cwd);
@@ -1833,6 +1833,8 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
   if (action.state.title !== null) action.sessionTitle = action.state.title;
   // The ids of the stages that apply, for the state command only (run-status-bar D-4): `next` never asks, so its action keeps its shape.
   if (stages) action.stages = appliedStages(facts, flow);
+  // Each of those stages' result, in the call's language, for the state command only (change-state-stage-results D-3).
+  if (stageResults) action.stageResults = stageResultsOf(facts, report, flow, normalizeLang(lang));
   // The Jira task the change records, and the write-back question the developer is still owed (jira-entry D-6).
   const task = recordedTask(readRequirements({ root: found.root, id }));
   if (task) {
@@ -2303,8 +2305,10 @@ export function listingIds(start, runs, { env, gh } = {}) {
 // One change's entry of the state command (ADR 0017 decision 1, coordination-panels D-22): its id, `changeState`'s fields and the action's
 // script, root, branch and stages (null when the action lists none). The state command and the JSON board's in-progress rows both build
 // it here. Pure.
-export function stateEntryOf(action, facts, { lang } = {}) {
-  return { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+export function stateEntryOf(action, facts, { lang, stageResults = false } = {}) {
+  const entry = { change: action.change, ...changeState(action, facts, { lang }), script: action.script, root: action.root, branch: action.branch, stages: action.stages ?? null };
+  // The state command's entry ends with the stage results; the JSON board's rows ask for none and keep today's keys (change-state-stage-results D-4).
+  return stageResults ? { ...entry, stageResults: action.stageResults ?? null } : entry;
 }
 
 // The run facts of change `id` for its state entry (coordination-panels D-22), the one lookup the state command and the JSON board make:
@@ -2338,11 +2342,11 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
     const unplaced = unplacedAction(start, cid);
     if (unplaced && (days ??= archivedDates(start, { env, gh })).has(cid) && !createdAfter(unplaced.root, cid, days.get(cid))) action = archivedStandIn(cid);
     else if (unplaced) action = unplaced;
-    else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true });
+    else if (knownChange(start, cid)) action = nextAction(start, cid, { env, lang: l, openspec, gh, stages: true, stageResults: true });
     else if (archivedIds().has(cid)) action = archivedStandIn(cid);
     else if (named.has(cid)) action = { kind: 'none', change: cid, script: null, root: null, branch: null, stage: 'open', stageTitle: openTitle() };
     else throw new LoopUsageError(`no change named ${cid}`);
-    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds, index }), { lang: l });
+    return stateEntryOf(action, stateFactsOf(start, cid, { roadmapIds, index }), { lang: l, stageResults: true });
   });
 }
 

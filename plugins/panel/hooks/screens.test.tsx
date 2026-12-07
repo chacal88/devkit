@@ -9,18 +9,19 @@
 
 import { expect, test } from 'claude-code/testing'
 
-import type { PanelsChange, PanelsFlow, PanelsPhases, PanelsProject, PanelsView } from '../types'
+import type { PanelsChange, PanelsPhases, PanelsProject, PanelsStageResult, PanelsView } from '../types'
 import { bandLine } from './band'
 import { changeRows } from './change-panel'
 import { BOARD_STDOUT } from './fixtures/board'
 import { CONFIG_E2E_TWO_PRS_TEXT, CONFIG_TEXT } from './fixtures/config'
-import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, FLOW_STDOUT } from './fixtures/flow'
+import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, resultsOfCapture } from './fixtures/flow'
 import { TASKS_TEXT } from './fixtures/phases'
+import { REAL_FLOW_STDOUT, REAL_STATE_STDOUT } from './fixtures/real-run'
 import { STATE_STDOUT } from './fixtures/state'
 import { helpRows } from './help-panel'
 import type { Lang } from './i18n'
 import { MOCK } from './look'
-import { parseBoard, parseFlow, parseState } from './model'
+import { parseBoard, parseState } from './model'
 import { actingCount, boardCounts } from './model'
 import type { Board, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
@@ -660,42 +661,46 @@ test('D-11 after a read that gave no board, with no session change, the band sta
 
 // ---------------------------------------------------------------- D-8: the change panel
 
-/** compozy-driver-gaps's stage results in each language (D-19): titles and reasons in pt-BR, and in English. */
-const FLOW_NA = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT))
-const FLOW_NA_EN = valueOf(parseFlow(FLOW_NOT_APPLICABLE_STDOUT_EN))
-/** The capture of the panel's language: no case renders one language over the other's capture. */
-const flowIn = (lang: Lang): PanelsFlow => (lang === 'en' ? FLOW_NA_EN : FLOW_NA)
-/** The pt-BR capture's own reason of its not-applicable stage, and its next stage's reason. */
-const NA_REASON = FLOW_NA.stages.find(s => s.id === 'mockup')?.reason ?? ''
-const NEXT_REASON = FLOW_NA.next?.reason ?? ''
-const FLOW = valueOf(parseFlow(FLOW_STDOUT))
+/** compozy-driver-gaps's stage results in each language (D-19), for the 15 stages of the state: titles and reasons in pt-BR, and in English. */
+const RESULTS_NA = resultsOfCapture(FLOW_NOT_APPLICABLE_STDOUT, PANELS.stages ?? [])
+const RESULTS_NA_EN = resultsOfCapture(FLOW_NOT_APPLICABLE_STDOUT_EN, PANELS.stages ?? [])
+/** The results of the panel's language: no case renders one language over the other's capture. */
+const resultsIn = (lang: Lang): PanelsStageResult[] => (lang === 'en' ? RESULTS_NA_EN : RESULTS_NA)
+/** The pt-BR capture's own reason of its not-applicable stage, and of its review stage. */
+const NA_REASON = RESULTS_NA.find(s => s.id === 'mockup')?.reason ?? ''
+const REVIEW_REASON = RESULTS_NA.find(s => s.id === 'review')?.reason ?? ''
 /** compozy-driver-gaps's `tasks.md`: five phases, 21 of 23 tasks, phase 5 open with 5.1 and 5.2, its gate 5.9 ticked. */
 const TASKS = readPhases(TASKS_TEXT)
 const PROJECT = readProject(CONFIG_TEXT)
 const GAPS_ROOT = '/w/.claude/worktrees/compozy-driver-gaps-mac-proof'
 const GAPS_FOLDER = `${GAPS_ROOT}/openspec/changes/compozy-driver-gaps`
-/** The mock's change: compozy-driver-gaps at its implementation, phase 5, in its worktree of another branch name. */
-const GAPS = stateOf('compozy-driver-gaps', { phase: 5, root: GAPS_ROOT, branch: 'compozy-driver-gaps-mac-proof' })
+/** The mock's change: compozy-driver-gaps at its implementation, phase 5, in its worktree of another branch name, its stage results the pt-BR capture's. */
+const GAPS = stateOf('compozy-driver-gaps', { phase: 5, root: GAPS_ROOT, branch: 'compozy-driver-gaps-mac-proof', stageResults: RESULTS_NA })
 const SUMMARY = 'carries on the CompozyOS driver what compozy-driver left out'
-/** The flow of compozy-driver-gaps with these stages' fields changed. */
-const flowWith = (changes: Record<string, Partial<PanelsFlow['stages'][number]>>, base: PanelsFlow = FLOW_NA): PanelsFlow => ({
-  ...base,
-  stages: base.stages.map(s => ({ ...s, ...(changes[s.id] ?? {}) })),
-})
+/** The stage results of compozy-driver-gaps with these stages' fields changed. */
+const resultsWith = (changes: Record<string, Partial<PanelsStageResult>>, base: PanelsStageResult[] = RESULTS_NA): PanelsStageResult[] =>
+  base.map(s => ({ ...s, ...(changes[s.id] ?? {}) }))
+/** What a test changes of the shown change; `stageResults` are those of the state it reads (`null`: a state that carries none). */
+type ChangeArg = Partial<PanelsChange> & { stageResults?: PanelsStageResult[] | null }
 /** The fixture's six boards with the shown change read: the session's own by default, every read of D-4 step 3 landed, its stage
- * results the capture of `lang`. */
-const changeView = (change: Partial<PanelsChange> = {}, extra: Partial<PanelsView> = {}, lang: Lang = 'pt-BR'): PanelsView =>
-  viewOf(FIXTURE, {}, {
-    project: PROJECT,
-    change: { id: 'compozy-driver-gaps', isSession: true, state: { at: AT, value: GAPS }, flow: { at: AT, value: flowIn(lang) }, phases: TASKS, summary: SUMMARY, ...change },
-    ...extra,
-  })
+ * results, which come in its state, the capture of `lang`. */
+const changeView = (change: ChangeArg = {}, extra: Partial<PanelsView> = {}, lang: Lang = 'pt-BR'): PanelsView => {
+  const { stageResults, ...rest } = change
+  const given = rest.state
+  const state =
+    'state' in rest
+      ? given !== undefined && stageResults !== undefined
+        ? { ...given, value: { ...given.value, stageResults } }
+        : given
+      : { at: AT, value: { ...GAPS, stageResults: stageResults === undefined ? resultsIn(lang) : stageResults } }
+  return viewOf(FIXTURE, {}, { project: PROJECT, change: { id: 'compozy-driver-gaps', isSession: true, phases: TASKS, summary: SUMMARY, ...rest, state }, ...extra })
+}
 const changeText = (v: PanelsView, text = PT_BR, ctx: RoadmapCtx = CTX): string[] => rowsText(changeRows(v, text, ctx))
 /** The change view over the English capture, for an English render. */
-const changeViewEn = (change: Partial<PanelsChange> = {}, extra: Partial<PanelsView> = {}): PanelsView => changeView(change, extra, 'en')
+const changeViewEn = (change: ChangeArg = {}, extra: Partial<PanelsView> = {}): PanelsView => changeView(change, extra, 'en')
 /** The change view of a change whose state was not read: no state, and the read's error. */
 const unreadView = (error: PanelsView['errors']['change'] = { kind: 'failed', line: 'boom' }): PanelsView => ({
-  ...changeView({ state: undefined, flow: undefined, phases: undefined, summary: undefined }),
+  ...changeView({ state: undefined, phases: undefined, summary: undefined }),
   errors: { states: {}, ...(error !== undefined ? { change: error } : {}) },
 })
 /** The rows of a kind, the box's rows included. */
@@ -770,7 +775,7 @@ test('D-8 #7 to #9 the Now box when Claude acts: the stage with its phase, the r
 })
 
 test('D-8 #7 to #9 the Now box when Claude acts, in English', () => {
-  const v = changeViewEn({ state: { at: AT, value: { ...GAPS, stageTitle: 'Implementation' } } })
+  const v = changeViewEn({ state: { at: AT, value: { ...GAPS, stageTitle: 'Implementation' } }, stageResults: RESULTS_NA_EN })
   const lines = changeText(v, EN)
   const at = lines.indexOf('Now · Claude acts')
   expect(lines.slice(at + 1, at + 4)).toEqual([
@@ -847,10 +852,10 @@ test('D-8 #11 a current stage that is not the implementation has no phase fact, 
 })
 
 test('D-8 #11 a failed and a stale stage read their state word, in both languages', () => {
-  const v = changeView({ flow: { at: AT, value: flowWith({ design: { state: 'failed' }, specs: { state: 'stale' } }) } })
+  const v = changeView({ stageResults: resultsWith({ design: { state: 'failed' }, specs: { state: 'stale' } }) })
   expect(changeText(v)).toContain('○ Design · falhou')
   expect(changeText(v)).toContain('○ Specs · desatualizada')
-  const en = changeViewEn({ flow: { at: AT, value: flowWith({ design: { state: 'failed' }, specs: { state: 'stale' } }, FLOW_NA_EN) } })
+  const en = changeViewEn({ stageResults: resultsWith({ design: { state: 'failed' }, specs: { state: 'stale' } }, RESULTS_NA_EN) })
   expect(changeText(en, EN)).toContain('○ Design · failed')
   expect(changeText(en, EN)).toContain('○ Specs · stale')
 })
@@ -861,7 +866,7 @@ test('D-8 #11 a stage the stage results list and the state does not has no row',
 })
 
 test('D-8 #11 before the stage results are read the rows follow the state alone, titled by their ids', () => {
-  const rows = between(changeText(changeView({ flow: undefined })), 'Etapas · 10 de 15', '')
+  const rows = between(changeText(changeView({ stageResults: null })), 'Etapas · 10 de 15', '')
   expect(rows.slice(7, 12)).toEqual(['✓ tasks · 5 fases, 23 tarefas', '✓ readiness', '✓ approval', '● implementation · fase 5 de 5 · 21 de 23 tarefas ›', '○ evidence'])
 })
 
@@ -905,11 +910,11 @@ test('D-8 a failed state read with an earlier answer still draws the failed-read
 })
 
 test('D-8 a state answer with no root draws that the change has no worktree on this clone, and no stage rows, in both languages', () => {
-  const v = changeView({ state: { at: AT, value: { ...GAPS, root: null } }, flow: undefined, phases: undefined })
+  const v = changeView({ state: { at: AT, value: { ...GAPS, root: null } }, stageResults: null, phases: undefined })
   const lines = changeText(v)
   expect(lines).toContain('A change compozy-driver-gaps não tem worktree neste clone.')
   expect(lines.some(l => l.startsWith('Etapas') || l.startsWith('Agora'))).toBe(false)
-  expect(changeText(changeViewEn({ state: { at: AT, value: { ...GAPS, root: null } }, flow: undefined, phases: undefined }), EN)).toContain('The change compozy-driver-gaps has no worktree on this clone.')
+  expect(changeText(changeViewEn({ state: { at: AT, value: { ...GAPS, root: null } }, stageResults: null, phases: undefined }), EN)).toContain('The change compozy-driver-gaps has no worktree on this clone.')
 })
 
 test('D-8 #12 #13 the agents: the three newest roles with their stage and state, the rest folded, the owner never listed, in pt-BR', () => {
@@ -956,18 +961,18 @@ test('D-8 #13 three roles or fewer have no fold', () => {
 })
 
 test('D-8 #13 a role whose newest stage failed reads its state word; one whose newest stage has not passed reads none', () => {
-  const v = changeView({ flow: { at: AT, value: flowWith({ readiness: { state: 'failed' }, design: { state: 'pending' }, tasks: { state: 'pending' } }) } })
+  const v = changeView({ stageResults: resultsWith({ readiness: { state: 'failed' }, design: { state: 'pending' }, tasks: { state: 'pending' } }) })
   const lines = changeText(v, PT_BR, { ...CTX, unfolded: { agents: true } })
   expect(lines).toContain('○ plan-readiness-reviewer · revisão do plano · falhou')
   expect(lines).toContain('○ change-planner · tarefas')
 })
 
 test('D-8 #12 #13 before the stage results are read there is no agent section', () => {
-  expect(changeText(changeView({ flow: undefined })).some(l => l.startsWith('Subagentes'))).toBe(false)
+  expect(changeText(changeView({ stageResults: null })).some(l => l.startsWith('Subagentes'))).toBe(false)
 })
 
 test('D-8 #8 before the stage results are read the Now box has its headline and foot, and no role sentence', () => {
-  const lines = changeText(changeView({ flow: undefined }))
+  const lines = changeText(changeView({ stageResults: null }))
   const at = lines.indexOf('Agora · Claude age')
   expect(lines.slice(at + 1, at + 3)).toEqual(['Implementação, fase 5 de 5', 'Nada espera você agora.'])
 })
@@ -986,7 +991,7 @@ test('D-8 #8 a change with no stage list reads its state\'s reason as the headli
 })
 
 test('D-8 a shown change whose state read has not landed yet draws its header, the links and the footer, and no line of a failed read', () => {
-  const v: PanelsView = { ...changeView({ state: undefined, flow: undefined, phases: undefined, summary: undefined }), errors: { states: {} } }
+  const v: PanelsView = { ...changeView({ state: undefined, phases: undefined, summary: undefined }), errors: { states: {} } }
   expect(changeText(v)).toEqual([
     'devkit · tech lead ↻ Atualizar',
     'Esta conversa conduz',
@@ -1026,10 +1031,10 @@ test('D-8 #14 D-20 the documents whose stage has a result are presses that open 
 })
 
 test('D-8 #14 a document whose stage has no result is not listed, and with none the section is not drawn', () => {
-  const some = changeView({ flow: { at: AT, value: flowWith({ decisions: { result: null } }) } })
+  const some = changeView({ stageResults: resultsWith({ decisions: { result: null } }) })
   expect(between(changeText(some), 'Documentos', '')).toEqual(['Requisitos', 'Proposta', 'Design', 'Tarefas'])
-  const none = flowWith(Object.fromEntries(['requirements', 'decisions', 'proposal', 'design', 'tasks'].map(id => [id, { result: null }])))
-  expect(changeText(changeView({ flow: { at: AT, value: none } }))).not.toContain('Documentos')
+  const none = resultsWith(Object.fromEntries(['requirements', 'decisions', 'proposal', 'design', 'tasks'].map(id => [id, { result: null }])))
+  expect(changeText(changeView({ stageResults: none }))).not.toContain('Documentos')
 })
 
 test('D-8 #15 › Roadmap reads the archived of the total lines over every board of the fixture, and its press shows the roadmap panel, in both languages', () => {
@@ -1132,7 +1137,7 @@ test('D-9 #8 #9 who is at the stage: its role running and its skills, in both la
 })
 
 test('D-9 #9 a role with no skills has no skills line', () => {
-  const v = changeView({ flow: { at: AT, value: flowWith({ implementation: { skills: [] } }) } })
+  const v = changeView({ stageResults: resultsWith({ implementation: { skills: [] } }) })
   expect(between(stageText(v), 'Quem está nesta etapa', '')).toEqual(['● tdd-implementer · rodando'])
 })
 
@@ -1191,26 +1196,27 @@ test('D-9 an empty tasks.md: the place, the title, who and the file, and no phas
   expect(lines.some(l => /^(Fase |Fases|Portão|Tarefas abertas)/.test(l))).toBe(false)
 })
 
-test('D-9 another stage: its place, title, who, the stage results\' next reason and its file, and no phase, gate or open task', () => {
+test('D-9 another stage: its place, title, who, its own reason from the state and its file, and no phase, gate or open task', () => {
   const v = changeView({ state: { at: AT, value: { ...GAPS, stage: 'review', stageTitle: 'Revisão', phase: null } } })
   const rows = stageRows(v, PT_BR, CTX)
   const lines = rowsText(rows)
   expect(lines.slice(1, 3)).toEqual(['Etapa 13 de 15', 'Revisão de código'])
   expect(between(lines, 'Quem está nesta etapa', '')).toEqual(['● review-bench · rodando', '  skills: review-change'])
-  expect(NEXT_REASON).toBe('2 tarefas pendentes (5.1, 5.2)')
-  expect(lines).toContain(NEXT_REASON)
+  expect(REVIEW_REASON).toBe('espera a etapa 14')
+  expect(lines).toContain(REVIEW_REASON)
+  expect(lines).not.toContain('2 tarefas pendentes (5.1, 5.2)')
   expect(between(lines, 'Arquivo desta etapa', '')).toEqual(['Revisão de código'])
   expect(lineOf(rows, 'Revisão de código')?.press?.action).toEqual({ kind: 'document', file: 'review.md', from: 'stage' })
   expect(linkFields(rows)).toEqual([])
   expect(lines.some(l => /^(Fase |Fases|Portão|Tarefas abertas)/.test(l))).toBe(false)
 })
 
-test('D-9 D-19 in English another stage reads the English capture\'s title and next reason', () => {
-  const v = changeViewEn({ state: { at: AT, value: { ...GAPS, stage: 'review', stageTitle: 'Code review', phase: null } } })
+test('D-9 D-19 in English another stage reads the English capture\'s title and its own reason', () => {
+  const v = changeViewEn({ state: { at: AT, value: { ...GAPS, stage: 'review', stageTitle: 'Code review', phase: null } }, stageResults: RESULTS_NA_EN })
   const lines = stageText(v, EN)
   expect(lines.slice(1, 3)).toEqual(['Stage 13 of 15', 'Code review'])
-  expect(lines).toContain('2 tasks pending (5.1, 5.2)')
-  expect(lines).not.toContain(NEXT_REASON)
+  expect(lines).toContain('waits for stage 14')
+  expect(lines).not.toContain(REVIEW_REASON)
 })
 
 test('D-9 #14 a stage with no file has no file section', () => {
@@ -1228,7 +1234,7 @@ test('D-9 #14 D-20 the specs stage\'s file is the specs folder\'s path as text, 
 })
 
 test('D-9 before the stage results are read: the state\'s stage title, and no who or file section', () => {
-  const lines = stageText(changeView({ flow: undefined }))
+  const lines = stageText(changeView({ stageResults: null }))
   expect(lines.slice(1, 3)).toEqual(['Etapa 11 de 15', 'Implementação'])
   expect(lines).not.toContain('Quem está nesta etapa')
   expect(lines).not.toContain('Arquivo desta etapa')
@@ -1247,20 +1253,50 @@ test('D-9 a change with no stage list shows that its stages cannot be read', () 
 })
 
 test('D-9 a shown change whose state read has not landed yet: the back link and the footer only', () => {
-  const v: PanelsView = { ...changeView({ state: undefined, flow: undefined, phases: undefined }), errors: { states: {} } }
+  const v: PanelsView = { ...changeView({ state: undefined, phases: undefined }), errors: { states: {} } }
   expect(stageText(v)).toEqual(['‹ compozy-driver-gaps · Esc fecha', '', 'Atualizado agora · próxima em 5 min'])
 })
 
-test('D-9 another stage with an empty next reason draws no reason line', () => {
+test('D-9 another stage whose own reason is empty draws no reason line', () => {
   const v = changeView({
     state: { at: AT, value: { ...GAPS, stage: 'review', stageTitle: 'Revisão', phase: null } },
-    flow: { at: AT, value: { ...FLOW_NA, next: { stage: 'review', role: 'review-bench', skills: [], reason: '' } } },
+    stageResults: resultsWith({ review: { reason: '' } }),
   })
   expect(between(stageText(v), '  skills: review-change', 'Arquivo desta etapa')).toEqual([''])
 })
 
 test('D-9 no change read: the no-change line', () => {
   expect(stageText(viewOf(FIXTURE))).toContain('Nenhuma change lida.')
+})
+
+// ---------------------------------------------------------------- the stage results come in the state (change-state-stage-results)
+
+test('AC-7 the real state of change-state-stage-results draws the dots flow-check gives for it', () => {
+  const state = valueOf(parseState(REAL_STATE_STDOUT))
+  const flow = JSON.parse(REAL_FLOW_STDOUT) as { stages: { id: string; state: string }[]; next: { stage: string } | null }
+  // the state's results are the flow-check capture's stages of the state's stage ids, as printed
+  expect(state.stageResults).toEqual(resultsOfCapture(REAL_FLOW_STDOUT, state.stages ?? []))
+  expect(state.stage).toBe(flow.next?.stage)
+  const rows = rowsOfKind(changeRows(changeView({ state: { at: AT, value: state } }), PT_BR, CTX), 'line')
+  const drawn = (state.stages ?? []).map(id => rows.find(r => r.key === `stage:${id}`)?.glyph?.char)
+  const given = (state.stages ?? []).map(id => {
+    const s = flow.stages.find(f => f.id === id)
+    return id === flow.next?.stage ? '●' : s?.state === 'passed' ? '✓' : s?.state === 'not-applicable' ? '–' : '○'
+  })
+  expect(drawn).toEqual(given)
+  expect(drawn).toContain('✓')
+  expect(drawn).toContain('●')
+  expect(drawn).toContain('○')
+})
+
+test('AC-6 a state with no stageResults draws its rows by position, no agent, no document, no error line, in both languages', () => {
+  const lines = changeText(changeView({ stageResults: null }))
+  expect(between(lines, 'Etapas · 10 de 15', '').slice(7, 12)).toEqual(['✓ tasks · 5 fases, 23 tarefas', '✓ readiness', '✓ approval', '● implementation · fase 5 de 5 · 21 de 23 tarefas ›', '○ evidence'])
+  const en = changeText(changeViewEn({ stageResults: null }), EN)
+  expect(between(en, 'Stages · 10 of 15', '').slice(7, 12)).toEqual(['✓ tasks · 5 phases, 23 tasks', '✓ readiness', '✓ approval', '● implementation · phase 5 of 5 · 21 of 23 tasks ›', '○ evidence'])
+  for (const [rows, words] of [[lines, ['Subagentes', 'Documentos', 'Não foi possível']], [en, ['Subagents', 'Documents', 'Could not read']]] as const) {
+    expect(rows.some(l => words.some(w => l.startsWith(w)))).toBe(false)
+  }
 })
 
 // ---------------------------------------------------------------- D-10: the help panel

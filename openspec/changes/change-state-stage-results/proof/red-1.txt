@@ -1,0 +1,57 @@
+# env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-state-stages.test.mjs plugins/openspec/hooks/flow-check.test.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs at 6bedb4c25ebbf5ac928c1af710cd175d50d8896c
+=== plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+=== plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs: FAIL 47.0s
+=== plugins/openspec/hooks/flow-check.test.mjs
+✖ stageResultsOf is null for an archived change, no flow and a previous-script change (change-state-stage-results AC-3) (0.151333ms)
+✖ stageResultsOf keeps appliedStages' ids in flow order: a header not-applicable stage kept, a rule-flagged stage left out (change-state-stage-results AC-1) (0.118875ms)
+✖ stageResultsOf maps inLanguage's stages to the ten fields, titleText as title and reasonText as reason, in pt-BR and in en (change-state-stage-results AC-1, AC-2) (0.153916ms)
+✖ stageResultsOf is null for an archived change, no flow and a previous-script change (change-state-stage-results AC-3) (0.151333ms)
+  TypeError [Error]: FC.stageResultsOf is not a function
+✖ stageResultsOf keeps appliedStages' ids in flow order: a header not-applicable stage kept, a rule-flagged stage left out (change-state-stage-results AC-1) (0.118875ms)
+  TypeError [Error]: FC.stageResultsOf is not a function
+✖ stageResultsOf maps inLanguage's stages to the ten fields, titleText as title and reasonText as reason, in pt-BR and in en (change-state-stage-results AC-1, AC-2) (0.153916ms)
+  TypeError [Error]: FC.stageResultsOf is not a function
+=== plugins/openspec/hooks/flow-check.test.mjs: FAIL 81.2s
+=== plugins/openspec/hooks/roadmap-board.test.mjs
+✖ stateEntryOf with the stageResults option appends the action's results after stages, or null when it has none, and adds no key without it (0.486166ms)
+✔ the JSON board's text holds no stageResults (0.278167ms)
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+✖ stateEntryOf with the stageResults option appends the action's results after stages, or null when it has none, and adds no key without it (0.486166ms)
+  -   'stageResults'
+    expected: [ 'stages', 'stageResults' ],
+  AssertionError [ERR_ASSERTION]: the entry holds stageResults, an array or null
+=== plugins/openspec/hooks/roadmap-board.test.mjs: FAIL 85.7s
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+  -   stageResults: null,
+    expected: { change: 'x', state: 'blocked', reason: { code: 'wrong-branch', text: 'its folder is on a branch with another name' }, stage: null, stageTitle: null, phase: null, stageIcon: null, stateIcon: '⛔', title: '⛔ x', since: null, script: null, root: '/private/var/tmp/ds/devkit-suite-c8CiiL/19/devkit-deliver-AwP8L7/.claude/worktrees/side', branch: 'side', stages: null, stageResults: null },
+=== plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs: FAIL 55.5s
+=== plugins/openspec/hooks/change-state-stages.test.mjs
+✖ change-state-stage-results AC-1 stageResults: a change at its implementation lists one result per id of stages, each equal to flow-check --json's same stage (1389.782208ms)
+✖ change-state-stage-results AC-1 stageResults: each result has exactly the ten keys in order, and stageResults follows stages (1428.509209ms)
+✖ change-state-stage-results AC-2 stageResults: with --lang pt-BR and en each title and reason is in that language, every code and state the same (2701.726167ms)
+✖ change-state-stage-results AC-1 stageResults: a decisions.md header not-applicable keeps its result, with the state not-applicable (1201.359583ms)
+▶ change-state-stage-results AC-3 stageResults: stageResults is null for an archived change, a start with no folder and a previous-script change
+✖ change-state-stage-results AC-3 stageResults: stageResults is null for an archived change, a start with no folder and a previous-script change (50.046ms)
+✔ change-state-stage-results AC-4 stageResults: next prints no stageResults key (1264.522792ms)
+✖ change-state-stage-results AC-1 stageResults: the listing's entry carries the stageResults of its --change entry (2454.846125ms)
+✖ change-state-stage-results AC-1 stageResults: a change at its implementation lists one result per id of stages, each equal to flow-check --json's same stage (1389.782208ms)
+  AssertionError [ERR_ASSERTION]: stageResults is an array
+✖ change-state-stage-results AC-1 stageResults: each result has exactly the ten keys in order, and stageResults follows stages (1428.509209ms)
+✖ change-state-stage-results AC-2 stageResults: with --lang pt-BR and en each title and reason is in that language, every code and state the same (2701.726167ms)
+✖ change-state-stage-results AC-1 stageResults: a decisions.md header not-applicable keeps its result, with the state not-applicable (1201.359583ms)
+✖ change-state-stage-results AC-1 stageResults: the listing's entry carries the stageResults of its --change entry (2454.846125ms)
+    assert.ok(Array.isArray(one.stageResults))
+=== plugins/openspec/hooks/change-state-stages.test.mjs: FAIL 44.5s
+suite: 5 files, 661 tests, 633 pass, 28 fail, 125.7s, concurrency 3
+# exit 1

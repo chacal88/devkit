@@ -28,7 +28,7 @@ for (const [k, v] of Object.entries(IDENT)) process.env[k] ??= v;
 
 // ---------------------------------------------------------------- change-state AC-3, AC-5: the command against next
 
-const NEXT_ONLY = ['change', 'script', 'root', 'branch', 'stages'];
+const NEXT_ONLY = ['change', 'script', 'root', 'branch', 'stages', 'stageResults'];
 const lessIdentity = (entry) => Object.fromEntries(Object.entries(entry).filter(([k]) => !NEXT_ONLY.includes(k)));
 const silentDelivery = () => {
   const d = deliveredChange();
@@ -267,7 +267,7 @@ test('unlocated 1: state lists an unplaced change blocked and every other change
   assert.deepEqual(list[0], before[0], 'a reads as before');
   assert.deepEqual(list[1], {
     change: 'x', state: 'blocked', reason: { code: 'wrong-branch', text: wrongBranchText('en') }, stage: null, stageTitle: null, phase: null,
-    stageIcon: null, stateIcon: '⛔', title: '⛔ x', since: null, script: null, root: side, branch: 'side', stages: null,
+    stageIcon: null, stateIcon: '⛔', title: '⛔ x', since: null, script: null, root: side, branch: 'side', stages: null, stageResults: null,
   });
 });
 

@@ -1,17 +1,14 @@
 // The new pane's model (coordination-panels D-3, D-13): the parsers of what it reads, version 1 and tolerant of missing fields (the
-// JSON board of `roadmap-loop.mjs status --board`, one change's state of `change-loop.mjs state --change <id>` and its stage results of
-// `flow-check.mjs <id> --json`), who acts, the stage count and marks, and the figures for the whole project. Pure.
+// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), who acts, the stage count and marks, and the figures for the whole project. Pure.
 
-import type { PanelsBoard, PanelsFlow, PanelsFlowStage, PanelsGroups, PanelsInProgress, PanelsRoadmap, PanelsRound, PanelsState } from '../types'
+import type { PanelsBoard, PanelsGroups, PanelsInProgress, PanelsRoadmap, PanelsRound, PanelsStageResult, PanelsState } from '../types'
 
-/** The JSON version this panel reads of the board, the state and the stage results; a higher one is not drawn (D-4). */
+/** The JSON version this panel reads of the board and the state; a higher one is not drawn (D-4). */
 export const READ_VERSION = 1
 
 export type BoardRoadmap = PanelsRoadmap
 export type Board = PanelsBoard
 export type StateEntry = PanelsState
-export type Flow = PanelsFlow
-export type FlowStage = PanelsFlowStage
 
 /** A parsed answer, or why it could not be read: not a JSON object, a version above the one this panel reads, or a state answer naming no change. */
 export type Parsed<T> = { isRead: true; value: T } | { isRead: false; why: 'not-json' | 'newer' | 'no-change' }
@@ -43,6 +40,20 @@ const readObject = (stdout: string): { isRead: true; value: Json } | { isRead: f
   return { isRead: true, value }
 }
 
+/** One stage's result as the state command prints it, each missing or ill-typed field its default. */
+const stageResultOf = (s: Json): PanelsStageResult => ({
+  id: str(s.id),
+  title: str(s.title),
+  file: strOrNull(s.file),
+  state: str(s.state),
+  result: strOrNull(s.result),
+  attempt: numOrNull(s.attempt),
+  role: str(s.role),
+  skills: strings(s.skills),
+  reasonCode: str(s.reasonCode),
+  reason: str(s.reason),
+})
+
 /** One change's state entry, the same fields for a `state --change` answer and a board row (D-22), each missing one its default. */
 const stateEntryOf = (o: Json): StateEntry => {
   const reason = asObject(o.reason)
@@ -59,6 +70,7 @@ const stateEntryOf = (o: Json): StateEntry => {
     root: strOrNull(o.root),
     branch: strOrNull(o.branch),
     stages: Array.isArray(o.stages) ? strings(o.stages) : null,
+    stageResults: Array.isArray(o.stageResults) ? objects(o.stageResults).map(stageResultOf) : null,
   }
 }
 
@@ -107,40 +119,6 @@ export const parseState = (stdout: string): Parsed<StateEntry> => {
   const first = objects(read.value.changes)[0]
   if (first === undefined) return { isRead: false, why: 'no-change' }
   return { isRead: true, value: stateEntryOf(first) }
-}
-
-/** The text drawn for a field: flow-check's `<field>Text` in the panel's language when it is there, else the English field (an older
- * devkit-openspec, D-19). */
-const drawn = (o: Json, text: string, field: string): string => (typeof o[text] === 'string' ? str(o[text]) : str(o[field]))
-
-const flowStageOf = (s: Json): FlowStage => ({
-  n: num(s.n),
-  id: str(s.id),
-  title: drawn(s, 'titleText', 'title'),
-  file: strOrNull(s.file),
-  state: str(s.state),
-  result: strOrNull(s.result),
-  attempt: numOrNull(s.attempt),
-  role: str(s.role),
-  skills: strings(s.skills),
-  reasonCode: str(s.reasonCode),
-  reason: drawn(s, 'reasonText', 'reason'),
-})
-
-/** `flow-check.mjs <id> --json` (version 1): a stage's `title` and `reason`, and `next.reason`, are the text of the panel's language. */
-export const parseFlow = (stdout: string): Parsed<Flow> => {
-  const read = readObject(stdout)
-  if (!read.isRead) return read
-  const next = asObject(read.value.next)
-  return {
-    isRead: true,
-    value: {
-      change: str(read.value.change),
-      schema: str(read.value.schema),
-      stages: objects(read.value.stages).map(flowStageOf),
-      next: next === undefined ? null : { stage: str(next.stage), role: str(next.role), skills: strings(next.skills), reason: drawn(next, 'reasonText', 'reason') },
-    },
-  }
 }
 
 // ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)
