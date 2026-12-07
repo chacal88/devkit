@@ -1,11 +1,11 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=c391b0aa137d75c8a214c8ee2544830f044bf6c9 -->
-Commit: c391b0aa137d75c8a214c8ee2544830f044bf6c9
+<!-- devkit-stage evidence result=passed attempt=2 commit=94331dbc85abbba1ce675193c760ff59267833a2 -->
+Commit: 94331dbc85abbba1ce675193c760ff59267833a2
 
 # Evidence: suite-tmpdir-nested-root
 
 ## Verification
 
-Verified at the head above. The proof files under `proof/` were recorded by the conductor at code revision `b4af80aa` (their `# rev` line); the diff `HEAD~2..HEAD` is the code and proof of the change. In this verification no test was run (no slot): the rows below read the saved proof files and cite what each holds. The checks I ran myself at this head are `python3 scripts/check.py` (all checks passed, exit 0) and `openspec validate suite-tmpdir-nested-root --type change --strict` (valid).
+Verified at the head above, which is the head after the T-4 fix (`15083fe2`) and the merge of main (`79a427ee`). The rows of the first attempt (the two gates, the real-git single file, the red run, the AC rows) were taken before that merge and before the fix; they stay, and the section "T-4 fix and the merged head" below holds what was taken after. The proof files under `proof/` were recorded by the conductor at code revision `b4af80aa` (their `# rev` line); the diff `HEAD~2..HEAD` is the code and proof of the change. In this verification no test was run and no `test-suite.mjs` (the brief forbade it): the rows below read the saved proof files and cite what each holds. The checks I ran myself at this head are `python3 scripts/check.py` (all checks passed, exit 0) and `openspec validate suite-tmpdir-nested-root --type change --strict` (valid).
 
 ### Gates
 
@@ -19,6 +19,26 @@ Verified at the head above. The proof files under `proof/` were recorded by the 
 The fake-git single-file run of the same file is `proof/file-run.txt`: `suite: 1 files, 152 tests, 152 pass, 0 fail, 39.0s, concurrency 3`, `# exit 0`.
 
 Red run: `proof/red.txt` (the five new tests before the code) ends `suite: 1 files, 5 tests, 0 pass, 5 fail, 0.4s, concurrency 3`, `# exit 1`.
+
+### T-4 fix and the merged head
+
+Train 86 refused PR 397 on the Mac: `suite-tmpdir-nested-root AC-2 T-4` failed with `actual: '/tmp'`. Cause: the test took its base from `tmpFolder('devkit-b-')`, which nests under the file's own TMPDIR; on the Mac that base was 51 bytes or more, so the nested run root did not fit and the run root fell back to `/tmp`. Fix (`15083fe2`, `plugins/openspec/hooks/test-suite.test.mjs`): the base is `exactTmp(30)` (a folder of 30 bytes under the real TMPDIR, cleaned in a `finally`), so the base stays in the 12 to 51 byte window whatever the file's own TMPDIR is. The proof files below were read in this verification (the runs were taken by the conductor with `--concurrency=3`, T-4 alone through `--test-name-pattern='^suite-tmpdir-nested-root AC-2 T-4'`).
+
+| Proof | Run | Result |
+| --- | --- | --- |
+| `proof/t4-deep-before.txt` | the old T-4 (`# test file: old (HEAD)`), `TMPDIR=/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa` (the Mac shape) | fail, as expected: `the run root stays under the base`, `actual: '/tmp'`; `suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3`; `# exit 1` |
+| `proof/t4-deep-after.txt` | the fixed T-4, same `TMPDIR=/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa` | pass: `suite: 1 files, 1 tests, 1 pass, 0 fail, 0.5s, concurrency 3`; `# exit 0` |
+| `proof/t4-symlink-after.txt` | the fixed T-4, `TMPDIR=/var/tmp/ds/link20` (a symlink; the nested line names the real path `/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa`) | pass: `suite: 1 files, 1 tests, 1 pass, 0 fail, 0.6s, concurrency 3`; `# exit 0` |
+| `proof/t4-plain-after.txt` | the fixed T-4, `TMPDIR=/var/tmp/ds` | pass: `suite: 1 files, 1 tests, 1 pass, 0 fail, 0.6s, concurrency 3`; `# exit 0` |
+| `proof/file-real-fix.txt` | the whole file on `DEVKIT_SUITE_GIT=real`, `TMPDIR=/var/tmp/ds`, after the fix | pass: `suite: 1 files, 152 tests, 152 pass, 0 fail, 35.4s, concurrency 3`; `# exit 0` |
+
+### Gates on the merged head
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| 1.7 evidence gate, merged head | `node scripts/test-suite.mjs --own-files` | pass: 16 `selected` lines in `proof/gate-merged.txt` (from `selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by scripts/test-suite.mjs` on, to `selected plugins/openspec/hooks/test-tmp.test.mjs by ...`); `suite: 16 files, 1024 tests, 1024 pass, 0 fail, 255.5s, concurrency 3`; `# exit 0` (header `merged head a3e9df15`, run with `TMPDIR=/var/tmp/ds`, `--concurrency=3`; the head above adds only the docs commit `94331dbc`) |
+
+The earlier gate rows (1022 tests) are from before the fix and the merge; this row is the gate on the merged head.
 
 ### Acceptance criteria
 
