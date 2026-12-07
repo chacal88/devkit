@@ -278,3 +278,10 @@ after the last case (`chmod -R u+w` first). These files are in `proof/` before t
 - Archive the change after the train that carries it merges; the archive syncs both deltas into
   `openspec/specs/change-delivery/spec.md` and `openspec/specs/commit-attribution/spec.md`.
 - The known limits of `proposal.md` `## Workflow follow-up` go to the retro.
+- Review round 1 (adr-reviewer F1): `docs/adr/0017-a-change-state-is-derived-in-one-place.md` gained one header line,
+  `- Amended by ADR [refused-marker-unwritable] (refused-marker-unwritable.md)`, on the owner's word of
+  2026-12-07 (`Sim, edita a 0017`), as ADR 0048 did; the same commit edits `proposal.md` and this file.
+- Nits of review round 1, none blocking, left to follow-up lines of the roadmap: `refusedCommits` shares one
+  `rev-parse` between `--git-common-dir` and `--show-toplevel`, so a failing `--show-toplevel` (a bare repository)
+  also drops the common directory's marker, with no test; the `ship-change` and flow-page sentences sit outside
+  any spec requirement; `.claude/devkit-refused/` is not ignored, and only the commit agent is told never to stage it.

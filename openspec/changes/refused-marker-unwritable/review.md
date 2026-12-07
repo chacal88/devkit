@@ -1,0 +1,24 @@
+# Review: refused-marker-unwritable, round 1
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | rejected | 0 | 1 | 1 | 0 | 9bec039 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 9bec039 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 9bec039 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 9bec039 |
+
+Consensus: FAIL (round 1/2)
+
+## Open findings
+- adr-reviewer — [important] docs/adr/refused-marker-unwritable.md:Amends (ADR 0017); docs/adr/0017-a-change-state-is-derived-in-one-place.md:4-8 — The record declares it amends ADR 0017 decision 1, but 0017 gets no 'Amended by' line, which ADR 0048 added for its own amendment of 0017.
+
+## Refuted by verification
+None.
+
+## Notes
+- Path: agents (turn not typed by the owner). Verifiers did not refute the one important finding (3 of 3). The nits stay in the report: bare-repo rev-parse (test-coverage F1), the ship-change and flow doc targets (spec F1), the fallback folder not gitignored (code-quality F3).
+
+## Next
+Fix the open findings, then run review-change again (round 2).

@@ -46,7 +46,7 @@ Every file and function this change edits:
   `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md`, `.compozy/agents/commit-and-pr/AGENT.md`
   and its digest line in `.compozy/kit-manifest.json`.
 - `plugins/openspec/skills/ship-change/SKILL.md` (one `## Stops` bullet); `docs/openspec-flow.md` (one
-  sentence of `**Attribution.**`); `docs/adr/0048-push-after-refused-commit.md` (two lines).
+  sentence of `**Attribution.**`); `docs/adr/0048-push-after-refused-commit.md` (two lines); `docs/adr/0017-a-change-state-is-derived-in-one-place.md` (one `Amended by` header line, added after review round 1 on the owner's word of 2026-12-07, `Sim, edita a 0017`: nothing else of ADR 0017 changes).
 - `plugins/openspec/hooks/refused-commit.test.mjs`: new tests T1 to T10 and the edited pins T12 to T15
   of `push-after-refused-commit`; `scripts/test-map.json`: one new document key for ADR 0048 (H-6). No
   test file is added.

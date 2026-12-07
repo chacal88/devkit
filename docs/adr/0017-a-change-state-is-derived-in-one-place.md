@@ -6,6 +6,7 @@
 - Amended by ADR 0042 (0042-coordination-panels.md)
 - Amended by ADR 0044 (0044-helper-conductor.md)
 - Amended by ADR 0048 (0048-push-after-refused-commit.md)
+- Amended by ADR [refused-marker-unwritable] (refused-marker-unwritable.md) (the owner, 2026-12-07: `Sim, edita a 0017`)
 - Date: 2026-11-22
 - Change: change-state
 - Amends: ADR 0014 (0014-each-roadmap-change-runs-in-a-session-of-its-own.md), decision 3, the title of a change session
