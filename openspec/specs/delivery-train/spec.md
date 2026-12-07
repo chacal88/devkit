@@ -235,7 +235,8 @@ once more on a train of every other boarded change, again until the train is gre
 A change listed as left by a train SHALL, while its head is the one the record lists, wait on GitHub
 until that train's pull request is merged or closed, and then be handed to the implementer to merge the
 base branch and fix the attached failure, resolve the attached paths, or address the reason the owner
-gave when the change was held.
+gave when the change was held. A held change that lacks the simulated-head row it needs SHALL first be
+handed `verify`, whether or not that train is open.
 
 #### Scenario: While its train is open
 - **WHEN** `beta` left train 4 at its current head and the pull request of train 4 is still open
@@ -250,9 +251,14 @@ gave when the change was held.
 - **THEN** the left entry no longer applies and `beta` follows the ordinary steps until it boards again
 
 #### Scenario: Held by the owner
-- **WHEN** train 4 lists `beta` as left `held` at its current head with the reason `red on its own head`, and the pull request of train 4 is open
+- **WHEN** train 4 lists `beta` as left `held` at its current head with the reason `red on its own head`, the pull request of train 4 is open, and `beta` needs no simulated-head row or its current evidence holds a passing one
 - **THEN** `beta`'s run ends waiting on GitHub naming that pull request, and is not boarded
 - **AND** once that pull request is merged or closed, `beta`'s next action hands the implementer the merge of `origin/main` and the reason `red on its own head`, with no failure and no paths
+
+#### Scenario: Held by the owner without its simulated-head row
+- **WHEN** train 4 lists `beta` as left `held` at its current head, `beta` needs a simulated-head row, and its evidence holds no `train head` row
+- **THEN** `beta`'s next action is `verify`, carrying the simulated-head step, whether the pull request of train 4 is open, merged or closed, and never `wait-train` or `rejoin-train`
+- **AND** once the new evidence is committed, `beta`'s head is no longer the one the record lists, so the held entry no longer applies and `beta` follows the ordinary steps until it boards again
 
 ### Requirement: An archive taken off waits for its train
 An archive the record of a train lists as left at its pull request's head SHALL wait on GitHub while
