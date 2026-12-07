@@ -1,0 +1,16 @@
+ 09:46:54 up 4 days, 23:00,  6 users,  load average: 1.06, 1.10, 1.73
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+✔ boarded-pr-body-ac-ids T1: boardedSet lists a body missing items as skipped, a draft once with its draft reason, and a failing check not at all (6999.407259ms)
+✔ boarded-pr-body-ac-ids T2: next and the departure show the body gap in skipped, with nothing boarded and beside a boarded change (4532.886212ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11676.782172
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: pass 11.7s
+pass 11.7s plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 1 files, 2 tests, 2 pass, 0 fail, 11.7s, concurrency 3
