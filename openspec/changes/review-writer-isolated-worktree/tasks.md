@@ -101,7 +101,7 @@ so each stays unchanged and green.
   `openspec/changes/review-writer-isolated-worktree/` (a file a later merge of `origin/main` brought is
   read from that merge, not from this change); `git diff origin/main --
   plugins/core/skills/review-change/scripts/review-round.workflow.js` changes only `writerPrompt`.
-- [ ] 1.4 Conductor: real run of the `agents` path from a session isolated in another worktree, on the
+- [x] 1.4 Conductor: real run of the `agents` path from a session isolated in another worktree, on the
   worktree's own `node plugins/core/skills/review-change/scripts/review-round.mjs outcomes`, with fixture
   `args`, stage-1 answers and votes for a two-reviewer bench (`code-quality-reviewer` approved,
   `test-coverage-reviewer` rejected), each job sent with the Agent tool to its `agentType` unchanged. Two
