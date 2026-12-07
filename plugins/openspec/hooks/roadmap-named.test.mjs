@@ -1313,12 +1313,12 @@ test('round-29 AC-4 an open change no roadmap lists is under "Outside the roadma
   assert.ok(!rowsOf(out).some((r) => /^loose .*· roadmap /.test(r)), out);
 });
 
-test('round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base)', () => {
+test('round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state', () => {
   const root = openOnAlpha();
   const json = jsonOf(cmd(root, ['status', '--json', ...FLAGS]).stdout);
   assert.deepEqual(Object.keys(json), ['version', 'machine', 'changes']);
   assert.deepEqual(json.changes.map((c) => c.id).sort(), ['a1', 'd1', 'loose']);
-  assert.ok(json.changes.every((c) => JSON.stringify(Object.keys(c)) === JSON.stringify(['id', 'where', 'icon', 'waitsForPlace'])));
+  assert.ok(json.changes.every((c) => JSON.stringify(Object.keys(c)) === JSON.stringify(['id', 'where', 'icon', 'waitsForPlace', 'state'])));
   const outside = statusOf(root);
   assert.match(outside.slice(outside.indexOf('Outside the roadmap')), /loose +not on the roadmap: /);
 });

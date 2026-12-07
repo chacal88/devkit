@@ -97,16 +97,43 @@ const roundGlyph = (r: PanelsRound): string => (r.delivered > 0 ? IN_PROGRESS : 
 const space = (key: string, rows = 1): Row => ({ kind: 'space', key, rows })
 const pending = (char: string): Glyph => ({ char, color: MOCK.pending })
 
-/** The press of a line of this clone under In progress: that change's panel (D-6). A line on another machine has none. */
+/** The press of a line of this clone under In progress: that change's panel (D-6). A line on another machine has none, whatever its state says (change-state-other-machine D-4). */
 export const changePress = (id: string): Press => ({ key: `change:${id}`, action: { kind: 'change', id } })
 
 /** The Open press of a card of this clone: the same panel its id's press shows (the pane has no way to switch sessions). */
 export const openPress = (id: string): Press => ({ key: `open:${id}`, action: { kind: 'change', id } })
 
-/** One line under In progress (D-7 #11 to #13), its state's error line above it; a line of this clone presses to its change's panel and carries its machine row. */
+type InProgressLine = PanelsRoadmap['groups']['inProgress'][number]
+type LineRow = Extract<Row, { kind: 'line' }>
+/** What a state gives a line (D-4): the glyph and tint that follow who acts, the stage count, the stage with its phase and who acts, the time and the dots. */
+type StateLine = Required<Pick<LineRow, 'glyph' | 'sub'>> & Partial<Pick<LineRow, 'right' | 'time' | 'marks' | 'tint'>>
+
+/** The fields a line takes from a state, the same for a line of this clone and for one open on another machine whose machine answered with its state (change-state-other-machine D-4). */
+const stateLine = (state: StateEntry, line: InProgressLine, text: PanelText, ctx: RoadmapCtx): StateLine => {
+  const who = whoActs(state) ?? 'claude'
+  const done = stageCount(state.stages, state.stage)
+  const phase = state.phase !== null && line.phases !== null ? `, ${text.roadmap.phase(state.phase, line.phases)}` : ''
+  const stage = state.stageTitle === null ? '' : `${inlineTitle(state.stageTitle)}${phase} · `
+  const marks = stageMarks(state.stages, state.stage)
+  const since = sinceLabel(state.since, ctx.now, text)
+  return {
+    glyph: { char: IN_PROGRESS, color: who === 'owner' ? MOCK.accent : MOCK.done },
+    ...(done !== undefined && state.stages !== null ? { right: text.roadmap.stages(done, state.stages.length) } : {}),
+    sub: `${stage}${text.now.who[who]}`,
+    ...(since !== undefined ? { time: { text: since, who } } : {}),
+    ...(marks.length > 0 ? { marks } : {}),
+    ...(who === 'owner' ? { tint: true } : {}),
+  }
+}
+
+/**
+ * One line under In progress (D-7 #11 to #13), its state's error line above it; a line of this clone presses to its change's panel and carries its machine row.
+ * A line open on another machine says so and, when its row carries the state that machine answered, draws it after the words (`open on avell · implementation · Claude acts`)
+ * from the row's own state only, never the pane's `states`; it has no press, no machine row and no error line (change-state-other-machine D-4).
+ */
 const inProgressRows = (
   p: string,
-  line: PanelsRoadmap['groups']['inProgress'][number],
+  line: InProgressLine,
   v: PanelsView,
   states: Readonly<Record<string, StateEntry>>,
   text: PanelText,
@@ -115,7 +142,9 @@ const inProgressRows = (
   const key = `${p}:line:${line.id}`
   if (line.machine !== null) {
     const where = line.machine === '' ? text.roadmap.anotherMachine : text.roadmap.otherMachine(line.machine)
-    return [{ kind: 'line', key, glyph: { char: IN_PROGRESS, color: MOCK.done }, text: line.id, strong: true, sub: where }]
+    if (line.state === null) return [{ kind: 'line', key, glyph: { char: IN_PROGRESS, color: MOCK.done }, text: line.id, strong: true, sub: where }]
+    const fields = stateLine(line.state, line, text, ctx)
+    return [{ kind: 'line', key, text: line.id, strong: true, ...fields, sub: `${where} · ${fields.sub}` }]
   }
   const error = v.errors.states[line.id]
   const rows: Row[] = error === undefined ? [] : [{ kind: 'caption', key: `${key}:error`, text: errorLine(text, error, line.id) }]
@@ -124,26 +153,7 @@ const inProgressRows = (
   const machine = { text: ctx.machine ?? text.roadmap.thisMachine, open: { label: text.roadmap.open, press: openPress(line.id) } }
   // a line whose state was never read: no dots, no stage count, no who-acts text (D-13)
   if (state === undefined) return [...rows, { kind: 'line', key, glyph: pending(IN_PROGRESS), text: line.id, strong: true, press, machine }]
-  const who = whoActs(state) ?? 'claude'
-  const done = stageCount(state.stages, state.stage)
-  const phase = state.phase !== null && line.phases !== null ? `, ${text.roadmap.phase(state.phase, line.phases)}` : ''
-  const stage = state.stageTitle === null ? '' : `${inlineTitle(state.stageTitle)}${phase} · `
-  const marks = stageMarks(state.stages, state.stage)
-  const since = sinceLabel(state.since, ctx.now, text)
-  rows.push({
-    kind: 'line',
-    key,
-    glyph: { char: IN_PROGRESS, color: who === 'owner' ? MOCK.accent : MOCK.done },
-    text: line.id,
-    strong: true,
-    ...(done !== undefined && state.stages !== null ? { right: text.roadmap.stages(done, state.stages.length) } : {}),
-    sub: `${stage}${text.now.who[who]}`,
-    ...(since !== undefined ? { time: { text: since, who } } : {}),
-    ...(marks.length > 0 ? { marks } : {}),
-    ...(who === 'owner' ? { tint: true } : {}),
-    press,
-    machine,
-  })
+  rows.push({ kind: 'line', key, text: line.id, strong: true, ...stateLine(state, line, text, ctx), press, machine })
   return rows
 }
 

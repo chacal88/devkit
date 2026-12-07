@@ -14,7 +14,7 @@
 // `merge-base --change <id>` and `push --change <id> --what grill|plan|open`; each takes `--lang <l>` and `--load-limit <p>`; `run`, `next` and `status`
 // also `--machines <json>` (the person's machines, design remote-worker D-4), `run` also `--session <id> [--fresh] [--live <id>]... [--live-unknown]` and `run --recorded` (writes nothing), `started --roadmap <name>` (a JSON array on standard input).
 // `run` and `next` print `devkit-roadmap: [<roadmap> ][round <k> ]<places>` (or `stop`) and then the decision as JSON; exit 0, or 3 with `{ version, error, reply }`. A named roadmap's run is named by `run`'s words
-// (`[<name>] [round <k>] [<n>|stop]`) and by `--roadmap <name>` (`next`, `hold`) and `--round <k>` (`next`), multi-roadmaps D-4 to D-6. `status` writes nothing; `status --json` is what another machine's probe runs (remote-worker D-6).
+// (`[<name>] [round <k>] [<n>|stop]`) and by `--roadmap <name>` (`next`, `hold`) and `--round <k>` (`next`), multi-roadmaps D-4 to D-6. `status` writes nothing; `status --json` is what another machine's probe runs (remote-worker D-6); it prints each change's `state` entry too (change-state-other-machine D-1).
 //
 // The facts of one decision (`decideRoadmap`, `boardOf`):
 //   lang, places, stopping, holding, load, limit, hasRoadmap,
@@ -47,7 +47,7 @@ import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } fr
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import {
-  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage,
+  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateEntries, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage,
   HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
   MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
 } from './change-loop.mjs';
@@ -498,14 +498,34 @@ export function boardPlaces(f) {
   return out;
 }
 
+// The state entry the probe of `host` answered for change `id` (`f.machines`, the place `entriesOf` reads a remote place from), as a board row
+// carries it: without its `stageResults` and with `root` null (another machine's folder is no path here), the other keys in the probe's order.
+// null when that machine is not listed, did not answer, did not list the change, an older probe printed no `state` or the probe could not
+// read its states (change-state-other-machine D-2). Pure.
+export function remoteStateOf(f, host, id) {
+  const s = f.machines?.find((m) => m.host === host)?.changes?.find((c) => c.id === id)?.state;
+  if (!isObject(s)) return null;
+  const { stageResults, ...rest } = s;
+  return { ...rest, root: null };
+}
+
+// The state of one row of the JSON board, the one rule of the in-progress rows and the `outside` rows: a row of this clone (`p.machine` null)
+// is `stateEntryOf` of its action and run facts in `local` (`{ actions, stateFacts }`, the roadmap's `f` itself by default; `outsideJsonOf`
+// gives its own rows' `f.outsideFacts`), null when either is missing; a row open on another machine is `remoteStateOf` of its machine's answer.
+export function rowStateOf(f, p, lang, local = f) {
+  if (p.machine === null) return local.actions?.[p.id] && local.stateFacts?.[p.id] ? stateEntryOf(local.actions[p.id], local.stateFacts[p.id], { lang }) : null;
+  return remoteStateOf(f, p.machine, p.id);
+}
+
 // The JSON board of one roadmap (coordination-panels D-1): its name and file, the archived and total line counts, the run's places (null
 // with no run file), one entry per heading of `rounds` (the roadmap's parsed rounds) and the five groups of `boardPlaces` under `groups`.
 // An in-progress row of this clone carries its change's state entry (D-22), built by `stateEntryOf` from the action and `f.stateFacts`,
-// the facts of the run file that records the change; null when the line has no action or no facts, and on a row open on another machine.
+// the facts of the run file that records the change; null when the line has no action or no facts. A row open on another machine carries the
+// entry that machine's probe answered for the change, less `stageResults` and with `root` null (`rowStateOf`), null without one.
 export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
   const classOf = new Map(f.lines.map((l) => [l.id, l.cls]));
   const lang = normalizeLang(f.lang);
-  const stateOf = (p) => (p.machine === null && f.actions?.[p.id] && f.stateFacts?.[p.id] ? stateEntryOf(f.actions[p.id], f.stateFacts[p.id], { lang }) : null);
+  const stateOf = (p) => rowStateOf(f, p, lang);
   const groups = { inProgress: [], ready: [], waiting: [], stuck: [], archived: [] };
   const archivedIds = [];
   for (const p of boardPlaces(f)) {
@@ -541,19 +561,21 @@ export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
 // First the rows of this clone, the places of `boardPlaces(f)` flagged `unlisted` whose id `listed` (a Set of every valid roadmap's line
 // ids) does not hold, in the text board's order, each with the phases and the state entry of `f.outsideFacts` (null when its action or its
 // run facts were not read); then, by id, each claim of `remote` (a Map of `remoteClaims`' claims) that was read here (`placed` not null),
-// that no roadmap lists and that is no row of this clone nor an unfinished change here, with the machine its claim names. Pure.
+// that no roadmap lists and that is no row of this clone nor an unfinished change here, with the machine its claim names. Every row takes its
+// state through `rowStateOf`: a row open on another machine carries the entry its machine's probe answered for the change (less
+// `stageResults`, `root` null), null without one or when the claim names no machine (change-state-other-machine D-2). Pure.
 export function outsideJsonOf(f, { listed, remote }) {
   const lang = normalizeLang(f.lang);
   const read = f.outsideFacts;
+  const local = read ?? {};
   const own = boardPlaces(f).filter((p) => p.unlisted && !listed.has(p.id)).map((p) => ({
-    id: p.id, machine: null, phases: read?.phases[p.id] ?? null,
-    state: read?.actions[p.id] && read.stateFacts[p.id] ? stateEntryOf(read.actions[p.id], read.stateFacts[p.id], { lang }) : null,
+    id: p.id, machine: null, phases: read?.phases[p.id] ?? null, state: rowStateOf(f, { id: p.id, machine: null }, lang, local),
   }));
   const here = new Set([...own.map((r) => r.id), ...(f.unfinished ?? []).map((u) => u.id)]);
   const far = [...remote]
     .filter(([id, c]) => c.placed !== null && !listed.has(id) && !here.has(id))
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([id, c]) => ({ id, machine: c.machine ?? null, phases: null, state: null }));
+    .map(([id, c]) => ({ id, machine: c.machine ?? null, phases: null, state: rowStateOf(f, { id, machine: c.machine ?? null }, lang, local) }));
   return [...own, ...far];
 }
 
@@ -2794,12 +2816,25 @@ function nextCmd(args, ctx) {
   return { code: 0, stdout: `${decisionText(decision)}${decisionJson(decision)}`, stderr: '' };
 }
 
+// The state entry of each change of this clone as `change-loop.mjs state` prints it (one `stateEntries` call, ADR 0017 decision 1), keyed by
+// change id, each with its folder left out (`root` null: a path of this machine is no path on the machine that reads it). The state command
+// fails as a whole when one change cannot be read; that gives an empty map, so every `state` of the probe's answer is null (D-1).
+function probeStates(ctx, lang) {
+  try {
+    return new Map(stateEntries(ctx.cwd, { lang, env: ctx.env, openspec: ctx.openspec, gh: ctx.gh }).map((e) => [e.change, { ...e, root: null }]));
+  } catch {
+    return new Map();
+  }
+}
+
 // `status --json` (D-6): what another machine's probe prints, one object with every unfinished change of this clone, its place in words, its
-// icon and whether it waits for a place. It reads no roadmap and no run file, probes nothing and writes nothing; the claims are read once.
+// icon, whether it waits for a place and its state entry (`state`, null when it cannot be read; change-state-other-machine D-1). It reads no
+// roadmap and no run file, probes nothing and writes nothing; the claims are read once.
 function statusJson(ctx, opts) {
   const lang = normalizeLang(opts.value['--lang']);
   const start = rootOf(ctx.cwd);
   const claims = remoteClaims(start, { env: ctx.env, gh: ctx.gh });
+  const states = probeStates(ctx, lang);
   const changes = unfinished(start, { env: ctx.env, gh: ctx.gh }).map((u) => {
     const entry = { id: u.id, where: '', icon: null, waitsForPlace: false };
     try { entry.where = whereOf(u, u.id, { lang, env: ctx.env, openspec: ctx.openspec, gh: ctx.gh }); } catch { /* a change that cannot be read has no place in words */ }
@@ -2808,6 +2843,7 @@ function statusJson(ctx, opts) {
       entry.icon = action.icon ?? null;
       entry.waitsForPlace = action.kind === 'end' && action.end?.why === 'no-place';
     } catch { /* nor an icon */ }
+    entry.state = states.get(u.id) ?? null;
     return entry;
   });
   return { code: 0, stdout: json({ version: 1, machine: thisMachine(), changes }), stderr: '' };

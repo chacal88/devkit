@@ -22,7 +22,7 @@ import { helpRows } from './help-panel'
 import type { Lang } from './i18n'
 import { MOCK } from './look'
 import { parseBoard, parseState } from './model'
-import { actingCount, boardCounts } from './model'
+import { actingCount, boardCounts, stageCount, stageMarks } from './model'
 import type { Board, Parsed, StateEntry } from './model'
 import { readPhases } from './phases'
 import { readProject } from './project'
@@ -304,6 +304,67 @@ test('D-7 #13 a line on a machine with no name reads open on another machine, in
   const v = viewOf(ONE({ inProgress: [{ id: 's', machine: '' }] }))
   expect(textOf(v)).toContain('  aberta em outra máquina')
   expect(textOf(v, EN)).toContain('  open on another machine')
+})
+
+// ---------------------------------------------------------------- a line on another machine with its state (change-state-other-machine D-4, D-5)
+// Invariants: a line open on another machine whose row carries the state its machine answered reads `open on <machine>` and then its stage,
+// who acts, the stage count, the marks and the time, drawn from the row's own state only (never the pane's `states` map), with no press, no
+// machine row and no error line; its glyph and tint follow who acts, but the Now box, the counts, the owes line and the band never count it as
+// waiting for the owner. Layer: `roadmap-panel.ts` and `rows.tsx` (`rowsText`), called directly.
+
+/** The state a remote row carries: the entry its machine answered, with no stage results and no folder, 12 minutes old at the pane's clock. */
+const remoteStateOf = (id: string, fields: Partial<StateEntry> = {}): StateEntry =>
+  stateOf(id, { root: null, stageResults: null, since: new Date(AT - 12 * MINUTE).toISOString(), ...fields })
+const remoteView = (state: StateEntry | null, states: Record<string, StateEntry> = {}, machine = 'avell'): PanelsView =>
+  viewOf(ONE({ inProgress: [{ id: 's', machine, phases: 6, state }] }), states)
+
+test('change-state-other-machine AC-5 a line on another machine with a state reads open on it, then its stage and who acts, with the stage count, the marks and the time, in both languages', () => {
+  const pt = remoteStateOf('s')
+  const card = cardOf(remoteView(pt), CTX, 's')
+  expect(card?.sub).toBe('aberta em avell · implementação, fase 2 de 6 · Claude age')
+  expect(card?.right).toBe(PT_BR.roadmap.stages(stageCount(pt.stages, pt.stage) ?? -1, pt.stages?.length ?? -1))
+  expect(card?.marks).toEqual(stageMarks(pt.stages, pt.stage))
+  expect(card?.marks?.length).toBeGreaterThan(0)
+  expect(card?.time).toEqual({ text: '12 min', who: 'claude' })
+  expect(card?.press).toBeUndefined()
+  expect(card?.machine).toBeUndefined()
+  const en = remoteStateOf('s', { stageTitle: 'Implementation' })
+  const enCard = roadmapRows(remoteView(en), EN, CTX).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === 's')
+  expect(enCard?.sub).toBe('open on avell · implementation, phase 2 of 6 · Claude acts')
+  expect(enCard?.time).toEqual({ text: '12 min', who: 'claude' })
+})
+
+test('change-state-other-machine AC-5 AC-6 a line on another machine waiting for the owner has the accent and the tint, and the Now box, the counts and the owes line do not count it', () => {
+  const owner = remoteStateOf('s', { state: 'waiting-for-owner' })
+  const withState = remoteView(owner, { a: stateOf('a') })
+  const withoutState = remoteView(null, { a: stateOf('a') })
+  const card = cardOf(withState, CTX, 's')
+  expect(card?.glyph?.color).toBe(MOCK.accent)
+  expect(card?.tint).toBe(true)
+  expect(card?.sub?.endsWith('você age')).toBe(true)
+  const figures = (v: PanelsView): string[] => textOf(v).filter(l => l.startsWith('entregues ') || l.startsWith('quem deve'))
+  const lines = textOf(withState)
+  expect(lines).toContain(PT_BR.now.nothingWaits)
+  expect(figures(withState).some(l => l.includes('esperando você 0'))).toBe(true)
+  expect(figures(withState).some(l => l.startsWith('quem deve: você (0)'))).toBe(true)
+  expect(figures(withState)).toEqual(figures(withoutState))
+  expect(bandLine(withState, PT_BR)).toEqual(bandLine(withoutState, PT_BR))
+})
+
+test('change-state-other-machine AC-5 a line on a machine with no name and a state reads open on another machine first', () => {
+  const card = cardOf(remoteView(remoteStateOf('s'), {}, ''), CTX, 's')
+  expect(card?.sub?.startsWith('aberta em outra máquina · ')).toBe(true)
+  const en = roadmapRows(remoteView(remoteStateOf('s'), {}, ''), EN, CTX).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === 's')
+  expect(en?.sub?.startsWith('open on another machine · ')).toBe(true)
+})
+
+test('change-state-other-machine AC-5 a line on another machine draws its row\'s state only, never the pane\'s states map', () => {
+  const row = remoteStateOf('s', { stage: 'proposal', stageTitle: 'Proposta' })
+  const card = cardOf(remoteView(row, { s: stateOf('s') }), CTX, 's')
+  const alone = cardOf(remoteView(row), CTX, 's')
+  expect(card?.sub).toContain('proposta')
+  expect(card?.sub).not.toContain('implementação')
+  expect(card).toEqual(alone)
 })
 
 // ---------------------------------------------------------------- the machine row of a card (panels-board-extras 2.4)
@@ -625,6 +686,28 @@ test('outside P-19 the who-owes line of Two boards with o1 to o4 reads you (3) a
   const v = outsideViewOf(OWING, OWING_STATES)
   expect(textOf(v)).toContain('quem deve: você (3) · agentes (6)')
   expect(textOf(v, EN)).toContain('who owes: you (3) · agents (6)')
+})
+
+test('change-state-other-machine AC-5 AC-6 an outside row on avell waiting for the owner draws its state, and the owes line counts it among the agents', () => {
+  const owner = remoteStateOf('av', { state: 'waiting-for-owner' })
+  const av = { ...AVELL, phases: 6, state: owner }
+  const v = outsideViewOf([av], OWING_STATES)
+  const card = cardOf(v, CTX, 'av')
+  expect(card?.sub?.startsWith('aberta em avell · ')).toBe(true)
+  expect(card?.sub?.endsWith('você age')).toBe(true)
+  expect(card?.glyph?.color).toBe(MOCK.accent)
+  expect(card?.tint).toBe(true)
+  expect(card?.press).toBeUndefined()
+  expect(card?.machine).toBeUndefined()
+  // the owes line of Two boards with that row alone reads you (2) and agents (4): the row is an agent whatever its state says
+  expect(textOf(v)).toContain('quem deve: você (2) · agentes (4)')
+  // the same row among the four of OWING, only o4 (on avell) carrying that state
+  const four = outsideViewOf(OWING.map(o => (o.id === 'o4' ? { ...o, phases: 6, state: remoteStateOf('o4', { state: 'waiting-for-owner' }) } : o)), OWING_STATES)
+  const bare = outsideViewOf(OWING, OWING_STATES)
+  const figures = (view: PanelsView): string[] => textOf(view).filter(l => l.startsWith('entregues ') || l.startsWith('quem deve'))
+  expect(figures(four)).toEqual(figures(bare))
+  expect(textOf(four).slice(0, 9)).toEqual(textOf(bare).slice(0, 9))
+  expect(bandLine(four, PT_BR)).toEqual(bandLine(bare, PT_BR))
 })
 
 test('outside P-20 the counts line, the Now box and the band read the same with outside changes', () => {
@@ -1657,7 +1740,7 @@ test('change-state-time D-9 a card whose state has a since Date.parse cannot rea
   expect(line?.sub).toBe('implementação, fase 2 de 6 · Claude age')
 })
 
-test('change-state-time D-9 a card on another machine carries no time, whatever its state says', () => {
+test('change-state-time D-9 a card on another machine with no state on its row carries no time, whatever the pane\'s states map says', () => {
   const line = progressLine('s', stateOf('s', { since: ago(12 * MINUTE) }), PT_BR, { machine: 'avell' })
   expect(line).toBeDefined()
   expect(line !== undefined && 'time' in line).toBe(false)

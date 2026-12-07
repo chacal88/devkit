@@ -3,7 +3,7 @@
 // The header of the file before the split: roadmap-coordinator, part 3 of 3 (suite-speed D-11; the others are roadmap-loop.test.mjs and roadmap-loop-followups.test.mjs): the check (waits, places, actions), the second half of the upfront sessions, the remote worker's roadmap side and change-state. What the three parts share is in roadmap-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, unlinkSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
 import { join, dirname } from 'node:path';
 import {
@@ -317,6 +317,99 @@ test('remote AC-12 probe: state through the injected ssh returns the other clone
   const j = cmd(t.other, ['status', '--json', '--lang', 'en']);
   assert.equal(j.code, 0, j.stderr);
   assert.deepEqual(JSON.parse(j.stdout).changes.map((c) => c.id), ['xxx']);
+});
+
+// ---- change-state-other-machine: the probe's `state` and a remote row's state
+
+// The entry `change-loop.mjs state --change <id>` prints in `cwd`, the whole entry (stage results and folder included).
+const stateCmd = (cwd, id) => {
+  const r = changeMain(['state', '--change', id, '--lang', 'en'], { cwd, env: cleanEnv, gh: OFFLINE });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).changes[0];
+};
+// What a board row carries: the entry less its stage results, with the given folder (null for a row open on another machine).
+const lessResults = (entry, root) => { const { stageResults, ...rest } = entry; return { ...rest, root }; };
+const avelAt = (folder) => JSON.stringify([{ host: 'avel', folder, places: 2 }]);
+const jsonBoardOf = (cwd, machines, ssh) => {
+  const r = cmd(cwd, ['status', '--board', '--lang', 'en', '--machines', machines], { ssh });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout);
+};
+const openAt = (cwd, id, machine) => openChange(cwd, id, { script: 'devkit', why: 'doubt', request: `Do ${id}\n`, lang: 'en', env: cleanEnv, ...(machine ? { machine } : {}) });
+const inProgressOf = (b) => b.roadmaps.find((r) => r.name === 'default').groups.inProgress;
+
+test('change-state-other-machine AC-1 status --json carries after its four keys each change\'s state, the entry state --change prints with root null', () => {
+  const t = remoteProject(['[ ] aaa'], {});
+  openAt(t.other, 'xxx', 'avel');
+  const j = cmd(t.other, ['status', '--json', '--lang', 'en']);
+  assert.equal(j.code, 0, j.stderr);
+  const entry = JSON.parse(j.stdout).changes[0];
+  assert.deepEqual(Object.keys(entry), ['id', 'where', 'icon', 'waitsForPlace', 'state']);
+  const full = stateCmd(t.other, 'xxx');
+  assert.notEqual(full.root, null, 'the state command prints the folder');
+  assert.deepEqual(entry.state, { ...full, root: null });
+  assert.ok(Array.isArray(entry.state.stageResults), 'stageResults is kept');
+});
+
+test('change-state-other-machine AC-1 a change whose state cannot be read has state null, and status --json still exits 0 with its other keys', () => {
+  const t = remoteProject(['[ ] aaa'], {});
+  openAt(t.other, 'xxx', 'avel');
+  openAt(t.other, 'yyy', 'avel');
+  unlinkSync(join(t.other, 'openspec/changes/yyy/.openspec.yaml'));
+  mkdirSync(join(t.other, 'openspec/changes/yyy/.openspec.yaml')); // a directory where the file was: the read fails for any uid
+  const j = cmd(t.other, ['status', '--json', '--lang', 'en']);
+  assert.equal(j.code, 0, j.stderr);
+  const changes = JSON.parse(j.stdout).changes;
+  assert.deepEqual(changes.map((c) => c.id).sort(), ['xxx', 'yyy']);
+  const yyy = changes.find((c) => c.id === 'yyy');
+  assert.deepEqual([yyy.where, yyy.icon], ['', null]);
+  assert.deepEqual(changes.map((c) => c.state), [null, null], 'one unreadable change makes every state null');
+});
+
+test('change-state-other-machine AC-1 the probe through the injected ssh carries the other clone\'s state, root null', () => {
+  const t = remoteProject(['[ ] aaa'], {});
+  openAt(t.other, 'xxx', 'avel');
+  const ok = loopModule.askMachine({ host: 'avel', folder: t.other, places: 2 }, 'state', [t.other, 'en'], { ssh: localSsh([]) });
+  assert.equal(ok.ok, true, JSON.stringify(ok));
+  const state = ok.data.changes[0].state;
+  assert.equal(state.change, 'xxx');
+  assert.equal(state.root, null);
+  assert.ok(Array.isArray(state.stageResults));
+});
+
+test('change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and avel is asked once', () => {
+  const t = remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: 'avel' });
+  openAt(t.main, 'bbb');
+  const calls = [];
+  const rows = Object.fromEntries(inProgressOf(jsonBoardOf(t.main, avelAt(t.other), localSsh(calls))).map((r) => [r.id, r]));
+  assert.equal(rows.aaa.machine, 'avel');
+  assert.deepEqual(rows.aaa.state, lessResults(stateCmd(t.other, 'aaa'), null));
+  const own = stateCmd(t.main, 'bbb');
+  assert.deepEqual(rows.bbb.state, lessResults(own, own.root));
+  assert.deepEqual(calls.map((c) => [c.host, c.argv[3]]), [['avel', 'state']], 'avel was asked once');
+});
+
+test('change-state-other-machine AC-3 status --board with a machine that does not answer: the remote row\'s state is null', () => {
+  const t = remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: 'avel' });
+  assert.deepEqual(inProgressOf(jsonBoardOf(t.main, avelAt(t.other), silentSsh)), [{ id: 'aaa', machine: 'avel', phases: null, state: null }]);
+});
+
+test('change-state-other-machine AC-3 an older probe with no state: the remote row\'s state is null and the text board reads its where as before', () => {
+  const t = remoteProject(['[ ] aaa', '[ ] bbb'], { aaa: 'avel' });
+  const older = () => ({ status: 0, stdout: '{"version":1,"machine":"avel","changes":[{"id":"aaa","where":"Proposal","icon":null,"waitsForPlace":false}]}\n', stderr: '' });
+  assert.deepEqual(inProgressOf(jsonBoardOf(t.main, avelAt(t.other), older)), [{ id: 'aaa', machine: 'avel', phases: null, state: null }]);
+  const text = cmd(t.main, ['status', '--lang', 'en', '--machines', avelAt(t.other)], { ssh: older });
+  assert.equal(text.code, 0, text.stderr);
+  assert.match(text.stdout, /^aaa +Proposal · avel$/m);
+});
+
+test('change-state-other-machine AC-2 AC-3 an outside change open only on avel carries avel\'s answer for it, and null when avel is silent', () => {
+  const t = remoteProject(['[ ] aaa'], { zzz: 'avel' });
+  const calls = [];
+  const answered = jsonBoardOf(t.main, avelAt(t.other), localSsh(calls));
+  assert.deepEqual(answered.outside, [{ id: 'zzz', machine: 'avel', phases: null, state: lessResults(stateCmd(t.other, 'zzz'), null) }]);
+  assert.deepEqual(calls.map((c) => [c.host, c.argv[3]]), [['avel', 'state']], 'one state call');
+  assert.deepEqual(jsonBoardOf(t.main, avelAt(t.other), silentSsh).outside, [{ id: 'zzz', machine: 'avel', phases: null, state: null }]);
 });
 
 // The probe run by itself, as ssh would run it: `installed` is the content of the other machine's installed_plugins.json (null: no

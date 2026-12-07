@@ -81,6 +81,24 @@ test('parseBoard reads a line on another machine with its machine, no phases and
   expect(board.roadmaps[0]?.groups.inProgress).toEqual([{ id: 's', machine: 'avell', phases: null, state: null }])
 })
 
+test('change-state-other-machine parseBoard reads a remote row\'s state as an entry, stageResults null and root null, in a group and under outside', () => {
+  const remote = { change: 's', state: 'running', reason: { code: '', text: '' }, stage: 'implementation', stageTitle: 'Implementation', phase: 2, title: 't', since: null, script: 'devkit', root: null, branch: 's', stages: ['open', 'implementation'] }
+  const board = valueOf(
+    parseBoard(
+      JSON.stringify({
+        version: 1,
+        roadmaps: [{ name: 'default', groups: { inProgress: [{ id: 's', machine: 'avell', phases: 6, state: remote }] } }],
+        invalid: [],
+        outside: [{ id: 'o', machine: 'avell', phases: null, state: { ...remote, change: 'o', branch: 'o' } }],
+      }),
+    ),
+  )
+  const [row] = board.roadmaps[0]?.groups.inProgress ?? []
+  expect(row).toMatchObject({ id: 's', machine: 'avell', phases: 6 })
+  expect(row?.state).toMatchObject({ change: 's', state: 'running', stage: 'implementation', stageTitle: 'Implementation', phase: 2, root: null, stageResults: null })
+  expect(board.outside[0]?.state).toMatchObject({ change: 'o', root: null, stageResults: null })
+})
+
 /** An in-progress row's `state` as parseBoard reads it. */
 const rowStateOf = (state: unknown): StateEntry | null | undefined => {
   const row: Record<string, unknown> = { id: 'a', machine: null, phases: null }
