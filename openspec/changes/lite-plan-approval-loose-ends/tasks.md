@@ -165,16 +165,16 @@ unedited `deliver-check-items.test.mjs` cover it. (3) The compozy fixture reads 
 
 ## 2. The schema version and the two tests (phase 2)
 
-- [ ] 2.1 The schema version (AC-1): edit both `schema.yaml` copies as H-2 states. Check:
+- [x] 2.1 The schema version (AC-1): edit both `schema.yaml` copies as H-2 states. Check:
   `cmp plugins/openspec/schemas/devkit-lite/schema.yaml openspec/schemas/devkit-lite/schema.yaml` exits
   0; `sed -n 2p` of each prints `version: 3`; `git diff --stat` shows one changed line in each;
   `openspec schema validate devkit-lite` passes. Saved in `proof/schema.txt`.
-- [ ] 2.2 The guard test (AC-4): write the test of H-3 in `plugins/openspec/hooks/guard.test.mjs`.
+- [x] 2.2 The guard test (AC-4): write the test of H-3 in `plugins/openspec/hooks/guard.test.mjs`.
   Invariant, layer, suite: H-3. Check: `node scripts/test-suite.mjs
   --test-name-pattern="^lite-plan-approval(-loose-ends AC-4| T7)"
   plugins/openspec/hooks/guard.test.mjs` ends `# exit 0` with the new test and the five T7 tests passing,
   saved in `proof/guard-test.txt`; `git diff -U0` of the file shows added lines only.
-- [ ] 2.3 The CompozyOS ask-path test (AC-5): write the fixture and test of H-4 in
+- [x] 2.3 The CompozyOS ask-path test (AC-5): write the fixture and test of H-4 in
   `plugins/openspec/hooks/change-loop-compozy.test.mjs`. Invariant, layer, suite: H-4. Check:
   `node scripts/test-suite.mjs --test-name-pattern="^lite-plan-approval-loose-ends AC-5"
   plugins/openspec/hooks/change-loop-compozy.test.mjs` ends `# exit 0` with one test passing, saved in
