@@ -24,3 +24,4 @@ Say in the conducted-run section which file answers a grill.
 Write a gate task's backticked command on one line, and name every AC in the first PR body, so `deliver-check` items 1 and 8 pass at once.
 - Answer: approved
 - Delegated to the coordinator session in `openspec/standing-answers.md`: "the coordinator answers every retro proposal of a coordinated change"
+- Applied: yes
