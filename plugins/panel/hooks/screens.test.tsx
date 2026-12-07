@@ -17,6 +17,7 @@ import { CONFIG_E2E_TWO_PRS_TEXT, CONFIG_TEXT } from './fixtures/config'
 import { FLOW_NOT_APPLICABLE_STDOUT, FLOW_NOT_APPLICABLE_STDOUT_EN, resultsOfCapture } from './fixtures/flow'
 import { TASKS_TEXT } from './fixtures/phases'
 import { REAL_FLOW_STDOUT, REAL_STATE_STDOUT } from './fixtures/real-run'
+import { REMOTE_BOARD_STDOUT } from './fixtures/remote-run'
 import { STATE_STDOUT } from './fixtures/state'
 import { helpRows } from './help-panel'
 import type { Lang } from './i18n'
@@ -365,6 +366,25 @@ test('change-state-other-machine AC-5 a line on another machine draws its row\'s
   expect(card?.sub).toContain('proposta')
   expect(card?.sub).not.toContain('implementação')
   expect(card).toEqual(alone)
+})
+
+test('change-state-other-machine AC-5 the real board of D-10 draws the remote cards of aaa and zzz from avel\'s answer', () => {
+  const board = valueOf(parseBoard(REMOTE_BOARD_STDOUT))
+  const view = viewOf(board)
+  const roadmapRow = board.roadmaps[0]?.groups.inProgress.find(r => r.id === 'aaa')
+  const outsideRow = board.outside.find(r => r.id === 'zzz')
+  for (const [id, row] of [['aaa', roadmapRow], ['zzz', outsideRow]] as const) {
+    const state = row?.state
+    expect(row?.machine).toBe('avel')
+    if (state === null || state === undefined) throw new Error(`the capture carries no state for ${id}`)
+    const card = roadmapRows(view, EN, CTX).find((r): r is Extract<Row, { kind: 'line' }> => r.kind === 'line' && r.text === id)
+    expect(card?.sub?.startsWith('open on avel · ')).toBe(true)
+    expect(card?.sub?.endsWith('you act')).toBe(true)
+    expect(card?.right).toBe(EN.roadmap.stages(stageCount(state.stages, state.stage) ?? -1, state.stages?.length ?? -1))
+    expect(card?.marks).toEqual(stageMarks(state.stages, state.stage))
+    expect(card?.marks?.length).toBeGreaterThan(0)
+    expect(card?.press).toBeUndefined()
+  }
 })
 
 // ---------------------------------------------------------------- the machine row of a card (panels-board-extras 2.4)

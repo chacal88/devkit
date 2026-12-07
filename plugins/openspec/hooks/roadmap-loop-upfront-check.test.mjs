@@ -19,7 +19,7 @@ import {
 import {
   remoteProject, MACHINES_AVEL, silentSsh, localSsh, avelAnswers, avelSilent, machinesWorld, startsOf, placedOn, claimOf,
 } from './roadmap-loop-upfront-fixtures.mjs';
-import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
@@ -362,7 +362,8 @@ test('change-state-other-machine AC-1 status --json carries the state of a chang
   assert.deepEqual(entry.state, { ...stateCmd(t.other, 'xxx'), root: null });
 });
 
-test('change-state-other-machine AC-1 a change no claim names and no run holds prints state null and its other keys as before', () => {
+test('change-state-other-machine AC-1 a change no claim names and no run holds prints state null and its other keys as before', (ctx) => {
+  realGit(ctx); // the fake git has no answer for `push --delete`
   const t = remoteProject(['[ ] aaa'], {});
   openAt(t.other, 'xxx', thisMachine());
   git(t.other, 'push', '-q', 'origin', '--delete', 'xxx');
@@ -389,14 +390,14 @@ test('change-state-other-machine AC-1 a change another machine claims prints sta
 test('change-state-other-machine AC-1 one selected change whose state cannot be read makes every state null, and status --json still exits 0 with its other keys unchanged', () => {
   const t = remoteProject(['[ ] aaa'], {});
   openAt(t.other, 'xxx', thisMachine());
-  openAt(t.other, 'yyy', thisMachine());
+  const openedY = openAt(t.other, 'yyy', thisMachine());
   const plain = (changes) => Object.fromEntries(changes.map((c) => [c.id, { id: c.id, where: c.where, icon: c.icon, waitsForPlace: c.waitsForPlace }]));
   const first = cmd(t.other, ['status', '--json', '--lang', 'en']);
   assert.equal(first.code, 0, first.stderr);
   const before = JSON.parse(first.stdout).changes;
   assert.deepEqual(before.map((c) => [c.id, c.state?.change]).sort(), [['xxx', 'xxx'], ['yyy', 'yyy']], 'both entries are read while both changes are readable');
-  unlinkSync(join(t.other, 'openspec/changes/yyy/.openspec.yaml'));
-  mkdirSync(join(t.other, 'openspec/changes/yyy/.openspec.yaml')); // a directory where the file was: the read fails for any uid
+  unlinkSync(join(openedY.worktree, 'openspec/changes/yyy/.openspec.yaml'));
+  mkdirSync(join(openedY.worktree, 'openspec/changes/yyy/.openspec.yaml')); // a directory where the file was: the read fails for any uid
   const j = cmd(t.other, ['status', '--json', '--lang', 'en']);
   assert.equal(j.code, 0, j.stderr);
   const after = JSON.parse(j.stdout).changes;

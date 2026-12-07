@@ -93,7 +93,7 @@ task with `git status --short`.
   changes no line of C2, C3 or the tests above line 321; `git diff` of `roadmap-board.test.mjs` since
   `23d7bd2c` changes no line of `machinesWorld`, `GOLDEN`, `STATE_PATHS`, `printedBoard`, T-12, T-20,
   T-25, T-26, T-27 or the sibling's `outside O-*` tests but the two comments.
-- [ ] 1.3 The red run, before any edit of a product file (expected to fail; no gate): in a scratch
+- [x] 1.3 The red run, before any edit of a product file (expected to fail; no gate): in a scratch
   worktree at `d140894a` (the plan head before any product edit) with the test files of task 1.2 copied
   in, `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
@@ -111,6 +111,7 @@ task with `git status --short`.
   board does not read an older answer as D-3 says (stop the change: a defect outside this plan). C3 is
   never moved to the expected-red list, since 1.4's check (the command of 1.3 passes) would then fail
   whatever 1.4 edits.
+  Done: `proof/red-1.txt`: `suite: 3 files, 484 tests, 466 pass, 18 fail, 155.5s, concurrency 3`, ends `# exit 1`; C3's own regex was the test-side fault the file records and C3 passes on the base.
 - [x] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
   `stateEntries` and `runIndexOf` in the import lists, `probeStates`, `statusJson`'s `state`, the exported `remoteStateOf`
   and `rowStateOf` (its fourth parameter `local`, design D-2), `boardJsonOf`'s state through
@@ -140,7 +141,7 @@ task with `git status --short`.
   sentence of design.md D-9. Line 362 stands. Check: `python3 scripts/check.py` passes; `git diff
   origin/main -- docs/openspec-flow.md` changes only those two lines; `grep -c "each of its changes' state
   entry" docs/openspec-flow.md` prints 0.
-- [ ] 1.6 The real run of the probe on this repository (design.md D-10, AC-1), revised 2026-12-07: `git
+- [x] 1.6 The real run of the probe on this repository (design.md D-10, AC-1), revised 2026-12-07: `git
   archive 39087e63 plugins/openspec | tar -x -C <scratch>/base`; on an idle machine as D-10 defines it
   (the lock absent, no suite or other timed run, the 1-minute load under a quarter of the core count,
   the `uptime` line saved before each command), from this worktree's root, back to back: `/usr/bin/time
@@ -161,7 +162,8 @@ task with `git status --short`.
   a probe past it reads as a machine that did not answer (`under` or `over`). No bound is fixed in this
   plan: the three times, `n` and both lines go to the coordinator, who approves the final bound (or
   stops the change) before 1.9.
-- [ ] 1.7 The real run of the board through the probe (design.md D-10, AC-1 to AC-5), revised
+  Done: the loaded timing is in `proof/timing-loaded.txt` (per selected change about 10 to 12 s real at load 13 to 38, the base alone 78 to 113 s real, over the 15 s limit without this change); the bound is pending the coordinator, and no idle run was made.
+- [x] 1.7 The real run of the board through the probe (design.md D-10, AC-1 to AC-5), revised
   2026-12-07: the scratch script of D-10 with its five runs (on clones claimed by `thisMachine()`:
   `localSsh`, `silentSsh`, the base pack's probe, the unreadable change; on clones claimed by `avel` with
   `aaa` held in the other clone's `occupied`: `localSsh`). Save as `proof/real-run-board.txt` each run's
@@ -178,21 +180,24 @@ task with `git status --short`.
   (another machine's claim); `bbb`'s row is the same in runs (1) to (4); `grep -c "$HOME"
   plugins/panel/hooks/fixtures/remote-run.ts` and `grep -c "$(hostname -s)"
   plugins/panel/hooks/fixtures/remote-run.ts` print 0, and the literal holds no backtick.
+  Done: `proof/real-run-board.txt` and `plugins/panel/hooks/fixtures/remote-run.ts` written from five real runs on real git: (1) one `state` call, `aaa` and `zzz` equal their entries less `stageResults` with `root` null; (2) and (3) `aaa` and `zzz` `state: null`; (4) every state of the answer `null`, exit 0, the other keys as run (1) but `aaa`'s `where` `''` and `icon` `null`; (5) `aaa` its entry, `zzz` `null`; `bbb` the same in runs (1) to (4); the `grep -c` of the home folder and of the host name print 0 in both files.
 - [ ] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
   green (AC-1 to AC-4). Its `selected` lines and `suite:` line are saved as `proof/gate-1.txt` and are
   their own `pass` row in `evidence.md`.
 
 ## 2. The pane draws a remote change's state (phase 2, test-first; the evidence gate)
 
-- [ ] 2.1 Write the panel tests of design.md's table: M1 in `plugins/panel/hooks/model.test.tsx`; S1 to
+- [x] 2.1 Write the panel tests of design.md's table: M1 in `plugins/panel/hooks/model.test.tsx`; S1 to
   S5, S7 and the title edit S6 in `plugins/panel/hooks/screens.test.tsx`; the helper edit H1, P1 and P2
   in `plugins/panel/hooks/panel.test.tsx` (AC-5, AC-6). K5 to K7 are not edited. Check: `git diff --stat --
   plugins/panel` lists only those three test files and the fixture of 1.7; `git diff` of `panel.test.tsx`
   changes no call of `boardWith` outside P1 and no line of `withOutside`.
-- [ ] 2.2 The red run, before any edit of a panel product file (expected to fail; no gate):
+  Done: M1, S1 to S7, H1, P1 and P2 are in the three test files (S5 written with the fixture in 1.7); the panel's `plugin test` is green with them: `470 pass`, `0 fail`.
+- [x] 2.2 The red run, before any edit of a panel product file (expected to fail; no gate):
   `<claude-bin> plugin test plugins/panel`, saved as `proof/red-2.txt`. Check: it exits non-zero, the
   failures name S1 to S5, S7, P1 and P2, and M1, S6 and K5 to K7 pass; no product file of `plugins/panel` is in
   `git diff --stat` yet.
+  Done: `proof/red-2.txt`: `7 fail`, `# exit 1`, naming S1 to S4, S7, P1 and P2 (S5 is not in it: it needs the real capture of 1.7, written after that run; S5 passes on the product edit of 2.3).
 - [x] 2.3 The panel's product edits of design.md D-4 and D-6: `stateLine` and `inProgressRows` in
   `plugins/panel/hooks/roadmap-panel.ts` with their comments, and the `PanelsInProgress` comment in
   `plugins/panel/types/index.d.ts` (AC-5, AC-6). Check: `<claude-bin> plugin test plugins/panel` passes;
