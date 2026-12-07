@@ -3400,6 +3400,18 @@ test('lite-plan-approval T7 guard: after the approval the main session, tdd-impl
   assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 0, 'a shell redirect');
 });
 
+// lite-plan-approval-loose-ends AC-4: the guard reads only the Status of a flow 3 lite approval.md.
+// Invariant: on a flow 3 `devkit-lite` change the guard reads only `- Status: APPROVED` from `approval.md` (ADR 0052 decision 2); a `- Plan:` that is not the plan digest, or none, is the loop's and the checkers' to read (decision 3), so it does not close code.
+// Layer: the guard (`liteApprovalViolation`, `violationFor`). Suite: guard. Pins existing behaviour, so it has no red half.
+test('lite-plan-approval-loose-ends AC-4 guard: an APPROVED approval with a stale or no Plan line keeps code open', () => {
+  const approved = (plan) => ({ ...lite3, 'approval.md': `# Plan approval: feat\n\n- Status: APPROVED\n${plan}- Date: 2026-12-06\n` });
+  for (const [label, files] of [['a stale Plan digest', approved('- Plan: sha256:ffffffffffff\n')], ['no Plan line', approved('')]]) {
+    const root = repo({ changes: { feat: files } });
+    for (const actor of ['', 'tdd-implementer', 'e2e-tester']) assert.equal(edit(root, 'src/a.ts', actor).code, 0, `${label}: ${actor || 'main session'}`);
+    assert.equal(bash(root, "cat > src/a.js <<'EOF'\nx\nEOF").code, 0, `${label}: a shell redirect`);
+  }
+});
+
 test('lite-plan-approval T7 guard: flow 1 or 2, an unpinned change and an unreadable pin keep code open', () => {
   for (const [label, yaml] of [
     ['flow 2', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 2\n'], ['flow 1', 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 1\n'],

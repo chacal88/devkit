@@ -1,5 +1,5 @@
 name: devkit-lite
-version: 2
+version: 3
 description: devkit for small, contained changes - requirements (grill) → proposal → (optional spec delta) → tasks → owner's plan approval (flow version 3 and later) → apply (TDD) → evidence + review before the PR. No readiness gate; the plan approval is asked from flow version 3.
 artifacts:
   - id: requirements
