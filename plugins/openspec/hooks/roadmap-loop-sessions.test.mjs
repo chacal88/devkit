@@ -10,7 +10,7 @@ import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFil
 import { runCommand } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { gate } from './tick-gate.mjs';
-import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { isRoadmapName } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
@@ -1140,6 +1140,16 @@ test('sessions T-34 stop: the typed session of an items run with a train hold, a
   allowed({ claim: mineClaim(), hold: null }, 'background-task', { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
   allowed({ claim: mineClaim({ session: 'someone-else' }), hold: null }, 'conducted');
   allowed({ claim: mineClaim({ heartbeat: minutes(-600) }), hold: null }, 'conducted');
+});
+
+// Invariant (AC-5): the stop of a stopping run wins over the train claim of its typed session (RS1), as on the base; the T-34 test above pins the same session, run not stopping, refused once. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions T-42 stop: the typed session of a stopping items run that holds the live train claim with no train hold is allowed at once', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { train: { claim: mineClaim(), hold: null } });
+  const stopping = lkTranscript([lkTyped('roadmap'), lkSkillBody(), lkAssistant(), lkResult('devkit-roadmap: stop\n{"version":1}')]);
+  const r = stopOf(root, stopping, { extra: quietInput });
+  assert.deepEqual([r.d.decision, r.d.why], ['allow', 'stopping']);
+  nothingRecorded(r.tmp);
 });
 
 // Invariant (AC-5): an item's session hands only a role of its claimed change's script, with that change's brief; with no live claim it hands nothing; the typed session of an items run hands nothing. Layer: `roadmapAgentDecision`. Suite: this file.

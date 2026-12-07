@@ -242,6 +242,25 @@ this plan states edits `proposal.md`, `design.md` and `tasks.md` in the merge's 
 - [x] 2.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
   AC-2, AC-4, AC-5 and AC-8 by their tests and documents, and the live proof of AC-1, AC-2, AC-3,
   AC-4, AC-7 and AC-10 in full and of AC-5 in part (task 2.6); of AC-6, the Workflow follow-up.
+- [x] 2.9 Review round 1, finding F1 of `reviews/spec-reviewer.md` (the scenario "The stopping run's
+  typed session holding the train" of the `coordination-locks` delta): T-42 in
+  `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, where T-34 lives, pins that
+  `roadmapStopDecision` allows the stop of the typed run's session that holds the live train claim
+  while the run is stopping (its run word is `stop`). No product code changes: the base already lets
+  the stop win (`roadmap-loop.mjs`, `if (current.stopping && !isDriver) return allow('stopping')`).
+  Check: `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` passes;
+  the evidence gate of task 3.4 covers it again.
+- [x] 2.10 Review round 1, the ADR's acceptance line: line 4 of
+  `docs/adr/roadmap-run-preopens-sessions.md` (`Accepted by:`) cites the owner's own typed words
+  `Aprovo o plano e aceito o ADR`, typed in the change's session before the delegated re-approvals,
+  as the acceptance, and says the later plan re-approvals were delegated and accept no record
+  (ADR 0052). Source of the words, verified by the conducting session: they are the owner's own
+  typed message (origin human, not a relay) in the change's own session on 2026-12-06, the Claude
+  Code session transcript with session id `158c321f-afca-4c1b-aa27-91671a0ba259`; the transcript is
+  outside the repository, so the implementer does not re-read it and quotes the words exactly as
+  given here. Line 4 may name that session id and date as the source of the owner's words. The
+  status stays as it is and no other line of the ADR changes. Check:
+  `python3 scripts/check.py` passes and `git diff` of the ADR shows only line 4 changed.
 
 ## 3. Validation (phase 3)
 
@@ -293,4 +312,6 @@ review round.
 - Retro roadmap line: a wake that `conduct` recorded in `wakes` but the run's session did not send is
   not redone until its key changes (found in the live run of task 2.6: `p1`'s wake was held because
   the agents were missing).
+- Retro roadmap line, open question from review round 1 (F1): whether a stopping run's session that
+  holds the train claim should release the claim or hand it over, instead of only being allowed to stop.
 - Archive the change after the project's review requirements are satisfied.

@@ -1,7 +1,7 @@
 # ADR [roadmap-run-preopens-sessions]: A typed roadmap run starts one waiting session per pending item at once and orders each by message when it is ready, with no scheduled task
 
 - Status: accepted
-- Accepted by: the owner, on 2026-12-06, in the approval of the plan of change roadmap-run-preopens-sessions (openspec/changes/roadmap-run-preopens-sessions/approval.md)
+- Accepted by: the owner, on 2026-12-06, with his own typed words `Aprovo o plano e aceito o ADR`, typed in the change's own session (session id 158c321f-afca-4c1b-aa27-91671a0ba259); the later re-approvals of the plan were delegated and accept no record (ADR 0052)
 - Date: 2026-12-06
 - Change: roadmap-run-preopens-sessions
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),

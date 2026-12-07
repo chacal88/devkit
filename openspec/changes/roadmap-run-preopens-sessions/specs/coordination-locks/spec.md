@@ -70,10 +70,10 @@ claimed change's script, with the brief naming that change, and nothing while it
 
 ### Requirement: The run's session holding the train's claim stops as a tick's does
 In a run whose file records its scheduled task, its item sessions or its end, the session the owner
-typed the run in SHALL be allowed to stop, except while it holds the live train claim with no wait of
-the train recorded and nothing of the train running in the background: then the stop SHALL be refused
-once, and allowed on a repeat with nothing changed. A run whose file records none of the three is
-judged as "The roadmap coordinator does not end its turn while work is ready" says.
+typed the run in SHALL be allowed to stop, except while the run is not stopping and the session holds
+the live train claim with no train wait recorded and no train work in the background: then the stop
+SHALL be refused once, and allowed on a repeat with nothing changed. A run whose file records none of
+the three is judged as "The roadmap coordinator does not end its turn while work is ready" says.
 
 #### Scenario: The typed session with no train claim
 - **WHEN** the run's session tries to stop while `a` is ready for its order
@@ -82,6 +82,10 @@ judged as "The roadmap coordinator does not end its turn while work is ready" sa
 #### Scenario: The typed session holding the train
 - **WHEN** the run's session holds the live train claim, no train wait is recorded, nothing runs in the background, and it tries to stop
 - **THEN** the stop is refused once, naming the train loop's next call and the call that records the train's end
+
+#### Scenario: The stopping run's typed session holding the train
+- **WHEN** the run is stopping (its run word is `stop`) and the typed run's session holds the live train claim and tries to stop
+- **THEN** the stop is allowed: the stop wins over the train claim, as it already does on the base (`roadmap-loop.mjs`, `if (current.stopping && !isDriver) return allow('stopping')`), and no behaviour changes
 
 ## MODIFIED Requirements
 
