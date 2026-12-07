@@ -7,7 +7,12 @@ n/a (`proposal.md`, `design.md`, `requirements.md`, `specs/roadmap-coordination/
 merged head of task 1.1: `23d7bd2c` (`origin/main` `64de2284`, train 82). Plan revision of 2026-12-07
 (approved by the coordinator as the owner's delegate; design.md D-1 revised): the probe computes a
 state only for the changes its machine claims on `origin` or holds a place for. Tasks 1.2, 1.4 and 1.5
-were done for the first rule and are reopened; 1.3, 1.6 and 1.7 are revised.
+were done for the first rule and are reopened; 1.3, 1.6 and 1.7 are revised. Readiness findings F-2 to
+F-5 (attempt 1) are folded into tasks 1.2, 1.3, 1.4 and 1.6 (tests J7 and J8, the `runIndex` seam, C3's
+decision, the 15 s reference). Second revision of 2026-12-07 (the coordinator, as the owner's delegate,
+chose option (ii) on F-1): one `stateEntries` read for the selected ids, through a new `ids` option of
+`stateEntries` in `change-loop.mjs` (test N1), and any failure of that read makes every `state` null
+(J5, run (4)); tasks 1.2, 1.3, 1.4, 1.7 and 2.6 follow.
 
 Work only in this change's worktree, on its branch. The implementer makes no design choice: every edit
 is fixed in `design.md` (D-1 to D-10 and the test table, rows J, C, B, O, E, K, M, S, H and P) and below.
@@ -65,19 +70,26 @@ task with `git status --short`.
   the changes outside the roadmaps" and "The JSON board lists the unfinished changes no roadmap lists"
   until the sibling's archive (Workflow follow-up). `python3 scripts/check.py`: exit 0, `all checks
   passed`.
-- [ ] 1.2 Write the openspec tests of design.md's table: J1 to J6 and C1 to C4 in
+- [ ] 1.2 Write the openspec tests of design.md's table: J1 to J8 and C1 to C4 in
   `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs`; B1 to B9, O1 and the comment edits E2
   and E3 in `plugins/openspec/hooks/roadmap-board.test.mjs`; the edit E1 in
   `plugins/openspec/hooks/roadmap-named.test.mjs` (AC-1 to AC-4). K1 to K4 and K8 are not edited.
   Reopened 2026-12-07: the rule changed (design.md D-1 revised). Done for the first rule in `9a588c5c`:
   B1 to B9, O1, E1 to E3, C2 and C3 stand and are not edited again. Left: in
   `roadmap-loop-upfront-check.test.mjs`, the old J1 (line 341) becomes J1 (`openAt(t.other, 'xxx',
-  thisMachine())`), the old J2 (line 354) becomes J5 and the old J3 (line 369) becomes J6, as the table
-  says; J2, J3 and J4 are added after J1; C1 (line 380) and C4 (line 406) claim with `thisMachine()` and
+  thisMachine())`), the old J2 (line 354) becomes J5 (one unreadable selected change: every `state`
+  null, exit 0, the other keys pinned against a first run, as the table's second-revision row says) and
+  the old J3 (line 369) becomes J6, as the table says; N1 is added in `roadmap-named.test.mjs` right
+  after `roadmap-named-nits AC-2 R1` (the `ids` option of `stateEntries`); J2, J3 and J4 are added after J1, and J7 (a claim read with no machine name that no run holds
+  prints `state: null`) and J8 (the run files unreadable through the `runIndex` seam: every `state`
+  null, exit 0, the other keys unchanged) after J4, as the table says, with `remoteClaims` and `OFFLINE`
+  added to the file's imports if J7 needs them; C1 (line 380) and C4 (line 406) claim with `thisMachine()` and
   list `thisMachine()` as the `--machines` host through a new helper `machinesAt(host, folder)` beside
   `avelAt` (`avelAt` stays for C2 and C3). Check: `git diff 9a588c5c --stat -- plugins scripts`
-  lists only `roadmap-loop-upfront-check.test.mjs`; `grep -c "^test('change-state-other-machine AC-1"
-  plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs` prints 6; `git diff 9a588c5c` of that file
+  lists only `roadmap-loop-upfront-check.test.mjs` and `roadmap-named.test.mjs`; `git diff 9a588c5c --
+  plugins/openspec/hooks/roadmap-named.test.mjs` adds N1 and changes no other line;
+  `grep -c "^test('change-state-other-machine AC-1"
+  plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs` prints 8 (J1 to J8); `git diff 9a588c5c` of that file
   changes no line of C2, C3 or the tests above line 321; `git diff` of `roadmap-board.test.mjs` since
   `23d7bd2c` changes no line of `machinesWorld`, `GOLDEN`, `STATE_PATHS`, `printedBoard`, T-12, T-20,
   T-25, T-26, T-27 or the sibling's `outside O-*` tests but the two comments.
@@ -86,10 +98,19 @@ task with `git status --short`.
   in, `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3
   plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
   plugins/openspec/hooks/roadmap-named.test.mjs`, saved as `proof/red-1.txt`, replacing the file of the
-  first rule. Check: it ends `# exit 1`; J1 to J6, C1, C4, B1, B7 to B9, O1 and E1 fail; C2, B2 to B6, K1
-  to K4 and K8 pass. C3 is planned to pass; the first red run recorded it failing, so its result and, if
-  it fails, its assertion message are written in `proof/red-1.txt` and sent to the coordinator before
-  1.4.
+  first rule. Check: it ends `# exit 1`; J1 to J8, N1, C1, C4, B1, B7 to B9, O1 and E1 fail; C2, B2 to B6, K1
+  to K4 and K8 pass. C3 is planned to pass: read on the code at `d140894a`, `boardJsonOf`'s `stateOf`
+  (line 508) gives every row with a machine `state: null`, and the text row of `aaa` comes from
+  `entriesOf` (line 224) and `remoteText` (line 598), which this change does not edit (design D-3); so
+  C3 gives the same result before and after task 1.4, and no product edit of this plan can turn it
+  green. The first red run recorded it failing with no message, so this run writes C3's result and, if
+  it fails, its assertion message in `proof/red-1.txt`, and the implementer stops and reports them to the
+  coordinator before 1.4. The coordinator decides between: C3 stays in the expected-pass list (it
+  passed: go on to 1.4); C3's own assertion or fixture is wrong (a test-side fix of C3 written into
+  design.md's row and this task, then the red run again, C3 still expected to pass); or the base's text
+  board does not read an older answer as D-3 says (stop the change: a defect outside this plan). C3 is
+  never moved to the expected-red list, since 1.4's check (the command of 1.3 passes) would then fail
+  whatever 1.4 edits.
 - [ ] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
   `stateEntries` and `runIndexOf` in the import lists, `probeStates`, `statusJson`'s `state`, the exported `remoteStateOf`
   and `rowStateOf` (its fourth parameter `local`, design D-2), `boardJsonOf`'s state through
@@ -98,14 +119,20 @@ task with `git status --short`.
   Reopened 2026-12-07: the rule changed (design.md D-1 revised). Done for the first rule in `9a588c5c`:
   `remoteStateOf`, `rowStateOf`, `boardJsonOf`, `outsideJsonOf` and their comments stand. Left:
   `probeStates(ctx, lang, { start, claims, ids })` selects the ids claimed by `thisMachine()` or held in a
-  run file's `occupied` and calls `stateEntries` once per selected id in its own `try`; `statusJson`
-  reads `unfinished` once into a list and passes its claims and ids; `runIndexOf` is imported from
-  `./run-file.mjs`; `statusJson`'s and `probeStates`' comments as D-6 says. Check: the command of 1.3
-  passes; `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs
-  plugins/openspec/hooks/machine-probe.mjs plugins/openspec/hooks/run-file.mjs` is empty; `grep -c
+  run file's `occupied` (read by `ctx.runIndex(start)` in its own `try`) and, when it selected any, calls
+  `stateEntries` once with `ids: selected` inside one `try` (a throw: every `state` null); the `ids`
+  option of `stateEntries` in `plugins/openspec/hooks/change-loop.mjs` and its header comment (design
+  D-1); `contextOf` takes `runIndex`, default `runIndexOf` (design D-1, for
+  J8); `statusJson` reads `unfinished` once into a list and passes its claims and ids; `runIndexOf` is
+  imported from `./run-file.mjs`; `statusJson`'s and `probeStates`' comments as D-6 says. Check: the
+  command of 1.3 passes (J5, J7, J8 and N1 included); `grep -n "runIndex" plugins/openspec/hooks/roadmap-loop.mjs`
+  shows the seam in `contextOf` and its one read in `probeStates`; `git diff origin/main --
+  plugins/openspec/hooks/machine-probe.mjs plugins/openspec/hooks/run-file.mjs` is empty; `git diff
+  origin/main -- plugins/openspec/hooks/change-loop.mjs` changes only `stateEntries`' signature, its
+  list-of-ids line and its header comment; `grep -c
   "stateEntryOf(" plugins/openspec/hooks/roadmap-loop.mjs` counts one call, inside `rowStateOf`; `grep -n
   "stateEntries(" plugins/openspec/hooks/roadmap-loop.mjs` prints one call, inside `probeStates`, with
-  `id`; `grep -n "function remoteStateOf\|function rowStateOf\|function probeStates"
+  `ids`; `grep -n "function remoteStateOf\|function rowStateOf\|function probeStates"
   plugins/openspec/hooks/roadmap-loop.mjs` prints one line each.
 - [ ] 1.5 `docs/openspec-flow.md` lines 328 ("Other machines") and 362 ("What it reads"), as design.md D-9
   says (AC-1, AC-2). Reopened 2026-12-07: line 328's sentence written in `9a588c5c` says each machine's
@@ -128,9 +155,12 @@ task with `git status --short`.
   branch's run has the keys `id, where, icon, waitsForPlace, state` in that order; each selected change
   has `state.change` equal to its `id` and `state.root` null (a selected change with `state null` is
   named with its own `state --change` error); each unselected change has `state null`; the base's run has
-  no `state`. The time check: the branch's `real` set against the base's `real` plus `n` times the
-  per-change `real`, written as one line; no bound is fixed in this plan: the three times, `n` and that
-  line go to the coordinator, who approves the bound measured here (or stops the change) before 1.9.
+  no `state`. The time check, two lines: the branch's `real` set against the base's `real` plus `n` times
+  the per-change `real`; and the branch's `real` set against the probe's 15 s limit (`STATE_TIMEOUT_MS`,
+  `plugins/openspec/hooks/machine-probe.mjs` line 36), the reference the idle time is read against, since
+  a probe past it reads as a machine that did not answer (`under` or `over`). No bound is fixed in this
+  plan: the three times, `n` and both lines go to the coordinator, who approves the final bound (or
+  stops the change) before 1.9.
 - [ ] 1.7 The real run of the board through the probe (design.md D-10, AC-1 to AC-5), revised
   2026-12-07: the scratch script of D-10 with its five runs (on clones claimed by `thisMachine()`:
   `localSsh`, `silentSsh`, the base pack's probe, the unreadable change; on clones claimed by `avel` with
@@ -142,7 +172,9 @@ task with `git status --short`.
   under a header comment saying what was run, where and when (and that the machine's name was rewritten).
   Check: run (1)'s `aaa` and `zzz` rows equal their entries less `stageResults` with `root` null, and the
   ssh calls are one `state` call; runs (2) and (3) give `aaa` and `zzz` `state: null`; run (4) gives `aaa`
-  `state: null` and `zzz` its entry; run (5) gives `aaa` its entry (placed here) and `zzz` `state: null`
+  and `zzz` both `state: null` (one unreadable selected change nulls every state of the answer), the
+  other clone's `status --json` exits 0 and its other keys of `aaa` and `zzz` are those design.md D-10
+  names; run (5) gives `aaa` its entry (placed here) and `zzz` `state: null`
   (another machine's claim); `bbb`'s row is the same in runs (1) to (4); `grep -c "$HOME"
   plugins/panel/hooks/fixtures/remote-run.ts` and `grep -c "$(hostname -s)"
   plugins/panel/hooks/fixtures/remote-run.ts` print 0, and the literal holds no backtick.
@@ -176,9 +208,10 @@ task with `git status --short`.
 - [ ] 2.6 The scope check: `git diff --name-only origin/main`, `git status --short` and `git diff
   origin/main --stat -- docs/adr`, with their commands, saved as `proof/scope.txt`. Check: outside
   `openspec/changes/change-state-other-machine/` every path is in design.md's file table;
-  `scripts/test-map.json`, `plugins/openspec/hooks/change-loop.mjs` and
-  `docs/adr/0042-coordination-panels.md` are not among them; `docs/adr` shows only
-  `docs/adr/change-state-other-machine.md`.
+  `scripts/test-map.json`, `plugins/openspec/hooks/machine-probe.mjs`,
+  `plugins/openspec/hooks/run-file.mjs` and `docs/adr/0042-coordination-panels.md` are not among them;
+  `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` touches only `stateEntries`;
+  `docs/adr` shows only `docs/adr/change-state-other-machine.md`.
 - [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate .`
   green; the evidence gate; covers AC-1 to AC-6 before the verifier's run. The `plugin test` part and the
   `--own-files` part are each their own `pass` row in `evidence.md`, the second with its `selected` lines
@@ -197,7 +230,8 @@ task with `git status --short`.
   this change's MODIFIED requirements (two in each delta) start from the sibling's deltas, and `openspec
   archive` refuses the two the sibling ADDED until they are in `openspec/specs/` (`openspec validate
   --strict` notes it, design D-7). If this change is due to archive first, the coordinator is told.
-- The pr-verifier writes `evidence.md`: AC-1 to AC-4 from J1 to J6, C1 to C4, B1 to B9, O1, E1,
+- The pr-verifier writes `evidence.md`: AC-1 to AC-4 from J1 to J8 (J5 one unreadable change nulling
+  every state, J7 the claim read with no machine name, J8 the run files unreadable), N1, C1 to C4, B1 to B9, O1, E1,
   `proof/real-run-probe.txt` and `proof/real-run-board.txt`; AC-5 and AC-6 from the panel's `plugin test`
   run, S5 and S7; `proof/red-1.txt` and `proof/red-2.txt` as the red runs; each gate part and each real-git
   file its own row.
@@ -214,3 +248,7 @@ task with `git status --short`.
   this change (`proof/base-probe-timeout.txt`). The coordinator opens a roadmap line for it (the time of
   `status --json` per unfinished change, or the probe's limit); ADR [change-state-other-machine]'s review
   trigger "the probe's time limit is reached on a real machine" is named in that line.
+- Candidate follow-up: per-change isolation of an unreadable state (one change the state command cannot
+  read would null only its own `state`, the others keeping theirs; it would amend ADR
+  [change-state-other-machine] decision 1 and its consequence). Measured reason: none yet; it is opened
+  only when a real run shows an unreadable change hiding the states of the others.

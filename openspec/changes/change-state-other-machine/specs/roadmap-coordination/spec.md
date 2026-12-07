@@ -6,8 +6,9 @@
 ### Requirement: The probe carries the state of the changes its machine holds
 `roadmap-loop.mjs status --json` SHALL print, for each change it lists, after its other keys, a `state`
 key: for a change this machine claims on `origin` or holds a place for in one of this clone's run
-files, the entry `change-loop.mjs state` prints for it with `root` null; for any other change, or one
-whose state cannot be read, null. It SHALL exit 0 with the other keys as before.
+files, the entry `change-loop.mjs state` prints for it with `root` null; for any other change, null.
+When the states cannot be read, every `state` SHALL be null. It SHALL exit 0 with the other keys as
+before.
 
 #### Scenario: A change this machine claims
 - **WHEN** `xxx` is open in a clone with its claim on `origin` naming this machine, and `status --json --lang en` and `change-loop.mjs state --change xxx --lang en` run there
@@ -25,9 +26,17 @@ whose state cannot be read, null. It SHALL exit 0 with the other keys as before.
 - **WHEN** `xxx` is open in a clone, its claim on `origin` names another machine, and no run file of the clone holds a place for it
 - **THEN** `xxx`'s `state` is null and its `where`, `icon` and `waitsForPlace` print as they did before this requirement
 
+#### Scenario: A claim read with no machine name
+- **WHEN** `xxx` is open in a clone, the clone reads its claim on `origin` with no machine name (its remote-tracking branch is not current and GitHub cannot be read), and no run file of the clone holds a place for it
+- **THEN** `xxx`'s `state` is null
+
+#### Scenario: The run files cannot be read
+- **WHEN** the clone's run files cannot be read, and its open changes are claimed by another machine
+- **THEN** `status --json` exits 0, every change's `state` is null, and every change's `where`, `icon` and `waitsForPlace` print as they do when the run files can be read
+
 #### Scenario: A change that cannot be read
 - **WHEN** the clone holds two open changes this machine claims and one of them cannot be read by the state command
-- **THEN** `status --json` exits 0, that change's `where`, `icon` and `waitsForPlace` print as they did before this requirement and its `state` is null, and the other change's `state` is its entry with `root` null
+- **THEN** `status --json` exits 0, every change's `state` is null, the other change's included, and every change's `where`, `icon` and `waitsForPlace` print as they did before this requirement
 
 #### Scenario: Through the probe
 - **WHEN** another machine's probe is asked over SSH for its state, and a change open there is claimed by that machine

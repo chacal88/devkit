@@ -7,8 +7,10 @@ packs:
 - **devkit-openspec**: `roadmap-loop.mjs status --json`, the object another machine's probe prints,
   carries for each change a `state` key: for a change this machine claims on `origin` or holds a place
   for, the entry `change-loop.mjs state` prints for that change, its `root` null; for every other
-  change, `null`. A change whose state cannot be read prints `state: null` and leaves the others, and
-  the other keys (`id`, `where`, `icon`, `waitsForPlace`) print as before. In `status --board`, an
+  change, `null`. When those states cannot be read (one of those changes the state command cannot
+  read included), every `state` is `null`, `status --json` still exits 0, and the other keys (`id`,
+  `where`, `icon`, `waitsForPlace`) print as before. `change-loop.mjs`'s `stateEntries` takes an `ids`
+  option, the entries of those ids in one read. In `status --board`, an
   in-progress row open on another machine carries the state that machine's probe answered, less its
   `stageResults` and with `root` null, as a row of this clone carries none; a machine that did not
   answer, or that runs an older devkit-openspec whose probe prints no `state`, leaves the row's
