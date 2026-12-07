@@ -41,8 +41,8 @@ Scratch files go to the session's scratchpad, never into the tree; end every tas
 
 ## 2. Validation
 
-- [ ] 2.1 Run `openspec validate train-record-list-budget --type change --strict` (AC-5); check: it exits 0, output saved under `proof/`.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-record-list-budget --type change --strict` (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6), after the last merge of the base; each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line. No real-git part: the change is a pure text function and the T-5 test's git steps are unchanged.
+- [x] 2.1 Run `openspec validate train-record-list-budget --type change --strict` (AC-5); check: it exits 0, output saved under `proof/`.
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-record-list-budget --type change --strict` (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6), after the last merge of the base; each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line. No real-git part: the change is a pure text function and the T-5 test's git steps are unchanged.
 
 ## Workflow follow-up
 
