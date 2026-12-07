@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
 # Requirements
 
 ## Request
@@ -7,14 +7,24 @@
 
 ## Assumptions
 
-<!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- 
+<!-- Each confirmed by the owner (delegated through the coordinator). Literal paths, fields, names. -->
+- Measured on this clone (4 roadmaps, machine load about 12, the pane's own argv `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR` with `DEVKIT_HOST=app`): 57 s wall, 24 s CPU; the pane's 120 s limit is `READ_LIMIT_MS` in `plugins/panel/hooks/reads.ts`. A spy on `child_process` shows 1414 synchronous child runs: 35 `gh api` (16 s), 14 `gh pr` (12 s), 1134 `git -C` (15 s, mostly CPU), 6 `openspec` (7 s).
+- The part that waits is GitHub: the same read-only `gh` calls (`gh api repos/{owner}/{repo}`, `.../rules/branches/main`, `.../branches/main/protection/required_status_checks`, each `.../contents/openspec/trains/<n>.md?ref=<sha>`, `gh pr list --state all`, `gh pr view`) run once per roadmap, four times each, because only `sharedReads` in `plugins/openspec/hooks/roadmap-loop.mjs` shares reads across roadmaps and these sit deeper (in the delivery and train reads `collectRoadmap` makes).
+- The cut: `statusBoard` hands the reads a `gh` that remembers the answer of a read-only call made earlier in the same run, keyed by its arguments and directory, so a call identical to an earlier one is not made again. It lives for one `status --board` process, writes nothing and is never used by a command that merges, closes or edits (the board reads only).
+- Shared with siblings, by name: `statusBoard`, `sharedReads` and `boardJsonOf` of `roadmap-loop.mjs` (`board-change-outside-roadmaps`, PR 381, edits `statusBoard`/`boardJsonOf`; `change-state-other-machine` plans `inProgressRows`, `rowStatesOf`, `boardJsonOf`). This change edits only the one line where `statusBoard` passes `ctx.gh`, plus a new helper beside it; it does not touch `boardJsonOf`, the JSON shape or the panel.
+- The `git` and `openspec` reads stay as they are: they compute, the request is about the part that waits.
+- Proof here: the same argv run under a 120 s kill, before and after, on this machine; the live pane drawing the board is dogfood once the plugin is released (this session cannot drive the app's pane).
 
 ## Acceptance criteria
 
-<!-- Stable ids, observable and testable. -->
-- AC-1: 
+- AC-1: In one `status --board` run no read-only `gh` call with the same arguments and directory is made twice (a test counts the calls of a fake `gh` over a board of several roadmaps).
+- AC-2: The board JSON of `status --board` is byte-for-byte the one it printed before, on a fixture of several roadmaps (the cache changes how often `gh` is asked, not what the board says).
+- AC-3: A `gh` call that fails or times out is not remembered as an answer to hide a later retry within the run differently from today: the same failure is returned for the same call, and no other read is affected.
+- AC-4: The real board of this repository read with the pane's own argv and a 120 s kill ends before the limit, with the measured seconds of the run before and after in `evidence.md` (before: 57 s under load 12).
+- AC-5: No command other than `status --board` gets the cache (a test shows `status` and `next` still call `gh` as before).
 
 ## Out of scope
 
-- 
+- Cutting the `git` and `openspec` reads (CPU), making the reads asynchronous, or raising `READ_LIMIT_MS`.
+- Any change to the panel, its text or the board JSON shape.
+- Drawing the board on the live pane (dogfood after release).
