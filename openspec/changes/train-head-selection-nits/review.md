@@ -23,3 +23,25 @@ Consensus: FAIL (round 1/2)
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: train-head-selection-nits, round 2
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | a92f22f |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- The round 2 file was written with a Bash heredoc in the change folder after the Write tool refused it; the owner allowed this in his own message.
+
+## Next
+Ready to ship.
