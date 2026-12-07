@@ -48,10 +48,14 @@ owner; the sibling line `train-head-signal-window-and-own-folder-tests`; the tra
 - AC-3: another run's registered worktree whose folder is gone, with a live owner, stays registered (H17 stays green), and no `git worktree prune` is run.
 - AC-4: when `git worktree remove` succeeds, `dropHead` behaves as before.
 - AC-5: `dropHead` deletes an administrative folder only when it is a real folder directly inside `<git common dir>/worktrees/` and its `gitdir` file points at the head folder `dropHead` just removed; an entry that resolves outside that folder, or whose `gitdir` points elsewhere, is left untouched, and when `wt` stays registered `dropHead` returns why and the step writes it to stderr (one test per side of each condition).
-- AC-6: the cleanup of AC-5 runs only after the head folder is really gone; when deleting the folder fails, no administrative folder is deleted and the registration stays.
+- AC-6: the cleanup of AC-5 runs only after the head folder is really gone; when deleting the folder fails, the helper deletes no administrative folder (the product adds nothing on that path).
 
 AC-1 to AC-4 are those of requirements.md; AC-5 and AC-6 are the two conditions the coordinator set on the
 plan (2026-12-07).
+
+## Known limit
+
+On an unlocked worktree whose folder cannot be emptied, git itself drops the registration and the folder stays (not this change's doing); only a locked worktree keeps its registration there.
 
 ## Capabilities
 
