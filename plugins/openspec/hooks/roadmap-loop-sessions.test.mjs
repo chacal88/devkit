@@ -1,0 +1,1355 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+// roadmap-run-preopens-sessions (design D-1 to D-13, D-15's new tests): the typed run that starts one waiting session per roadmap item, the item's turn, the run's
+// turn that orders and wakes, and the run file's new fields. Every fixture builds its run files and folders in the test's temporary folder and reads no git history.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFiles, addOpen, cleanEnvLoop } from './test-fixtures.mjs';
+import { runCommand } from './roadmap-loop.mjs';
+import { OFFLINE_GH } from './merge-setup.mjs';
+import { gate } from './tick-gate.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
+import { tmpFolder } from './test-tmp.mjs';
+import { isRoadmapName } from './guard.mjs';
+import * as RUN_FILE from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, endRun, localFacts } from './run-file.mjs';
+// The names this change adds are read through the module, so a missing one fails its own test with a TypeError and not the file's whole link.
+const isConducted = (run) => RUN_FILE.isConducted(run);
+const orderReady = (run, facts, now) => RUN_FILE.orderReady(run, facts, now);
+const wakeDue = (run, facts, now) => RUN_FILE.wakeDue(run, facts, now);
+import { OUTLIVES, MESSAGES, render, modelsOf, HOOKS_DIR, runFactsOf } from './change-loop.mjs';
+
+const NOW = Date.parse('2026-12-06T12:00:00.000Z');
+const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
+const MARKER = '0123456789abcdef';
+const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: minutes(-60) };
+const ITEM = (over = {}) => ({ session: 'local_a', marker: MARKER, at: minutes(-5), refused: null, lost: null, ...over });
+const hold = (kind, over = {}) => ({ kind, at: minutes(-20), recheckAt: null, params: {}, ...over });
+
+const fileOf = (root, roadmap = 'default') => readRun(runFilePath(root, roadmap));
+const rawOf = (root, roadmap = 'default') => { try { return readFileSync(runFilePath(root, roadmap), 'utf8'); } catch { return null; } };
+const putRun = (root, object, roadmap = 'default') => {
+  const file = runFilePath(root, roadmap);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, typeof object === 'string' ? object : JSON.stringify(object));
+};
+const patchFile = (root, roadmap, change) => putRun(root, change(fileOf(root, roadmap)), roadmap);
+
+// ---------------------------------------------------------------- the run file (D-1)
+
+// Invariant (AC-1, AC-6): the run file's three new fields are read as every other field of the conductor, an entry kept only when whole. Layer: `readConductor`. Suite: this file.
+test('sessions T-1 run file: emptyRun holds items, orders and wakes empty; readRun keeps an entry only when whole; ended.task may be null', () => {
+  const empty = emptyRun();
+  assert.deepEqual([empty.items, empty.orders, empty.wakes], [{}, {}, {}]);
+  const root = projectWith(roadmapText('[ ] a'));
+  putRun(root, {
+    items: {
+      a: ITEM(),
+      b: ITEM({ session: null, refused: 'cap reached' }),
+      c: ITEM({ lost: minutes(-1) }),
+      d: ITEM({ marker: 'ABCDEF0123456789' }),
+      e: ITEM({ marker: '0123' }),
+      f: 'x',
+      '../g': ITEM(),
+      h: ITEM({ session: 7 }),
+      i: ITEM({ at: 4 }),
+      j: ITEM({ refused: 4 }),
+      k: ITEM({ lost: 4 }),
+    },
+    orders: { a: { at: minutes(-3), session: 'local_a', claimedAt: null }, b: { at: minutes(-3), session: 'local_b', claimedAt: minutes(-2) }, c: { at: 3, session: 'x', claimedAt: null }, d: { at: minutes(-3), session: 4, claimedAt: null }, '../e': { at: minutes(-3), session: 'x', claimedAt: null }, f: 'x', g: { at: minutes(-3), session: 'x', claimedAt: 4 } },
+    wakes: { a: { at: minutes(-1), key: 'local_a|free@x' }, b: { at: 4, key: 'k' }, c: { at: minutes(-1), key: 4 }, '../d': { at: minutes(-1), key: 'k' }, e: 'x' },
+    ended: { why: 'done', at: minutes(1), task: null },
+  });
+  const r = fileOf(root);
+  assert.deepEqual(Object.keys(r.items), ['a', 'b', 'c'], 'items: whole entries only (a marker is 16 lowercase hex digits, session a string or null)');
+  assert.deepEqual(r.items.b, { session: null, marker: MARKER, at: minutes(-5), refused: 'cap reached', lost: null });
+  assert.equal(r.items.c.lost, minutes(-1));
+  assert.deepEqual(Object.keys(r.orders), ['a', 'b'], 'orders: whole entries only');
+  assert.deepEqual(r.orders.b, { at: minutes(-3), session: 'local_b', claimedAt: minutes(-2) });
+  assert.deepEqual(r.orders.a.claimedAt, null);
+  assert.deepEqual(Object.keys(r.wakes), ['a'], 'wakes: whole entries only');
+  assert.deepEqual(r.ended, { why: 'done', at: minutes(1), task: null }, 'ended.task null is kept');
+  putRun(root, { ended: { why: 'done', at: minutes(1), task: 4 } });
+  assert.equal(fileOf(root).ended, null, 'a task that is neither a string nor null drops the end');
+  for (const text of ['', 'not json', '[1]', 'null']) {
+    putRun(root, text);
+    assert.deepEqual(readRun(runFilePath(root)), emptyRun(), JSON.stringify(text));
+  }
+});
+
+test('sessions T-1 OUTLIVES: items, orders and wakes outlive the session that typed the run', () => {
+  for (const key of ['items', 'orders', 'wakes']) assert.ok(OUTLIVES.includes(key), key);
+});
+
+// Invariant (AC-1, AC-6, AC-7): one predicate says a run is conducted, with the end test. Layer: `isConducted`, `localFacts`, `endRun`. Suite: this file.
+test('sessions T-2 isConducted: a task, or items with no end, is conducted; neither, or items whose end is set, is not', () => {
+  assert.equal(isConducted({ ...emptyRun(), task: TASK }), true);
+  assert.equal(isConducted({ ...emptyRun(), items: { a: ITEM() }, ended: null }), true);
+  assert.equal(isConducted(emptyRun()), false);
+  assert.equal(isConducted({ ...emptyRun(), items: { a: ITEM() }, ended: { why: 'done', at: minutes(1), task: null } }), false);
+  assert.equal(isConducted({ ...emptyRun(), items: {}, ended: null }), false, 'items empty');
+});
+
+test('sessions T-2 isConducted: a run typed again after its end, its queued items kept and ended cleared, is conducted', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  putRun(root, { items: { a: ITEM(), b: ITEM({ session: 'local_b' }) }, queue: ['a', 'b'], ended: { why: 'done', at: minutes(1), task: null } });
+  assert.equal(isConducted(fileOf(root)), false);
+  const r = doRun(root, '1', { session: 'S1' });
+  assert.equal(r.code, 0, r.stdout);
+  assert.equal(isConducted(fileOf(root)), true);
+});
+
+test('sessions T-2 endRun: an items run ends with task null and no @run line; a task run ends as before; a run that is neither is left as it is', () => {
+  const items = { ...emptyRun(), items: { a: ITEM() }, stopping: true };
+  assert.equal(endRun(items, 'done', minutes(2), { line: true }), null);
+  assert.deepEqual(items.ended, { why: 'done', at: minutes(2), task: null });
+  assert.equal(items.stopping, false);
+  assert.deepEqual(items.ownerWaits, {}, 'no @run line');
+  assert.deepEqual(Object.keys(items.items), ['a'], 'the items stay');
+  assert.equal(isConducted(items), false);
+  const task = { ...emptyRun(), task: TASK };
+  assert.equal(endRun(task, 'stopped', minutes(2), { line: true }), TASK.id);
+  assert.deepEqual(task.ended, { why: 'stopped', at: minutes(2), task: TASK.id });
+  assert.equal(task.task, null);
+  assert.ok(task.ownerWaits['@run']);
+  const neither = emptyRun();
+  assert.equal(endRun(neither, 'done', minutes(2), { line: true }), null);
+  assert.deepEqual(neither, emptyRun());
+  const ended = { ...emptyRun(), items: { a: ITEM() }, ended: { why: 'done', at: minutes(1), task: null } };
+  assert.equal(endRun(ended, 'stopped', minutes(2), { line: false }), null);
+  assert.deepEqual(ended.ended, { why: 'done', at: minutes(1), task: null }, 'an ended items run is not ended again');
+});
+
+test('sessions T-2 localFacts boarded: an items run with a boarded hold counts; the same run ended, a file with neither task nor items, and a task run are judged by isConducted', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  const boarded = { a: hold('boarded') };
+  const facts = () => localFacts(root, emptyRun(), {});
+  putRun(root, { items: { a: ITEM() }, holds: boarded });
+  assert.equal(facts().boarded, true, 'an items run with a boarded hold');
+  putRun(root, { items: { a: ITEM() }, holds: boarded, ended: { why: 'done', at: minutes(1), task: null } });
+  assert.equal(facts().boarded, false, 'the same run ended');
+  putRun(root, { holds: boarded });
+  assert.equal(facts().boarded, false, 'neither task nor items');
+  putRun(root, { task: TASK, holds: boarded });
+  assert.equal(facts().boarded, true, 'a task run');
+  putRun(root, { items: { a: ITEM() }, holds: { a: hold('github') } });
+  assert.equal(facts().boarded, false, 'an items run with no boarded hold');
+});
+
+// ---------------------------------------------------------------- the typed run and `started` (D-2, D-3, D-4)
+
+const ROUNDS = (...rounds) => `# Roadmap\n\n${rounds.map(([title, ...lines]) => `## ${title}\n${lines.map((l) => `- ${l}`).join('\n')}\n`).join('\n')}`;
+const archive = (root, id, date = '2026-11-01') => { mkdirSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`), { recursive: true }); writeFileSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`, 'proposal.md'), `# ${id}\n`); };
+const startsOf = (r) => jsonOf(r.stdout).actions.filter((a) => a.kind === 'start-session');
+const SHA4 = (id) => createHash('sha256').update(id).digest('hex').slice(0, 4);
+const started = (root, body, roadmap = 'default', extra = []) => cmd(root, ['started', '--roadmap', roadmap, ...FLAGS, ...extra], { stdin: typeof body === 'string' ? body : JSON.stringify(body) });
+const recorded = (root, words = '', extra = []) => cmd(root, ['run', '--recorded', ...FLAGS, ...extra], { stdin: words });
+const bareOrigin = (root) => {
+  const origin = tmpFolder('devkit-sessions-origin-');
+  git(origin, 'init', '-q', '--bare', '-b', 'main');
+  git(root, 'remote', 'add', 'origin', origin);
+  git(root, 'push', '-q', 'origin', 'main');
+  return origin;
+};
+const pushedBranch = (origin, id, machine) => {
+  const other = tmpFolder('devkit-sessions-other-');
+  git(other, 'clone', '-q', origin, '.');
+  git(other, 'checkout', '-q', '-b', id);
+  putFiles(other, { [`openspec/changes/${id}/.openspec.yaml`]: `schema: devkit\n${machine ? `x-devkit-machine: ${machine}\n` : ''}`, [`openspec/changes/${id}/requirements.md`]: '# r\n' });
+  git(other, 'add', '-A');
+  git(other, 'commit', '-q', '-m', `open ${id}`);
+  git(other, 'push', '-q', 'origin', id);
+};
+
+// Invariant (AC-1, AC-2): a typed run starts one session per item with D-3's input, records each item with its own marker, and records no task. Layer: `runCmd`, `itemPromptOf`. Suite: this file.
+test('sessions T-3 run: two pending items give two start-session actions with exactly D-3\'s fields, distinct markers and no task', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b2'));
+  const r = doRun(root, '2', { session: 'S1' });
+  assert.equal(r.code, 0, r.stdout);
+  assert.ok(r.stdout.startsWith('devkit-roadmap: 2\n'), r.stdout);
+  assert.ok(!r.stdout.includes('install-task'));
+  const starts = startsOf(r);
+  assert.deepEqual(starts.map((s) => [s.change, s.kind]), [['a', 'start-session'], ['b2', 'start-session']]);
+  const run = fileOf(root);
+  assert.equal(run.task, null);
+  assert.deepEqual(Object.keys(run.items), ['a', 'b2']);
+  assert.notEqual(run.items.a.marker, run.items.b2.marker);
+  for (const s of starts) {
+    const item = run.items[s.change];
+    assert.match(item.marker, /^[0-9a-f]{16}$/);
+    assert.deepEqual({ ...item, marker: 'm', at: 'x' }, { session: null, marker: 'm', at: 'x', refused: null, lost: null });
+    assert.deepEqual(Object.keys(s.input), ['initiation', 'title', 'name', 'prompt', 'background', 'context', 'use_worktree', 'model', 'wake_when_done']);
+    assert.equal(s.input.initiation, 'user_asked');
+    assert.equal(s.input.title, `devkit: ${s.change}`);
+    assert.equal(s.input.name, `${s.change}-${SHA4(s.change)}`);
+    assert.ok(s.input.name.length <= 24 && /^[a-z0-9-]+$/.test(s.input.name));
+    assert.equal(s.input.context, 'fresh');
+    assert.equal(s.input.use_worktree, false);
+    assert.equal(s.input.wake_when_done, true);
+    assert.equal(s.input.model, modelsOf(root, join(root, 'openspec', 'changes', s.change)).requirements.replace('[1m]', ''));
+    assert.equal(s.input.background, `Started by the devkit roadmap run of default that the owner typed in session S1, for the item ${s.change}. It waits for the run's order and asks the owner nothing.`);
+    assert.ok(s.input.background.length >= 80);
+    const prompt = s.input.prompt.split('\n');
+    assert.equal(prompt.length, 3);
+    assert.equal(prompt[0], `devkit-roadmap-item: default ${s.change} ${item.marker}`);
+    assert.equal(prompt[1], `This session is the session of the roadmap item ${s.change} of the devkit roadmap run; it waits for its order and asks nothing.`);
+    assert.equal(prompt[2], `Run: node "${HOOKS_DIR}/roadmap-loop.mjs" item-turn --roadmap default --change ${s.change} --marker ${item.marker} --session "$CLAUDE_CODE_SESSION_ID" --lang en --load-limit 80, then do what the part "An item's session" of ${HOOKS_DIR}/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.`);
+  }
+});
+
+test('sessions T-3 run: the name keeps an id of 30 characters to 19, the title to 59, and any character outside a-z, 0-9 and the dash becomes a dash', () => {
+  const long = 'Alpha.Beta_gamma-delta-epsilon-zeta-eta';
+  const root = projectWith(roadmapText(`[ ] ${long}`));
+  const [s] = startsOf(doRun(root, ''));
+  assert.equal(s.input.name, `${long.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 19)}-${SHA4(long)}`);
+  assert.equal(s.input.name.length, 24);
+  assert.equal(s.input.title, `devkit: ${long}`.slice(0, 59));
+});
+
+test('sessions T-3 run: a named roadmap names itself in the prompt and the background', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) });
+  const [s] = startsOf(doRun(root, 'alpha'));
+  assert.equal(s.input.prompt.split('\n')[0], `devkit-roadmap-item: alpha a1 ${fileOf(root, 'alpha').items.a1.marker}`);
+  assert.ok(s.input.background.includes('run of alpha that'));
+  assert.ok(s.input.prompt.includes('item-turn --roadmap alpha --change a1 '));
+});
+
+test('sessions T-3 run: the queue, the places and the run line are as before, and a places change is said', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[x] c'));
+  const r = doRun(root, '2');
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.places, out.open, out.stopping, out.lines, out.ask, out.end, out.noSession], [2, [], false, [], null, null, []]);
+  assert.deepEqual([fileOf(root).places, fileOf(root).queue, fileOf(root).ended, fileOf(root).stopping], [2, ['a', 'b'], null, false]);
+  const again = doRun(root, '3', { session: 'S1' });
+  assert.ok(again.stdout.includes('▸ '), 'the places change is said');
+});
+
+// Invariant (AC-1): an item that is ticked, archived or of another round gets no session. Layer: `runCmd`. Suite: this file.
+test('sessions T-4 run: ticked, archived and other-round lines get no action', () => {
+  const root = projectWith(ROUNDS(['Round 1: a', '[ ] a', '[x] ticked', '[ ] gone'], ['Round 2: b', '[ ] other']));
+  archive(root, 'gone');
+  const starts = startsOf(doRun(root, 'round 1'));
+  assert.deepEqual(starts.map((s) => s.change), ['a']);
+  assert.deepEqual(Object.keys(fileOf(root).items), ['a']);
+});
+
+// Invariant (AC-3): an item whose `after:` is not archived still gets its session (it waits for its order, which the run gives when `after:` is archived). Layer: `sessionNeed`. Suite: this file.
+test('sessions T-5 run: an item whose after is not archived gets a session', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b (after: a)'));
+  assert.deepEqual(startsOf(doRun(root, '')).map((s) => s.change), ['a', 'b']);
+});
+
+// Invariant (AC-9): no session is started for an item another machine holds, and nothing is recorded for it. Layer: `sessionNeed`. Suite: this file.
+test('sessions T-6 run: an item placed on another machine, and one origin shows another machine claims, get no action and one elsewhere line each', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[ ] c'));
+  putRun(root, { placed: { a: { machine: 'avel', at: minutes(-5) } } });
+  const origin = bareOrigin(root);
+  pushedBranch(origin, 'b', 'avel');
+  const r = doRun(root, '3');
+  const out = jsonOf(r.stdout);
+  assert.deepEqual(out.actions.map((a) => a.change), ['c']);
+  assert.deepEqual(out.noSession, [{ change: 'a', why: 'elsewhere' }, { change: 'b', why: 'elsewhere' }]);
+  assert.equal(r.stdout.split(render('en', 'roadmap-no-session-elsewhere', { id: 'a' })).length - 1, 1);
+  assert.equal(r.stdout.split(render('en', 'roadmap-no-session-elsewhere', { id: 'b' })).length - 1, 1);
+  assert.deepEqual(Object.keys(fileOf(root).items), ['c'], 'nothing is recorded for them');
+});
+
+test('sessions T-6 run: an item with a folder here gets a session even when a placed record names another machine', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  mkdirSync(join(root, 'openspec', 'changes', 'a'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'changes', 'a', 'proposal.md'), '# a\n');
+  putRun(root, { placed: { a: { machine: 'avel', at: minutes(-5) } } });
+  assert.deepEqual(startsOf(doRun(root, '')).map((s) => s.change), ['a']);
+});
+
+// Invariant (AC-7): the typed run clears its own file's task and says it once; another run's task is left. Layer: `runCmd`. Suite: this file.
+test('sessions T-7 run: a task its own run file recorded is cleared and named once; another run file\'s task is left; tick is no roadmap name', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] d1') });
+  putRun(root, { task: TASK });
+  const r = doRun(root, '');
+  assert.equal(fileOf(root).task, null);
+  assert.equal(r.stdout.split(render('en', 'roadmap-task-left', { task: TASK.id })).length - 1, 1);
+  putRun(root, { task: TASK });
+  const alpha = doRun(root, 'alpha');
+  assert.equal(fileOf(root).task.id, TASK.id, 'the default run file\'s task is left alone');
+  assert.equal(fileOf(root, 'alpha').task, null);
+  assert.ok(!alpha.stdout.includes(TASK.id), 'another run file\'s task is not named');
+  assert.equal(isRoadmapName('tick'), false);
+});
+
+test('sessions T-7 run: a run file that records no task says nothing of a task', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  assert.ok(!doRun(root, '').stdout.includes(render('en', 'roadmap-task-left', { task: 'x' }).slice(0, 30)));
+});
+
+// Invariant (AC-6): a typed run again starts only the gaps; the live flags are the whole answer. Layer: `sessionNeed`, `runCmd`. Suite: this file.
+test('sessions T-8 run again with --live: a session a --live names is kept; one no --live names, while another is named, gets a new marker', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  putRun(root, { items: { a: ITEM({ session: 'local_a' }), b: ITEM({ session: 'local_b', marker: 'bbbbbbbbbbbbbbbb' }) } });
+  const r = doRun(root, '2', { extra: ['--live', 'local_a'] });
+  assert.deepEqual(startsOf(r).map((s) => s.change), ['b']);
+  const run = fileOf(root);
+  assert.deepEqual(run.items.a, ITEM({ session: 'local_a' }));
+  assert.notEqual(run.items.b.marker, 'bbbbbbbbbbbbbbbb');
+  assert.equal(run.items.b.session, null);
+});
+
+test('sessions T-8 run again with neither flag: every recorded session counts as closed and gets a new marker', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  putRun(root, { items: { a: ITEM({ session: 'local_a' }), b: ITEM({ session: 'local_b', marker: 'bbbbbbbbbbbbbbbb' }) } });
+  assert.deepEqual(startsOf(doRun(root, '2')).map((s) => s.change), ['a', 'b']);
+  assert.notEqual(fileOf(root).items.a.marker, MARKER);
+});
+
+test('sessions T-8 run again: a refused, a lost, a never reported and a new line each get an action, even with every other session live', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[ ] c', '[ ] d', '[ ] e'));
+  putRun(root, { items: { a: ITEM({ session: null, refused: 'cap' }), b: ITEM({ lost: minutes(-1) }), c: ITEM({ session: null }), d: ITEM({ session: 'local_d' }) } });
+  const r = doRun(root, '5', { extra: ['--live', 'local_a', '--live', 'local_b', '--live', 'local_d'] });
+  assert.deepEqual(startsOf(r).map((s) => s.change), ['a', 'b', 'c', 'e']);
+  assert.deepEqual(fileOf(root).items.d, ITEM({ session: 'local_d' }), 'the live one is kept');
+  assert.equal(fileOf(root).items.b.lost, null, 'a lost item gets a new entry');
+});
+
+test('sessions T-8 run again after the run\'s end: ended is cleared, the entries of an id no longer queued are dropped, a queued item keeps its session and its order', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  putRun(root, {
+    ended: { why: 'done', at: minutes(-1), task: null }, queue: ['a', 'b', 'gone'],
+    items: { a: ITEM({ session: 'local_a' }), gone: ITEM({ session: 'local_g' }) },
+    orders: { a: { at: minutes(-9), session: 'local_a', claimedAt: null }, gone: { at: minutes(-9), session: 'local_g', claimedAt: null } },
+    wakes: { a: { at: minutes(-8), key: 'k' }, gone: { at: minutes(-8), key: 'k' } },
+  });
+  const r = doRun(root, '2', { session: 'S2', extra: ['--live', 'local_a'] });
+  assert.equal(r.code, 0, r.stdout);
+  const run = fileOf(root);
+  assert.equal(run.ended, null);
+  assert.deepEqual(Object.keys(run.items).sort(), ['a', 'b']);
+  assert.deepEqual(Object.keys(run.orders), ['a']);
+  assert.deepEqual(Object.keys(run.wakes), ['a']);
+  assert.equal(run.items.a.session, 'local_a');
+  assert.deepEqual(startsOf(r).map((s) => s.change), ['b']);
+});
+
+test('sessions T-8 run again: an ordered item whose session is replaced keeps its order', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  putRun(root, { items: { a: ITEM({ lost: minutes(-1) }) }, orders: { a: { at: minutes(-9), session: 'local_a', claimedAt: null } } });
+  doRun(root, '1');
+  assert.deepEqual(fileOf(root).orders.a, { at: minutes(-9), session: 'local_a', claimedAt: null });
+});
+
+// Invariant (AC-6): a run typed when the host could not say which sessions are open keeps the recorded ones. Layer: `sessionNeed`. Suite: this file.
+test('sessions T-9 run with --live-unknown: recorded sessions are kept and said once; an unrecorded id is still started', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  putRun(root, { items: { a: ITEM({ session: 'local_a' }) } });
+  const r = doRun(root, '2', { extra: ['--live-unknown'] });
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(startsOf(r).map((s) => s.change), ['b']);
+  assert.equal(r.stdout.split(render('en', 'roadmap-sessions-kept')).length - 1, 1);
+  assert.deepEqual(fileOf(root).items.a, ITEM({ session: 'local_a' }));
+});
+
+test('sessions T-9 run with --live-unknown: a lost or unreported entry is still started, and no kept session gives no line', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  putRun(root, { items: { a: ITEM({ lost: minutes(-1) }), b: ITEM({ session: null }) } });
+  const r = doRun(root, '2', { extra: ['--live-unknown'] });
+  assert.deepEqual(startsOf(r).map((s) => s.change), ['a', 'b']);
+  assert.ok(!r.stdout.includes(render('en', 'roadmap-sessions-kept')));
+});
+
+test('sessions T-9 run: --live naming every recorded session keeps them with no kept line', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  putRun(root, { items: { a: ITEM({ session: 'local_a' }) } });
+  const r = doRun(root, '1', { extra: ['--live', 'local_a'] });
+  assert.deepEqual(startsOf(r), []);
+  assert.ok(!r.stdout.includes(render('en', 'roadmap-sessions-kept')));
+});
+
+test('sessions T-9 run: --live-unknown with --live is a usage error and the run file is untouched', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  putRun(root, { items: { a: ITEM({ session: 'local_a' }) } });
+  const before = rawOf(root);
+  const r = doRun(root, '1', { extra: ['--live-unknown', '--live', 'local_a'] });
+  assert.equal(r.code, 3, r.stdout);
+  assert.equal(rawOf(root), before);
+});
+
+// Invariant (AC-1, AC-6): `started` records what the host answered and nothing it was not asked. Layer: `startedCmd`, `runCmd`. Suite: this file.
+test('sessions T-10 started: records a session and a refusal, ignores an unknown id and an id already holding a session, and says both', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[ ] c'));
+  doRun(root, '3');
+  const r = started(root, [{ change: 'a', session: 'local_a' }, { change: 'b', refused: 'too many open sessions' }, { change: 'zz', session: 'local_z' }]);
+  assert.equal(r.code, 0, r.stdout);
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.version, out.started, out.refused, out.ignored], [1, ['a'], [{ change: 'b', error: 'too many open sessions' }], ['zz']]);
+  assert.ok(out.lines.includes(render('en', 'roadmap-no-session-refused', { id: 'b', error: 'too many open sessions' })));
+  assert.ok(out.lines.includes(render('en', 'roadmap-sessions-under-way', { count: 1 })));
+  const run = fileOf(root);
+  assert.equal(run.items.a.session, 'local_a');
+  assert.equal(run.items.b.refused, 'too many open sessions');
+  assert.equal(run.items.b.session, null);
+  assert.equal(run.items.c.session, null);
+  const again = jsonOf(started(root, [{ change: 'a', session: 'local_other' }, { change: 'b', session: 'local_b' }, { change: 'c', session: 'local_c' }]).stdout);
+  assert.deepEqual([again.started, again.ignored], [['c'], ['a', 'b']]);
+  assert.equal(fileOf(root).items.a.session, 'local_a', 'a recorded session is not replaced');
+  assert.equal(fileOf(root).items.b.session, null, 'a refused entry is not replaced either');
+});
+
+test('sessions T-10 started: a body that is no JSON array exits 3 and writes nothing', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  doRun(root, '1');
+  const before = rawOf(root);
+  for (const body of ['{"change":"a","session":"local_a"}', '"text"', '{not json', '']) {
+    const r = started(root, body);
+    assert.equal(r.code, 3, body);
+    assert.equal(rawOf(root), before, body);
+  }
+});
+
+test('sessions T-10 run: an --after is an unknown option and writes nothing', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  for (const extra of [['--after', 'task=installed:x'], ['--after', 'task=refused']]) {
+    const r = doRun(root, '', { extra });
+    assert.equal(r.code, 3, extra.join(' '));
+    assert.equal(existsSync(runFilePath(root)), false);
+  }
+});
+
+// Invariant (AC-7): no scheduled task is asked for. Layer: the verbs' outputs. Suite: this file.
+test('sessions T-28 no output of run or started names install-task, a scheduled task or a cron', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  for (const r of [doRun(root, ''), started(root, [{ change: 'a', session: 'local_a' }]), doRun(root, '', { extra: ['--live', 'local_a'] })]) {
+    assert.ok(!/install-task|create_scheduled_task|cronExpression|scheduled task/.test(r.stdout), r.stdout);
+  }
+});
+
+// Invariant (AC-1, AC-6): `run --recorded` lists what the skill must look up and writes nothing. Layer: `runCmd`. Suite: this file.
+test('sessions T-29 run --recorded: prints the recorded sessions in key order, omits a null session and a lost one, and writes nothing', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[ ] c', '[ ] d'));
+  putRun(root, { queue: ['a'], items: { d: ITEM({ session: 'local_d' }), a: ITEM({ session: 'local_a' }), b: ITEM({ session: null }), c: ITEM({ lost: minutes(-1), session: 'local_c' }) } });
+  const before = rawOf(root);
+  const r = recorded(root);
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(JSON.parse(r.stdout), { version: 1, recorded: [{ change: 'd', session: 'local_d' }, { change: 'a', session: 'local_a' }] });
+  assert.equal(rawOf(root), before);
+});
+
+test('sessions T-29 run --recorded: the words read a named roadmap\'s run file, not the default one\'s', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] d1') });
+  putRun(root, { items: { d1: ITEM({ session: 'local_d' }) } });
+  putRun(root, { items: { a1: ITEM({ session: 'local_a' }) } }, 'alpha');
+  assert.deepEqual(JSON.parse(recorded(root, 'alpha').stdout).recorded, [{ change: 'a1', session: 'local_a' }]);
+  assert.deepEqual(JSON.parse(recorded(root, '').stdout).recorded, [{ change: 'd1', session: 'local_d' }]);
+});
+
+test('sessions T-29 run --recorded: with no run file none is created and the list is empty; an unknown roadmap and none say so with nothing written', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] d1') });
+  assert.deepEqual(JSON.parse(recorded(root).stdout), { version: 1, recorded: [] });
+  assert.equal(existsSync(runFilePath(root)), false);
+  const unknown = recorded(root, 'nosuch');
+  assert.ok(unknown.stdout.includes('nosuch'), unknown.stdout);
+  assert.equal(existsSync(runFilePath(root)), false);
+  const bare = projectWith(null);
+  assert.equal(recorded(bare).stdout.trim(), render('en', 'roadmap-none'));
+  assert.equal(existsSync(runFilePath(bare)), false);
+});
+
+test('sessions T-29 run --recorded: needs no --session, and --live or --live-unknown with it is a usage error', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  assert.equal(recorded(root).code, 0);
+  assert.equal(recorded(root, '', ['--live', 'local_a']).code, 3);
+  assert.equal(recorded(root, '', ['--live-unknown']).code, 3);
+});
+
+// ---------------------------------------------------------------- the item's turn (D-5)
+
+const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default' } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS]);
+const turnOf = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
+const ORDER = (over = {}) => ({ at: new Date().toISOString(), session: 'local_a', claimedAt: null, ...over });
+const fresh = (session = 'other') => ({ session, at: new Date().toISOString(), heartbeat: new Date().toISOString() });
+const ordered = (extra = {}, lines = ['[ ] a']) => {
+  const root = projectWith(roadmapText(...lines));
+  putRun(root, { queue: ['a'], items: { a: ITEM() }, orders: { a: ORDER() }, ...extra });
+  return root;
+};
+
+// Invariant (AC-2): a session that is not the recorded one does nothing. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-11 item-turn: another marker, or no item, is replaced and the run file is byte-equal', () => {
+  const root = ordered();
+  const before = rawOf(root);
+  const r = itemTurn(root, 'a', { marker: 'ffffffffffffffff' });
+  assert.equal(r.code, 0, r.stdout);
+  const out = turnOf(r);
+  assert.deepEqual([out.line, out.wait, out.reply], ['devkit-roadmap: 1', 'replaced', render('en', 'roadmap-session-replaced', { id: 'a' })]);
+  assert.equal(rawOf(root), before);
+  assert.equal(turnOf(itemTurn(root, 'zz')).wait, 'replaced', 'an id the run does not record');
+  assert.equal(rawOf(root), before);
+});
+
+// Invariant (AC-2): with no order the session prints the waiting line and writes nothing, creating no folder, branch or worktree. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-12 item-turn: no order gives the waiting line with the run line first, the run file byte-equal, and no folder, branch or worktree', () => {
+  const root = ordered({ orders: {} });
+  const before = rawOf(root);
+  const branches = git(root, 'branch', '--list');
+  const worktrees = git(root, 'worktree', 'list');
+  const out = turnOf(itemTurn(root, 'a'));
+  assert.deepEqual([out.line, out.wait, out.reply], ['devkit-roadmap: 1', 'order', render('en', 'roadmap-session-waiting', { id: 'a' })]);
+  assert.equal(rawOf(root), before);
+  assert.equal(existsSync(join(root, 'openspec', 'changes', 'a')), false);
+  assert.equal(existsSync(join(root, '.claude', 'worktrees', 'a')), false);
+  assert.equal(git(root, 'branch', '--list'), branches);
+  assert.equal(git(root, 'worktree', 'list'), worktrees);
+});
+
+test('sessions T-12 item-turn: a named roadmap names itself on the run line', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) });
+  putRun(root, { queue: ['a1'], items: { a1: ITEM() } }, 'alpha');
+  assert.equal(turnOf(itemTurn(root, 'a1', { roadmap: 'alpha' })).line, 'devkit-roadmap: alpha 1');
+});
+
+// Invariant (AC-3, AC-4): an ordered session with nothing in its way takes the claim and the order is marked taken up. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-13 item-turn: ordered, no claim, no hold gives the claim for --session, claimedAt set and the root printed', () => {
+  const root = ordered();
+  const before = Date.now();
+  const out = turnOf(itemTurn(root, 'a', { session: 'local_a' }));
+  assert.deepEqual(Object.keys(out.claim), ['change', 'root']);
+  assert.equal(out.claim.change, 'a');
+  assert.equal(realpathSync(out.claim.root), realpathSync(root), 'the main checkout when the change has no folder');
+  const run = fileOf(root);
+  assert.equal(run.claims.a.session, 'local_a');
+  assert.equal(run.claims.a.at, run.claims.a.heartbeat);
+  assert.ok(Date.parse(run.claims.a.at) >= before - 1000);
+  assert.equal(run.orders.a.claimedAt, run.claims.a.at);
+});
+
+test('sessions T-13 item-turn: a change with its own folder prints that checkout', () => {
+  const root = ordered();
+  mkdirSync(join(root, 'openspec', 'changes', 'a'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'changes', 'a', 'proposal.md'), '# a\n');
+  assert.equal(realpathSync(turnOf(itemTurn(root, 'a')).claim.root), realpathSync(root));
+});
+
+test('sessions T-14 item-turn: a live claim of another session is claimed and writes nothing; a live claim of this session is the claim again', () => {
+  const root = ordered({ claims: { a: fresh('other') } });
+  const before = rawOf(root);
+  const out = turnOf(itemTurn(root, 'a'));
+  assert.equal(out.wait, 'claimed');
+  assert.equal(out.claim, undefined);
+  assert.equal(rawOf(root), before);
+  putRun(root, { queue: ['a'], items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh('local_a') } });
+  const again = turnOf(itemTurn(root, 'a', { session: 'local_a' }));
+  assert.equal(again.claim.change, 'a');
+  assert.equal(fileOf(root).claims.a.session, 'local_a');
+});
+
+test('sessions T-14 item-turn: a stale claim of another session does not hold the item', () => {
+  const root = ordered({ claims: { a: { session: 'other', at: minutes(-600), heartbeat: minutes(-600) } } });
+  assert.equal(turnOf(itemTurn(root, 'a')).claim.change, 'a');
+  assert.equal(fileOf(root).claims.a.session, 'local_a');
+});
+
+test('sessions T-15 item-turn: a hold that is not ready gives held with the paused reply and writes nothing', () => {
+  const future = new Date(Date.now() + 3_600_000).toISOString();
+  const root = ordered({ holds: { a: hold('github', { recheckAt: future }) } });
+  const before = rawOf(root);
+  const out = turnOf(itemTurn(root, 'a'));
+  assert.deepEqual([out.wait, out.hold, out.reply], ['held', 'github', render('en', 'roadmap-session-paused', { id: 'a' })]);
+  assert.equal(rawOf(root), before);
+  for (const kind of ['blocked', 'archived', 'boarded', 'skipped']) {
+    putRun(root, { queue: ['a'], items: { a: ITEM() }, orders: { a: ORDER() }, holds: { a: hold(kind) } });
+    assert.deepEqual([kind, turnOf(itemTurn(root, 'a')).wait], [kind, 'held']);
+  }
+});
+
+test('sessions T-15 item-turn: a ready hold gives the claim and is deleted', () => {
+  const root = ordered({ holds: { a: hold('github', { recheckAt: minutes(-600) }) } });
+  assert.equal(turnOf(itemTurn(root, 'a')).claim.change, 'a');
+  assert.equal(fileOf(root).holds.a, undefined);
+  putRun(root, { queue: ['a'], items: { a: ITEM() }, orders: { a: ORDER() }, holds: { a: hold('delegated') } });
+  assert.equal(turnOf(itemTurn(root, 'a')).claim.change, 'a');
+});
+
+test('sessions T-16 item-turn: a stopping run gives stopping and no claim; a stopping run whose live claim is this session\'s goes on', () => {
+  const root = ordered({ stopping: true });
+  const before = rawOf(root);
+  const out = turnOf(itemTurn(root, 'a'));
+  assert.deepEqual([out.wait, out.reply], ['stopping', render('en', 'roadmap-stopping')]);
+  assert.equal(rawOf(root), before);
+  putRun(root, { queue: ['a'], stopping: true, items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh('local_a') } });
+  assert.equal(turnOf(itemTurn(root, 'a')).claim.change, 'a');
+});
+
+// ---------------------------------------------------------------- orderReady and wakeDue (D-8, D-9)
+
+const runWith = (over = {}) => ({ ...emptyRun(), queue: ['a'], items: { a: ITEM() }, ...over });
+const factsWith = (over = {}) => ({ archived: new Set(), open: new Set(), load: 10, limit: 80, heldPlaces: 0, escalationsAnswered: new Set(), train: null, trainOwnerWait: false, boarded: false, waiting: new Set(), trainFirst: false, ...over });
+const READY = (run = runWith(), facts = factsWith()) => orderReady(run, facts, NOW);
+const LIVE = { session: 's1', at: minutes(-5), heartbeat: minutes(-1) };
+
+// Invariant (AC-3): one test per condition of D-8, each with its negative. Layer: `orderReady`. Suite: this file.
+test('sessions T-17 orderReady: the baseline orders the one ready item', () => {
+  assert.deepEqual(READY(), ['a']);
+});
+
+test('sessions T-17 orderReady condition 1: the train first gives no order', () => {
+  assert.deepEqual(READY(runWith(), factsWith({ trainFirst: true })), []);
+  assert.deepEqual(READY(runWith(), factsWith({ trainFirst: false })), ['a']);
+});
+
+test('sessions T-17 orderReady condition 2: a stopping run gives no order', () => {
+  assert.deepEqual(READY(runWith({ stopping: true })), []);
+});
+
+test('sessions T-17 orderReady condition 3: an item that is not queued, or is archived, gets none', () => {
+  assert.deepEqual(READY(runWith({ queue: [] })), []);
+  assert.deepEqual(READY(runWith(), factsWith({ archived: new Set(['a']) })), []);
+});
+
+test('sessions T-17 orderReady condition 3: an archived, skipped, blocked or boarded hold is never ready, a ready delegated hold is', () => {
+  for (const kind of ['archived', 'skipped', 'blocked', 'boarded']) assert.deepEqual([kind, READY(runWith({ holds: { a: hold(kind) } }))], [kind, []]);
+  assert.deepEqual(READY(runWith({ holds: { a: hold('delegated') } })), ['a']);
+});
+
+test('sessions T-17 orderReady condition 3: a due github hold is ready, one not due is not', () => {
+  assert.deepEqual(READY(runWith({ holds: { a: hold('github', { recheckAt: minutes(-1) }) } })), ['a']);
+  assert.deepEqual(READY(runWith({ holds: { a: hold('github', { recheckAt: minutes(30) }) } })), []);
+});
+
+test('sessions T-17 orderReady condition 3: a place hold is ready only while heldPlaces is below the places', () => {
+  const held = runWith({ holds: { a: hold('place') }, places: 2 });
+  assert.deepEqual(READY(held, factsWith({ heldPlaces: 2 })), []);
+  assert.deepEqual(READY(held, factsWith({ heldPlaces: 1 })), ['a']);
+});
+
+test('sessions T-17 orderReady condition 3: an item that holds a live claim gets none', () => {
+  assert.deepEqual(READY(runWith({ claims: { a: { ...LIVE, heartbeat: new Date(NOW - 60_000).toISOString() } }, places: 2 })), []);
+});
+
+test('sessions T-17 orderReady condition 4: an item with no session, or a lost one, gets none', () => {
+  assert.deepEqual(READY(runWith({ items: { a: ITEM({ session: null }) } })), []);
+  assert.deepEqual(READY(runWith({ items: { a: ITEM({ lost: minutes(-1) }) } })), []);
+  assert.deepEqual(READY(runWith({ items: {} })), []);
+});
+
+test('sessions T-17 orderReady condition 5: an item ordered already gets no second order', () => {
+  assert.deepEqual(READY(runWith({ orders: { a: { at: minutes(-1), session: 'local_a', claimedAt: null } } })), []);
+  assert.deepEqual(READY(runWith({ orders: { a: { at: minutes(-1), session: 'local_a', claimedAt: minutes(-1) } } })), []);
+});
+
+test('sessions T-17 orderReady condition 6: an item whose after is not archived gets none', () => {
+  assert.deepEqual(READY(runWith(), factsWith({ waiting: new Set(['a']) })), []);
+});
+
+test('sessions T-17 orderReady condition 7: a load at the limit gives no order, below it does, and start anyway does at any load', () => {
+  assert.deepEqual(READY(runWith(), factsWith({ load: 80 })), []);
+  assert.deepEqual(READY(runWith(), factsWith({ load: 79 })), ['a']);
+  assert.deepEqual(READY(runWith({ anyway: ['a'] }), factsWith({ load: 200 })), ['a']);
+});
+
+test('sessions T-17 orderReady condition 8: a live claim fills the place, a second place frees it', () => {
+  const claims = { b: { ...LIVE, heartbeat: new Date(NOW - 60_000).toISOString() } };
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], claims, places: 1 })), []);
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], claims, places: 2 })), ['a']);
+});
+
+test('sessions T-17 orderReady condition 8: a pending order fills the place, a stale pending order frees it', () => {
+  const orders = (at) => ({ b: { at, session: 'local_b', claimedAt: null } });
+  const base = { queue: ['a', 'b'], items: { a: ITEM(), b: ITEM({ session: 'local_b' }) }, places: 1 };
+  assert.deepEqual(READY(runWith({ ...base, orders: orders(new Date(NOW - 60_000).toISOString()) })), []);
+  assert.deepEqual(READY(runWith({ ...base, orders: orders(new Date(NOW - 3 * 3_600_000).toISOString()) })), ['a']);
+  assert.deepEqual(READY(runWith({ ...base, orders: { b: { at: new Date(NOW - 60_000).toISOString(), session: 'local_b', claimedAt: minutes(-1) } } })), ['a'], 'an order taken up is a claim or nothing');
+});
+
+test('sessions T-17 orderReady condition 8: an occupied place with no live claim fills no place; a claimed change that is also occupied fills one', () => {
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], occupied: { b: { at: minutes(-1) } }, places: 1 })), ['a']);
+  const claims = { b: { ...LIVE, heartbeat: new Date(NOW - 60_000).toISOString() } };
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], claims, occupied: { b: { at: minutes(-1) } }, places: 2 })), ['a'], 'counted once');
+});
+
+test('sessions T-17 orderReady condition 8: an order whose id holds a live claim counts once, and two ready items with one place give one order', () => {
+  const claims = { b: { ...LIVE, heartbeat: new Date(NOW - 60_000).toISOString() } };
+  const orders = { b: { at: new Date(NOW - 60_000).toISOString(), session: 'local_b', claimedAt: null } };
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], claims, orders, places: 2, items: { a: ITEM(), b: ITEM({ session: 'local_b' }) } })), ['a']);
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], items: { a: ITEM(), b: ITEM({ session: 'local_b' }) }, places: 1 })), ['a']);
+  assert.deepEqual(READY(runWith({ queue: ['a', 'b'], items: { a: ITEM(), b: ITEM({ session: 'local_b' }) }, places: 2 })), ['a', 'b']);
+});
+
+// Invariant (AC-5): one test per condition of D-9, each with its negative. Layer: `wakeDue`. Suite: this file.
+const WOKEN = (run, facts = factsWith()) => wakeDue(run, facts, NOW);
+const ordRun = (over = {}) => runWith({ orders: { a: { at: minutes(-30), session: 'local_a', claimedAt: minutes(-20) } }, ...over });
+
+test('sessions T-18 wakeDue: an ordered item with no hold and no wake is woken with the free key', () => {
+  assert.deepEqual(WOKEN(ordRun()), [{ id: 'a', key: `local_a|free@${minutes(-20)}` }]);
+});
+
+test('sessions T-18 wakeDue: an item with no order is not woken', () => {
+  assert.deepEqual(WOKEN(runWith()), []);
+});
+
+test('sessions T-18 wakeDue: an item that holds a live claim is not woken', () => {
+  assert.deepEqual(WOKEN(ordRun({ claims: { a: { ...LIVE, heartbeat: new Date(NOW - 60_000).toISOString() } } })), []);
+});
+
+test('sessions T-18 wakeDue: a hold that is not ready does not wake; a ready hold does, with its own key', () => {
+  assert.deepEqual(WOKEN(ordRun({ holds: { a: hold('github', { recheckAt: minutes(30) }) } })), []);
+  const ready = hold('github', { recheckAt: minutes(-1) });
+  assert.deepEqual(WOKEN(ordRun({ holds: { a: ready } })), [{ id: 'a', key: `local_a|github@${ready.at}` }]);
+  assert.deepEqual(WOKEN(ordRun({ holds: { a: hold('blocked') } })), []);
+});
+
+test('sessions T-18 wakeDue: the same key twice wakes once, a new key wakes again', () => {
+  const key = `local_a|free@${minutes(-20)}`;
+  assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at: minutes(-10), key } } })), []);
+  assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at: minutes(-10), key: 'other' } } })), [{ id: 'a', key }]);
+});
+
+test('sessions T-18 wakeDue: an order not yet taken up is the message of its own turn, unless it went to an earlier session', () => {
+  assert.deepEqual(WOKEN(runWith({ orders: { a: { at: minutes(-1), session: 'local_a', claimedAt: null } } })), []);
+  assert.deepEqual(WOKEN(runWith({ orders: { a: { at: minutes(-1), session: 'local_old', claimedAt: null } } })), [{ id: 'a', key: 'local_a|free@null' }]);
+});
+
+test('sessions T-18 wakeDue: an archived item, a lost session and an item with no session are not woken', () => {
+  assert.deepEqual(WOKEN(ordRun(), factsWith({ archived: new Set(['a']) })), []);
+  assert.deepEqual(WOKEN(ordRun({ items: { a: ITEM({ lost: minutes(-1) }) } })), []);
+  assert.deepEqual(WOKEN(ordRun({ items: { a: ITEM({ session: null }) } })), []);
+});
+
+// ---------------------------------------------------------------- conduct, lost and the shared sweep (D-6, D-7)
+
+const conduct = (root, { session = 'S1', roadmap = 'default', load } = {}) => cmd(root, ['conduct', '--roadmap', roadmap, '--session', session, ...FLAGS], load === undefined ? {} : { load });
+const conducted = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
+const tick = (root, session = 'T1') => cmd(root, ['tick', '--session', session, ...FLAGS]);
+const sessionOf = (id) => `local_${id}`;
+// A project whose roadmap holds `lines` and whose default run file is an items run with one recorded session per id.
+function itemsRoot(ids, over = {}, { roadmap = null } = {}) {
+  const root = projectWith(roadmap ?? roadmapText(...ids.map((id) => `[ ] ${id}`)));
+  putRun(root, { queue: ids, places: 2, items: Object.fromEntries(ids.map((id) => [id, ITEM({ session: sessionOf(id) })])), ...over });
+  return root;
+}
+const messageOf = (id, { roadmap = 'default', marker = MARKER, lang = 'en', limit = 80 } = {}) => `The devkit roadmap run has news for ${id}: read your files again with your item turn.\nRun: node "${HOOKS_DIR}/roadmap-loop.mjs" item-turn --roadmap ${roadmap} --change ${id} --marker ${marker} --session "$CLAUDE_CODE_SESSION_ID" --lang ${lang} --load-limit ${limit}, then do what the part "An item's session" of ${HOOKS_DIR}/../skills/devkit/SKILL.md says for its output.`;
+
+// Invariant (AC-3, AC-5): the order is recorded before it is printed, says only "read your files", and is given once. Layer: `conductCmd`, `itemMessageOf`. Suite: this file.
+test('sessions T-19 conduct: a ready item is ordered once, the order recorded with the message D-7 states, and a second call gives none', () => {
+  const root = itemsRoot(['a']);
+  const r = conducted(conduct(root));
+  assert.equal(r.line, 'devkit-roadmap: 2');
+  assert.deepEqual(r.actions, [{ kind: 'order', change: 'a', to: 'local_a', message: messageOf('a'), summary: 'devkit: a may go on' }]);
+  assert.deepEqual([r.version, r.lines, r.end], [1, [], null]);
+  assert.match(r.actions[0].message.split('\n')[0], /^The devkit roadmap run has news for a: /);
+  const order = fileOf(root).orders.a;
+  assert.deepEqual([order.session, order.claimedAt, typeof order.at], ['local_a', null, 'string']);
+  assert.deepEqual(conducted(conduct(root)).actions, [], 'a second call gives no order');
+});
+
+test('sessions T-19 conduct: two ready items with two places are ordered in queue order, with one place only the first', () => {
+  const two = itemsRoot(['a', 'b']);
+  assert.deepEqual(conducted(conduct(two)).actions.map((a) => a.change), ['a', 'b']);
+  const one = itemsRoot(['a', 'b'], { places: 1 });
+  assert.deepEqual(conducted(conduct(one)).actions.map((a) => a.change), ['a']);
+});
+
+test('sessions T-19 conduct: a ready item with the load at the limit gets no order and one held line naming the load and the limit', () => {
+  const root = itemsRoot(['a']);
+  const before = rawOf(root);
+  const r = conducted(conduct(root, { load: 95 }));
+  assert.deepEqual(r.actions, []);
+  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`]);
+  assert.deepEqual(fileOf(root).orders, {}, 'orders unchanged');
+  assert.equal(rawOf(root), before, 'the run file is untouched');
+});
+
+test('sessions T-19 conduct: load below the limit gives the order and no line', () => {
+  const r = conducted(conduct(itemsRoot(['a']), { load: 79 }));
+  assert.deepEqual([r.actions.length, r.lines], [1, []]);
+});
+
+test('sessions T-19 conduct: an item in the start-anyway list is ordered at any load, with no line', () => {
+  const r = conducted(conduct(itemsRoot(['a'], { anyway: ['a'] }), { load: 200 }));
+  assert.deepEqual([r.actions.length, r.lines], [1, []]);
+});
+
+test('sessions T-19 conduct: a loaded item whose after is not archived gets no order and no line', () => {
+  const root = itemsRoot(['a', 'b'], {}, { roadmap: roadmapText('[ ] a', '[ ] b (after: a)') });
+  patchFile(root, 'default', (run) => ({ ...run, items: { b: run.items.b }, queue: ['a', 'b'] }));
+  const r = conducted(conduct(root, { load: 95 }));
+  assert.deepEqual(r.actions, []);
+  assert.deepEqual(r.lines, []);
+});
+
+// Invariant (AC-3, AC-5): the train is claimed first, for the run's session, only while it is free. Layer: `conductCmd`. Suite: this file.
+test('sessions T-20 conduct: a boarded change gives the train claim for --session in the default run file, one train action and no order', () => {
+  const root = itemsRoot(['a', 'b'], { holds: { a: hold('boarded') } });
+  const r = conducted(conduct(root, { session: 'RUN1' }));
+  assert.deepEqual(r.actions.map((a) => a.kind), ['train']);
+  const train = fileOf(root).train;
+  assert.equal(train.claim.session, 'RUN1');
+  assert.equal(train.hold, null);
+  assert.deepEqual(fileOf(root).orders, {}, 'the train first: no order in that call');
+});
+
+test('sessions T-20 conduct: a boarded change while another session holds a live train claim gives no train claim and no train action, and a ready item is still ordered', () => {
+  const claim = fresh('other');
+  const root = itemsRoot(['a', 'b'], { holds: { a: hold('boarded') }, train: { claim, hold: null } });
+  const trainBefore = JSON.stringify(fileOf(root).train);
+  const r = conducted(conduct(root, { session: 'RUN1' }));
+  assert.deepEqual(r.actions.map((a) => [a.kind, a.change]), [['order', 'b']]);
+  assert.equal(JSON.stringify(fileOf(root).train), trainBefore);
+});
+
+test('sessions T-20 conduct: with no boarded change there is no train action', () => {
+  assert.deepEqual(conducted(conduct(itemsRoot(['a']))).actions.map((a) => a.kind), ['order']);
+});
+
+// Invariant (AC-5): a delegated gate is recorded by the run's session, once per claim; the tick's own record-delegated is unchanged. Layer: `sweepAndDelegate`. Suite: this file.
+test('sessions T-21 conduct: a delegated hold gives the record-delegated action of the tick\'s shape and the handedAt mark; the tick gives it for a task run', () => {
+  const delegated = hold('delegated', { params: { gate: 'plan', quote: 'ok', line: 'k', who: 'owner' } });
+  const root = itemsRoot(['a'], { holds: { a: delegated } });
+  const r = conducted(conduct(root));
+  assert.deepEqual(r.actions, [{ kind: 'record-delegated', change: 'a', gate: 'plan', quote: 'ok', line: 'k', who: 'owner' }]);
+  assert.ok(typeof fileOf(root).holds.a.params.handedAt === 'string');
+  const again = conducted(conduct(root));
+  assert.ok(!again.actions.some((a) => a.kind === 'record-delegated'), 'handed once');
+  const taskRoot = projectWith(roadmapText('[ ] a'));
+  putRun(taskRoot, { task: TASK, queue: ['a'], holds: { a: delegated } });
+  const t = JSON.parse(tick(taskRoot).stdout.split('\n').slice(1).join('\n'));
+  assert.deepEqual(t.action, { kind: 'record-delegated', change: 'a', gate: 'plan', quote: 'ok', line: 'k', who: 'owner' });
+});
+
+// Invariant (AC-3): the run ends when every item is archived or when a stop has nothing left to wait for. Layer: `conductCmd`, `runCmd`, `endRun`. Suite: this file.
+test('sessions T-22 conduct: every item archived ends the run done with no task, no @run line, and the run is no longer conducted', () => {
+  const root = itemsRoot(['a', 'b']);
+  archive(root, 'a');
+  archive(root, 'b');
+  const r = conducted(conduct(root));
+  assert.deepEqual(r.end, { why: 'done', reply: render('en', 'roadmap-ended-done') });
+  const run = fileOf(root);
+  assert.deepEqual([run.ended.why, run.ended.task, run.ownerWaits['@run']], ['done', null, undefined]);
+  assert.equal(isConducted(run), false);
+  assert.deepEqual(r.actions, []);
+});
+
+test('sessions T-22 conduct: stopping with no live claim ends the run stopped; with a live claim it does not end', () => {
+  const root = itemsRoot(['a'], { stopping: true });
+  const r = conducted(conduct(root));
+  assert.deepEqual(r.end, { why: 'stopped', reply: render('en', 'roadmap-ended-stopped') });
+  assert.equal(fileOf(root).ended.why, 'stopped');
+  const busy = itemsRoot(['a'], { stopping: true, claims: { a: fresh('local_a') } });
+  assert.equal(conducted(conduct(busy)).end, null);
+  assert.equal(fileOf(busy).ended, null);
+});
+
+test('sessions T-22 run stop: an items run with no live claim ends stopped with task null and no task line; an ended items run goes to the legacy stop', () => {
+  const root = itemsRoot(['a']);
+  const r = doRun(root, 'stop');
+  assert.equal(r.code, 0, r.stdout);
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.end.why, out.end.reply], ['stopped', render('en', 'roadmap-ended-stopped')]);
+  assert.deepEqual([fileOf(root).ended.why, fileOf(root).ended.task], ['stopped', null]);
+  const again = doRun(root, 'stop');
+  assert.equal(again.code, 0, again.stdout);
+  assert.equal(fileOf(root).stopping, true, 'an ended items run is stopped the legacy way: stopping is set');
+  assert.equal(fileOf(root).ended.why, 'stopped', 'and its end is left as it was');
+  assert.ok(again.stdout.includes(render('en', 'roadmap-stopping')));
+});
+
+test('sessions T-22 run stop: an items run with a live claim stays stopping and says so', () => {
+  const root = itemsRoot(['a'], { claims: { a: fresh('local_a') } });
+  const r = doRun(root, 'stop');
+  assert.equal(jsonOf(r.stdout).end, null);
+  assert.equal(fileOf(root).stopping, true);
+  assert.equal(fileOf(root).ended, null);
+});
+
+// Invariant (AC-3): the sweep of the tick is the sweep of `conduct`. Layer: `sweepAndDelegate`. Suite: this file.
+test('sessions T-23 conduct: an archived change gets the archived hold, a stale claim is deleted, a due github hold of a change that does not wait is dropped', () => {
+  const root = itemsRoot(['a', 'b', 'c']);
+  archive(root, 'a');
+  addOpen(root, 'b');
+  patchFile(root, 'default', (run) => ({ ...run, holds: { b: hold('github', { recheckAt: minutes(-600) }) }, claims: { c: { session: 'old', at: minutes(-900), heartbeat: minutes(-900) } } }));
+  conduct(root);
+  const run = fileOf(root);
+  assert.equal(run.holds.a.kind, 'archived');
+  assert.equal(run.holds.b, undefined);
+  assert.equal(run.claims.c, undefined);
+});
+
+// Invariant (AC-6): a session the host could not reach is marked lost; the order stays. Layer: `lostCmd`. Suite: this file.
+const lost = (root, id, extra = []) => cmd(root, ['lost', '--roadmap', 'default', '--change', id, ...FLAGS, ...extra]);
+test('sessions T-24 lost: marks the session lost, keeps the order and the wake, prints the lost line; a typed run starts a new session that conduct wakes', () => {
+  const root = itemsRoot(['a'], { orders: { a: ORDER({ claimedAt: null }) }, wakes: { a: { at: minutes(-1), key: 'k' } } });
+  const r = lost(root, 'a');
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(jsonOf(r.stdout), { version: 1, lost: 'a', lines: [render('en', 'roadmap-no-session-lost', { id: 'a' })] });
+  const run = fileOf(root);
+  assert.equal(typeof run.items.a.lost, 'string');
+  assert.deepEqual([Object.keys(run.orders), Object.keys(run.wakes)], [['a'], ['a']]);
+  assert.deepEqual(conducted(conduct(root)).actions, [], 'a lost session is neither ordered nor woken');
+  assert.deepEqual(startsOf(doRun(root, '2')).map((s) => s.change), ['a']);
+  started(root, [{ change: 'a', session: 'local_new' }]);
+  const woken = conducted(conduct(root));
+  assert.deepEqual(woken.actions.map((a) => [a.kind, a.change, a.to]), [['wake', 'a', 'local_new']]);
+  assert.equal(woken.actions[0].message, messageOf('a', { marker: fileOf(root).items.a.marker }));
+  assert.equal(woken.actions[0].summary, 'devkit: a may go on');
+  assert.equal(fileOf(root).wakes.a.key, 'local_new|free@null');
+});
+
+test('sessions T-24 lost: an unknown id, an item with no session and an item already lost write nothing and print lost null', () => {
+  const root = itemsRoot(['a', 'b'], { items: { a: ITEM({ session: null }), b: ITEM({ lost: minutes(-1) }) } });
+  const before = rawOf(root);
+  for (const id of ['zz', 'a', 'b']) {
+    const r = lost(root, id);
+    assert.equal(r.code, 0, r.stdout);
+    assert.deepEqual(jsonOf(r.stdout), { version: 1, lost: null, ignored: id, lines: [] }, id);
+    assert.equal(rawOf(root), before, id);
+  }
+});
+
+test('sessions T-24 lost: a --change that is no change id is a usage error and writes nothing', () => {
+  const root = itemsRoot(['a']);
+  const before = rawOf(root);
+  assert.equal(lost(root, '../x').code, 3);
+  assert.equal(rawOf(root), before);
+});
+
+// Invariant (AC-5): a conduct call acts on its own roadmap's run file. Layer: `conductCmd`. Suite: this file.
+test('sessions T-25 conduct --roadmap alpha: orders only alpha\'s items and leaves the default run file byte-equal', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] d1') });
+  putRun(root, { queue: ['a1'], items: { a1: ITEM({ session: 'local_a1' }) } }, 'alpha');
+  putRun(root, { queue: ['d1'], items: { d1: ITEM({ session: 'local_d1' }) } });
+  const before = rawOf(root);
+  const r = conducted(conduct(root, { roadmap: 'alpha' }));
+  assert.equal(r.line, 'devkit-roadmap: alpha 1');
+  assert.deepEqual(r.actions.map((a) => [a.kind, a.change]), [['order', 'a1']]);
+  assert.equal(r.actions[0].message, messageOf('a1', { roadmap: 'alpha' }));
+  assert.equal(rawOf(root), before);
+});
+
+test('sessions T-28 conduct: no output names install-task, a scheduled task or a cron', () => {
+  const root = itemsRoot(['a']);
+  assert.ok(!/install-task|create_scheduled_task|cronExpression|scheduled task/.test(conduct(root).stdout));
+  assert.ok(!/install-task|create_scheduled_task|cronExpression|scheduled task/.test(lost(root, 'a').stdout));
+});
+
+// ---------------------------------------------------------------- the skill (D-12)
+
+const roadmapPart = () => sectionOf(skillMd(), '## Roadmap', '\n## Status');
+const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### A tick');
+const itemPart = () => sectionOf(roadmapPart(), '### An item\'s session', '\n## Status');
+const staysPart = () => sectionOf(roadmapPart(), '### What stays', '### An item\'s session');
+const trainPart = () => sectionOf(skillMd(), '## Train', '\n## Setup');
+
+// Invariant (AC-1 to AC-7): the typed part of the skill says each call of the typed run, in order, with the host tools' exact inputs. Layer: the text of the devkit skill. Suite: this file.
+test('sessions T-27 skill typed: loads the four host tools, says the no-tool reply, and asks run --recorded before any session tool', () => {
+  const part = typedPart();
+  assert.ok(part.includes('select:mcp__ccd_session__start_session,mcp__ccd_session_mgmt__list_sessions,mcp__ccd_session_mgmt__get_session,SendMessage'));
+  assert.match(part, /does not load, run `node <skill-dir>\/\.\.\/\.\.\/hooks\/roadmap-loop\.mjs reply roadmap-no-session-tool/);
+  assert.ok(part.indexOf('run --recorded') > 0 && part.indexOf('run --recorded') < part.indexOf('mcp__ccd_session_mgmt__list_sessions` once'));
+  assert.match(part, /With no recorded session, no live flag is added and no session tool is called/);
+  assert.match(part, /`roadmap-none`: ask it with AskUserQuestion/);
+});
+
+test('sessions T-27 skill typed: lists only the run\'s family with the host\'s input and reads sessionId and state', () => {
+  const part = typedPart();
+  assert.ok(part.includes('{ "linked": true, "include_archived": false, "limit": 100 }'));
+  assert.ok(part.includes('`sessionId`') && part.includes('`"failed"`'));
+  assert.match(part, /add `--live <id>`/);
+  assert.doesNotMatch(part, /"limit": 500/);
+  assert.doesNotMatch(part, /\{ "include_archived"/, 'no list_sessions input without linked');
+  assert.doesNotMatch(part, /\{ "limit"/);
+});
+
+test('sessions T-27 skill typed: every case that sends a recorded session to the lookup is named, and the lookup reads state and live', () => {
+  const part = typedPart();
+  for (const text of ['the list holds 100 rows', 'its answer is not a JSON array', 'the tool errs or does not load', 'outside this session\'s family']) assert.ok(part.includes(text), text);
+  assert.ok(part.includes('mcp__ccd_session_mgmt__get_session` with `{ "session_id": "<id>" }`'));
+  assert.match(part, /add `--live <id>` when its\s+row's `state` is not `"failed"` and its `live` is true/);
+  assert.match(part, /An answer that errs or is no row adds\s+nothing/);
+});
+
+test('sessions T-27 skill typed: --live-unknown only when get_session does not load', () => {
+  const chunks = typedPart().split(/\n\s*- /);
+  const bullet = chunks.find((c) => c.startsWith('Only when `mcp__ccd_session_mgmt__get_session` does not load'));
+  assert.ok(bullet, 'the bullet');
+  assert.ok(bullet.includes('--live-unknown'));
+  assert.deepEqual(chunks.filter((c) => c !== bullet && c.includes('--live-unknown')).length, 0, 'no other bullet adds the flag');
+});
+
+test('sessions T-27 skill typed: starts each session with its input exactly, only on the typed turn, then calls started, say the lines, and conduct', () => {
+  const part = typedPart();
+  assert.match(part, /call `mcp__ccd_session__start_session` with its `input` exactly/);
+  assert.match(part, /never on a report's, a notification's or a continuation's/);
+  assert.ok(part.includes('roadmap-loop.mjs started --roadmap'));
+  assert.match(part, /DEVKIT_STARTED/);
+  assert.match(part, /Run `node <skill-dir>\/\.\.\/\.\.\/hooks\/roadmap-loop\.mjs conduct --roadmap/);
+  assert.match(part, /`order` and `wake` with `SendMessage`/);
+  assert.match(part, /a send that errs runs `node [^`]*roadmap-loop\.mjs lost --roadmap/);
+  assert.match(part, /`record-delegated` action/);
+  assert.match(part, /`train` as "A tick" step 3, in this session/);
+  assert.match(part, /Every later turn of this session while its run is under way[^]*starts with `conduct`/);
+  assert.match(part, /A turn that is not the owner's typed `\/devkit roadmap` starts no session/);
+});
+
+test('sessions T-27 skill typed: keeps the owner\'s one place, start anyway and stop, and names no scheduled task', () => {
+  const part = typedPart();
+  assert.match(part, /roadmap-loop\.mjs owner-watch --session \$\{CLAUDE_SESSION_ID\}/);
+  assert.match(part, /owner-waits --session/);
+  assert.match(part, /answered --change <id> --gate <g>/);
+  assert.match(part, /reply roadmap-owner-line --param id=<change> --param gate=<gate>/);
+  assert.match(part, /--change @run --gate task-left/);
+  assert.match(part, /--start-anyway/);
+  assert.match(part, /`stop`/);
+  assert.match(part, /--test-gates \$\{user_config\.test_gates\} --test-concurrency \$\{user_config\.test_concurrency\}/);
+  assert.match(part, /`detail\.readiness` and `detail\.plan`/);
+  assert.doesNotMatch(part, /install-task|create_scheduled_task|list_scheduled_tasks|scheduled-tasks|roadmap-no-scheduler|roadmap-task-installed|--after task=|--change-sessions|--cron\b/);
+  assert.match(part, /never creates a scheduled task or a cron/);
+});
+
+test('sessions T-27 skill item part: runs item-turn, says the wait reply, drives a claim with the rules that win, and never asks', () => {
+  const part = itemPart();
+  assert.match(part, /first message begins `devkit-roadmap-item:`/);
+  assert.match(part, /`item-turn` call of its latest message/);
+  assert.match(part, /`wait`: say `reply` and end the turn, nothing else/);
+  assert.match(part, /`claim`: drive the change as "A tick" step 2/);
+  assert.match(part, /`"\$CLAUDE_CODE_SESSION_ID"`/);
+  assert.match(part, /a `start` action's `open` is the go-ahead\s+of the owner's typed `\/devkit roadmap`/);
+  assert.match(part, /a `review` step runs `review-change` on its `agents` path/);
+  assert.match(part, /at the drive's end, end the turn/);
+  assert.match(part, /Never: ask the owner, call AskUserQuestion, start a session, create a cron or a\s+task, open the change or create a worktree, branch or file before `item-turn` gives a claim, or\s+write a gate file or a request's answer/);
+});
+
+test('sessions T-27 skill: What stays counts places by claims and orders, Train says the run\'s session dispatches it, Never carries the new items', () => {
+  assert.match(staysPart(), /counted by the claims and the orders not yet taken up/);
+  assert.match(trainPart(), /the run's session dispatches the train, as the typed command's step 5 says/);
+  const md = skillMd();
+  const never = md.slice(md.indexOf('\n## Never'));
+  assert.ok(never.includes('- Create a cron, a scheduled task or any scheduled wake-up; never delete, pause or run a task: a task an earlier roadmap run left is deleted by the owner in the app.'));
+  assert.ok(never.includes('- In an item\'s session: ask the owner, call AskUserQuestion, start a session, act before `item-turn` gives a claim, write a gate file or a request answer, write product code, or run a test command outside `test-run`.'));
+  assert.match(never, /start a session on a turn that is not the owner's typed \/devkit roadmap/);
+  assert.match(never, /- In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep, write product code, or run a test command outside `test-run`\./);
+});
+
+test('sessions T-27 skill: the frontmatter stays typed-only and the tick part is not edited by this change', () => {
+  const md = skillMd();
+  assert.equal((md.match(/disable-model-invocation: true/g) ?? []).length, 1);
+  assert.match(sectionOf(roadmapPart(), '### A tick', '### What stays'), /^### A tick\n\nA tick is one firing of the run's scheduled task/);
+});
+
+// ---------------------------------------------------------------- the message keys (D-13)
+
+const NEW_KEYS = {
+  'roadmap-no-session-tool': '/devkit roadmap needs the app\'s session tools, which this session does not have: nothing was started.',
+  'roadmap-sessions-under-way': 'The run is under way: {count} sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here.',
+  'roadmap-session-waiting': '{id} waits for its order from the roadmap run.',
+  'roadmap-session-paused': '{id} waits: the roadmap run wakes this session when it can go on.',
+  'roadmap-session-replaced': 'This session is no longer the session of {id}: it does nothing more.',
+  'roadmap-no-session-refused': '{id} has no session: the app refused to start it ({error}).',
+  'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
+  'roadmap-no-session-lost': '{id} lost its session: type /devkit roadmap again to start a new one.',
+  'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
+};
+
+// Invariant (AC-1, AC-2, AC-6, AC-9): the nine texts the verbs print exist in both languages, the en ones as the design states them. Layer: `MESSAGES`. Suite: this file.
+test('sessions T-26 the nine keys: en exactly as D-13, pt-BR present and different, rendered with their own parameters', () => {
+  for (const [key, text] of Object.entries(NEW_KEYS)) {
+    assert.equal(MESSAGES.en[key], text, key);
+    assert.equal(typeof MESSAGES['pt-BR'][key], 'string', `${key} in pt-BR`);
+    assert.notEqual(MESSAGES['pt-BR'][key], text, `${key} is translated`);
+    assert.ok(!/^(blocked-why\.|waiting-|gate\.|why\.)/.test(key), key);
+  }
+  assert.equal(render('en', 'roadmap-session-waiting', { id: 'a' }), 'a waits for its order from the roadmap run.');
+  assert.equal(render('en', 'roadmap-sessions-under-way', { count: 3 }), 'The run is under way: 3 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here.');
+  assert.ok(render('pt-BR', 'roadmap-no-session-refused', { id: 'a', error: 'cap' }).includes('cap'));
+});
+
+// ---------------------------------------------------------------- the stop and hand-off locks of an item's session (D-10, T-34, T-35)
+
+const STARTED_FORM = (task) => `Background (from the session that started this one):\nStarted by the devkit roadmap run of default.\n\nTask:\n${task}`;
+// The transcript of an item's session for `a` after its `item-turn` printed the run line.
+const itemRun = (id = 'a') => lkTranscript([lkPlain(STARTED_FORM(`devkit-roadmap-item: default ${id} ${MARKER}`)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"wait":"order"}')]);
+const mineClaim = (over = {}) => ({ session: LK_SESSION, at: minutes(-30), heartbeat: new Date().toISOString(), ...over });
+// An items run file: `a` and `b` queued, their sessions recorded, `patch` over it.
+const itemsRun = (root, patch = {}) => putRun(root, { ...emptyRun(), queue: ['a', 'b'], places: 2, items: { a: ITEM(), b: ITEM({ session: 'local_b', marker: 'fedcba9876543210' }) }, ...patch });
+const quietInput = { background_tasks: [] };
+
+// Invariant (AC-5): an item's session that holds a live claim with no recorded wait is refused once at its stop; a waiting session, one with no claim and the typed session of an items run stop freely. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions T-34 stop: an item\'s session with a live claim and no wait is refused once, naming helper-next and helper-release', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const first = stopOf(root, itemRun(), { extra: quietInput });
+  assert.deepEqual([first.d.decision, first.d.why, first.d.change], ['refuse', 'claim-open', 'a']);
+  assert.match(first.d.reason, /helper-next --change a/);
+  assert.match(first.d.reason, /helper-release --change a/);
+  assert.match(recordOf(first.tmp).key, /^tick:a:/);
+});
+
+test('sessions T-34 stop: an item\'s session allows its stop with a recorded wait, a stage in the background, no claim, another session\'s claim or a stale claim', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const allowed = (patch, why, extra = quietInput) => {
+    itemsRun(root, patch);
+    const r = stopOf(root, itemRun(), { extra });
+    assert.deepEqual([r.d.decision, r.d.why], ['allow', why], JSON.stringify(patch));
+    nothingRecorded(r.tmp);
+  };
+  allowed({ claims: { a: mineClaim() }, holds: { a: hold('github', { recheckAt: minutes(10) }) } }, 'wait-recorded');
+  allowed({ claims: { a: mineClaim() } }, 'background-task', { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
+  allowed({ claims: {} }, 'no-claim');
+  allowed({ claims: { a: mineClaim({ session: 'someone-else' }) } }, 'no-claim');
+  allowed({ claims: { a: mineClaim({ heartbeat: minutes(-600) }) } }, 'no-claim');
+});
+
+test('sessions T-34 stop: a stopping run still refuses an item\'s session that holds a claim with no wait; an item\'s session of a run with no items is let through', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim() }, stopping: true });
+  const stopping = stopOf(root, itemRun(), { extra: quietInput });
+  assert.deepEqual([stopping.d.decision, stopping.d.why], ['refuse', 'claim-open']);
+  putRun(root, { ...emptyRun(), queue: ['a'], places: 1 });
+  const bare = stopOf(root, itemRun(), { extra: quietInput });
+  assert.deepEqual([bare.d.decision, bare.d.why], ['allow', 'not-conducted'], 'no items, no task: an item\'s session is no run of the legacy loop');
+  nothingRecorded(bare.tmp);
+});
+
+test('sessions T-34 stop: the typed session of an items run is allowed, before and after the run\'s end', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim({ session: 'someone-else' }) } });
+  const first = stopOf(root, lkRun(2), { extra: quietInput });
+  assert.deepEqual([first.d.decision, first.d.why], ['allow', 'conducted']);
+  nothingRecorded(first.tmp);
+  itemsRun(root, { ended: { why: 'done', at: minutes(-1), task: null } });
+  assert.equal(stopOf(root, lkRun(2), { extra: quietInput }).d.why, 'conducted', 'an ended items run');
+});
+
+test('sessions T-34 stop: the typed session of an items run that holds the live train claim with no train hold is refused once, then allowed', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { train: { claim: mineClaim(), hold: null } });
+  const first = stopOf(root, lkRun(2), { extra: quietInput });
+  assert.deepEqual([first.d.decision, first.d.why, first.d.change], ['refuse', 'train-claim-open', '@train']);
+  assert.match(first.d.reason, /train-loop\.mjs next/);
+  assert.match(first.d.reason, /train-end/);
+  assert.match(recordOf(first.tmp).key, /^tick:@train:/);
+});
+
+test('sessions T-34 stop: the typed session of an items run with a train hold, a background task, another session\'s train claim or a stale one is allowed', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const allowed = (train, why, extra = quietInput) => {
+    itemsRun(root, { train });
+    const r = stopOf(root, lkRun(2), { extra });
+    assert.deepEqual([r.d.decision, r.d.why], ['allow', why], JSON.stringify(train));
+    nothingRecorded(r.tmp);
+  };
+  allowed({ claim: mineClaim(), hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } }, 'wait-recorded');
+  allowed({ claim: mineClaim(), hold: null }, 'background-task', { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
+  allowed({ claim: mineClaim({ session: 'someone-else' }), hold: null }, 'conducted');
+  allowed({ claim: mineClaim({ heartbeat: minutes(-600) }), hold: null }, 'conducted');
+});
+
+// Invariant (AC-5): the stop of a stopping run wins over the train claim of its typed session (RS1), as on the base; the T-34 test above pins the same session, run not stopping, refused once. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions T-42 stop: the typed session of a stopping items run that holds the live train claim with no train hold is allowed at once', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { train: { claim: mineClaim(), hold: null } });
+  const stopping = lkTranscript([lkTyped('roadmap'), lkSkillBody(), lkAssistant(), lkResult('devkit-roadmap: stop\n{"version":1}')]);
+  const r = stopOf(root, stopping, { extra: quietInput });
+  assert.deepEqual([r.d.decision, r.d.why], ['allow', 'stopping']);
+  nothingRecorded(r.tmp);
+});
+
+// Invariant (AC-5): an item's session hands only a role of its claimed change's script, with that change's brief; with no live claim it hands nothing; the typed session of an items run hands nothing. Layer: `roadmapAgentDecision`. Suite: this file.
+test('sessions T-35 hand-off: an item\'s session with no live claim hands nothing, and nothing is marked under way', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: {} });
+  const none = agentOf(lkAgentInput(root, itemRun(), PLANNER_TYPE, BRIEF('a')));
+  assert.deepEqual([none.decision, none.why], ['refuse', 'no-claim']);
+  itemsRun(root, { claims: { a: mineClaim({ session: 'someone-else' }) } });
+  assert.equal(agentOf(lkAgentInput(root, itemRun(), PLANNER_TYPE, BRIEF('a'))).why, 'no-claim', 'another session\'s claim');
+  assert.deepEqual(fileOf(root).inflight, {});
+});
+
+test('sessions T-35 hand-off: an item\'s session with a claim hands the roles of its change\'s script and the researcher, with that change\'s brief only', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const hand = (type, brief) => agentOf(lkAgentInput(root, itemRun(), type, brief));
+  const planner = hand(PLANNER_TYPE, BRIEF('a'));
+  assert.deepEqual([planner.decision, planner.why], ['allow', 'script-role']);
+  assert.equal(fileOf(root).inflight.a.agentType, PLANNER_TYPE, 'the stage is under way');
+  assert.equal(hand('devkit-core:codebase-researcher', BRIEF('a', 'check')).decision, 'allow');
+  const other = hand(PLANNER_TYPE, BRIEF('b'));
+  assert.deepEqual([other.decision, other.why, other.change], ['refuse', 'other-change', 'b']);
+  assert.equal(hand('general-purpose', BRIEF('a')).decision, 'refuse');
+  assert.equal(hand(PLANNER_TYPE, 'do something').decision, 'refuse', 'no brief');
+});
+
+test('sessions T-35 hand-off: the typed session of an items run hands nothing; a subagent\'s own hand-off stays allowed', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const typed = agentOf(lkAgentInput(root, lkRun(2), PLANNER_TYPE, BRIEF('a')));
+  assert.deepEqual([typed.decision, typed.why], ['refuse', 'conducted']);
+  assert.deepEqual(fileOf(root).inflight, {}, 'nothing is marked under way');
+  const sub = agentOf(lkAgentInput(root, itemRun(), PLANNER_TYPE, BRIEF('a'), { agent_type: 'devkit-core:tdd-implementer', agent_id: 'agent-0001' }));
+  assert.deepEqual([sub.decision, sub.why], ['allow', 'subagent']);
+});
+
+// Invariant (merge of origin/main, overlap-mediator H-9 joined with D-11): the read-only overlap mediator is handed by a driver's session (a tick's or an item's) holding its change's claim, with that change's brief, outside the stages; the typed session of an items run, an item's session with no claim or with another change's brief hands it no more than any role. Layer: `roadmapAgentDecision`. Suite: this file.
+test('sessions T-35 hand-off: an item\'s session with a claim hands the overlap mediator with its change\'s brief, allowed as mediator, and nothing is marked under way', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const mediate = (id) => `Change ${id} (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}`;
+  for (const type of ['devkit-openspec:overlap-mediator', 'overlap-mediator']) {
+    const d = agentOf(lkAgentInput(root, itemRun(), type, mediate('a')));
+    assert.deepEqual([d.decision, d.why, d.change], ['allow', 'mediator', 'a'], type);
+  }
+  assert.deepEqual(fileOf(root).inflight, {}, 'nothing is marked under way');
+  const other = agentOf(lkAgentInput(root, itemRun(), 'devkit-openspec:overlap-mediator', mediate('b')));
+  assert.deepEqual([other.decision, other.why, other.change], ['refuse', 'other-change', 'b'], 'another change\'s brief');
+});
+
+test('sessions T-35 hand-off: the typed session of an items run and an item\'s session with no claim hand the overlap mediator no more than a stage role', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const brief = 'Change a (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}';
+  itemsRun(root, { claims: { a: mineClaim() } });
+  const typed = agentOf(lkAgentInput(root, lkRun(2), 'devkit-openspec:overlap-mediator', brief));
+  assert.deepEqual([typed.decision, typed.why], ['refuse', 'conducted'], 'the typed session');
+  itemsRun(root, { claims: {} });
+  const none = agentOf(lkAgentInput(root, itemRun(), 'devkit-openspec:overlap-mediator', brief));
+  assert.deepEqual([none.decision, none.why], ['refuse', 'no-claim'], 'an item\'s session with no live claim');
+});
+
+test('sessions T-35 hand-off: the typed session of an ended items run is no conducted run: it is not refused as conducted', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  itemsRun(root, { ended: { why: 'done', at: minutes(-1), task: null } });
+  assert.notEqual(agentOf(lkAgentInput(root, lkRun(2), PLANNER_TYPE, BRIEF('a'))).why, 'conducted');
+});
+
+// ---------------------------------------------------------------- the other readers of a conducted run (D-11, T-37, T-41)
+
+const ENDED = { why: 'done', at: minutes(-1), task: null };
+const ownerLine = (over = {}) => ({ gate: 'approval', questions: [], request: null, summary: null, at: minutes(0), shown: [], pushedAt: null, ...over });
+// The project of one open change `a` whose default run file is `patch` over an items run (`a`'s session recorded).
+const itemsProject = (patch = {}) => {
+  const root = projectWith(roadmapText('[ ] a'));
+  addOpen(root, 'a');
+  putRun(root, { ...emptyRun(), queue: ['a'], places: 1, items: { a: ITEM() }, ...patch });
+  return root;
+};
+const watchOf = (root, sleep) => runCommand(['owner-watch', '--session', 'W1', '--interval', '5', ...FLAGS], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH, sleep });
+const NO_SLEEP = async () => { throw new Error('a run that is over needs no sleep'); };
+
+// Invariant (AC-5): the owner-watch goes on while a run is conducted, an items run included, and ends `no-task` when none is. Layer: `ownerWatchCmd`. Suite: this file.
+test('sessions T-37 owner-watch: an items run keeps the watch until a line the session was not shown appears', async () => {
+  const root = itemsProject();
+  let naps = 0;
+  const r = await watchOf(root, async () => { naps += 1; if (naps === 2) patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { a: ownerLine() } })); });
+  assert.deepEqual([r.code, jsonOf(r.stdout).ended, naps], [0, 'line', 2], 'it went on watching until the line');
+});
+
+test('sessions T-37 owner-watch: an ended items run and a run that holds no item end the watch no-task', async () => {
+  const ended = await watchOf(itemsProject({ ended: ENDED }), NO_SLEEP);
+  assert.equal(jsonOf(ended.stdout).ended, 'no-task', 'an ended items run');
+  const bare = await watchOf(itemsProject({ items: {} }), NO_SLEEP);
+  assert.equal(jsonOf(bare.stdout).ended, 'no-task', 'no task and no item');
+});
+
+// Invariant (AC-5): the test slots and caps of a run apply to its items run; a run that is over leaves the command uncapped. Layer: `testRunCmd`. Suite: this file.
+test('sessions T-37 test-run: an items run caps the command\'s files at once, an ended one and one with no item do not', async () => {
+  const capOf = async (patch) => {
+    const root = itemsProject({ capacity: { suites: 1, gates: 1, concurrency: 3, at: minutes(0) }, ...patch });
+    const out = join(tmpFolder('devkit-sessions-out-'), 'cap.txt');
+    const env = { ...cleanEnvLoop, DEVKIT_STATE_DIR: tmpFolder('devkit-sessions-state-') };
+    delete env.DEVKIT_TEST_CONCURRENCY;
+    const r = await runCommand(['test-run', '--change', 'a', '--kind', 'suite', ...FLAGS, '--', `printf %s "$DEVKIT_TEST_CONCURRENCY" > ${out}`], { cwd: root, env, gh: OFFLINE_GH });
+    assert.equal(r.code, 0, r.stderr);
+    return readFileSync(out, 'utf8');
+  };
+  assert.equal(await capOf({}), '3', 'an items run');
+  assert.equal(await capOf({ ended: ENDED }), '', 'an ended items run');
+  assert.equal(await capOf({ items: {} }), '', 'no task and no item');
+});
+
+// Invariant (AC-5): `next --start-anyway` is recorded in a conducted run, an items run included, and in no other. Layer: `recordStartAnyway`. Suite: this file.
+test('sessions T-37 start anyway: an items run records the changes the load holds, an ended one and one with no item record none', () => {
+  const heldByLoad = { a: hold('load', { at: minutes(-1) }) };
+  const anywayOf = (patch) => {
+    const root = itemsProject({ holds: heldByLoad, ...patch });
+    const r = cmd(root, ['next', ...FLAGS, '--start-anyway'], { load: 95 });
+    assert.equal(r.code, 0, r.stdout);
+    return fileOf(root).anyway;
+  };
+  assert.deepEqual(anywayOf({}), ['a'], 'an items run');
+  assert.deepEqual(anywayOf({ ended: ENDED }), [], 'an ended items run');
+  assert.deepEqual(anywayOf({ items: {} }), [], 'no task and no item');
+});
+
+// Invariant (AC-5): a change's state reads the run's holds and lines when the run is conducted, an items run included. Layer: `runFactsOf`. Suite: this file.
+test('sessions T-37 runFactsOf: an items run is conducted for a change on the roadmap, an ended one, one with no item and a change off the roadmap are not; facts with no items field read as before', () => {
+  const read = (patch) => { const root = itemsProject(patch); return readRun(runFilePath(root)); };
+  assert.equal(runFactsOf(read({}), 'a', { onRoadmap: true }).conducted, true, 'an items run');
+  assert.equal(runFactsOf(read({}), 'a', { onRoadmap: false }).conducted, false, 'a change off the roadmap');
+  assert.equal(runFactsOf(read({ ended: ENDED }), 'a', { onRoadmap: true }).conducted, false, 'an ended items run');
+  assert.equal(runFactsOf(read({ items: {} }), 'a', { onRoadmap: true }).conducted, false, 'no task and no item');
+  assert.equal(runFactsOf({ task: TASK, holds: {} }, 'a', { onRoadmap: true }).conducted, true, 'facts that name a task and no items');
+  assert.equal(runFactsOf({ holds: {} }, 'a', { onRoadmap: true }).conducted, false, 'facts that name neither');
+});
+
+// Invariant (AC-5): the board shows the owner the rows of a conducted run, an items run included: a line answered in the session the run was typed in says so. Layer: the board's `stateRow`. Suite: this file.
+test('sessions T-37 board: an items run shows its owner line as a conducted run does; an ended one does not', () => {
+  const lineHere = render('en', 'status-owner-here');
+  const waiting = { holds: { a: hold('owner', { at: minutes(-1) }) }, ownerWaits: { a: ownerLine() } };
+  const board = (patch) => cmd(itemsProject({ ...waiting, ...patch }), ['status', ...FLAGS]).stdout;
+  assert.ok(board({}).includes(lineHere), 'an items run');
+  assert.ok(board({ items: {}, task: TASK }).includes(lineHere), 'a task run, as before');
+  assert.ok(!board({ ended: ENDED }).includes(lineHere), 'an ended items run');
+  assert.ok(!board({ items: {} }).includes(lineHere), 'no task and no item');
+});
+
+// Invariant (AC-5, AC-7): the tick's own readers keep reading the task: a run with items and no task is `no-task` to the tick and to its prompt hook. Layer: `tickReady`, `gate` of tick-gate.mjs. Suite: this file.
+test('sessions T-41 tickReady: an items run with no task, and an ended one with ended.task null, give no-task', () => {
+  const facts = localFacts(itemsProject(), emptyRun(), cleanEnvLoop);
+  assert.deepEqual(RUN_FILE.tickReady({ ...emptyRun(), queue: ['a'], items: { a: ITEM() } }, facts), { ready: null, why: 'no-task' });
+  assert.deepEqual(RUN_FILE.tickReady({ ...emptyRun(), queue: ['a'], items: { a: ITEM() }, ended: ENDED }, facts), { ready: null, why: 'no-task' });
+});
+
+test('sessions T-41 gate: the prompt hook blocks a firing of the project\'s task whose only run file is an items run, ended or not, with no model call', async () => {
+  const fire = (root) => gate(JSON.stringify({ prompt: firingOf(root), cwd: root, session_id: 'S-fire' }), {});
+  const open = await fire(itemsProject());
+  assert.deepEqual([open.decision, open.reason], ['block', 'devkit roadmap: nothing is ready (no-task)']);
+  const over = await fire(itemsProject({ ended: ENDED }));
+  assert.deepEqual([over.decision, over.reason], ['block', 'devkit roadmap: the run is over; delete its scheduled task in the app']);
+});
+
+// Invariant (T-40, D-14, AC-8): the documents say that a typed run starts one waiting session per item and orders each, and that the scheduled task is left only by an earlier run.
+// Layer: documents. The ADR's status and the owner's acceptance are not read here.
+const REPO = join(HOOKS_DIR, '..', '..', '..');
+const docOf = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
+// The train's join numbers the record (`adr/0053-roadmap-run-preopens-sessions.md`) and rewrites every reference, so the link target
+// is read with or without the four-digit number.
+const ADR_LINK = /\]\(adr\/(\d{4}-)?roadmap-run-preopens-sessions\.md\)/;
+
+test('sessions T-40 flow page: the roadmap section cites the new ADR, has the item sessions paragraph and says a typed run holds no scheduled task; the conductor paragraph stays', () => {
+  const flow = docOf('docs', 'openspec-flow.md');
+  const start = flow.indexOf('## The roadmap coordinator');
+  const section = flow.slice(start, flow.indexOf('\n## ', start + 3));
+  const paragraphs = section.split('\n\n');
+  const first = paragraphs[1];
+  assert.ok(ADR_LINK.test(first) && first.includes('[ADR 0044]'), 'the first paragraph cites both ADRs');
+  assert.ok(!first.includes('creates one scheduled task of the app'), 'the first paragraph no longer says the typed command creates a task');
+  const sessions = paragraphs.find((p) => p.startsWith('**The item sessions.**'));
+  assert.ok(sessions, 'the item sessions paragraph exists');
+  assert.equal(paragraphs[2], sessions, 'it follows the first paragraph');
+  for (const word of ['start_session', 'list_sessions', 'get_session', 'SendMessage', 'wake_when_done', 'deleted in the app']) assert.ok(sessions.includes(word), `it names ${word}`);
+  const end = paragraphs.find((p) => p.startsWith('**The end of the run and the cleanup.**'));
+  assert.match(end, /typed run holds no scheduled task/);
+  assert.ok(section.includes('**The conductor ([ADR 0044]'), 'the conductor paragraph is kept');
+  assert.ok(flow.includes("a train's pull request (head `train/<n>`) is opened only by the session that holds the train's live claim (a tick's, or in a run of item sessions the run's session)"));
+});
+
+test('sessions T-40 roles, README and the capability Purpose name the item sessions', () => {
+  const roles = docOf('docs', 'roles.md').split('\n').find((l) => l.startsWith('- Played today by: The main session running `/devkit roadmap`'));
+  assert.match(roles, /starts one session per item and orders each/);
+  assert.ok(!roles.includes("creates the run's one scheduled task"));
+  const row = docOf('plugins', 'openspec', 'README.md').split('\n').find((l) => l.startsWith('| [`hooks/roadmap-loop.mjs`]'));
+  assert.match(row, /`start-session` actions/);
+  for (const sub of ['started', 'item-turn', 'conduct', 'lost']) assert.ok(row.includes(`\`${sub}\``), `the row names ${sub}`);
+  const spec = docOf('openspec', 'specs', 'roadmap-conductor', 'spec.md');
+  const purposeAt = spec.indexOf('## Purpose');
+  const purpose = spec.slice(purposeAt, spec.indexOf('\n## ', purposeAt + 3));
+  assert.match(purpose, /one waiting session per item/);
+  assert.match(purpose, /remain only for a task an earlier run left/);
+});

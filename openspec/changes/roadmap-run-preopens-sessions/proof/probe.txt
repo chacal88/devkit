@@ -1,0 +1,52 @@
+Probe of task 1.0 (D-16), run on 2026-12-06 from a session of the scratch project on a turn the owner typed.
+The session called the tools from the steps in its brief; the results below are its report, checked against the
+started session's transcript by the conducting session.
+
+(1) mcp__ccd_session__start_session, called once with exactly proof/probe-input.json. Answer, verbatim:
+    Started session "devkit: probe" (session_id: local_cb93a475-c33a-42cc-82d4-082b90949cfa, name: probe-xxxx-2). It runs on its own; you get a note here when its turn ends. Don't repeat the introduction: at most one line on how you'll report back, then end your turn — do not wait for it.
+    The host answered a name of its own (`probe-xxxx-2`); the session id is the one fact the plan reads (D-4).
+
+(2) The started session's first user message, copied whole from its transcript into proof/probe-first-message.txt
+    (the home folder written `/Users/<user>`; the list of the app's other sessions inside the `<system-reminder>`
+    note is replaced by a placeholder, the rest is verbatim). Its shape: a `<system-reminder>` note (the family's session list),
+    the line `Background (from the session that started this one):`, the background, a line `Task:`, the prompt
+    (first line `devkit-roadmap-item: default probe 0123456789abcdef`), a blank line and a line `Shared notes
+    folder for this group of sessions ...`. `startedTaskOf` of guard.mjs, run on the first user message of the
+    transcript file, returns the prompt lines: its first element is the marker line. Its first report was
+    `probe waiting`.
+
+(3) The starting session got a turn when the probe's turn ended: yes (a note "finished a turn" and a
+    side-sessions event woke it; `wake_when_done` took effect).
+
+(4) SendMessage to local_cb93a475-c33a-42cc-82d4-082b90949cfa with the message `probe order one`. Answer:
+    {"success":true,"message":"Forwarded to Claude Desktop's session messaging: Message delivered to session local_cb93a475-c33a-42cc-82d4-082b90949cfa (\"devkit: probe\"); its turn has started on it. (delivery: delivered; message_id: 3853e5de-f770-4e73-bd58-a4063a00774f)"}
+    The probe's second report: `probe woken: probe order one`; the starting session was woken at the end.
+
+(5) mcp__ccd_session_mgmt__list_sessions with { "include_archived": false, "limit": 500 }: the answer was 236,553
+    characters, over the inline limit, so the host saved it to a file. The row of the started session, verbatim:
+    {"sessionId":"local_cb93a475-c33a-42cc-82d4-082b90949cfa","title":"devkit: probe","cwd":"/Users/<user>/devkit-proof/preopen-scratch","isArchived":false,"isRunning":true,"state":"working","nestedUnder":"local_caee4419-1140-44ec-80cd-457f4e85a30a","live":true,"pid":42497,"lastActivityAt":"2026-12-06T10:30:01.621Z","group":null,"link":"claude://claude.ai/epitaxy/local_cb93a475-c33a-42cc-82d4-082b90949cfa","remoteControlActive":true,"permissionMode":"bypassPermissions","name":"probe-xxxx-2","startedBy":"local_caee4419-1140-44ec-80cd-457f4e85a30a"}
+    Every row carries sessionId, title, cwd, isArchived, isRunning, state, live, lastActivityAt, group, link,
+    remoteControlActive; some rows also nestedUnder, startedBy, name, pid, branch, prNumber, prState,
+    permissionMode. `startedBy` and `nestedUnder` are the id of the session that made the call (the starting
+    session), as the plan expects of the run's session.
+
+Stop rule of D-16, one condition at a time: start refused on the typed turn: no; answer without a session id: no;
+first message not the started form: no (shape above); the starting session got no turn: no, it got one; the
+probe took no turn on the message: no, it replied; a row lacks sessionId or state: no.
+No condition stopped the phase. One host fact differs from design.md: the call with `limit` 500 and no `linked`
+returns 236,553 characters (every session of the app), which the host saves to a file instead of returning
+inline. D-12 step 1 is revised to ask for the run's family only (`linked` true), whose rows are the sessions
+the run's session started, before task 1.1 (see the plan revision recorded in design.md).
+
+Run B (a deviation, a second observation, not the proof): the same day, the coordinator session itself (its folder a
+devkit worktree, not the scratch project) called start_session with the same JSON plus `cwd` set to the scratch
+project, on the owner's typed words. Answer: `Started session "devkit: probe" (session_id:
+local_f64e1e9c-f262-4a21-b716-1a02b65dd787, name: probe-xxxx)`. The started session's first message was
+`probe waiting` and the coordinator got a turn; a SendMessage was delivered and the probe replied
+`probe woken: probe order one`; whether the coordinator was woken at the end was not observable (it was mid-turn).
+Its row in list_sessions {"linked": true}: state idle, live true, nestedUnder and startedBy the coordinator's id,
+name `probe-xxxx`. That name was then taken, so run A's probe got the host's suffixed `probe-xxxx-2`: the host
+suffixes a taken name.
+Row fields seen across both runs: `permissionMode` only on rows of sessions the listing session started; a
+grandchild row carries `name` and `startedBy` without `permissionMode`; rows of another machine carry no `pid`;
+rows with a pull request add `prNumber` and `prState`; rows of a worktree add `branch`.

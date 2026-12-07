@@ -1,0 +1,3 @@
+start plugins/openspec/hooks/tick-gate.test.mjs
+pass 12.3s plugins/openspec/hooks/tick-gate.test.mjs
+suite: 1 files, 68 tests, 68 pass, 0 fail, 12.3s, concurrency 10

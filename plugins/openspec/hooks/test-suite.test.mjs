@@ -1399,7 +1399,7 @@ const KEPT_HUB_READERS = {
     'change-state-since', 'change-state-stages', 'compozy-driver', 'deliver-check-archive-review-fix', 'delivery-models-archive', 'delivery-models-rows',
     'delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'guard',
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
-    'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
+    'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
     'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
     'roadmap-named', 'train-head-gate',
   ],
@@ -2382,7 +2382,8 @@ const DIRECT_ENTRIES = {
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
+  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
+  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions'], // roadmap-run-preopens-sessions D-15
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line'],
   'test-slots.mjs': ['test-slots'],
@@ -2393,7 +2394,6 @@ const DIRECT_ENTRIES = {
 };
 // The hook scripts with no direct entry, each with its reason (D-R4).
 const NO_DIRECT = {
-  'run-file.mjs': 'no test file is written for it; its readers are the loops\' tests',
   'test-tmp.mjs': 'a shared helper (S3) with no files key',
 };
 // The direct entries of keys outside the hooks folder, each by its full path.
@@ -2455,8 +2455,9 @@ const ROADMAP_NAMED = `${HOOKS}/roadmap-named${TEST_EXT}`;
 // openspec/changes/test-map-named-roadmaps/proof/roadmap-named-alone-idle.txt (task 2.1): 172.8 s alone at concurrency 3, one-minute load 6.77 before and 4.39 after, on 8 cores.
 const ROADMAP_NAMED_SECONDS = 172.8;
 const FAST_FILE_LIMIT = 120;
-// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry.
-const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
+// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry. run-file.mjs joins them: its direct entry
+// (roadmap-run-preopens-sessions: the conductor and sessions tests) does not name it, so it stays slow like the other five.
+const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'run-file.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
 
 test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its measure alone gives', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);
