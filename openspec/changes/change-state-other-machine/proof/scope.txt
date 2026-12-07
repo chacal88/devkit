@@ -1,0 +1,23 @@
+# git diff --name-only origin/main; git status --short; git diff origin/main --stat -- docs/adr at db0fc805 (main 04e4baff merged)
+# git diff --name-only origin/main, outside openspec/changes/change-state-other-machine/ (the change's own folder, 24 paths, omitted):
+docs/adr/change-state-other-machine.md
+docs/openspec-flow.md
+plugins/openspec/hooks/change-loop.mjs
+plugins/openspec/hooks/roadmap-board.test.mjs
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/roadmap-named.test.mjs
+plugins/panel/README.md
+plugins/panel/hooks/fixtures/remote-run.ts
+plugins/panel/hooks/model.test.tsx
+plugins/panel/hooks/panel.test.tsx
+plugins/panel/hooks/roadmap-panel.ts
+plugins/panel/hooks/screens.test.tsx
+plugins/panel/types/index.d.ts
+# git status --short: empty (everything committed)
+# git diff origin/main --stat -- docs/adr:
+ docs/adr/change-state-other-machine.md | 95 ++++++++++++++++++++++++++++++++++
+ 1 file changed, 95 insertions(+)
+# Not among the paths: scripts/test-map.json, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/run-file.mjs, docs/adr/0042-coordination-panels.md.
+# git diff -U0 origin/main -- plugins/openspec/hooks/change-loop.mjs, hunks: @@ -2321,3 +2321,4 @@ (the header comment above stateEntries) and @@ -2331 +2332 @@ (stateEntries' signature, ids option); the function body is untouched.
+# exit 0

@@ -261,7 +261,7 @@ task with `git status --short`.
   and `plugins/openspec/hooks/roadmap-named.test.mjs`, saved as `proof/real-git.txt`. Check: each exits 0;
   each is its own `pass` row in `evidence.md`.
   Done: `proof/real-git.txt`: roadmap-board 141 tests, 141 pass, 270.4s; roadmap-loop-upfront-check 59 tests, 59 pass, 160.0s; roadmap-named 284 tests, 284 pass, 248.4s; each `suite:` line ends `concurrency 3`, each exit 0.
-- [ ] 2.6 The scope check: `git diff --name-only origin/main`, `git status --short` and `git diff
+- [x] 2.6 The scope check: `git diff --name-only origin/main`, `git status --short` and `git diff
   origin/main --stat -- docs/adr`, with their commands, saved as `proof/scope.txt`. Check: outside
   `openspec/changes/change-state-other-machine/` every path is in design.md's file table;
   `scripts/test-map.json`, `plugins/openspec/hooks/machine-probe.mjs`,
