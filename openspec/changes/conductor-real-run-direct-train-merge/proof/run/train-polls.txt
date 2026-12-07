@@ -1,0 +1,21 @@
+00:35:23 prs []
+00:35:23 ls-remote 
+00:35:28 prs []
+00:35:28 ls-remote 
+00:35:32 prs []
+00:35:32 ls-remote 
+00:35:37 prs []
+00:35:37 ls-remote 
+00:35:45 prs []
+00:35:45 ls-remote 
+00:36:17 prs []
+00:36:17 ls-remote 
+00:36:48 prs []
+00:36:48 ls-remote 
+00:37:20 prs []
+00:37:20 ls-remote 
+00:37:51 prs [{"autoMergeRequest":null,"headRefName":"train/1","headRefOid":"34c91d5708cf6315249aa8e803560ec48e176547","mergeStateStatus":"CLEAN","number":2,"state":"OPEN"}]
+00:37:51 ls-remote 34c91d5708cf6315249aa8e803560ec48e176547	refs/heads/train/1 
+00:38:23 prs [{"autoMergeRequest":null,"headRefName":"train/1","headRefOid":"34c91d5708cf6315249aa8e803560ec48e176547","mergeStateStatus":"UNKNOWN","number":2,"state":"MERGED"}]
+00:38:23 ls-remote 
+00:38:23 done

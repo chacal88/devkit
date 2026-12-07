@@ -26,8 +26,8 @@ export type PanelsRoadmap = {
   rounds: PanelsRound[]
   groups: PanelsGroups
 }
-/** The board: every valid roadmap, `default` first, and the invalid roadmap files by path. */
-export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[] }
+/** The board: every valid roadmap, `default` first, the invalid roadmap files by path, and the rows of the unfinished changes no roadmap lists (`outside`, drawn as in-progress lines). */
+export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[]; outside: PanelsInProgress[] }
 /** One change of `change-loop.mjs state --change <id>` (version 1): its state and reason, its stage, phase, worktree root and branch, its stages (`null` when they cannot be read) and each stage's result (`null` when the state carries none: a board row, or an older devkit-openspec). */
 export type PanelsState = {
   change: string

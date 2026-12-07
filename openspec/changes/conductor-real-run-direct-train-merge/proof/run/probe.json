@@ -1,0 +1,17 @@
+{
+ "result": {
+  "subtype": "success",
+  "is_error": false,
+  "result": "ok",
+  "terminal_reason": "completed",
+  "api_error_status": null,
+  "duration_ms": 2776
+ },
+ "init_plugins": [
+  "typescript-lsp",
+  "code-review",
+  "commit-commands",
+  "atlassian",
+  "genesi"
+ ]
+}

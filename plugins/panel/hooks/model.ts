@@ -1,5 +1,5 @@
 // The new pane's model (coordination-panels D-3, D-13): the parsers of what it reads, version 1 and tolerant of missing fields (the
-// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), who acts, the stage count and marks, and the figures for the whole project. Pure.
+// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), the board's `outside` rows (the changes no roadmap lists), who acts, the stage count and marks, and the figures for the whole project. Pure.
 
 import type { PanelsBoard, PanelsGroups, PanelsInProgress, PanelsRoadmap, PanelsRound, PanelsStageResult, PanelsState } from '../types'
 
@@ -109,7 +109,7 @@ export const parseBoard = (stdout: string): Parsed<Board> => {
       groups: groupsOf(r.groups),
     }),
   )
-  return { isRead: true, value: { roadmaps, invalid: strings(read.value.invalid) } }
+  return { isRead: true, value: { roadmaps, invalid: strings(read.value.invalid), outside: inProgressOf(read.value.outside) } }
 }
 
 /** `change-loop.mjs state --change <id>` (version 1): its one entry, `changes[0]`. */
@@ -176,6 +176,23 @@ export const boardCounts = (board: Board, states: Readonly<Record<string, StateE
   const idsOf = (pick: (r: Board['roadmaps'][number]) => readonly { id: string }[]): Set<string> => new Set(board.roadmaps.flatMap(r => pick(r).map(l => l.id)))
   const working = [...idsOf(r => r.groups.inProgress)].filter(id => !owed.has(id)).length
   return { delivered: archivedSum(board), working, forYou: owed.size, inLine: idsOf(r => r.groups.ready).size, afterAnother: idsOf(r => r.groups.waiting).size }
+}
+
+/**
+ * The who-owes line's figures: `boardCounts`' forYou and working, plus each outside row (an id once, none already in a board's in-progress
+ * or stuck group): an archived one adds nothing, one waiting for the owner adds to `you`, any other (running, never read, on another machine) to `agents`.
+ */
+export const owesCounts = (board: Board, states: Readonly<Record<string, StateEntry>>): { you: number; agents: number } => {
+  const c = boardCounts(board, states)
+  const onBoards = new Set(board.roadmaps.flatMap(r => [...r.groups.inProgress, ...r.groups.stuck].map(l => l.id)))
+  let you = c.forYou
+  let agents = c.working
+  for (const id of new Set(board.outside.map(l => l.id))) {
+    if (onBoards.has(id) || states[id]?.state === 'archived') continue
+    if (whoActs(states[id]) === 'owner') you += 1
+    else agents += 1
+  }
+  return { you, agents }
 }
 
 /** The first `n` ids, and how many more there are. */
