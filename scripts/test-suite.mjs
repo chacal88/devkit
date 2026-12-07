@@ -17,6 +17,7 @@
 // of the map's `scanners`. `--direct`, given with `--own-files`, is the phase gates' tier (ADR 0037 decision 5): an own file whose
 // exact key has a `direct` entry of the map selects only those tests, and every other own path takes the rule it takes without it; a
 // `tier: direct` line comes before the selected lines. Without `--own-files`, nothing of this runs and the map is never read.
+// A run that selects a file of NESTING_FILES (one that runs the suite again inside its TMPDIR) under a folder over nestedTmpLimit prints one `nested run root:` line and runs on unchanged.
 // `DEVKIT_TRAIN_REPORT_DIR`, when set, names a folder that gets `test-suite-<pid>.json`, each failing test's file, name and error, with each failing file's TAP (train-failure-record D-2); no test file sees the variable.
 // `DEVKIT_TEST_CONCURRENCY` (a whole number from 1) is a ceiling on the files at once: a conducted roadmap run sets it through `roadmap-loop.mjs test-run` (helper-conductor D-25); any other value is ignored.
 // Exit codes: 0 green, or no test selected; 1 a failed file (a named file, or a selected one of --own-files, where a name or skip pattern leaves no
@@ -480,7 +481,12 @@ function removeTree(path) {
 
 // The longest run root, in bytes: the socket limit less the socket tail and the file's place (a slash and at least two digits).
 export function runRootLimit(fileCount) {
-  return SOCKET_PATH_MAX_BYTES - SOCKET_TAIL_BYTES - (1 + Math.max(2, String(fileCount - 1).length));
+  return SOCKET_PATH_MAX_BYTES - SOCKET_TAIL_BYTES - placeBytes(fileCount);
+}
+
+// The bytes of a file's place under the run root, its slash included: at least two digits.
+export function placeBytes(fileCount) {
+  return 1 + Math.max(2, String(fileCount - 1).length);
 }
 
 // The bytes of a run root made under the real path `realBase` (bytes, not characters): the one place that adds its name.
@@ -491,6 +497,29 @@ export function runRootBytes(realBase) {
 // Whether a run root made under the real path `realBase` fits `limit` (runRootLimit of the file count).
 export function runRootFits(realBase, limit) {
   return runRootBytes(realBase) <= limit;
+}
+
+export const NESTED_BASE_BYTES = 16; // /devkit-b-XXXXXX: the base start() of plugins/openspec/hooks/test-suite.test.mjs gives a nested run
+export const NESTED_RUN_ROOT_BYTES = NESTED_BASE_BYTES + RUN_ROOT_NAME_BYTES; // 36: what a nested run adds under a file's TMPDIR before its own place
+export const NESTING_FILES = ['plugins/openspec/hooks/test-suite.test.mjs']; // the suite files that run the suite again inside their TMPDIR
+
+// The longest real folder, in bytes, whose run root leaves room for a nested run root: the nested run's limit is runRootLimit(1) (a nested tree holds fewer than 101 files).
+export function nestedTmpLimit(fileCount) {
+  return runRootLimit(1) - NESTED_RUN_ROOT_BYTES - placeBytes(fileCount) - RUN_ROOT_NAME_BYTES;
+}
+
+// Whether a run root made under the real path `realBase` leaves room for a nested run root (bytes, not characters).
+export function nestedRunRootFits(realBase, fileCount) {
+  return Buffer.byteLength(realBase) <= nestedTmpLimit(fileCount);
+}
+
+// The one warning line of a run that chose a file of NESTING_FILES under a folder too long for its nested run roots, else null.
+export function nestedRunRootLine({ runRoot, chosen, fileCount }) {
+  const nesting = NESTING_FILES.filter((file) => chosen.includes(file));
+  const folder = dirname(runRoot);
+  if (nesting.length === 0 || nestedRunRootFits(folder, fileCount)) return null;
+  const max = nestedTmpLimit(fileCount);
+  return `nested run root: TMPDIR ${folder} takes ${Buffer.byteLength(folder)} bytes, over ${max}, so the run roots ${nesting.join(', ')} makes inside its TMPDIR would put Unix socket paths over ${SOCKET_PATH_MAX_BYTES} bytes; shorten TMPDIR to ${max} bytes or fewer`;
 }
 
 function failure(shown, error) {
@@ -791,6 +820,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   let options;
   let order;
   let made;
+  let nested = null;
   let selection = null;
   let tier = 'full';
   let judgedFiles = new Set();
@@ -838,6 +868,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
       .map((file) => ({ file, place: files.indexOf(file), size: statSync(join(root, file)).size }))
       .sort((a, b) => b.size - a.size || (a.file < b.file ? -1 : 1));
     made = makeRunRoot({ tmp: tmpdir(), short, limit: runRootLimit(files.length) });
+    nested = nestedRunRootLine({ runRoot: made.runRoot, chosen, fileCount: files.length });
   } catch (error) {
     if (!(error instanceof UsageError)) throw error;
     process.stderr.write(`${error.message}\n${USAGE}\n`);
@@ -846,6 +877,7 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
 
   const { runRoot, line } = made;
   if (line) process.stdout.write(`${line}\n`);
+  if (nested) process.stdout.write(`${nested}\n`);
   if (selection) process.stdout.write(`${selectionLines(selection, tier).join('\n')}\n`);
   const running = new Map(); // file -> child
   const state = { signal: null };

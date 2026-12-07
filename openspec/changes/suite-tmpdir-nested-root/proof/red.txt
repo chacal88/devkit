@@ -1,0 +1,110 @@
+# env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^suite-tmpdir-nested-root " plugins/openspec/hooks/test-suite.test.mjs at b4af80aac2be1bf328e35a9494bc57cb388068f1 (working tree, before the script change)
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✖ suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file's own nested runs take (3.965886ms)
+✖ suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts (4.214604ms)
+✖ suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, its bytes, the limit and shorten TMPDIR, only for a long folder with a nesting file (0.672651ms)
+✖ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (203.043248ms)
+✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line (2.447861ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.635663
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/test-suite.test.mjs:855:1
+✖ suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file's own nested runs take (3.965886ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  undefined !== 16
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:856:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 16,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:868:1
+✖ suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts (4.214604ms)
+  TypeError: suiteScript.nestedRunRootFits is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:870:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at plugins/openspec/hooks/test-suite.test.mjs:879:1
+✖ suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, its bytes, the limit and shorten TMPDIR, only for a long folder with a nesting file (0.672651ms)
+  TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:880:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at plugins/openspec/hooks/test-suite.test.mjs:898:1
+✖ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (203.043248ms)
+  AssertionError [ERR_ASSERTION]: start plugins/openspec/hooks/a.test.mjs
+  start plugins/openspec/hooks/test-suite.test.mjs
+  === plugins/openspec/hooks/a.test.mjs
+  ✔ suite-speed probe passes (0.750329ms)
+  ℹ tests 1
+  ℹ suites 0
+  ℹ pass 1
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 68.058036
+  === plugins/openspec/hooks/a.test.mjs: pass 0.1s
+  === plugins/openspec/hooks/test-suite.test.mjs
+  ✔ suite-speed probe passes (0.754466ms)
+  ℹ tests 1
+  ℹ suites 0
+  ℹ pass 1
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 71.200338
+  === plugins/openspec/hooks/test-suite.test.mjs: pass 0.1s
+  pass 0.1s plugins/openspec/hooks/a.test.mjs
+  pass 0.1s plugins/openspec/hooks/test-suite.test.mjs
+  suite: 2 files, 2 tests, 2 pass, 0 fail, 0.1s, concurrency 6
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:907:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/test-suite.test.mjs:918:1
+✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line (2.447861ms)
+  TypeError: suiteScript.nestedTmpLimit is not a function
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:922:47)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+=== plugins/openspec/hooks/test-suite.test.mjs: FAIL 0.4s
+FAIL 0.4s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 5 tests, 0 pass, 5 fail, 0.4s, concurrency 3
+# exit 1

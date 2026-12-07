@@ -1,0 +1,107 @@
+$ grep -n "runRootLines\|startsWith('run root: ')" plugins/openspec/hooks/test-suite.test.mjs
+119:const runRootLines = (out) => out.stdout.split('\n').filter((line) => line.startsWith('run root: '));
+403:  assert.ok(runRootLines(out).length <= 1, 'at most one run root line');
+672:  assert.equal(runRootLines(out).length, 1, out.stdout);
+686:  const lines = runRootLines(out);
+767:  assert.ok(made.line && made.line.startsWith('run root: '), String(made.line));
+842:    assert.deepEqual(runRootLines(out), [], 'the fits branch prints no run root line');
+
+$ grep -rn 'test-suite${TEST_EXT}\|hooks/test-suite.test.mjs'"'"'' plugins/openspec/hooks/*.mjs
+plugins/openspec/hooks/test-suite.test.mjs:190:  assert.ok(listed.includes(`${HOOKS}/test-suite${TEST_EXT}`), 'this file is in the suite');
+plugins/openspec/hooks/test-suite.test.mjs:1295:  assert.ok(entry.includes(`${HOOKS}/test-suite${TEST_EXT}`), 'the script entry holds its own test');
+plugins/openspec/hooks/test-suite.test.mjs:2226:  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
+plugins/openspec/hooks/test-suite.test.mjs:2456:  const self = `${HOOKS}/test-suite${TEST_EXT}`;
+
+$ grep -rln 'test-suite.mjs' plugins scripts --include=*.mjs | grep -v '\.test\.mjs$'
+plugins/openspec/hooks/test-fixtures.mjs
+plugins/openspec/hooks/delivery-train-fixtures.mjs
+scripts/test-suite.mjs
+scripts/test-suite-ran.mjs
+scripts/test-suite-failed.mjs
+
+$ grep -rn 'CONTRIBUTING' plugins/openspec/hooks/*.test.mjs
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:454:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'])));
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1227:const SHIPPED_ROOTS = ['plugins', 'docs', 'openspec/schemas', 'openspec/config.yaml', 'CONTRIBUTING.md', 'README.md'];
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:135:    proposal(['CONTRIBUTING.md'], { answer: 'approved', applied: true }),
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:141:    { n: 1, targets: ['CONTRIBUTING.md'], kind: 'process-friction', answer: 'approved', applied: true },
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:341:    'uncommitted file': ({ t }) => { t.gh.set(ARCHIVE_PRS, { stdout: [archivePrJson({ headRefOid: head(t.root) })] }); put(t.root, { 'CONTRIBUTING.md': 'dirty\n' }); },
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:357:    'local ahead of the PR head': (t) => { put(t.root, { 'CONTRIBUTING.md': 'newer\n' }); commitAll(t.root, 'more'); },
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:358:    'uncommitted file': (t) => put(t.root, { 'CONTRIBUTING.md': 'dirty\n' }),
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:395:  for (const arrange of [(t) => { put(t.root, { 'CONTRIBUTING.md': 'newer\n' }); commitAll(t.root, 'more'); }, (t) => put(t.root, { 'CONTRIBUTING.md': 'dirty\n' })]) {
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:406:const UNNAMED = { 'CONTRIBUTING.md': 'new\n', 'src/other.ts': 'o\n' };
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:411:    'local ahead of the PR head': (t) => { put(t.root, { 'CONTRIBUTING.md': 'newer\n' }); commitAll(t.root, 'more'); },
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:434:  put(ahead.root, { 'CONTRIBUTING.md': 'newer\n' });
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:447:  const t = onArchiveBranch({ proposals: [proposal(['CONTRIBUTING.md'])] });
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:452:  const on = onArchiveBranch({ proposals: [proposal(['CONTRIBUTING.md'])] });
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:567:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'], { answer: 'approved' })));
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:653:    ['an approved proposal\'s path', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n' }],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:654:    ['./CONTRIBUTING.md against CONTRIBUTING.md', ['./CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n' }],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:655:    ['a regression gate naming both files', ['CONTRIBUTING.md', 'plugins/openspec/hooks/guard.test.mjs'], { 'CONTRIBUTING.md': 'n\n', 'plugins/openspec/hooks/guard.test.mjs': 't\n' }],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:657:    ['the release files', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'plugins/openspec/.claude-plugin/plugin.json': '{}\n', 'plugins/core/.claude-plugin/plugin.json': '{}\n', '.claude-plugin/marketplace.json': '{}\n', 'CHANGELOG.md': 'c\n', 'docs/catalog.md': 'g\n' }],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:658:    ['openspec/changes/** and the roadmap', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'openspec/roadmap.md': ticked, 'openspec/changes/other/notes.md': 'o\n' }],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:669:    ['a file named by no proposal', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'src/other.ts': 'o\n' }, ['src/other.ts']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:670:    ['a regression-gate test the proposal did not name', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'plugins/openspec/hooks/guard.test.mjs': 't\n' }, ['plugins/openspec/hooks/guard.test.mjs']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:672:    ['a path a target only prefixes', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'CONTRIBUTING.md.bak': 'b\n' }, ['CONTRIBUTING.md.bak']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:674:    ['openspec/config.yaml, which needs a named approved proposal', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'openspec/config.yaml': 'schema: devkit-lite\nship:\n  devkit-lite: merge\n# edited\n' }, ['openspec/config.yaml']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:675:    ['a file under openspec/schemas/', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'openspec/schemas/devkit/schema.yaml': 's\n' }, ['openspec/schemas/devkit/schema.yaml']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:676:    ['any other file under openspec/', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'openspec/other.md': 'o\n' }, ['openspec/other.md']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:677:    ['a plugin.json lookalike that is not a pack manifest', ['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', 'plugins/a/b/.claude-plugin/plugin.json': '{}\n' }, ['plugins/a/b/.claude-plugin/plugin.json']],
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:702:  const ok = approvedBy(['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', [DELTA]: 'd\n', 'openspec/specs/cap/spec.md': 'c\n' });
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:709:    const t = approvedBy(['CONTRIBUTING.md'], { 'CONTRIBUTING.md': 'n\n', [DELTA]: 'd\n', 'openspec/specs/cap/spec.md': 'c\n', ...extra });
+plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:733:  const dirty = onArchiveBranch({ files: { 'CONTRIBUTING.md': 'n\n' } });
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1163:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'], { answer: 'approved' })));
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1168:  const unticked = onArchiveBranch({ files: { 'CONTRIBUTING.md': 'new\n', 'openspec/roadmap.md': '## Round 3\n- [ ] feat\n' } });
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:1179:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'])));
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:137:  put(t.root, { 'openspec/roadmap.md': '## Round 3\n- [ ] feat\n', 'CONTRIBUTING.md': 'old\n' });
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:150:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md']), proposal(['docs/extra.md'])));
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:154:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'], { answer: 'approved' }), proposal(['docs/extra.md'], { answer: 'rejected: not now' })));
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:164:  assert.deepEqual(n.proposals.map((p) => p.targets), [['CONTRIBUTING.md']], 'only the approved one');
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:165:  put(t.root, { 'CONTRIBUTING.md': 'new\n' });
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:195:  put(t.root, { 'openspec/roadmap.md': '## Round 3\n- [ ] feat\n', 'CONTRIBUTING.md': 'old\n' });
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:204:  writeRetro(t, retroMd(proposal(['CONTRIBUTING.md'], { answer: 'approved' })));
+plugins/openspec/hooks/deliver-check-cli.test.mjs:669:  for (const file of [['docs', 'openspec-flow.md'], ['CONTRIBUTING.md'], ['plugins', 'core', 'skills', 'review-change', 'SKILL.md']]) {
+plugins/openspec/hooks/deliver-check-cli.test.mjs:673:  assert.match(textOf('CONTRIBUTING.md'), /own files/, 'CONTRIBUTING names the own files');
+plugins/openspec/hooks/deliver-check-cli.test.mjs:1416:test('AC-8 release-ready: every pack version matches its marketplace entry, the doc pin names the devkit-openspec version and CONTRIBUTING holds the tag rule', () => {
+plugins/openspec/hooks/deliver-check-cli.test.mjs:1428:  const contributing = readFileSync(join(repo, 'CONTRIBUTING.md'), 'utf8');
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:1010:test('delivery-train docs: the post-merge section and CONTRIBUTING say what a merged train delivers and how a release rides it', () => {
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:1023:  const contributing = repoFile('CONTRIBUTING.md');
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs:1029:  ]) assert.match(contributing, re, `CONTRIBUTING names ${what}`);
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:3:// Layer: the text of `CONTRIBUTING.md` and the two plugin `tasks.md` templates (devkit and devkit-lite).
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:18:export const CONTRIBUTING_PHRASES = [
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:38:  'CONTRIBUTING.md',
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:46:test('forced-failure-recipe AC-1 CONTRIBUTING.md states the recipe and that chmod and chflags do not force a failure', () => {
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:47:  const paragraphs = read('CONTRIBUTING.md').split(/\n[ \t]*\n/).filter((paragraph) => paragraph.includes(KEY));
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:49:  assert.deepEqual(missingPhrases(paragraphs[0], CONTRIBUTING_PHRASES), []);
+plugins/openspec/hooks/forced-failure-recipe.test.mjs:65:  for (const phrases of [CONTRIBUTING_PHRASES, TEMPLATE_PHRASES]) {
+plugins/openspec/hooks/guard.test.mjs:467:  assert.equal(edit(root, 'CONTRIBUTING.md').code, 0, 'merge readiness does not gate product files here');
+plugins/openspec/hooks/guard.test.mjs:487:  for (const f of [['README.md'], ['docs', 'openspec-flow.md'], ['openspec', 'config.yaml'], ['CONTRIBUTING.md']]) {
+plugins/openspec/hooks/guard.test.mjs:618:  for (const f of [['README.md'], ['docs', 'openspec-flow.md'], ['openspec', 'config.yaml'], ['CONTRIBUTING.md']]) {
+plugins/openspec/hooks/guard.test.mjs:1372:  assert.deepEqual(offenders, [], 'blank GITHUB_HEAD_REF next to DEVKIT_BRANCH (CONTRIBUTING.md, testing rules)');
+plugins/openspec/hooks/release-merge.test.mjs:376:test('release-merge-manifest-fields AC-7 the flow page and CONTRIBUTING state the field rule', () => {
+plugins/openspec/hooks/release-merge.test.mjs:386:  const contributing = readFileSync(join(repo, 'CONTRIBUTING.md'), 'utf8');
+plugins/openspec/hooks/release-note.test.mjs:1167:  await t.test('documents: CONTRIBUTING step 5, the config and the flow page', () => {
+plugins/openspec/hooks/release-note.test.mjs:1168:    const contributing = repoText('CONTRIBUTING.md');
+plugins/openspec/hooks/release-tags.test.mjs:605:test('release-tags 4: CONTRIBUTING and the flow page describe the key and the step', () => {
+plugins/openspec/hooks/release-tags.test.mjs:606:  const contributing = repoText('CONTRIBUTING.md');
+plugins/openspec/hooks/release-tags.test.mjs:608:  assert.ok(step5.length > 0, 'CONTRIBUTING has step 5');
+plugins/openspec/hooks/test-suite.test.mjs:61:// test (CONTRIBUTING.md). A test that needs one sets it on purpose.
+plugins/openspec/hooks/test-suite.test.mjs:585:  for (const doc of ['CLAUDE.md', 'CONTRIBUTING.md', 'plugins/openspec/README.md', 'openspec/config.yaml']) {
+plugins/openspec/hooks/test-suite.test.mjs:606:// Invariant: CLAUDE.md and CONTRIBUTING.md state the time the suite measured on an idle 8-core machine, not the old
+plugins/openspec/hooks/test-suite.test.mjs:614:test('suite-speed AC-8 CLAUDE.md and CONTRIBUTING.md state the measured time', () => {
+plugins/openspec/hooks/test-suite.test.mjs:616:  const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+plugins/openspec/hooks/test-suite.test.mjs:617:  for (const [doc, text] of [['CLAUDE.md', claude], ['CONTRIBUTING.md', contributing]]) {
+plugins/openspec/hooks/test-suite.test.mjs:623:  assert.ok(contributing.includes(ONE_COMMAND), `CONTRIBUTING.md does not hold ${ONE_COMMAND}`);
+plugins/openspec/hooks/test-suite.test.mjs:626:  assert.match(paragraph, MEASURED_AT, 'the CONTRIBUTING.md paragraph after the command block does not state the measured time');
+plugins/openspec/hooks/test-suite.test.mjs:1376:    'CONTRIBUTING.md': ['guard', 'test-suite'],
+plugins/openspec/hooks/test-suite.test.mjs:1883:// Layer: the text of CLAUDE.md, CONTRIBUTING.md and docs/openspec-flow.md. Suite: test-suite.test.mjs.
+plugins/openspec/hooks/test-suite.test.mjs:1884:test('selective-tests-by-map-2 AC-5 T-30 CLAUDE.md has the selective row after the whole one, CONTRIBUTING.md names the mode and the map, and the flow page names the project test command', () => {
+plugins/openspec/hooks/test-suite.test.mjs:1892:  const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+plugins/openspec/hooks/test-suite.test.mjs:1893:  assert.ok(contributing.includes('--own-files'), 'CONTRIBUTING.md does not name --own-files');
+plugins/openspec/hooks/test-suite.test.mjs:1894:  assert.ok(contributing.includes('scripts/test-map.json'), 'CONTRIBUTING.md does not name scripts/test-map.json');
+plugins/openspec/hooks/test-suite.test.mjs:2495:// gate's. Layer: the text of openspec/config.yaml, CLAUDE.md, CONTRIBUTING.md and docs/openspec-flow.md. Suite: test-suite.
+plugins/openspec/hooks/test-suite.test.mjs:2509:  const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
+plugins/openspec/hooks/test-suite.test.mjs:2510:  assert.ok(contributing.includes('--direct'), 'CONTRIBUTING.md does not name --direct');
+plugins/openspec/hooks/test-suite.test.mjs:2511:  assert.ok(contributing.includes('`direct`'), 'CONTRIBUTING.md does not name the direct key');
+plugins/openspec/hooks/version-pin.test.mjs:73:// Made once at module level (CONTRIBUTING: a shared fixture is never made lazily inside a test).
+plugins/openspec/hooks/version-pin.test.mjs:141:// test that made it ends, so a fixture shared by several tests is never made lazily inside the first one (CONTRIBUTING).
+
