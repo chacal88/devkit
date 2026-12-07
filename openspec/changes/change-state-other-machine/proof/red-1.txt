@@ -1,0 +1,18 @@
+# red run 1.3 (scratch worktree at d140894a plus the new test files of 9a588c5c; TMPDIR=/var/tmp/ds, concurrency 3)
+FAIL 144.6s plugins/openspec/hooks/roadmap-board.test.mjs
+FAIL 41.2s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+FAIL 108.1s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 3 files, 478 tests, 466 pass, 12 fail, 144.6s, concurrency 3
+✖ change-state-other-machine AC-1 a change whose state cannot be read has state null, and status --json still exits 0 with its other keys (1305.076208ms)
+✖ change-state-other-machine AC-1 status --json carries after its four keys each change's state, the entry state --change prints with root null (3260.169125ms)
+✖ change-state-other-machine AC-1 the probe through the injected ssh carries the other clone's state, root null (1219.1345ms)
+✖ change-state-other-machine AC-2 AC-3 an outside change open only on avel carries avel's answer for it, and null when avel is silent (2719.033417ms)
+✖ change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row's state by rowStateOf: a far row from its machine's answer, a far row with no answer or no machine null, an own row its outsideFac
+✖ change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and avel is asked once (4559.472834ms)
+✖ change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe's order (0.902792ms)
+✖ change-state-other-machine AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before (692.102041ms)
+✖ change-state-other-machine outsideJsonOf: a claim with no machine name takes the local branch and stays null (0.116ms)
+✖ change-state-other-machine rowStateOf reads the facts given as local instead of f's (0.101875ms)
+✖ change-state-other-machine rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf (0.097458ms)
+✖ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state (8022.034208ms)
+# exit 1

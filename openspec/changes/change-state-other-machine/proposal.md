@@ -7,7 +7,10 @@ consequence "the probe's object, out of scope"; [release.md](release.md); [decis
 Script: `devkit-lite`; the how is in [design.md](design.md) (D-1 to D-10, the test table) and the steps
 in [tasks.md](tasks.md). Plan base: `57d1def4` on `main` `39087e63` (train 78); no fetch was made for
 this plan. Task 1.1 merged `origin/main` `64de2284` (train 82, with `board-change-outside-roadmaps`):
-merged head `23d7bd2c`.
+merged head `23d7bd2c`. Revised on 2026-12-07 (the coordinator, as the owner's delegate, approved; the owner
+accepted the ADR's second amendment): the probe computes a state only for the changes its machine claims
+on `origin` or holds a place for (AC-1, design D-1), after the real run measured one change's state at
+about 10 s under load (the first real run, its lines kept in `proof/base-probe-timeout.txt`).
 
 ## Why
 
@@ -20,10 +23,13 @@ derives (ADR 0017 decision 1).
 
 ## What Changes
 
-- `roadmap-loop.mjs status --json` gains, per change, a `state` key after `waitsForPlace`: the entry
-  `change-loop.mjs state` prints for that change (built by the existing `stateEntries`, one call for
-  every change), with `root` null. A read that fails gives `state` null; the four other keys are
-  unchanged.
+- `roadmap-loop.mjs status --json` gains, per change, a `state` key after `waitsForPlace`. For a change
+  this machine claims on `origin` (the claim's machine is `thisMachine()`) or that is placed here (its
+  id in the `occupied` record of one of this clone's run files), it is the entry `change-loop.mjs state`
+  prints for that change (the existing `stateEntries`, one call per such change with its id), with
+  `root` null; every other change prints `state: null`, so the probe computes no state another machine
+  never asks it for. A read that fails gives that change `state` null and leaves the others; the four
+  other keys are unchanged.
 - `roadmap-loop.mjs status --board`: an in-progress row open on another machine carries, as `state`,
   the entry that machine's probe answered for the change, less `stageResults` and with `root` null;
   `null` when the machine did not answer, did not list the change, or answered with no `state` (an
@@ -56,7 +62,7 @@ additive keys or values, and an older reader or an older answer keeps today's dr
 
 ## Acceptance criteria
 
-- AC-1: `roadmap-loop.mjs status --json` prints, for each change, a `state` key holding that change's state entry as the `state` command prints it, with `root` null; a change whose state cannot be read has `state` null, and the other keys of the entry (`id`, `where`, `icon`, `waitsForPlace`) are unchanged.
+- AC-1: `roadmap-loop.mjs status --json` prints, for each change this machine claims on `origin` or that is placed here (a place held for it in one of this clone's run files), a `state` key holding that change's state entry as the `state` command prints it, with `root` null, and `state` null for every other change; a change whose state cannot be read has `state` null and leaves every other change's `state` as it is, and the other keys of each entry (`id`, `where`, `icon`, `waitsForPlace`) are unchanged.
 - AC-2: In `status --board`, an in-progress row open on another machine whose machine answered with a `state` carries that entry in its `state`; the entry has no `stageResults` and a null `root`, as a row of this clone has no `stageResults`.
 - AC-3: A row open on another machine whose machine did not answer, or answered with no `state`, has `state` null, and the board is otherwise the same as before.
 - AC-4: A row of this clone is unchanged: its `state` is still built from its own action, and no ssh probe is made for it.
@@ -71,7 +77,8 @@ None.
 
 ### Modified Capabilities
 
-- `roadmap-coordination`: one ADDED requirement, "The probe carries each change's state" (AC-1); the
+- `roadmap-coordination`: one ADDED requirement, "The probe carries the state of the changes its machine
+  holds" (AC-1, one scenario per side of its rule); the
   MODIFIED requirement "The status command prints every roadmap's board as JSON" (its text as
   `change-state-stage-results` left it, a remote row's state added, the scenario "The state entry on
   an in-progress row" no longer saying a remote row is always null, four scenarios added for AC-2 to
@@ -98,9 +105,9 @@ None.
 
 ## Impact
 
-- `plugins/openspec` (minor): `hooks/roadmap-loop.mjs` (`statusJson`, a new `probeStates`, a new
-  exported `remoteStateOf` and `rowStateOf`, `boardJsonOf`'s `stateOf`, `outsideJsonOf`'s state, the
-  import of `stateEntries`);
+- `plugins/openspec` (minor): `hooks/roadmap-loop.mjs` (`statusJson`, a new `probeStates` that selects
+  the changes this machine claims or holds a place for, a new exported `remoteStateOf` and `rowStateOf`,
+  `boardJsonOf`'s `stateOf`, `outsideJsonOf`'s state, the imports of `stateEntries` and `runIndexOf`);
   tests in `roadmap-board.test.mjs`, `roadmap-loop-upfront-check.test.mjs` and `roadmap-named.test.mjs`
   (design.md, test table). `change-loop.mjs` and `machine-probe.mjs` are not edited.
 - `plugins/panel` (minor): `hooks/roadmap-panel.ts` (`inProgressRows`, a shared line builder),
@@ -115,7 +122,9 @@ None.
   merged it at `23d7bd2c`, and its archive lands before this change's (four of this change's MODIFIED
   requirements start from its deltas). `change-state-stage-results` (archived 2026-12-06) gives
   `stageResults` and the canonical text of the JSON board requirement this plan modifies.
-  `remote-worker` (archived) gives the probe and `askMachines`.
+  `remote-worker` (archived) gives the probe and `askMachines`. Out of this change: the base's own `status
+  --json` took 81.8 s under load on this repository, past the probe's 15 s limit
+  (`proof/base-probe-timeout.txt`); that is a defect of `main`, named as a follow-up in tasks.md.
 - Decisions cited: ADR 0017 decision 1; ADR 0020 decisions 2 and 7; ADR 0042 decisions 1 and 2, its
   consequence on a remote change; ADR 0053 decision 1 (the rows carry no `stageResults`); ADR 0034
   (release note, unnumbered ADR); ADR 0036 and ADR 0037 (gates); ADR 0041 (fake git); ADR 0046 (train

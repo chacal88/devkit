@@ -20,6 +20,9 @@
     state (decision 1 below), and the line draws it (decision 3 below).
 - Owner's word: the owner accepted this amendment of ADR 0042 decision 2 on 2026-12-07, in the coordinator
   session, answering "Do you accept the amendment of decision 2 of ADR 0042?": `Aceito a emenda`.
+- Owner's word, second amendment: on 2026-12-07, in the coordinator session, the owner accepted that
+  decision 1 and its two matching consequences publish a state only for the changes the machine claims
+  on `origin` or that are placed on it, every other change printing `state: null`: `Aceito a emenda`.
 
 ## Context
 
@@ -39,10 +42,12 @@ the entry adds no SSH call and no new place to read.
 
 ## Decision
 
-1. **The probe carries each change's state.** `roadmap-loop.mjs status --json` prints, for each
-   change, a `state` key: the entry `change-loop.mjs state` prints for that change in the probe's
-   language, with `root` null, because a folder of another machine means nothing on this one. When the
-   clone's states cannot be read, every `state` is `null`; the probe's other keys print as before.
+1. **The probe carries the state of the changes it claims or holds.** `roadmap-loop.mjs status --json`
+   prints, for each change that this machine claims on `origin` or that is placed here, a `state` key:
+   the entry `change-loop.mjs state` prints for that change in the probe's language, with `root` null,
+   because a folder of another machine means nothing on this one. Every other change prints `state:
+   null`. When the clone's states cannot be read, every `state` is `null`; the probe's other keys print
+   as before.
 2. **A remote row carries its machine's answer.** In `status --board`, an in-progress row open on
    another machine carries as `state` the entry its machine's probe answered, less `stageResults` (as a
    row of this clone carries none, ADR 0053 decision 1) and with `root` null; `null` when the machine
@@ -59,10 +64,10 @@ the entry adds no SSH call and no new place to read.
 
 ## Consequences
 
-- Positive: the board and the panels show where every open change stands, on either machine, from the
+- Positive: the board and the panels show where every change in flight stands, on either machine, from the
   one derivation ADR 0017 asks for; no new process, file or SSH call is added on this machine.
-- Negative: the probe's answer grows by one entry per change, and the other machine computes each
-  change's state on every board read. Mitigated: the probe already runs `nextAction` per change; the
+- Negative: the probe's answer grows by one entry per claimed or placed change, and the other machine
+  computes each such change's state on every board read. Mitigated: the probe already runs `nextAction` per change; the
   change times `status --json` before and after on this repository against the probe's 15 s limit.
 - Negative: one change the other machine cannot read makes every state of that machine's answer `null`
   for that read (the state command fails as a whole). Accepted: the rows then draw as before, with

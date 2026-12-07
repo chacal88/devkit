@@ -3,23 +3,35 @@
 
 ## ADDED Requirements
 
-### Requirement: The probe carries each change's state
-`roadmap-loop.mjs status --json` SHALL print, for each change it lists, after `id`, `where`, `icon` and
-`waitsForPlace`, a `state` key holding the entry `change-loop.mjs state` prints for that change in the
-same language, with `root` null. When the clone's states cannot be read, each `state` SHALL be null,
-and the command SHALL still exit 0 with the other keys as before.
+### Requirement: The probe carries the state of the changes its machine holds
+`roadmap-loop.mjs status --json` SHALL print, for each change it lists, after its other keys, a `state`
+key: for a change this machine claims on `origin` or holds a place for in one of this clone's run
+files, the entry `change-loop.mjs state` prints for it with `root` null; for any other change, or one
+whose state cannot be read, null. It SHALL exit 0 with the other keys as before.
 
-#### Scenario: A change under way
-- **WHEN** `xxx` is open in a clone and `status --json --lang en` and `change-loop.mjs state --change xxx --lang en` run there
+#### Scenario: A change this machine claims
+- **WHEN** `xxx` is open in a clone with its claim on `origin` naming this machine, and `status --json --lang en` and `change-loop.mjs state --change xxx --lang en` run there
 - **THEN** `xxx`'s object holds the keys `id`, `where`, `icon`, `waitsForPlace` and `state` in that order, and `state` is the state command's entry for `xxx` with `root` null, its `stageResults` included
 
+#### Scenario: A change placed here
+- **WHEN** `xxx` is open in a clone, its claim on `origin` names another machine, and one of the clone's run files holds a place for `xxx` in its `occupied` record
+- **THEN** `xxx`'s `state` is the state command's entry for `xxx` with `root` null
+
+#### Scenario: A change no claim names
+- **WHEN** `xxx` is unfinished in a clone, no branch on `origin` claims it and no run file of the clone holds a place for it
+- **THEN** `xxx`'s `state` is null and its `where`, `icon` and `waitsForPlace` print as they did before this requirement
+
+#### Scenario: A change another machine claims
+- **WHEN** `xxx` is open in a clone, its claim on `origin` names another machine, and no run file of the clone holds a place for it
+- **THEN** `xxx`'s `state` is null and its `where`, `icon` and `waitsForPlace` print as they did before this requirement
+
 #### Scenario: A change that cannot be read
-- **WHEN** the clone holds two open changes and one of them cannot be read by the state command
-- **THEN** `status --json` exits 0, that change's `where`, `icon` and `waitsForPlace` print as they did before this requirement, and each change's `state` is null
+- **WHEN** the clone holds two open changes this machine claims and one of them cannot be read by the state command
+- **THEN** `status --json` exits 0, that change's `where`, `icon` and `waitsForPlace` print as they did before this requirement and its `state` is null, and the other change's `state` is its entry with `root` null
 
 #### Scenario: Through the probe
-- **WHEN** another machine's probe is asked over SSH for its state
-- **THEN** its answer carries each change's `state` with `root` null
+- **WHEN** another machine's probe is asked over SSH for its state, and a change open there is claimed by that machine
+- **THEN** its answer carries that change's `state` with `root` null
 
 ## MODIFIED Requirements
 
