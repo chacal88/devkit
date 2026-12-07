@@ -1,0 +1,114 @@
+<!-- devkit-stage specs result=passed attempt=1 commit=57d1def4f6a68abfe6cf6dbea63ccec45470d397 -->
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: The probe carries each change's state
+`roadmap-loop.mjs status --json` SHALL print, for each change it lists, after `id`, `where`, `icon` and
+`waitsForPlace`, a `state` key holding the entry `change-loop.mjs state` prints for that change in the
+same language, with `root` null. When the clone's states cannot be read, each `state` SHALL be null,
+and the command SHALL still exit 0 with the other keys as before.
+
+#### Scenario: A change under way
+- **WHEN** `xxx` is open in a clone and `status --json --lang en` and `change-loop.mjs state --change xxx --lang en` run there
+- **THEN** `xxx`'s object holds the keys `id`, `where`, `icon`, `waitsForPlace` and `state` in that order, and `state` is the state command's entry for `xxx` with `root` null, its `stageResults` included
+
+#### Scenario: A change that cannot be read
+- **WHEN** the clone holds two open changes and one of them cannot be read by the state command
+- **THEN** `status --json` exits 0, that change's `where`, `icon` and `waitsForPlace` print as they did before this requirement, and each change's `state` is null
+
+#### Scenario: Through the probe
+- **WHEN** another machine's probe is asked over SSH for its state
+- **THEN** its answer carries each change's `state` with `root` null
+
+## MODIFIED Requirements
+
+### Requirement: The status command prints every roadmap's board as JSON
+`roadmap-loop.mjs status --board --lang <l>` SHALL print one JSON object with `version` 1 and, per valid
+roadmap, `default` first then by name: its name, archived and total line counts, the run's places or
+null when it has no run file, its rounds with their delivered and total counts, and the groups in
+progress (each row with its state entry), ready, waiting (with the id waited for), stuck
+(with the reason) and archived. It SHALL write nothing.
+
+#### Scenario: Two roadmaps
+- **WHEN** the project has `openspec/roadmap.md` with a run file of 4 places and `openspec/roadmaps/alpha.md` with no run file, and `status --board --lang en` runs
+- **THEN** the output's `roadmaps` lists `default` with `places` 4, then `alpha` with `places` null, each with its own counts, rounds and groups, and the exit code is 0
+
+#### Scenario: The groups
+- **WHEN** a roadmap holds one change under way, one ready line, one line after a change not archived, one blocked change and two archived lines
+- **THEN** each id is in its group once, the waiting one with the id it waits for, the blocked one with the reason in the person's language, and the archived ids newest first
+
+#### Scenario: One key per field
+- **WHEN** the board of any roadmap is printed
+- **THEN** its object holds `name`, `file`, `archived` and `total` (the two counts), `places`, `rounds` and one `groups` object holding `inProgress`, `ready`, `waiting`, `stuck` and `archived` (the archived ids), and no key appears twice
+
+#### Scenario: The state entry on an in-progress row
+- **WHEN** `status --board --lang en` and `change-loop.mjs state --change a --lang en` run on the same project, `a` under way on this clone
+- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a` less its `stageResults`, which a row never carries, whichever roadmap's run file records `a`; a row whose change has no readable action carries `state` null
+
+#### Scenario: A change another roadmap's run file records
+- **WHEN** `a`'s line is on the roadmap `alpha`, which has no run file, while the default roadmap's run file records `a` (queued for a place, a declared blocked end, or an in-flight wait on GitHub)
+- **THEN** `a`'s row in `alpha`'s board carries the same state entry as the state command's for `a` less its `stageResults`, its `state`, `reason`, `stateIcon` and `title` included
+
+#### Scenario: A round with no line
+- **WHEN** a roadmap holds a round heading with no line under it
+- **THEN** that round is listed with a total of 0
+
+#### Scenario: A change open on another machine
+- **WHEN** a line's change is open only on the machine `avell`
+- **THEN** it is in the in-progress group with the machine `avell`
+
+#### Scenario: A change open on a machine that answered with its state
+- **WHEN** the machines setting lists `avel`, `aaa` is open only on `avel`, and `avel`'s probe answers with `aaa`'s `state`
+- **THEN** `aaa`'s in-progress row carries that entry less its `stageResults`, with `root` null, and `avel` was asked once for the whole board
+
+#### Scenario: A machine that did not answer
+- **WHEN** `aaa` is open only on `avel` and `avel` does not answer
+- **THEN** `aaa`'s row carries `state` null, and the board is otherwise the one printed before this scenario
+
+#### Scenario: An older probe
+- **WHEN** `avel` answers with an object whose changes carry no `state`, or whose `state` for `aaa` is null, or does not list `aaa`
+- **THEN** `aaa`'s row carries `state` null, and the text board reads `aaa`'s row as before
+
+#### Scenario: A row of this clone beside a remote one
+- **WHEN** `bbb` is under way on this clone while `avel` answers with `aaa`'s state
+- **THEN** `bbb`'s row carries the entry built from its own action, as without `avel`, and no SSH call is made for `bbb`
+
+#### Scenario: Nothing is written
+- **WHEN** `status --board` runs in a project with a run file
+- **THEN** `git status`, the run files and the list of worktrees are the same before and after
+
+#### Scenario: With the probe's flag
+- **WHEN** `status --board --json` runs
+- **THEN** it exits 3 with the usage error and prints no board
+
+#### Scenario: No roadmap
+- **WHEN** the project has no roadmap file
+- **THEN** `roadmaps` is empty and the exit code is 0
+
+### Requirement: The status board names the roadmap of a named roadmap's open change
+When a named roadmap lists an unfinished change that `openspec/roadmap.md` does not, `/devkit
+status` SHALL list it in the block its state gives (waiting for the owner, under way or blocked), on
+a line that ends by naming that roadmap, and not outside the roadmap. The line of a default
+roadmap's change SHALL be unchanged, a change no roadmap lists SHALL stay outside the roadmap with
+its text, and this rule SHALL leave `status --json` as it is.
+
+#### Scenario: A named roadmap's change under way
+- **WHEN** `openspec/roadmaps/alpha.md` lists `a1`, `a1` is open at its design stage, and the language is English
+- **THEN** the block "Under way" holds the row `a1` with the text `Design · roadmap alpha`, and no row `a1` is under "Outside the roadmap"
+
+#### Scenario: A named roadmap's change waiting for the owner
+- **WHEN** `a1` waits for the owner's plan approval
+- **THEN** its row is in the block "Waiting for you", its text the reason that block gives today followed by ` · roadmap alpha`
+
+#### Scenario: The default roadmap's change
+- **WHEN** `openspec/roadmap.md` lists `d2`, which is open, beside the named roadmap `alpha`
+- **THEN** the row of `d2` is byte for byte the row it had before this rule
+
+#### Scenario: A change no roadmap lists
+- **WHEN** an unfinished change `loose` is on no roadmap
+- **THEN** it is listed under "Outside the roadmap" with the text `not on the roadmap: <where>`, as before
+
+#### Scenario: In Portuguese
+- **WHEN** the language is pt-BR
+- **THEN** the row of `a1` ends with ` · do roadmap alpha`

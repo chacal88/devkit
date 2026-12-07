@@ -1,0 +1,110 @@
+<!-- devkit-stage proposal result=passed attempt=1 commit=57d1def4f6a68abfe6cf6dbea63ccec45470d397 -->
+# Proposal
+
+Change: `change-state-other-machine` · Date: 2026-12-06 · Owner: Kaue (chacal88) · PRD / tech spec:
+n/a (sources: [requirements.md](requirements.md), grill passed, assumptions A1 to A6; ADR 0042's
+consequence "the probe's object, out of scope"; [release.md](release.md); [decisions.md](decisions.md)).
+Script: `devkit-lite`; the how is in [design.md](design.md) (D-1 to D-10, the test table) and the steps
+in [tasks.md](tasks.md). Plan base: `57d1def4` on `main` `39087e63` (train 78); no fetch was made for
+this plan.
+
+## Why
+
+A change open only on another machine reads `open on <machine>` on the JSON board and in the panels,
+with no stage, no dots and no time, although that machine already answers a probe over SSH for every
+board read (`status --json`, remote-worker D-4 and D-6). Its answer carries the change's place in words
+and icon, not its state entry, so the board has nothing to draw from. ADR 0042 accepted the gap as "the
+probe's object, out of scope"; this change fills it with the one entry the state command already
+derives (ADR 0017 decision 1).
+
+## What Changes
+
+- `roadmap-loop.mjs status --json` gains, per change, a `state` key after `waitsForPlace`: the entry
+  `change-loop.mjs state` prints for that change (built by the existing `stateEntries`, one call for
+  every change), with `root` null. A read that fails gives `state` null; the four other keys are
+  unchanged.
+- `roadmap-loop.mjs status --board`: an in-progress row open on another machine carries, as `state`,
+  the entry that machine's probe answered for the change, less `stageResults` and with `root` null;
+  `null` when the machine did not answer, did not list the change, or answered with no `state` (an
+  older devkit-openspec). One shared rule (`rowStateOf`) gives the state of every row, so the block of
+  changes outside the roadmaps that the sibling `board-change-outside-roadmaps` adds takes it too.
+  Rows of this clone, the text board, `entriesOf` and the asking of the machines are unchanged.
+- The roadmap panel draws such a row from its own `state`: `aberta em <machine>` followed by the stage,
+  who acts, the stage count, the dots and the time, with no press and no Open row; with no state,
+  today's row. The Now box, the counts line, the owes line and the band keep reading only the states of
+  this clone's rows, so a remote row never counts as waiting for the owner.
+- A decision record, ADR [change-state-other-machine] (status `proposed`, numbered at the merge, ADR
+  0034), amends ADR 0042 decision 2 and its consequence; `decisions.md` lists it.
+- Documents: `docs/openspec-flow.md` ("Other machines", "What it reads"), `plugins/panel/README.md`
+  (lines 20 and 32), the comment of `PanelsInProgress` in `plugins/panel/types/index.d.ts`.
+- `release.md`: `devkit-openspec` minor, `devkit-panel` minor.
+
+Non-goals (requirements, Out of scope): a press, an Open link or a change panel for a change of another
+machine; any edit of the text board's row, the claim on `origin`, the `machines` setting or the way the
+probe is asked (`askMachines`, `machine-probe.mjs`); the stage results of a remote change in the
+panels; the change panel or stage detail of a remote change.
+
+The JSON board and the probe are contracts between packs (ADR 0042 decision 2); both changes are
+additive keys or values, and an older reader or an older answer keeps today's drawing (AC-3, AC-5).
+
+## Acceptance criteria
+
+- AC-1: `roadmap-loop.mjs status --json` prints, for each change, a `state` key holding that change's state entry as the `state` command prints it, with `root` null; a change whose state cannot be read has `state` null, and the other keys of the entry (`id`, `where`, `icon`, `waitsForPlace`) are unchanged.
+- AC-2: In `status --board`, an in-progress row open on another machine whose machine answered with a `state` carries that entry in its `state`; the entry has no `stageResults` and a null `root`, as a row of this clone has no `stageResults`.
+- AC-3: A row open on another machine whose machine did not answer, or answered with no `state`, has `state` null, and the board is otherwise the same as before.
+- AC-4: A row of this clone is unchanged: its `state` is still built from its own action, and no ssh probe is made for it.
+- AC-5: The pane draws a row open on another machine that carries a state with its stage title, who acts, the stage count, the dots and the time the state began, and the words `open on <machine>`; it draws no press and no Open link. With no state it draws the row of today.
+- AC-6: The Now box and the counts of who owes the owner ignore a row open on another machine.
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `roadmap-coordination`: one ADDED requirement, "The probe carries each change's state" (AC-1); the
+  MODIFIED requirement "The status command prints every roadmap's board as JSON" (its text as
+  `change-state-stage-results` left it, a remote row's state added, the scenario "The state entry on
+  an in-progress row" no longer saying a remote row is always null, four scenarios added for AC-2 to
+  AC-4); the MODIFIED requirement "The status board names the roadmap of a named roadmap's open change"
+  (its last sentence, "`status --json` SHALL be unchanged", now says that rule leaves `status --json`
+  as it is; scenarios kept).
+- `devkit-panel`: three MODIFIED requirements. "A line under In progress shows the change's stages and
+  who acts" (a remote line draws from its row's state; the scenario "Another machine" names a row with
+  no state; two scenarios added for AC-5 and AC-6); "A line under In progress and the Now box show how
+  long the change has been in its state" (a remote line's time from its row's state; the scenario "No
+  time known" names a remote row with no state; one scenario added); "A card of this clone names its
+  machine and opens its change" (the scenario "A card on another machine" names a row with no state;
+  one scenario added).
+
+## Impact
+
+- `plugins/openspec` (minor): `hooks/roadmap-loop.mjs` (`statusJson`, a new `probeStates`, a new
+  exported `remoteStateOf` and `rowStateOf`, `boardJsonOf`'s `stateOf`, the import of `stateEntries`);
+  tests in `roadmap-board.test.mjs`, `roadmap-loop-upfront-check.test.mjs` and `roadmap-named.test.mjs`
+  (design.md, test table). `change-loop.mjs` and `machine-probe.mjs` are not edited.
+- `plugins/panel` (minor): `hooks/roadmap-panel.ts` (`inProgressRows`, a shared line builder),
+  `types/index.d.ts` (a comment), a new capture `hooks/fixtures/remote-run.ts`, `README.md`, and
+  `model.test.tsx`, `screens.test.tsx`, `panel.test.tsx`. `model.ts` and `register.tsx` are read, not
+  edited (design D-5).
+- Docs: `docs/openspec-flow.md` (lines 326 and 360), the new ADR, `decisions.md`.
+- Tests: no test file is added or moved under the suite's folders, so `scripts/test-map.json` is not
+  edited; `plugins/panel/` is one prefix key of the map and covers the new fixture.
+- Dependencies: `board-change-outside-roadmaps` lands first (coordinator's order, 2026-12-06; it adds
+  the `outside` block, `outsideJsonOf` and `outsideRows`); this change merges it before its first gate
+  (task 1.1). `change-state-stage-results` (merged, archive pending) gives `stageResults` and the
+  delta text of the JSON board requirement this plan modifies. `remote-worker` (archived) gives the
+  probe and `askMachines`.
+- Decisions cited: ADR 0017 decision 1; ADR 0020 decisions 2 and 7; ADR 0042 decisions 1 and 2, its
+  consequence on a remote change; ADR 0053 decision 1 (the rows carry no `stageResults`); ADR 0034
+  (release note, unnumbered ADR); ADR 0036 and ADR 0037 (gates); ADR 0041 (fake git); ADR 0046 (train
+  head for a change that adds an ADR). New: ADR [change-state-other-machine].
+- Open decisions inherited: none.
+
+Exit criteria: the gates of tasks.md green (phase 1 `node scripts/test-suite.mjs --own-files --direct`
+and `python3 scripts/check.py`; phase 2, the evidence gate, the panel's `plugin test`, `node
+scripts/test-suite.mjs --own-files`, `python3 scripts/check.py`, `python3 scripts/gen-catalog.py
+--check` and `claude plugin validate .`); the real runs under `proof/`; `openspec validate
+change-state-other-machine --type change --strict` passes.
