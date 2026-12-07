@@ -82,7 +82,7 @@ so each stays unchanged and green.
 
 ## 1. The writer prompt's heredoc route (one phase; its gate is the evidence gate)
 
-- [ ] 1.1 Write the two new tests of the table above in
+- [x] 1.1 Write the two new tests of the table above in
   `plugins/core/skills/review-change/scripts/review-round.test.mjs`, each test name starting
   `review-writer-isolated-worktree` and carrying the `// Invariant: ... Layer: ... Suite: ...` comment of the
   table's row; before writing the AC-3 constant, build the prompt of the fixed outcome at the plan base and
@@ -90,12 +90,12 @@ so each stays unchanged and green.
   `node scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs`, output saved
   as `openspec/changes/review-writer-isolated-worktree/proof/red.txt`, fails exactly the two new tests (the
   route line is missing on both paths) and passes every other test of the file.
-- [ ] 1.2 Add the H-2 line to `writerPrompt` in `plugins/core/skills/review-change/scripts/review-round.workflow.js`,
+- [x] 1.2 Add the H-2 line to `writerPrompt` in `plugins/core/skills/review-change/scripts/review-round.workflow.js`,
   inside the rules section, with the path held once as a local (AC-1, AC-2, AC-3). Check: `node
   scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs`, output saved as
   `openspec/changes/review-writer-isolated-worktree/proof/green.txt`, passes every test of the file, the
   two new ones and every existing row of the table included.
-- [ ] 1.3 Scope check (H-3, H-4; AC-5). Check: `git diff --name-only origin/main` and `git status --short`
+- [x] 1.3 Scope check (H-3, H-4; AC-5). Check: `git diff --name-only origin/main` and `git status --short`
   list no file outside `plugins/core/skills/review-change/scripts/review-round.workflow.js`,
   `plugins/core/skills/review-change/scripts/review-round.test.mjs` and
   `openspec/changes/review-writer-isolated-worktree/` (a file a later merge of `origin/main` brought is
