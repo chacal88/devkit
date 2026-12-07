@@ -45,3 +45,24 @@ None.
 
 ## Next
 Ready to ship.
+# Review: unnumbered-adr-citation-tests, round 1
+
+Path: agents · range `bf663bf61c536e0a98399b7cb79c69569c1f110d..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | d3e9a87 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Path: agents. Re-review of code-quality-reviewer only, stale after the test-file fix 15044868; consumes no round.
+
+## Next
+Ready to ship.

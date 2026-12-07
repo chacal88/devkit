@@ -1,13 +1,12 @@
 Verdict: approved
-Commit: bf663bf61c536e0a98399b7cb79c69569c1f110d
+Commit: d3e9a870d8b3048b3a5673ee975b5e55f09ba595
 
-## Quality review — unnumbered-adr-citation-tests (round 1)
+## Quality review — unnumbered-adr-citation-tests (round 2)
 
 ### Findings
-- [nit] plugins/openspec/hooks/unnumbered-adr-citations.test.mjs:101 — A test file is skipped wholesale when it holds any `\d{4}` text, even an unrelated regex, so a slug-only pin beside one is missed; the heuristic is coarse (false negatives only, never false failures).
-- [nit] plugins/openspec/hooks/unnumbered-adr-citations.test.mjs:78 — Documents are found only through string literals; a path built by join() or a template with `${` is not seen. Acceptable, but worth one comment line stating the limit.
-- [praise] plugins/openspec/hooks/unnumbered-adr-citations.test.mjs:95 — Reuses holdsCitations, rewriteCitations and ADR_DIRS from deliver-check.mjs read-only, so the test cannot drift from the join's scope; fixtures cover each declared scenario and the repository case.
-
+- [nit] plugins/openspec/hooks/unnumbered-adr-citations.test.mjs:101 — Previous nit: whole-file exemption on any \d{4} text; now judged per test block (blocksOf, pinsSlugOnly), pinned by T7 and T8. · fixed in 15044868
+- [nit] plugins/openspec/hooks/unnumbered-adr-citations.test.mjs:78 — Previous nit: join()/template-built document paths unseen; limit now stated in the slugOnlyCitations comment and pinned by T9. · fixed in 15044868
+- [praise] plugins/openspec/hooks/unnumbered-adr-citations.test.mjs:185 — T7-T10 each fixture a limit or edge of the scan (per-block exemption, join/template limit, docs/decisions, escaped slug form) with the fixture proving the escaped form only; the test file ran 10/10 green.
 
 ### Summary
-- 2 findings (0 blocking, 0 important, 2 nit) + 1 praise; open: F1, F2; fixed: none; refuted: none
+- 2 findings (0 blocking, 0 important, 2 nit) + 1 praise; open: none; fixed: F1, F2; refuted: none
