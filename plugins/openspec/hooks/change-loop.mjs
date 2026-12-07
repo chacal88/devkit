@@ -40,9 +40,9 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
-import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, asksLiteApproval, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
+import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
 import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages, stageResultsOf } from './flow-check.mjs';
-import { collectState, buildReport, parseTasks, locateChange, approvalState, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+import { collectState, buildReport, parseTasks, locateChange, changeApproval, readsByPlan, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
 import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim, isConducted } from './run-file.mjs';
@@ -1315,7 +1315,7 @@ function triageUnsourcedOf(dir) {
 }
 
 // facts: { ctx: { id, script, root, branch, lang, filesLanguage }, flow, report (flow-check's), after, fingerprint,
-// approval (deliver-check's approvalState), tests (flow-check's readTestSettings), decisions (`decisionRecords`'s result),
+// approval (deliver-check's changeApproval), tests (flow-check's readTestSettings), decisions (`decisionRecords`'s result),
 // hasProposal, flags (the grill's classification), archiving, row
 // (delivery-row.mjs's deliveryRow result, `{ error }` when it threw, null when not read), mergeCheck ({ base, merge, record }: the merge of the
 // base the branch holds and the record of its check, `readMergeCheck`'s result; null when no merge is to be checked), place (the place facts of D-9, { machine, places,
@@ -1802,7 +1802,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     report,
     after,
     fingerprint: facts.fingerprint ?? fingerprint(found.root, facts.head ?? null),
-    approval: approvalState(dir, { release: namesReleaseTag(found.root), byPlan: isLiteApprovalFlow(flow) }),
+    approval: changeApproval(found.root, dir, { flow, release: namesReleaseTag(found.root) }),
     plan: planRevision(dir),
     tests: readTestSettings(found.root),
     decisions: decisionRecords(found.root, dir),
@@ -2119,9 +2119,8 @@ export function acceptDecisions(cwd, id, { lang = 'pt-BR' } = {}) {
   const located = locateChange(root, id);
   if (!located) throw new LoopUsageError(`unknown change ${id}`);
   const refuse = (error) => new LoopRefusal(error, render(l, 'blocked', { id, why: 'cannot-accept', error }));
-  const byPlan = asksLiteApproval(root, located.dir); // the short script's flow version 3: the plan digest, no readiness (lite-plan-approval D-7)
-  const approval = approvalState(located.dir, { byPlan });
-  if (!approval.ok) throw refuse(byPlan ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
+  const approval = changeApproval(root, located.dir); // the short script's flow version 3 reads the plan digest, no readiness (lite-plan-approval D-7)
+  if (!approval.ok) throw refuse(readsByPlan(approval) ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
   const approvalFile = join(located.dir, 'approval.md');
   const date = readValue(approvalFile, 'Date');
   if (!date) throw refuse('approval.md has no Date line');
@@ -3394,14 +3393,13 @@ const stateFor = (cwd, id, kind, ctx) => {
 export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
   const st = stateFor(cwd, id, 'approval', { env, lang, openspec, gh });
   const dir = changeFolder(st.action, id);
-  const byPlan = asksLiteApproval(st.action.root, dir); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
-  const approval = approvalState(dir, { release: namesReleaseTag(st.action.root), byPlan });
+  const approval = changeApproval(st.action.root, dir, { release: namesReleaseTag(st.action.root) }); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
   const hash = approval.readiness;
-  if (!byPlan && !hash) throw refusal('the plan has no readiness.md to approve');
+  if (!readsByPlan(approval) && !hash) throw refusal('the plan has no readiness.md to approve');
   const file = join(dir, 'approval.md');
   const earlier = existsSync(file) ? parseStageHeader(readFileSync(file, 'utf8')) : null;
   const attempt = earlier && !earlier.malformed ? earlier.attempt + 1 : 1;
-  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: byPlan ? null : hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
+  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: readsByPlan(approval) ? null : hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
   return { version: 1, change: id, recorded: 'approval', attempt };
 }
 

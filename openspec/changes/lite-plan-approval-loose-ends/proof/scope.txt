@@ -1,0 +1,12 @@
+$ git diff --name-only origin/main -- . ":(exclude)openspec/changes"
+openspec/schemas/devkit-lite/schema.yaml
+plugins/openspec/hooks/change-loop-compozy.test.mjs
+plugins/openspec/hooks/change-loop.mjs
+plugins/openspec/hooks/deliver-check-records.test.mjs
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/schemas/devkit-lite/schema.yaml
+
+$ git status --short
+?? openspec/changes/lite-plan-approval-loose-ends/proof/gate-phase-1.txt
+?? openspec/changes/lite-plan-approval-loose-ends/proof/scope.txt

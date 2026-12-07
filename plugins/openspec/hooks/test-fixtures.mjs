@@ -100,9 +100,23 @@ export function commitAll(root, message) {
 
 export const proposalWith = (ids, extra = '') => `# Proposal\n\n## Why\n\nSee AC-99 elsewhere.\n\n## Acceptance criteria\n\n${ids.map((i) => `- ${i}: something`).join('\n')}\n\n## Impact\n\nMentions AC-98.\n${extra}`;
 
+// The one way a fixture script answers and leaves (fake-gh-writes-whole), put in each script by a ${ANSWER_SOURCE} substitution:
+// the stdout answer goes out through fd 1 in a loop retried on EAGAIN, so it is whole before the exit (on a Mac a pipe takes
+// 64 KiB, and a write followed at once by an exit cuts a larger answer short); then the stderr answer, if any; then the exit.
+const ANSWER_SOURCE = String.raw`const answer = (v, code = 0, err = '') => {
+  const { writeSync } = require('node:fs');
+  const bytes = Buffer.from(typeof v === 'string' ? v : JSON.stringify(v));
+  for (let at = 0; at < bytes.length;) {
+    try { at += writeSync(1, bytes, at); } catch (e) { if (e.code !== 'EAGAIN') throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5); }
+  }
+  if (err) process.stderr.write(err);
+  process.exit(code);
+};`;
+
 const FAKE_GH = `#!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
+${ANSWER_SOURCE}
 const dir = process.env.FAKE_GH_DIR;
 const args = process.argv.slice(2);
 const apiKey = () => {
@@ -128,7 +142,7 @@ const merged = path.join(dir, 'pr-list-state-merged.json');
 const project = (o) => Object.fromEntries(fields.filter((f) => f in o).map((f) => [f, o[f]]));
 if (own && !fs.existsSync(own) && fs.existsSync(merged) && opt('--json') === 'body') {
   const hit = (JSON.parse(fs.readFileSync(merged, 'utf8')).stdout || []).find((p) => String(p.number) === args[2]);
-  if (hit) { process.stdout.write(JSON.stringify(project(hit))); process.exit(0); }
+  if (hit) answer(JSON.stringify(project(hit)));
 }
 const counter = path.join(dir, key + '.count');
 const n = (fs.existsSync(counter) ? Number(fs.readFileSync(counter, 'utf8')) : 0) + 1;
@@ -137,18 +151,14 @@ const file = [own, ...keys.flatMap((k) => [k + '.' + n + '.json', k + '.json']).
 // Like gh, answer only the JSON fields asked for: a merged-PR list carries a body only on request.
 if (args[0] === 'pr' && args[1] === 'list' && opt('--state') === 'merged' && file === merged) {
   const fx = JSON.parse(fs.readFileSync(file, 'utf8'));
-  if (Array.isArray(fx.stdout)) { process.stdout.write(JSON.stringify(fx.stdout.map(project))); process.exit(fx.exit === undefined ? 0 : fx.exit); }
+  if (Array.isArray(fx.stdout)) answer(JSON.stringify(fx.stdout.map(project)), fx.exit === undefined ? 0 : fx.exit);
 }
 if (!file) {
   process.stderr.write('fake gh: no fixture for "' + key + '" (call ' + n + '): ' + args.join(' ') + '\\n');
   process.exit(99);
 }
 const fx = JSON.parse(fs.readFileSync(file, 'utf8'));
-const finish = () => {
-  if (fx.stdout !== undefined) process.stdout.write(typeof fx.stdout === 'string' ? fx.stdout : JSON.stringify(fx.stdout));
-  if (fx.stderr) process.stderr.write(fx.stderr);
-  process.exit(fx.exit === undefined ? 0 : fx.exit);
-};
+const finish = () => answer(fx.stdout === undefined ? '' : typeof fx.stdout === 'string' ? fx.stdout : JSON.stringify(fx.stdout), fx.exit === undefined ? 0 : fx.exit, fx.stderr);
 if (fx.sleep) setTimeout(finish, fx.sleep); else finish();
 `;
 
@@ -505,6 +515,7 @@ export const TWO_PRS = 'devkit:\n  delivery:\n    model: two-prs\n    base: main
 const SIM_GH = String.raw`#!/usr/bin/env node
 const fs = require('node:fs');
 const cp = require('node:child_process');
+${ANSWER_SOURCE}
 const dir = process.env.SIM_GH_DIR;
 const origin = process.env.SIM_GH_ORIGIN;
 const args = process.argv.slice(2);
@@ -515,14 +526,7 @@ if (!args[0].startsWith('__')) fs.appendFileSync(dir + '/calls.log', JSON.string
 const ident = { GIT_AUTHOR_NAME: 'sim', GIT_AUTHOR_EMAIL: 'sim@devkit.invalid', GIT_COMMITTER_NAME: 'sim', GIT_COMMITTER_EMAIL: 'sim@devkit.invalid', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
 const git = (...a) => cp.spawnSync('git', ['--git-dir', origin, ...a], { encoding: 'utf8', env: { ...process.env, ...ident } });
 const tip = (b) => { const r = git('rev-parse', '--verify', '-q', 'refs/heads/' + b); return r.status === 0 ? r.stdout.trim() : null; };
-// The answer goes out through fd 1 in a loop, so it is whole before the exit: on a Mac a pipe takes 64 KiB, and a write followed at once by process.exit cuts a larger answer short.
-const out = (v) => {
-  const bytes = Buffer.from(typeof v === 'string' ? v : JSON.stringify(v));
-  for (let at = 0; at < bytes.length;) {
-    try { at += fs.writeSync(1, bytes, at); } catch (e) { if (e.code !== 'EAGAIN') throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5); }
-  }
-  process.exit(0);
-};
+const out = (v) => answer(v);
 const fail = (m, code) => { process.stderr.write(m + '\n'); process.exit(code || 1); };
 const opt = (n) => { const i = args.indexOf(n); return i < 0 ? null : args[i + 1]; };
 const mergeable = (p) => { const b = tip(p.base); const h = tip(p.head); if (!b || !h) return 'UNKNOWN'; return git('merge-tree', '--write-tree', b, h).status === 0 ? 'MERGEABLE' : 'CONFLICTING'; };
@@ -760,6 +764,7 @@ export function archiving(options) {
 const FAKE = `#!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
+${ANSWER_SOURCE}
 const argv = process.argv.slice(2);
 fs.appendFileSync(path.join(__dirname, 'calls.log'), JSON.stringify({ argv, cwd: process.cwd() }) + '\\n');
 const replies = JSON.parse(fs.readFileSync(path.join(__dirname, 'replies.json'), 'utf8'));
@@ -767,8 +772,7 @@ const key = argv[0] === '--version' ? '--version' : argv.slice(0, 2).join(' ');
 const loop = argv.includes('--loop') ? argv[argv.indexOf('--loop') + 1] : null;
 const r = (loop && replies[key + ' ' + loop]) || replies[key] || {};
 if (r.stderr) process.stderr.write(r.stderr);
-process.stdout.write(r.stdout === undefined ? '' : typeof r.stdout === 'string' ? r.stdout : JSON.stringify(r.stdout));
-process.exitCode = r.code === undefined ? 0 : r.code;
+answer(r.stdout === undefined ? '' : typeof r.stdout === 'string' ? r.stdout : JSON.stringify(r.stdout), r.code === undefined ? 0 : r.code);
 `;
 
 // The one helper that builds the fake `compozy` and a temporary COMPOZY_HOME (both folders from `tmpFolder`); the suites that

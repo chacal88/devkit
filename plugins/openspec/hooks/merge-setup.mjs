@@ -34,8 +34,10 @@ export const GH_TIMEOUT_MS = 60000;
 export const GH_MAX_BUFFER = 64 * 1024 * 1024;
 export function makeGh(cwd, env = process.env, timeoutMs = GH_TIMEOUT_MS) {
   return (args, opts = {}) => {
+    const key = readOnceKey(cwd, args, opts);
+    if (key !== null && readOnce.has(key)) return { ...readOnce.get(key) };
     const r = spawnSync('gh', args, { cwd, env, encoding: 'utf8', timeout: timeoutMs, maxBuffer: GH_MAX_BUFFER, ...opts });
-    return {
+    const result = {
       status: r.status,
       signal: r.signal,
       stdout: r.stdout || '',
@@ -44,7 +46,89 @@ export function makeGh(cwd, env = process.env, timeoutMs = GH_TIMEOUT_MS) {
       timedOut: r.error?.code === 'ETIMEDOUT',
       overflowed: r.error?.code === 'ENOBUFS',
     };
+    if (key !== null && result.status === 0) readOnce.set(key, { ...result });
+    return result;
   };
+}
+
+// The read-once scope (board-read-fits-pane-limit): the memo of the open scope, or null while none is open. Inside a scope the
+// runner `makeGh` returns answers a repeat of a read-only call (same arguments and input, from any directory when the call is clone-wide, else
+// from the same directory) that exited 0 from the memo;
+// a failure, a cut or any other call is made every time. Synchronous only: every `status --board` read is.
+let readOnce = null;
+
+// Runs `fn` with a read-once scope open (a nested call shares the outer memo) and returns its result; the scope the call opened
+// closes when `fn` returns or throws.
+export function withReadOnceGh(fn) {
+  const found = readOnce;
+  if (found === null) readOnce = new Map();
+  try {
+    return fn();
+  } finally {
+    readOnce = found;
+  }
+}
+
+// True while a read-once scope is open.
+export const readOnceOpen = () => readOnce !== null;
+
+// The memo key of a call, or null when the call is not remembered (no scope open, not read-only, or an option the key does not hold).
+function readOnceKey(cwd, args, opts) {
+  if (readOnce === null || !readOnlyGhCall(args)) return null;
+  if (!Object.keys(opts).every((k) => k === 'input' || k === 'timeout')) return null;
+  if (opts.input !== undefined && typeof opts.input !== 'string') return null;
+  return JSON.stringify([clonewideGhCall(args) ? null : cwd, args, opts.input ?? null]);
+}
+
+const isMethodFlag = (t) => t === '--method' || t.startsWith('--method=') || t.startsWith('-X');
+const isFieldFlag = (t) => t === '-f' || t === '-F' || t === '--field' || t === '--raw-field' || t.startsWith('-f') || t.startsWith('-F') || t.startsWith('--field=') || t.startsWith('--raw-field=');
+const isInputFlag = (t) => t === '--input' || t.startsWith('--input=');
+
+// The `name=value` fields of a `gh api` call: the token after -f, -F, --field or --raw-field, the text after `=` of --field= and
+// --raw-field=, or the rest of a glued -f.../-F... token; the name is the text before the first `=`.
+function ghFields(args) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    const t = args[i];
+    let text = null;
+    if (t === '-f' || t === '-F' || t === '--field' || t === '--raw-field') text = args[++i];
+    else if (t.startsWith('--field=')) text = t.slice('--field='.length);
+    else if (t.startsWith('--raw-field=')) text = t.slice('--raw-field='.length);
+    else if (t.startsWith('-f') || t.startsWith('-F')) text = t.slice(2);
+    if (typeof text !== 'string') continue;
+    const eq = text.indexOf('=');
+    out.push(eq < 0 ? { name: text, value: '' } : { name: text.slice(0, eq), value: text.slice(eq + 1) });
+  }
+  return out;
+}
+
+// True only for a read-only `gh` call: a GraphQL query, a REST read (no method, field or input file), or the view, list or checks
+// of pull requests without --watch or --web. Every other call, a mutation or a write included, is false.
+export function readOnlyGhCall(args) {
+  if (!Array.isArray(args) || !args.every((t) => typeof t === 'string')) return false;
+  const rest = args.slice(2);
+  if (args[0] === 'api') {
+    if (args.length < 2 || rest.some(isInputFlag) || args.slice(1).some(isMethodFlag)) return false;
+    if (args[1] === 'graphql') {
+      const queries = ghFields(rest).filter((f) => f.name === 'query');
+      return queries.length > 0 && queries.every((f) => /^(query|\{)/.test(f.value.trimStart()));
+    }
+    return !args.slice(1).some(isFieldFlag);
+  }
+  if (args[0] === 'pr') return ['view', 'list', 'checks'].includes(args[1]) && !rest.some((t) => t === '--watch' || t === '--web' || t === '-w');
+  return false;
+}
+
+// True only for a read-only call whose answer cannot depend on the checkout it runs in, so the scope keys it without the directory: a
+// `gh api` route `repos/{owner}/{repo}` or below it, a `gh pr list` without --head, and a `gh pr view` or `gh pr checks` whose first
+// argument after the verb is a pull request number. A call naming a repository (-R, --repo), a GraphQL query and every other read stay
+// per directory.
+export function clonewideGhCall(args) {
+  if (!readOnlyGhCall(args)) return false;
+  if (args.some((t) => t === '-R' || t === '--repo' || t.startsWith('--repo=') || t.startsWith('-R'))) return false;
+  if (args[0] === 'api') return /^repos\/\{owner\}\/\{repo\}(?:[/?]|$)/.test(args[1]);
+  if (args[1] === 'list') return !args.some((t) => t === '--head' || t === '-H' || t.startsWith('--head=') || t.startsWith('-H'));
+  return /^[0-9]+$/.test(args[2] ?? '');
 }
 
 // The `gh` that is never there: every call fails at once, so a read that needs GitHub reads it as silent and makes no call
