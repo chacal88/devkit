@@ -1,0 +1,189 @@
+start plugins/core/skills/review-change/scripts/review-round.test.mjs
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review round: the rules section loads and exports every name (4.840912ms)
+✔ review round: loadRules names the file when a marker or a name is missing (1.985467ms)
+✔ review round: needsVerification holds for blocking and important findings without a disposition only (0.861258ms)
+✔ review round: decide refutes at 2 of 3 with evidence, never at 1 or 0 (1.733666ms)
+✔ review round: decide counts a refutation with blank evidence and a null vote as not refuted (0.380689ms)
+✔ review round: oneLine joins lines, turns the middle dot into a dash and caps the length (0.356702ms)
+✔ review round: findingLine gives the line deliver-check reads, with and without a disposition (0.378453ms)
+✔ review round: outcomeOf approves when only nits and praise are listed (1.338575ms)
+✔ review round: outcomeOf rejects while an important or blocking finding survives (0.660677ms)
+✔ review round: outcomeOf approves when every finding is refuted and keeps the refuted line visible (0.668915ms)
+✔ review round: outcomeOf leaves a disposed previous finding neither open nor verified (0.601327ms)
+✔ review round: outcomeOf keeps declined and counts the verifiers that did not answer (0.403192ms)
+✔ review round: consensusOf is PASS only when every outcome is approved or declined and nothing failed (0.322496ms)
+✔ review round: validateArgs accepts the contract and rejects with the review input invalid prefix (1.185885ms)
+✔ review round: validateStage1 gives ids F1.. to findings without one and makes text one line (0.507107ms)
+✔ review round: validateStage1 rejects a malformed return with the review input invalid prefix (0.643454ms)
+✔ review round: every prompt starts with the worktree preamble and stage 1 says to write no file (1.065724ms)
+✔ review round: reviewerPrompt names the previous verdict file and the reviewer own range (0.323654ms)
+✔ review round: verifierPrompt holds only its finding, the range and the word refute (1.516336ms)
+✔ review round: writerPrompt holds every line verbatim and the commit line (0.456229ms)
+✔ review round: writerPrompt names the verdict the round computed on line 1 (0.632348ms)
+✔ delivery-models P15 review round: the writer is told reviews/resolution/<reviewer>.md with a verdictDir, and reviews/<reviewer>.md without one (0.601391ms)
+✔ delivery-models P15 review round: verdictDir must be a string when it is given (0.699544ms)
+✔ review round: consolidate writes the table, the counts, the consensus line and the path (2.046982ms)
+✔ review round: the script holds no module loading, clock, randomness, process or fs use, and a literal meta (0.664096ms)
+✔ review round: workflow starts every reviewer of the bench before any returns (AC-1) (46.211164ms)
+✔ review round: workflow sends exactly 6 verifier calls for a blocking and an important finding and none for the rest (AC-2) (5.823274ms)
+✔ review round: workflow votes decide each finding: two refutations, a blank one, a null (AC-2) (2.163461ms)
+✔ review round: workflow writes one prompt per reviewer with its own agent type, the lines and the commit (AC-3) (2.756852ms)
+✔ review round: workflow outcome verdict is rejected while an important stays open (AC-3) (0.854993ms)
+✔ review round: workflow reviewMd holds the verdicts, the counts, the consensus with its round and the path (AC-4) (1.390169ms)
+✔ review round: workflow resolves to the result object the skill checks (1.142239ms)
+✔ review round: workflow reports a failed stage 1 and leaves that reviewer out of the later stages (0.996421ms)
+✔ review round: workflow treats a malformed stage 1 return as a failed stage (0.884863ms)
+✔ review round: workflow reports a writer that returned null or wrote nothing (1.077393ms)
+✔ review round: workflow fails a writer whose returned verdict or commit differs from the outcome (1.202216ms)
+✔ review round: writeMismatch accepts the outcome as written and names a wrong verdict or commit (0.378405ms)
+✔ review round: VERIFIERS lives once in the rules section: verifyJobs, groupVotes, decide and the wording follow it (4.874284ms)
+✔ review round: workflow rejects invalid args with the review input invalid prefix before any agent runs (2.2482ms)
+✔ review round: cli stage1 gives one job per bench entry with its agent type and prompt (64.949576ms)
+✔ review round: cli verify makes three jobs per finding to verify and reports a reviewer without a usable block (51.636716ms)
+✔ review round: cli reads the last fenced json block of a text value (71.528423ms)
+✔ review round: cli outcomes decides from objects, text and null votes and counts the verifiers that failed (68.17946ms)
+✔ review round: cli outcomes lists a reviewer whose stage 1 is unusable as failed (63.2658ms)
+✔ review round: cli consolidate returns the consensus and the review.md section (64.354256ms)
+✔ review round: cli usage errors exit 3 with the review usage prefix (230.299992ms)
+✔ review round: cli input errors exit 3 with the review input invalid prefix (329.609259ms)
+✔ review round: cli check-file exits 0 for a file written from the outcome (53.975424ms)
+✔ review round: cli check-file exits 2 with the mismatch prefix for a missing file, line 1, line 2 and a missing refuted line (361.159744ms)
+✔ review round: cli equals the workflow for the same fixtures, except the path (AC-5) (180.451701ms)
+✔ review-writer-prompt AC-4 every command that takes args exits 3 without a head or with a 7-character one (375.673617ms)
+✔ review-writer-prompt AC-4 validateArgs and validateStage1 refuse a head that is not 40 hex (0.514613ms)
+✔ review-writer-prompt AC-4 the workflow throws before any agent runs when args have no head (0.612757ms)
+✔ review-writer-prompt AC-4 a commit that is not HEAD names both shas and fails the stage (0.328649ms)
+✔ review-writer-prompt AC-4 a padded short sha fails stage 1 on cli verify and cli outcomes, with no job and no outcome (91.342179ms)
+✔ review-writer-prompt AC-4 a padded short sha fails stage 1 on the workflow, with no verifier, no writer and no review.md (0.515007ms)
+✔ review-writer-prompt AC-4 the commit of HEAD passes on both paths (50.820748ms)
+✔ review-writer-prompt AC-5 a partial answer is refused with the matching message (0.45601ms)
+✔ review-writer-prompt AC-5 a partial answer fails its review stage on the cli, before the verify stage (806.652563ms)
+✔ review-writer-prompt AC-5 a partial answer fails its review stage on the workflow, with no verifier and no writer (2.472378ms)
+✔ review-writer-prompt AC-5 a declined reviewer that read nothing passes as declined on both paths (63.146744ms)
+✔ review-writer-prompt AC-5 read and notRead are not kept in the outcome (0.306557ms)
+✔ review-writer-prompt AC-2 the stage-1 prompt says fixed in names exactly one sha and the other form is refuted (0.428621ms)
+✔ review-writer-prompt AC-2 two shas in a disposition fail stage 1 on both paths (66.23771ms)
+✔ review-writer-prompt AC-3 the stage-1 prompt asks for git rev-parse HEAD, read, notRead and a sections without Verdict or Commit lines (0.383674ms)
+✔ review round: the stage-1 prompt tells the reviewer to run tests in the foreground and leave no background command (0.172475ms)
+✔ review-writer-prompt AC-3 the stage-1 prompt does not carry args.head (0.228256ms)
+✔ review-writer-prompt AC-3 STAGE1_SCHEMA requires both lists and describes commit and sections (0.305106ms)
+✔ review-writer-prompt AC-6 isHeaderLine and withoutHeaderLines remove plain and indented lines and nothing else (0.203248ms)
+✔ review-writer-prompt AC-6 the outcome sections hold no Verdict or Commit line, plain or indented (0.36986ms)
+✔ review-writer-prompt AC-6 the writer prompt names Verdict only on line 1 and Commit only on line 2 (0.437135ms)
+✔ review-writer-prompt AC-6 a file written from the writer prompt has one of each line and passes check-file (50.344994ms)
+✖ review-writer-isolated-worktree AC-1 AC-3 the writer prompt gives the heredoc route right after the verdict path, for every outcome (1.594394ms)
+✖ review-writer-isolated-worktree AC-2 the workflow write stage and the outcomes jobs carry the same heredoc route, with and without a preamble (60.487622ms)
+✔ review-writer-prompt AC-6 the workflow and the cli strip the same lines (59.789057ms)
+✔ review-writer-prompt AC-7 check-file exits 2 for a later Verdict line and names its line number (61.157314ms)
+✔ review-writer-prompt AC-7 check-file exits 2 for a later Commit line, also when indented (93.297943ms)
+✔ review-writer-prompt AC-7 check-file exits 0 for a file with no such line after line 2 (42.774679ms)
+✔ review-writer-prompt AC-1 cli outcomes gives one writer job per outcome, in order, equal to the workflow write calls (48.939655ms)
+✔ review-writer-prompt AC-1 a failed reviewer has no writer job (52.216909ms)
+✔ review-writer-prompt AC-1 the other keys of cli outcomes keep their shape (45.326443ms)
+✔ review-writer-prompt AC-1 writeJobs maps outcomes to jobs and gives none for none (0.366398ms)
+✔ review round: text all six reviewer agents have the Staged round paragraph (0.6725ms)
+✔ review round: text finding-verifier exists and its tools hold neither Write nor Edit (0.401705ms)
+✔ review round: text review-change names the script, the two paths and check-file (0.464745ms)
+✔ review round: text review-change holds the result-check row and runs the whole round on the agents path (0.267352ms)
+✔ review round: text review-change holds the lost-round row and drops the busy mark (0.287589ms)
+✔ review round: text the ship-change review row and the devkit skill review sentence name the Workflow tool, the agents path and the lost round (0.519533ms)
+✔ review round: text docs/openspec-flow.md has the review round section and links ADR 0008 (2.002183ms)
+✔ review-writer-prompt AC-3 text the six reviewer agents hold the same Stage 1 bullet, naming git rev-parse HEAD and no verdict line (0.802456ms)
+✔ review-writer-prompt AC-4 text the review skill and the ship-change review row fill args.head from git rev-parse HEAD (0.525774ms)
+✔ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.236193ms)
+✔ jira-entry-followups AC-1 review-round tree lists no openspec path (86.484912ms)
+✔ jira-entry-followups AC-2 review-round tree lists every path that counts (146.958665ms)
+✔ jira-entry-followups AC-2 review-round tree refuses a root it cannot read (249.778403ms)
+✔ jira-entry-followups AC-2 review-round tree resolves a relative root (116.980601ms)
+✔ jira-entry-followups AC-1 validateArgs refuses args without a dirty list (896.031003ms)
+✔ jira-entry-followups AC-1 a reviewer's uncommitted flag changes nothing (119.495391ms)
+✔ jira-entry-followups AC-2 a dirty list marks line 2 of the writer prompt on both paths, whatever the answer says (316.436493ms)
+✔ jira-entry-followups AC-1 the stage-1 prompt asks no uncommitted flag and states the rule (0.320385ms)
+✔ jira-entry-followups AC-1 the Workflow script refuses args without dirty (0.368883ms)
+✔ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (1.646558ms)
+✔ coordinator-loop-fixes AC-7 T41 validateArgs: round 3 under a limit of 3 is accepted with the owner's words (1.487206ms)
+✔ coordinator-loop-fixes AC-7 T42 validateArgs: a round past the limit and a limit that is not a whole number of 2 or more are refused (0.588079ms)
+✔ coordinator-loop-fixes AC-7 T43 the texts count to the limit: the consensus line, the deadlock sentence and both stage prompts (0.473924ms)
+✔ loop-place-and-evidence-followups AC-7 cli stage1 with an absolute answerDir gives each job its answerFile and the answer line (104.341701ms)
+✔ loop-place-and-evidence-followups AC-7 cli stage1 without answerDir gives the jobs of today, with no answerFile (43.076442ms)
+✔ loop-place-and-evidence-followups AC-7 cli stage1 exits 3 for a relative, empty or non-text answerDir (234.432337ms)
+✔ loop-place-and-evidence-followups AC-7 cli verify and outcomes with stage1Files equal the same answers inline (object file and fenced text file) (193.689431ms)
+✔ loop-place-and-evidence-followups AC-7 a missing file, an unparseable file and a reviewer missing from the map fail that reviewer review on verify and outcomes (107.944095ms)
+✔ loop-place-and-evidence-followups AC-7 cli verify and outcomes exit 3 for both stage1 and stage1Files, a relative path or a non-object map (668.544787ms)
+✔ loop-place-and-evidence-followups AC-7 the Workflow script prompts name no answer file (0.479953ms)
+✔ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (1.860851ms)
+✔ loop-place-and-evidence-followups AC-7 text each of the six reviewer agents names the stage-1 answer file (0.443417ms)
+✔ review-owner-rounds AC-1 consolidate quotes the owner's words under the Consensus line of round 3 (0.732385ms)
+✔ review-owner-rounds AC-1 the Workflow script returns the owner's line in reviewMd (52.068586ms)
+✔ review-owner-rounds AC-2 rounds 3 and 4 each quote their own words (0.562665ms)
+✔ review-owner-rounds AC-3 validateArgs refuses a round above 2 without the owner's words (0.717877ms)
+✔ review-owner-rounds AC-3 the Workflow script starts no agent without the owner's words (0.508765ms)
+✔ review-owner-rounds AC-3 every args command exits 3 without the owner's words (185.896832ms)
+✔ review-owner-rounds AC-3 the owner command reads the record and refuses a round with no words (1012.588598ms)
+✔ review-owner-rounds AC-4 rounds 1 and 2 print no owner's line and refuse an owner (0.496185ms)
+✔ review-owner-rounds AC-5 a resolution round takes and quotes the words of scope resolution (53.389985ms)
+✔ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (2.259327ms)
+✔ review-writer-text AC-1 a reviewer's own refutation of 600 characters stays whole (0.370422ms)
+✔ review-writer-text AC-2 two refuting verifiers keep their whole evidence (0.275044ms)
+✔ review-writer-text AC-3 withoutSummary leaves out a summary section and nothing else (0.552588ms)
+✔ review-writer-text AC-3 the writer prompt holds the rest of sections verbatim and not the reviewer's summary (0.211292ms)
+✔ review-writer-text AC-4 summaryLine fills every list in the outcome's order (0.32295ms)
+✔ review-writer-text AC-4 the writer prompt asks for the round's summary as the last section (0.322621ms)
+✔ review-writer-text AC-5 a blocking finding refuted with long evidence is approved, under refuted, on both paths (64.708121ms)
+✔ review-owner-rounds with review-writer-text: a round 3 quotes the owner and its writer prompt still ends on the summary (0.761566ms)
+✔ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.950324ms)
+ℹ tests 133
+ℹ suites 0
+ℹ pass 131
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8487.902952
+
+✖ failing tests:
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:970:1
+✖ review-writer-isolated-worktree AC-1 AC-3 the writer prompt gives the heredoc route right after the verdict path, for every outcome (1.594394ms)
+  AssertionError [ERR_ASSERTION]: approved reviews: the route line is not right after the verdict path line
+  + actual - expected
+  
+  + 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:'
+  - "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > openspec/changes/demo/reviews/code-quality-reviewer.md <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder."
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:985:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:',
+    expected: "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > openspec/changes/demo/reviews/code-quality-reviewer.md <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/core/skills/review-change/scripts/review-round.test.mjs:999:1
+✖ review-writer-isolated-worktree AC-2 the workflow write stage and the outcomes jobs carry the same heredoc route, with and without a preamble (60.487622ms)
+  AssertionError [ERR_ASSERTION]: workflow code-quality-reviewer preamble ""
+  + actual - expected
+  
+  + 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:'
+  - "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > openspec/changes/demo/reviews/code-quality-reviewer.md <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder."
+  
+      at file:///home/kaue/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:1022:14
+      at Array.forEach (<anonymous>)
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:1020:14)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:',
+    expected: "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > openspec/changes/demo/reviews/code-quality-reviewer.md <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.",
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: FAIL 8.6s
+FAIL 8.6s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 133 tests, 131 pass, 2 fail, 8.6s, concurrency 3

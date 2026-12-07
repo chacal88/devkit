@@ -1,0 +1,16 @@
+$ env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=<the H-2 test name> plugins/openspec/hooks/guard.test.mjs
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named (75.788834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.806042
+=== plugins/openspec/hooks/guard.test.mjs: pass 0.2s
+pass 0.2s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.2s, concurrency 3
+exit code: 0
