@@ -1,0 +1,89 @@
+// node scripts/test-suite.mjs plugins/openspec/hooks/fixture-scripts.test.mjs
+// fixture-scripts: the fixture scripts of test-fixtures.mjs answer on stdout through one whole-write helper (fake-gh-writes-whole).
+// Layer: the test fixtures (test-fixtures.mjs), read as source and run as child processes. Suite: this file, in a process of its own.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { fakeGh, simGitHub, fakeCompozy } from './test-fixtures.mjs';
+import { tmpFolder } from './test-tmp.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const MODULE = readFileSync(join(HERE, 'test-fixtures.mjs'), 'utf8');
+const big = 'x'.repeat(200 * 1024);
+
+// Each line of `text` that writes on stdout other than through the helper, as `<line>: <text>`.
+const stdoutWrites = (text) => text.split('\n').flatMap((l, i) => (l.includes('process.stdout.write') ? [`${i + 1}: ${l.trim()}`] : []));
+
+// Spawns the command, holds its stdout unread for 300 ms, then reads both streams to the end.
+function drainSlowly(command, args, env) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = [];
+    const err = [];
+    child.stdout.pause();
+    child.stdout.on('data', (b) => out.push(b));
+    child.stderr.on('data', (b) => err.push(b));
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, stdout: Buffer.concat(out), stderr: Buffer.concat(err) }));
+    setTimeout(() => child.stdout.resume(), 300);
+  });
+}
+
+// Invariant (AC-4): a stdout write outside the helper, with an exit in the same line or the next, is what cuts an answer on a Mac.
+test('fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on stdout outside the whole-write helper', () => {
+  assert.equal(stdoutWrites('process.stdout.write(x); process.exit(0);').length, 1);
+  assert.equal(stdoutWrites('process.stdout.write(x);\nprocess.exit(1);').length, 1);
+  assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
+  assert.deepEqual(stdoutWrites(MODULE), []);
+});
+
+// Invariant (AC-3): the loop is written once and every fixture script carries it.
+test('fake-gh-writes-whole AC-3 the whole-write loop is written once and every fixture script carries it', () => {
+  const count = (text, part) => text.split(part).length - 1;
+  const head = 'const answer = (v, code = 0, err = \'\') => {';
+  assert.equal(count(MODULE, 'writeSync(1,'), 1);
+  const gh = fakeGh();
+  assert.equal(count(readFileSync(join(gh.bin, 'gh-node.cjs'), 'utf8'), head), 1);
+  const sim = simGitHub({ origin: tmpFolder('devkit-fixture-scripts-') });
+  const simText = readFileSync(join(sim.dir, 'bin', 'gh'), 'utf8');
+  assert.equal(count(simText, head), 1);
+  assert.equal(count(simText, 'const out = (v) => answer(v);'), 1);
+  const c = fakeCompozy();
+  assert.equal(count(readFileSync(c.bin, 'utf8'), head), 1);
+});
+
+// Invariant (AC-1): the node fake gh hands over a large answer whole, with its code and its stderr.
+test('fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over whole through a slowly drained pipe, with its code', async () => {
+  const gh = fakeGh();
+  gh.set('pr-list-state-merged', { stdout: [{ number: 7, title: 't', body: big }] });
+  const body = await drainSlowly(join(gh.bin, 'gh'), ['pr', 'view', '7', '--json', 'body'], gh.env);
+  assert.equal(body.status, 0);
+  assert.equal(body.stdout.toString(), JSON.stringify({ body: big }));
+  const list = await drainSlowly(join(gh.bin, 'gh'), ['pr', 'list', '--state', 'merged', '--json', 'number,body'], gh.env);
+  assert.equal(list.status, 0);
+  assert.equal(list.stdout.toString(), JSON.stringify([{ number: 7, body: big }]));
+  gh.set('pr-checks', { stdout: big, stderr: 'warn\n', exit: 3, sleep: 20 });
+  const slept = await drainSlowly(process.execPath, [join(gh.bin, 'gh-node.cjs'), 'pr', 'checks', '5'], gh.env);
+  assert.equal(slept.status, 3);
+  assert.equal(slept.stdout.toString(), big);
+  assert.equal(slept.stderr.toString(), 'warn\n');
+});
+
+// Invariant (AC-2): the fake compozy hands a large answer over whole and keeps its answers and codes.
+test('fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over whole and keeps its answers and codes', async () => {
+  const c = fakeCompozy({ 'loop runs': { stdout: big, stderr: 'e', code: 3 }, 'workspace info': { stdout: { workspace: { name: 'w' } } } });
+  const env = { ...process.env, ...c.env };
+  const runs = await drainSlowly(c.bin, ['loop', 'runs'], env);
+  assert.equal(runs.status, 3);
+  assert.equal(runs.stdout.toString(), big);
+  assert.equal(runs.stderr.toString(), 'e');
+  const info = spawnSync(c.bin, ['workspace', 'info'], { env, encoding: 'utf8' });
+  assert.equal(info.status, 0);
+  assert.equal(info.stdout, '{"workspace":{"name":"w"}}');
+  const other = spawnSync(c.bin, ['other', 'call'], { env, encoding: 'utf8' });
+  assert.equal(other.status, 0);
+  assert.equal(other.stdout, '');
+});

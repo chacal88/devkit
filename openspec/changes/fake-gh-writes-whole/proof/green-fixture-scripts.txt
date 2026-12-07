@@ -1,0 +1,66 @@
+start plugins/openspec/hooks/compozy-driver.test.mjs
+start plugins/openspec/hooks/fixture-scripts.test.mjs
+=== plugins/openspec/hooks/fixture-scripts.test.mjs
+✔ fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on stdout outside the whole-write helper (3.4503ms)
+✔ fake-gh-writes-whole AC-3 the whole-write loop is written once and every fixture script carries it (3.811063ms)
+✔ fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over whole through a slowly drained pipe, with its code (935.127778ms)
+✔ fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over whole and keeps its answers and codes (388.959857ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1485.686524
+=== plugins/openspec/hooks/fixture-scripts.test.mjs: pass 1.5s
+=== plugins/openspec/hooks/compozy-driver.test.mjs
+✔ compozy-driver readiness: not-installed when the binary cannot be spawned, with its fixing command (8.013413ms)
+✔ compozy-driver readiness: daemon-stopped when the socket is absent, or a file nobody listens on (156.7351ms)
+✔ compozy-driver readiness: workspace-unknown when workspace info exits non-zero, run in the main checkout (127.688748ms)
+✔ compozy-driver readiness: kit-missing when the change loop is not in the workspace (149.520703ms)
+✔ compozy-driver readiness: ready when the binary, the daemon, the workspace and the kit are all there (139.00833ms)
+✔ compozy-driver readiness: the rows are checked in order, the first failure wins (363.430533ms)
+✔ compozy-driver readiness: the socket is $COMPOZY_HOME/daemon.sock, and ~/.compozy when unset (275.835878ms)
+✔ compozy-driver liveRuns: lists the loop run in the workspace and keeps the five live states (42.634179ms)
+✔ compozy-driver startRun: one --input per input, --no-prompt, and the run id with the web url (38.872663ms)
+✔ compozy-driver startRun: url is null when the reply has no web_url (47.372241ms)
+✔ compozy-driver startRun: a reply with no run id is an error (46.054918ms)
+✔ compozy-driver pauseRun, resumeRun and cancelRun: act on the run id in the workspace (109.605556ms)
+✔ compozy-driver pendingRequests: the count of the pending items of the workspace (66.851976ms)
+✔ compozy-driver: any other failure throws LoopUsageError with the first stderr line of the command (120.254009ms)
+✔ compozy-driver: a reply that is not JSON is an error, not an empty list (40.96877ms)
+✔ compozy-driver: the exec option replaces the process spawn, and the binary is compozy on PATH when COMPOZY_BIN is unset (0.712568ms)
+✔ compozy-driver-gaps AC-3 trainView: each train action maps to its kind, with the checker's step, key and reply (81.937479ms)
+✔ compozy-driver-gaps AC-3 trainView: a checker that prints no JSON is a LoopUsageError (34.038371ms)
+✔ compozy-driver-gaps AC-3 trainConfirm: records the handed key only for a step view, and exits 1 with the current view otherwise (60.992212ms)
+✔ compozy-driver-gaps AC-3 trainConfirm: a record changed by a concurrent step between the read and the update is not overwritten (42.296557ms)
+✔ compozy-driver-gaps AC-3 trainStep: runs detail.command exactly as given, in the main checkout, with no added flag (50.254997ms)
+✔ compozy-driver-gaps AC-3 trainStep: refuses a view whose key is not the handed one, and runs nothing (55.852858ms)
+✔ compozy-driver-gaps AC-3 trainStep: a non-zero exit with the departure's JSON reply records the failure, and the next view is blocked with it (58.092654ms)
+✔ compozy-driver-gaps AC-3 trainStep: a non-zero exit with no JSON records nothing, and the next view is the checker's own changed-nothing end (51.466604ms)
+✔ compozy-driver-gaps AC-3 trainRetry: clears the handed key and the failure (53.500203ms)
+✔ compozy-driver-gaps AC-3 train record: lives under the git common directory and writes nothing under any checkout (62.074734ms)
+✔ compozy-driver-gaps AC-3 command line: train-view, train-confirm, train-step and train-retry print their JSON and exit as the design says (63.616245ms)
+✔ compozy-driver-gaps AC-2 trainStart: one boarded change starts one run of devkit-train and says where to follow it (270.177894ms)
+✔ compozy-driver-gaps AC-2 trainStart: a reply with no url says the run id (258.293098ms)
+✔ compozy-driver-gaps AC-2 trainStart: nothing boarded starts nothing and says the checker's reply (209.731914ms)
+✔ compozy-driver-gaps AC-2 trainStart: a blocked train starts nothing and says the checker's reason (237.801767ms)
+✔ compozy-driver-gaps AC-2 trainStart: a live devkit-train run answers compozy-train-running and starts no second (260.760073ms)
+✔ compozy-driver-gaps AC-2 trainStart: kit-missing looks for the train loop and says the kit is not installed (261.7163ms)
+✔ compozy-driver-gaps AC-2 trainStart: the project gate refuses as start does, before anything is asked (51.927832ms)
+✔ compozy-driver-gaps AC-2 train-start command line: prints the start body as JSON and exits with its code (311.246501ms)
+✔ compozy-driver-gaps AC-2 messages: the three train keys exist in both languages with their placeholders (0.257762ms)
+✔ compozy-driver-gaps config: the ADRs line names the compozy-driver-gaps entry amending 0023 and 0024, and it is not the last entry (0.495764ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4374.645465
+=== plugins/openspec/hooks/compozy-driver.test.mjs: pass 4.4s
+pass 4.4s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 1.5s plugins/openspec/hooks/fixture-scripts.test.mjs
+suite: 2 files, 41 tests, 41 pass, 0 fail, 4.4s, concurrency 3
