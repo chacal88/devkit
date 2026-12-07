@@ -1,0 +1,8 @@
+# grep byPlan checks at 5b9ee3222a0950e64017b65d176afee938158d8b
+$ grep -n "byPlan:" deliver-check.mjs
+3163:  return approvalState(dir, { release, byPlan: asksPlan });
+$ grep -c byPlan change-loop.mjs
+0
+$ grep approvalState(|asksLiteApproval change-loop.mjs
+(none)
+# git diff --quiet origin/main (3 unedited tests) exit 0

@@ -133,14 +133,14 @@ unedited `deliver-check-items.test.mjs` cover it. (3) The compozy fixture reads 
 
 ## 1. The helper and its four call sites (phase 1)
 
-- [ ] 1.1 Check the map and the base: `node -e` over `scripts/test-map.json` shows `files` and `direct`
+- [x] 1.1 Check the map and the base: `node -e` over `scripts/test-map.json` shows `files` and `direct`
   keys for `plugins/openspec/hooks/deliver-check.mjs` and `plugins/openspec/hooks/change-loop.mjs`, a
   `files` key for `plugins/openspec/schemas/devkit-lite/schema.yaml`, and the three test files edited
   are suite test files (each selects itself); `openspec/schemas/devkit-lite/schema.yaml` lies outside the
   suite folders and selects nothing. Save the command and output, with `grep -n "byPlan"` of both hooks,
   in `proof/base.txt`. Check: every key is present; no map edit is needed; `git diff --quiet --
   scripts/test-map.json` exits 0.
-- [ ] 1.2 Red half of the helper test (AC-3): write the test of H-1 in
+- [x] 1.2 Red half of the helper test (AC-3): write the test of H-1 in
   `plugins/openspec/hooks/deliver-check-records.test.mjs` (invariant, layer and suite in its `//`
   header as H-1 states), then run `node scripts/test-suite.mjs
   --test-name-pattern="^lite-plan-approval-loose-ends AC-3"
@@ -148,11 +148,11 @@ unedited `deliver-check-items.test.mjs` cover it. (3) The compozy fixture reads 
   expected to fail; it is no gate. Check: the section ends `# exit 1` and the failure names
   `changeApproval` (not exported yet); `git diff -U0 -- plugins/openspec/hooks/deliver-check-records.test.mjs`
   shows added lines only.
-- [ ] 1.3 The helper and `collectState` (AC-2, AC-3): add `changeApproval` and `readsByPlan` to
+- [x] 1.3 The helper and `collectState` (AC-2, AC-3): add `changeApproval` and `readsByPlan` to
   `plugins/openspec/hooks/deliver-check.mjs` and rewrite `collectState`'s approval lines as H-1's table
   states. Check: the run of 1.2 again, saved in `proof/green-helper.txt`, ends `# exit 0`;
   `grep -n "byPlan:" plugins/openspec/hooks/deliver-check.mjs` prints one line, inside `changeApproval`.
-- [ ] 1.4 The three `change-loop.mjs` sites (AC-2, AC-3): rewrite them and the import lines and the
+- [x] 1.4 The three `change-loop.mjs` sites (AC-2, AC-3): rewrite them and the import lines and the
   comment at line 1318 as H-1 states. Check: `grep -c "byPlan" plugins/openspec/hooks/change-loop.mjs`
   prints 0; `grep -n "approvalState(\|asksLiteApproval" plugins/openspec/hooks/change-loop.mjs` prints
   nothing; `git diff --quiet origin/main --
