@@ -1,0 +1,10 @@
+$ python3 scripts/check.py --root <tree v1: grammar.ts, guard.mjs, deliver-check.mjs cut after the anchor>
+plugins/panel/hooks/grammar.ts: copy of SECTION_RE differs from plugins/openspec/hooks/deliver-check.mjs
+plugins/panel/hooks/grammar.ts: copy of TASK_RE differs from plugins/openspec/hooks/deliver-check.mjs
+plugins/panel/hooks/grammar.ts: no rule line after the `export function locateChange(root, id) {` anchor in plugins/openspec/hooks/deliver-check.mjs to compare NOT_IDS with
+$ python3 scripts/check.py --root <tree v2: grammar.ts, guard.mjs, deliver-check.mjs cut after the anchor + one newline>
+plugins/panel/hooks/grammar.ts: copy of SECTION_RE differs from plugins/openspec/hooks/deliver-check.mjs
+plugins/panel/hooks/grammar.ts: copy of TASK_RE differs from plugins/openspec/hooks/deliver-check.mjs
+plugins/panel/hooks/grammar.ts: no rule line after the `export function locateChange(root, id) {` anchor in plugins/openspec/hooks/deliver-check.mjs to compare NOT_IDS with
+v1 exit code: 1
+v2 exit code: 1
