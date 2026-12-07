@@ -65,7 +65,7 @@ canonical spec or doc is edited (D-8, D-10). Record the machine's load next to e
   inside the functions listed. Check:
   `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/flow-check.test.mjs`
   green, R1 to R7 and F1 to F4 included, its output saved to `proof/green-1.txt`.
-- [ ] 1.4 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
+- [x] 1.4 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
   green, its output saved to `proof/gate-direct.txt`, its `selected` lines naming
   `plugins/openspec/hooks/release-note.test.mjs`; AC-1, AC-2, AC-3, AC-4, AC-5.
 
