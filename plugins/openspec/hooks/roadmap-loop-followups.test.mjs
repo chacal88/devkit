@@ -44,7 +44,7 @@ test('roadmap-loop skill: every roadmap-loop command carries the person\'s langu
   assert.doesNotMatch(md, /--lang (pt-BR|en)\b/);
   assert.doesNotMatch(md, /--load-limit \d/, 'the limit is the setting, never a number');
   const lines = md.split('\n');
-  const run = lines.findIndex((l) => l.includes('roadmap-loop.mjs run'));
+  const run = lines.findIndex((l) => l.includes('roadmap-loop.mjs run') && !l.includes('--recorded')); // `run --recorded` (roadmap-run-preopens-sessions D-2) writes nothing and takes no session
   assert.ok(lines[run].includes('--session ${CLAUDE_SESSION_ID}'), 'run carries the session id');
   assert.ok(lines[run].endsWith("<<'DEVKIT_ARGS'"), 'run reads the word through a quoted heredoc');
   assert.equal(lines[run + 1], '$ARGUMENTS');
@@ -374,7 +374,8 @@ test('followups F-1 run: the arguments as typed start the run on the first call'
   doRun(run, 'roadmap 2');
   const stopped = doRun(run, 'ROADMAP stop');
   assert.equal(stopped.stdout.split('\n')[0], 'devkit-roadmap: stop');
-  assert.equal(stateOf(run).stopping, true);
+  // roadmap-run-preopens-sessions: the run holds item sessions, so it is conducted and a stop with no live claim ends it at once (D-1, D-11).
+  assert.deepEqual([stateOf(run).stopping, stateOf(run).ended.why, stateOf(run).ended.task], [false, 'stopped', null]);
   // The parser itself.
   assert.deepEqual(loopModule.parseRunInput('roadmap 2'), { kind: 'places', places: 2 });
   assert.deepEqual(loopModule.parseRunInput('roadmap'), { kind: 'places', places: 1 });
@@ -408,7 +409,7 @@ test('followups AC-8 next: start anyway starts what is held now, and a change re
   assert.deepEqual(jsonOf(first.stdout).actions.map((x) => [x.change, x.kind]), [['a', 'start'], ['b', 'start']]);
   assert.ok(!events(first.stdout).some((l) => l.includes('machine is loaded')), 'no line about the hold');
   // Invariant: a --start-anyway on a run without a session per change keeps no permission in the run file. Layer: the roadmap-loop start-anyway. Suite: roadmap-loop.
-  const UPFRONT = ['occupied', 'queued', 'anyway', 'waits', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked']; // the fields of roadmap-sessions-upfront and of the conductor (helper-conductor D-2), written empty by every run
+  const UPFRONT = ['occupied', 'queued', 'anyway', 'waits', 'task', 'ended', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes']; // the fields of roadmap-sessions-upfront, of the conductor (helper-conductor D-2) and of the item sessions (roadmap-run-preopens-sessions D-1), written empty by every run
   assert.deepEqual(Object.keys(stateOf(root)).filter((k) => k !== 'updatedAt' && !UPFRONT.includes(k)).sort(), before, 'the run file gains no field but the time of its write and the empty fields of ADR 0021');
   assert.deepEqual(stateOf(root).anyway, [], 'nothing keeps the permission');
   // Later in the same run: a and b are open, c is ready, a place is free, the load is still high, and the call has no flag.
@@ -487,7 +488,7 @@ test('followups F-1 skill: the run call takes the owner\'s arguments', () => {
   assert.doesNotMatch(start, /as the word after `roadmap`/);
   assert.match(start, /- `roadmap`: the Roadmap section below\./);
   const roadmap = sectionOf(md, '## Roadmap', '## Status');
-  assert.match(roadmap, /1\. Run the call below with the owner's arguments on standard input/);
+  assert.match(roadmap, /[Rr]un the call below with the owner's arguments on standard input/);
   assert.doesNotMatch(roadmap, /with the word after `roadmap`/);
   assert.ok(roadmap.includes("<<'DEVKIT_ARGS'\n$ARGUMENTS\nDEVKIT_ARGS"), 'the heredoc keeps $ARGUMENTS');
 });
@@ -580,7 +581,9 @@ test('followups AC-13 skill: the typed command part names the one place the owne
   const typed = sectionOf(roadmap, '### The typed command', '### A tick');
   assert.match(typed, /The session never starts a change itself, hands no stage/);
   assert.match(typed, /Ask the head line \(the roadmap's order\) as the owner's gate, one change at a time/);
-  assert.doesNotMatch(md, /wake_when_done|SendMessage|session-start|start_session/, 'no message tool and no session start');
+  // roadmap-run-preopens-sessions: the typed part and the item's part start and message sessions now; the tick part still names no message tool and no session start.
+  const tick = sectionOf(roadmap, '### A tick', '### What stays');
+  assert.doesNotMatch(tick, /wake_when_done|SendMessage|session-start|start_session/, 'the tick part: no message tool and no session start');
   const never = md.slice(md.indexOf('## Never'));
   assert.ok(never.includes('In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the tick');
 });
@@ -611,7 +614,10 @@ test('followups AC-3 run file: every field the run file holds is named in ADR 00
   const note = adr.match(/^Note \(helper-conductor, \d{4}-\d{2}-\d{2}\): .*?remove the fields (.*?), and add (.*?)\.$/m);
   assert.ok(note, 'ADR 0013 carries the Note of helper-conductor');
   const fieldsOf = (text) => [...text.matchAll(/`([A-Za-z]+)`/g)].map((m) => m[1]);
-  const [removed, added] = [fieldsOf(note[1]), fieldsOf(note[2])];
+  // The Note of roadmap-run-preopens-sessions (D-14) only adds fields: its backticked fields join the helper-conductor ones.
+  const preopen = adr.match(/^Note \(roadmap-run-preopens-sessions, \d{4}-\d{2}-\d{2}\): .*?adds the fields (.*?) to each roadmap's run file, and removes none\.$/m);
+  assert.ok(preopen, 'ADR 0013 carries the Note of roadmap-run-preopens-sessions');
+  const [removed, added] = [fieldsOf(note[1]), [...fieldsOf(note[2]), ...fieldsOf(preopen[1])]];
   assert.ok(removed.every((f) => named.includes(f)), 'the Note removes fields decision 4 names');
   const expected = [...named, ...added].filter((f, i, all) => all.indexOf(f) === i);
   assert.deepEqual(keys.filter((k) => !expected.includes(k)), [], 'every field the run file holds is named by decision 4 or its Note');
