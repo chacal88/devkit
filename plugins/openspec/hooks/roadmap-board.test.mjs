@@ -373,7 +373,7 @@ for (const shape of ['plain', 'merged']) {
 
 test('T-15 with no roadmap file roadmaps is empty and the exit code is 0', () => {
   const root = gitRepo({ config: CONFIG });
-  assert.deepEqual(board(root), { version: 1, roadmaps: [], invalid: [] });
+  assert.deepEqual(board(root), { version: 1, roadmaps: [], invalid: [], outside: [] });
 });
 
 test('T-15 with only a named roadmap its board is the one drawn', () => {
@@ -519,11 +519,18 @@ test('T-19 withDates true adds archivedOn, the archive day of each archived id, 
 // The key paths of the state entry on an in-progress row (D-22): the state command's entry, its reason an object or null.
 const STATE_PATHS = ['change', 'state', 'reason', 'stage', 'stageTitle', 'phase', 'stageIcon', 'stateIcon', 'title', 'since', 'script', 'root', 'branch', 'stages', 'stages[]']
   .map((k) => `.roadmaps[].groups.inProgress[].state.${k}`);
+const OUTSIDE_STATE_PATHS = STATE_PATHS.map((p) => p.replace('.roadmaps[].groups.inProgress[]', '.outside[]'));
+// The `outside` rows of the printed board: a row of this clone with a state and phases, one with both null, and one on another machine.
+const printedOutside = () => RL.outsideJsonOf(
+  { ...plainWorld(), unfinished: [{ id: 'off', where: 'Proposal' }, { id: 'off2', where: 'Proposal' }], outsideFacts: outsideFactsOf('off') },
+  { listed: OUT_LISTED, remote: new Map([['far', claimOf('far', 'avell')]]) },
+);
 // A board that has every path: all five groups filled, a machine and none, phases and none, places and none.
 const printedBoard = () => ({
   version: 1,
   roadmaps: [jsonOf(plainWorld(), PLAIN_LINES), jsonOf(machinesWorld(), MACHINE_LINES), jsonOf(conductedWorld(), CONDUCTED_LINES, { runExists: false })],
   invalid: ['openspec/roadmaps/Beta.md'],
+  outside: printedOutside(),
 });
 const fixtureBoard = () => {
   const m = /String\.raw`([\s\S]*)`;?\s*$/.exec(readFileSync(BOARD_FIXTURE, 'utf8'));
@@ -538,7 +545,8 @@ test('T-20 the printed board has every key path the contract names', () => {
     '.roadmaps[].groups.inProgress[].id', '.roadmaps[].groups.inProgress[].machine', '.roadmaps[].groups.inProgress[].phases',
     '.roadmaps[].groups.inProgress[].state', ...STATE_PATHS,
     '.roadmaps[].groups.ready[].id', '.roadmaps[].groups.waiting[].id', '.roadmaps[].groups.waiting[].waitsFor',
-    '.roadmaps[].groups.stuck[].id', '.roadmaps[].groups.stuck[].reason', '.roadmaps[].groups.archived[]', '.invalid[]']) {
+    '.roadmaps[].groups.stuck[].id', '.roadmaps[].groups.stuck[].reason', '.roadmaps[].groups.archived[]', '.invalid[]',
+    '.outside[].id', '.outside[].machine', '.outside[].phases', '.outside[].state', ...OUTSIDE_STATE_PATHS]) {
     assert.ok(types.has(path), path);
   }
 });
@@ -1141,5 +1149,233 @@ for (const [name, make] of [['plain', plainWorld], ['conducted', conductedWorld]
 }
 
 test('T-21 the guide names status --board and its JSON board (guard of task 1.4\'s sentence)', () => {
-  assert.match(repoText('docs', 'openspec-flow.md'), /`roadmap-loop\.mjs status --board --lang <l>` prints the same board of every roadmap as one JSON, `\{"version": 1, "roadmaps": \[\.\.\.\], "invalid": \[\.\.\.\]\}`/);
+  assert.match(repoText('docs', 'openspec-flow.md'), /`roadmap-loop\.mjs status --board --lang <l>` prints the same board of every roadmap as one JSON, `\{"version": 1, "roadmaps": \[\.\.\.\], "invalid": \[\.\.\.\], "outside": \[\.\.\.\]\}`/);
+});
+
+// ---------------------------------------------------------------- outside: the changes no roadmap lists (board-change-outside-roadmaps)
+
+// Invariant: the JSON board lists, once, every change that is unfinished in this clone, or open on another machine through its claim on `origin`,
+// and that no roadmap lists, as `outside`, each row with the keys of an in-progress row (`id`, `machine`, `phases`, `state`); it changes no text
+// line and no roadmap's groups, and an unfinished change whose next step cannot be read keeps its row with no state. Layer:
+// roadmap-loop.mjs#collectRoadmap, #boardPlaces, #outsideJsonOf (pure) and `status --board` through #main. Suite: roadmap-board.
+const OUT_LISTED = new Set(['a', 'b', 'u', 'r', 'w', 'x', 't', 'p', 'd1', 'd2', 'k']);
+const outsideFactsOf = (id, { phases = 2 } = {}) => ({ actions: { [id]: impl(id) }, stateFacts: { [id]: runFactsOf({}, id, { onRoadmap: true }) }, phases: { [id]: phases } });
+const outsideEntry = (id, lang = 'en') => CL.stateEntryOf(impl(id), runFactsOf({}, id, { onRoadmap: true }), { lang });
+const claimOf = (id, machine, placed = true) => ({ id, machine, places: null, placed });
+const noRemote = new Map();
+// A repository whose default roadmap lists ph and alpha a1; the unlisted `loose` is added by `addLoose`.
+const outsideRepo = (named = { alpha: ROUND_ONE('[ ] a1') }) => boardRepo('plain', { text: ROUND_ONE('[ ] ph'), named });
+const addLoose = (t, id = 'loose', { tasks = true, schema = 'devkit' } = {}) => {
+  const c0 = git(t.main, 'rev-parse', 'HEAD');
+  const head = (stage) => `<!-- devkit-stage ${stage} result=passed attempt=1 commit=${c0} -->\n`;
+  put(t.main, {
+    [`openspec/changes/${id}/.openspec.yaml`]: `schema: ${schema}\n`,
+    [`openspec/changes/${id}/requirements.md`]: `${head('requirements')}# requirements\n`,
+    [`openspec/changes/${id}/decisions.md`]: `${head('decisions')}# decisions\n`,
+    ...(tasks ? { [`openspec/changes/${id}/tasks.md`]: '# Tasks\n\n## 1. One\n\n- [ ] 1.1 a\n\n## 2. Two\n\n- [ ] 2.1 b\n\n## 3. Three\n\n- [ ] 3.1 c\n' } : {}),
+  });
+  commitAll(t.main, `open ${id}`);
+};
+const looseRow = { id: 'loose', machine: null, phases: null, state: null };
+// A clone of the repository's origin where another machine opens the given changes, as T-12 does.
+const openOnAvell = (t, ids) => {
+  const dir = tmpFolder('devkit-roadmap-board-outside-');
+  git(dir, 'clone', '-q', t.originDir, join(dir, 'clone'));
+  const other = realpathSync(join(dir, 'clone'));
+  mkdirSync(join(other, 'openspec', 'changes', 'archive'), { recursive: true });
+  const open = (id) => openChange(other, id, { script: 'devkit', why: 'doubt', request: `Do ${id}\n`, lang: 'en', env: cleanEnvLoop, machine: 'avell' });
+  ids.forEach(open);
+  return open;
+};
+
+test('outside O-1 status --board lists an unlisted change with its phases and the state command\'s entry', () => {
+  const t = outsideRepo();
+  addLoose(t);
+  for (const lang of ['en', 'pt-BR']) {
+    assert.deepEqual(board(t.main, lang).outside, [{ id: 'loose', machine: null, phases: 3, state: stateOfCmd(t.main, 'loose', lang) }], lang);
+  }
+});
+
+test('outside O-2 outsideJsonOf gives an unlisted change its phases and state entry', () => {
+  const f = { ...plainWorld(), outsideFacts: outsideFactsOf('off') };
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: 2, state: outsideEntry('off') }]);
+  const pt = { ...plainWorld('pt-BR'), outsideFacts: outsideFactsOf('off') };
+  assert.deepEqual(RL.outsideJsonOf(pt, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: 2, state: outsideEntry('off', 'pt-BR') }]);
+});
+
+test('outside O-2 outsideJsonOf gives a change whose facts are missing phases and state null', () => {
+  assert.deepEqual(RL.outsideJsonOf(plainWorld(), { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: null, state: null }]);
+  const noFacts = { ...plainWorld(), outsideFacts: { actions: { off: impl('off') }, stateFacts: {}, phases: {} } };
+  assert.equal(RL.outsideJsonOf(noFacts, { listed: OUT_LISTED, remote: noRemote })[0].state, null, 'an action with no facts');
+  const noAction = { ...plainWorld(), outsideFacts: { actions: {}, stateFacts: { off: runFactsOf({}, 'off', { onRoadmap: true }) }, phases: {} } };
+  assert.equal(RL.outsideJsonOf(noAction, { listed: OUT_LISTED, remote: noRemote })[0].state, null, 'facts with no action');
+});
+
+test('outside O-3 status --board prints outside [] when every unfinished change is listed', () => {
+  const t = outsideRepo();
+  put(t.main, { 'openspec/changes/ph/.openspec.yaml': 'schema: devkit\n' });
+  commitAll(t.main, 'open ph');
+  assert.deepEqual(board(t.main).outside, []);
+});
+
+test('outside O-4 status --board lists an unlisted change open only on avell with its machine, after this clone\'s rows', () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] aaa') });
+  addLoose(t);
+  openOnAvell(t, ['aaa', 'zzz']);
+  git(t.main, 'fetch', '-q', 'origin');
+  const b = board(t.main);
+  assert.deepEqual(b.outside, [{ id: 'loose', machine: null, phases: 3, state: stateOfCmd(t.main, 'loose') }, { id: 'zzz', machine: 'avell', phases: null, state: null }]);
+  assert.deepEqual(roadmapOf(b, 'default').groups.inProgress, [{ id: 'aaa', machine: 'avell', phases: null, state: null }]);
+});
+
+test('outside O-5 outsideJsonOf gives a claim with no machine machine null and leaves out a claim read with placed null', () => {
+  const remote = new Map([
+    ['zzz', claimOf('zzz', undefined, false)], ['unread', { id: 'unread', machine: 'avell', places: null, placed: null }], ['yes', claimOf('yes', 'avell')],
+  ]);
+  const f = { ...plainWorld(), outsideFacts: outsideFactsOf('off') };
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote }), [
+    { id: 'off', machine: null, phases: 2, state: outsideEntry('off') }, { id: 'yes', machine: 'avell', phases: null, state: null }, { id: 'zzz', machine: null, phases: null, state: null },
+  ]);
+});
+
+test('outside O-5 outsideJsonOf leaves out a claim of an unfinished change of this clone, its row coming from this clone', () => {
+  const f = { ...plainWorld(), unfinished: [{ id: 'off', where: 'Proposal' }, { id: 'other', where: 'x' }] };
+  const remote = new Map([['off', claimOf('off', 'avell')], ['other', claimOf('other', 'avell')], ['far', claimOf('far', 'avell')]]);
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote }).map((r) => [r.id, r.machine]), [['off', null], ['other', null], ['far', 'avell']]);
+});
+
+test('outside O-6 status --board leaves out an unlisted branch not fetched here and asks GitHub nothing for it', () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] aaa') });
+  const open = openOnAvell(t, ['zzz']);
+  git(t.main, 'fetch', '-q', 'origin');
+  open('yyy'); // its ref on origin is not current in this clone
+  const calls = [];
+  const gh = (args, ...rest) => { calls.push(args.join(' ')); return OFFLINE(args, ...rest); };
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { gh });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout).outside.map((x) => x.id), ['zzz']);
+  assert.deepEqual(calls.filter((c) => c.includes('yyy')), []);
+});
+
+test('outside O-7 status --board leaves a change alpha lists out of outside', () => {
+  const t = heldRepo();
+  addLoose(t);
+  const b = board(t.main);
+  assert.deepEqual(groupedIds(roadmapOf(b, 'alpha')), ['a1']);
+  assert.deepEqual(b.outside.map((r) => r.id), ['loose']);
+});
+
+test('outside O-8 outsideJsonOf leaves out an id the listed set holds', () => {
+  const f = { ...plainWorld(), outsideFacts: outsideFactsOf('off') };
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: new Set([...OUT_LISTED, 'off']), remote: noRemote }), []);
+  const remote = new Map([['zzz', claimOf('zzz', 'avell')]]);
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: new Set([...OUT_LISTED, 'off', 'zzz']), remote }), []);
+});
+
+test('outside O-9 status --board leaves a ticked line whose change is unfinished out of outside, the text board filing it outside', () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[x] tk') });
+  put(t.main, { 'openspec/changes/tk/.openspec.yaml': 'schema: devkit\n' });
+  commitAll(t.main, 'open tk');
+  const text = cmd(t.main, ['status', '--lang', 'en']);
+  assert.equal(text.code, 0, text.stdout + text.stderr);
+  assert.match(text.stdout, /Outside the roadmap \(the roadmap does not touch them\)\n(?: {2}.*\n)* {2}tk +ticked on the roadmap but not archived/);
+  assert.deepEqual(board(t.main).outside, []);
+});
+
+test('outside O-10 outsideJsonOf leaves out the ticked, previous-script and archived-unticked lines of the plain world', () => {
+  const f = plainWorld();
+  const ids = (listed) => RL.outsideJsonOf(f, { listed, remote: noRemote }).map((r) => r.id);
+  assert.deepEqual(ids(OUT_LISTED), ['off']);
+  assert.deepEqual(ids(new Set()), ['off'], 't, p and d2 are left out by the place, not by the listed set');
+  for (const id of ['t', 'p', 'd2']) assert.equal(placeOf(f, id).block, 'outside', id);
+});
+
+test('outside O-11 status --board survives a LoopUsageError of an unlisted change: exit 0, its row with state null, every board as with it readable', () => {
+  const t = outsideRepo();
+  addLoose(t);
+  const readable = board(t.main);
+  const openspec = openspecFailingFor(t.main, 'loose', new CL.LoopUsageError(UNREAD));
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for loose');
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const b = JSON.parse(r.stdout);
+  assert.deepEqual(b.outside, [looseRow]);
+  assert.deepEqual([b.version, b.roadmaps, b.invalid], [readable.version, readable.roadmaps, readable.invalid]);
+});
+
+test('outside O-12 status --board survives a FlowUsageError of an unlisted change', () => {
+  const t = outsideRepo();
+  const without = board(t.main);
+  addLoose(t, 'loose', { tasks: false, schema: 'no-such-schema' });
+  const e = (() => { try { CL.nextAction(t.main, 'loose', { env: cleanEnvLoop, lang: 'en' }); } catch (x) { return x; } return null; })();
+  assert.ok(e instanceof FlowUsageError, `precondition: nextAction of loose throws a FlowUsageError, got ${e}`);
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const b = JSON.parse(r.stdout);
+  assert.deepEqual(b.outside, [looseRow]);
+  assert.deepEqual([b.version, b.roadmaps, b.invalid], [without.version, without.roadmaps, without.invalid]);
+});
+
+test('outside O-13 outsideJsonOf gives an unlisted change on the previous script state null', () => {
+  const f = { ...plainWorld(), outsideFacts: { actions: {}, stateFacts: {}, phases: {} } };
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: null, state: null }]);
+});
+
+test('outside O-14 status --board stops with another error of an unlisted change\'s next action', () => {
+  const t = outsideRepo();
+  addLoose(t);
+  const openspec = openspecFailingFor(t.main, 'loose', new TypeError('injected openspec failure'));
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { openspec });
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for loose');
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).error, 'injected openspec failure', r.stdout);
+});
+
+for (const lang of ['en', 'pt-BR']) {
+  test(`outside O-15 (${lang}) boardOf prints the same text with and without outsideFacts`, () => {
+    const f = plainWorld(lang);
+    assert.equal(RL.boardOf({ ...f, outsideFacts: outsideFactsOf('off') }), RL.boardOf(f));
+  });
+}
+
+test('outside O-15 boardPlaces flags only the place of a change no named roadmap holds, and files every place as before', () => {
+  const f = heldWorld();
+  assert.equal(placeOf(f, 'loose').unlisted, true);
+  assert.equal(placeOf(f, 'loose').block, 'outside');
+  for (const id of ['d1', 'a-own', 'a-run', 'a-blk']) assert.equal(Object.hasOwn(placeOf(f, id), 'unlisted'), false, id);
+  const plain = plainWorld();
+  for (const p of RL.boardPlaces(plain)) assert.equal(Object.hasOwn(p, 'unlisted'), p.id === 'off', p.id);
+  const { unlisted, ...rest } = placeOf(plain, 'off');
+  assert.deepEqual(rest, { id: 'off', block: 'outside', group: null, text: 'not on the roadmap: Proposal' });
+});
+
+test('outside O-16 collectRoadmap without outside returns the facts of today and no outsideFacts key', () => {
+  const t = outsideRepo();
+  addLoose(t);
+  const read = (over) => RL.collectRoadmap(t.main, { env: cleanEnvLoop, lang: 'en', gh: OFFLINE, wheres: 'board', readFlying: true, ...over });
+  const plainFacts = read({});
+  assert.equal(Object.hasOwn(plainFacts, 'outsideFacts'), false);
+  assert.deepEqual(read({ outside: false }), plainFacts);
+});
+
+test('outside O-16 collectRoadmap with outside adds outsideFacts, the actions, run facts and phases of the unlisted changes, and nothing else', () => {
+  const t = outsideRepo();
+  addLoose(t);
+  const read = (over) => RL.collectRoadmap(t.main, { env: cleanEnvLoop, lang: 'en', gh: OFFLINE, wheres: 'board', readFlying: true, ...over });
+  const { outsideFacts, ...rest } = read({ outside: true });
+  assert.deepEqual(rest, read({}));
+  assert.deepEqual(Object.keys(outsideFacts).sort(), ['actions', 'phases', 'stateFacts']);
+  assert.deepEqual(Object.keys(outsideFacts.actions), ['loose']);
+  assert.deepEqual(Object.keys(outsideFacts.stateFacts), ['loose']);
+  assert.deepEqual(outsideFacts.phases, { loose: 3 });
+});
+
+test('outside O-17 every roadmap\'s groups are the same with and without an unlisted change', () => {
+  const t = heldRepo();
+  const without = board(t.main);
+  addLoose(t);
+  const withIt = board(t.main);
+  assert.deepEqual(withIt.roadmaps, without.roadmaps);
+  assert.deepEqual(without.outside, []);
+  assert.deepEqual(withIt.outside.map((r) => r.id), ['loose']);
 });

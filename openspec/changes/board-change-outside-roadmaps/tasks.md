@@ -101,7 +101,7 @@ tests under the prefix `outside` in the file named.
 
 ## 1. The outside list in the JSON board (phase 1)
 
-- [ ] 1.1 The next steps of the unlisted changes (AC-1, AC-3, AC-8): in
+- [x] 1.1 The next steps of the unlisted changes (AC-1, AC-3, AC-8): in
   `plugins/openspec/hooks/roadmap-loop.mjs`, `collectRoadmap` takes a new option `outside = false`. Only
   when it is true, in a block of its own after the `heldBy` block and before the return, for each `u` of
   `list` whose id no roadmap of `all` lists (`roadmapIds`, the set of every roadmap's line ids, built in
@@ -117,12 +117,12 @@ tests under the prefix `outside` in the file named.
   line and its return object's lines (each re-added with the new option or key), and no line of
   `entriesOf`, `boardRows`, `stateRow` or `remoteText` is removed (AC-8: the remote and claims statements,
   `const read =` to `otherOpen`, are untouched).
-- [ ] 1.2 The flag on the classifier's place (AC-1, AC-4, AC-8): in `boardPlaces`, the place it files for
+- [x] 1.2 The flag on the classifier's place (AC-1, AC-4, AC-8): in `boardPlaces`, the place it files for
   an unfinished change off this roadmap that no named roadmap holds here (`outside.other`) gains
   `unlisted: true`; no other place, block, group or text changes (`boardRows` reads only `block`, `id`
   and `text`). The comment above `boardPlaces` names the flag. Check: under the run rule, the T-9 tests
   and `outside O-15` pass.
-- [ ] 1.3 The list and the command (AC-1, AC-2, AC-3, AC-8): export `outsideJsonOf(f, { listed, remote
+- [x] 1.3 The list and the command (AC-1, AC-2, AC-3, AC-8): export `outsideJsonOf(f, { listed, remote
   })` beside `boardJsonOf`: the places of `boardPlaces(f)` flagged `unlisted` whose id `listed` (every
   valid roadmap's line ids) does not hold, in that order, each `{ id, machine: null, phases:
   f.outsideFacts?.phases[id] ?? null, state }`, `state` the `stateEntryOf(action, facts, { lang })` of its
@@ -138,7 +138,7 @@ tests under the prefix `outside` in the file named.
   no valid roadmap. The comments of `statusBoard`, `sharedReads` and the module head's facts list name the
   key. Check: under the run rule, `node scripts/test-suite.mjs --own-files --direct` passes; `git diff
   origin/main -- plugins/openspec/hooks/change-loop.mjs` prints nothing.
-- [ ] 1.4 The loop's tests (AC-1 to AC-4, AC-8): in `plugins/openspec/hooks/roadmap-board.test.mjs`, a
+- [x] 1.4 The loop's tests (AC-1 to AC-4, AC-8): in `plugins/openspec/hooks/roadmap-board.test.mjs`, a
   section `outside` whose comment names the invariant (the JSON board lists, once, every change unfinished
   here or claimed elsewhere that no roadmap lists, with an in-progress row's keys; it changes no text line
   and no roadmap's groups), the layer (`roadmap-loop.mjs#collectRoadmap`, `#boardPlaces`, `#outsideJsonOf`
@@ -156,20 +156,20 @@ tests under the prefix `outside` in the file named.
   T-15 as the table above says. Check: under the run rule, `node scripts/test-suite.mjs --own-files
   --direct` passes, and `git diff origin/main -- plugins/openspec/hooks/roadmap-board.test.mjs` removes
   no line but the T-15 assertion.
-- [ ] 1.5 The panel's fixture follows (AC-1, AC-5): in `plugins/panel/hooks/fixtures/board.ts`, after
+- [x] 1.5 The panel's fixture follows (AC-1, AC-5): in `plugins/panel/hooks/fixtures/board.ts`, after
   `"invalid": []`, the key `"outside"` with one row, `{ "id": "roadmap-run-preopens-sessions", "machine":
   null, "phases": null, "state": null }` (the one unfinished change no roadmap listed in this repository on
   2026-12-06, the mock's data, as `status --board` prints a row whose next step it cannot read); the head
   comment says the key is composed, not captured. In `roadmap-board.test.mjs` edit `printedBoard` and the
   T-20 contract list as the table above says. The panel's tests do not read the key before task 2.1.
   Check: under the run rule, the four T-20 fixture tests pass unchanged and the panel gate part passes.
-- [ ] 1.6 The guide (AC-1): in `docs/openspec-flow.md`, the `status --board` sentence's JSON becomes
+- [x] 1.6 The guide (AC-1): in `docs/openspec-flow.md`, the `status --board` sentence's JSON becomes
   `{"version": 1, "roadmaps": [...], "invalid": [...], "outside": [...]}`, and after the `invalid` clause
   one clause says that `outside` lists, with the keys of an in-progress row, each change unfinished here or
   claimed on `origin` by another machine that no roadmap lists, `[]` with none or with no roadmap. Edit
   T-21's pattern as the table above says; no other test asserts that sentence (searched every test file
   and `scripts/check.py`). Check: `python3 scripts/check.py` passes and T-21 passes.
-- [ ] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-1, AC-2, AC-3, AC-4, AC-8); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
+- [x] 1.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green, run under the run rule (AC-1, AC-2, AC-3, AC-4, AC-8); the `--direct` part is its own `pass` row with its `selected` and `suite:` lines.
 
 ## 2. The block on the roadmap panel (phase 2)
 
