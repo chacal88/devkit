@@ -43,3 +43,26 @@ None.
 
 ## Next
 Ready to ship.
+# Review: refused-marker-unwritable, round 1
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | f433512 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | f433512 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | f433512 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Stale-only re-check after round 2 (round 1 of a new cycle, no round budget used): spec, code-quality and test-coverage reviewers re-read the range 9bec0395..f4335128, which holds one Amended by line in ADR 0017 and openspec/ records. Their nits stay follow-up lines of tasks.md.
+
+## Next
+Ready to ship.
