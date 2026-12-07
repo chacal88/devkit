@@ -1,0 +1,49 @@
+devkit-run: refused-marker-unwritable
+devkit-end: refused-marker-unwritable blocked
+{
+  "version": 1,
+  "change": "refused-marker-unwritable",
+  "script": "devkit-lite",
+  "root": "/var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.claude/worktrees/refused-marker-unwritable",
+  "branch": "refused-marker-unwritable",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "implementation",
+  "stageTitle": "Implementação",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "end": {
+    "state": "blocked",
+    "why": "refused-commit"
+  },
+  "params": {
+    "id": "refused-marker-unwritable",
+    "why": "refused-commit",
+    "sha": "3f00613"
+  },
+  "reply": "A change refused-marker-unwritable parou: o agente de commit recusou o commit 3f00613, que não tem uma linha de atribuição pedida, então nada é enviado. Nada mais roda até isso ser resolvido.",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "refused-commit",
+      "text": "o agente de commit recusou o commit 3f00613, que não tem uma linha de atribuição pedida, então nada é enviado"
+    },
+    "stage": "implementation",
+    "stageTitle": "Implementação",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": "⛔",
+    "title": "⛔ 🛠️ refused-marker-unwritable",
+    "since": null
+  },
+  "sessionTitle": "⛔ 🛠️ refused-marker-unwritable"
+}

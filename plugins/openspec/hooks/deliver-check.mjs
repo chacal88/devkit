@@ -355,35 +355,41 @@ export function headInBase(root, facts) {
 }
 
 // The folder of the git common directory where the commit agent marks a commit it refused (push-after-refused-commit D-1): one file
-// per commit, named with its full sha, holding the missing attribution lines.
+// per commit, named with its full sha, holding the missing attribution lines. The fallback folder `.claude/devkit-refused/` of the
+// working tree, written only when the common directory's cannot be (`ADR [refused-marker-unwritable]`), is read the same way.
 export const REFUSED_DIR = 'devkit-refused';
 const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
-// The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
-// `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
-// folder that cannot be listed may hold a marker, so it throws.
-export function refusedCommits(root, refs = ['HEAD']) {
-  let common = '';
-  try { common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(); } catch { /* not a repository */ }
-  if (!common) return [];
-  const dir = join(common, REFUSED_DIR);
-  let names;
+// Lists `dir` and maps each name `FULL_SHA` accepts to its path; a folder that does not exist gives an empty map.
+function refusalMarkers(dir) {
   try {
-    names = readdirSync(dir);
+    return new Map(readdirSync(dir).filter((name) => FULL_SHA.test(name)).map((name) => [name, join(dir, name)]));
   } catch (error) {
-    if (error.code === 'ENOENT') return [];
+    if (error.code === 'ENOENT') return new Map();
     throw new Error(`cannot read the refusal markers in ${dir}: ${error.code}`);
   }
-  const marked = new Set(names.filter((name) => FULL_SHA.test(name)));
-  if (!marked.size) return [];
+}
+
+// The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
+// `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
+// folder that cannot be listed may hold a marker, so it throws. Both folders are read: the common directory's, then the working
+// tree's fallback, a sha in both kept with the common directory's path.
+export function refusedCommits(root, refs = ['HEAD']) {
+  let common = '';
+  let toplevel = '';
+  try { [common = '', toplevel = ''] = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir', '--show-toplevel']).split('\n').map((line) => line.trim()); } catch { /* not a repository */ }
+  if (!common || !toplevel) return [];
+  const markers = refusalMarkers(join(common, REFUSED_DIR));
+  for (const [sha, path] of refusalMarkers(join(toplevel, '.claude', REFUSED_DIR))) if (!markers.has(sha)) markers.set(sha, path);
+  if (!markers.size) return [];
   const tips = refs.flatMap((ref) => { try { return [git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).trim()]; } catch { return []; } }).filter(Boolean);
   if (!tips.length) return [];
   const remoteTips = [...new Set(git(root, ['for-each-ref', '--format=%(objectname)', 'refs/remotes']).split('\n').filter(Boolean))];
   const unpushed = git(root, ['rev-list', ...tips, ...remoteTips.map((sha) => `^${sha}`)]).split('\n').filter(Boolean);
   const linesOf = (sha) => {
-    try { return readFileSync(join(dir, sha), 'utf8').split('\n').map((line) => line.trimEnd()).filter(Boolean); } catch { return []; }
+    try { return readFileSync(markers.get(sha), 'utf8').split('\n').map((line) => line.trimEnd()).filter(Boolean); } catch { return []; }
   };
-  return unpushed.filter((sha) => marked.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
+  return unpushed.filter((sha) => markers.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
 }
 
 // The paths that differ between the merge base of `tip` and `head` and the head, both sides of a move included, less the release

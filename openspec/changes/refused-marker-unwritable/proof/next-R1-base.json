@@ -1,0 +1,49 @@
+devkit-run: refused-marker-unwritable
+devkit-end: refused-marker-unwritable blocked
+{
+  "version": 1,
+  "change": "refused-marker-unwritable",
+  "script": "devkit-lite",
+  "root": "/var/tmp/devkit-rmu-proof.4aF7ZZ/R1/main/.claude/worktrees/refused-marker-unwritable",
+  "branch": "refused-marker-unwritable",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "end": {
+    "state": "blocked",
+    "why": "refused-commit"
+  },
+  "params": {
+    "id": "refused-marker-unwritable",
+    "why": "refused-commit",
+    "sha": "62c1327"
+  },
+  "reply": "The change refused-marker-unwritable stopped: the commit agent refused its commit 62c1327, which lacks an attribution line it was asked to write, so nothing is pushed. Nothing more runs until this is sorted out.",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "refused-commit",
+      "text": "the commit agent refused its commit 62c1327, which lacks an attribution line it was asked to write, so nothing is pushed"
+    },
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": "⛔",
+    "title": "⛔ 🛠️ refused-marker-unwritable",
+    "since": null
+  },
+  "sessionTitle": "⛔ 🛠️ refused-marker-unwritable"
+}

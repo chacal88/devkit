@@ -1,0 +1,162 @@
+start plugins/openspec/hooks/refused-commit.test.mjs
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✔ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (42.208948ms)
+✔ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (20.891314ms)
+✔ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (19.330777ms)
+✔ push-after-refused-commit T4 a marker of a commit on another branch is ignored (19.670618ms)
+✔ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (42.704512ms)
+✔ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (1.904524ms)
+✔ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (186.631216ms)
+✔ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (264.959612ms)
+✔ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (463.175926ms)
+✔ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (168.234215ms)
+✔ push-after-refused-commit T11 deliver-check.mjs loads only node modules, guard.mjs and merge-setup.mjs (15.270574ms)
+✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (1.705899ms)
+✖ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.638426ms)
+✖ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (12.007328ms)
+✖ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (1.972887ms)
+✔ refused-marker-unwritable T1 refusedCommits reads a fallback marker alone: lines trimmed, an empty or unreadable marker holds, a name that is no full sha holds nothing, a plain file for the folder throws (24.300304ms)
+✔ refused-marker-unwritable T2 a fallback marker of a pushed commit, of a commit reset away and of a commit on another branch is ignored (28.330821ms)
+✔ refused-marker-unwritable T3 a commit marked in both folders is listed once with the common directory lines, and two commits marked one per folder come oldest first (33.250053ms)
+✔ refused-marker-unwritable T4 a fallback marker is read from the working tree that holds it and from no other worktree (47.83392ms)
+✔ refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it (421.194982ms)
+✔ refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected (197.960661ms)
+✔ refused-marker-unwritable T7 a fallback marker of a pushed commit is no uncommitted change: the dirty paths and the next step stay as they are (284.894768ms)
+✔ refused-marker-unwritable T8 an empty fallback folder and no common marker leave the state with no refused key and as it was without the folder (279.641352ms)
+✖ refused-marker-unwritable T9 the agent's command writes the common directory marker, and only when that fails the fallback in the working tree, and fails when neither can be written (139.051647ms)
+✖ refused-marker-unwritable T10 the agent never stages the fallback folder: step 1 says so and step 2 refuses a staged path in it (0.998102ms)
+✖ refused-marker-unwritable T11 ADR 0048 is amended: its header names the record after the acceptance, and its first known limit names the fallback (0.511115ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 19
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2874.106494
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:228:1
+✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (1.705899ms)
+  AssertionError [ERR_ASSERTION]: the bullet and its command, exactly
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:231:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:238:1
+✖ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.638426ms)
+  AssertionError [ERR_ASSERTION]: plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:239:52)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:249:1
+✖ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (12.007328ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/` or `.claude/devkit-refused/` of the working tree: only the owner lifts the hold;\n"))
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:251:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:265:1
+✖ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (1.972887ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - '.claude/devkit-refused'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:269:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: '.claude/devkit-refused',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:412:1
+✖ refused-marker-unwritable T9 the agent's command writes the common directory marker, and only when that fails the fallback in the working tree, and fails when neither can be written (139.051647ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'marker written: /var/tmp/ds/devkit-suite-hiLYII/59/devkit-deliver-wUGcZM/.git/devkit-refused/3ed286f4eda5b4a29ffe2ba836e322f9365ce423\n'
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:421:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'marker written: /var/tmp/ds/devkit-suite-hiLYII/59/devkit-deliver-wUGcZM/.git/devkit-refused/3ed286f4eda5b4a29ffe2ba836e322f9365ce423\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:461:1
+✖ refused-marker-unwritable T10 the agent never stages the fallback folder: step 1 says so and step 2 refuses a staged path in it (0.998102ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(lines.includes("1. **Stage by name.** `git add <path> <path> ...`. Never `git add -A` or `git add .`, unless the user explicitly says so. Never stage a path under `.claude/devkit-refused/` (a refusal marker of step 3), even when the files come from `git status` or the user allowed `git add -A`."))
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:463:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:468:1
+✖ refused-marker-unwritable T11 ADR 0048 is amended: its header names the record after the acceptance, and its first known limit names the fallback (0.511115ms)
+  AssertionError [ERR_ASSERTION]: slug: after Accepted by
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:478:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 2.9s
+FAIL 2.9s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 1 files, 26 tests, 19 pass, 7 fail, 2.9s, concurrency 3
