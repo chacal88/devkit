@@ -232,13 +232,13 @@ tests under the prefix `outside` in the file named.
   count the outside changes too (one waiting for you in n, any other in m) while the five counts, the Now
   box and the band count only the roadmaps. No test asserts it (searched as in 2.5). Check: `python3
   scripts/check.py` passes.
-- [ ] 3.3 Conductor: merge `origin/main` into `board-change-outside-roadmaps` before the final verify, in
+- [x] 3.3 Conductor: merge `origin/main` into `board-change-outside-roadmaps` before the final verify, in
   the order the coordinator set against `change-state-other-machine` (Workflow follow-up). When the merge
   moves or renames a file or helper the plan names, the same commit edits `proposal.md` and `tasks.md`;
   when it joins a guard of this change and one of the base into one condition, a test for each side lands
   before the next review round. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0 and `git
   status --short` is clean after the merge commit.
-- [ ] 3.4 Conductor: the real run (AC-1, AC-2, AC-4, AC-6, AC-7). In a scratch folder outside the
+- [x] 3.4 Conductor: the real run (AC-1, AC-2, AC-4, AC-6, AC-7). In a scratch folder outside the
   repository: `git clone -q <this worktree> <scratch>/clone`; in the clone commit
   `openspec/changes/outside-probe/.openspec.yaml` (`schema: devkit-lite`) and its `requirements.md`
   stage header, a change no roadmap lists; extract the base's hooks with `git archive origin/main
@@ -258,15 +258,15 @@ tests under the prefix `outside` in the file named.
   holding `{"pluginConfigs":{"devkit-panel@inline":{"options":{"language":"en"}}}}`. Probe the binary's
   login with one short run first. Check: the file holds (a) to (d), both `diff`s empty, and
   `grep -nE '/Users/|/home/'` on it prints nothing.
-- [ ] 3.5 The plan and the packs validate (AC-1 to AC-8): `openspec validate board-change-outside-roadmaps
+- [x] 3.5 The plan and the packs validate (AC-1 to AC-8): `openspec validate board-change-outside-roadmaps
   --type change --strict`, `claude plugin validate .` and the bundled binary's `plugin validate
   plugins/panel` pass, the last one's `calls:` line naming none of the nouns `plugins/panel/README.md`
   lists as never called. Check: each prints valid.
-- [ ] 3.6 Conductor: the touched suite test file once alone on real git (AC-1 to AC-4, AC-8), after the
+- [x] 3.6 Conductor: the touched suite test file once alone on real git (AC-1 to AC-4, AC-8), after the
   merge of 3.3 and under the run rule: `DEVKIT_SUITE_GIT=real env TMPDIR=/var/tmp/ds node
   scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-board.test.mjs`. Check: it passes,
   and `evidence.md` gets its own row with its `selected` and `suite:` lines.
-- [ ] 3.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, run under the run rule after the merge of 3.3 (AC-1 to AC-8); the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, again after any later base merge that stales the evidence.
+- [x] 3.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, run under the run rule after the merge of 3.3 (AC-1 to AC-8); the `--own-files` part is its own `pass` row with its `selected` and `suite:` lines, again after any later base merge that stales the evidence.
 
 ## Workflow follow-up
 
