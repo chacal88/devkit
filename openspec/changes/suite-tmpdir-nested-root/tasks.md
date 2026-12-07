@@ -146,7 +146,7 @@ mitigation: T-1 pins `nestedTmpLimit(101) === 11` and the retro adds a line when
   scripts/test-suite.mjs --test-name-pattern="^suite-tmpdir-nested-root AC-3 |^suite-speed AC-[78] |^selective-tests-by-map-2 AC-5 T-30 "
   plugins/openspec/hooks/test-suite.test.mjs` exits 0, and `python3 scripts/check.py` prints `all checks
   passed`.
-- [ ] 1.6 The real runs (AC-2): `mkdir -p /var/tmp/devkit-suite /var/tmp/ds`, then, one at a time,
+- [x] 1.6 The real runs (AC-2): `mkdir -p /var/tmp/devkit-suite /var/tmp/ds`, then, one at a time,
   `TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs`
   saved as `proof/long-nesting.txt`, `TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs
   plugins/openspec/hooks/test-tmp.test.mjs` saved as `proof/long-other.txt`, and `TMPDIR=/var/tmp/ds node
@@ -157,7 +157,7 @@ mitigation: T-1 pins `nestedTmpLimit(101) === 11` and the retro adds a line when
   exit code and failing tests are those of the nested-root defect only (every failing test is one whose
   nested run printed a `run root:` line), recorded in the proof's last line; `ls /var/tmp/devkit-suite/
   /var/tmp/ds/` shows no `devkit-suite-*` folder left.
-- [ ] 1.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1, AC-2,
+- [x] 1.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1, AC-2,
   AC-3); its output saved as `proof/gate.txt`, and its `selected` lines and `suite:` line are its own
   `pass` row in `evidence.md`.
 
