@@ -120,7 +120,7 @@ task with `git status --short`.
   never moved to the expected-red list, since 1.4's check (the command of 1.3 passes) would then fail
   whatever 1.4 edits.
   Done: `proof/red-1.txt`: `suite: 3 files, 484 tests, 466 pass, 18 fail, 155.5s, concurrency 3`, ends `# exit 1`; C3 is among the 18 failures, on its own regex, the test-side fault the file records (the coordinator's outcome 2: fixed to `/^ *aaa +Proposal · avel$/m`). The run of C3's file alone at the base with that fix, which the `Red at the base` rule asks for, is task 1.3b.
-- [ ] 1.3b The red and green runs at the base, one test file alone per run (the `Red at the base` rule
+- [x] 1.3b The red and green runs at the base, one test file alone per run (the `Red at the base` rule
   of `openspec/config.yaml`; design.md, "Red and green at the base, per test file"; no gate; made under
   the coordinator's suite slot, with the conditions of "How every test run is made"). Setup: the scratch
   worktree `/var/tmp/ds/red-wt` moved to `origin/main` `a272fc01` (the base merged at `d3b79123`; its
@@ -151,6 +151,7 @@ task with `git status --short`.
   red, stops the task and is reported to the coordinator. The pr-verifier writes one row per file, a red
   file's reading "pass: red on the base as the plan expects" and `model.test.tsx`'s "pass: green on the
   base as the plan expects", each with its measured counts.
+  Done: made in a NEW scratch worktree `/var/tmp/ds/red-wt2` (detached at `origin/main` `a272fc01`; `red-wt` left as it was), the seven files copied from branch head `38eb0041`, `git status --short` there listing those seven paths. Results match the design's table: `proof/red-1-roadmap-board.txt` 5 fail (B1, B7, B8, B9, O1) of 141, exit 1; `proof/red-1-upfront-check.txt` 10 fail (J1 to J8, C1, C4) of 59, exit 1; `proof/red-1-roadmap-named.txt` 2 fail (N1, E1) of 284, exit 1; `proof/red-2-model.txt` 134 pass, 0 fail, exit 0; `proof/red-2-screens.txt` 6 fail (S1 to S5, S7) of 197, exit 1; `proof/red-2-panel.txt` 2 fail (P1, P2) of 139, exit 1; `grep -c "/Users"` prints 0 on each.
 - [x] 1.4 The product edits of design.md D-1, D-2 and D-6 in `plugins/openspec/hooks/roadmap-loop.mjs`:
   `stateEntries` and `runIndexOf` in the import lists, `probeStates`, `statusJson`'s `state`, the exported `remoteStateOf`
   and `rowStateOf` (its fourth parameter `local`, design D-2), `boardJsonOf`'s state through
@@ -228,7 +229,7 @@ task with `git status --short`.
   plugins/panel/hooks/fixtures/remote-run.ts` and `grep -c "$(hostname -s)"
   plugins/panel/hooks/fixtures/remote-run.ts` print 0, and the literal holds no backtick.
   Done: `proof/real-run-board.txt` and `plugins/panel/hooks/fixtures/remote-run.ts` written from five real runs on real git: (1) one `state` call, `aaa` and `zzz` equal their entries less `stageResults` with `root` null; (2) and (3) `aaa` and `zzz` `state: null`; (4) every state of the answer `null`, exit 0, the other keys as run (1) but `aaa`'s `where` `''` and `icon` `null`; (5) `aaa` its entry, `zzz` `null`; `bbb` the same in runs (1) to (4); the `grep -c` of the home folder and of the host name print 0 in both files.
-- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
+- [x] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py`
   green (AC-1 to AC-4). Its `selected` lines and `suite:` line are saved as `proof/gate-1.txt` and are
   their own `pass` row in `evidence.md`.
 
@@ -254,11 +255,12 @@ task with `git status --short`.
   plugins/panel/hooks/band.tsx plugins/panel/hooks/text.ts` is empty.
 - [x] 2.4 `plugins/panel/README.md` lines 20 and 32, as design.md D-9 says (AC-5, AC-6). Check: `python3
   scripts/check.py` passes; `git diff origin/main -- plugins/panel/README.md` changes only those two lines.
-- [ ] 2.5 The real-git rows: each touched node test file alone, `env TMPDIR=/var/tmp/ds
+- [x] 2.5 The real-git rows: each touched node test file alone, `env TMPDIR=/var/tmp/ds
   DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 <file>` for
   `plugins/openspec/hooks/roadmap-board.test.mjs`, `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs`
   and `plugins/openspec/hooks/roadmap-named.test.mjs`, saved as `proof/real-git.txt`. Check: each exits 0;
   each is its own `pass` row in `evidence.md`.
+  Done: `proof/real-git.txt`: roadmap-board 141 tests, 141 pass, 270.4s; roadmap-loop-upfront-check 59 tests, 59 pass, 160.0s; roadmap-named 284 tests, 284 pass, 248.4s; each `suite:` line ends `concurrency 3`, each exit 0.
 - [ ] 2.6 The scope check: `git diff --name-only origin/main`, `git status --short` and `git diff
   origin/main --stat -- docs/adr`, with their commands, saved as `proof/scope.txt`. Check: outside
   `openspec/changes/change-state-other-machine/` every path is in design.md's file table;
