@@ -1,0 +1,13 @@
+# Timing of `roadmap-loop.mjs status --json --lang en`, base vs branch, alternating pairs (2026-12-07)
+# Base = origin/main ff506cc3^ pack (git archive of plugins/openspec); branch = 3aff8c71 (option A, one read for the selected ids).
+# Run from this change's worktree root, with git and gh counted by a PATH shim. The machine was NOT idle: an outside workload
+# kept the load between 13 and 45 (the coordinator said an idle Mac is not coming). Load is the 1/5/15 minute averages.
+base1   load_start="27.85 43.77 39.90" load_end="19.93 35.36 37.01" real=113.42 user=17.26 sys=16.71 git_calls=1215 gh_calls=120 changes=6 with_state=0
+branch1 load_start="19.13 34.94 36.85" load_end="13.30 25.85 32.79" real=151.96 user=29.32 sys=28.05 git_calls=2580 gh_calls=137 changes=6 with_state=4
+base2   load_start="12.64 25.50 32.63" load_end="37.67 30.61 33.93" real=78.38  user=13.79 sys=13.62 git_calls=1022 gh_calls=74  changes=5 with_state=0
+branch2 load_start="37.67 30.61 33.93" load_end="23.69 26.89 31.93" real=125.47 user=26.05 sys=29.14 git_calls=2323 gh_calls=96  changes=5 with_state=4
+# Per pair (branch minus base), 4 changes selected (this clone holds them all):
+pair1 real +38.5 s, cpu (user+sys) +23.3 s, git +1365, gh +17
+pair2 real +47.1 s, cpu (user+sys) +28.4 s, git +1301, gh +22
+# Per selected change: cpu about 6 to 7 s, real about 10 to 12 s at load 13 to 38, about 330 git calls, about 5 gh calls.
+# The base alone is 78 to 113 s real (cpu 27 to 34 s) on this repository: over the probe's 15 s limit (STATE_TIMEOUT_MS) without this change.

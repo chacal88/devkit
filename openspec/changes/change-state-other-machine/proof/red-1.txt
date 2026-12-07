@@ -1,18 +1,23 @@
-# red run 1.3 (scratch worktree at d140894a plus the new test files of 9a588c5c; TMPDIR=/var/tmp/ds, concurrency 3)
-FAIL 144.6s plugins/openspec/hooks/roadmap-board.test.mjs
-FAIL 41.2s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
-FAIL 108.1s plugins/openspec/hooks/roadmap-named.test.mjs
-suite: 3 files, 478 tests, 466 pass, 12 fail, 144.6s, concurrency 3
-✖ change-state-other-machine AC-1 a change whose state cannot be read has state null, and status --json still exits 0 with its other keys (1305.076208ms)
-✖ change-state-other-machine AC-1 status --json carries after its four keys each change's state, the entry state --change prints with root null (3260.169125ms)
-✖ change-state-other-machine AC-1 the probe through the injected ssh carries the other clone's state, root null (1219.1345ms)
-✖ change-state-other-machine AC-2 AC-3 an outside change open only on avel carries avel's answer for it, and null when avel is silent (2719.033417ms)
+# red run 1.3, revised rule (scratch worktree at origin/main ff506cc3 plus the three openspec test files of 3aff8c71; TMPDIR=/var/tmp/ds, concurrency 3)
+suite: 3 files, 484 tests, 466 pass, 18 fail, 155.5s, concurrency 3
+✖ change-state-other-machine AC-1 a change another machine claims prints state null (3884.356625ms)
+✖ change-state-other-machine AC-1 a change no claim names and no run holds prints state null and its other keys as before (764.330416ms)
+✖ change-state-other-machine AC-1 a claim read with no machine name that no run holds prints state null (3837.157792ms)
+✖ change-state-other-machine AC-1 one selected change whose state cannot be read makes every state null, and status --json still exits 0 with its other keys unchanged (7705.605541ms)
+✖ change-state-other-machine AC-1 status --json carries the state of a change placed here, though its claim names another machine (5198.182916ms)
+✖ change-state-other-machine AC-1 status --json carries the state of a change this machine claims on origin, the entry state --change prints with root null (3690.080125ms)
+✖ change-state-other-machine AC-1 the probe through the injected ssh carries the state of a change the other clone claims, root null (2073.066166ms)
+✖ change-state-other-machine AC-1 when the run files cannot be read no change counts as placed here: every state is null and status --json still exits 0 with its other keys (6832.688125ms)
+✖ change-state-other-machine AC-2 AC-3 an outside change open only on another machine carries that machine's answer for it, and null when it is silent (3066.502542ms)
 ✖ change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row's state by rowStateOf: a far row from its machine's answer, a far row with no answer or no machine null, an own row its outsideFac
-✖ change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and avel is asked once (4559.472834ms)
-✖ change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe's order (0.902792ms)
-✖ change-state-other-machine AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before (692.102041ms)
-✖ change-state-other-machine outsideJsonOf: a claim with no machine name takes the local branch and stays null (0.116ms)
-✖ change-state-other-machine rowStateOf reads the facts given as local instead of f's (0.101875ms)
-✖ change-state-other-machine rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf (0.097458ms)
-✖ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state (8022.034208ms)
+✖ change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and the machine is asked once (5447.20125ms)
+✖ change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe's order (1.071625ms)
+✖ change-state-other-machine AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before (779.371708ms)
+✖ change-state-other-machine outsideJsonOf: a claim with no machine name takes the local branch and stays null (0.11775ms)
+✖ change-state-other-machine rowStateOf reads the facts given as local instead of f's (0.102834ms)
+✖ change-state-other-machine rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf (0.104334ms)
+✖ change-state-other-machine stateEntries with ids gives the entries of those ids in that order, reading each run file once, and throws when one of them cannot be read (45.918125ms)
+✖ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state (7565.616584ms)
 # exit 1
+# C3 (an older probe with no state) failed on the base for a test-side reason: its text-board regex /^aaa +Proposal · avel$/m ignored the two leading spaces of the row;
+# fixed to /^ *aaa +Proposal · avel$/m and run alone on the base code: it passes there (the coordinator's outcome 2 of task 1.3).

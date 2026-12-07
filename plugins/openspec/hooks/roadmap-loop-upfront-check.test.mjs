@@ -471,7 +471,7 @@ test('change-state-other-machine AC-3 an older probe with no state: the remote r
   assert.deepEqual(inProgressOf(jsonBoardOf(t.main, avelAt(t.other), older)), [{ id: 'aaa', machine: 'avel', phases: null, state: null }]);
   const text = cmd(t.main, ['status', '--lang', 'en', '--machines', avelAt(t.other)], { ssh: older });
   assert.equal(text.code, 0, text.stderr);
-  assert.match(text.stdout, /^aaa +Proposal · avel$/m);
+  assert.match(text.stdout, /^ *aaa +Proposal · avel$/m);
 });
 
 test('change-state-other-machine AC-2 AC-3 an outside change open only on another machine carries that machine\'s answer for it, and null when it is silent', () => {
