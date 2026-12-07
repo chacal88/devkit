@@ -16,7 +16,7 @@ The simulated `gh` of `plugins/openspec/hooks/test-fixtures.mjs` wrote its conte
 `train-record-body-bound` gave that fake (`SIM_GH`) a whole-write `out` helper. The same pattern stays in
 the node fake `gh` (`FAKE_GH`, its merged-body, merged-list and fixture answers) and the fake `compozy`
 (`FAKE`), whose answers are small today: the next test that hands one of them a large answer is cut on a
-Mac and passes on Linux. One helper and one test close the pattern for every fixture script of the module.
+Mac and, as T-3 showed at the base, on a slow-drained pipe on Linux too. One helper and one test close the pattern for every fixture script of the module.
 
 ## What Changes
 

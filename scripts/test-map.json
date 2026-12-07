@@ -61,7 +61,9 @@
   "shared": {
     "plugins/compozy/skills/test-tmp.mjs": [],
     "plugins/core/skills/review-change/scripts/test-tmp.mjs": [],
-    "plugins/openspec/hooks/test-fixtures.mjs": [],
+    "plugins/openspec/hooks/test-fixtures.mjs": [
+      "plugins/openspec/hooks/fixture-scripts.test.mjs"
+    ],
     "plugins/openspec/hooks/test-tmp.mjs": [],
     "scripts/git-fake-preload.mjs": [
       "plugins/openspec/hooks/git-fake.test.mjs"
