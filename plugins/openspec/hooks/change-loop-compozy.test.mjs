@@ -21,8 +21,9 @@ import {
 import {
   HERE, LOOP, TDD, read, configRepo, shape, says, build, next, parsed, startRun, body, snapshot, addChange,
   devkitRepo, freshProject, runOf, plainLine, skillBodyLine, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput,
-  REPO_ROOT, readRepo, SKILL_FILE, skillText, LANG_FLAG, section, IDENT, pmvFacts,
+  REPO_ROOT, readRepo, SKILL_FILE, skillText, LANG_FLAG, section, IDENT, pmvFacts, PR_CONFIG,
 } from './change-loop-fixtures.mjs';
+import { planDigest } from './deliver-check.mjs';
 import {
   frontmatterOf, agentSkills, assetOf, neverOf, planNext, ADR_FOLDER, adrRecord, adrChange, treeOf, emptyRec, rec, cview, endAction, recFile, viewOf, readRec, approvalPlan, confirmRun,
 } from './change-loop-compozy-fixtures.mjs';
@@ -1766,6 +1767,46 @@ test('change-loop compozy view: an empty, cut short or non-JSON record reads as 
     const v = JSON.parse(viewOf(root).stdout);
     assert.equal(v.kind, 'approval', JSON.stringify(text));
   }
+});
+
+// lite-plan-approval-loose-ends AC-5: the CompozyOS view asks the plan approval of a flow 3 lite change.
+// Invariant: `next --view compozy` on a flow 3 `devkit-lite` change with its plan written gives `kind: approval` and no agent until `approval.md` records the current plan digest, then hands `tdd-implementer` (ADR 0052 decision 4).
+// Layer: the CompozyOS view of the loop (`compozyView` over `next`). Suite: change-loop-compozy. Pins existing behaviour, so it has no red half.
+function liteThreeView() {
+  const root = gitRepo({ config: PR_CONFIG, files: { 'package.json': '{ "name": "x", "version": "1.0.0" }\n' } });
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  git(root, 'switch', '-q', '-c', 'feat');
+  const files = {
+    '.openspec.yaml': 'schema: devkit-lite\nx-devkit-flow: 3\n',
+    'requirements.md': `${head('requirements', c0)}# requirements\n`,
+    'proposal.md': `${head('proposal', c0)}# proposal\n`,
+    'specs/s/spec.md': `${head('specs', c0)}# specs\n`,
+    'tasks.md': `${head('tasks', c0)}# Tasks\n\n- [ ] 1.1 a\n`,
+  };
+  put(root, Object.fromEntries(Object.entries(files).map(([f, b]) => [`openspec/changes/feat/${f}`, b])));
+  commitAll(root, 'change files');
+  return { root, dir: join(root, 'openspec', 'changes', 'feat'), c0 };
+}
+
+test('lite-plan-approval-loose-ends AC-5 compozy view: a flow 3 lite plan asks the approval, a stale approval asks again, a current one hands the implementer', () => {
+  const { root, dir, c0 } = liteThreeView();
+  const approveWith = (plan) => {
+    put(root, { 'openspec/changes/feat/approval.md': `${head('approval', c0)}# Plan approval: feat\n\n- Status: APPROVED\n- Plan: ${plan}\n- Date: 2026-12-06\n- Owner's words: "ok"\n` });
+    commitAll(root, 'the owner approves');
+  };
+  const view = () => JSON.parse(viewOf(root).stdout);
+  const none = view();
+  assert.deepEqual([none.kind, none.stage, none.agent], ['approval', 'approval', ''], 'no approval.md');
+  assert.ok(none.question.startsWith(render('en', 'short-plan-written', { id: 'feat' })), none.question);
+  approveWith('sha256:000000000000');
+  const stale = view();
+  assert.deepEqual([stale.kind, stale.agent], ['approval', ''], 'a stale approval');
+  assert.ok(stale.question.startsWith(render('en', 'waiting-approval-again', { id: 'feat' })), stale.question);
+  approveWith(planDigest(dir));
+  const current = view();
+  assert.equal(current.kind, 'agent', 'a current approval');
+  assert.match(current.agent, /tdd-implementer$/);
+  assert.equal(existsSync(recFile(root)), false, 'no run record was written between the steps');
 });
 
 // ---------------------------------------------------------------- confirm (D-3)

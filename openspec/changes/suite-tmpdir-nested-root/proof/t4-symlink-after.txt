@@ -1,0 +1,18 @@
+# TMPDIR=/var/tmp/ds/link20 node scripts/test-suite.mjs --concurrency=3 --test-name-pattern='^suite-tmpdir-nested-root AC-2 T-4' plugins/openspec/hooks/test-suite.test.mjs
+# test file: fixed
+nested run root: TMPDIR /var/tmp/ds/aaaaaaaaaaaaaaaaaaaa takes 32 bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer
+start plugins/openspec/hooks/test-suite.test.mjs
+=== plugins/openspec/hooks/test-suite.test.mjs
+✔ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (397.312779ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 505.171427
+=== plugins/openspec/hooks/test-suite.test.mjs: pass 0.6s
+pass 0.6s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.6s, concurrency 3
+# exit 0

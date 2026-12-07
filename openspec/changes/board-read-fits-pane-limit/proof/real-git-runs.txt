@@ -1,0 +1,7 @@
+# env DEVKIT_SUITE_GIT=real TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 <file> at 8f9dec10 (load 2-4), 2026-12-07
+merge-setup.test.mjs at the revision A key: suite: 1 files, 51 tests, 46 pass, 5 fail (U12 to U16)
+merge-setup.test.mjs + roadmap-board-gh-once.test.mjs at revision B: 57 tests, 56 pass, 1 fail (B6 as first written)
+roadmap-board-gh-once.test.mjs: suite: 1 files, 6 tests, 6 pass, 0 fail
+roadmap-board.test.mjs: suite: 1 files, 131 tests, 131 pass, 0 fail, 205.8s
+test-suite.test.mjs: suite: 1 files, 147 tests, 147 pass, 0 fail
+# exit 0 (the red run exits 1)
