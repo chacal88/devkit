@@ -1,0 +1,100 @@
+load: 1.74 2.18 3.06
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✖ grill-answer-closes-requirements-header T1: --close turns a pending requirements header to passed with the same attempt and HEAD, keeps the rest, records the answer and leaves the grill (1620.362805ms)
+✔ grill-answer-closes-requirements-header T2: without --close a grill answer leaves requirements.md byte for byte and the view at the grill (4806.255598ms)
+✖ grill-answer-closes-requirements-header T3: --close on a passed header keeps requirements.md byte for byte, prints closed false and records the answer (1695.528579ms)
+✖ grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing (1699.893757ms)
+✖ grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header (0.864765ms)
+✖ grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close (26.046749ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9995.360572
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:514:1
+✖ grill-answer-closes-requirements-header T1: --close turns a pending requirements header to passed with the same attempt and HEAD, keeps the rest, records the answer and leaves the grill (1620.362805ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  change-loop: unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>
+  
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:519:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:547:1
+✖ grill-answer-closes-requirements-header T3: --close on a passed header keeps requirements.md byte for byte, prints closed false and records the answer (1695.528579ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+  change-loop: unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>
+  
+  
+  3 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:555:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 3,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:563:1
+✖ grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing (1699.893757ms)
+  AssertionError [ERR_ASSERTION]: result=failed: the header reason, the view being the grill
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:582:25)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '{"version":1,"error":"unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}\nchange-loop: unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>\n',
+    expected: /requirements\.md (has no valid requirements stage header|is result=\w[\w-]*, which --close does not close)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:591:1
+✖ grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header (0.864765ms)
+  TypeError: close is not a function
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:594:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+
+test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:615:1
+✖ grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close (26.046749ms)
+  AssertionError [ERR_ASSERTION]: approval
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:621:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '{"version":1,"error":"unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}\nchange-loop: unknown option --close; usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] | declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) | write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> | next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> | record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> | record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> | record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>\n',
+    expected: /record-answer takes --close only with --gate grill/,
+    operator: 'match',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: FAIL 10.1s
+FAIL 10.1s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 6 tests, 1 pass, 5 fail, 10.1s, concurrency 3
