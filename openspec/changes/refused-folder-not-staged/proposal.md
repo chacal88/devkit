@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=2 commit=f704d6c4c173294e8de8b9e1cf38ab9ff9c720bb -->
+<!-- devkit-stage proposal result=passed attempt=3 commit=f3a762378ec77b818120b26a9fe356f74165cbab -->
 # Proposal
 
 Change: `refused-folder-not-staged` · Date: 2026-12-08 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -29,7 +29,12 @@ a commit runs.
   2. the command's text: a `git add` segment (any flags) or a `git commit` segment (after `--` or as a
      plain argument, an option's value excluded) has a pathspec that, resolved from the segment's
      directory against the repository's top (so a leading `./` and a trailing `/` drop out), is
-     `.claude`, `.claude/devkit-refused` or a path under it (review round 1, F1);
+     `.claude`, `.claude/devkit-refused` or a path under it (review round 1, F1). A token wholly
+     wrapped in matching quotes, with no `$`, backtick, glob character, whitespace, quote, backslash
+     or shell operator inside, is read as its content (`".claude"`, `'.claude/devkit-refused/<sha>'`):
+     the guard's `sanitize` blanks quoted text, so `commandSegments` gains an optional third
+     parameter, the cleaning function, and the predicate passes a new `plainQuotesKept`, which removes
+     here-documents, unwraps those tokens and blanks every other quoted text as `sanitize` does;
   3. a tracked marker: a `git commit` with `-a` or `--all` (folded too, `-am`) when
      `git ls-files -- .claude/devkit-refused/` at the repository's top lists one (review round 1, F1).
   Every git read goes through the seam (ADR 0041). Each reason is one English string of the same shape
@@ -42,7 +47,8 @@ a commit runs.
   `docs/openspec-flow.md` name the refusal.
 - Not edited: the commit agent `plugins/core/agents/commit-and-pr.md` and its generated seats,
   `deliver-check.mjs`, `.gitignore`, ADR 0055, `GIT_RULES`, `gitViolation`, `testBranchViolation`,
-  `commandSegments`, every other message. No new ADR: the rule enforces ADR 0055 decision 1, which the
+  `sanitize`, `withoutHeredocs`, every other message; `commandSegments` only gains its optional
+  third parameter, its two-argument callers unchanged. No new ADR: the rule enforces ADR 0055 decision 1, which the
   change cites. No test file is added, so `scripts/test-map.json` is not edited.
 
 Non-goals (from `requirements.md`): ignoring the folder in `.gitignore`; refusing `git add` at add
@@ -62,7 +68,8 @@ for any other folder.
 - AC-9: `commit-pathspec-refused` — A `git commit` segment with such a pathspec, after `--` or as a plain argument, is refused; an option's value (`-m <the marker path>`) and another pathspec are allowed.
 - AC-10: `commit-all-tracked-refused` — A `git commit` with `-a`/`--all` (folded too, `-am`) is refused when `git ls-files -- .claude/devkit-refused/` in the commit's directory lists a tracked marker; with none tracked it is allowed, and a commit without `-a` is not judged by this read.
 - AC-11: `add-alone-allowed` — A command with no `git commit` segment is not refused by this rule, whatever its `git add` stages.
-- AC-12: `unparsed-pathspec-allowed` — A pathspec reached through a variable, a glob or `$(...)` is not judged from the command's text (a declared limit); the index read still refuses the next commit command once the marker is staged.
+- AC-12: `unparsed-pathspec-allowed` — A pathspec reached through a variable, a glob or `$(...)`, a quoted token whose content holds `$`, a backtick, a glob character (`*?[`), whitespace or a shell operator, and a token only partly quoted are not judged from the command's text (a declared limit); the index read still refuses the next commit command once the marker is staged.
+- AC-13: `plain-quoted-pathspec-refused` — A pathspec token wholly wrapped in matching single or double quotes, with no `$`, backtick, glob character, whitespace or shell operator inside, is read as its content: `git add ".claude" && git commit` and `git add '.claude/devkit-refused/<sha>' && git commit` are refused, naming the content; `git add "a.txt" && git commit` and a quoted `-m` value are allowed.
 
 ## Capabilities
 
@@ -111,10 +118,12 @@ Accepted limits (declared; each pinned by a test where one is named):
 
 - A pathspec the command's text does not give literally is not judged from the text: one reached
   through a variable (`git add $M`), a glob that does not begin with `.claude/devkit-refused/`
-  (`git add .c*`; `.claude/devkit-refused/*` is refused), `$(...)`, a quoted word (the guard blanks
-  quoted text before it reads a command), pathspec magic (`:/`, `:(top)`) or `--pathspec-from-file`.
-  The marker it stages is in the index for the next commit command, which the index read refuses
-  (T12).
+  (`git add .c*`; `.claude/devkit-refused/*` is refused), `$(...)`, a quoted token whose content holds
+  `$`, a backtick, a glob character (`*?[`), whitespace or a shell operator (`"$M"`,
+  `".claude/devkit-refused/*"`, `".claude/a b"`), a token only partly quoted
+  (`".claude"/devkit-refused`), pathspec magic (`:/`, `:(top)`) or `--pathspec-from-file`. A plain
+  quoted token (`".claude"`) is read as its content and refused (AC-13, T14). The marker such a
+  pathspec stages is in the index for the next commit command, which the index read refuses (T12).
 - A `git add` in a separate Bash call: covered by the index read when the commit runs (T1).
 - A pathspec naming the repository's top other than `.` (`git add ./`, an absolute path to the top)
   and `git add -u` with a tracked marker are not judged from the text; `git add .` and `git add -A`

@@ -29,7 +29,8 @@ Classification: domain=process type=bug flags=[] (confirmed by the coordinator o
 - AC-9 `commit-pathspec-refused` — A `git commit` segment with such a pathspec, after `--` or as a plain argument, is refused; an option's value (`-m <the marker path>`) and another pathspec are allowed.
 - AC-10 `commit-all-tracked-refused` — A `git commit` with `-a`/`--all` (folded too, `-am`) is refused when `git ls-files -- .claude/devkit-refused/` in the commit's directory lists a tracked marker; with none tracked it is allowed, and a commit without `-a` is not judged by this read.
 - AC-11 `add-alone-allowed` — A command with no `git commit` segment is not refused by this rule, whatever its `git add` stages.
-- AC-12 `unparsed-pathspec-allowed` — A pathspec reached through a variable, a glob or `$(...)` is not judged from the command's text (a declared limit); the index read still refuses the next commit command once the marker is staged.
+- AC-12 `unparsed-pathspec-allowed` — A pathspec reached through a variable, a glob or `$(...)`, a quoted token whose content holds `$`, a backtick, a glob character (`*?[`), whitespace or a shell operator, and a token only partly quoted are not judged from the command's text (a declared limit); the index read still refuses the next commit command once the marker is staged.
+- AC-13 `plain-quoted-pathspec-refused` — A pathspec token wholly wrapped in matching single or double quotes, with no `$`, backtick, glob character, whitespace or shell operator inside, is read as its content: `git add ".claude" && git commit` and `git add '.claude/devkit-refused/<sha>' && git commit` are refused, naming the content; `git add "a.txt" && git commit` and a quoted `-m` value are allowed.
 
 ## Out of scope
 
@@ -50,3 +51,4 @@ Answered by the coordinator's session on the owner's delegation, 2026-12-08.
 ## Answered after review round 1
 
 1. [F1, code-quality-reviewer and test-coverage-reviewer] The rule reads the index when the command starts, so `git add -f <marker> && git commit`, `git commit -a` with a tracked marker and `git commit -- <marker>` pass → fix the rule inside `stagedMarkerViolation`: a command holding a `git commit` segment is also refused when a `git add` or `git commit` segment names a marker path, the folder or `.claude`, and a `git commit -a` is refused when a marker is tracked; a variable, a glob or `$(...)` stays a declared limit; AC-7 to AC-12 added (the coordinator, 2026-12-08).
+2. [quoted pathspec] A plainly quoted pathspec is the common agent spelling, and the guard's `sanitize` blanks quoted text → the text check reads a token wholly wrapped in matching quotes, with no `$`, backtick, glob character or whitespace inside, as its content; a quoted token holding any of them stays a declared limit; AC-13 added, AC-12 narrowed (the coordinator, 2026-12-08).

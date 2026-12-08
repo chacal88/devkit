@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=2 commit=f704d6c4c173294e8de8b9e1cf38ab9ff9c720bb -->
+<!-- devkit-stage tasks result=passed attempt=3 commit=f3a762378ec77b818120b26a9fe356f74165cbab -->
 # Tasks
 
 Change: `refused-folder-not-staged` · Date: 2026-12-08 · Owner: Kaue (chacal88) · PRD / tech spec: n/a
@@ -13,7 +13,8 @@ Review round 1 (`review.md`, F1 of `code-quality-reviewer` and `test-coverage-re
 index-only rule: the index is read when the command starts, so `git add -f <marker> && git commit`,
 `git commit -a` with a tracked marker and `git commit -- <marker>` passed. The coordinator chose to fix
 the rule (2026-12-08; `requirements.md`, "Answered after review round 1"). This plan replaces H-1 to
-H-5 and adds AC-7 to AC-12.
+H-5 and adds AC-7 to AC-12; a later coordinator edit of the same day adds AC-13 (a plainly quoted
+pathspec is read as its content, T14).
 
 - Still true and still ticked: 1.1 (the base merge) and 1.2 (T1 to T6 written, their red run in
   `proof/1.2-red.txt`). T1 to T6 are not edited.
@@ -24,7 +25,7 @@ H-5 and adds AC-7 to AC-12.
   record and are not evidence of this plan. Every run of phases 1 and 2 is made again, saved under a
   new name starting `r2-`, and `evidence.md` is written again from them.
 - The test `refused-folder-not-staged T7` of the first delivery (an accepted limit) is already removed
-  from `guard.test.mjs` (uncommitted at `f704d6c4`); the new T7 below is another test.
+  from `guard.test.mjs` (committed in `f3a76237`); the new T7 below is another test.
 
 ## Working rules
 
@@ -34,8 +35,9 @@ H-5 and adds AC-7 to AC-12.
   the coordinator.
 - Not edited: `plugins/core/agents/commit-and-pr.md` and its generated copies, `deliver-check.mjs`,
   `scripts/git-fake.mjs`, `scripts/test-map.json`, `.gitignore`, `openspec/config.yaml`, ADR 0055; in
-  `guard.mjs` `GIT_RULES`, `gitViolation`, `testBranchViolation`, `commandSegments`, `gitOut`,
-  `declareViolation`, the dispatch and every existing message; in `guard.test.mjs` T1 to T6 and the
+  `guard.mjs` `GIT_RULES`, `gitViolation`, `testBranchViolation`, `sanitize`, `withoutHeredocs`,
+  `gitOut`, `declareViolation`, the dispatch and every existing message, and `commandSegments` beyond
+  H-2's one optional parameter; in `guard.test.mjs` T1 to T6 and the
   helpers `MARKER`, `MARKER2`, `markerRepo`.
 - No test file is added, so `scripts/test-map.json` is not edited (its `direct` entry for `guard.mjs`
   already holds `guard.test.mjs`). No task bumps a version, edits a `CHANGELOG.md` line or a CI pin, or
@@ -66,7 +68,8 @@ H-5 and adds AC-7 to AC-12.
 | AC-9 | `commit-pathspec-refused` | 1.3, 1.4, 1.5, 1.9, 2.2, 2.3, 2.9 |
 | AC-10 | `commit-all-tracked-refused` | 1.3, 1.4, 1.5, 1.6, 1.9, 2.2, 2.3, 2.9 |
 | AC-11 | `add-alone-allowed` | 1.3, 1.4, 1.5, 1.9, 2.2, 2.3, 2.9 |
-| AC-12 | `unparsed-pathspec-allowed` | 1.3, 1.4, 1.9, 2.2, 2.3, 2.9 |
+| AC-12 | `unparsed-pathspec-allowed` | 1.3, 1.4, 1.5, 1.9, 2.2, 2.3, 2.9 |
+| AC-13 | `plain-quoted-pathspec-refused` | 1.3, 1.4, 1.5, 1.6, 1.9, 2.2, 2.3, 2.9 |
 
 ## The how
 
@@ -79,8 +82,18 @@ first delivery's comment, `REFUSED_MARKERS` and `stagedMarkerViolation` (right a
 // `git commit` is refused when a commit's index holds a path under `.claude/devkit-refused/` (staged by an earlier call), when one of
 // its `git add` or `git commit` segments names such a path, that folder or `.claude` (staged by the command itself), or when a
 // `git commit -a` would take a tracked one. Each segment is read in its own directory (a `cd`, a `-C`), in an opted-in project;
-// anything the rule cannot read (no git, no directory, a failing git call, a variable, a glob, quoted text) is allowed.
+// anything the rule cannot read (no git, no directory, a failing git call, a variable, a glob, quoted text other than a plain
+// quoted token) is allowed.
 export const REFUSED_MARKERS = '.claude/devkit-refused/';
+// A token wholly wrapped in matching quotes whose content holds no `$`, backtick, glob character (`*?[`), whitespace, quote,
+// backslash or shell operator character: `".claude"` and `'.claude/devkit-refused/<sha>'` read as their content.
+const PLAIN_QUOTED = /(?<=^|\s)(?:'([^'"\s$`*?[\\;&|<>()]*)'|"([^'"\s$`*?[\\;&|<>()]*)")(?=\s|$|[;&|])/gm;
+// The command as `sanitize` gives it (here-document bodies removed, quoted text blanked), except that each plain quoted token is
+// kept as its content. Only `stagedMarkerViolation` reads it, through `commandSegments`'s third parameter.
+export function plainQuotesKept(cmd) {
+  return withoutHeredocs(cmd).replace(PLAIN_QUOTED, (_, single, double) => single ?? double)
+    .replace(/'[^']*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+}
 const MARKER_CALL = /^(?:\w+=\S*\s+)*git\s+((?:-[Cc]\s+\S+\s+)*)(add|commit)(?:\s+(.*))?$/;
 // The options whose value is the next word: the long ones of each verb, and `git commit`'s short letters; a letter of
 // `OPTIONAL_VALUE` takes the rest of its word and never the next one.
@@ -119,7 +132,7 @@ function markerCallWords(verb, words) {
 const takesMarker = (rel) => rel === '.claude' || rel === '.claude/devkit-refused' || rel.startsWith(REFUSED_MARKERS);
 export function stagedMarkerViolation(cmd, cwd) {
   const calls = [];
-  for (const { text, dir } of commandSegments(cmd, cwd)) {
+  for (const { text, dir } of commandSegments(cmd, cwd, plainQuotesKept)) {
     const m = MARKER_CALL.exec(text);
     if (!m) continue;
     let at = dir ?? process.cwd();
@@ -162,15 +175,44 @@ export function stagedMarkerViolation(cmd, cwd) {
   top with symlinks resolved (`/private/var` on macOS). A word the guard blanked or cannot resolve
   (`""`, `$M`, `.c*`) names no folder and passes (AC-12); a glob that begins with the folder
   (`.claude/devkit-refused/*`) is refused, as its text is under it.
+- Quoted pathspecs. `commandSegments` splits `sanitize(cmd)`, and `sanitize` runs `withoutHeredocs`
+  and then blanks every `'...'` to `''` and every `"..."` to `""`, so the predicate never sees a quoted
+  word. The predicate passes `plainQuotesKept` as `commandSegments`'s new third parameter (H-2): it
+  removes here-document bodies first, as `sanitize` does, then replaces each plain quoted token (a token
+  that starts after the line's start or whitespace, ends before whitespace, the end or `;`, `&`, `|`,
+  and whose content holds none of `'` `"` whitespace `$` backtick `*` `?` `[` `\` `;` `&` `|` `<` `>`
+  `(` `)`) by its content, and only then blanks the remaining quoted text as `sanitize` does. Since the
+  content holds no operator or whitespace, unwrapping it never changes where a segment or a word ends;
+  since it holds neither quote, a plain token inside a larger quoted string leaves that string paired,
+  and the larger string is still blanked. So `git add ".claude"`, `git add '<marker path>'` and
+  `git commit -m x -- "<marker path>"` reach the text read as `.claude` and the path, and the reason
+  names the content. A quoted token holding any excluded character (`"$M"`, `".claude/a b"`,
+  `".claude/devkit-refused/*"`), and a token only partly quoted (`".claude"/devkit-refused`,
+  `.claude/"devkit-refused"`), are blanked as before: the declared limit (AC-12).
+- Unterminated input: a quote with no closing quote matches neither `PLAIN_QUOTED` nor `sanitize`'s
+  patterns, so the word keeps its opening quote (`".claude`), resolves to no folder and is allowed; the
+  shell refuses such a command anyway.
 - The reason names a pathspec as written in the command (`../.claude/devkit-refused/<sha>`), each once.
 - `guard.mjs` already imports `relative`, `resolve`, `sep`, `realpathSync` and `homedir`; no import
-  line changes.
-- Parsing ends at the segment's end: `commandSegments` gives whole segments with quoted text and
-  here-documents blanked, so no unterminated input reaches `markerCallWords` (a quoted pathspec reads
-  as `""`, a declared limit).
+  line changes. `plainQuotesKept` is exported for T14's direct assertions; no other caller uses it.
+- Parsing ends at the segment's end: `commandSegments` gives whole segments with here-documents
+  removed and every quoted text but a plain quoted token blanked, so `markerCallWords` reads only
+  whitespace-separated words.
 
 **H-2 The call and the comment** (`guard.mjs`).
 
+- `commandSegments` gains one optional parameter, the function that cleans the command, defaulting to
+  `sanitize`; its first two lines become
+
+  ```js
+  export function commandSegments(cmd, cwd, clean = sanitize) {
+  ```
+
+  and `for (const seg of clean(cmd).split(/&&|\|\||[;\n]/)) {`, and its comment gains the sentence
+  `` `clean` (default `sanitize`) gives the text that is split; `stagedMarkerViolation` passes `plainQuotesKept`. ``
+  Every other caller passes two arguments and reads exactly as before (the test
+  `commandSegments: yields text and dir per segment, following cd; bashWrites output is unchanged`
+  pins it, unedited).
 - The `guardBash` call of the first delivery stays as it is:
   `const why = sessionRoot && optedIn(sessionRoot) ? gitViolation(cmd) ?? testBranchViolation(cmd, input.cwd) ?? stagedMarkerViolation(cmd, input.cwd) : null;`.
   The hook's whole stderr is `devkit guard: blocked: <reason>. If you really need it, ask the user to run it.`
@@ -193,7 +235,8 @@ export function stagedMarkerViolation(cmd, cwd) {
   ``, or a `git commit` that would take a path under `.claude/devkit-refused/`: staged before, staged or named by the same command, or tracked under `commit -a` (ADR 0055) |``.
 - Grep at `f704d6c4` (the test files and `scripts/check.py`, for `while a path under`,
   `holding a path under`, `is staged by`, `stagedMarkerViolation`, `REFUSED_MARKERS`,
-  `If you really need it`): no test asserts either row or the head comment
+  `If you really need it`, `commandSegments(`, `plainQuotesKept`): `commandSegments` is called with two
+  arguments only, in `guard.mjs` and in one test of `guard.test.mjs`, which stays green unedited; no test asserts either row or the head comment
   (`deliver-check-cli.test.mjs` matches `while a path under` in another paragraph of the flow page,
   which does not change); `delivery-models-rows.test.mjs` asserts only the
   `If you really need it, ask the user to run it.` suffix; `guard.test.mjs` T6 asserts the index
@@ -214,8 +257,9 @@ pathspec as written; "allowed" is exit 0 with empty stderr.
 | T9 | `markerRepo({ staged: ['a.txt'] })`. Refused: `git commit -m x -- ${MARKER}`, `git commit -m x ${MARKER}`, `git commit -q -m x -- a.txt ${MARKER}`. Negatives, allowed: `git commit -m x -- a.txt`, `git commit -m ${MARKER}`, `git commit -qm ${MARKER}`, `git commit --message ${MARKER}` | AC-9 | red |
 | T10 | `tracked = gitRepo({ files: { [MARKER]: 'x\n', 'a.txt': 'a\n' } })` (the marker committed), then `put(tracked, { 'a.txt': 'b\n' })`. Refused: `git commit -am x`, `git commit -a -m x`, `git commit --all -m x`, `git commit -qam x`; the first one's stderr is exactly `devkit guard: blocked: a refusal marker is staged by git commit -a: ${MARKER}; a path under .claude/devkit-refused/ is never committed (ADR 0055): name the files to commit instead of -a. If you really need it, ask the user to run it.\n`. Negatives, allowed: in `tracked`, `git commit -m x` and `git commit -uall -m x`; in `markerRepo({ staged: ['a.txt'] })` (marker untracked), `git commit -am x` | AC-10, AC-6 | red |
 | T11 | `markerRepo({ staged: ['a.txt'] })`. Allowed: `git add -f ${MARKER}`, `git add .claude && git status`, `git add -f ${MARKER} && git log -1`. Then `gitIn(root, 'add', MARKER)` and refused: `git commit -m x` (the index read of the next command) | AC-11, AC-1 | green |
-| T12 | `markerRepo({ staged: ['a.txt'] })`. Allowed (the declared limit): `M=${MARKER}; git add $M && git commit -m x`, `git add .c* && git commit -m x`, `git add ".claude" && git commit -m x`. Negatives, refused: `git add .claude/devkit-refused/* && git commit -m x`, `git add .claude && git commit -m x` | AC-12 | red |
+| T12 | `markerRepo({ staged: ['a.txt'] })`. Allowed (the declared limit): `M=${MARKER}; git add $M && git commit -m x`; `git add .c* && git commit -m x`; `git add "$M" && git commit -m x`; `git add ".claude/devkit-refused/$X" && git commit -m x`; ``git add ".claude/devkit-refused/`id`" && git commit -m x``; `git add ".claude/devkit-refused/*" && git commit -m x`; `git add ".claude/devkit-refused/x y" && git commit -m x`; `git add ".claude/devkit-refused/a;b" && git commit -m x`; `git add ".claude"/devkit-refused && git commit -m x`; `git add .claude/"devkit-refused" && git commit -m x`. Negatives, refused: `git add .claude/devkit-refused/* && git commit -m x`, `git add .claude && git commit -m x` | AC-12 | red |
 | T13 | `markerRepo({ staged: ['a.txt'] })`. Allowed: `git -C ${join(root, 'missing')} add .claude && git commit -m x` and `git -C ${join(root, 'missing')} commit -am x` (the directory does not exist: `rev-parse` and `ls-files` cannot run) | AC-5 | green |
+| T14 | `markerRepo({ staged: ['a.txt'] })`. Refused: `git add ".claude" && git commit -m x`, whose stderr is exactly `devkit guard: blocked: a refusal marker is staged by this command: .claude; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n`; `git add '${MARKER}' && git commit -m x`; `git add -f "${MARKER}"; git commit -m x`; `git commit -m x -- "${MARKER}"`; `git commit -m "x" '${MARKER}'`. Negatives, allowed: `git add "a.txt" && git commit -m x`; `git commit -m ".claude"`; `git commit -m '${MARKER}'`; `git add "$M" && git commit -m x`. Direct: ``plainQuotesKept(`git add ".claude" && echo "a b"`)`` equals `git add .claude && echo ""\n`, and ``plainQuotesKept(`echo "x 'y' z"`)`` equals `echo ""\n` | AC-13, AC-6 | red |
 
 The scratch-edit red runs (task 1.5), one per guard of H-1 and H-2, each an edit of `guard.mjs` made,
 run with task 1.3's command, then undone. `Red` names the tests the run must fail; it may fail more.
@@ -242,19 +286,30 @@ run with task 1.3's command, then undone. `Red` names the tests the run must fai
 | S18 an optional value letter | `if (OPTIONAL_VALUE.includes(w[i])) break;` removed | T10 |
 | S19 the tracked read | `['ls-files', '--', REFUSED_MARKERS]` becomes `['ls-files', '--others', '--', REFUSED_MARKERS]` | T10 |
 | S20 an unreadable top | `if (!top) continue;` removed | T13 |
+| S21 the quote-keeping text | `commandSegments(cmd, cwd, plainQuotesKept)` becomes `commandSegments(cmd, cwd)` | T14 |
+| S22 the unwrap itself | `(_, single, double) => single ?? double` becomes `(m) => m` | T14 |
+| S23 no glob inside | `*?[` removed from both classes of `PLAIN_QUOTED` | T12 |
+| S24 no whitespace inside | `\s` removed from both classes of `PLAIN_QUOTED` (the lookarounds keep theirs) | T12 |
+| S25 no `$` inside | `$` removed from both classes of `PLAIN_QUOTED` | T12 |
+| S26 no backtick inside | the backtick removed from both classes of `PLAIN_QUOTED` | T12 |
+| S27 no shell operator inside | `\\;&\|<>()` removed from both classes of `PLAIN_QUOTED` | T12 |
+| S28 a whole token, its start | `(?<=^\|\s)` removed from `PLAIN_QUOTED` | T12 |
+| S29 a whole token, its end | `(?=\s\|$\|[;&\|])` removed from `PLAIN_QUOTED` | T12 |
+| S30 the rest still blanked | in `plainQuotesKept`, the two `.replace(...)` calls after the unwrap removed | T14 |
 
 The bypass (T4) is the dispatch's, which this change does not edit, so it has no seam of its own. The
-declared limit (T12) is no guard: its allowed half is pinned by T12, and S9 and S10 cover the text read
-it passes through.
+declared limit (T12) is pinned by its allowed half; each character class that keeps a quoted token
+blanked is a guard with its own seam (S23 to S29). S30 is red through T14's direct assertion
+(`echo "a b"` must still read `echo ""`).
 
-**H-5 Estimate and risks.** The round-1 fix: optimistic 2.5 h, likely 4 h, pessimistic 6 h (the first
-delivery's 2.5 h are spent and not counted).
+**H-5 Estimate and risks.** The round-1 fix with the quoted pathspec: optimistic 3 h, likely 5 h,
+pessimistic 7 h (the first delivery's 2.5 h are spent and not counted).
 
 | Deliverable | Hours | Type | Risk |
 |---|---|---|---|
-| H-4 T7 to T13, red run | 0.75 | Testing | LOW |
-| H-1, H-2 predicate and comment, green run | 0.75 | Core | MEDIUM |
-| Seam runs S1 to S20 | 0.75 | Testing | LOW |
+| H-4 T7 to T14, red run | 1 | Testing | LOW |
+| H-1, H-2 predicate, quote-keeping text, `commandSegments` parameter, comment, green run | 1 | Core | MEDIUM |
+| Seam runs S1 to S30 | 1.25 | Testing | LOW |
 | H-3 documents | 0.25 | Documentation | LOW |
 | Base merge, real git and real run of the hook | 0.75 | Integration | MEDIUM |
 | Gates 1.9 and 2.9 | 0.75 | Testing | MEDIUM |
@@ -262,6 +317,10 @@ delivery's 2.5 h are spent and not counted).
 - The fake git answers `rev-parse --show-toplevel` from a subfolder, or `ls-files -- <folder>/`,
   differently from real git (LOW × MEDIUM): tasks 2.2 and 2.3 run T1 to T13 and the hook on real
   git; a difference stops the task (the fake is not edited).
+- `PLAIN_QUOTED` reads a token the shell would read differently (LOW × MEDIUM): its content excludes
+  every character that changes a word or a segment in the shell (quotes, backslash, whitespace,
+  operators, `$`, backtick, globs), so the unwrapped word is the word the shell passes to git; T14's
+  direct assertions and S27 to S30 pin it.
 - The text read refuses a command a project needs (`git add .claude && git commit` where `.claude/`
   holds tracked settings) (MEDIUM × LOW): accepted and declared in `proposal.md`; the files are staged
   by name or with `DEVKIT_BYPASS=1`.
@@ -282,23 +341,23 @@ delivery's 2.5 h are spent and not counted).
 
 - [x] 1.1 Conductor: after the plan approval, `git fetch origin main && git merge origin/main` in the worktree (the overlap with `guard-test-write-before-approval` on `guard.mjs` and `guard.test.mjs`). Check: `git merge-base --is-ancestor origin/main HEAD` exits 0 and `git status --short` is clean; a conflict goes to the implementer before task 1.2. (AC-1 to AC-6)
 - [x] 1.2 Write `MARKER`, `MARKER2`, `markerRepo` and T1 to T6 of H-4 in `plugins/openspec/hooks/guard.test.mjs`. Check: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs` fails T1, T4 and T6 and passes T2, T3 and T5; `git diff --stat` lists only `guard.test.mjs` outside the change folder; output saved as `proof/1.2-red.txt`. (AC-1 to AC-6)
-- [ ] 1.3 Write T7 to T13 of H-4 in `plugins/openspec/hooks/guard.test.mjs`, after T6, with `guard.mjs` as committed at `f704d6c4` (the first delivery's index-only rule). Check: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs` fails T7, T8, T9, T10 and T12 and passes T1 to T6, T11 and T13, as H-4's last column says; `git diff --stat` lists only `guard.test.mjs` outside the change folder; output saved as `proof/r2-1.3-red.txt`. (AC-5 to AC-12)
-- [ ] 1.4 Implement H-1 and H-2 in `plugins/openspec/hooks/guard.mjs`. Check: task 1.3's command passes T1 to T13; `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs` passes; `git diff origin/main -- plugins/openspec/hooks/guard.mjs` holds only H-1's block, H-2's call and comment lines, no import line and nothing in `GIT_RULES`, `gitViolation`, `testBranchViolation` or `commandSegments`; output saved as `proof/r2-1.4-green.txt`. (AC-1 to AC-12)
-- [ ] 1.5 Run the twenty scratch-edit red runs S1 to S20 of H-4's second table, one at a time, each with task 1.3's command. Check: each run fails every test its row's `Red` column names (it may fail more); after each, `git diff -- plugins/openspec/hooks/guard.mjs | sha256sum` equals the value taken right after task 1.4; each output saved as `proof/r2-1.5-S<n>.txt` and all twenty, each under a `== S<n>` line, as `proof/r2-1.5-seams.txt`. (AC-1 to AC-3, AC-5 to AC-11)
-- [ ] 1.6 Edit `plugins/openspec/README.md` and `docs/openspec-flow.md` as H-3 says. Check: `python3 scripts/check.py` exits 0; ``grep -F -c 'git commit` that would take a path under `.claude/devkit-refused/`' plugins/openspec/README.md docs/openspec-flow.md`` gives 1 for each file and ``grep -F -c 'git commit` while a path under `.claude/devkit-refused/` is staged' plugins/openspec/README.md docs/openspec-flow.md`` gives 0 for each. (AC-6, AC-8, AC-10)
-- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files --direct && python3 scripts/check.py` green (AC-1 to AC-12), with no `selected the whole suite` line; output saved as `proof/r2-gate-1.txt`.
+- [ ] 1.3 Write T7 to T14 of H-4 in `plugins/openspec/hooks/guard.test.mjs`, after T6, with `guard.mjs` as committed at `f704d6c4` (the first delivery's index-only rule). Check: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs` fails T7, T8, T9, T10, T12 and T14 and passes T1 to T6, T11 and T13, as H-4's last column says (T14 fails first on the missing `plainQuotesKept` export); `git diff --stat` lists only `guard.test.mjs` outside the change folder; output saved as `proof/r2-1.3-red.txt`. (AC-5 to AC-13)
+- [ ] 1.4 Implement H-1 and H-2 in `plugins/openspec/hooks/guard.mjs`. Check: task 1.3's command passes T1 to T14; `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs` passes; `git diff origin/main -- plugins/openspec/hooks/guard.mjs` holds only H-1's block, H-2's `commandSegments` parameter (its signature, its `clean(cmd)` and one comment sentence), call and comment lines, no import line and nothing in `GIT_RULES`, `gitViolation`, `testBranchViolation`, `sanitize` or `withoutHeredocs`; output saved as `proof/r2-1.4-green.txt`. (AC-1 to AC-13)
+- [ ] 1.5 Run the thirty scratch-edit red runs S1 to S30 of H-4's second table, one at a time, each with task 1.3's command. Check: each run fails every test its row's `Red` column names (it may fail more); after each, `git diff -- plugins/openspec/hooks/guard.mjs | sha256sum` equals the value taken right after task 1.4; each output saved as `proof/r2-1.5-S<n>.txt` and all thirty, each under a `== S<n>` line, as `proof/r2-1.5-seams.txt`. (AC-1 to AC-3, AC-5 to AC-13)
+- [ ] 1.6 Edit `plugins/openspec/README.md` and `docs/openspec-flow.md` as H-3 says. Check: `python3 scripts/check.py` exits 0; ``grep -F -c 'git commit` that would take a path under `.claude/devkit-refused/`' plugins/openspec/README.md docs/openspec-flow.md`` gives 1 for each file and ``grep -F -c 'git commit` while a path under `.claude/devkit-refused/` is staged' plugins/openspec/README.md docs/openspec-flow.md`` gives 0 for each. (AC-6, AC-8, AC-10, AC-13)
+- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files --direct && python3 scripts/check.py` green (AC-1 to AC-13), with no `selected the whole suite` line; output saved as `proof/r2-gate-1.txt`.
 
 ## 2. Real git and the evidence gate (phase 2)
 
-- [ ] 2.1 Conductor: merge `origin/main` (at `ee5eec8f` or later) right before task 2.9, and again whenever the loop says a base merge is due. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0; when the merge brought `guard.mjs`, `guard.test.mjs`, `plugins/openspec/README.md` or `docs/openspec-flow.md`, task 1.3's command (now green) is run again and saved as `proof/r2-2.1-after-merge.txt`, and the H-3 rows are checked again with task 1.6's greps. (AC-1 to AC-12)
-- [ ] 2.2 Run T1 to T13 on real git: `DEVKIT_SUITE_GIT=real env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs`. Check: it passes the thirteen tests; output saved as `proof/r2-2.2-real-git.txt`. (AC-1 to AC-5, AC-7 to AC-12)
-- [ ] 2.3 Run the hook by hand on real git in a scratch opted-in repository (`schema: devkit-lite`) under `/var/tmp`, created with `mktemp -d` and removed after, feeding `node plugins/openspec/hooks/guard.mjs bash` one PreToolUse JSON per case, as `proof/real-run-hook.txt` of the first delivery did: (1) marker untracked, `a.txt` staged, `git commit -m x`; (2) `git add -f <marker> && git commit -m x`; (3) `git add .claude && git commit -m x`; (4) `git commit -m x -- <marker>`; (5) the marker committed, `git commit -am x`; (6) no marker tracked, `git commit -am x`; (7) `git add -f <marker>` alone; (8) `git add ".claude" && git commit -m x`; (9) case 2 with `DEVKIT_BYPASS=1` in the hook's env. Check: exit codes 0, 2, 2, 2, 2, 0, 0, 0, 0 in that order, each refusal's stderr one of H-1's three sentences naming the path; `git status --porcelain` of the scratch repository recorded before each case; no `/home/` path in the file; output saved as `proof/r2-real-run-hook.txt`. (AC-1, AC-2, AC-4, AC-6 to AC-12)
-- [ ] 2.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py` green (AC-1 to AC-12), with no `selected the whole suite` line. This is the evidence gate, run after the last merge of the base; output saved as `proof/r2-gate-2.txt`.
+- [ ] 2.1 Conductor: merge `origin/main` (at `ee5eec8f` or later) right before task 2.9, and again whenever the loop says a base merge is due. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0; when the merge brought `guard.mjs`, `guard.test.mjs`, `plugins/openspec/README.md` or `docs/openspec-flow.md`, task 1.3's command (now green) is run again and saved as `proof/r2-2.1-after-merge.txt`, and the H-3 rows are checked again with task 1.6's greps. (AC-1 to AC-13)
+- [ ] 2.2 Run T1 to T14 on real git: `DEVKIT_SUITE_GIT=real env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs`. Check: it passes the fourteen tests; output saved as `proof/r2-2.2-real-git.txt`. (AC-1 to AC-5, AC-7 to AC-13)
+- [ ] 2.3 Run the hook by hand on real git in a scratch opted-in repository (`schema: devkit-lite`) under `/var/tmp`, created with `mktemp -d` and removed after, feeding `node plugins/openspec/hooks/guard.mjs bash` one PreToolUse JSON per case, as `proof/real-run-hook.txt` of the first delivery did: (1) marker untracked, `a.txt` staged, `git commit -m x`; (2) `git add -f <marker> && git commit -m x`; (3) `git add .claude && git commit -m x`; (4) `git commit -m x -- <marker>`; (5) the marker committed, `git commit -am x`; (6) no marker tracked, `git commit -am x`; (7) `git add -f <marker>` alone; (8) `git add ".claude" && git commit -m x`; (9) case 2 with `DEVKIT_BYPASS=1` in the hook's env; (10) `git add '<marker>' && git commit -m x`; (11) `git add "$M" && git commit -m x`. Check: exit codes 0, 2, 2, 2, 2, 0, 0, 2, 0, 2, 0 in that order, each refusal's stderr one of H-1's three sentences naming the path; `git status --porcelain` of the scratch repository recorded before each case; no `/home/` path in the file; output saved as `proof/r2-real-run-hook.txt`. (AC-1, AC-2, AC-4, AC-6 to AC-13)
+- [ ] 2.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py` green (AC-1 to AC-13), with no `selected the whole suite` line. This is the evidence gate, run after the last merge of the base; output saved as `proof/r2-gate-2.txt`.
 
 ## Workflow follow-up
 
 - `evidence.md` is written again by the pr-verifier from the `r2-` runs only (one row per AC-1 to
-  AC-12, one per gate part), before review round 2; its rows for the first delivery's runs are
+  AC-13, one per gate part), before review round 2; its rows for the first delivery's runs are
   replaced, not kept beside them.
 - After the reviews, the delivery writes the release from `release.md` at the merge (ADR 0034).
 - Archive the change after the train that carries it merges; the archive syncs the delta into

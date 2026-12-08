@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=2 commit=f704d6c4c173294e8de8b9e1cf38ab9ff9c720bb -->
+<!-- devkit-stage specs result=passed attempt=3 commit=f3a762378ec77b818120b26a9fe356f74165cbab -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -62,6 +62,10 @@ read SHALL be allowed; `DEVKIT_BYPASS=1` SHALL skip the rule.
 - **WHEN** the command is `git add -f .claude/devkit-refused/<full sha>` or `git add -f .claude/devkit-refused/<full sha> && git status`
 - **THEN** the command is allowed, and a later command holding `git commit -m x` is refused by the index read
 
+#### Scenario: A plainly quoted pathspec
+- **WHEN** the command is `git add ".claude" && git commit -m x`, `git add '.claude/devkit-refused/<full sha>' && git commit -m x` or `git commit -m x -- ".claude/devkit-refused/<full sha>"`
+- **THEN** the command is refused and the reason names the quoted token's content, while `git add "a.txt" && git commit -m x` and `git commit -m '.claude/devkit-refused/<full sha>'` are allowed
+
 #### Scenario: A pathspec the command's text does not give
-- **WHEN** the command is `git add $M && git commit -m x`, `git add .c* && git commit -m x` or `git add ".claude" && git commit -m x`
+- **WHEN** the command is `git add $M && git commit -m x`, `git add .c* && git commit -m x`, `git add "$M" && git commit -m x`, `git add ".claude/devkit-refused/*" && git commit -m x`, `git add ".claude/devkit-refused/x y" && git commit -m x` or `git add ".claude"/devkit-refused && git commit -m x`
 - **THEN** the command is allowed (a declared limit)

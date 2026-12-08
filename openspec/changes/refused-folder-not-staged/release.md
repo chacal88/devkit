@@ -13,7 +13,8 @@ packs:
   `git commit -a` would take a tracked one. Each segment is read in its own directory (after a `cd`, or
   with `-C`); the reason names the path and says how to proceed. A marker only in the tree, a command
   that stages without committing, a project not opted in, `DEVKIT_BYPASS=1` and a directory where git
-  cannot run let the command through, and so does a pathspec given through a variable, a glob or
-  quotes, which the next commit's index read catches. The hook table of the pack's README names the
+  cannot run let the command through. A pathspec in plain quotes (`".claude"`) is read as its content;
+  one given through a variable, a glob, or quotes around `$`, a glob or a space is let through, and the
+  next commit's index read catches the marker it stages. The hook table of the pack's README names the
   refusal.
 - Repository: `docs/openspec-flow.md` names it in its gate table; tests in `guard.test.mjs`.
