@@ -1,0 +1,6 @@
+id -u: 501
+ok 37 - train-head-gate H25 a head whose folder cannot be deleted keeps its registration and its administrative folder
+# tests 47
+# pass 47
+# fail 0
+# skipped 0
