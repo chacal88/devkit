@@ -1,0 +1,199 @@
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✖ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (297.546883ms)
+✖ refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2) (111.775418ms)
+✔ refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit's own project decides (AC-3) (213.238445ms)
+✔ refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4) (158.173867ms)
+✔ refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5) (150.069354ms)
+✔ refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6) (101.511799ms)
+✖ refused-folder-not-staged T7: a command that adds a marker and commits is refused, from a subfolder and with -C; adding a normal file passes (AC-7, AC-6) (431.076193ms)
+✖ refused-folder-not-staged T8: adding the marker folder or .claude in a commit command is refused, in any spelling; a sibling path passes (AC-8) (90.371448ms)
+✖ refused-folder-not-staged T9: a marker named as a commit pathspec is refused; a marker as an option value or a message is not (AC-9) (271.640741ms)
+✖ refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6) (312.69794ms)
+✔ refused-folder-not-staged T11: adding a marker without a commit passes, and the next commit reads the index (AC-11, AC-1) (242.681056ms)
+✖ refused-folder-not-staged T12: a pathspec the guard cannot read passes (the declared limit), a glob under the folder and .claude are refused (AC-12) (88.410755ms)
+✖ refused-folder-not-staged T13: a directory that does not exist refuses nothing, for an add or a commit -a (AC-5) (87.321933ms)
+✖ refused-folder-not-staged T14: a plainly quoted pathspec is read as its content; other quoted text stays blanked (AC-13, AC-6) (97.107834ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 5
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2870.45642
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:247:1
+✖ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (297.546883ms)
+  AssertionError [ERR_ASSERTION]: git commit -m x from /var/tmp/ds/devkit-suite-acRYwe/52/devkit-deliver-8RnRAo/openspec: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:258:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:267:1
+✖ refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2) (111.775418ms)
+  AssertionError [ERR_ASSERTION]: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:270:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:307:1
+✖ refused-folder-not-staged T7: a command that adds a marker and commits is refused, from a subfolder and with -C; adding a normal file passes (AC-7, AC-6) (431.076193ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n'
+  - 'devkit guard: blocked: a refusal marker is staged by this command: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n'
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:322:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n',
+    expected: 'devkit guard: blocked: a refusal marker is staged by this command: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:329:1
+✖ refused-folder-not-staged T8: adding the marker folder or .claude in a commit command is refused, in any spelling; a sibling path passes (AC-8) (90.371448ms)
+  AssertionError [ERR_ASSERTION]: git add .claude && git commit -m x: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:341:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:350:1
+✖ refused-folder-not-staged T9: a marker named as a commit pathspec is refused; a marker as an option value or a message is not (AC-9) (271.640741ms)
+  AssertionError [ERR_ASSERTION]: git commit -m x -- a.txt: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:359:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:364:1
+✖ refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6) (312.69794ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n'
+  - 'devkit guard: blocked: a refusal marker is staged by git commit -a: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): name the files to commit instead of -a. If you really need it, ask the user to run it.\n'
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:373:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n',
+    expected: 'devkit guard: blocked: a refusal marker is staged by git commit -a: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): name the files to commit instead of -a. If you really need it, ask the user to run it.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:398:1
+✖ refused-folder-not-staged T12: a pathspec the guard cannot read passes (the declared limit), a glob under the folder and .claude are refused (AC-12) (88.410755ms)
+  AssertionError [ERR_ASSERTION]: M=.claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; git add $M && git commit -m x: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:413:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:423:1
+✖ refused-folder-not-staged T13: a directory that does not exist refuses nothing, for an add or a commit -a (AC-5) (87.321933ms)
+  AssertionError [ERR_ASSERTION]: git -C /var/tmp/ds/devkit-suite-acRYwe/52/devkit-deliver-WfKeKA/missing add .claude && git commit -m x: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:427:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:432:1
+✖ refused-folder-not-staged T14: a plainly quoted pathspec is read as its content; other quoted text stays blanked (AC-13, AC-6) (97.107834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n'
+  - 'devkit guard: blocked: a refusal marker is staged by this command: .claude; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n'
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:436:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa, .claude/devkit-refused/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n',
+    expected: 'devkit guard: blocked: a refusal marker is staged by this command: .claude; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 3.0s
+FAIL 3.0s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 14 tests, 5 pass, 9 fail, 3.0s, concurrency 3

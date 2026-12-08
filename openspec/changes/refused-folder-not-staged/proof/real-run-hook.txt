@@ -1,0 +1,20 @@
+# scratch opted-in repository (schema: devkit-lite) under /var/tmp, guard.mjs bash, PreToolUse command: git commit -m x
+== case 1: marker present in the tree, not staged (a.txt staged)
+M  a.txt
+abc123
+exit 0
+stdout: 
+stderr: 
+== case 2: marker staged (git add -f)
+A  .claude/devkit-refused/abc123
+M  a.txt
+exit 2
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/abc123; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+== case 3: marker staged, DEVKIT_BYPASS=1 in the hook env
+exit 0
+stdout: 
+stderr: 
+== case 4: marker staged, command is git -C <root>/missing commit -m x (the directory does not exist, git diff fails)
+exit 0
+stderr: 

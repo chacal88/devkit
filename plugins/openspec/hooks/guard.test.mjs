@@ -230,6 +230,225 @@ test('bypass only from the hook process env', () => {
   assert.equal(bash(root, 'git push --force', undefined, { DEVKIT_BYPASS: '1' }).code, 0);
 });
 
+// ---------------------------------------------------------------- refused-folder-not-staged
+// Invariant: a commit never takes a refusal marker the index holds, in an opted-in project, and nothing
+// else is refused by this rule. Layer: the guard's `bash` hook, spawned as its own process. Suite: this file.
+
+const MARKER = `.claude/devkit-refused/${'a'.repeat(40)}`;
+const MARKER2 = `.claude/devkit-refused/${'b'.repeat(40)}`;
+// An opted-in (by default) committed repository with a marker and a file in its tree, `staged` added to the index.
+function markerRepo({ config = 'schema: devkit-lite\n', staged = [MARKER, 'a.txt'] } = {}) {
+  const root = gitRepo({ config });
+  put(root, { [MARKER]: 'Co-Authored-By: x\n', [MARKER2]: 'Co-Authored-By: y\n', 'a.txt': 'a\n' });
+  gitIn(root, 'add', ...staged);
+  return root;
+}
+
+test('refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1)', () => {
+  const root = markerRepo();
+  const other = gitRepo();
+  for (const [from, cmd] of [
+    [root, 'git commit -m x'],
+    [join(root, 'openspec'), 'git commit -m x'],
+    [root, 'git add a.txt && git commit -q -m x'],
+    [other, `cd ${root} && git commit -m x`],
+    [other, `git -C ${root} commit -m x`],
+  ]) {
+    const r = bash(from, cmd);
+    assert.equal(r.code, 2, `${cmd} from ${from}: ${r.err}`);
+    assert.ok(r.err.includes(MARKER), `${cmd}: ${r.err}`);
+  }
+  for (const cmd of ['git status', 'git commit-graph write', 'git log -1']) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+  }
+});
+
+test('refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  const r = bash(root, 'git commit -m x');
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.err, '');
+});
+
+test('refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit\'s own project decides (AC-3)', () => {
+  const root = markerRepo({ config: 'schema: spec-driven\n' });
+  const here = bash(root, 'git commit -m x');
+  assert.equal(here.code, 0, here.err);
+  const from = bash(gitRepo(), `git -C ${root} commit -m x`);
+  assert.equal(from.code, 0, from.err);
+});
+
+test('refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4)', () => {
+  const root = markerRepo({ staged: [MARKER] });
+  assert.equal(bash(root, 'git commit -m x', undefined, { DEVKIT_BYPASS: '1' }).code, 0);
+  assert.equal(bash(root, 'DEVKIT_BYPASS=1 git commit -m x').code, 2);
+});
+
+test('refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5)', () => {
+  const plain = project({ config: 'schema: devkit-lite\n' });
+  const a = bash(plain, 'git commit -m x');
+  assert.equal(a.code, 0, a.err);
+  const root = markerRepo();
+  const b = bash(root, `git -C ${join(root, 'missing')} commit -m x`);
+  assert.equal(b.code, 0, b.err);
+});
+
+test('refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6)', async () => {
+  const root = markerRepo({ staged: [MARKER, MARKER2, 'a.txt'] });
+  const r = bash(root, 'git commit -m x');
+  assert.equal(r.code, 2);
+  assert.equal(r.err, `devkit guard: blocked: a refusal marker is staged: ${MARKER}, ${MARKER2}; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n`);
+  assert.match(r.err, /^[\x00-\x7f]*$/);
+  const D = await import('./deliver-check.mjs');
+  assert.equal(GUARD.REFUSED_MARKERS, `.claude/${D.REFUSED_DIR}/`);
+});
+
+test('refused-folder-not-staged T7: a command that adds a marker and commits is refused, from a subfolder and with -C; adding a normal file passes (AC-7, AC-6)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  const other = gitRepo();
+  for (const [from, cmd] of [
+    [root, `git add -f ${MARKER} && git commit -m x`],
+    [root, `git add ${MARKER}; git commit -m x`],
+    [root, `git add -v -- ${MARKER} && git commit -q -m x`],
+    [join(root, 'openspec'), `git add ../${MARKER} && git commit -m x`],
+    [other, `git -C ${root} add ${MARKER} && git -C ${root} commit -m x`],
+  ]) {
+    const r = bash(from, cmd);
+    assert.equal(r.code, 2, `${cmd} from ${from}: ${r.err}`);
+    assert.ok(r.err.includes(cmd.includes('../') ? `../${MARKER}` : MARKER), `${cmd}: ${r.err}`);
+  }
+  const first = bash(root, `git add -f ${MARKER} && git commit -m x`);
+  assert.equal(first.err, `devkit guard: blocked: a refusal marker is staged by this command: ${MARKER}; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n`);
+  assert.match(first.err, /^[\x00-\x7f]*$/);
+  const ok = bash(root, 'git add a.txt && git commit -m x');
+  assert.equal(ok.code, 0, ok.err);
+  assert.equal(ok.err, '');
+});
+
+test('refused-folder-not-staged T8: adding the marker folder or .claude in a commit command is refused, in any spelling; a sibling path passes (AC-8)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  put(root, { '.claude/settings.json': '{}\n', '.claude-other': 'x\n' });
+  for (const cmd of [
+    'git add .claude && git commit -m x',
+    'git add .claude/ && git commit -m x',
+    'git add -f ./.claude && git commit -m x',
+    'git add .claude/devkit-refused && git commit -m x',
+    'git add ./.claude/devkit-refused/ && git commit -m x',
+  ]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 2, `${cmd}: ${r.err}`);
+    assert.ok(r.err.includes('a refusal marker is staged by this command'), `${cmd}: ${r.err}`);
+  }
+  for (const cmd of ['git add .claude/settings.json && git commit -m x', 'git add .claude-other && git commit -m x']) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+});
+
+test('refused-folder-not-staged T9: a marker named as a commit pathspec is refused; a marker as an option value or a message is not (AC-9)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  for (const cmd of [`git commit -m x -- ${MARKER}`, `git commit -m x ${MARKER}`, `git commit -q -m x -- a.txt ${MARKER}`]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 2, `${cmd}: ${r.err}`);
+    assert.ok(r.err.includes(MARKER), `${cmd}: ${r.err}`);
+  }
+  for (const cmd of ['git commit -m x -- a.txt', `git commit -m ${MARKER}`, `git commit -qm ${MARKER}`, `git commit --message ${MARKER}`]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+});
+
+test('refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6)', () => {
+  const tracked = gitRepo({ files: { [MARKER]: 'x\n', 'a.txt': 'a\n' } });
+  put(tracked, { 'a.txt': 'b\n' });
+  for (const cmd of ['git commit -am x', 'git commit -a -m x', 'git commit --all -m x', 'git commit -qam x']) {
+    const r = bash(tracked, cmd);
+    assert.equal(r.code, 2, `${cmd}: ${r.err}`);
+    assert.ok(r.err.includes(MARKER), `${cmd}: ${r.err}`);
+  }
+  const first = bash(tracked, 'git commit -am x');
+  assert.equal(first.err, `devkit guard: blocked: a refusal marker is staged by git commit -a: ${MARKER}; a path under .claude/devkit-refused/ is never committed (ADR 0055): name the files to commit instead of -a. If you really need it, ask the user to run it.\n`);
+  assert.match(first.err, /^[\x00-\x7f]*$/);
+  for (const cmd of ['git commit -m x', 'git commit -uall -m x']) {
+    const r = bash(tracked, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+  const untracked = bash(markerRepo({ staged: ['a.txt'] }), 'git commit -am x');
+  assert.equal(untracked.code, 0, untracked.err);
+  assert.equal(untracked.err, '');
+});
+
+test('refused-folder-not-staged T11: adding a marker without a commit passes, and the next commit reads the index (AC-11, AC-1)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  for (const cmd of [`git add -f ${MARKER}`, 'git add .claude && git status', `git add -f ${MARKER} && git log -1`]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+  gitIn(root, 'add', MARKER);
+  const r = bash(root, 'git commit -m x');
+  assert.equal(r.code, 2, r.err);
+  assert.ok(r.err.includes(MARKER), r.err);
+});
+
+test('refused-folder-not-staged T12: a pathspec the guard cannot read passes (the declared limit), a glob under the folder and .claude are refused (AC-12)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  for (const cmd of [
+    `M=${MARKER}; git add $M && git commit -m x`,
+    'git add .c* && git commit -m x',
+    'git add "$M" && git commit -m x',
+    'git add ".claude/devkit-refused/$X" && git commit -m x',
+    'git add ".claude/devkit-refused/`id`" && git commit -m x',
+    'git add ".claude/devkit-refused/*" && git commit -m x',
+    'git add ".claude/devkit-refused/x y" && git commit -m x',
+    'git add ".claude/devkit-refused/a;b" && git commit -m x',
+    'git add ".claude"/devkit-refused && git commit -m x',
+    'git add .claude/"devkit-refused" && git commit -m x',
+  ]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+  for (const [cmd, path] of [['git add .claude/devkit-refused/* && git commit -m x', '.claude/devkit-refused/*'], ['git add .claude && git commit -m x', '.claude']]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 2, `${cmd}: ${r.err}`);
+    assert.ok(r.err.includes(path), `${cmd}: ${r.err}`);
+  }
+});
+
+test('refused-folder-not-staged T13: a directory that does not exist refuses nothing, for an add or a commit -a (AC-5)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  for (const cmd of [`git -C ${join(root, 'missing')} add .claude && git commit -m x`, `git -C ${join(root, 'missing')} commit -am x`]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+});
+
+test('refused-folder-not-staged T14: a plainly quoted pathspec is read as its content; other quoted text stays blanked (AC-13, AC-6)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  const first = bash(root, 'git add ".claude" && git commit -m x');
+  assert.equal(first.code, 2, first.err);
+  assert.equal(first.err, `devkit guard: blocked: a refusal marker is staged by this command: .claude; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.\n`);
+  assert.match(first.err, /^[\x00-\x7f]*$/);
+  for (const cmd of [`git add '${MARKER}' && git commit -m x`, `git add -f "${MARKER}"; git commit -m x`, `git commit -m x -- "${MARKER}"`, `git commit -m "x" '${MARKER}'`]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 2, `${cmd}: ${r.err}`);
+    assert.ok(r.err.includes(MARKER), `${cmd}: ${r.err}`);
+  }
+  for (const cmd of ['git add "a.txt" && git commit -m x', 'git commit -m ".claude"', `git commit -m '${MARKER}'`, 'git add "$M" && git commit -m x']) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+  assert.equal(GUARD.plainQuotesKept('git add ".claude" && echo "a b"'), 'git add .claude && echo ""\n');
+  assert.equal(GUARD.plainQuotesKept('echo "x \'y\' z"'), 'echo ""\n');
+});
+
 // ---------------------------------------------------------------- CI
 
 const CI_TASKS = '## 1. First\n- [x] 1.1 code\n- [x] 1.2 Gate: `node -e 0` green\n';

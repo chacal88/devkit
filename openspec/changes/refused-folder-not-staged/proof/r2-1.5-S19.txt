@@ -1,0 +1,47 @@
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (743.09736ms)
+✔ refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2) (144.214428ms)
+✔ refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit's own project decides (AC-3) (290.364506ms)
+✔ refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4) (200.123143ms)
+✔ refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5) (211.052318ms)
+✔ refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6) (130.01102ms)
+✔ refused-folder-not-staged T7: a command that adds a marker and commits is refused, from a subfolder and with -C; adding a normal file passes (AC-7, AC-6) (617.765675ms)
+✔ refused-folder-not-staged T8: adding the marker folder or .claude in a commit command is refused, in any spelling; a sibling path passes (AC-8) (492.003528ms)
+✔ refused-folder-not-staged T9: a marker named as a commit pathspec is refused; a marker as an option value or a message is not (AC-9) (473.351621ms)
+✖ refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6) (92.851276ms)
+✔ refused-folder-not-staged T11: adding a marker without a commit passes, and the next commit reads the index (AC-11, AC-1) (280.360902ms)
+✔ refused-folder-not-staged T12: a pathspec the guard cannot read passes (the declared limit), a glob under the folder and .claude are refused (AC-12) (846.43495ms)
+✔ refused-folder-not-staged T13: a directory that does not exist refuses nothing, for an add or a commit -a (AC-5) (159.819604ms)
+✔ refused-folder-not-staged T14: a plainly quoted pathspec is read as its content; other quoted text stays blanked (AC-13, AC-6) (582.027496ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5442.392719
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:364:1
+✖ refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6) (92.851276ms)
+  AssertionError [ERR_ASSERTION]: git commit -am x: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:369:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 5.5s
+FAIL 5.5s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 14 tests, 13 pass, 1 fail, 5.5s, concurrency 3
