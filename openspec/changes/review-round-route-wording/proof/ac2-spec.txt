@@ -1,0 +1,7 @@
+openspec validate review-round-route-wording --type change --strict: Change 'review-round-route-wording' is valid
+grep -c "written unquoted" (delta): 0
+grep -c "delimiter is quoted" (delta): 1
+grep -c "redirection target is that" (delta): 1
+grep -c "^#### Scenario:" (delta): 4
+grep -c "^#### Scenario:" (canonical lines 480-495): 4
+diff of canonical lines 480-495 and delta lines 13-28: empty
