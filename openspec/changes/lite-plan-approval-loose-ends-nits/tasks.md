@@ -152,7 +152,7 @@ gate and evidence 1).
   "hasOwn(answer, 'plan')" plugins/openspec/hooks/deliver-check.mjs` prints nothing; `git diff --quiet
   origin/main -- plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/deliver-check-items.test.mjs`
   exits 0; all saved in `proof/greps.txt`.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1, AC-2,
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1, AC-2,
   AC-3, AC-4), run right after a merge of `origin/main`; its output saved as `proof/gate-phase-1.txt`, and
   its `selected` and `suite:` lines are its own `pass` row in `evidence.md`.
 
