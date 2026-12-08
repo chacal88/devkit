@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=98fbceb210ed99f20e1760ea829821207a300b92 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=8159c4e787ddc0ca8450713ad39a0a69de7909e6 -->
 # Plan approval: panel-fence-reader
 
 - Status: APPROVED
-- Plan: sha256:55f2fb268f71
+- Plan: sha256:1ecc6a93e4e0
 - Release note: sha256:2ed2dd9ef2e4
-- Date: 2026-12-07
-- Owner's words: "`Coordinator approved the plan under the owner's delegation (openspec/standing-answers.md): port of fenceBlocks into phases.ts, 21-row table, one inverted case, spec delta, gate 1.9.`"
+- Date: 2026-12-08
+- Owner's words: "`Coordinator approved the plan again under the owner's delegation (openspec/standing-answers.md): the only plan change is the design line of task 1.5 (Delivered: the case table alone) and task ticks.`"
