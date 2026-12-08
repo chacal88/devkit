@@ -515,14 +515,11 @@ test('readPhases skips the lines inside a tilde fence', () => {
   expect(read.phases.map(p => [p.n, p.done, p.total])).toEqual([[1, 1, 1]])
 })
 
-test('readPhases reads the lines after a fence that never closes', () => {
+test('readPhases reads no line after a fence that never closes', () => {
   const read = readPhases('## 1. One\n- [x] 1.1 a\n```\n- [ ] 1.2 after\n## 2. Two\n- [ ] 2.1 c\n')
   expect(read.done).toBe(1)
-  expect(read.total).toBe(3)
-  expect(read.phases.map(p => [p.n, p.open.map(t => t.id)])).toEqual([
-    [1, ['1.2']],
-    [2, ['2.1']],
-  ])
+  expect(read.total).toBe(1)
+  expect(read.phases.map(p => [p.n, p.open.map(t => t.id)])).toEqual([[1, []]])
 })
 
 test('readPhases closes a fence on a longer run of the same character', () => {

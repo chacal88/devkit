@@ -1,0 +1,33 @@
+H-6 real run, R1 R2 R3 (second run; the first stopped at the stale plan hash, see setup note).
+
+Setup (as tasks.md H-6, plus one step added by the coordinating session, not a guard workaround):
+- fake gh, bare clone of <W> pointed at main, clone, worktree <T> of the change branch, config ship mode pr and model trunk,
+  every task ticked, one scratch commit (Scratch identity).
+- EXTRA SETUP STEP: the ticked tasks.md changes the plan hash, so approval.md was stale (first run: stop-plan-approval,
+  waiting-approval-again). In <T>, after the scratch commit, the loop's own command was run:
+  node <W>/plugins/openspec/hooks/change-loop.mjs record-approval --change merge-refused-commit-in-progress
+  --words "scratch fixture of the real run, not an owner approval" --lang en
+  Result: {"recorded":"approval","attempt":2}, exit 0, the guard did not refuse; approval.md committed in the scratch.
+- branch side, worktree of side, proof-merge.txt "side line" on side and "branch line" on the change branch, the base's
+  hooks extracted from the merge-base (ae5b1b0a) into <B>. next runs: cwd <T>, PATH starting with <S>/bin, scripts of <W>.
+
+Conditions (file | command | result):
+R1 next.step blocked, why merge-in-progress, sha = full head of side (4ceadf28...), paths [proof-merge.txt], reason names 4ceadf2 and "unmerged: proof-merge.txt" | R1-deliver.json | deliver-check.mjs <id> --json | met
+R1 MERGE_HEAD is the head of side | R1-merge-head.txt | git rev-parse --verify --quiet MERGE_HEAD | met
+R1 merge exit 1, conflict in proof-merge.txt | R1-merge.txt | git merge --no-ff side | met
+R1 base gives commit naming proof-merge.txt | R1-base.json | base deliver-check.mjs <id> --json | met
+R1 next en ends blocked, why merge-in-progress, exit 2, reply names 4ceadf2 | R1-next-en.txt | change-loop.mjs next --lang en | met
+R1 next pt-BR ends blocked, why merge-in-progress, exit 2, reply names 4ceadf2 | R1-next-pt-BR.txt | change-loop.mjs next --lang pt-BR | met
+R1 status before and after the reads equal | R1-status-before.txt, R1-status-after.txt | git status --porcelain; cmp | met
+R2 commit refused (hook prints "refused by the scratch host"), exit 1 | R2-commit.txt | git commit --no-edit | met
+R2 MERGE_HEAD still the head of side | R2-merge-head.txt | git rev-parse --verify --quiet MERGE_HEAD | met
+R2 next.step blocked, merge-in-progress, paths [], reason names "(no unmerged path)" | R2-deliver.json | deliver-check.mjs <id> --json | met
+R2 base gives commit | R2-base.json | base deliver-check.mjs <id> --json | met
+R2 next en ends blocked merge-in-progress | R2-next-en.txt | change-loop.mjs next --lang en | met
+R3 MERGE_HEAD empty, exit 1 after the hook was removed and the merge committed | R3-merge-head.txt | git rev-parse --verify --quiet MERGE_HEAD | met
+R3 clean: deliver-check not blocked merge-in-progress (step verify) | R3-deliver-clean.json | deliver-check.mjs <id> --json | met
+R3 clean: next not blocked merge-in-progress (step merge-check) | R3-next-clean.txt | change-loop.mjs next --lang en | met
+R3 dirty: next.step commit, paths [scratch-dirty.txt] | R3-deliver-dirty.json | deliver-check.mjs <id> --json | met
+R3 dirty: the base's step and paths equal | R3-base-dirty.json | base deliver-check.mjs <id> --json | met
+R3 dirty: next en hands commit to devkit-core:commit-and-pr | R3-next-en.txt | change-loop.mjs next --lang en | met
+conditions not met: 0

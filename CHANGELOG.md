@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.74.17 — The panel reads fenced blocks of tasks.md as the delivery checker does
+
+- **devkit-panel** 0.8.1: the stage detail and the band count the tasks of a change's `tasks.md` with the
+  fence rule of `deliver-check.mjs`: an opening line has 0 to 3 spaces before its three or more
+  backticks or tildes, and a backtick opening holds no backtick in its info string; a closing line has
+  0 to 3 spaces, a run of the same character at least as long, and nothing after it but spaces or tabs;
+  a fence that never closes runs to the end of the file. A `tasks.md` with an unclosed fence now shows
+  no task after it, as the delivery checker counts it, so the panel's counts and the checker's no
+  longer differ on any top-level fence. Fences inside list items or block quotes are not read.
+
+## 0.74.16 — the loop holds the commit while a merge is in progress
+
+- **devkit-openspec** 0.68.13: while the checkout it judges holds a merge begun and not committed (`MERGE_HEAD`
+  resolves there, as after a host refused the commit of a base merge), `deliver-check` answers `blocked`
+  with `why` `merge-in-progress` in place of each of its three `commit` steps, naming the merged commit,
+  up to three unmerged paths (or `no unmerged path`) and the reason the commit step would have given; it
+  never commits, aborts or resolves the merge. `/devkit change` ends the run blocked with that reason in
+  English and Portuguese, and `ship-change` stops on it. With no merge in progress every step is as
+  before, and `deliver-check.mjs` imports no new file.
+- Repository: tests in `deliver-check-items.test.mjs` and `change-loop-next.test.mjs`.
+
 ## 0.74.15 — the train's join states the number it gives in the record's header
 
 - **devkit-openspec** 0.68.12: when a delivery train's join numbers a decision record whose header holds an
