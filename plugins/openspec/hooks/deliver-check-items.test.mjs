@@ -3,7 +3,7 @@
 // The header of the file before the split: Tests for deliver-check.mjs, part 1 of 3 (suite-speed D-11; the others are deliver-check-cli.test.mjs and deliver-check-archive.test.mjs): the ship config, the staleness, the eight items, the next step and the summary, the resume and the walkthrough, the plan approval on disk and the merge mode up to the stops and the carry-over. What the three parts share is in deliver-check-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, rmSync as fsRm, symlinkSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync as fsRm, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -2042,4 +2042,142 @@ test('checker-fence-reader AC-3 F12 a backtick in a tilde info string still open
 
 test('checker-fence-reader AC-5 F13 fenceBlocks lists the blocks in order, an unclosed one with a null close', () => {
   assert.deepEqual(DC.fenceBlocks('a\n```\nb\n```\nc\n```\nd'), [{ open: 1, close: 3 }, { open: 5, close: null }]);
+});
+
+// ---- merge-refused-commit-in-progress: a merge begun and not concluded holds the three commit answers (H-1, H-4)
+
+const MERGE = { sha: `a1b2c3d${'0'.repeat(33)}`, paths: ['src/a.ts'] };
+const HOLD_HEAD = 'a merge of a1b2c3d is in progress and not committed';
+const HOLD_WAIT = 'the commit waits until it is concluded or aborted';
+const FOUR = ['src/a.ts', 'src/b.ts', 'src/c.ts', 'src/d.ts'];
+const FIX_DIRTY = ['openspec/changes/feat/design.md'];
+const FOLDER_DIRTY = ['openspec/changes/feat/evidence.md'];
+const folderState = (over = {}) => state({ folderDirty: FOLDER_DIRTY, items: { 2: open({ missing: ['code-quality-reviewer'] }) }, ...over });
+
+test('merge-refused-commit-in-progress T1 uncommitted paths outside openspec/ become the hold naming the merge and up to three unmerged paths', () => {
+  const n = nextStep(state({ dirty: FOUR, mergeInProgress: { ...MERGE, paths: FOUR } }));
+  assert.equal(n.step, 'blocked');
+  assert.equal(n.why, 'merge-in-progress');
+  assert.equal(n.sha, MERGE.sha);
+  assert.deepEqual(n.paths, FOUR);
+  assert.equal(n.reason, `${HOLD_HEAD} (unmerged: src/a.ts, src/b.ts, src/c.ts); ${HOLD_WAIT}: uncommitted changes outside openspec/: src/a.ts, src/b.ts, src/c.ts`);
+  const one = nextStep(state({ dirty: ['src/a.ts'], mergeInProgress: MERGE }));
+  assert.equal(one.step, 'blocked');
+  assert.equal(one.why, 'merge-in-progress');
+  assert.equal(one.reason, `${HOLD_HEAD} (unmerged: src/a.ts); ${HOLD_WAIT}: uncommitted changes outside openspec/: src/a.ts`);
+});
+
+test('merge-refused-commit-in-progress T2 a merge with every path staged is held and says no unmerged path', () => {
+  const n = nextStep(state({ dirty: ['src/m.ts'], mergeInProgress: { ...MERGE, paths: [] } }));
+  assert.equal(n.step, 'blocked');
+  assert.equal(n.why, 'merge-in-progress');
+  assert.deepEqual(n.paths, []);
+  assert.equal(n.reason, `${HOLD_HEAD} (no unmerged path); ${HOLD_WAIT}: uncommitted changes outside openspec/: src/m.ts`);
+});
+
+test('merge-refused-commit-in-progress T3 the uncommitted fix of a review finding is held, with an unmerged path and with none', () => {
+  for (const paths of [['src/m.ts'], []]) {
+    const n = nextStep(rejectedState({ planDirty: FIX_DIRTY, mergeInProgress: { ...MERGE, paths } }));
+    assert.equal(n.step, 'blocked', JSON.stringify(paths));
+    assert.equal(n.why, 'merge-in-progress', JSON.stringify(paths));
+    assert.match(n.reason, /^a merge of a1b2c3d is in progress and not committed \((unmerged: src\/m\.ts|no unmerged path)\); /);
+    assert.ok(n.reason.endsWith(': the fix for code-quality-reviewer is not committed: openspec/changes/feat/design.md'), n.reason);
+  }
+});
+
+test('merge-refused-commit-in-progress T4 the uncommitted change folder before a review round is held, with an unmerged path and with none', () => {
+  for (const paths of [['src/m.ts'], []]) {
+    const n = nextStep(folderState({ mergeInProgress: { ...MERGE, paths } }));
+    assert.equal(n.step, 'blocked', JSON.stringify(paths));
+    assert.equal(n.why, 'merge-in-progress', JSON.stringify(paths));
+    assert.ok(n.reason.endsWith(': uncommitted files in the change folder before the review round: openspec/changes/feat/evidence.md'), n.reason);
+  }
+});
+
+test('merge-refused-commit-in-progress T5 with no merge in progress the three rows still answer commit, with their reason and paths', () => {
+  const dirty = nextStep(state({ dirty: FOUR }));
+  assert.deepEqual(dirty, { step: 'commit', reason: 'uncommitted changes outside openspec/: src/a.ts, src/b.ts, src/c.ts', paths: FOUR });
+  const fix = nextStep(rejectedState({ planDirty: FIX_DIRTY }));
+  assert.deepEqual(fix, { step: 'commit', reason: 'the fix for code-quality-reviewer is not committed: openspec/changes/feat/design.md', paths: FIX_DIRTY });
+  const folder = nextStep(folderState());
+  assert.deepEqual(folder, { step: 'commit', reason: 'uncommitted files in the change folder before the review round: openspec/changes/feat/evidence.md', paths: [] });
+});
+
+test('merge-refused-commit-in-progress T6 a merge in progress changes no answer that is not a commit, and a refused commit still comes first', () => {
+  const states = {
+    implement: () => state({ phases: [{ n: 1, title: 'One', open: ['1.1'], gate: { id: '1.2', done: false, command: 'npm test' } }] }),
+    gate: () => state({ phases: [{ n: 1, title: 'One', open: [], gate: { id: '1.2', done: false, command: 'npm test' } }] }),
+    verify: () => state({ items: { 1: open({ evidence: 'stale' }) } }),
+    review: () => state({ reviews: [], items: { 2: open({ missing: ['code-quality-reviewer', 'test-coverage-reviewer'] }) } }),
+    ready: () => state(),
+  };
+  for (const [name, make] of Object.entries(states)) {
+    const without = nextStep(make());
+    assert.equal(without.step, name, `${name} without a merge`);
+    assert.deepEqual(nextStep({ ...make(), mergeInProgress: MERGE }), without, `${name} with a merge in progress`);
+  }
+  const refused = nextStep(state({ dirty: ['src/a.ts'], refused: [{ sha: MERGE.sha, lines: [] }], mergeInProgress: MERGE }));
+  assert.equal(refused.step, 'blocked');
+  assert.equal(refused.why, 'refused-commit');
+});
+
+test('merge-refused-commit-in-progress T7 on real git a merge stopped on a conflict, then fully staged, then committed: held, held, commit again', (t) => {
+  realGit(t);
+  const c = committedChange();
+  const read = () => collectState(c.root, 'feat', { env: c.env });
+  writeFileSync(join(c.root, 'src/a.ts'), 'x\n');
+  assert.equal(nextStep(read()).step, 'commit', 'the baseline: a dirty file is a commit');
+  writeFileSync(join(c.root, 'src/a.ts'), 'a\n');
+  const mine = git(c.root, 'rev-parse', '--abbrev-ref', 'HEAD');
+  git(c.root, 'switch', '-q', '-c', 'side');
+  put(c.root, { 'src/m.ts': 'side\n' });
+  const side = commitAll(c.root, 'side');
+  git(c.root, 'switch', '-q', mine);
+  put(c.root, { 'src/m.ts': 'branch\n' });
+  commitAll(c.root, 'branch');
+  assert.throws(() => git(c.root, 'merge', '-q', '--no-ff', 'side'));
+  // (a) the conflict is left in the working tree
+  const mergeHead = git(c.root, 'rev-parse', 'MERGE_HEAD');
+  const status = git(c.root, 'status', '--porcelain');
+  const held = read();
+  assert.deepEqual(held.mergeInProgress, { sha: side, paths: ['src/m.ts'] });
+  const n = nextStep(held);
+  assert.deepEqual([n.step, n.why, n.sha, n.paths], ['blocked', 'merge-in-progress', side, ['src/m.ts']]);
+  const cli = JSON.parse(runCli(c, ['feat', '--json']).out);
+  assert.equal(cli.next.why, 'merge-in-progress');
+  assert.equal(git(c.root, 'rev-parse', 'MERGE_HEAD'), mergeHead, 'MERGE_HEAD is as it was');
+  assert.equal(git(c.root, 'status', '--porcelain'), status, 'the index and the working tree are as they were');
+  // (b) every path resolved and staged, the merge commit not made
+  writeFileSync(join(c.root, 'src/m.ts'), 'branch\nside\n');
+  git(c.root, 'add', 'src/m.ts');
+  const staged = read();
+  assert.deepEqual(staged.mergeInProgress, { sha: side, paths: [] });
+  const s = nextStep(staged);
+  assert.deepEqual([s.step, s.why, s.paths], ['blocked', 'merge-in-progress', []]);
+  assert.match(s.reason, /\(no unmerged path\)/);
+  // (c) the merge committed
+  git(c.root, 'commit', '-q', '--no-edit');
+  const done = read();
+  assert.equal('mergeInProgress' in done, false, 'no merge, no field');
+  writeFileSync(join(c.root, 'src/a.ts'), 'x\n');
+  assert.equal(nextStep(read()).step, 'commit', 'the baseline again');
+});
+
+test('merge-refused-commit-in-progress T8 MERGE_HEAD is read in one place, mergeInProgress, and supportState calls it', () => {
+  const source = readFileSync(join(here, 'deliver-check.mjs'), 'utf8');
+  assert.equal(source.split("'MERGE_HEAD'").length - 1, 1, "the text 'MERGE_HEAD' appears once");
+  const start = source.indexOf('export function mergeInProgress(');
+  assert.ok(start >= 0, 'mergeInProgress is exported');
+  const end = source.indexOf('\n}\n', start);
+  const at = source.indexOf("'MERGE_HEAD'");
+  assert.ok(at > start && at < end, "'MERGE_HEAD' is inside mergeInProgress");
+  const sStart = source.indexOf('export function supportState(');
+  const body = source.slice(sStart, source.indexOf('\n}\n', sStart));
+  assert.ok(body.includes('mergeInProgress('), 'supportState calls mergeInProgress');
+});
+
+test('merge-refused-commit-in-progress T9 on real git a clean tree with no merge gives a state with no mergeInProgress key', (t) => {
+  realGit(t);
+  const c = committedChange();
+  assert.equal('mergeInProgress' in collectState(c.root, 'feat', { env: c.env }), false);
 });
