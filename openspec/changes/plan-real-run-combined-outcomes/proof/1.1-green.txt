@@ -1,0 +1,6 @@
+T1 and T2 green, command of 1.1
+exit 0
+✔ plan-real-run-combined-outcomes AC-1 AC-2 AC-4 T1 the readiness skill asks a combined real run for each ordering rule (1.016667ms)
+✔ plan-real-run-combined-outcomes AC-3 T2 the reviewer and its copies point to the combined real run (0.6965ms)
+ℹ pass 2
+ℹ fail 0
