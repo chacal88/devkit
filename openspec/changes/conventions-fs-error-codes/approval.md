@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=b88a34c7cf2ee5770db403390b7fee538b764026 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=bbe8cba4982bef0c8405bf615b00cd492a7255f2 -->
 # Plan approval: conventions-fs-error-codes
 
 - Status: APPROVED
-- Plan: sha256:952cf0f140f2
+- Plan: sha256:8af37cfd919d
 - Release note: sha256:ca4f70997abc
 - Date: 2026-12-08
-- Owner's words: "`approved (coordinator, delegated by the owner), plan digest sha256:952cf0f140f2`"
+- Owner's words: "`approved again (coordinator, delegated by the owner), plan digest sha256:8af37cfd919d`"
