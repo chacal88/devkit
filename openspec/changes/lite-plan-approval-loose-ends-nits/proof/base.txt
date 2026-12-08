@@ -1,0 +1,16 @@
+# map check and grep at b27bb547a8fdfedcb8d743ef474ecce220dd0190
+map mentions deliver-check.mjs: true
+plugins/openspec/hooks/deliver-check.mjs:3255:export function changeApproval(root, dir, { flow, release, askedOnly = false } = {}) {
+plugins/openspec/hooks/deliver-check.mjs:3261:// Did changeApproval read by the plan digest? It reads the kind changeApproval set, never a field of approvalState's answer (an answer with no `kind`, as
+plugins/openspec/hooks/deliver-check.mjs:3263:export const readsByPlan = (answer) => answer?.kind === 'plan';
+plugins/openspec/hooks/deliver-check.mjs:3888:  const asked = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
+plugins/openspec/hooks/change-loop.mjs:45:import { collectState, buildReport, parseTasks, locateChange, changeApproval, readsByPlan, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
+plugins/openspec/hooks/change-loop.mjs:1320:// approval (deliver-check's changeApproval), tests (flow-check's readTestSettings), decisions (`decisionRecords`'s result),
+plugins/openspec/hooks/change-loop.mjs:1811:    approval: changeApproval(found.root, dir, { flow, release: namesReleaseTag(found.root) }),
+plugins/openspec/hooks/change-loop.mjs:2128:  const approval = changeApproval(root, located.dir); // the short script's flow version 3 reads the plan digest, no readiness (lite-plan-approval D-7)
+plugins/openspec/hooks/change-loop.mjs:2129:  if (!approval.ok) throw refuse(readsByPlan(approval) ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
+plugins/openspec/hooks/change-loop.mjs:3403:  const approval = changeApproval(st.action.root, dir, { release: namesReleaseTag(st.action.root) }); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
+plugins/openspec/hooks/change-loop.mjs:3405:  if (!readsByPlan(approval) && !hash) throw refusal('the plan has no readiness.md to approve');
+plugins/openspec/hooks/change-loop.mjs:3409:  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: readsByPlan(approval) ? null : hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
+test-map unchanged
+# exit 0
