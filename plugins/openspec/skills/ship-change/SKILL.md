@@ -94,7 +94,7 @@ Repeat: run `deliver-check <id> --json`; do exactly the step `next.step` names; 
 | `rerun-checks` | `gh run rerun <run> --failed` for each id in `next.runs` (the base pull request's `devkit-reviews` ran before the test-branch pull request merged), then continue the loop. |
 | `ready-test-branch` | Report ready (`two-prs` mode): the owner merges pull request #`next.number` to `next.branch` first; the one to `next.base` waits for it. |
 | `ready-base` | Report ready (`two-prs` mode): the owner merges pull request #`next.number` to `next.base`. |
-| `boarded` | Report boarded (a project with a delivery train): the change leaves with the next train, which `/devkit train` departs. Do nothing else: never enable auto-merge, never update the branch. |
+| `boarded` | Report boarded (a project with a delivery train): the change waits for the owner's train, departed by `/devkit train` typed by the owner or, in a conducted run, by the conductor's tick. Do nothing else: never enable auto-merge, never update the branch. |
 | `draft-pr` | Report that pull request #`next.number` is a draft and boards once the owner marks it ready for review; never run `gh pr ready`; stop. |
 | `on-train` | Report that the change rides train `next.train`: wait for its pull request #`next.number`. Nothing else to do. |
 | `wait-train` | Report that train `next.train` took the change off and its pull request #`next.number` is open: wait for it. Nothing else to do. |
