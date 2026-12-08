@@ -26,7 +26,7 @@ test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:514:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:519:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:519:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -46,7 +46,7 @@ test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:547:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:555:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:555:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -61,7 +61,7 @@ test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:547:1
 test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:563:1
 ✖ grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing (1699.893757ms)
   AssertionError [ERR_ASSERTION]: result=failed: the header reason, the view being the grill
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:582:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:582:25)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -76,7 +76,7 @@ test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:563:1
 test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:591:1
 ✖ grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header (0.864765ms)
   TypeError: close is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:594:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:594:16)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -84,7 +84,7 @@ test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:591:1
 test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:615:1
 ✖ grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close (26.046749ms)
   AssertionError [ERR_ASSERTION]: approval
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:621:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/grill-answer-closes-requirements-header/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:621:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

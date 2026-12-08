@@ -114,20 +114,20 @@ files at the gate (task 1.8). Assumption: `headOf` reads the change worktree, as
 
 ## 1. The grill answer closes its header (one phase, test first)
 
-- [ ] 1.1 Write T1 to T6 of H-4 in `plugins/openspec/hooks/change-loop-compozy-record.test.mjs` (and add `actionOf`
+- [x] 1.1 Write T1 to T6 of H-4 in `plugins/openspec/hooks/change-loop-compozy-record.test.mjs` (and add `actionOf`
   to its `./test-fixtures.mjs` import). Check: the file parses (`node --check` is not a test run) and
   `git diff origin/main --stat` lists only that file among the code files.
-- [ ] 1.2 The red run, before any code: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^grill-answer-closes-requirements-header "`
+- [x] 1.2 The red run, before any code: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^grill-answer-closes-requirements-header "`
   through the machine slot. Check: it exits non-zero with T1, T3, T4 (the cases whose view is `grill`), T5 and T6
   failing and T2 passing; the output is `proof/red.txt` with its load line.
-- [ ] 1.3 Implement H-1, H-2 and H-3 in `plugins/openspec/hooks/change-loop.mjs`. Check: the run of 1.2 exits 0
+- [x] 1.3 Implement H-1, H-2 and H-3 in `plugins/openspec/hooks/change-loop.mjs`. Check: the run of 1.2 exits 0
   (`proof/green.txt`), and the whole file `plugins/openspec/hooks/change-loop-compozy-record.test.mjs` passes,
   its existing `record-answer`, `record steps` and `usage` tests unedited.
-- [ ] 1.4 The tests that read the record step's command or output pass unedited:
+- [x] 1.4 The tests that read the record step's command or output pass unedited:
   `node scripts/test-suite.mjs plugins/compozy/kit/scripts/loop-templates.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-compozy-triage.test.mjs`
   (the kit's `record_grill` checks, which pin the command without `--close`; the grill view). Check: exit 0, saved
   as `proof/neighbours.txt`.
-- [ ] 1.5 AC-5, the skill. In `plugins/core/skills/requirements-grill/SKILL.md`, step 2b, add one bullet after the
+- [x] 1.5 AC-5, the skill. In `plugins/core/skills/requirements-grill/SKILL.md`, step 2b, add one bullet after the
   bullet that starts `- Ask the owner, one at a time,`: when the triage settled every question (no `owner`
   question and none answered without a source) and `requirements.md` holds the request, the assumptions and the
   criteria, the session records the last answer with
@@ -141,7 +141,7 @@ files at the gate (task 1.8). Assumption: `headOf` reads the change worktree, as
   step 2b between steps 2 and 3). Check: both files pass
   (`node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-triage.test.mjs plugins/openspec/hooks/guard.test.mjs`)
   and `python3 scripts/check.py` passes.
-- [ ] 1.6 AC-5, the flow document. In `docs/openspec-flow.md`, paragraph `**Answering a grill.**`, replace the
+- [x] 1.6 AC-5, the flow document. In `docs/openspec-flow.md`, paragraph `**Answering a grill.**`, replace the
   sentence on `change-loop.mjs record-answer` with: without `--close` it writes only the run record
   (`<git common dir>/devkit-compozy/<id>.json`), which the Claude Code tick does not read, so it does not answer a
   grill there; with `--close` (`--gate grill` only) it also closes the grill: a `requirements.md` header at
@@ -151,16 +151,16 @@ files at the gate (task 1.8). Assumption: `headOf` reads the change worktree, as
   `roadmap-loop.mjs answered` still clears the owner's wait line. Keep the paragraph on one line. No test pins this
   paragraph (searched for `Answering a grill`, `record-answer` and `writes only the run record` in every
   `*.test.mjs` and `scripts/*.py`). Check: `python3 scripts/check.py` passes.
-- [ ] 1.7 The test map. Check that `scripts/test-map.json` covers every touched file with no edit:
+- [x] 1.7 The test map. Check that `scripts/test-map.json` covers every touched file with no edit:
   `plugins/openspec/hooks/change-loop.mjs` (`files` and `direct`), `plugins/core/skills/requirements-grill/SKILL.md`
   and `docs/openspec-flow.md` (`files`), and the test file (selected by itself). No file is added or moved. Check:
   the `selected` lines of 1.8 name `change-loop-compozy-record.test.mjs`, `change-loop-compozy-triage.test.mjs` and
   `guard.test.mjs`, and the run prints no `no entry of scripts/test-map.json covers` reason.
-- [ ] 1.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-1, AC-2, AC-3, AC-4, AC-5); the run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-direct.txt`.
+- [x] 1.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-1, AC-2, AC-3, AC-4, AC-5); the run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-direct.txt`.
 
 ## 2. Evidence
 
-- [ ] 2.1 `openspec validate grill-answer-closes-requirements-header --type change --strict` passes on the working tree.
+- [x] 2.1 `openspec validate grill-answer-closes-requirements-header --type change --strict` passes on the working tree.
 - [ ] 2.2 Real-git run of the new tests:
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^grill-answer-closes-requirements-header "`
   (T1 reads the real `HEAD` into the header). Its `selected` and `suite:` lines go to `proof/real-git.txt` and form
