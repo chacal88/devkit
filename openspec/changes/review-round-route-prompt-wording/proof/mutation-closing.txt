@@ -1,0 +1,7 @@
+mutation: closing instruction changed (command: node --test --test-name-pattern route-prompt-wording review-round.test.mjs)
+ℹ pass 0
+ℹ fail 1
+AssertionError: the closing instruction is not there exactly once
+restore check: cmp of saved copy and file exit 0; command of task 1.2 now:
+ℹ pass 1
+ℹ fail 0
