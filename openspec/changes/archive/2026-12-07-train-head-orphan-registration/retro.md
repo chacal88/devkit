@@ -23,8 +23,8 @@ Add the rule on error codes of failed filesystem calls in tests and the Mac run 
 - before: no line for it
 + after: a roadmap line `conventions-fs-error-codes` in `openspec/roadmaps/train.md`: `docs/conventions.md` states that a test depending on the error code of a failed filesystem call (chmod, delete, rename) accepts the codes of every platform the trains run on (Linux and macOS) or asserts the effect, and that a test relying on file permissions gets a one-file Mac run (`DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`) before the change boards.
 
-Answered by the coordinator's session on the owner's delegation (`openspec/standing-answers.md`), 2026-12-07.
-- Answer: approved, with the rule in `docs/conventions.md` and not in `CLAUDE.md`
+Answered by the coordinator's session on the owner's delegation (`openspec/standing-answers.md`), 2026-12-07, with the rule placed in `docs/conventions.md` and not in `CLAUDE.md`.
+- Answer: approved
 - Applied: yes
 
 ### `plugins/openspec/hooks/train-head.test.mjs` (regression-gate)
