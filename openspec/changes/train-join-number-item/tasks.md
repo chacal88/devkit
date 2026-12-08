@@ -288,7 +288,7 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
   `git diff --stat origin/main -- plugins scripts` names only `deliver-check.mjs`, `release-merge.mjs`,
   `release-merge.test.mjs` and `delivery-train-after-citations.test.mjs`, and
   `grep -rln -e "- Number:" plugins scripts` names no file outside those four.
-- [ ] 2.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-join-number-item --type change --strict`
+- [x] 2.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-join-number-item --type change --strict`
   green after any base merge; covers AC-1 to AC-4 and the scope line; the `--own-files` part is its
   own `pass` row of `evidence.md` with its `selected` lines and its `suite:` line.
 
