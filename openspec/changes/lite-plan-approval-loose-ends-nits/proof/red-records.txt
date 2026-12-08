@@ -1,0 +1,62 @@
+# node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^lite-plan-approval-loose-ends" plugins/openspec/hooks/deliver-check-records.test.mjs at 9b32c0ae92532f1b0464258cb2a6658e68cb563c
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 277.937039
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:1041:1
+✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change reads by plan, a full-script change by readiness, a flow 1 or 2 lite change never by plan (49.991177ms)
+  AssertionError [ERR_ASSERTION]: flow 3 lite
+  + actual - expected
+  
+    {
+  -   kind: 'plan',
+      ok: true,
+      plan: 'sha256:74031055e17a',
+      readiness: null,
+      recorded: null,
+      recordedPlan: 'sha256:74031055e17a',
+  
+      at TestContext.<anonymous> (<worktree>/plugins/openspec/hooks/deliver-check-records.test.mjs:1046:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'APPROVED', recorded: null, readiness: null, plan: 'sha256:74031055e17a', recordedPlan: 'sha256:74031055e17a', ok: true },
+    expected: { status: 'APPROVED', recorded: null, readiness: null, plan: 'sha256:74031055e17a', recordedPlan: 'sha256:74031055e17a', ok: true, kind: 'plan' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/deliver-check-records.test.mjs:1081:1
+✖ lite-plan-approval-loose-ends-nits AC-1 AC-2 changeApproval: a flow with both a readiness and the short script's approval reads by plan; a readiness answer with a plan field still reads as readiness (19.774217ms)
+  AssertionError [ERR_ASSERTION]: by plan wins over the readiness stage
+  + actual - expected
+  
+    {
+  -   kind: 'plan',
+      ok: true,
+      plan: 'sha256:74031055e17a',
+      readiness: null,
+      recorded: null,
+      recordedPlan: 'sha256:74031055e17a',
+  
+      at TestContext.<anonymous> (<worktree>/plugins/openspec/hooks/deliver-check-records.test.mjs:1090:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { status: 'APPROVED', recorded: null, readiness: null, plan: 'sha256:74031055e17a', recordedPlan: 'sha256:74031055e17a', ok: true },
+    expected: { status: 'APPROVED', recorded: null, readiness: null, plan: 'sha256:74031055e17a', recordedPlan: 'sha256:74031055e17a', ok: true, kind: 'plan' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: FAIL 0.3s
+FAIL 0.3s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 3 tests, 1 pass, 2 fail, 0.3s, concurrency 3
+# exit 1

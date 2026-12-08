@@ -91,6 +91,10 @@ evidence or run its review again.
 ### Requirement: Auto-merge is never enabled on a boarded pull request
 In a train project, devkit SHALL never enable auto-merge on a change's own pull request or on an
 archive pull request, and SHALL disable it first where it finds it on.
+In a conducted run, a ready pull request whose every changed file is under `openspec/` boards no
+train and is exempt: it merges on its required checks as in a project with no train
+(`roadmap-conductor`, "A pull request of openspec files only boards no train"). Outside a conducted
+run the rule holds.
 
 #### Scenario: Auto-merge left on from before
 - **WHEN** a change of a train project has auto-merge on and every boarding item holds
@@ -103,6 +107,10 @@ archive pull request, and SHALL disable it first where it finds it on.
 #### Scenario: Auto-merge on an archive pull request
 - **WHEN** an archive pull request of a train project has auto-merge on and its retro answers and files pass
 - **THEN** the next step disables auto-merge, and the one after reports the archive boarded
+
+#### Scenario: An archive of openspec files only in a conducted run
+- **WHEN** an archive pull request whose every changed file is under `openspec/` is ready in a conducted run of a `trunk-auto` train project
+- **THEN** it is not boarded, and the next step enables auto-merge on it instead of disabling it
 
 ### Requirement: Boarding order is the order in which changes became boarded
 Changes SHALL board in the order they became boarded: a change by the commit time of the newest commit
@@ -739,11 +747,11 @@ the branch merged its base is not staleness: a `pass` row stays current while th
 - **THEN** the evidence is stale and the next step is `verify`, carrying the simulated-head step again
 
 ### Requirement: The departure hands each suite run a report folder
-Every whole-suite run of a departure, a bisection probe, the base's own run or `depart --update` SHALL get a new empty folder's absolute path in `DEVKIT_TRAIN_REPORT_DIR`. A report there SHALL never change the run's result, the command's exit code. A run with no readable report, or whose read reports name no failing test and no TAP file, SHALL leave the record as before this change, apart from naming a report it could not read: the last 80 lines of the output.
+Every whole-suite run of a departure, a bisection probe, the base's own run or `depart --update` SHALL get a new empty folder's absolute path in `DEVKIT_TRAIN_REPORT_DIR`. A report there SHALL never change the run's result, the command's exit code. A run with no readable report, or whose read reports name no failing test and no TAP file, SHALL leave the record as before this change, apart from naming a report it could not read: the last 80 lines of the output once its `pass` lines are dropped.
 
 #### Scenario: A suite that writes no report
 - **WHEN** the train's command writes nothing into the folder and fails with `beta`, the later of `alpha` and `beta`
-- **THEN** `beta` leaves `red`, its `## Failure of` section holds the last 80 lines of the smallest red prefix's run and no failing test, and the train branch holds no folder `openspec/trains/1/`
+- **THEN** `beta` leaves `red`, its `## Failure of` section holds the last 80 lines of the smallest red prefix's run once its `pass` lines are dropped and no failing test, and the train branch holds no folder `openspec/trains/1/`
 
 #### Scenario: A report the departure cannot read
 - **WHEN** the suite writes a report file of a version the departure does not know, or one that is not JSON
@@ -756,6 +764,14 @@ Every whole-suite run of a departure, a bisection probe, the base's own run or `
 #### Scenario: The command's other part fails
 - **WHEN** the train's command is `node scripts/test-suite.mjs && python3 scripts/check.py`, the suite passes and writes a report with no failing test, and `check.py` fails with `beta`
 - **THEN** `beta` leaves `red` with the output tail only
+
+#### Scenario: The suite's pass lines leave the tail
+- **WHEN** a red run's output holds lines that start `pass <seconds>s ` (the summary line of a passing file), a `FAIL` line, a `LEFT` line, lines that hold the word `pass` anywhere else or start `pass` without the seconds, and the `suite:` line
+- **THEN** the run's tail, in its `## Failure of` section and in the reply of a red `depart --update`, holds no line that starts `pass <seconds>s ` and holds every other line in its order, the `FAIL`, `LEFT` and `suite:` lines included
+
+#### Scenario: The window counts the lines left
+- **WHEN** a red run's output holds 100 other lines, then 79 lines that start `pass <seconds>s `, a `FAIL` line and the `suite:` line
+- **THEN** the tail holds the last 80 of the 102 lines left, the other lines from the 23rd on, the `FAIL` line and the `suite:` line, and a run whose output holds no line that starts `pass <seconds>s ` keeps the last 80 lines of its output as before
 
 ### Requirement: A change taken off red names its failing tests and keeps their files' TAP
 When a departure takes a change off for a red suite and the smallest red prefix's run wrote a report, the record SHALL name, in that change's `## Failure of` section after the output tail, each failing test's file, name and error, and SHALL keep each failing file's TAP as a `.tap` file in `openspec/trains/<n>/`, committed in the record's commit, naming each kept file.
@@ -1063,3 +1079,52 @@ A departure SHALL not join a change pull request whose body lacks the change id,
 #### Scenario: A draft with an incomplete body keeps the draft reason
 - **WHEN** a change pull request is a draft and its body lacks `AC-1`
 - **THEN** it is not boarded and `skipped` holds exactly one entry for it, with the reason `its pull request is a draft`
+
+### Requirement: A join that numbers an ADR states the number in the record's header
+When a join numbers a boarded change's unnumbered ADR whose header holds an item starting
+`- Number: none`, it SHALL replace that item and its continuation lines by the one line
+`- Number: <NNNN>, given by the delivery train at the join of change <id>`, adding ` (train <n>)` only
+when the checkout's branch is `train/<n>`. It SHALL leave any other header form, an item outside the
+header block and every record it does not number as they are. The release step SHALL NOT write it.
+
+#### Scenario: A one-line item
+- **WHEN** a join numbers `docs/adr/alpha.md` to `docs/adr/0027-alpha.md` and its header holds `- Number: none; the delivery numbers it`
+- **THEN** that line of `docs/adr/0027-alpha.md` reads `- Number: 0027, given by the delivery train at the join of change alpha` and every other line is what the numbering wrote before this rule
+
+#### Scenario: An item with continuation lines
+- **WHEN** the item starting `- Number: none;` runs over three lines, the next two indented by two spaces, and the next header item is `- Relies on: ...`
+- **THEN** the three lines become the one written line and `- Relies on: ...` and the lines after it are unchanged
+
+#### Scenario: A join on a train branch
+- **WHEN** the join runs in a checkout whose branch is `train/7`
+- **THEN** the item reads `- Number: 0027, given by the delivery train at the join of change alpha (train 7)`
+
+#### Scenario: A departure in a detached worktree
+- **WHEN** a departure joins `alpha` in its detached scratch worktree, or the branch is named otherwise, or a CI variable names a `train/<n>` branch while the checkout's HEAD is detached
+- **THEN** the item reads `- Number: 0027, given by the delivery train at the join of change alpha` with no train suffix
+
+#### Scenario: Another Number form or none
+- **WHEN** the header's item reads `- Number: the next free number on origin/main when drafted`, or the header holds no `Number:` item, or `- Number: none` stands only in the record's body
+- **THEN** the record's text after the join is what the numbering wrote before this rule
+
+#### Scenario: A record the join does not number
+- **WHEN** the train's tip holds `docs/adr/0001-old.md` whose header holds `- Number: none; ...` and the joined change cites `ADR 0001`
+- **THEN** `docs/adr/0001-old.md` is byte for byte the same after the join
+
+#### Scenario: The release step
+- **WHEN** the step `--assign` numbers `docs/adr/alpha.md`, whose header holds `- Number: none; ...`
+- **THEN** the item of the numbered record is still `- Number: none; ...`
+
+### Requirement: A record that holds the join's item is given back before it is numbered again
+When a joined head holds a record the join numbered, with the item the join wrote, the join SHALL give
+that record its original `- Number: none` item, read from the newest commit of the head, not on the
+train, that holds the unnumbered record, before it numbers the record again. When no such commit holds
+that record with that item, the join SHALL refuse, naming the record, and leave the tree as it was.
+
+#### Scenario: A head joined again over a train that took the number
+- **WHEN** a head holds `docs/adr/0027-alpha.md` with the item a join wrote, and the train's tip it is joined into already holds `docs/adr/0027-other.md`
+- **THEN** the train holds `docs/adr/0028-alpha.md` whose item reads `- Number: 0028, given by the delivery train at the join of change alpha`, and no line names 0027 for `alpha`
+
+#### Scenario: No original to give back
+- **WHEN** the head holds `docs/adr/0027-alpha.md` with the item a join wrote and no commit of the head that is not on the train holds `docs/adr/alpha.md` with a `- Number: none` item
+- **THEN** the join exits 2 with an error naming `docs/adr/0027-alpha.md`, and the train's branch and tree are as they were

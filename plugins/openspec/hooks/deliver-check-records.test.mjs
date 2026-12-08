@@ -1043,23 +1043,23 @@ test('lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change re
   const dir = liteAt(t);
   pinned(t, 'devkit-lite', 3);
   const byPlan = DC.changeApproval(t.root, dir);
-  assert.deepEqual(byPlan, approvalState(dir, { byPlan: true }), 'flow 3 lite');
-  assert.deepEqual(Object.keys(byPlan), PLAN_KEYS);
+  assert.deepEqual(byPlan, { ...approvalState(dir, { byPlan: true }), kind: 'plan' }, 'flow 3 lite');
+  assert.deepEqual(Object.keys(byPlan), [...PLAN_KEYS, 'kind']);
   assert.equal(byPlan.ok, true);
   assert.equal(DC.readsByPlan(byPlan), true);
   assert.deepEqual(DC.changeApproval(t.root, dir, { askedOnly: true }), byPlan, 'askedOnly keeps a by-plan answer');
 
   pinned(t, 'devkit', 2);
   const full = DC.changeApproval(t.root, dir);
-  assert.deepEqual(full, approvalState(dir), 'full script');
-  assert.deepEqual(Object.keys(full), READINESS_KEYS);
+  assert.deepEqual(full, { ...approvalState(dir), kind: 'readiness' }, 'full script');
+  assert.deepEqual(Object.keys(full), [...READINESS_KEYS, 'kind']);
   assert.equal(DC.readsByPlan(full), false);
   assert.deepEqual(DC.changeApproval(t.root, dir, { askedOnly: true }), full, 'a flow with a readiness is asked');
 
   for (const n of [1, 2]) {
     pinned(t, 'devkit-lite', n);
     const lite = DC.changeApproval(t.root, dir);
-    assert.deepEqual(Object.keys(lite), READINESS_KEYS, `flow ${n} lite`);
+    assert.deepEqual(Object.keys(lite), [...READINESS_KEYS, 'kind'], `flow ${n} lite`);
     assert.equal(DC.readsByPlan(lite), false, `flow ${n} lite`);
     assert.equal(DC.changeApproval(t.root, dir, { askedOnly: true }), null, `flow ${n} lite asks no approval`);
   }
@@ -1073,4 +1073,28 @@ test('lite-plan-approval-loose-ends AC-3 changeApproval: a flow the caller passe
   pinned(t, 'devkit-lite', 2);
   assert.equal(DC.readsByPlan(DC.changeApproval(t.root, dir, { flow: keptFlow(3) })), true, 'flow 3 passed on a flow 2 change');
   assert.equal(DC.readsByPlan(null), false);
+});
+
+// lite-plan-approval-loose-ends-nits AC-1 AC-2. Invariant: changeApproval's answer is approvalState's plus the kind of its reading, 'plan' exactly when the flow is
+// the short script's with an approval (isLiteApprovalFlow), whatever else the flow declares, and readsByPlan reads that kind only. Layer: the checker's approval
+// reader (deliver-check.mjs). Suite: deliver-check-records.
+test('lite-plan-approval-loose-ends-nits AC-1 AC-2 changeApproval: a flow with both a readiness and the short script\'s approval reads by plan; a readiness answer with a plan field still reads as readiness', () => {
+  const { t } = approvedLite();
+  const dir = liteAt(t);
+  pinned(t, 'devkit-lite', 3);
+  const flow3 = keptFlow(3);
+  const at = flow3.stages.findIndex((s) => s.id === 'approval');
+  const both = { ...flow3, stages: [...flow3.stages.slice(0, at), { id: 'readiness', role: 'plan-readiness-reviewer', source: 'artifact', file: 'readiness.md', part: 'plan' }, ...flow3.stages.slice(at)] };
+  const byPlan = { ...approvalState(dir, { byPlan: true }), kind: 'plan' };
+  const a = DC.changeApproval(t.root, dir, { flow: both });
+  assert.deepEqual(a, byPlan, 'by plan wins over the readiness stage');
+  assert.equal(a.ok, true);
+  assert.equal(DC.readsByPlan(a), true);
+  assert.deepEqual(DC.changeApproval(t.root, dir, { flow: both, askedOnly: true }), byPlan);
+  pinned(t, 'devkit', 2);
+  const full = DC.changeApproval(t.root, dir);
+  assert.equal(full.kind, 'readiness');
+  assert.equal(DC.readsByPlan({ ...full, plan: 'sha256:0123456789ab' }), false, 'a plan field does not flip the reading');
+  assert.equal(DC.readsByPlan(approvalState(dir, { byPlan: true })), false, 'no kind: no key of approvalState\'s answer decides');
+  assert.equal(DC.readsByPlan(undefined), false);
 });
