@@ -64,6 +64,7 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - Cut bloat, keep method. Don't invent rules the sources didn't have.
 - Body in English.
 - A study's recommendation marks each decision that rests on an open point as `(provisional until O-n)`, and any command output pasted into it is scrubbed of personal paths and e-mails when it is pasted.
+- A plan that quotes a count or a time measured on the base (a warning count, a suite's minutes) states the rule against the base's value at a named commit, never a bare number, and the evidence row names the commit and the value.
 
 ## Tests
 
