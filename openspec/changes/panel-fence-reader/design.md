@@ -164,8 +164,9 @@ node --input-type=module -e "import { FENCE_CASES } from './plugins/panel/hooks/
 
 Run from the worktree root; it prints one line per row, and every line must read `equal`.
 
-**Delivered: pending task 1.1** (task 1.5 replaces this line with "a parity case" or "the case table
-alone", and the reason).
+**Delivered: the case table alone**. The probe (`proof/import-probe.txt`) reads `result: does not
+import`: the plugin test refuses an import outside the plugin's folder, so no parity case is added.
+Task 1.8's node command ties the table to the checker.
 
 ## D-5 Gates and the suite
 
