@@ -25,3 +25,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: refused-commit-auto-merge-on, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | d04a7a5 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | d04a7a5 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | d04a7a5 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | d04a7a5 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Round 2 ran on the agents path with all four reviewers (the loop asked for them after the plan files and the base changed); the three that rejected in round 1 now approve. Open nits go to the retro: ADR 0055 decision 3 wording, the token-budget hold of the step, the test-branch archive PR of a two-prs archive, the archive case through change-loop next.
+
+## Next
+Ready to ship.
