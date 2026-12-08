@@ -1,0 +1,10 @@
+mutation M2a: boardedSet condition `next.step === 'edit-pr-body' || kind === 'archive'` (hand edit, undone by the inverse edit)
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs --test-name-pattern="^boarded-pr-body-"
+exit: 1
+✔ boarded-pr-body-ac-ids T1
+✔ boarded-pr-body-ac-ids T2
+✔ boarded-pr-body-ids-nits T1
+✖ boarded-pr-body-ids-nits T2
+  skipped gained the archive entry: { number: 13, branch: 'chore/archive-gamma', why: 'its next step is edit-pr-body: its body is missing ' }
+suite: 1 files, 4 tests, 3 pass, 1 fail, 27.4s, concurrency 10
+uptime: 2:10  up 4 days,  2:11, 1 user, load averages: 2.54 4.30 6.24

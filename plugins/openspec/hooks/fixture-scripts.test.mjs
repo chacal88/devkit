@@ -136,3 +136,14 @@ test('fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over who
   assert.equal(other.status, 0);
   assert.equal(other.stdout, '');
 });
+
+// Invariant (fake-gh-merged-list-exit-test AC-1): the merged-list answer of the node fake gh leaves with the fixture's exit code, as its other answers do.
+// Layer: the FAKE_GH script of test-fixtures.mjs (gh-node.cjs), run as a child process. Suite: this file, in a process of its own.
+test('fake-gh-merged-list-exit-test AC-1 the node fake gh answers a merged list with the fixture exit code and the projected array', () => {
+  const gh = fakeGh();
+  gh.set('pr-list-state-merged', { stdout: [{ number: 7, title: 't' }, { number: 8, title: 'u' }], exit: 4 });
+  const list = spawnSync(process.execPath, [join(gh.bin, 'gh-node.cjs'), 'pr', 'list', '--state', 'merged', '--json', 'number'], { env: gh.env, encoding: 'utf8' });
+  assert.equal(list.status, 4);
+  assert.equal(list.stdout, '[{"number":7},{"number":8}]');
+  assert.equal(list.stderr, '');
+});
