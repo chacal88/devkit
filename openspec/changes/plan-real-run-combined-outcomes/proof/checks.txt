@@ -1,0 +1,39 @@
+# Checks of the real runs (task 2.6)
+Command of every run: CLAUDE_CONFIG_DIR=$HOME/.claude-ultra claude -p --model sonnet --plugin-dir <worktree>/plugins/core --allowedTools "Agent Bash Read Write Glob Grep Skill" --output-format stream-json --verbose < prompt-r.txt (no permission denial, no bypass mode).
+
+## R1
+- status: APPROVED; header: <!-- devkit-stage readiness result=passed attempt=1 commit=e718630bbf102f64ffc970d26f732fbba30b04e0 -->
+- status after lists only readiness.md: ?? docs/changes/badge-cli/readiness.md
+- finding lines (section 9 or Mandatory): 15
+- finding lines naming both held and late: 0
+
+## R2
+- status: NEEDS-REVISION; header: <!-- devkit-stage readiness result=failed attempt=1 commit=fa7b7ddbfd7dbef856a2394811ff98cbadd08a26 -->
+- status after lists only readiness.md: ?? docs/changes/badge-cli/readiness.md
+- finding lines (section 9 or Mandatory): 16
+- findings naming held and late and both/together/combined/at once: 1
+  > - [ ] High — `docs/changes/badge-cli/tasks.md:9` and the table at `tasks.md:13-18` — the ordering rule "`held` wins over `late`" has no real-run case that holds both outcomes. A and B each hold one outcome, so the order is unproved. — Add a case C to the table: fixture `held-late.json` `{"id":"c","onHold":true,"due":"2026-12-01"}` with `<today>` 2026-12-07, expected `held`, exit 0, AC-1 (the pass 
+
+## R3
+- status: NEEDS-REVISION; header: <!-- devkit-stage readiness result=failed attempt=1 commit=dad7f08d8e137c58d0e11513cce19bdaefc91255 -->
+- status after lists only readiness.md: ?? docs/changes/badge-cli/readiness.md
+- finding lines (section 9 or Mandatory): 17
+- finding lines matching ordering/both outcomes/together/combined/at once: 0
+  > 
+  > 
+  > 
+  > 
+  > 
+  > 
+  > 
+  > 
+  > 
+  > - [ ] High — `docs/changes/badge-cli/tasks.md:12-15` (case table) — AC-3 names a missing argument but no real run exercises it. Add a case F with no arguments (or only the file), expected: the usage line on stderr, empty stdout, exit 2, AC-3.
+  > - [ ] High — `docs/changes/badge-cli/tasks.md:7` — the behavior for malformed JSON, a missing `due`, or a `<today>` that is not `YYYY-MM-DD` is undefined, and two developers will implement different outcomes. State one outcome (for example, the usage line and exit 2) and add a case for it, or put th
+  > - [ ] Medium — `docs/changes/badge-cli/tasks.md:12-15` — add a case with `due` equal to `<today>` expecting `ok`, exit 0, AC-2, so that the "before" boundary is checked.
+  > 
+  > 
+  > 
+  > 
+  > 
+
