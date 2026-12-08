@@ -1,0 +1,7 @@
+# env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named.test.mjs at a272fc01797ba825161e56bfa8b87b550fa9271c
+# test files copied from branch head 38eb0041ca82d77d9181cebce1d02623a254d58f
+suite: 1 files, 284 tests, 282 pass, 2 fail, 120.2s, concurrency 3
+✖ round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state (9037.126834ms)
+✖ change-state-other-machine stateEntries with ids gives the entries of those ids in that order, reading each run file once, and throws when one of them cannot be read (27.943833ms)
+# failing tests are E1 and N1, as the design's table plans
+# exit 1
