@@ -1,0 +1,56 @@
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^nested-line-main-tests AC-[23] " plugins/openspec/hooks/test-suite.test.mjs at de3463ce60af8d3b6b6b91d65a0e1bbf00e42b15 (mutation M3: scripts/test-suite.mjs line 871, chosen to chosen: files)
+✖ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (678.620875ms)
+✔ nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line (177.447084ms)
+✖ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (678.620875ms)
+  AssertionError [ERR_ASSERTION]: no nesting file selected, no line
+  + actual - expected
+  + [
+  +   'nested run root: TMPDIR /private/tmp/devkit-ex-76445-1796692260274 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer'
+  + ]
+  - []
+    actual: [ 'nested run root: TMPDIR /private/tmp/devkit-ex-76445-1796692260274 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer' ],
+    expected: [],
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^nested-line-main-tests AC-[23] " plugins/openspec/hooks/test-suite.test.mjs at de3463ce60af8d3b6b6b91d65a0e1bbf00e42b15 (mutation M4: scripts/test-suite.mjs line 871, chosen to chosen: [])
+✖ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (372.793458ms)
+✔ nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line (178.642458ms)
+✖ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (372.793458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  + []
+  - [
+  -   'nested run root: TMPDIR /private/tmp/devkit-ex-79019-1796692265272 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer'
+  - ]
+    actual: [],
+    expected: [ 'nested run root: TMPDIR /private/tmp/devkit-ex-79019-1796692265272 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer' ],
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^nested-line-main-tests AC-[23] " plugins/openspec/hooks/test-suite.test.mjs at de3463ce60af8d3b6b6b91d65a0e1bbf00e42b15 (mutation M5: scripts/test-suite.mjs line 871, fileCount: files.length to fileCount: chosen.length)
+✖ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (379.704542ms)
+✔ nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line (172.84475ms)
+✖ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (379.704542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   'nested run root: TMPDIR /private/tmp/devkit-ex-80777-1796692269396 takes 42 bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer'
+  -   'nested run root: TMPDIR /private/tmp/devkit-ex-80777-1796692269396 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer'
+    actual: [ 'nested run root: TMPDIR /private/tmp/devkit-ex-80777-1796692269396 takes 42 bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer' ],
+    expected: [ 'nested run root: TMPDIR /private/tmp/devkit-ex-80777-1796692269396 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer' ],
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^nested-line-main-tests AC-[23] " plugins/openspec/hooks/test-suite.test.mjs at de3463ce60af8d3b6b6b91d65a0e1bbf00e42b15 (mutation M6: scripts/test-suite.mjs line 871, runRoot: made.runRoot to runRoot: join(tmpdir(), 'devkit-suite-x'))
+✔ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (684.358167ms)
+✖ nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line (169.254958ms)
+✖ nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line (169.254958ms)
+  AssertionError [ERR_ASSERTION]: run root: /private/tmp/devkit-suite-xQ8fx2 (TMPDIR /private/var/tmp/devkit-suite/devkit-ex-RLqvWK/ppppppppppppp: its run root would take 80 bytes, over 71, and a Unix socket path under it would pass 103 bytes)
+    actual: true,
+    expected: false,
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^nested-line-main-tests AC-[23] " plugins/openspec/hooks/test-suite.test.mjs at de3463ce60af8d3b6b6b91d65a0e1bbf00e42b15 (no mutation)
+✔ nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another (639.628917ms)
+✔ nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line (172.58925ms)
+# exit 0
+
+# git diff --exit-code origin/main -- scripts/test-suite.mjs
+# exit 0

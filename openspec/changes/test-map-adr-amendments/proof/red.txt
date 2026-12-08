@@ -1,0 +1,7 @@
+# red run of task 1.1: extracted lines (command, then the failing case)
+# command: env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern 'test-map-adr-amendments'
+not ok - test-map-adr-amendments AC-1 AC-2 AC-3 an edit of ADR 0017 selects roadmap-board.test.mjs in the full and the direct tier, and none without its key
+  AssertionError: the full tier selects roadmap-board.test.mjs for ADR 0017
+  actual:   { kind: 'none', count: 1 }
+  expected: { kind: 'files', files: [ { file: 'plugins/openspec/hooks/roadmap-board.test.mjs', by: ['docs/adr/0017-a-change-state-is-derived-in-one-place.md'] } ] }
+# summary line of that run: tests 153, pass 152, fail 1

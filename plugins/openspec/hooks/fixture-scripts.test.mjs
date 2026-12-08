@@ -3,7 +3,7 @@
 // Layer: the test fixtures (test-fixtures.mjs), read as source and run as child processes. Suite: this file, in a process of its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,8 +14,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MODULE = readFileSync(join(HERE, 'test-fixtures.mjs'), 'utf8');
 const big = 'x'.repeat(200 * 1024);
 
-// Each line of `text` that writes on stdout other than through the helper, as `<line>: <text>`.
-const stdoutWrites = (text) => text.split('\n').flatMap((l, i) => (l.includes('process.stdout.write') ? [`${i + 1}: ${l.trim()}`] : []));
+// Each line of `text` that writes on stdout other than through the helper, as `<line>: <text>`: a line holding one of these forms.
+const stdoutForms = ['process.stdout.write', 'console.log(', 'process.stdout.end('];
+const stdoutWrites = (text) => text.split('\n').flatMap((l, i) => (stdoutForms.some((f) => l.includes(f)) ? [`${i + 1}: ${l.trim()}`] : []));
 
 // Spawns the command, holds its stdout unread for 300 ms, then reads both streams to the end.
 function drainSlowly(command, args, env) {
@@ -38,6 +39,18 @@ test('fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on
   assert.equal(stdoutWrites('process.stdout.write(x);\nprocess.exit(1);').length, 1);
   assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
   assert.deepEqual(stdoutWrites(MODULE), []);
+});
+
+// Invariant (AC-1): a `console.log(` beside an exit cuts an answer on a Mac as `process.stdout.write` does, so the scan flags it too.
+test('fixture-scripts-answer-forms AC-1 stdoutWrites flags console.log(', () => {
+  assert.equal(stdoutWrites('console.log(x);\nprocess.exit(0);').length, 1);
+  assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
+});
+
+// Invariant (AC-1): a `process.stdout.end(` beside an exit cuts an answer on a Mac as `process.stdout.write` does, so the scan flags it too.
+test('fixture-scripts-answer-forms AC-1 stdoutWrites flags process.stdout.end(', () => {
+  assert.equal(stdoutWrites('process.stdout.end(x);\nprocess.exit(0);').length, 1);
+  assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
 });
 
 // Invariant (AC-3): the loop is written once and every fixture script carries it.
@@ -70,6 +83,42 @@ test('fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over who
   assert.equal(slept.status, 3);
   assert.equal(slept.stdout.toString(), big);
   assert.equal(slept.stderr.toString(), 'warn\n');
+});
+
+// The preload of the EAGAIN case: the first write on fd 1 throws EAGAIN once and is recorded in the counter file.
+const EAGAIN_ONCE = (counter) => `const fs = require('node:fs');
+const writeSync = fs.writeSync;
+let thrown = false;
+fs.writeSync = function (fd, ...rest) {
+  if (fd === 1 && !thrown) {
+    thrown = true;
+    fs.appendFileSync(${JSON.stringify(counter)}, 'x');
+    throw Object.assign(new Error('EAGAIN: resource temporarily unavailable, write (simulated)'), { code: 'EAGAIN' });
+  }
+  return writeSync.call(fs, fd, ...rest);
+};
+`;
+
+// Runs the node fake gh script with the preload, resolving the run and what the counter file holds.
+async function eagainOnce(gh, script) {
+  const folder = tmpFolder('devkit-eagain-');
+  const counter = join(folder, 'throws');
+  writeFileSync(counter, '');
+  const preload = join(folder, 'eagain-once.cjs');
+  writeFileSync(preload, EAGAIN_ONCE(counter));
+  const run = await drainSlowly(process.execPath, ['--require', preload, script, 'pr', 'checks', '5'], gh.env);
+  return { ...run, throws: readFileSync(counter, 'utf8') };
+}
+
+// Invariant (whole-write-eagain-test AC-1, AC-2): the whole-write loop retries a stdout write that throws EAGAIN, so the answer still arrives whole.
+test('whole-write-eagain-test AC-1 AC-2 the node fake gh retries a stdout write that throws EAGAIN once and hands a 200 KiB answer over whole, with its code', async () => {
+  const gh = fakeGh();
+  gh.set('pr-checks', { stdout: big, stderr: 'warn\n', exit: 3 });
+  const run = await eagainOnce(gh, join(gh.bin, 'gh-node.cjs'));
+  assert.equal(run.throws, 'x');
+  assert.equal(run.status, 3);
+  assert.equal(run.stdout.toString(), big);
+  assert.equal(run.stderr.toString(), 'warn\n');
 });
 
 // Invariant (AC-2): the fake compozy hands a large answer over whole and keeps its answers and codes.

@@ -1,0 +1,100 @@
+{
+  "args": {
+    "change": "demo",
+    "changeDir": "openspec/changes/demo",
+    "round": 1,
+    "path": "agents",
+    "range": "origin/main..HEAD",
+    "structural": "PASS",
+    "preamble": "",
+    "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "dirty": [],
+    "bench": [
+      {
+        "reviewer": "code-quality-reviewer",
+        "previous": null,
+        "range": null
+      },
+      {
+        "reviewer": "test-coverage-reviewer",
+        "previous": null,
+        "range": null
+      },
+      {
+        "reviewer": "security-reviewer",
+        "previous": null,
+        "range": null
+      }
+    ]
+  },
+  "stage1": {
+    "code-quality-reviewer": {
+      "declined": false,
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uncommitted": false,
+      "heading": "## code-quality-reviewer - demo",
+      "read": [
+        "a.mjs"
+      ],
+      "notRead": [],
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "nit",
+          "location": "a.mjs:1",
+          "text": "a thing is wrong",
+          "disposition": null
+        }
+      ],
+      "sections": "Some section."
+    },
+    "test-coverage-reviewer": {
+      "declined": false,
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uncommitted": false,
+      "heading": "## test-coverage-reviewer - demo",
+      "read": [
+        "a.mjs"
+      ],
+      "notRead": [],
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "important",
+          "location": "a.mjs:1",
+          "text": "a thing is wrong",
+          "disposition": null
+        }
+      ],
+      "sections": "Some section."
+    },
+    "security-reviewer": {
+      "declined": true,
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "uncommitted": false,
+      "heading": "## security-reviewer - demo",
+      "read": [
+        "a.mjs"
+      ],
+      "notRead": [],
+      "findings": [],
+      "sections": "Some section."
+    }
+  },
+  "votes": {
+    "test-coverage-reviewer#F1": [
+      {
+        "refuted": false,
+        "evidence": ""
+      },
+      {
+        "refuted": false,
+        "evidence": ""
+      },
+      {
+        "refuted": false,
+        "evidence": ""
+      }
+    ]
+  }
+}
