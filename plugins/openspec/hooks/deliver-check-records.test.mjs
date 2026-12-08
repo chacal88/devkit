@@ -791,6 +791,41 @@ test('evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record
   assert.ok(text.indexOf('## Delivers') < text.indexOf(worst), `${source} holds the row rule under Delivers`);
 });
 
+// ---------------------------------------------------------------- plan-real-run-combined-outcomes: a combined real run for each ordering rule (H-1, H-2)
+// Invariant: the readiness skill asks, for each ordering rule a plan states, one real-run case that holds both outcomes,
+// and the reviewer and its generated copies point to it. Layer: the skill's and the agent's text. Suite: deliver-check.
+
+test('plan-real-run-combined-outcomes AC-1 AC-2 AC-4 T1 the readiness skill asks a combined real run for each ordering rule', () => {
+  const path = 'plugins/core/skills/plan-readiness-review/SKILL.md';
+  const parts = [
+    ['the definition', 'An ordering rule is a statement of the plan that says which of two outcomes wins when both hold'],
+    ['the combined case', 'For each ordering rule the plan states, in any artifact, the plan lists one real-run case that holds both outcomes together'],
+    ['the winner', 'that case\'s pass condition names the outcome that wins'],
+    ['a run per outcome', 'a real-run case per outcome does not prove the order'],
+    ['the finding', 'A rule without that case is a `Mandatory before implementation` finding that names the rule and its artifact and asks for one real-run case that holds both outcomes'],
+    ['no rule, no finding', 'A plan that states no ordering rule gets no finding from this check'],
+  ];
+  const text = evntText(path);
+  for (const [what, part] of parts) {
+    assert.ok(text.includes(part), `${path} names ${what}`);
+    assert.ok(text.indexOf('### 7. Review the tasks') < text.indexOf(part) && text.indexOf(part) < text.indexOf('**The release note**'), `${path} names ${what} in step 7, before the release note`);
+  }
+});
+
+test('plan-real-run-combined-outcomes AC-3 T2 the reviewer and its copies point to the combined real run', () => {
+  const parts = [
+    ['the check', 'For each ordering rule the plan states (which of two outcomes wins when both hold), check that the plan lists one real-run case that holds both outcomes together'],
+    ['the finding', 'a missing case is a `Mandatory before implementation` finding naming the rule'],
+  ];
+  for (const path of evntCopies('plan-readiness-reviewer')) {
+    const text = evntText(path);
+    for (const [what, part] of parts) {
+      assert.ok(text.includes(part), `${path} names ${what}`);
+      assert.ok(text.indexOf('## Method') < text.indexOf(part) && text.indexOf(part) < text.indexOf('## Budget'), `${path} names ${what} under Method, before Budget`);
+    }
+  }
+});
+
 // ---------------------------------------------------------------- selective-tests-by-map-2 AC-4, AC-5: the own paths of the branch (D-2)
 // Invariant: `branchOwnPaths` gives the paths the selective test run reads, from the same diff as the staleness rule
 // (`ownDiffPaths`): the committed paths off the base and the dirty ones, less the release files, sorted; and a reason when

@@ -872,3 +872,31 @@ test('train AC-22 openspec-only: with no run file, a run file with no task, one 
   conduct(p, { file: 'roadmap-run-alpha.json' });
   assert.equal(step(), 'enable-auto-merge', 'alpha records the task, the default one none');
 });
+
+// Invariant: the delivery-train requirement "Auto-merge is never enabled on a boarded pull request" states the conducted run's openspec/-only
+// exception and keeps its scenarios (auto-merge-requirement-openspec-only AC-1, AC-3). Layer: the delivery-train capability's spec text (the
+// change's delta while the change is active, the canonical spec after archive). Suite: delivery-train-next.test.mjs, one process of
+// `node scripts/test-suite.mjs` (ADR 0026).
+test('delivery-train auto-merge-requirement-openspec-only T1: the never-enable-auto-merge requirement states the conducted run\'s openspec/-only exception and keeps its scenarios', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const delta = join(root, 'openspec', 'changes', 'auto-merge-requirement-openspec-only', 'specs', 'delivery-train', 'spec.md');
+  const file = existsSync(delta) ? delta : join(root, 'openspec', 'specs', 'delivery-train', 'spec.md');
+  const text = readFileSync(file, 'utf8');
+  const heading = '### Requirement: Auto-merge is never enabled on a boarded pull request';
+  const start = text.indexOf(heading);
+  assert.notEqual(start, -1, `${file} has no requirement "Auto-merge is never enabled on a boarded pull request"`);
+  const next = text.indexOf('\n### Requirement:', start + heading.length);
+  const requirement = (next === -1 ? text.slice(start) : text.slice(start, next)).replace(/\s+/g, ' ');
+  const EXCEPTION = 'In a conducted run, a ready pull request whose every changed file is under `openspec/` boards no train and is exempt: it '
+    + 'merges on its required checks as in a project with no train (`roadmap-conductor`, "A pull request of openspec files only boards no '
+    + 'train"). Outside a conducted run the rule holds.';
+  assert.ok(requirement.includes(EXCEPTION), `${file}: the requirement does not state the conducted run's openspec/-only exception`);
+  for (const name of [
+    'Auto-merge left on from before',
+    'Auto-merge on in a trunk project',
+    'Auto-merge on an archive pull request',
+    'An archive of openspec files only in a conducted run',
+  ]) {
+    assert.ok(requirement.includes(`#### Scenario: ${name}`), `${file}: the requirement has no scenario "${name}"`);
+  }
+});
