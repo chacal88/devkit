@@ -1,0 +1,8 @@
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/fixture-scripts.test.mjs by plugins/openspec/hooks/fixture-scripts.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/fixture-scripts.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/fixture-scripts.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/fixture-scripts.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/fixture-scripts.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/fixture-scripts.test.mjs
+suite: 6 files, 458 tests, 458 pass, 0 fail, 60.2s, concurrency 10
