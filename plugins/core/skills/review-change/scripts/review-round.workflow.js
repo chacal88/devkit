@@ -369,12 +369,17 @@ function summaryLine(outcome) {
     + '; refuted: ' + ids((f) => f.status === 'refuted' || /^refuted:/i.test(f.disposition || ''));
 }
 
+// The route line of a writer prompt: how to write the verdict file when the Write tool refuses its path.
+function routeLine(file) {
+  return "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > " + file + " <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.";
+}
+
 function writerPrompt(args, outcome) {
   const file = args.changeDir + '/' + (args.verdictDir || 'reviews') + '/' + outcome.reviewer + '.md';
   return lead(args)
     + 'This is stage 3 of a staged review round for change ' + args.change + ' (round ' + args.round + ' of ' + roundLimit(args) + '). Do not review again.\n'
     + 'Write your verdict file ' + file + ', overwriting it, and write nothing else.\n'
-    + "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > " + file + " <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.\n"
+    + routeLine(file) + '\n'
     + 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:\n'
     + 'line 1: exactly Verdict: ' + outcome.verdict + ' (the round computed it: approved only when no blocking or important finding is left open)\n'
     + 'line 2: ' + commitLine(outcome) + '\n'

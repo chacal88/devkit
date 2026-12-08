@@ -78,7 +78,10 @@ function gitOut(cwd, env, ...args) {
 const gitOk = (cwd, env, ...args) => gitRun(cwd, env, ...args).status === 0;
 
 // The last lines of what a suite printed, stdout then stderr.
-const tailOf = (text) => text.replace(/\n+$/, '').split('\n').slice(-FAILURE_LINES).join('\n');
+// The runner's summary line of a passing file (`pass <seconds>s <file>`, scripts/test-suite.mjs) is left out of the tail, so the
+// window holds the failing files, the `suite:` line and the output before them.
+const PASS_LINE = /^pass \d+(?:\.\d+)?s /;
+const tailOf = (text) => text.replace(/\n+$/, '').split('\n').filter((line) => !PASS_LINE.test(line)).slice(-FAILURE_LINES).join('\n');
 
 // `runSuite(worktree, suite, env, reportDir)`: the project's whole-suite command through the shell, no timeout. With a
 // `reportDir` the command finds it in DEVKIT_TRAIN_REPORT_DIR and `report` is what it left there (`readReport`); without
@@ -643,7 +646,7 @@ export function boardedSet(start, opts = {}) {
         // A draft is named first, whatever its body: nextStep gives an incomplete body before the draft.
         const draft = next.step === 'draft-pr' || (next.step === 'edit-pr-body' && state.pr?.isDraft === true);
         if (draft) skipped.push({ number: pr.number, branch: pr.headRefName, why: 'its pull request is a draft' });
-        else if (next.step === 'edit-pr-body') skipped.push({ number: pr.number, branch: pr.headRefName, why: `its next step is edit-pr-body: its body is missing ${next.missing.join(', ')}` });
+        else if (next.step === 'edit-pr-body') skipped.push({ number: pr.number, branch: pr.headRefName, why: `its next step is edit-pr-body: its body is missing ${(next.missing || []).join(', ')}` });
         if (next.step !== 'boarded') continue;
         boarded.push({ kind, id, number: pr.number, url: pr.url, head: pr.headRefOid, branch: pr.headRefName, at: boardingTime(root, env, kind, id, pr.headRefOid) });
       } catch (e) {

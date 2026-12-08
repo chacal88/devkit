@@ -1,0 +1,13 @@
+Mutation of plugins/openspec/hooks/flow-check.mjs#readDelivery (undone after this run):
++  const only = train ? openspecOnly?.(pr) : false;      (just before the not-pushed return)
+-  const boarding = train && !openspecOnly?.(pr) ? train(pr.headRefOid) : null;
++  const boarding = train && !only ? train(pr.headRefOid) : null;
+
+Command: env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern='head is not pushed' plugins/openspec/hooks/flow-check.test.mjs
+Extracted lines of the red run:
+✖ flow-check delivery train: a conducted change whose head is not pushed reads not-pushed and asks for no file list
+  AssertionError [ERR_ASSERTION]: no file list was asked for
+  + actual: [ [ 'api', 'repos/{owner}/{repo}/pulls/11/files', '--paginate', '--jq', '.[].filename' ] ]
+  - expected: []
+  at TestContext.<anonymous> (plugins/openspec/hooks/flow-check.test.mjs:1762:10)
+ℹ tests 1 / pass 0 / fail 1

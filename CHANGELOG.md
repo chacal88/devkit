@@ -1,5 +1,108 @@
 # Changelog
 
+## 0.74.16 — the loop holds the commit while a merge is in progress
+
+- **devkit-openspec** 0.68.13: while the checkout it judges holds a merge begun and not committed (`MERGE_HEAD`
+  resolves there, as after a host refused the commit of a base merge), `deliver-check` answers `blocked`
+  with `why` `merge-in-progress` in place of each of its three `commit` steps, naming the merged commit,
+  up to three unmerged paths (or `no unmerged path`) and the reason the commit step would have given; it
+  never commits, aborts or resolves the merge. `/devkit change` ends the run blocked with that reason in
+  English and Portuguese, and `ship-change` stops on it. With no merge in progress every step is as
+  before, and `deliver-check.mjs` imports no new file.
+- Repository: tests in `deliver-check-items.test.mjs` and `change-loop-next.test.mjs`.
+
+## 0.74.15 — the train's join states the number it gives in the record's header
+
+- **devkit-openspec** 0.68.12: when a delivery train's join numbers a decision record whose header holds an
+  item starting `- Number: none`, it now rewrites that item, continuation lines included, to
+  `- Number: <NNNN>, given by the delivery train at the join of change <id>`, adding ` (train <n>)`
+  when the join runs on a branch named `train/<n>`. Any other `Number:` form, and every record the
+  join does not number, stays as it is. A record that already holds the item the join wrote gets its
+  original item back before it is numbered again, and the train's `devkit-reviews` check accepts the
+  item in the record the join numbered. The release step, a join of a head with no note and the
+  branch's own check behave as before.
+
+## 0.74.14 — the train's body reason guards a step with no missing list
+
+- **devkit-openspec** 0.68.11: the departure's `skipped` entry for a pull request kept off by its body now reads the step's
+  `missing` list with the same guard the delivery check uses, so a step with no list still gives
+  `its next step is edit-pr-body: its body is missing ` instead of showing the pull request as unreadable. A step that
+  carries the list reads as before. A test now pins that an archive pull request with an incomplete body still boards:
+  the delivery check never judges an archive's body.
+
+## 0.74.13 — a red train's record drops the suite's pass lines from its failure tail
+
+- **devkit-openspec** 0.68.10: `/devkit train` no longer fills the output tail of a red run with the summary
+  lines of the files that passed. The tail of each `## Failure of` section, and the reply of a red
+  `depart --update`, still keep the last 80 lines of the suite command's output, counted once the lines
+  that start `pass <seconds>s ` are dropped: the `FAIL`, `LEFT` and `suite:` lines stay, with the
+  output that came before them, where a train of some 200 test files used to show 79 `pass` lines. A
+  run whose output holds no such line keeps the tail it had.
+
+## 0.74.12 — a signal during the head's rev-parse never starts the train head command
+
+- **devkit-openspec** 0.68.9: the simulated train head step (`train-head.mjs`) checks for a signal once more after the
+  synchronous `rev-parse HEAD` and record numbering of the joined head, so a signal that arrives there ends the run
+  `interrupted` (exit 128 plus the signal) before the declared command starts, as one during the join already did.
+- Repository: an H case of `train-head.test.mjs` pins that window through a `git` wrapper that signals the step, and
+  four cases of `train-head-gate.test.mjs` pin that another change's `evidence.md` counts as an `openspec/` path for the
+  `openspec-only` set-aside of a failing train head row, and that a row whose recorded base or branch commit does not
+  resolve is read as written.
+
+## 0.74.11 — the readiness review asks a combined real run for each ordering rule
+
+- **devkit-core** 0.20.13: the `plan-readiness-review` skill, in its review of the tasks, treats a plan statement
+  that says which of two outcomes wins when both hold (`fail` over `no proof`, a refusal over a next step)
+  as an ordering rule, and asks for one real-run case that holds both outcomes together, whose pass
+  condition names the outcome that wins; a real-run case per outcome does not prove the order. A rule
+  without that case is a `Mandatory before implementation` finding naming the rule; a plan with no
+  ordering rule gets no finding from this check. The `plan-readiness-reviewer` agent points to the check
+  in its method.
+- **devkit-compozy** 0.8.8: the generated `plan-readiness-reviewer` seat carries the agent's new item.
+- Repository: two text pins in `deliver-check-records.test.mjs`, the installed CompozyOS copy and its
+  manifest digest, and two links in `scripts/test-map.json`.
+
+## 0.74.10 — The review writer's shell route has one source, and its spec says which part is quoted
+
+- **devkit-core** 0.20.12: the route line of the stage-3 writer prompt of `review-change` (the Bash heredoc a writer
+  uses when the Write tool refuses its verdict path) is now built by one function, `routeLine`, in the rules
+  section of `review-round.workflow.js`, exported by `review-round.mjs`. The prompt is unchanged, byte for
+  byte, on both paths of the round.
+- Spec: the `review-round` requirement now says the heredoc's delimiter is quoted and its redirection target
+  is that same path, unquoted; its scenarios are unchanged.
+- Repository: `review-round.test.mjs` reads the route line from `routeLine` instead of a copy, with two new
+  tests.
+
+## 0.74.9 — the plan approval and the readiness keep a plan whose only change is the numbering of a quoted record
+
+- **devkit-openspec** 0.68.8: the plan approval (its plan digest and its readiness hash) and the check that
+  a failed readiness was fixed by a plan revision read a plan file that changed since the approval,
+  or since the readiness's own commit, only by the numbering of the change's own records, line by
+  line, as the text it had then, also when the file already quoted the number the record took next
+  to `ADR [<slug>]`. The owner is not asked again and the readiness is not sent back after
+  `assign-release` or the train's join numbers such a plan. A changed line that is not the rewrite
+  of the line before, a line added or removed, or a changed `- ADR:` line still reads as a plan
+  edit. With no record numbered, and for an approval not committed as it is on disk, the digests
+  are read as before. The values the approval records and the next step carries are unchanged.
+
+## 0.74.8 — the simulated train head drops the registration of a worktree git could not remove
+
+- **devkit-openspec** 0.68.7: when `git worktree remove --force` of a scratch worktree fails (the step's own head, a
+  dead run's leftover the next run sweeps, or a train's scratch worktree), `dropHead` of `train-head.mjs` now also
+  deletes that one worktree's registration once its folder is gone, so `git worktree list` no longer keeps it
+  for good. Only a real folder inside `<git common dir>/worktrees/` whose `gitdir` points at the removed folder
+  is deleted; anything else is left, and the step says on stderr why the worktree stays registered. It still
+  runs no `git worktree prune`: another run's registration stays. A removal that succeeds works as before.
+
+## 0.74.7 — the train's pull request hook exits on its verdict, and its last two refusals are pinned
+
+- **devkit-openspec** 0.68.6: the `bash` hook of `guard.mjs` now waits for the train record's verdict on a
+  `gh pr create --head train/<n>` command and exits explicitly after it, as the `ci` mode already did,
+  instead of relying on a pending import to keep the process alive. No verdict, message or exit code
+  changes. A new test pins the refusal of a train's pull request from a project folder with no readable
+  `.git` (the branch holds no record), and the `roadmap-conductor` spec now states the refusal given
+  when `deliver-check.mjs`, which reads the record, cannot be loaded beside `guard.mjs`.
+
 ## 0.74.6 — a train record bounds its name lists over the whole record
 
 - **devkit-openspec** 0.68.5: `/devkit train` now bounds the lists of a train record that name items one by one,

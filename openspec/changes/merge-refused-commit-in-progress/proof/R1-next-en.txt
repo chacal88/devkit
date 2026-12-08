@@ -1,0 +1,7 @@
+devkit-run: merge-refused-commit-in-progress
+devkit-end: merge-refused-commit-in-progress blocked
+stage: implementation
+end: {"state":"blocked","why":"merge-in-progress"}
+params: {"id":"merge-refused-commit-in-progress","why":"merge-in-progress","sha":"4ceadf2"}
+reply: The change merge-refused-commit-in-progress stopped: a merge of 4ceadf2 was begun and not committed, so no commit is made until that merge is concluded or aborted. Nothing more runs until this is sorted out.
+exit 2

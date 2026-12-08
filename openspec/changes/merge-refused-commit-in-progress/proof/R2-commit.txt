@@ -1,0 +1,2 @@
+refused by the scratch host
+exit 1

@@ -1,0 +1,17 @@
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^suite-tmpdir-nested-root AC-2 T-4 " plugins/openspec/hooks/test-suite.test.mjs at 5fb0f3d1c562494ed11bfb3f998c4819258e0bdf (mutation M7: scripts/test-suite.mjs line 871, fileCount: files.length to fileCount: files.length + 100; T-4 of the base)
+✔ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (253.523417ms)
+# exit 0
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^suite-tmpdir-nested-root AC-2 T-4 " plugins/openspec/hooks/test-suite.test.mjs at 5fb0f3d1c562494ed11bfb3f998c4819258e0bdf (mutation M7: scripts/test-suite.mjs line 871, fileCount: files.length to fileCount: files.length + 100; T-4 of H-4)
+✖ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (170.220291ms)
+  AssertionError [ERR_ASSERTION]: nested run root: TMPDIR /private/tmp/devkit-ex-34941-1796692388868 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
+    actual: 'nested run root: TMPDIR /private/tmp/devkit-ex-34941-1796692388868 takes 42 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer',
+    expected: 'nested run root: TMPDIR /private/tmp/devkit-ex-34941-1796692388868 takes 42 bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer',
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^suite-tmpdir-nested-root AC-2 T-4 " plugins/openspec/hooks/test-suite.test.mjs at 5fb0f3d1c562494ed11bfb3f998c4819258e0bdf (no mutation)
+✔ suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else (254.881875ms)
+# exit 0
+
+# git diff --exit-code origin/main -- scripts/test-suite.mjs
+# exit 0
