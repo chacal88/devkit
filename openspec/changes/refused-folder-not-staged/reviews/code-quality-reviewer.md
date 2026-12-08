@@ -1,12 +1,15 @@
-Verdict: rejected
-Commit: 649da1587cf8b0a7005262d15b2792fa2200bd80
+Verdict: approved
+Commit: c5e9ff78c9f514498c8f9773e32b291752ddfd68
 
-## Quality review - refused-folder-not-staged (round 1)
+## Quality review - refused-folder-not-staged (round 2)
 
 ### Findings
-- [important] plugins/openspec/hooks/guard.mjs:1085-1092 — Rule reads the index before the command runs, so `git add -f .claude/devkit-refused/<sha> && git commit`, `git commit -a` (tracked marker) and `git commit -- <marker>` pass; proposal claims every way of staging is covered and T1 only tests a chain whose marker was staged beforehand
-- [nit] plugins/openspec/hooks/guard.mjs:1081 — Regex only skips `-C`/`-c` options; `git --no-pager commit` or `--git-dir=` forms are not matched (fails open)
-- [praise] plugins/openspec/hooks/guard.test.mjs:233-305 — One test per condition (staged, unstaged, opt-out, bypass, unreadable) with exact-message assertion and a shared-constant check against deliver-check REFUSED_DIR
+- [important] plugins/openspec/hooks/guard.mjs:1085-1092 — Round 1: rule read the index only before the command ran; chained add/commit -a/commit -- <marker> passed · fixed in 948972cc
+- [nit] plugins/openspec/hooks/guard.mjs:1107 — MARKER_CALL still skips only -C/-c options before the verb; git --no-pager commit or --git-dir= forms still fail open (open, non-blocking)
+- [praise] plugins/openspec/hooks/guard.mjs:1085-1160 — Segment-by-segment rule in its own directory, fail-open on unreadable state, plain-quote reader kept narrow and used only by this rule via commandSegments third parameter; limits (git add ., -u) documented in the proposal
+- [praise] plugins/openspec/hooks/guard.test.mjs — T1-T14 cover each variant (staged earlier, same-command add, -a tracked, nonexistent dir, plain quotes vs blanked text) with exact-message assertions
+
+
 
 ### Summary
-- 2 findings (0 blocking, 1 important, 1 nit) + 1 praise; open: F1, F2; fixed: none; refuted: none
+- 2 findings (0 blocking, 1 important, 1 nit) + 2 praise; open: F2; fixed: F1; refuted: none

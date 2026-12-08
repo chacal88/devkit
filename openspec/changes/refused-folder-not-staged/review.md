@@ -24,3 +24,30 @@ None.
 ## Next
 Fix the open findings, then run review-change again (round 2).
 
+
+# Review: refused-folder-not-staged, round 2
+
+Path: agents · range `649da1587cf8b0a7005262d15b2792fa2200bd80..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | c5e9ff7 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | c5e9ff7 |
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | c5e9ff7 |
+| spec-reviewer | approved | 0 | 0 | 1 | 1 | c5e9ff7 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+- spec-reviewer — [important] openspec/changes/refused-folder-not-staged/specs/commit-attribution/spec.md (requirement 'The guard refuses a commit that would take a refusal marker') — Partial: the amended requirement SHALL-covers a git add or commit pathspec naming a marker, the folder or .claude, and git commit -a on a tracked marker (code T7-T10, T12-T14), but the delta has no scenario for any of them, only the 7 index-based ones; add scenarios or the behaviour is specified by prose alone. · refuted: spec.md in the change delta has 15 `#### Scenario:` headings; lines 45, 49, 53, 57, 61, 65, 69 cover add/commit pathspec naming a marker, folder or .claude, and commit -a on a tracked marker / spec.md in the change delta has 15 `#### Scenario:` headings; lines 45, 49, 53, 57, 61, 65, 69 cover add/commit pathspec naming a marker, folder or .claude, and commit -a on a tracked marker / spec.md in the change delta has 15 `#### Scenario:` headings; lines 45, 49, 53, 57, 61, 65, 69 cover add/commit pathspec naming a marker, folder or .claude, and commit -a on a tracked marker (3 of 3)
+
+## Notes
+- Workflow not used: the turn was not typed by the owner; agents path.
+- The spec-reviewer F2 (important) was refuted 3/3: the delta holds 15 scenarios covering each case it named.
+
+## Next
+Ready to ship.
+

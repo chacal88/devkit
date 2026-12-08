@@ -1,25 +1,28 @@
 Verdict: approved
-Commit: 649da1587cf8b0a7005262d15b2792fa2200bd80
+Commit: c5e9ff78c9f514498c8f9773e32b291752ddfd68
 
-## Spec review — refused-folder-not-staged
+## Spec review — refused-folder-not-staged (round 2)
 
 ### Findings
-- [nit] plugins/openspec/hooks/guard.mjs:stagedMarkerViolation — The reason adds the hint 'unstage it with git restore --staged -- <path>', which the delta spec does not ask for; harmless, and T6 pins it exactly, so extend the spec wording or accept.
+- [nit] plugins/openspec/hooks/guard.mjs:stagedMarkerViolation — Round 1 nit: the reason adds the hint 'unstage it with git restore --staged -- <path>' that the delta spec does not ask for; T6 pins it; extend the spec wording or accept.
+- [important] openspec/changes/refused-folder-not-staged/specs/commit-attribution/spec.md (requirement 'The guard refuses a commit that would take a refusal marker') — Partial: the amended requirement SHALL-covers a git add or commit pathspec naming a marker, the folder or .claude, and git commit -a on a tracked marker (code T7-T10, T12-T14), but the delta has no scenario for any of them, only the 7 index-based ones; add scenarios or the behaviour is specified by prose alone. · refuted: spec.md in the change delta has 15 `#### Scenario:` headings; lines 45, 49, 53, 57, 61, 65, 69 cover add/commit pathspec naming a marker, folder or .claude, and commit -a on a tracked marker / spec.md in the change delta has 15 `#### Scenario:` headings; lines 45, 49, 53, 57, 61, 65, 69 cover add/commit pathspec naming a marker, folder or .claude, and commit -a on a tracked marker / spec.md in the change delta has 15 `#### Scenario:` headings; lines 45, 49, 53, 57, 61, 65, 69 cover add/commit pathspec naming a marker, folder or .claude, and commit -a on a tracked marker
 
-In-scope specs: openspec/changes/refused-folder-not-staged/specs/commit-attribution/spec.md (ADDED requirement), openspec/specs/commit-attribution/spec.md (sibling requirement 'The commit agent never stages a refusal marker'); ADR 0055 decision 1, ADR 0004.
+In-scope specs: openspec/changes/refused-folder-not-staged/specs/commit-attribution/spec.md (ADDED requirement), openspec/specs/commit-attribution/spec.md (sibling marker requirement), ADR 0055 decision 1, ADR 0004.
 
 ### Coverage
 | Requirement / scenario | Status |
 |---|---|
-| Guard refuses a commit whose index holds a refusal marker: A staged marker (plain, cd, -C) | covered (T1) |
+| Staged marker (plain, cd, -C) | covered (T1) |
 | Two staged markers | covered (T6) |
-| A marker present but not staged | covered (T2) |
-| Another command (status, commit-graph) | covered (T1) |
-| A project not opted in | covered (T3) |
-| The bypass | covered (T4, guardBash env path) |
-| Nothing to read | covered (T5) |
+| Marker present but not staged | covered (T2) |
+| Another command | covered (T1) |
+| Project not opted in | covered (T3) |
+| The bypass | covered (T4) |
+| Nothing to read | covered (T5, T13) |
+| Requirement text: git add / commit pathspec naming marker, folder or .claude | covered in code and tests T7-T9, T12, T14; no scenario in the delta (F2) |
+| Requirement text: git commit -a with a tracked marker | covered in code and test T10; no scenario in the delta (F2) |
 
-No scope creep beyond the nit; no gaps. Docs rows in README and docs/openspec-flow.md updated. Known limits (unparsed commit forms, staged deletion) are declared in the proposal as accepted.
+No scope creep: the added rules (same-command add, pathspec, -a, plain quotes) all derive from the amended requirement text. No gaps in implementation. Round 1 spec finding F1 stays as a nit. Two docs rows (README, docs/openspec-flow.md) were checked in round 1 and not changed in a way that disagrees.
 
 ### Summary
-- 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: none
+- 2 findings (0 blocking, 1 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: F2
