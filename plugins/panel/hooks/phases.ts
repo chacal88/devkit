@@ -2,9 +2,10 @@
 // `fenceBlocks`), so the stage detail's counts equal the delivery checker's: the headings and task lines of `grammar.ts`, every line
 // inside a fenced block skipped, a task before any heading in phase 1. Pure.
 //
-// The fence rule is ported from `deliver-check.mjs#fenceBlocks` (panel-fence-reader D-1), not imported: the desktop app loads the panel
-// pack apart from the openspec pack, so a runtime import of another pack's `.mjs` breaks when the two are installed apart or at other
-// versions, and ADR 0042 decision 4 has the pane run no `deliver-check`. The two literals below are the checker's, character for character.
+// The fence rule is ported from `deliver-check.mjs#fenceBlocks` (panel-fence-reader D-1), not imported: `plugin test` refuses an import
+// outside the plugin's folder (`proof/import-probe.txt` of the change), the desktop app loads the panel pack apart from the openspec pack,
+// so a runtime import of another pack's `.mjs` breaks when the two are installed apart or at other versions, and ADR 0042 decision 4
+// has the pane run no `deliver-check`. The two literals below are the checker's, character for character.
 
 import type { PanelsPhase, PanelsPhases } from '../types'
 import { SECTION_RE, TASK_RE } from './grammar'
@@ -52,6 +53,7 @@ export const fenceBlocks = (text: string): FenceBlock[] => {
 /** The phases of a `tasks.md` text in order, each with its tasks done and total (its gate task included), its open tasks and its first gate. */
 export const readPhases = (text: string): PanelsPhases => {
   const lines = text.split(/\r?\n/)
+  // Expands each block into its line indexes, as `fencedLines` of `deliver-check.mjs` does.
   const fenced = new Set<number>()
   for (const { open, close } of fenceBlocks(text)) for (let i = open; i <= (close ?? lines.length - 1); i++) fenced.add(i)
   const titles = new Map<number, string>()

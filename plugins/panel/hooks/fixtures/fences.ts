@@ -200,4 +200,12 @@ export const FENCE_CASES: FenceCase[] = [
     total: 2,
     open: [],
   },
+  {
+    name: 'F17 a run that mixes the two characters opens nothing',
+    text: lines('- [x] 1.1 a', '``' + '~', '- [ ] 1.2 q'),
+    blocks: [],
+    done: 1,
+    total: 2,
+    open: ['1.2'],
+  },
 ]
