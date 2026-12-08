@@ -74,7 +74,7 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
 | AC | Variant | Proof |
 | --- | --- | --- |
 | AC-1 | the delta keeps the three scenarios and adds the exception and one scenario | H-2 test in gates 1.5 and 2.3; red run R3 of 1.2; `openspec validate auto-merge-requirement-openspec-only --strict` |
-| AC-1 | the canonical spec after archive | scratch archive run 2.1 (the H-2 test green on the canonical spec, `openspec validate --specs` green, the strict warnings no more than the base's 35, the requirement block saved) |
+| AC-1 | the canonical spec after archive | scratch archive run 2.1 (the H-2 test green on the canonical spec, `openspec validate --specs` green, the strict warnings no more than the base's count at the named base commit, the requirement block saved) |
 | AC-2 | both validations | gates 1.5 and 2.3 |
 | AC-3 | the sentence missing from the requirement (no delta, canonical read) | red run R1 of 1.2 |
 | AC-3 | the sentence missing from the change delta | red run R2 of 1.2 |
@@ -107,9 +107,9 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
 
 - [x] 2.1 Conductor: the canonical spec after archive (AC-1), in a fresh H-5 scratch worktree at the
   committed head that holds the pin: run `openspec archive auto-merge-requirement-openspec-only --yes`
-  there, then the 1.2 command and `openspec validate --specs`, and `openspec validate --specs --strict` counted for warnings (35 "very long" lines of base `9d6ed0cc`, no other warning), there (H-4). Check: the archive
+  there, then the 1.2 command and `openspec validate --specs`, and `openspec validate --specs --strict` counted for warnings (the "very long" lines of the named base commit: 35 on `9d6ed0cc`, 36 on `fa3f560d`; no other warning), there (H-4). Check: the archive
   exits 0 and moves the change folder; the H-2 test passes reading `openspec/specs/delivery-train/spec.md`;
-  the validation exits 0 and the strict run adds no warning beyond the base's 35; the commands, exit codes, outputs and the requirement block of the scratch
+  the validation exits 0 and the strict run adds no warning beyond the base's count at the named base commit; the commands, exit codes, outputs and the requirement block of the scratch
   canonical spec saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/after-archive.txt`;
   the scratch tree removed. If a hook refuses `openspec archive` in the scratch tree, the file records
   the refusal word for word, the run stops and the refusal goes to the coordinator as a plan question;

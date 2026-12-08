@@ -23,7 +23,7 @@
 
 <!-- Stable ids, observable and testable. -->
 - AC-1: `openspec/specs/delivery-train/spec.md`, after the change is archived, states that the never-enable rule does not apply to a pull request of `openspec/` files only in a conducted run, and refers to the `roadmap-conductor` requirement; its existing scenarios stay.
-- AC-2: `openspec validate --specs` exits 0, `openspec validate auto-merge-requirement-openspec-only --strict` passes, and `openspec validate --specs --strict` reports no warning beyond the 35 "Requirement text is very long" ones of base `9d6ed0cc` (12 specs; the strict run exits 1 on that base before this change).
+- AC-2: `openspec validate --specs` exits 0, `openspec validate auto-merge-requirement-openspec-only --strict` passes, and `openspec validate --specs --strict` reports no warning beyond the base's count of "Requirement text is very long" warnings at the named base commit (35 on `9d6ed0cc`, 36 on `fa3f560d`, the base merged before the evidence gate; 12 specs; the strict run exits 1 on that base before this change).
 - AC-3: a test at the end of `plugins/openspec/hooks/delivery-train-next.test.mjs` fails when the exception sentence is missing from the `delivery-train` requirement or from its change delta.
 - AC-4: no file under `plugins/` other than that test file changes.
 
