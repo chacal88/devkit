@@ -113,12 +113,12 @@ map in the gate run is the proof.
 - [x] 1.1 Add `EAGAIN_ONCE`, `eagainOnce` and T-5 to `plugins/openspec/hooks/fixture-scripts.test.mjs` and the `writeFileSync` import (H-2, H-3; AC-1, AC-2, AC-3 with the retry, AC-4); check: `node scripts/test-suite.mjs plugins/openspec/hooks/fixture-scripts.test.mjs` passes all five tests (T-1 to T-4 unchanged, T-5 new), output saved as `proof/fixture-scripts-green.txt`, its own row in `evidence.md`.
 - [x] 1.2 Make the red run of H-4 against the copy without the `EAGAIN` catch, then remove the temporary lines (AC-2, AC-3); check: `proof/red-no-eagain-catch.txt` shows T-5 failing on its status with `throws` at `'x'` and the other selected tests absent, `grep -c "no-retry" plugins/openspec/hooks/fixture-scripts.test.mjs` prints 0, and the run of task 1.1 passes again, saved as `proof/fixture-scripts-green-after-red.txt`; both rows in `evidence.md`, the red one worded as H-4 states.
 - [x] 1.3 Confirm `scripts/test-map.json` needs no edit (H-5; AC-4); check: `git status --short` and `git diff --name-only origin/main` list neither `scripts/test-map.json` nor `plugins/openspec/hooks/test-fixtures.mjs`.
-- [ ] 1.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2); the run's `tier: direct`, `selected` and `suite:` lines saved under `proof/`, each part its own `pass` row in `evidence.md`, the `env TMPDIR=...` prefix named in the result column.
+- [x] 1.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2); the run's `tier: direct`, `selected` and `suite:` lines saved under `proof/`, each part its own `pass` row in `evidence.md`, the `env TMPDIR=...` prefix named in the result column.
 
 ## 2. Validation
 
-- [ ] 2.1 Record the scope of the change (AC-4); check: `git diff --name-only origin/main` lists only `plugins/openspec/hooks/fixture-scripts.test.mjs` and files under `openspec/changes/whole-write-eagain-test/`, its output in an `evidence.md` row.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate whole-write-eagain-test --type change --strict` (AC-1, AC-2); each part its own `pass` row in `evidence.md`, the selective part with its `selected` lines and `suite:` line, the `env TMPDIR=...` prefix named in the result column.
+- [x] 2.1 Record the scope of the change (AC-4); check: `git diff --name-only origin/main` lists only `plugins/openspec/hooks/fixture-scripts.test.mjs` and files under `openspec/changes/whole-write-eagain-test/`, its output in an `evidence.md` row.
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate whole-write-eagain-test --type change --strict` (AC-1, AC-2); each part its own `pass` row in `evidence.md`, the selective part with its `selected` lines and `suite:` line, the `env TMPDIR=...` prefix named in the result column.
 
 ## Workflow follow-up
 
