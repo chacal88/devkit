@@ -1,0 +1,6 @@
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft
+pr view --json number,url,state,headRefOid,baseRefName,mergeable,body,autoMergeRequest,mergeStateStatus,isDraft

@@ -1,0 +1,23 @@
+start plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+=== plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+✔ unnumbered-adr-citation-tests T1 (AC-1) a test naming a citing document and holding only the slug form is listed, its line naming the test, the slug and the document (7.951478ms)
+✔ unnumbered-adr-citation-tests T2 (AC-2) a test holding the slug form and a rewriteCitations call, or a \d{4} alternative, is not listed (3.196401ms)
+✔ unnumbered-adr-citation-tests T3 (AC-3) a test naming the citing document and holding only a numbered citation is not listed (1.742188ms)
+✔ unnumbered-adr-citation-tests T4 (AC-4) a tree with only numbered records, or with no ADR folder, lists nothing (2.244701ms)
+✔ unnumbered-adr-citation-tests T5 (AC-5) a fixture writer naming no citing file of the tree, or naming a document out of the rewrite's scope, is not listed (3.058602ms)
+✔ unnumbered-adr-citation-tests T7 (AC-1) a slug-only pin in its own test block is listed though another block of the file holds a \d{4} or a rewriteCitations call (1.776272ms)
+✔ unnumbered-adr-citation-tests T8 (AC-2) a test block holding the slug form and its \d{4} alternative is not listed beside a block that does not cite the slug (1.426494ms)
+✔ unnumbered-adr-citation-tests T9 (AC-1) a document path built with join() or a template holding ${ is not seen, so the test is not listed (2.464225ms)
+✔ unnumbered-adr-citation-tests T10 (AC-1) a slug-only pin of a record under docs/decisions, or in the escaped \[slug\] form, is listed (2.843962ms)
+✔ unnumbered-adr-citation-tests T6 (AC-4) no test file of the repository pins only the slug citation of an unnumbered ADR (0.670597ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.216883
+=== plugins/openspec/hooks/unnumbered-adr-citations.test.mjs: pass 0.2s
+pass 0.2s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.2s, concurrency 3
