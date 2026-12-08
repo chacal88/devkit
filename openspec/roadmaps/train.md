@@ -77,7 +77,7 @@
 
 ## Round 52: follow-ups of evidence-variant-needs-test
 - [ ] kit-manifest-agent-digests (after: evidence-variant-needs-test) — found by evidence-variant-needs-test's review (2026-12-06): a change that edits `plugins/core/agents/*.md` regenerates the CompozyOS templates and the `.compozy/agents` copies, but `.compozy/kit-manifest.json` keeps the old digests of the agents, so `install-kit` reports them edited; the generator or a check refreshes the digests, or the gate fails when they differ.
-- [ ] plan-real-run-combined-outcomes (after: evidence-variant-needs-test) — found by evidence-variant-needs-test's review round 1 (2026-12-06): a plan whose rule orders two outcomes (such as `fail` over `no proof`) listed a real run per outcome, and the order itself had no run. The plan-readiness review asks, for each ordering rule a plan states, for one real-run case that holds both outcomes together.
+- [x] plan-real-run-combined-outcomes (after: evidence-variant-needs-test) — found by evidence-variant-needs-test's review round 1 (2026-12-06): a plan whose rule orders two outcomes (such as `fail` over `no proof`) listed a real run per outcome, and the order itself had no run. The plan-readiness review asks, for each ordering rule a plan states, for one real-run case that holds both outcomes together.
 
 ## Round 53: follow-ups of branch-numbering-line-rule
 - [ ] plan-digests-numbering-lines (after: branch-numbering-line-rule) — declared limit of branch-numbering-line-rule (2026-12-06): `approvalState`, `planRevision` and `planRevisedSince` still read a citation line that the assign-release step rewrote as a plan edit; they judge it line by line as the train does. Needs a `change-stages` spec delta and probably the full `devkit` script. Test: a plan whose only change is the number in a citation line keeps its approval and readiness.
@@ -132,3 +132,6 @@ No follow-up: the reviews left nothing open after round 2.
 
 ## Round 73: follow-ups of whole-write-eagain-test
 - [ ] fake-gh-rethrow-and-partial-write-test (after: fake-gh-merged-list-exit-test) — found by the test-coverage review of whole-write-eagain-test (2026-12-07), two nits: no test pins the rethrow of a non-`EAGAIN` error of the whole-write loop (`ANSWER_SOURCE` of `plugins/openspec/hooks/test-fixtures.mjs`), so a loop that swallowed every error would hang on a real failure such as `EPIPE` unseen, and no test pins the resume offset after a partial write, since the `EAGAIN` of the first test comes before any byte is written; its test: a preload that throws another error code is exited non-zero with that error and no loop, and a preload that returns half the bytes and then throws `EAGAIN` still gets the whole answer, each red when its branch is dropped
+
+## Round 80: follow-ups of plan-real-run-combined-outcomes
+- [ ] planner-recounts-stated-counts (after: plan-real-run-combined-outcomes) — found by plan-real-run-combined-outcomes's review round 1 (2026-12-08): a plan said a map edit adds two links while the diff adds three lines across two keys. The planner recomputes from the planned diff any count the plan states about a file's lines or entries, before readiness.
