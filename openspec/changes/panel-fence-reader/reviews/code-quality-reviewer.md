@@ -1,16 +1,16 @@
 Verdict: approved
-Commit: 877905f3
+Commit: 5f2cbce1f0e120c2983842a0169d0e0cc753f5fa
 
-## Quality review — panel-fence-reader (round 1)
+## Quality review — panel-fence-reader (round 2)
 
 ### Findings
-- [praise] plugins/panel/hooks/phases.ts:14-30 — The port keeps the checker's two regex literals character for character (fenceOpening, closesFence compared line by line with plugins/openspec/hooks/deliver-check.mjs:640-650) and fenceBlocks has the same control flow. The only differences are type-driven: no `String(text)` coercion, and a guarded `blocks.at(-1)` instead of an unchecked access. Neither changes behaviour for a string input.
-- [praise] plugins/panel/hooks/fixtures/fences.ts — One table (FENCE_CASES) is the single source for the panel tests and for the comparison with the checker (proof/ac1-checker-equal.txt). It uses only erasable syntax so node can load it, which keeps the two readers from drifting silently.
-- [praise] plugins/panel/hooks/model.test.tsx:500 — The test pinning the old "unclosed fence is read again" reading is changed to the checker's reading, and proof/red-on-base.txt shows the new cases fail on the old code.
-- [nit] plugins/panel/hooks/phases.ts:5-7 — The header says a runtime import "breaks when the two are installed apart or at other versions". The proof (proof/import-probe.txt) shows only that `plugin test` refuses an import outside the plugin folder. The ADR 0042 decision 4 reason (the pane runs no deliver-check) is verified at docs/adr/0042 line 84. Suggest wording the first reason as what the probe shows: "plugin test refuses an import outside the plugin folder".
-- [nit] plugins/panel/hooks/phases.ts:55 — `readPhases` expands the blocks to a Set of line indexes by hand. This is the same as the checker's `fencedLines` (checker 1-based, panel 0-based), so it is correct. A one-line comment saying it mirrors `fencedLines` would help a later sync.
-- [nit] plugins/panel/hooks/phases.ts:14 — The port has no mechanical guard against later drift from the checker (the test only pins the table). Optional follow-up: a check script that compares the literals.
+- [nit] round 1 nit 1 (phases.ts header reason) · fixed: the header now cites `plugin test` refusing an import outside the plugin folder (`proof/import-probe.txt`) and keeps the ADR 0042 decision 4 reason.
+- [nit] round 1 nit 2 (comment on `readPhases`) · fixed: `plugins/panel/hooks/phases.ts:56` says the expansion mirrors `fencedLines` of `deliver-check.mjs`.
+- [nit] round 1 nit 3 (no mechanical guard against drift) · fixed: `plugins/openspec/hooks/panel-fence-parity.test.mjs` runs every row of FENCE_CASES through the checker's exported `fenceBlocks` and `parseTasks` (blocks, done, total, open). `fenceBlocks` (checker line 654) and `parseTasks` (line 682) are exported, so the test calls the code production runs.
+- [praise] plugins/openspec/hooks/panel-fence-parity.test.mjs:1-20 — One table feeds both suites. The header states the invariant, the layer and the suite. Per the caller, the test was red on an altered row (1 of 22) and green 22 of 22, which shows it guards the table.
+- [praise] plugins/panel/hooks/fixtures/fences.ts (F17) — A negative case for a run that mixes the two fence characters (`` ` `` and `~`), the edge a fence rule most easily gets wrong. It is also covered by the parity test.
+- [praise] scripts/test-map.json:1875 — The parity test is mapped under `plugins/panel/` only, not under the `deliver-check.mjs` hub key. The caller states the hub key is pinned by two tests, so mapping there would change them. This follows the rule that a new test edits the map in the same commit.
 
 ### Summary
-- 3 findings (0 blocking, 0 important, 3 nit) + 3 praise
-- Justification: I compared the port with the checker's source and found it faithful. No locked ADR is violated (ADR 0042 decision 4 supports a port over an import). The tests cover each declared rule one row at a time, and the red-before-fix and checker-equality proofs are present. Suite gates were taken from the caller's report and not re-run. No personal paths in the change folder or in the fixtures.
+- 3 findings (0 blocking, 0 important, 3 nit, all fixed) + 3 praise
+- Justification: I re-read the diff since 877905f3 (4 files, 34 lines) and checked the checker's exports. Round 1's three nits are all addressed and the new test is sound. No locked ADR is violated, and no personal paths appear in the files. The gates (plugin test 483 pass, `--own-files` 1310 pass, check.py, parity 22/22) come from the caller's report and were not re-run, as instructed.
