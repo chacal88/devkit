@@ -192,12 +192,12 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
 
 ## 1. The join writes and gives back the item (phase 1)
 
-- [ ] 1.1 Add the helpers of "How" to `plugins/openspec/hooks/deliver-check.mjs` (`joinNumberLine`,
+- [x] 1.1 Add the helpers of "How" to `plugins/openspec/hooks/deliver-check.mjs` (`joinNumberLine`,
   `writeNumberItem`, `joinNumberItemOf`, `withNumberItemOf`, with the header block rule as one internal
   reader) and import them in `plugins/openspec/hooks/release-merge.mjs`; verify with
   `node -e "import('./plugins/openspec/hooks/deliver-check.mjs').then(m => console.log(['joinNumberLine','writeNumberItem','joinNumberItemOf','withNumberItemOf'].every(k => typeof m[k] === 'function')))"`
   printing `true`.
-- [ ] 1.2 Tests T1 to T9 in `plugins/openspec/hooks/release-merge.test.mjs` (invariant: the item
+- [x] 1.2 Tests T1 to T9 in `plugins/openspec/hooks/release-merge.test.mjs` (invariant: the item
   helpers rewrite only a header item starting `- Number: none`, read back only the join's one-line form
   and restore the original item byte for byte; layer: the item helpers of `deliver-check.mjs`):
   T1 one-line item; T2 three-line item with a `  - ` sub-line, next item and body byte-equal; T3 the
@@ -208,9 +208,9 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
   comma; T9 `withNumberItemOf` gives the original back byte for byte, null when the original has no
   `none` item. Verify: `node scripts/test-suite.mjs --test-name-pattern="^train-join-number-item T[1-9] "`
   passes.
-- [ ] 1.3 Write the item in step 3 of `numberRelease` when `merging`, with `train` from
+- [x] 1.3 Write the item in step 3 of `numberRelease` when `merging`, with `train` from
   `git symbolic-ref --short -q HEAD` as "How" states; verify with tests 1.4 to 1.6.
-- [ ] 1.4 Tests T10 to T13 (invariant: the join writes the item for the record it numbers, with the
+- [x] 1.4 Tests T10 to T13 (invariant: the join writes the item for the record it numbers, with the
   suffix only on a `train/<n>` branch; layer: `release-merge.mjs --merge`, real git, the fixtures
   `notedMain` and `notedChange` with `docs/adr/feat.md` holding the item): T10 detached HEAD, the
   three-line item of ADR 0051's shape becomes `- Number: 0002, given by the delivery train at the join
@@ -218,15 +218,15 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
   ` (train 7)`; T12 on `train-7`, `feature/train/7` and `train/x`, no suffix, each asserted; T13
   detached HEAD with `DEVKIT_BRANCH=train/9` and `GITHUB_HEAD_REF=train/9`, no suffix. Verify: the
   pattern `^train-join-number-item T1[0-3] ` passes.
-- [ ] 1.5 Tests T14 to T17 (invariant: no other record, no other form and no step changes; layer: as
+- [x] 1.5 Tests T14 to T17 (invariant: no other record, no other form and no step changes; layer: as
   1.4): T14 the drafted form joins with the item unchanged; T15 a record with no item joins to the
   same text the numbering wrote before this change (the rename and the citations, held as a constant);
   T16 the base's `docs/adr/0001-old.md` with a `- Number: none; ...` item, cited `ADR 0001` by the
   change, is byte for byte the same after the join; T17 `--assign` leaves `- Number: none; ...` in the
   numbered record. Verify: the pattern `^train-join-number-item T1[4-7] ` passes.
-- [ ] 1.6 Give the item back in step 2's `own` loop as "How" states (the history read and the refusal
+- [x] 1.6 Give the item back in step 2's `own` loop as "How" states (the history read and the refusal
   `cannot give back the Number item of <path>`); verify with 1.7.
-- [ ] 1.7 Tests T18 to T21 (invariant: a head that holds the join's item is given its original item
+- [x] 1.7 Tests T18 to T21 (invariant: a head that holds the join's item is given its original item
   before it is numbered again, and a head with no original is refused with the tree as it was; layer:
   `release-merge.mjs --merge`, real git): T18 `feat` joined on a branch cut from main, that branch's
   tip then joined into a train whose tip holds `docs/adr/0002-other.md`: exit 0, no conflict,

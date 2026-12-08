@@ -2578,6 +2578,63 @@ export function rewriteCitations(text, slug, number, path = '') {
     .replace(adrFileRe(slug, path), (_, dir = '') => `${dir}${number}-${slug}.md`);
 }
 
+// The `- Number:` item of a record's header block (train-join-number-item). The header block is the run of lines that starts at the first
+// line beginning `- ` and ends before the first empty line after it (or at the end of the text), provided no line beginning `## ` comes
+// before it. The item is the first line of that block beginning `- Number:` with its continuation lines (the lines after it that begin with
+// two spaces). Lines are split on `\n`, so a `\r` stays at the end of its line. Returns { lines, start, end } (the item is lines[start, end)),
+// or null when the text holds no header block or no item: an empty text has none.
+function numberItemOf(text) {
+  const lines = text.split('\n');
+  const first = lines.findIndex((l) => l.startsWith('- ') || l.startsWith('## '));
+  if (first === -1 || !lines[first].startsWith('- ')) return null;
+  let stop = lines.findIndex((l, i) => i > first && l.replace(/\r$/, '') === '');
+  if (stop === -1) stop = lines.length;
+  const start = lines.findIndex((l, i) => i >= first && i < stop && l.startsWith('- Number:'));
+  if (start === -1) return null;
+  let end = start + 1;
+  while (end < stop && lines[end].startsWith('  ')) end++;
+  return { lines, start, end };
+}
+
+// The line the delivery train's join writes in place of a `- Number: none` item: the number, the change, and ` (train <n>)` when `train`
+// is not null.
+export function joinNumberLine({ number, id, train }) {
+  return `- Number: ${number}, given by the delivery train at the join of change ${id}${train === null ? '' : ` (train ${train})`}`;
+}
+
+const NUMBER_NONE = /^- Number: none(?![A-Za-z0-9])/;
+
+// `text` with its `- Number:` item replaced by the join line when the item starts `- Number: none`, else `text` as it is. Only the first
+// item counts. An item that ends the text keeps its lack of a final newline, and a `\r` at the end of the item's last line is kept.
+export function writeNumberItem(text, { number, id, train }) {
+  const item = numberItemOf(text);
+  if (item === null || !NUMBER_NONE.test(item.lines[item.start])) return text;
+  const cr = item.lines[item.end - 1].endsWith('\r') ? '\r' : '';
+  const lines = [...item.lines];
+  lines.splice(item.start, item.end - item.start, `${joinNumberLine({ number, id, train })}${cr}`);
+  return lines.join('\n');
+}
+
+// { number, id, train } (the train as its digits, null with no suffix) when the item is exactly one line of the form joinNumberLine writes,
+// else null. A two-line item, such as ADR 0037's, is not the join's.
+export function joinNumberItemOf(text) {
+  const item = numberItemOf(text);
+  if (item === null || item.end - item.start !== 1) return null;
+  const m = /^- Number: (\d{4}), given by the delivery train at the join of change ([A-Za-z0-9][A-Za-z0-9._-]*)(?: \(train (\d+)\))?\r?$/.exec(item.lines[item.start]);
+  return m === null ? null : { number: m[1], id: m[2], train: m[3] ?? null };
+}
+
+// `text` with its `- Number:` item replaced by the item of `original`, byte for byte, when `original`'s item starts `- Number: none`; null
+// when it does not, or when `text` holds no item.
+export function withNumberItemOf(text, original) {
+  const was = numberItemOf(original);
+  const now = numberItemOf(text);
+  if (was === null || now === null || !NUMBER_NONE.test(was.lines[was.start])) return null;
+  const lines = [...now.lines];
+  lines.splice(now.start, now.end - now.start, ...was.lines.slice(was.start, was.end));
+  return lines.join('\n');
+}
+
 // The ADR part of maskRelease (D-5, D-18, D-19), on its own for the give-back of the step and the join: in a text of a file that holds
 // citations (holdsCitations, no NUL byte), `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to
 // `<slug>.md`, for each numbered record { number, slug } of `adrs`. Any other text is returned as it is. With `change`, the files of that
