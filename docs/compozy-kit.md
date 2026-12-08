@@ -46,8 +46,17 @@ with the digest recorded for it, and each `.compozy/agents/<role>/AGENT.md` must
 under `plugins/compozy/kit/templates/agents/` and have an entry in the manifest. The check only reads:
 it names each file that differs and the repair, `node plugins/compozy/kit/scripts/install-kit.mjs .`,
 which rewrites `.compozy/` and the manifest together (a file the installer reports `edited` is replaced
-only with `--accept <path>`). A template copied into `.compozy/` by hand leaves its digest stale, so a
-changed template is installed with the installer. A root with no `.compozy/` skips this part.
+only with `--accept <path>`). A root with no `.compozy/` skips this part.
+
+The generator without `--check` keeps this repository's installed agents with their templates: when
+`.compozy/kit-manifest.json` can be read, each `.compozy/agents/<role>/AGENT.md` that is absent, still
+has the digest the manifest records for it, or already equals its new template is written from the
+template, and its digest in the manifest is set to the template's. A change that edits a Claude agent
+file and runs the generator therefore leaves `--check` green and the installer reporting no agent
+`edited`. An installed agent the project edited is left in place with its recorded digest and named,
+with the installer as the way to see its difference. The manifest is rewritten only when a digest
+changes, and no other file under `.compozy/` is written; a root with no `.compozy/` or no readable
+manifest is written as before.
 
 The seat passes the model of the stage. The view carries a `model` field (`opus`, `sonnet` or `haiku`,
 empty when the step has no stage subagent), `devkit-change`'s `run_role` writes it as a line `Model: <name>`
