@@ -46,15 +46,15 @@ edit. Expected: both new tests red, every other test green. Nothing of the red s
 
 ## 1. `plugins/openspec/hooks/fixture-scripts.test.mjs`
 
-- [ ] 1.1 Widen `stdoutWrites` to the three forms and update its comment (H-1; AC-1); check: `grep -c "console.log(" plugins/openspec/hooks/fixture-scripts.test.mjs` is at least `1` and the file's existing tests (T-1 to T-4) still pass in a run of it.
-- [ ] 1.2 Add the `console.log(` test (H-2; AC-1, AC-3); check: it passes in a run of the file, with the scratch script returning one flagged line, `answer(x, 1);` none, and `stdoutWrites(MODULE)` still `[]` in the AC-4 test.
-- [ ] 1.3 Add the `process.stdout.end(` test (H-2; AC-1, AC-3); check: it passes in a run of the file, with the same three results.
-- [ ] 1.4 Red proof (H-3; AC-2): run `node scripts/test-suite.mjs plugins/openspec/hooks/fixture-scripts.test.mjs` with the old `stdoutWrites`, then restore it; check: the saved output `proof/red-old-stdoutwrites.txt` shows both new tests failing, and a second run with the three-form helper passes, saved as `proof/green-three-forms.txt`; `git diff --stat` lists only the test file. Its evidence row reads "pass: red on the base as the plan expects" with the measured counts.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2, AC-3); the run's `tier: direct`, `selected` and `suite:` lines saved under `proof/`, its own `pass` row in `evidence.md`.
+- [x] 1.1 Widen `stdoutWrites` to the three forms and update its comment (H-1; AC-1); check: `grep -c "console.log(" plugins/openspec/hooks/fixture-scripts.test.mjs` is at least `1` and the file's existing tests (T-1 to T-4) still pass in a run of it.
+- [x] 1.2 Add the `console.log(` test (H-2; AC-1, AC-3); check: it passes in a run of the file, with the scratch script returning one flagged line, `answer(x, 1);` none, and `stdoutWrites(MODULE)` still `[]` in the AC-4 test.
+- [x] 1.3 Add the `process.stdout.end(` test (H-2; AC-1, AC-3); check: it passes in a run of the file, with the same three results.
+- [x] 1.4 Red proof (H-3; AC-2): run `node scripts/test-suite.mjs plugins/openspec/hooks/fixture-scripts.test.mjs` with the old `stdoutWrites`, then restore it; check: the saved output `proof/red-old-stdoutwrites.txt` shows both new tests failing, and a second run with the three-form helper passes, saved as `proof/green-three-forms.txt`; `git diff --stat` lists only the test file. Its evidence row reads "pass: red on the base as the plan expects" with the measured counts.
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2, AC-3); the run's `tier: direct`, `selected` and `suite:` lines saved under `proof/`, its own `pass` row in `evidence.md`.
 
 ## 2. Validation
 
-- [ ] 2.1 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate fixture-scripts-answer-forms --type change --strict` (AC-1, AC-2, AC-3); each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line.
+- [x] 2.1 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate fixture-scripts-answer-forms --type change --strict` (AC-1, AC-2, AC-3); each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line.
 
 ## Workflow follow-up
 
