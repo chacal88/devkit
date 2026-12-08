@@ -1,4 +1,4 @@
-<!-- devkit-stage retro result=passed attempt=1 -->
+<!-- devkit-stage retro result=passed attempt=1 commit=a6beec3aea98a146f488f7aa4a0a2398f0759e69 -->
 ## Retro: train-head-h25-root-skip
 
 1. Went wrong: the plan declared a `{ skip: ... }` option on H25, and `scripts/check.py` (ADR 0026) refuses `skip` in `plugins/**/*.test.mjs`, so the plan was approved on a shape the checker rejects; it was found only when the checker ran, and the plan files were amended and approved again.
