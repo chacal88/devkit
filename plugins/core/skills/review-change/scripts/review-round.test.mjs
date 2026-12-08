@@ -9,7 +9,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import { execGit } from './git-seam.mjs';
 import {
   loadRules, validateArgs, validateStage1, needsVerification, isRefutation, decide, oneLine, findingLine,
-  outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, consolidate,
+  outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, routeLine, consolidate,
   VERIFIERS, verifyJobs, groupVotes, writeMismatch,
   STAGE1_SCHEMA, VOTE_SCHEMA, WRITE_SCHEMA, writeJobs, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine,
 } from './review-round.mjs';
@@ -39,7 +39,7 @@ const keep = () => ({ refuted: false, evidence: '' });
 
 test('review round: the rules section loads and exports every name', () => {
   const rules = loadRules();
-  for (const name of ['STAGE1_SCHEMA', 'VOTE_SCHEMA', 'WRITE_SCHEMA', 'validateArgs', 'validateStage1', 'needsVerification', 'isRefutation', 'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'consolidate', 'writeJobs', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine']) {
+  for (const name of ['STAGE1_SCHEMA', 'VOTE_SCHEMA', 'WRITE_SCHEMA', 'validateArgs', 'validateStage1', 'needsVerification', 'isRefutation', 'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'writeJobs', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine']) {
     assert.ok(rules[name] !== undefined, name);
   }
   assert.ok(STAGE1_SCHEMA.required.includes('findings'));
@@ -942,8 +942,6 @@ test('review-writer-prompt AC-6 a file written from the writer prompt has one of
 
 // ---- review-writer-isolated-worktree: the heredoc route when the Write tool refuses the path ----
 
-// The contract text of the route line (H-2 of the change's tasks.md), for a verdict file path.
-const routeLine = (file) => `If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > ${file} <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.`;
 // The prompt of the fixed outcome below, as the plan base built it (before the route line), as a literal.
 const PROMPT_BEFORE_ROUTE = [
   'This is stage 3 of a staged review round for change demo (round 1 of 2). Do not review again.',
@@ -992,6 +990,37 @@ test('review-writer-isolated-worktree AC-1 AC-3 the writer prompt gives the here
   assert.equal(writerPrompt(baseArgs(), o).replace(routeLine(file) + '\n', ''), PROMPT_BEFORE_ROUTE);
   const written = writeVerdictFile(o);
   assert.equal(cli('check-file', { file: written, outcome: o }).status, 0);
+});
+
+// Invariant: the test file holds no copy of the route sentence; it reads the one shared routeLine of the rules section.
+// Layer: the test file's own text and the rules' routeLine, loaded through review-round.mjs. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-route-wording AC-3 the test file holds no copy of the route sentence', () => {
+  const text = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  assert.ok(!text.includes(['refuses', 'that', 'path'].join(' ')), 'the test file holds the route phrase');
+  const own = new RegExp('\\b(?:const|let|var|function)\\s+' + 'route' + 'Line\\b');
+  assert.ok(!text.split('\n').some((l) => own.test(l)), 'the test file declares its own routeLine');
+  const f = 'openspec/changes/demo/reviews/code-quality-reviewer.md';
+  assert.equal(routeLine(f), loadRules().routeLine(f));
+});
+
+// Invariant: routeLine(file) is the line right after the verdict path line of a writer prompt, and holds the heredoc's opening and closing instructions for that file only.
+// Layer: the rules' writerPrompt and routeLine. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-route-wording AC-3 routeLine is the line right after the verdict path line of a writer prompt', () => {
+  for (const dir of ['reviews', 'reviews/resolution']) {
+    const args = baseArgs(dir === 'reviews' ? {} : { verdictDir: dir });
+    const o = outcomeOf(args, validateStage1(cq, stage1Of(cq, dir === 'reviews' ? [finding({ severity: 'nit' })] : []), SHA), {});
+    const file = `openspec/changes/demo/${dir}/${cq}.md`;
+    const lines = writerPrompt(args, o).split('\n');
+    const at = lines.indexOf(`Write your verdict file ${file}, overwriting it, and write nothing else.`);
+    assert.ok(at >= 0, `${dir}: the verdict path line is missing`);
+    assert.equal(lines[at + 1], routeLine(file), dir);
+    const route = routeLine(file);
+    assert.equal(route.split(`cat > ${file} <<'DEVKIT_VERDICT_EOF'`).length - 1, 1, dir);
+    assert.ok(route.includes('then DEVKIT_VERDICT_EOF alone on its line'), dir);
+    assert.ok(!route.endsWith('\n'), dir);
+    assert.ok(!/Verdict:|Commit:/.test(route), dir);
+    if (dir === 'reviews/resolution') assert.ok(!route.includes('demo/reviews/code-quality-reviewer.md'));
+  }
 });
 
 // Invariant: the workflow write stage and the outcomes jobs carry the same route line for each reviewer, with and without a preamble.
