@@ -20,7 +20,7 @@ test at plugins/openspec/hooks/deliver-check-records.test.mjs:1041:1
       recorded: null,
       recordedPlan: 'sha256:74031055e17a',
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends-nits/plugins/openspec/hooks/deliver-check-records.test.mjs:1046:10)
+      at TestContext.<anonymous> (<worktree>/plugins/openspec/hooks/deliver-check-records.test.mjs:1046:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -45,7 +45,7 @@ test at plugins/openspec/hooks/deliver-check-records.test.mjs:1081:1
       recorded: null,
       recordedPlan: 'sha256:74031055e17a',
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends-nits/plugins/openspec/hooks/deliver-check-records.test.mjs:1090:10)
+      at TestContext.<anonymous> (<worktree>/plugins/openspec/hooks/deliver-check-records.test.mjs:1090:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

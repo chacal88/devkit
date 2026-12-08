@@ -21,7 +21,7 @@ test at plugins/openspec/hooks/change-loop-compozy-record.test.mjs:79:1
   + undefined
   - 'readiness'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends-nits/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:90:10)
+      at TestContext.<anonymous> (<worktree>/plugins/openspec/hooks/change-loop-compozy-record.test.mjs:90:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
