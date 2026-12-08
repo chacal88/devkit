@@ -1,0 +1,5 @@
+pass 48.0s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 14.1s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 4.4s plugins/openspec/hooks/refused-commit.test.mjs
+pass 185.8s plugins/openspec/hooks/roadmap-loop.test.mjs
+suite: 4 files, 345 tests, 345 pass, 0 fail, 185.8s, concurrency 10
