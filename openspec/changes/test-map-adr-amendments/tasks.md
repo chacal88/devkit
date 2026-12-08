@@ -5,7 +5,7 @@ Change: `test-map-adr-amendments` · Date: 2026-12-07 · Owner: the coordinator,
 (`requirements.md`, `proposal.md`, `release.md`). Script: `devkit-lite` (no `design.md`: the how is
 below, H-1 to H-6). Plan base: `1327c7ab` on `main` `9d6ed0cc` (train 88).
 
-Work only in `/Users/kauesantos/Documents/devkit/.claude/worktrees/test-map-adr-amendments`, on branch
+Work only in the change's own worktree, on branch
 `test-map-adr-amendments`. The edited files outside `openspec/changes/test-map-adr-amendments/` are
 `scripts/test-map.json` and `plugins/openspec/hooks/test-suite.test.mjs`. No code of
 `scripts/test-suite.mjs` changes (`selectTests`, `sharedUses`, `readTestMap` and `mapProblems` are
