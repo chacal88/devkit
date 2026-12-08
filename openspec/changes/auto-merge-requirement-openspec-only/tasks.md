@@ -82,11 +82,11 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
 
 ## 1. The pin (phase 1)
 
-- [ ] 1.1 The pin (AC-1, AC-3): append the H-2 test to the end of
+- [x] 1.1 The pin (AC-1, AC-3): append the H-2 test to the end of
   `plugins/openspec/hooks/delivery-train-next.test.mjs`. Check: `git diff origin/main --
   plugins/openspec/hooks/delivery-train-next.test.mjs` shows only added lines, all after the file's
   last line on `origin/main`.
-- [ ] 1.2 Conductor: red first (AC-3, AC-1), in the H-5 scratch worktree, three runs of
+- [x] 1.2 Conductor: red first (AC-3, AC-1), in the H-5 scratch worktree, three runs of
   `node scripts/test-suite.mjs --test-name-pattern="^delivery-train auto-merge-requirement-openspec-only T1" plugins/openspec/hooks/delivery-train-next.test.mjs`
   from the scratch tree (H-4): R1 with the scratch delta file deleted (the canonical spec is read);
   R2 with the delta restored and its exception paragraph (the four lines from `In a conducted run,` to
@@ -95,13 +95,13 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
   one failing test, the H-2 test, whose message names the file it read (R1 the canonical spec, R2 and
   R3 the delta); the three commands, exit codes and outputs, home folder redacted, saved as
   `openspec/changes/auto-merge-requirement-openspec-only/proof/red.txt`; the scratch tree removed.
-- [ ] 1.3 Green: the 1.2 command from this worktree. Check: exits 0, the H-2 test passes reading the
+- [x] 1.3 Green: the 1.2 command from this worktree. Check: exits 0, the H-2 test passes reading the
   delta; output saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/green.txt` with
   the command and exit code (H-4).
-- [ ] 1.4 Only the test file under `plugins/` (AC-4). Check: `git diff --name-only origin/main --
+- [x] 1.4 Only the test file under `plugins/` (AC-4). Check: `git diff --name-only origin/main --
   plugins/` and `git status --short -- plugins/` list only
   `plugins/openspec/hooks/delivery-train-next.test.mjs`.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && openspec validate --specs && openspec validate auto-merge-requirement-openspec-only --strict && python3 scripts/check.py` green (AC-1, AC-2, AC-3); the suite part selects the H-3 files (`tier: direct`, then the test file and the five scanners); output saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/gate-phase-1.txt`; its `selected` and `suite:` lines are their own `pass` row in `evidence.md`, and each validation and `check.py` its own row (H-4).
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && openspec validate --specs && openspec validate auto-merge-requirement-openspec-only --strict && python3 scripts/check.py` green (AC-1, AC-2, AC-3); the suite part selects the H-3 files (`tier: direct`, then the test file and the five scanners); output saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/gate-phase-1.txt`; its `selected` and `suite:` lines are their own `pass` row in `evidence.md`, and each validation and `check.py` its own row (H-4).
 
 ## 2. Validation (evidence gate)
 
