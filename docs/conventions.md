@@ -64,3 +64,4 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - Cut bloat, keep method. Don't invent rules the sources didn't have.
 - Body in English.
 - A study's recommendation marks each decision that rests on an open point as `(provisional until O-n)`, and any command output pasted into it is scrubbed of personal paths and e-mails when it is pasted.
+- A regex or predicate guard gets a test line that fails when its anchor or boundary is lost, proven once by removing the anchor on a scratch edit.

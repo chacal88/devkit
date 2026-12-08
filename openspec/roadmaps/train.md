@@ -135,3 +135,6 @@ No follow-up: the reviews left nothing open after round 2.
 
 ## Round 74: follow-ups of flow-readout-loose-ends
 - [ ] guard-test-write-before-approval — declared by the retro of flow-readout-loose-ends (2026-12-07): a session wrote a product test file while the plan approval was not recorded and the hooks guard did not refuse it; the guard refuses a write to a product test file while the plan approval is not recorded. Test: in `plugins/openspec/hooks/guard.test.mjs`, a write to a test file before `record-approval` is refused and the same write after it is allowed.
+
+## Round 81: follow-ups of train-record-failures-first
+- [ ] planner-grep-checks-and-gate-rows — declared by the retro of train-record-failures-first (2026-12-08): the plan's task 2.1 check expected only one old test among the hits of a grep for "80 lines", while the change's own new test names matched it too, and a gate row of `tasks.md` joined its parts with `&&`, so `deliver-check` found no row for the literal part until the verifier split it; the change-planner brief names or excludes the change's own new test names in a grep check, and names each `&&` part of a gate row as its own literal command line. Test: the planner brief states both rules, and `python3 scripts/check.py` still passes.
