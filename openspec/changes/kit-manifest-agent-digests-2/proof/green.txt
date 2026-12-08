@@ -1,0 +1,42 @@
+suite: 1 files, 40 tests, 40 pass, 0 fail, 5.2s, concurrency 10
+suite: 1 files, 6 tests, 6 pass, 0 fail, 1.5s, concurrency 10
+✔ compozy-agents check: --root reads another repository
+✔ compozy-agents check: a changed source line makes it exit 1 naming that role, and generating again makes it 0 (AC-7)
+✔ compozy-agents check: a missing agent and an extra agent each exit 1 naming the role
+✔ compozy-agents check: an agent holding the full long description exits 1 naming the role, generating fixes it
+✔ compozy-agents check: changing the first words of a source description exits 1 until generating again (AC-7)
+✔ compozy-agents check: the repository is up to date
+✔ compozy-agents description: 281 characters in two sentences keep the first sentence only
+✔ compozy-agents description: a block scalar in a source is refused naming the file
+✔ compozy-agents description: a first sentence of 279 characters and a space after it takes the cut, never an ellipsis past the limit
+✔ compozy-agents description: a quoted source is read as its value, and a value with a colon or a hash is written quoted
+✔ compozy-agents description: a word longer than the limit is cut at the limit with an ellipsis
+✔ compozy-agents description: characters are counted, not bytes, and a dash and backticks survive
+✔ compozy-agents description: one 400-character sentence is cut at a word boundary and ends with an ellipsis
+✔ compozy-agents description: one of 100 characters stays whole
+✔ compozy-agents description: one of exactly 280 characters stays whole
+✔ compozy-agents description: the instructions body and the header comment
+✔ compozy-agents description: whole sentences are kept while they fit, the first that does not fit is dropped with the rest
+✔ compozy-agents frontmatter: every key the daemon reads, and the source body
+✔ compozy-agents icon: shield-check for the checking roles, list-checks for the other eleven
+✔ compozy-agents limit: every generated agent file of the kit holds a description of at most 280 characters (the CompozyOS rule)
+✔ compozy-agents seat: every agent hands its work to the Claude agent and maps the outcome words
+✔ compozy-agents set: the agents are the keys of PACKS and no shell of the old kit
+✔ compozy-agents sources: each of the four unreadable sources exits 2 naming the file and writes nothing
+✔ compozy-driver-gaps AC-4 seat: every agent holds the Model: line bullet and the no-outcome bullet before the Outcome bullets
+✔ compozy-driver-gaps AC-4 seat: no generated agent file has a model: key
+✔ kit-manifest-agent-digests-2 AC-1 a missing installed agent is written from its template
+✔ kit-manifest-agent-digests-2 AC-1 an installed agent copied by hand gets its template's digest
+✔ kit-manifest-agent-digests-2 AC-1 an unedited installed agent is refreshed with its digest after its source changes
+✔ kit-manifest-agent-digests-2 AC-2 an installed agent the project edited is left with its digest and named
+✔ kit-manifest-agent-digests-2 AC-3 a root with no .compozy/, no manifest, an unreadable manifest or nothing to refresh is left as it is
+✔ kit-manifest-agent-digests-2 AC-4 --check after a source change writes nothing under .compozy/ or the templates
+✔ kit-manifest-stale-digest AC-1 a file the manifest lists that is missing exits 1 naming it
+✔ kit-manifest-stale-digest AC-1 a missing or an unreadable manifest exits 1 naming it
+✔ kit-manifest-stale-digest AC-1 a stale digest exits 1 naming the file, both digests and the installer, and writes nothing
+✔ kit-manifest-stale-digest AC-1 the named repair repairs a stale digest and an outdated agent
+✔ kit-manifest-stale-digest AC-2 a template with no installed agent exits 1 naming the role
+✔ kit-manifest-stale-digest AC-2 an installed agent that differs from its template exits 1 naming the role and the installer
+✔ kit-manifest-stale-digest AC-2 an installed agent with no manifest entry exits 1 naming the role
+✔ kit-manifest-stale-digest AC-3 this repository passes and says its installed kit matches
+✔ kit-manifest-stale-digest AC-4 a root with no .compozy/ passes as before and gets none
