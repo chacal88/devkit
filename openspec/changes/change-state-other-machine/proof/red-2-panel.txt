@@ -1,0 +1,9 @@
+# <claude-bin> plugin test /var/tmp/ds/red-panel-panel/panel (a copy of red-wt2/plugins/panel keeping panel.test.tsx only) at a272fc01797ba825161e56bfa8b87b550fa9271c
+# test files copied from branch head 38eb0041ca82d77d9181cebce1d02623a254d58f
+ 137 pass
+ 2 fail
+Ran 139 tests across 1 file. [12.15s]
+(fail) change-state-other-machine AC-5 AC-6 the pane draws a remote row's state without a state read, no press, and the Now box and the band count nothing waiting [75.36ms]
+(fail) change-state-other-machine AC-5 the pane draws an outside row on avell from its state with no state read and no press [42.67ms]
+# failing tests are P1 and P2, as the design's table plans
+# exit 1
