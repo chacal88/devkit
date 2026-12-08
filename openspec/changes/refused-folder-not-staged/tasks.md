@@ -185,9 +185,9 @@ The bypass (T4) is the dispatch's, which this change does not edit, so it has no
 
 ## 2. Real git and the evidence gate (phase 2)
 
-- [ ] 2.1 Conductor: merge `origin/main` again when the loop says a base merge is due, right before task 2.9. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0; when the merge brought `guard.mjs` or `guard.test.mjs`, task 1.2's command (now green) is run again and saved as `proof/2.1-after-merge.txt`. (AC-1 to AC-6)
-- [ ] 2.2 Run T1 to T6 on real git: `DEVKIT_SUITE_GIT=real env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs`. Check: it passes the six tests; output saved as `proof/2.2-real-git.txt`. (AC-1 to AC-5)
-- [ ] 2.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py` green (AC-1 to AC-6), with no `selected the whole suite` line. This is the evidence gate, run after the last merge of the base; output saved as `proof/gate-2.txt`.
+- [x] 2.1 Conductor: merge `origin/main` again when the loop says a base merge is due, right before task 2.9. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0; when the merge brought `guard.mjs` or `guard.test.mjs`, task 1.2's command (now green) is run again and saved as `proof/2.1-after-merge.txt`. (AC-1 to AC-6)
+- [x] 2.2 Run T1 to T6 on real git: `DEVKIT_SUITE_GIT=real env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^refused-folder-not-staged" plugins/openspec/hooks/guard.test.mjs`. Check: it passes the six tests; output saved as `proof/2.2-real-git.txt`. (AC-1 to AC-5)
+- [x] 2.9 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py` green (AC-1 to AC-6), with no `selected the whole suite` line. This is the evidence gate, run after the last merge of the base; output saved as `proof/gate-2.txt`.
 
 ## Workflow follow-up
 
