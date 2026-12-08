@@ -1,0 +1,8 @@
+probe: a test under plugins/panel/hooks/ imports ../../openspec/hooks/deliver-check.mjs, run by the desktop app bundled binary 2.1.335 (plugin test) on a scratch copy of plugins/panel and plugins/openspec/hooks
+hooks/probe.test.tsx:
+(fail) the file did not load
+cannot import "../../openspec/hooks/deliver-check.mjs" (from hooks/probe.test.tsx): it is outside the plugin's folder (<scratch>/plugins/panel)
+ 461 pass
+ 1 fail
+Ran 462 tests across 4 files.
+result: does not import: the import is outside the plugin's folder

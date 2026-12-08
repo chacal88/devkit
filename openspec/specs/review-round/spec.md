@@ -474,7 +474,8 @@ file SHALL be `review stage failed: <reviewer> review`. Passing both inputs SHAL
 ### Requirement: The writer prompt names a shell route to the same path when the Write tool refuses it
 The writer prompt SHALL say, on the line right after the one naming the verdict file's path, that when the
 Write tool refuses that path the writer writes the same file, with the same content, through the Bash tool
-as one quoted heredoc to that same path, written unquoted, and never to another folder. The line SHALL be
+as one heredoc whose delimiter is quoted (`<<'DEVKIT_VERDICT_EOF'`) and whose redirection target is that
+same path, unquoted, and never to another folder. The line SHALL be
 the same on both paths of the round, with or without a preamble, and SHALL name neither `Verdict:` nor
 `Commit:`.
 
