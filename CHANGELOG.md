@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.74.13 — a red train's record drops the suite's pass lines from its failure tail
+
+- **devkit-openspec** 0.68.10: `/devkit train` no longer fills the output tail of a red run with the summary
+  lines of the files that passed. The tail of each `## Failure of` section, and the reply of a red
+  `depart --update`, still keep the last 80 lines of the suite command's output, counted once the lines
+  that start `pass <seconds>s ` are dropped: the `FAIL`, `LEFT` and `suite:` lines stay, with the
+  output that came before them, where a train of some 200 test files used to show 79 `pass` lines. A
+  run whose output holds no such line keeps the tail it had.
+
 ## 0.74.12 — a signal during the head's rev-parse never starts the train head command
 
 - **devkit-openspec** 0.68.9: the simulated train head step (`train-head.mjs`) checks for a signal once more after the
