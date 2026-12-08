@@ -4,8 +4,8 @@
 - Accepted by: the owner, on 2026-12-05, in the approval of the plan of change coordination-cleanup (openspec/changes/coordination-cleanup/approval.md)
 - Date: 2026-12-05
 - Change: coordination-cleanup
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decisions 1 and 3): the delivery numbers it once, at the merge, and rewrites its citations
+- Number: 0049, given by the release step of change coordination-cleanup, in commit 5692fc7e
+  (chore(release): assign the release of coordination-cleanup, 2026-12-06)
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 7, what was built under ADRs 0006,
   0008 and 0009 stays shipped until the round that replaces it; ADR 0042
   (0042-coordination-panels.md), whose Consequences leave the deletion of the old pane's files to
