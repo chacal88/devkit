@@ -1,0 +1,17 @@
+# green: records, record, items at 9b32c0ae92532f1b0464258cb2a6658e68cb563c + working tree
+✔ change-loop compozy record steps: a change name that is not one, and a missing option, are usage errors that touch nothing (13.188731ms)
+✔ change-loop compozy usage: the usage line names every new subcommand (0.565926ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115003.393658
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: pass 115.1s
+pass 115.1s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+pass 17.7s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 7.7s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 3 files, 306 tests, 306 pass, 0 fail, 115.1s, concurrency 3
+# exit 0

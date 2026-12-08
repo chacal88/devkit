@@ -874,7 +874,7 @@ When a named roadmap lists an unfinished change that `openspec/roadmap.md` does 
 status` SHALL list it in the block its state gives (waiting for the owner, under way or blocked), on
 a line that ends by naming that roadmap, and not outside the roadmap. The line of a default
 roadmap's change SHALL be unchanged, a change no roadmap lists SHALL stay outside the roadmap with
-its text, and `status --json` SHALL be unchanged.
+its text, and this rule SHALL leave `status --json` as it is.
 
 #### Scenario: A named roadmap's change under way
 - **WHEN** `openspec/roadmaps/alpha.md` lists `a1`, `a1` is open at its design stage, and the language is English
@@ -900,7 +900,7 @@ its text, and `status --json` SHALL be unchanged.
 `roadmap-loop.mjs status --board --lang <l>` SHALL print one JSON object with `version` 1 and, per valid
 roadmap, `default` first then by name: its name, archived and total line counts, the run's places or
 null when it has no run file, its rounds with their delivered and total counts, and the groups in
-progress (each row of this clone with its state entry), ready, waiting (with the id waited for), stuck
+progress (each row with its state entry), ready, waiting (with the id waited for), stuck
 (with the reason) and archived. It SHALL write nothing.
 
 #### Scenario: Two roadmaps
@@ -917,7 +917,7 @@ progress (each row of this clone with its state entry), ready, waiting (with the
 
 #### Scenario: The state entry on an in-progress row
 - **WHEN** `status --board --lang en` and `change-loop.mjs state --change a --lang en` run on the same project, `a` under way on this clone
-- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a` less its `stageResults`, which a row never carries, whichever roadmap's run file records `a`; a row whose change has no readable action, and a row open on another machine, carry `state` null
+- **THEN** `a`'s in-progress row carries `state`, the same object as the state command's entry for `a` less its `stageResults`, which a row never carries, whichever roadmap's run file records `a`; a row whose change has no readable action carries `state` null
 
 #### Scenario: A change another roadmap's run file records
 - **WHEN** `a`'s line is on the roadmap `alpha`, which has no run file, while the default roadmap's run file records `a` (queued for a place, a declared blocked end, or an in-flight wait on GitHub)
@@ -930,6 +930,22 @@ progress (each row of this clone with its state entry), ready, waiting (with the
 #### Scenario: A change open on another machine
 - **WHEN** a line's change is open only on the machine `avell`
 - **THEN** it is in the in-progress group with the machine `avell`
+
+#### Scenario: A change open on a machine that answered with its state
+- **WHEN** the machines setting lists `avel`, `aaa` is open only on `avel`, and `avel`'s probe answers with `aaa`'s `state`
+- **THEN** `aaa`'s in-progress row carries that entry less its `stageResults`, with `root` null, and `avel` was asked once for the whole board
+
+#### Scenario: A machine that did not answer
+- **WHEN** `aaa` is open only on `avel` and `avel` does not answer
+- **THEN** `aaa`'s row carries `state` null, and the board is otherwise the one printed before this scenario
+
+#### Scenario: An older probe
+- **WHEN** `avel` answers with an object whose changes carry no `state`, or whose `state` for `aaa` is null, or does not list `aaa`
+- **THEN** `aaa`'s row carries `state` null, and the text board reads `aaa`'s row as before
+
+#### Scenario: A row of this clone beside a remote one
+- **WHEN** `bbb` is under way on this clone while `avel` answers with `aaa`'s state
+- **THEN** `bbb`'s row carries the entry built from its own action, as without `avel`, and no SSH call is made for `bbb`
 
 #### Scenario: Nothing is written
 - **WHEN** `status --board` runs in a project with a run file
@@ -1120,7 +1136,10 @@ SHALL start anything on it. Any other error SHALL still stop the command.
 `roadmap-loop.mjs status --board` SHALL print a top-level `outside` array beside `roadmaps` and
 `invalid`, `version` still 1: one row per change unfinished in this clone, or open on another machine by
 its claim on `origin`, that no valid roadmap lists, with the keys `id`, `machine`, `phases` and `state` of
-an in-progress row. A row of this clone SHALL carry the state command's entry for the change.
+an in-progress row. A row of this clone SHALL carry the state command's entry for the change. A row open
+on another machine SHALL take its `state` by the rule of an in-progress row open on another machine: the
+entry its machine's probe answered for the change less its `stageResults` and with `root` null, or null
+when that machine was not asked, did not answer, did not list the change or answered with no `state`.
 
 #### Scenario: A change no roadmap lists
 - **WHEN** the change `loose` is unfinished in this clone with three phases in its `tasks.md`, the roadmaps `default` and `alpha` do not list it, and `status --board --lang en` runs
@@ -1143,8 +1162,12 @@ an in-progress row. A row of this clone SHALL carry the state command's entry fo
 - **THEN** none of the three is under `outside`
 
 #### Scenario: A change open only on another machine
-- **WHEN** a change no roadmap lists is not unfinished here and its branch on `origin`, current in this clone's remote-tracking refs, holds a claim naming the machine `avell`
+- **WHEN** a change no roadmap lists is not unfinished here and its branch on `origin`, current in this clone's remote-tracking refs, holds a claim naming the machine `avell`, and no machine answers with its state
 - **THEN** `outside` holds `{ "id": <id>, "machine": "avell", "phases": null, "state": null }`, after the rows of this clone
+
+#### Scenario: A change open only on a machine that answered with its state
+- **WHEN** the machines setting lists `avel`, `zzz` is on no roadmap and open only on `avel` by its claim on `origin`, and `avel`'s probe answers with `zzz`'s `state`
+- **THEN** `outside`'s row of `zzz` is `{ "id": "zzz", "machine": "avel", "phases": null, "state": <entry> }`, `<entry>` that answer's entry less its `stageResults` with `root` null, and `avel` was asked once for the whole board
 
 #### Scenario: A claim this clone cannot read
 - **WHEN** a branch on `origin` that no roadmap lists has a remote-tracking ref that is missing or not current here
@@ -1177,7 +1200,7 @@ any roadmap's groups in the JSON board, the rows of lines open on another machin
 - **THEN** it prints, byte for byte, the text it printed before this requirement, that change a row of "Outside the roadmap" (`Fora do roadmap`)
 
 #### Scenario: The roadmaps' groups
-- **WHEN** `status --board` runs on a project with a line under way here, a line open only on the machine `avell` and an unlisted change open only on `avell`
+- **WHEN** `status --board` runs on a project with a line under way here, a line open only on the machine `avell` and an unlisted change open only on `avell`, and no machine is asked
 - **THEN** every roadmap's `groups` are what they are without the unlisted change, the remote line still `{ "id": <id>, "machine": "avell", "phases": null, "state": null }` in its board's in-progress group
 
 ### Requirement: The JSON board asks GitHub each read once per run
@@ -1247,3 +1270,51 @@ script that calls `gh`, make each call they make today.
 #### Scenario: A gh handed in
 - **WHEN** a caller hands `status --board` its own `gh` function
 - **THEN** that function receives every call the board makes, repeats included
+
+### Requirement: The probe carries the state of the changes its machine holds
+`roadmap-loop.mjs status --json` SHALL print, for each change it lists, after its other keys, a `state`
+key: for a change this machine claims on `origin` or holds a place for in one of this clone's run
+files, the entry `change-loop.mjs state` prints for it with `root` null; for any other change, null.
+When the states cannot be read, every `state` SHALL be null. It SHALL exit 0 with the other keys as
+before.
+
+#### Scenario: A change this machine claims
+- **WHEN** `xxx` is open in a clone with its claim on `origin` naming this machine, and `status --json --lang en` and `change-loop.mjs state --change xxx --lang en` run there
+- **THEN** `xxx`'s object holds the keys `id`, `where`, `icon`, `waitsForPlace` and `state` in that order, and `state` is the state command's entry for `xxx` with `root` null, its `stageResults` included
+
+#### Scenario: A change placed here
+- **WHEN** `xxx` is open in a clone, its claim on `origin` names another machine, and one of the clone's run files holds a place for `xxx` in its `occupied` record
+- **THEN** `xxx`'s `state` is the state command's entry for `xxx` with `root` null
+
+#### Scenario: A change no claim names
+- **WHEN** `xxx` is unfinished in a clone, no branch on `origin` claims it and no run file of the clone holds a place for it
+- **THEN** `xxx`'s `state` is null and its `where`, `icon` and `waitsForPlace` print as they did before this requirement
+
+#### Scenario: A change another machine claims
+- **WHEN** `xxx` is open in a clone, its claim on `origin` names another machine, and no run file of the clone holds a place for it
+- **THEN** `xxx`'s `state` is null and its `where`, `icon` and `waitsForPlace` print as they did before this requirement
+
+#### Scenario: A claim read with no machine name
+- **WHEN** `xxx` is open in a clone, the clone reads its claim on `origin` with no machine name (its remote-tracking branch is not current and GitHub cannot be read), and no run file of the clone holds a place for it
+- **THEN** `xxx`'s `state` is null
+
+#### Scenario: The run files cannot be read
+- **WHEN** the clone's run files cannot be read, and its open changes are claimed by another machine
+- **THEN** `status --json` exits 0, every change's `state` is null, and every change's `where`, `icon` and `waitsForPlace` print as they do when the run files can be read
+
+#### Scenario: A change that cannot be read
+- **WHEN** the clone holds two open changes this machine claims and one of them cannot be read by the state command
+- **THEN** `status --json` exits 0, every change's `state` is null, the other change's included, and every change's `where`, `icon` and `waitsForPlace` print as they did before this requirement
+
+#### Scenario: Through the probe
+- **WHEN** another machine's probe is asked over SSH for its state, and a change open there is claimed by that machine
+- **THEN** its answer carries that change's `state` with `root` null
+
+### Requirement: The probe's states cost a bounded amount per change
+For each change `roadmap-loop.mjs status --json` computes a `state` for, it SHALL add at most 400 git
+calls, 6 gh calls and 8 s of cpu time (user plus sys) over the same command without the probe's states,
+on the same repository; the call counts decide, the cpu time is recorded beside them.
+
+#### Scenario: The cost of the selected changes
+- **WHEN** on one repository whose clone claims or holds n changes, `status --json --lang en` without the probe's states and with them run back to back, their git and gh calls counted, their user and sys times and the load recorded
+- **THEN** the second run's git calls exceed the first's by at most 400 times n and its gh calls by at most 6 times n, and its user plus sys time, recorded beside them, exceeds the first's by at most 8 s times n
