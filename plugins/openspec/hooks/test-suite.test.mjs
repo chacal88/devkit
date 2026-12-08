@@ -2646,6 +2646,30 @@ test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its m
   assert.equal(selects([`${HOOKS}/test-fixtures.mjs`], 'full'), moved, 'test-fixtures.mjs selects it through S3 exactly when it is not slow');
 });
 
+// ---- test-map-adr-amendments: an amended ADR selects the test that reads its lines ----
+// Invariant: an edit of ADR 0017 selects the fast test that reads its `Amended by` lines, in both tiers; without the key it selects
+// none. Layer: the data of scripts/test-map.json, read through the pure selectTests and sharedUses of scripts/test-suite.mjs.
+// Suite: test-suite.
+const ADR_0017 = 'docs/adr/0017-a-change-state-is-derived-in-one-place.md';
+const ROADMAP_BOARD = `${HOOKS}/roadmap-board${TEST_EXT}`;
+
+test('test-map-adr-amendments AC-1 AC-2 AC-3 an edit of ADR 0017 selects roadmap-board.test.mjs in the full and the direct tier, and none without its key', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  for (const tier of ['full', 'direct']) {
+    assert.deepEqual(realSelection(map, listed, [ADR_0017], tier), { kind: 'files', files: [{ file: ROADMAP_BOARD, by: [ADR_0017] }] }, `the ${tier} tier selects roadmap-board.test.mjs for ADR 0017`);
+  }
+  assert.deepEqual(map.files[ADR_0017], [ROADMAP_BOARD], 'the key lists roadmap-board.test.mjs and nothing else');
+  assert.equal(map.slow.includes(ROADMAP_BOARD), false, 'roadmap-board.test.mjs is not slow');
+  assert.ok(readFileSync(join(REPO_ROOT, ROADMAP_BOARD), 'utf8').includes('0017-a-change-state-is-derived-in-one-place.md'), 'the listed test reads the ADR');
+  const without = { ...map, files: Object.fromEntries(Object.entries(map.files).filter(([key]) => key !== ADR_0017)) };
+  for (const tier of ['full', 'direct']) {
+    assert.deepEqual(realSelection(without, listed, [ADR_0017], tier), { kind: 'none', count: 1 }, `without the key the ${tier} tier selects no test`);
+  }
+});
+
 // ---- fast-suite: where the gates run (D-16) ----
 // Invariant: the agents read the direct tier as every phase gate's command but the last and the full selection as the evidence
 // gate's. Layer: the text of openspec/config.yaml, CLAUDE.md, CONTRIBUTING.md and docs/openspec-flow.md. Suite: test-suite.

@@ -42,6 +42,7 @@ You decide whether a planned change can be implemented without guessing. You did
 2. Check the plan's claims about the current code yourself, citing `file:line`, the way the `plan-reality-auditor` agent does: what the plan says exists, is there; what it says is missing, is missing.
 3. Run `openspec validate <id> --type change --strict` when the project uses OpenSpec, and count its errors as findings.
 4. If the project's `openspec/config.yaml` has `rules.readiness`, apply them.
+5. For each ordering rule the plan states (which of two outcomes wins when both hold), check that the plan lists one real-run case that holds both outcomes together, as step 7 of the skill says; a missing case is a `Mandatory before implementation` finding naming the rule.
 
 ## Budget
 

@@ -1,0 +1,7 @@
+# green run of task 1.2: extracted lines
+# command: env TMPDIR=/var/tmp/devkit-suite node --test plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern 'test-map-'
+# (one process on the single file; the whole file ran, the pattern did not narrow it; whole-suite runner not used)
+ok - test-map-adr-amendments AC-1 AC-2 AC-3 an edit of ADR 0017 selects roadmap-board.test.mjs in the full and the direct tier, and none without its key
+ok - selective-tests-by-map-2 AC-9 AC-2 T-16 the repository's own map has no problem, marks slow tests, shares test-fixtures.mjs and links a script by its code lines, not by a comment
+ok - test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository's map links no slow test to a document, keeps the named documents' readers and the hubs' dropped links out, and has no empty list
+# summary: tests 153, pass 153, fail 0
