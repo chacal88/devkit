@@ -1,0 +1,18 @@
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct
+exit: 0
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 13 files, 795 tests, 795 pass, 0 fail, 180.1s, concurrency 10
+uptime (at the end of the run): 2:14  up 4 days,  2:16, 1 user, load averages: 7.88 6.91 6.89
+python3 scripts/check.py: all checks passed (exit 0)
