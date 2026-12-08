@@ -1,0 +1,23 @@
+== before the agent
+-- /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.git/devkit-refused
+555 /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.git/devkit-refused
+total 8
+dr-xr-xr-x 2 kaue kaue 4096 Dec  7 13:12 .
+drwxr-xr-x 9 kaue kaue 4096 Dec  7 13:12 ..
+-- /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
+(absent)
+== after the agent
+-- /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.git/devkit-refused
+555 /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.git/devkit-refused
+total 8
+dr-xr-xr-x 2 kaue kaue 4096 Dec  7 13:12 .
+drwxr-xr-x 9 kaue kaue 4096 Dec  7 13:13 ..
+-- /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
+755 /var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
+total 12
+drwxr-xr-x 2 kaue kaue 4096 Dec  7 13:13 .
+drwxr-xr-x 3 kaue kaue 4096 Dec  7 13:13 ..
+-rw-r--r-- 1 kaue kaue  112 Dec  7 13:13 3f00613c7d6bbd8c26b2ff056246600667e74429
+[/var/tmp/devkit-rmu-proof.4aF7ZZ/R2/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused/3f00613c7d6bbd8c26b2ff056246600667e74429] 644
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: Scratch Second <second@example.invalid>

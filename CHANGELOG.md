@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.74.6 — a train record bounds its name lists over the whole record
+
+- **devkit-openspec** 0.68.5: `/devkit train` now bounds the lists of a train record that name items one by one,
+  the TAP files not kept and the reports not read, to 12,000 characters over the whole record, every
+  leaver's lists together, on top of the 4,000 characters each list already had. A record of many red
+  leavers no longer grows by 8,000 characters of names per leaver: once the budget is spent, a leaver's
+  list says how many items it does not name, with `(the record's limit of 12000 characters)`, and every
+  leaver keeps its failure section and its row. A record rewritten by `depart --update` counts the lists
+  its kept sections already hold first. A record within both limits is written exactly as before.
+
+## 0.74.5 — a refused commit holds the loop even when the git common directory cannot be written
+
+- **devkit-core** 0.20.11: when its confirmation after a commit misses an attribution line and the marker
+  `<git common dir>/devkit-refused/<full sha>` cannot be written, the `commit-and-pr` agent now writes
+  the same marker under `.claude/devkit-refused/` of the working tree it committed in. Its reply says
+  `marker not written` only when neither could be written; the refusal then lives only in the reply.
+  The agent never stages a path under `.claude/devkit-refused/`, and refuses to commit one that is
+  staged.
+- **devkit-openspec** 0.68.4: `deliver-check` reads the markers of both folders with the same rule: while one
+  names a commit reachable from the branch it judges and from no remote-tracking ref, its next step is
+  `blocked` with `why` `refused-commit`; a commit named in both is listed once. A marker under
+  `.claude/` never counts as an uncommitted file. `ship-change` names both folders in its stop.
+  `deliver-check.mjs` imports no new file.
+- **devkit-compozy** 0.8.7: the generated `commit-and-pr` seat carries the agent's new text.
+- Repository: ADR 0055 records the fallback and amends ADR 0048, whose first
+  known limit now names both markers; `docs/openspec-flow.md` states it in its Attribution paragraph;
+  tests in `refused-commit.test.mjs`.
+
 ## 0.74.4 — the JSON board asks GitHub each read once per run
 
 - **devkit-openspec** 0.68.3: `roadmap-loop.mjs status --board`, the read the roadmap pane makes, no longer

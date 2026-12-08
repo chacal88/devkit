@@ -1,0 +1,96 @@
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+start plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+=== plugins/openspec/hooks/delivery-train-next.test.mjs
+✔ delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages (834.713409ms)
+✔ delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way (1040.757838ms)
+✔ delivery-train P9 N2: a train branch with its record that is not on origin is pushed with a command that names no folder (427.711556ms)
+✔ delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too (777.976475ms)
+✔ delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body (498.041685ms)
+✔ delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three leavers past 65,536 characters opens the pull request with a cut body from the train's git directory, and the body goes with the worktree (1370.053071ms)
+✔ delivery-train P9 N3 train-record-body-bound AC-1: the fake gh hands a record past 65,536 characters over whole, as the pipe takes it and with no exit cutting the write short (358.593622ms)
+✔ delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked (366.89312ms)
+✔ delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background (411.086273ms)
+✔ delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link (483.800112ms)
+✔ delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it (2417.068602ms)
+✔ delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto (1252.680183ms)
+✔ setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer (708.077359ms)
+✔ delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head (856.68665ms)
+✔ helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it (829.35459ms)
+✔ helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force (814.752927ms)
+✔ helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next (785.143724ms)
+✔ helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included (4484.755203ms)
+✔ helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train (3198.79146ms)
+✔ helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked (938.916768ms)
+✔ helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged (1894.8076ms)
+✔ helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read (1997.182163ms)
+✔ delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge (750.394627ms)
+✔ delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge (724.760074ms)
+✔ delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment (1026.687646ms)
+✔ delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone (614.230761ms)
+✔ delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else (889.977388ms)
+✔ delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion (923.427297ms)
+✔ delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on (937.678433ms)
+✔ delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second (1068.714227ms)
+✔ train-loop-worktree-guard T1: run from a change's worktree, the push and both clean-train steps do their work (930.997943ms)
+✔ train-loop-worktree-guard T2: a train with no worktree is pushed with the same command, from a change's worktree (373.088202ms)
+✔ train-loop-worktree-guard T3: the skill's train steps run from the session's own folder (0.478451ms)
+✔ delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing (230.871197ms)
+✔ delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background (2237.738064ms)
+✔ boarded-pr-body-ac-ids T1: boardedSet lists a body missing items as skipped, a draft once with its draft reason, and a failing check not at all (7131.364206ms)
+✔ boarded-pr-body-ac-ids T2: next and the departure show the body gap in skipped, with nothing boarded and beside a boarded change (4936.920848ms)
+✔ delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again (1510.981946ms)
+✔ delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on (2472.185115ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives enable-auto-merge under trunk-auto and never boarded, and boardedSet leaves it out (2077.539541ms)
+✔ train AC-22 openspec-only: an archive pull request of openspec/ files only gives archive-pr-ready under trunk and never boarded, and boardedSet leaves it out (1885.414433ms)
+✔ train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run (2256.734313ms)
+✔ train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train (918.887077ms)
+✔ train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr (1642.28232ms)
+✔ train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted (2965.786102ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65482.697317
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: pass 65.5s
+=== plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+✔ train-failure-record AC-1 AC-2 a red leaver's record names its failing tests and the record's commit adds their TAP files (2632.662617ms)
+✔ train-failure-record AC-1 the named tests are those of the smallest red prefix's run (3665.041906ms)
+✔ train-failure-record AC-1 held: a held entry beside a red leaver, both in Left, a failure section and TAP files for the red one only (3036.002464ms)
+✔ train-failure-record AC-7 tests: past 50 failing tests the record names 50 and counts the rest (2373.552107ms)
+✔ train-failure-record AC-7 error: an error over 20 lines keeps 20 and says how many lines were left out (2688.755308ms)
+✔ train-failure-record AC-7 tap bytes: a TAP file over 256 KB is cut at a line start and the record marks it cut (2493.697654ms)
+✔ train-failure-record AC-7 tap files: past 20 failing files 20 TAP files are kept and the rest are named (2302.080026ms)
+✔ train-failure-record AC-7 size: two leavers past 40000 characters name tests while the text fits and count the rest per leaver (4107.625288ms)
+✔ train-failure-record AC-8 no report: the tail only, and the train branch holds no folder (2988.198022ms)
+✔ train-failure-record AC-8 other part: a red part after a green report keeps the tail only (2426.843109ms)
+✔ train-failure-record AC-8 unread: a report the departure cannot read is named with its reason and the result is that of no report (2422.668268ms)
+✔ train-failure-record AC-8 green: a green run whose report names a failing test counts as passed (2052.543942ms)
+✔ train-failure-record AC-3 emptied: an emptied train keeps its leavers' TAP files beside its record, with no commit and the root status unchanged (2474.434138ms)
+✔ train-failure-record AC-3 replaced: the next empty departure of the same number replaces the folder (3576.303477ms)
+✔ train-failure-record AC-3 none kept: an empty departure that keeps no TAP file removes the folder of its number (2220.682173ms)
+✔ train-failure-record AC-3 held only: a train emptied by held entries only removes a stale folder of its number and makes none (1773.719019ms)
+✔ train-failure-record AC-3 conflict only: a train emptied by a conflict only removes a stale folder of its number and makes none (1187.018263ms)
+✔ train-failure-record AC-3 held and red: a train emptied by a held entry and a red leaver keeps the red one's TAP files only (1952.499449ms)
+✔ train-failure-record AC-3 drafts only: a departure that boards only drafts ends nothing and leaves devkit-trains as it was (1691.142382ms)
+✔ train-failure-record AC-4 report: a red base writes its record outside the checkout with its failing tests and TAP files, and the reply names it (2601.88041ms)
+✔ train-failure-record AC-4 no report: a red base with no report writes the tail only and removes a stale folder of its number (2415.862281ms)
+✔ train-failure-record AC-4 earlier entries: a red base after held, conflicted and earlier red entries lists none of them and keeps the base's TAP files only (4175.108228ms)
+✔ train-failure-record AC-10 a departure on devkit's own runner names the failing test and keeps its file's TAP (3354.698696ms)
+✔ train-failure-record AC-2 long path: a failing file whose TAP name passes 200 bytes is committed under its 200-byte hashed name and the train departs (2935.017711ms)
+✔ train-failure-record AC-8 copy error: a departure whose TAP folder path is held by a file names the failing file as not kept and departs (2522.957465ms)
+✔ train-failure-record AC-2 archive: an archive taken off red keeps its TAP files under the prefix archive-<id> (2391.224252ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68662.481738
+=== plugins/openspec/hooks/delivery-train-depart-failures.test.mjs: pass 68.7s
+pass 68.7s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+pass 65.5s plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 2 files, 71 tests, 71 pass, 0 fail, 68.7s, concurrency 3
