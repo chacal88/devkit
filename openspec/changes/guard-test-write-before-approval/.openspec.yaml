@@ -1,4 +1,5 @@
 schema: devkit-lite
+skip_specs: true
 created: 2026-12-08
 x-devkit-machine: MacBook-Pro-2
 x-devkit-version: 0.68.14
