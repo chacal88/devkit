@@ -238,7 +238,7 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
   `git status --porcelain` as before; T21 the same with a commit before it that holds
   `docs/adr/feat.md` with the drafted form and no `- Number: none` item. Verify:
   the pattern `^train-join-number-item T(18|19|2[01]) ` passes.
-- [ ] 1.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
+- [x] 1.8 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green;
   covers AC-1, AC-2, AC-3 (the join's part) and AC-4; the `--direct` part is its own `pass` row of
   `evidence.md` with its `selected` lines and its `suite:` line.
 
