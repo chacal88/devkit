@@ -5,6 +5,7 @@
 // The tests that change files work on a copy of `plugins/` made by `tmpFolder` of test-tmp.mjs.
 // kit-manifest-stale-digest pins the second part of --check: this repository's .compozy/ against its manifest and the templates;
 // those tests work on a copy of plugins/ and .compozy/.
+// kit-manifest-agent-digests-2 pins the write mode's refresh of the installed agents and their digests, on the same copy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -89,6 +90,24 @@ function snapshotOf(root) {
 const STALE = `sha256:8f543499${'0'.repeat(56)}`;
 const REPAIR = 'run: node plugins/compozy/kit/scripts/install-kit.mjs .';
 const TEMPLATE_OF = (role) => `plugins/compozy/kit/templates/agents/${role}/AGENT.md`;
+// The lines of snapshotOf that are under .compozy/.
+const kitSnapshotOf = (root) => snapshotOf(root).filter((line) => line.startsWith('.compozy/'));
+// Adds a line to the source of a role, as the AC-7 test does.
+const editSource = (root, role) => {
+  const src = sourcePath(root, role);
+  writeFileSync(src, `${read(src).trimEnd()}\n\nOne more line the owner added to the source.\n`);
+};
+// The files of the kit installer's report on the copy, as { path, state } entries.
+function installReport(root) {
+  const r = spawnSync('node', ['plugins/compozy/kit/scripts/install-kit.mjs', '.', '--json'], { cwd: root, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).files;
+}
+const W = '21 CompozyOS agents written\n';
+const R1_OF = (role) => `.compozy/agents/${role}/AGENT.md: refreshed from its template, kit-manifest.json records its digest\n`;
+const E1_OF = (role) => `.compozy/agents/${role}/AGENT.md: edited by the project, left in place with its kit-manifest.json digest; run node plugins/compozy/kit/scripts/install-kit.mjs . to see its difference\n`;
+const installedOf = (root, role) => join(root, '.compozy', 'agents', role, 'AGENT.md');
+const manifestPathOf = (root) => join(root, '.compozy', 'kit-manifest.json');
 
 test('compozy-agents set: the agents are the keys of PACKS and no shell of the old kit', () => {
   assert.equal(ROLES.length, 21, 'PACKS holds 21 roles');
@@ -487,4 +506,119 @@ test('kit-manifest-stale-digest AC-3 this repository passes and says its install
   const r = run(['--check']);
   assert.equal(r.code, 0, r.out + r.err);
   assert.match(r.out, /^21 CompozyOS agents are up to date\n\.compozy\/: \d+ files match kit-manifest\.json and 21 agents match their templates\n$/);
+});
+
+test('kit-manifest-agent-digests-2 AC-1 an unedited installed agent is refreshed with its digest after its source changes', () => {
+  const { root, gen } = copyOfKit();
+  const before = manifestOf(root);
+  editSource(root, 'spec-reviewer');
+  const r = gen();
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.equal(r.out, W + R1_OF('spec-reviewer'));
+  const copy = installedOf(root, 'spec-reviewer');
+  assert.equal(read(copy), read(agentPath(root, 'spec-reviewer')), 'the installed copy equals the new template');
+  const key = 'agents/spec-reviewer/AGENT.md';
+  const after = manifestOf(root);
+  assert.equal(after.files[key], digestOf(copy));
+  assert.notEqual(after.files[key], before.files[key]);
+  for (const file of Object.keys(before.files)) if (file !== key) assert.equal(after.files[file], before.files[file], file);
+  assert.deepEqual(Object.keys(after.files), Object.keys(before.files));
+  assert.equal(after.version, before.version);
+  assert.equal(after.pack, before.pack);
+  assert.deepEqual(after.inputs, before.inputs);
+  const sorted = Object.fromEntries(Object.keys(after.files).sort().map((k) => [k, after.files[k]]));
+  assert.deepEqual(Object.keys(after.files), Object.keys(sorted), 'the keys of files are sorted');
+  assert.equal(read(manifestPathOf(root)), `${JSON.stringify({ ...after, files: sorted }, null, 2)}\n`);
+  const check = gen('--check');
+  assert.equal(check.code, 0, check.out + check.err);
+  const report = installReport(root);
+  assert.deepEqual(report.filter((f) => f.path.startsWith('.compozy/agents/') && f.state === 'edited'), []);
+  assert.equal(report.find((f) => f.path === '.compozy/agents/spec-reviewer/AGENT.md').state, 'same');
+});
+
+test('kit-manifest-agent-digests-2 AC-1 an installed agent copied by hand gets its template\'s digest', () => {
+  const { root, gen } = copyOfKit();
+  const m = manifestOf(root);
+  m.files['agents/commit-and-pr/AGENT.md'] = STALE;
+  writeManifest(root, m);
+  const copy = installedOf(root, 'commit-and-pr');
+  const bytes = readFileSync(copy);
+  const r = gen();
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.equal(r.out, W + R1_OF('commit-and-pr'));
+  assert.equal(manifestOf(root).files['agents/commit-and-pr/AGENT.md'], digestOf(copy));
+  assert.ok(readFileSync(copy).equals(bytes), 'the copy is unchanged');
+  const check = gen('--check');
+  assert.equal(check.code, 0, check.out + check.err);
+});
+
+test('kit-manifest-agent-digests-2 AC-1 a missing installed agent is written from its template', () => {
+  const { root, gen } = copyOfKit();
+  rmSync(join(root, '.compozy', 'agents', 'test-runner'), { recursive: true });
+  const r = gen();
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.equal(r.out, W + R1_OF('test-runner'));
+  const copy = installedOf(root, 'test-runner');
+  assert.ok(existsSync(copy), 'the copy exists');
+  assert.equal(read(copy), read(agentPath(root, 'test-runner')));
+  assert.equal(manifestOf(root).files['agents/test-runner/AGENT.md'], digestOf(copy));
+  const check = gen('--check');
+  assert.equal(check.code, 0, check.out + check.err);
+});
+
+test('kit-manifest-agent-digests-2 AC-2 an installed agent the project edited is left with its digest and named', () => {
+  const { root, gen } = copyOfKit();
+  const copy = installedOf(root, 'spec-reviewer');
+  writeFileSync(copy, `${read(copy)}One line the project added.\n`);
+  editSource(root, 'spec-reviewer');
+  const copyBytes = readFileSync(copy);
+  const manifestBytes = readFileSync(manifestPathOf(root));
+  const r = gen();
+  assert.equal(r.code, 0, r.out + r.err);
+  assert.equal(r.out, W + E1_OF('spec-reviewer'));
+  assert.ok(readFileSync(copy).equals(copyBytes), 'the copy keeps its bytes');
+  assert.ok(readFileSync(manifestPathOf(root)).equals(manifestBytes), 'the manifest keeps its bytes');
+  assert.equal(installReport(root).find((f) => f.path === '.compozy/agents/spec-reviewer/AGENT.md').state, 'edited');
+});
+
+test('kit-manifest-agent-digests-2 AC-3 a root with no .compozy/, no manifest, an unreadable manifest or nothing to refresh is left as it is', () => {
+  const a = copyOfPlugins();
+  const ra = a.gen();
+  assert.equal(ra.code, 0, ra.out + ra.err);
+  assert.equal(ra.out, W, 'case a');
+  assert.ok(!existsSync(join(a.root, '.compozy')), 'case a: no .compozy/ was written');
+  const b = copyOfKit();
+  rmSync(manifestPathOf(b.root));
+  editSource(b.root, 'spec-reviewer');
+  const beforeB = kitSnapshotOf(b.root);
+  const rb = b.gen();
+  assert.equal(rb.code, 0, rb.out + rb.err);
+  assert.equal(rb.out, W, 'case b');
+  assert.deepEqual(kitSnapshotOf(b.root), beforeB, 'case b');
+  const c = copyOfKit();
+  writeFileSync(manifestPathOf(c.root), '{');
+  editSource(c.root, 'spec-reviewer');
+  const beforeC = kitSnapshotOf(c.root);
+  const rc = c.gen();
+  assert.equal(rc.code, 0, rc.out + rc.err);
+  assert.equal(rc.out, W, 'case c');
+  assert.deepEqual(kitSnapshotOf(c.root), beforeC, 'case c');
+  const d = copyOfKit();
+  writeFileSync(manifestPathOf(d.root), JSON.stringify(manifestOf(d.root)));
+  const bytesD = readFileSync(manifestPathOf(d.root));
+  const beforeD = kitSnapshotOf(d.root);
+  const rd = d.gen();
+  assert.equal(rd.code, 0, rd.out + rd.err);
+  assert.equal(rd.out, W, 'case d');
+  assert.ok(readFileSync(manifestPathOf(d.root)).equals(bytesD), 'case d: the compact manifest was not rewritten');
+  assert.deepEqual(kitSnapshotOf(d.root), beforeD, 'case d');
+});
+
+test('kit-manifest-agent-digests-2 AC-4 --check after a source change writes nothing under .compozy/ or the templates', () => {
+  const { root, gen } = copyOfKit();
+  editSource(root, 'spec-reviewer');
+  const before = snapshotOf(root);
+  const r = gen('--check');
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.deepEqual(snapshotOf(root), before);
 });
