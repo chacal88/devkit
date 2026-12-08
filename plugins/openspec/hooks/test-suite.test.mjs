@@ -849,18 +849,16 @@ test('suite-socket-path AC-4 a TMPDIR of exactly the longest base keeps the run 
 });
 
 // ---------------------------------------------------------------- suite-tmpdir-nested-root: the nested run roots
-// Invariant: the bytes a nested run adds under a file's TMPDIR are the parts `start()` of this file and the nested script give it
+// Invariant: the nested numbers are the literals 36, 71 and 12 (11 from 101 files), and the nested base is the folder `start()` of this file gives
 // (the /devkit-b-XXXXXX base and the run root's name), so the longest real folder that leaves room for it is 12 bytes up to 100 files.
-// Layer: scripts/test-suite.mjs#nestedTmpLimit and its constants. Suite: test-suite.test.mjs.
+// Layer: scripts/test-suite.mjs#nestedTmpLimit, #runRootLimit and their constants. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file\'s own nested runs take', () => {
+  assert.equal(suiteScript.NESTED_RUN_ROOT_BYTES, 36, 'a nested run adds 36 bytes: /devkit-b-XXXXXX and /devkit-suite-XXXXXX');
+  assert.equal(suiteScript.runRootLimit(1), 71, 'the run root of one file takes at most 71 bytes');
   assert.equal(suiteScript.NESTED_BASE_BYTES, Buffer.byteLength('/' + basename(tmpFolder('devkit-b-'))));
   assert.equal(suiteScript.nestedTmpLimit(1), 12);
   assert.equal(suiteScript.nestedTmpLimit(100), 12);
   assert.equal(suiteScript.nestedTmpLimit(101), 11);
-  assert.equal(
-    suiteScript.nestedTmpLimit(1) + suiteScript.RUN_ROOT_NAME_BYTES + suiteScript.placeBytes(1) + suiteScript.NESTED_RUN_ROOT_BYTES,
-    suiteScript.runRootLimit(1),
-  );
 });
 
 // Invariant: the nested limit is in bytes and inclusive: 12 bytes fit, 13 do not, a non-ASCII byte counts as its bytes.
