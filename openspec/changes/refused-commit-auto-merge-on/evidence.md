@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=71b982eb634eac62be83fddec6fa290d2cef4781 -->
-Commit: 71b982eb634eac62be83fddec6fa290d2cef4781
+<!-- devkit-stage evidence result=passed attempt=2 commit=821d873329d9b41e7c8fd1d4d451a705b19b2f08 -->
+Commit: 821d873329d9b41e7c8fd1d4d451a705b19b2f08
 
 # Evidence
 
@@ -17,6 +17,7 @@ The runs below used `--concurrency=3` and `TMPDIR=/var/tmp/ds` (the `tasks.md` c
 | 1.9 | `node scripts/test-suite.mjs --own-files --direct` (after the review fix, `proof/gate-1-fix.txt`; `TMPDIR=/var/tmp/ds`, `--concurrency=3`, fake git) | pass: 45 `selected` lines in `proof/gate-1-fix.txt`; `suite: 45 files, 3673 tests, 3673 pass, 0 fail, 824.8s, concurrency 3`; exit 0; load average 2.03 at start, other sessions ran filtered tests during the run |
 | 2.9 | `node scripts/test-suite.mjs --own-files` (before the review fix; after the merge of `origin/main` at 39107512; `--concurrency=3`) | pass: 73 `selected` lines in `proof/gate-2.txt`; `suite: 73 files, 4977 tests, 4977 pass, 0 fail, 1322.2s, concurrency 3`; exit 0 |
 | 2.9 | `node scripts/test-suite.mjs --own-files` (after the review fix, `proof/gate-2-fix.txt`; `TMPDIR=/var/tmp/ds`, `--concurrency=3`, fake git) | pass: 73 `selected` lines in `proof/gate-2-fix.txt`; `suite: 73 files, 4978 tests, 4978 pass, 0 fail, 1358.7s, concurrency 3`; exit 0; load average 2.63 at start |
+| 2.9 | `node scripts/test-suite.mjs --own-files` (after the second merge of `origin/main`, train 98 at c7207206, merge commit 574d56ec, and the review round 2 record; `proof/gate-3-post-merge.txt`; `TMPDIR=/var/tmp/ds`, `--concurrency=3`, fake git) | pass: 73 `selected` lines in `proof/gate-3-post-merge.txt`; `suite: 73 files, 5012 tests, 5012 pass, 0 fail, 1442.2s, concurrency 3`; `test-suite exit: 0`, `check.py exit: 0` |
 | 1.9, 2.9 | `python3 scripts/check.py` | train: proven by the train record (the train's command has this part). It also ran green with the gates (`check.py exit: 0` in `proof/gate-1.txt`, `gate-2.txt`, `gate-1-fix.txt`, `gate-2-fix.txt`) and again in this verification: `all checks passed`, exit 0 |
 | 2.2 | `openspec validate refused-commit-auto-merge-on --type change --strict` | pass: `Change 'refused-commit-auto-merge-on' is valid`, exit 0 (`proof/validate.txt`); run again in this verification at 71b982eb: valid, exit 0 |
 | 2.2 | `claude plugin validate .` | pass: `Validation passed`, exit 0 (`proof/validate.txt`); not re-run in this verification |
@@ -24,7 +25,7 @@ The runs below used `--concurrency=3` and `TMPDIR=/var/tmp/ds` (the `tasks.md` c
 | check | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 agents match their templates`, exit 0 (this verification) |
 | 1.1, 2.1 | `node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs` (alone) | pass: `suite: 1 files, 34 tests, 34 pass, 0 fail, 3.8s` (R-7 included), `proof/refused-commit-alone.txt` |
 
-All five selective runs are read by their `selected` lines in the named proof files; each file has the `suite:` line and exit codes copied. The merge check (`merge-check.json`) is from attempt 1 and is not part of this rewrite.
+All six selective runs are read by their `selected` lines in the named proof files; each file has the `suite:` line and exit codes copied. The merge check (`merge-check.json`) was rewritten after the second merge of the base (574d56ec) and is green (0 reds); that merge touched `change-loop.mjs` outside `decide` and `docs/openspec-flow.md` away from the troubleshooting row, and the post-merge gate row above covers it.
 
 ### Acceptance criteria
 
