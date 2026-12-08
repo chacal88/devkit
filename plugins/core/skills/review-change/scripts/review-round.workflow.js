@@ -371,7 +371,7 @@ function summaryLine(outcome) {
 
 // The route line of a writer prompt: how to write the verdict file when the Write tool refuses its path.
 function routeLine(file) {
-  return "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > " + file + " <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.";
+  return "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one heredoc whose delimiter is quoted and whose redirection target is that same path, unquoted, cat > " + file + " <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.";
 }
 
 function writerPrompt(args, outcome) {

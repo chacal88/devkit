@@ -1,0 +1,17 @@
+✔ guard-test-write-before-approval AC-1 guard: no approval.md refuses a test file written by the main session
+✔ guard-test-write-before-approval AC-1 guard: no approval.md refuses a test file written by tdd-implementer
+✔ guard-test-write-before-approval AC-1 guard: no approval.md refuses a test file written by e2e-tester
+✔ guard-test-write-before-approval AC-1 guard: no approval.md refuses a test file written by a shell redirect
+✔ guard-test-write-before-approval AC-1 guard: Status NEEDS-REVISION refuses a test file written by the main session
+✔ guard-test-write-before-approval AC-1 guard: Status NEEDS-REVISION refuses a test file written by tdd-implementer
+✔ guard-test-write-before-approval AC-1 guard: Status NEEDS-REVISION refuses a test file written by e2e-tester
+✔ guard-test-write-before-approval AC-1 guard: Status NEEDS-REVISION refuses a test file written by a shell redirect
+✔ guard-test-write-before-approval AC-2 guard: after APPROVED a test file written by the main session is allowed
+✔ guard-test-write-before-approval AC-2 guard: after APPROVED a test file written by tdd-implementer is allowed
+✔ guard-test-write-before-approval AC-2 guard: after APPROVED a test file written by e2e-tester is allowed
+✔ guard-test-write-before-approval AC-2 guard: after APPROVED a test file written by a shell redirect is allowed
+✔ guard-test-write-before-approval AC-3 guard: before the approval the change's own folder stays allowed
+✔ guard-test-write-before-approval AC-3 guard: before the approval the adr-author's record stays allowed
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0

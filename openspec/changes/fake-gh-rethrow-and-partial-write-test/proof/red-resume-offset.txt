@@ -1,0 +1,44 @@
+start plugins/openspec/hooks/fixture-scripts.test.mjs
+=== plugins/openspec/hooks/fixture-scripts.test.mjs
+✔ fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on stdout outside the whole-write helper (3.773189ms)
+✔ fixture-scripts-answer-forms AC-1 stdoutWrites flags console.log( (0.500837ms)
+✔ fixture-scripts-answer-forms AC-1 stdoutWrites flags process.stdout.end( (0.753697ms)
+✔ fake-gh-writes-whole AC-3 the whole-write loop is written once and every fixture script carries it (4.494536ms)
+✔ fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over whole through a slowly drained pipe, with its code (941.255241ms)
+✔ whole-write-eagain-test AC-1 AC-2 the node fake gh retries a stdout write that throws EAGAIN once and hands a 200 KiB answer over whole, with its code (315.212803ms)
+✔ fake-gh-rethrow-and-partial-write-test AC-1 the node fake gh leaves on a stdout write that throws EPIPE, naming it, with no retry (41.166671ms)
+✖ fake-gh-rethrow-and-partial-write-test AC-2 the node fake gh resumes after a half write and an EAGAIN and hands a 200 KiB answer over whole and in order, with its code (317.239218ms)
+✔ fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over whole and keeps its answers and codes (386.632545ms)
+✔ fake-gh-merged-list-exit-test AC-1 the node fake gh answers a merged list with the fixture exit code and the projected array (39.23878ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 9
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2260.261648
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/fixture-scripts.test.mjs:190:1
+✖ fake-gh-rethrow-and-partial-write-test AC-2 the node fake gh resumes after a half write and an EAGAIN and hands a 200 KiB answer over whole and in order, with its code (317.239218ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  307200 !== 204800
+  
+      at TestContext.<anonymous> (file://<scratch>/plugins/openspec/hooks/fixture-scripts.test.mjs:196:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1054:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 307200,
+    expected: 204800,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/fixture-scripts.test.mjs: FAIL 2.3s
+FAIL 2.3s plugins/openspec/hooks/fixture-scripts.test.mjs
+suite: 1 files, 10 tests, 9 pass, 1 fail, 2.3s, concurrency 3
+exit=1
