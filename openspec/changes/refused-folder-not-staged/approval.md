@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=3669e7bb359421d971689cff9ba56e79b9731851 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=d85d1c91e0c205a20721bbe4e34ac723d7a03f29 -->
 # Plan approval: refused-folder-not-staged
 
 - Status: APPROVED
-- Plan: sha256:1b3d91cf14c3
-- Release note: sha256:61ace27e81a5
+- Plan: sha256:d0f6e5c30f2e
+- Release note: sha256:6f57a62f0d8c
 - Date: 2026-12-08
-- Owner's words: "`approved by the coordinator on the owner's delegation, 2026-12-08 (plan sha256:1b3d91cf14c3, release sha256:61ace27e81a5)`"
+- Owner's words: "`approve again by the coordinator on the owner's delegation, 2026-12-08 (plan sha256:d0f6e5c30f2e, release sha256:6f57a62f0d8c)`"
