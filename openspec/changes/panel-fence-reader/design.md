@@ -168,6 +168,11 @@ Run from the worktree root; it prints one line per row, and every line must read
 import`: the plugin test refuses an import outside the plugin's folder, so no parity case is added.
 Task 1.8's node command ties the table to the checker.
 
+Review round 1 found that the tie is only a one-time run, so tasks 1.10 to 1.12 add a standing node test in the
+openspec hooks suite, `panel-fence-parity.test.mjs`, that loads the fixture and asserts the checker's reading of every row; a
+later change of the checker's fence rule turns it red while the panel suite stays green, and the row F17 (a mixed-character
+run) pins the backreference of both regexes.
+
 ## D-5 Gates and the suite
 
 The panel's own gate is the Mac-run `plugin test plugins/panel` of the desktop app's bundled Claude
