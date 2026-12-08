@@ -16,7 +16,8 @@
 
 ### lesson: write no test file before the plan approval (retro only)
 No write to a product test file before `record-approval`, even where the hooks guard lets it through; the plan gate covers tests as it covers code.
-- Answer: approved as a lesson in this retro only, no rule file edit (`CLAUDE.md` stays a map; a rule, if one is ever written, goes to `docs/conventions.md`, and the roadmap line below covers it mechanically)
+- Answer: approved
+  - Scope: a lesson in this retro only, no rule file edit (`CLAUDE.md` stays a map; a rule, if one is ever written, goes to `docs/conventions.md`, and the roadmap line below covers it mechanically)
   - Delegation: delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
 - Applied: yes
 
@@ -28,12 +29,13 @@ A line in this archive's `## Round` section of `openspec/roadmaps/train.md`: the
 
 ### lesson: exact loop calls (retro only)
 `change-loop.mjs open` needs `--script`, `--why` and the request on standard input, and `next` needs `--lang`.
-- Answer: rejected as a repository change; lesson only (child briefs already carry the exact `open` call)
+- Answer: rejected: not a repository change, lesson only (child briefs already carry the exact `open` call)
   - Delegation: delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
 - Applied: no
 
 ### user memory (memory-only)
 Dispatch `pr-verifier` for `evidence.md`; the guard refuses the main session's own write of it.
-- Answer: approved as a lesson (brief note, memory scope), no repository file
+- Answer: approved
+  - Scope: a lesson (brief note, memory scope), no repository file
   - Delegation: delegated to the coordinator session in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
 - Applied: yes
