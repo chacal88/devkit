@@ -1,0 +1,91 @@
+# scratch opted-in repository (schema: devkit-lite) under /var/tmp, real git 2.53.0, guard.mjs bash, one PreToolUse JSON per case
+# marker: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+== case 1: marker untracked, a.txt staged
+command: git commit -m x
+git status --porcelain (before):
+  M  a.txt
+  ?? .claude/
+exit 0 (expected 0)
+stdout: 
+stderr: 
+== case 2: git add -f marker && commit
+command: git add -f .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && git commit -m x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 2 (expected 2)
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged by this command: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.
+== case 3: git add .claude && commit
+command: git add .claude && git commit -m x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 2 (expected 2)
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged by this command: .claude; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.
+== case 4: commit -- marker
+command: git commit -m x -- .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 2 (expected 2)
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged by this command: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.
+== case 5: marker committed, commit -am
+command: git commit -am x
+git status --porcelain (before):
+   M .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+   M a.txt
+exit 2 (expected 2)
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged by git commit -a: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): name the files to commit instead of -a. If you really need it, ask the user to run it.
+== case 6: no marker tracked, commit -am
+command: git commit -am x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 0 (expected 0)
+stdout: 
+stderr: 
+== case 7: git add -f marker alone
+command: git add -f .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 0 (expected 0)
+stdout: 
+stderr: 
+== case 8: git add ".claude" && commit
+command: git add ".claude" && git commit -m x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 2 (expected 2)
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged by this command: .claude; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.
+== case 9: case 2 with DEVKIT_BYPASS=1
+command: git add -f .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && git commit -m x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 0 (expected 0)
+stdout: 
+stderr: 
+== case 10: git add 'marker' && commit
+command: git add '.claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' && git commit -m x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 2 (expected 2)
+stdout: 
+stderr: devkit guard: blocked: a refusal marker is staged by this command: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): stage the files to commit by name, outside .claude/devkit-refused/. If you really need it, ask the user to run it.
+== case 11: git add "$M" && commit (variable, unset in the hook)
+command: git add "$M" && git commit -m x
+git status --porcelain (before):
+   M a.txt
+  ?? .claude/
+exit 0 (expected 0)
+stdout: 
+stderr: 
+# scratch folder removed: yes
