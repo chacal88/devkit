@@ -1,0 +1,15 @@
+# scratch 1: readsByPlan back to key presence
+✖ lite-plan-approval-loose-ends-nits AC-1 AC-2 changeApproval: a flow with both a readiness and the short script's approval reads by plan; a readiness answer with a plan field still reads as readiness (19.064147ms)
+✖ failing tests:
+✖ lite-plan-approval-loose-ends-nits AC-1 AC-2 changeApproval: a flow with both a readiness and the short script's approval reads by plan; a readiness answer with a plan field still reads as readiness (19.064147ms)
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.3s, concurrency 3
+# scratch 2: collectState keeps kind
+✖ release-note AC-12 row A1: a change with no note keeps its approval object and its steps, with or without the key (132.984034ms)
+✖ failing tests:
+✖ release-note AC-12 row A1: a change with no note keeps its approval object and its steps, with or without the key (132.984034ms)
+✖ stop-plan-approval: APPROVED readiness with no approval.md waits for the owner, naming the readiness hash (AC-5) (48.063544ms)
+✖ lite-plan-approval T5 stop-plan-approval: a flow 3 lite change with no approval.md stops, with readiness null, the plan digest and the file (35.558056ms)
+✖ failing tests:
+✖ stop-plan-approval: APPROVED readiness with no approval.md waits for the owner, naming the readiness hash (AC-5) (48.063544ms)
+✖ lite-plan-approval T5 stop-plan-approval: a flow 3 lite change with no approval.md stops, with readiness null, the plan digest and the file (35.558056ms)
+suite: 2 files, 271 tests, 268 pass, 3 fail, 15.3s, concurrency 3
