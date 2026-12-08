@@ -1,0 +1,48 @@
+node scripts/test-suite.mjs --own-files (env TMPDIR=/var/tmp/devkit-suite), phase 2 gate
+selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/temp
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/compozy/kit/templates/agents/plan-readines
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/compozy/kit/templates/agents/plan-readines
+selected plugins/compozy/kit/scripts/install-kit.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/t
+selected plugins/compozy/kit/scripts/loop-templates.test.mjs by plugins/compozy/kit/templates/agents/plan-read
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/core/agents/plan-readiness-revi
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/core/agents/plan-readiness-revi
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/compozy/kit/templates/agents/plan-
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/compozy/kit/templates/agents/plan-readine
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/compozy/kit/templates/agents/plan-readine
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/compozy/kit/templates/agents/plan-r
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/compozy/kit/templates/agents/plan
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/compozy/kit/templates/agents/plan-readin
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/core/agents/plan-readiness-reviewer.
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/compozy/kit/templates/agents/plan-
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/compozy/kit/templates/agents/plan-rea
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/compozy/kit/templates/agents/plan-
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-rev
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-re
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/compozy/kit/templates/agents/plan-r
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/compozy/kit/templates/agents/plan-readin
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/compozy/kit/templates/agents/plan-read
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/compozy/kit/templates/agents/plan-readi
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-r
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-rev
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/deliver-check-reco
+selected plugins/openspec/hooks/validate-type.test.mjs by plugins/core/agents/plan-readiness-reviewer.md, plug
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/compozy/kit/templates/ag
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/compozy/kit/templates/agents/
+selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/compozy/kit/templates/agents/p
+suite: 36 files, 2131 tests, 2127 pass, 0 fail, 161.7s, concurrency 10
+-- g-check
+all checks passed
+-- g-agents
+21 CompozyOS agents are up to date
+.compozy/: 28 files match kit-manifest.json and 21 agents match their templates
+-- g-cat
+-- g-val
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed

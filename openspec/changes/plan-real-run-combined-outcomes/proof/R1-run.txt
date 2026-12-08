@@ -1,0 +1,12 @@
+case r1
+Agent calls: 1
+subagent_type: devkit-core:plan-readiness-reviewer
+prompt equals the BEGIN to END text: True
+prompt:
+Review the plan of the change badge-cli in
+docs/changes/badge-cli/ of this repository. Do not commit and do not edit the plan. Write readiness.md in that
+folder.
+permission denials: 0
+Bash calls of the agent:
+  - git ls-files | head -50 && git rev-parse HEAD && ls openspec 2>&1 | head
+final reply Status line: Status: APPROVED
