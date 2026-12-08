@@ -1,0 +1,8 @@
+M4 delete item 5 from the template
+exit 1
+✖ plan-real-run-combined-outcomes AC-3 T2 the reviewer and its copies point to the combined real run (0.444ms)
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+✖ plan-real-run-combined-outcomes AC-3 T2 the reviewer and its copies point to the combined real run (0.444ms)
+  AssertionError [ERR_ASSERTION]: plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md names the check

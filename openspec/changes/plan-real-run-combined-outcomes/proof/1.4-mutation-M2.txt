@@ -1,0 +1,8 @@
+M2 delete the no-rule sentence in the skill
+exit 1
+✖ plan-real-run-combined-outcomes AC-1 AC-2 AC-4 T1 the readiness skill asks a combined real run for each ordering rule (1.131708ms)
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+✖ plan-real-run-combined-outcomes AC-1 AC-2 AC-4 T1 the readiness skill asks a combined real run for each ordering rule (1.131708ms)
+  AssertionError [ERR_ASSERTION]: plugins/core/skills/plan-readiness-review/SKILL.md names no rule, no finding
