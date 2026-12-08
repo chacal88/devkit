@@ -152,19 +152,19 @@ change touches and stays green; the gate that runs it is named.
 
 ## 1. The texts and their tests (phase 1)
 
-- [ ] 1.1 Write T1 to T4 of H-5 at the end of `plugins/openspec/hooks/delivery-train-next.test.mjs` (with its section line and comment), add to the file's header comment one line saying the file also holds the section `boarded-change-own-pr-path` (T1 to T4), and write T5 in `plugins/openspec/hooks/flow-check.test.mjs`. Check: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/delivery-train-next.test.mjs plugins/openspec/hooks/flow-check.test.mjs` fails T1, T2, T4 and T5 on the new texts and passes T3 and every other test of both files; output saved as `proof/1.1-red.txt`. (AC-1, AC-2, AC-3)
-- [ ] 1.2 Implement H-1 in `plugins/openspec/hooks/deliver-check.mjs`. Check: the command of 1.1 passes T1, T2 and T3; `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` adds only the constant and its comment and changes only the three lines of H-1's table. (AC-1, AC-2, AC-3)
-- [ ] 1.3 Implement H-2 in `plugins/openspec/hooks/change-loop.mjs` (both languages). Check: T4 passes with the command of 1.1; `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` changes only the two `waiting-train` lines. (AC-1)
-- [ ] 1.4 Implement H-3 in `plugins/openspec/hooks/flow-check.mjs` (both languages). Check: T5 passes with the command of 1.1; `git diff origin/main -- plugins/openspec/hooks/flow-check.mjs` changes only the two `boarded` lines; output of the 1.1 command, now all green, saved as `proof/1.4-green.txt`. (AC-1)
-- [ ] 1.5 Run the pins of H-6 that the direct tier does not select. Check: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/delivery-train-archives.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs` passes; output saved as `proof/1.5-pins.txt`. (AC-3)
-- [ ] 1.6 Check: `python3 scripts/check.py` exits 0; output saved as `proof/1.6-check.txt`. (AC-1)
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green (AC-1, AC-2, AC-3), with no `selected the whole suite` line; output saved as `proof/gate-1.txt`.
+- [x] 1.1 Write T1 to T4 of H-5 at the end of `plugins/openspec/hooks/delivery-train-next.test.mjs` (with its section line and comment), add to the file's header comment one line saying the file also holds the section `boarded-change-own-pr-path` (T1 to T4), and write T5 in `plugins/openspec/hooks/flow-check.test.mjs`. Check: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/delivery-train-next.test.mjs plugins/openspec/hooks/flow-check.test.mjs` fails T1, T2, T4 and T5 on the new texts and passes T3 and every other test of both files; output saved as `proof/1.1-red.txt`. (AC-1, AC-2, AC-3)
+- [x] 1.2 Implement H-1 in `plugins/openspec/hooks/deliver-check.mjs`. Check: the command of 1.1 passes T1, T2 and T3; `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` adds only the constant and its comment and changes only the three lines of H-1's table. (AC-1, AC-2, AC-3)
+- [x] 1.3 Implement H-2 in `plugins/openspec/hooks/change-loop.mjs` (both languages). Check: T4 passes with the command of 1.1; `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` changes only the two `waiting-train` lines. (AC-1)
+- [x] 1.4 Implement H-3 in `plugins/openspec/hooks/flow-check.mjs` (both languages). Check: T5 passes with the command of 1.1; `git diff origin/main -- plugins/openspec/hooks/flow-check.mjs` changes only the two `boarded` lines; output of the 1.1 command, now all green, saved as `proof/1.4-green.txt`. (AC-1)
+- [x] 1.5 Run the pins of H-6 that the direct tier does not select. Check: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/delivery-train-archives.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs` passes; output saved as `proof/1.5-pins.txt`. (AC-3)
+- [x] 1.6 Check: `python3 scripts/check.py` exits 0; output saved as `proof/1.6-check.txt`. (AC-1)
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green (AC-1, AC-2, AC-3), with no `selected the whole suite` line; output saved as `proof/gate-1.txt`.
 
 ## 2. The documents and the evidence gate (phase 2)
 
-- [ ] 2.1 Edit `docs/openspec-flow.md` as H-4 says. Check: `git diff origin/main -- docs/openspec-flow.md` changes only the `**Boarding.**` line, and the new sentence is in it. (AC-4)
-- [ ] 2.2 Edit `plugins/openspec/skills/ship-change/SKILL.md` as H-4 says. Check: `git diff origin/main -- plugins/openspec/skills/ship-change/SKILL.md` changes only the `boarded` row. (AC-4)
-- [ ] 2.3 Check the spec delta and the language. Check: `openspec validate boarded-change-own-pr-path --type change --strict` and `python3 scripts/check.py` exit 0; outputs saved as `proof/2.3-validate.txt` and `proof/2.3-check.txt`. (AC-4)
+- [x] 2.1 Edit `docs/openspec-flow.md` as H-4 says. Check: `git diff origin/main -- docs/openspec-flow.md` changes only the `**Boarding.**` line, and the new sentence is in it. (AC-4)
+- [x] 2.2 Edit `plugins/openspec/skills/ship-change/SKILL.md` as H-4 says. Check: `git diff origin/main -- plugins/openspec/skills/ship-change/SKILL.md` changes only the `boarded` row. (AC-4)
+- [x] 2.3 Check the spec delta and the language. Check: `openspec validate boarded-change-own-pr-path --type change --strict` and `python3 scripts/check.py` exit 0; outputs saved as `proof/2.3-validate.txt` and `proof/2.3-check.txt`. (AC-4)
 - [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2, AC-3, AC-4), with no `selected the whole suite` line. This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
 
 ## Workflow follow-up
