@@ -1554,6 +1554,11 @@ test('flow-check readout: both languages cover every reason code', () => {
   }
 });
 
+test('flow-check boarded-change-own-pr-path T5: the boarded readout names who departs the train, in both languages', () => {
+  assert.equal(reasonText('en', 'boarded'), "every check of the contract is met; the change waits for the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick");
+  assert.equal(reasonText('pt-BR', 'boarded'), 'todos os itens do contrato estão cumpridos; a change espera o trem do dono, despachado pelo /devkit train digitado pelo dono ou, numa execução conduzida, pelo tick do condutor');
+});
+
 // ---- a draft pull request in a train project (train-draft-boarding D-2)
 
 // Invariant: in a train project a draft reads as the owner's wait, and a draft an open train carries reads on that train, the checker's own order.
