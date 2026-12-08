@@ -52,7 +52,7 @@ Script: `devkit-lite`. D-n, R-n, L-n and M-n are the ids of `design.md`.
 
 - [x] 2.1 (provisional: pending the owner's word) Once the owner's own message accepts the ADR 0048 edit, edit `docs/adr/0048-push-after-refused-commit.md` as D-6 says (the `Amended by change` header line with his date and words verbatim, the dated Note under `## Context`, the mitigated bullet in place of the second known limit), and add R-7 to `plugins/openspec/hooks/refused-commit.test.mjs`. Without that message this task stays unticked and nothing else waits for it. Check: `node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs` passes (R-7 and refused-marker-unwritable T11 included) and `python3 scripts/check.py` exits 0.
 - [x] 2.2 Run `openspec validate refused-commit-auto-merge-on --type change --strict` and `claude plugin validate .`. Check: both exit 0, their output saved as `proof/validate.txt`.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-5). This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-5). This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
 
 ## Workflow follow-up
 
