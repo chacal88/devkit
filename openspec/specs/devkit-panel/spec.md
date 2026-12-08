@@ -107,7 +107,8 @@ archived and total lines. With one roadmap these are that board's own figures.
 Each line under In progress SHALL carry its stage's title, its phase when the state gives one, who
 acts, "N of M stages" and one dot per stage of the state's `stages`: done before the current stage, now
 at it, not started after it. A change in `waiting-for-owner` or `blocked` SHALL read "you act"; any
-other state "Claude acts". A change open only on another machine SHALL read "open on <machine>".
+other state "Claude acts". A change open only on another machine SHALL read "open on <machine>", then
+the above from its board row's state when it carries one, with no press.
 
 #### Scenario: A change at its third stage
 - **WHEN** the state gives `stages` of 15 entries and `stage` the third
@@ -126,8 +127,16 @@ other state "Claude acts". A change open only on another machine SHALL read "ope
 - **THEN** the Now box counts two changes waiting for the owner, the never-read line counts for nobody and reads no who-acts text, and the box names the stuck line of `default` with the board's reason, since boards come in drawn order and, inside one, in-progress lines before stuck lines
 
 #### Scenario: Another machine
-- **WHEN** the board lists a change open only on the machine `avell`
+- **WHEN** the board lists a change open only on the machine `avell`, its row carrying no state
 - **THEN** its line reads "open on avell" with no dots, no stage count and no press
+
+#### Scenario: Another machine with its state
+- **WHEN** the board lists `s` open only on `avell`, its row carrying a state at the implementation, phase 2 of 6, `running`, the third of 15 stages
+- **THEN** its line reads "2 of 15 stages", the line under it `aberta em avell · implementação, fase 2 de 6 · Claude age` (`open on avell · implementation, phase 2 of 6 · Claude acts`), and its dots, with no press; on a machine with no name the line under it starts `aberta em outra máquina · `
+
+#### Scenario: Another machine waiting for the owner
+- **WHEN** the board holds `a` of this clone `running` and `s` open only on `avell` whose row's state is `waiting-for-owner`
+- **THEN** `s`'s line reads "you act" in the accent colour, and the Now box, the counts line, the line of who owes the next action and the band count no change waiting for the owner
 
 ### Requirement: The change panel shows the change and its stages
 The change panel SHALL show the change's id, the summary line of its proposal, the repository and
@@ -395,18 +404,22 @@ pane when it is closed and close it when it is open.
 - **THEN** it prints the usage line naming `roadmap`, `change`, `stage` and `help`
 
 ### Requirement: A line under In progress and the Now box show how long the change has been in its state
-A line under In progress of a change on this clone whose state was read, and the change panel's Now
-box, SHALL show how long ago the state's `since` was by the pane's own clock: `agora` (`now`) under one
-minute, then whole minutes, hours or days (`12 min`, `5 h`, `2 d`), in the pack's language. A `since`
-that is `null` or cannot be read SHALL draw no time.
+A line under In progress whose state was read, of this clone or carried by its row from another
+machine, and the change panel's Now box, SHALL show how long ago the state's `since` was by the pane's
+own clock: `agora` (`now`) under one minute, then whole minutes, hours or days (`12 min`, `5 h`, `2 d`),
+in the pack's language. A `since` that is `null` or cannot be read SHALL draw no time.
 
 #### Scenario: The cards of the approved mock
 - **WHEN** at the pane's clock the board holds `coordination-panels` running whose `since` is 30 seconds old, `compozy-driver-gaps` running at 12 minutes and `helper-conductor` waiting for the owner at 5 hours
 - **THEN** their lines end with ` · agora`, ` · 12 min` and ` · 5 h`, the first two in the body ink and the third in the accent colour
 
 #### Scenario: No time known
-- **WHEN** a line's state gives `since` `null`, the line is open on another machine, or its state was never read
+- **WHEN** a line's state gives `since` `null`, the line is open on another machine and its row carries no state, or its state was never read
 - **THEN** the line draws no time and reads as it did before this requirement
+
+#### Scenario: A line on another machine with its state
+- **WHEN** a line open only on `avell` carries a state whose `since` is 12 minutes old
+- **THEN** its line ends with ` · 12 min`, and the pane's own state read of that id, if any, is not used
 
 #### Scenario: The Now box of the change panel
 - **WHEN** the change panel shows a change running whose `since` is 12 minutes old, then one waiting for the owner at 5 hours, then one with `since` `null`
@@ -441,9 +454,10 @@ count), in line (Ready to start) and waiting on another change. With no roadmap 
 ### Requirement: The roadmap panel ends with who owes the next action
 After the last board and the block of the changes outside the roadmaps, and before the help link, the
 roadmap panel SHALL draw one line `quem deve: você (n) · agentes (m)` (`who owes: you (n) · agents (m)`),
-where n is the Now box's count of the changes waiting for the owner plus the outside changes waiting for
-the owner, and m the working count of the counts line plus the other outside changes in progress. With
-no roadmap it SHALL draw none.
+where n is the Now box's count of the changes waiting for the owner plus the outside changes of this
+clone waiting for the owner, and m the working count of the counts line plus the other outside changes
+in progress, a change open on another machine among them whatever its row's state says. With no
+roadmap it SHALL draw none.
 
 #### Scenario: The figures of the counts line
 - **WHEN** the boards are those of the scenario "Two boards"
@@ -457,8 +471,12 @@ no roadmap it SHALL draw none.
 - **WHEN** the boards are those of the scenario "Two boards" and `outside` holds `o1` waiting for the owner, `o2` running, `o3` whose state was never read and `o4` open only on the machine `avell`
 - **THEN** the line reads `quem deve: você (3) · agentes (6)`, in English `who owes: you (3) · agents (6)`
 
+#### Scenario: A change outside on another machine waiting for the owner
+- **WHEN** the boards are those of the scenario "Two boards" and `outside` holds only `o4`, open only on `avell`, its row's state `waiting-for-owner`
+- **THEN** the line reads `quem deve: você (2) · agentes (4)`, and the Now box, the counts line and the band read as without `o4`
+
 #### Scenario: A change outside that is archived
-- **WHEN** a row of `outside` carries a state entry whose state is `archived`
+- **WHEN** a row of `outside` of this clone carries a state entry whose state is `archived`
 - **THEN** it counts neither for you nor for the agents
 
 ### Requirement: A card of this clone names its machine and opens its change
@@ -476,8 +494,12 @@ press on the card's id does, and opens no session. A line open on another machin
 - **THEN** it still carries the machine row with its Open press, and no sub line, stage count or marks
 
 #### Scenario: A card on another machine
-- **WHEN** the board lists `s` open only on the machine `avell`
+- **WHEN** the board lists `s` open only on the machine `avell`, its row carrying no state
 - **THEN** its card reads `aberta em avell` as before, with no machine row and no press, Open or other
+
+#### Scenario: A card on another machine with its state
+- **WHEN** the board lists `s` open only on `avell`, its row carrying a state
+- **THEN** its sub line starts `aberta em avell · ` and goes on with the stage and who acts, and the card has no machine row and no press, Open or other
 
 #### Scenario: The Open press
 - **WHEN** the person presses `Abrir` on the card of `a`
@@ -513,7 +535,8 @@ at most 64 characters. It SHALL keep the name in memory only and draw it only on
 After the last board and before the who-owes line, the roadmap panel SHALL draw a block headed
 `Fora dos roadmaps` (`Outside the roadmaps`) with its count, the note
 `Changes não terminadas que nenhum roadmap lista` (`Unfinished changes that no roadmap lists`) and
-one line per row of the board's `outside`, drawn as a line under In progress. With no such row the block SHALL not be drawn.
+one line per row of the board's `outside`, drawn as a line under In progress, a row open on another
+machine with the state its row carries. With no such row the block SHALL not be drawn.
 
 #### Scenario: One change outside
 - **WHEN** the board's `outside` holds `loose`, running at its implementation stage, on this clone, and the boards are those of the scenario "Two boards"
@@ -524,8 +547,12 @@ one line per row of the board's `outside`, drawn as a line under In progress. Wi
 - **THEN** the pane shows the change panel of `loose`, and no session is opened, listed or sent to
 
 #### Scenario: A change outside on another machine
-- **WHEN** the board's `outside` holds `s` open only on the machine `avell`
+- **WHEN** the board's `outside` holds `s` open only on the machine `avell`, its row carrying no state
 - **THEN** its line reads `aberta em avell`, with no machine row and no press
+
+#### Scenario: A change outside on another machine with its state
+- **WHEN** the board's `outside` holds `s` open only on `avell`, its row carrying a state at the implementation, phase 2 of 6, `waiting-for-owner`
+- **THEN** its line reads its stage count, the line under it `aberta em avell · implementação, fase 2 de 6 · você age` in the accent colour, and its dots, with no machine row and no press, and no `state --change` runs for `s`
 
 #### Scenario: A change outside never read
 - **WHEN** a row of `outside` carries `state` null on this clone
