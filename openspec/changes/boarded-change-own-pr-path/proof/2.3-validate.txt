@@ -1,0 +1,2 @@
+Change 'boarded-change-own-pr-path' is valid
+exit 0
