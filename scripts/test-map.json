@@ -1872,6 +1872,7 @@
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/deliver-check-cli.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
+      "plugins/openspec/hooks/panel-fence-parity.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
