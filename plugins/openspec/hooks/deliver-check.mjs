@@ -3255,11 +3255,12 @@ export const noteMoved = (a) => a.status === 'APPROVED' && a.recorded === a.read
 export function changeApproval(root, dir, { flow, release, askedOnly = false } = {}) {
   const asksPlan = flow !== undefined ? isLiteApprovalFlow(flow) : asksLiteApproval(root, dir);
   if (askedOnly && !asksPlan && !changeDeclares(root, dir, 'readiness')) return null;
-  return approvalState(dir, { release, byPlan: asksPlan });
+  return { ...approvalState(dir, { release, byPlan: asksPlan }), kind: asksPlan ? 'plan' : 'readiness' }; // the answer names its reading in `kind` (lite-plan-approval-loose-ends-nits)
 }
 
-// Did changeApproval read by the plan digest? Only a byPlan answer carries `plan` (approvalState's header).
-export const readsByPlan = (answer) => answer !== null && Object.hasOwn(answer, 'plan');
+// Did changeApproval read by the plan digest? It reads the kind changeApproval set, never a field of approvalState's answer (an answer with no `kind`, as
+// approvalState returns it, reads false), so a field added to either answer later flips no caller.
+export const readsByPlan = (answer) => answer?.kind === 'plan';
 
 // The .md files under the change folder's specs/, by their path relative to the folder ('specs/<...>.md'), sorted.
 function specFiles(dir) {
@@ -3884,7 +3885,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     bodyItem(id, fetched, acceptance.details.ids),
   ];
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
-  const approval = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
+  const asked = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
+  const approval = asked && Object.fromEntries(Object.entries(asked).filter(([k]) => k !== 'kind')); // the state and the report keep approvalState's keys (the kind is for the loop's callers)
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
   const changeOnly = openspecOnly(fetched.pr);
