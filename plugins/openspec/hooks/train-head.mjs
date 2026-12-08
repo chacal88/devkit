@@ -9,9 +9,9 @@
 // failed, 2 the head conflicts, 3 error or usage, 128 + n interrupted. `--output` gets the command's whole output; when the command
 // never started and the answer is a conflict or an error (a usage error apart), it gets the JSON.
 
-import { closeSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { constants, tmpdir } from 'node:os';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { StringDecoder } from 'node:string_decoder';
 import { spawn, spawnSync } from 'node:child_process';
@@ -57,10 +57,50 @@ export function joinHead({ root, env, base, wt, list }) {
   return { wt, joined, conflicted };
 }
 
+// Removes the head worktree `wt`: `git worktree remove --force`, then its folder. When git refuses (a locked worktree, say) and the folder is
+// then deleted, the registration of `wt` alone is forgotten: its own folder under `<git common dir>/worktrees/`, a real folder whose `gitdir`
+// names `<wt>/.git`. It never runs `git worktree prune` and never touches another worktree. Returns null when no registration of `wt` is
+// left, else one line saying why `wt` stays registered; a folder that cannot be deleted throws, and deletes nothing more.
 export function dropHead(root, env, wt) {
-  spawnGit(['worktree', 'remove', '--force', wt], { cwd: root, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+  let real = wt;
+  try { real = realpathSync(wt); } catch { /* already gone */ }
+  const removed = spawnGit(['worktree', 'remove', '--force', wt], { cwd: root, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
   rmSync(wt, { recursive: true, force: true });
+  if (removed.status === 0) return null;
+  if (existsSync(wt)) return `the folder of ${wt} is still there`;
+  try { return forgetOwnWorktree(root, env, [wt, real]); } catch (e) { return String(e.message).split('\n')[0]; }
 }
+
+// Deletes the administrative folder of the worktree whose folder is one of `paths`, and only it (AC-5): null when none is registered or one
+// was deleted, else why a registration stays.
+function forgetOwnWorktree(root, env, paths) {
+  const listed = git(root, env, 'worktree', 'list', '--porcelain');
+  const named = String(listed.stdout ?? '').split('\n').filter((l) => l.startsWith('worktree ')).map((l) => l.slice('worktree '.length));
+  if (!paths.some((path) => named.includes(path))) return null;
+  const common = git(root, env, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  if (common.status !== 0) return 'cannot read the git common dir';
+  const wanted = paths.map((path) => join(path, '.git'));
+  let admin = join(String(common.stdout).trim(), 'worktrees');
+  let names = [];
+  try { admin = realpathSync(admin); names = readdirSync(admin); } catch { /* no worktrees folder: nothing matches */ }
+  let deleted = false;
+  let outside = null;
+  for (const name of names) {
+    const entry = join(admin, name);
+    let gitdir;
+    try { gitdir = readFileSync(join(entry, 'gitdir'), 'utf8').trim(); } catch { continue; }
+    if (!gitdir || !wanted.includes(resolve(entry, gitdir))) continue;
+    if (lstatSync(entry).isDirectory() && dirname(realpathSync(entry)) === admin) {
+      rmSync(entry, { recursive: true, force: true });
+      deleted = true;
+    } else outside ??= `kept ${entry}: it resolves outside ${admin}`;
+  }
+  if (outside) return outside;
+  return deleted ? null : `no registration under ${admin} points at ${paths[0]}/.git`;
+}
+
+// What the step says when `wt` stays registered after its removal.
+const keptNote = (wt, why) => { if (why) process.stderr.write(`train-head: kept the registration of ${wt}: ${why}\n`); };
 
 // The paths a conflicted join is reported by: the product ones, or every path when all are release files.
 export function joinPaths(conflicts) {
@@ -103,7 +143,7 @@ export function sweepHeads(root, env) {
     if (!basename(folder).startsWith(SCRATCH_PREFIX)) return false;
     const owner = ownerOf(folder);
     if (owner === null || !isGone(owner)) return false;
-    dropHead(root, env, path);
+    keptNote(path, dropHead(root, env, path));
     rmSync(folder, { recursive: true, force: true });
     return true;
   });
@@ -236,7 +276,7 @@ export async function runTrainHead({ root, env = process.env, output = null, sig
     writeFileSync(join(scratch, OWNER_FILE), `${process.pid}\n`);
     code = await onHead({ root, env, id, output, signals, progress, report });
   } finally {
-    dropHead(root, env, report.worktree);
+    keptNote(report.worktree, dropHead(root, env, report.worktree));
     rmSync(scratch, { recursive: true, force: true });
   }
   report.removed = true;

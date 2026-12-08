@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.74.8 — the simulated train head drops the registration of a worktree git could not remove
+
+- **devkit-openspec** 0.68.7: when `git worktree remove --force` of a scratch worktree fails (the step's own head, a
+  dead run's leftover the next run sweeps, or a train's scratch worktree), `dropHead` of `train-head.mjs` now also
+  deletes that one worktree's registration once its folder is gone, so `git worktree list` no longer keeps it
+  for good. Only a real folder inside `<git common dir>/worktrees/` whose `gitdir` points at the removed folder
+  is deleted; anything else is left, and the step says on stderr why the worktree stays registered. It still
+  runs no `git worktree prune`: another run's registration stays. A removal that succeeds works as before.
+
+## 0.74.7 — the train's pull request hook exits on its verdict, and its last two refusals are pinned
+
+- **devkit-openspec** 0.68.6: the `bash` hook of `guard.mjs` now waits for the train record's verdict on a
+  `gh pr create --head train/<n>` command and exits explicitly after it, as the `ci` mode already did,
+  instead of relying on a pending import to keep the process alive. No verdict, message or exit code
+  changes. A new test pins the refusal of a train's pull request from a project folder with no readable
+  `.git` (the branch holds no record), and the `roadmap-conductor` spec now states the refusal given
+  when `deliver-check.mjs`, which reads the record, cannot be loaded beside `guard.mjs`.
+
 ## 0.74.6 — a train record bounds its name lists over the whole record
 
 - **devkit-openspec** 0.68.5: `/devkit train` now bounds the lists of a train record that name items one by one,
