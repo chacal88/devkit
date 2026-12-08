@@ -1,0 +1,10 @@
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+suite: 9 files, 982 tests, 982 pass, 0 fail, 142.6s, concurrency 10
