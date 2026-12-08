@@ -2694,7 +2694,10 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
   if (wasText === null && nowText !== null) {
     if (!numbered(path)) return false;
     const left = forms(was).filter((p) => p !== path && reader.file(after, p) === null);
-    return left.length === 1 && masked(was, left[0]) === nowText;
+    if (left.length !== 1) return false;
+    const raw = reader.file(after, path);
+    const given = itemGivenBack(ctx, raw, reader.file(before, left[0]), path);
+    return masked(was, left[0]) === (given === raw ? nowText : maskRelease(given, path, now.map));
   }
   if (wasText !== null && nowText === null) return forms(now).filter((p) => p !== path && numbered(p) && reader.file(before, p) === null).length === 1;
   return false;
@@ -2767,7 +2770,7 @@ function joinCitationEdit(root, before, after, path, ctx) {
   const numbering = new Set(records.map((r) => r.slug));
   const landed = () => [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
     .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
-  return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
+  return citationLinesNumbered(was, renamed ? itemGivenBack(ctx, reader.file(after, path), was, path) : reader.file(after, path), path, records, ctx.changes, landed);
 }
 
 // Whether `nowText` (masked) is `raw` masked where `map.adrs` holds two or more records with one number (a merge by hand of a base that
@@ -2790,7 +2793,19 @@ function sharedNumberMatch(raw, path, map, nowText) {
 
 function releaseContext(root, file = null, reader = repoReader(root), changes = []) {
   const cache = new Map();
-  return { file, reader, changes, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
+  return { file, reader, changes, numberItem: null, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
+}
+
+// The text of a numbered record at `after` with its `- Number:` item given back as the unnumbered form `was` held it (train-join-number-item),
+// when `ctx.numberItem` ({ train }) is set, the item is the join's one-line form for the record's own number (from `path`), a change of
+// `ctx.changes`, and no train or this one, and `was` held a `- Number: none` item; else `text` as it is.
+function itemGivenBack(ctx, text, was, path) {
+  if (ctx.numberItem === null || typeof text !== 'string' || typeof was !== 'string') return text;
+  const item = joinNumberItemOf(text);
+  const number = /^(\d{4})-/.exec(path.slice(path.lastIndexOf('/') + 1))?.[1];
+  if (item === null || item.number !== number || !ctx.changes.includes(item.id)) return text;
+  if (item.train !== null && Number(item.train) !== Number(ctx.numberItem.train)) return text;
+  return withNumberItemOf(text, was) ?? text;
 }
 
 // The branch's release-edit predicate (branch-numbering-line-rule D-1): what releaseOnlyEdit accepts, and otherwise a file the step numbered
@@ -4275,7 +4290,7 @@ function judgeBoarded(root, entry, base, parts) {
 // train's record, `releaseFile` the file devkit.release_tag names (or null), `changes` the boarded change ids. The last two items share one
 // release context, so the records of a revision are read once.
 export function trainOwnAccepts(root, { record, releaseFile, changes }) {
-  const ctx = releaseContext(root, releaseFile, undefined, changes);
+  const ctx = { ...releaseContext(root, releaseFile, undefined, changes), numberItem: { train: /(\d+)\.md$/.exec(record)?.[1] ?? null } };
   const folder = record.replace(/\.md$/, '/'); // openspec/trains/<n>/
   return [
     { id: 'release-file', says: 'release files', accepts: (path) => RELEASE_FILE.test(path) },

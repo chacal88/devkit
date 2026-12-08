@@ -244,10 +244,10 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
 
 ## 2. The train check, the docs and the real run (phase 2)
 
-- [ ] 2.1 The train check's give-back of "How" (`numberItem` in `releaseContext`, set by
+- [x] 2.1 The train check's give-back of "How" (`numberItem` in `releaseContext`, set by
   `trainOwnAccepts`, read by `releaseOnlyEdit` and `joinCitationEdit`) in
   `plugins/openspec/hooks/deliver-check.mjs`; verify with 2.2 and 2.3.
-- [ ] 2.2 Tests in `plugins/openspec/hooks/delivery-train-after-citations.test.mjs` (invariant: the
+- [x] 2.2 Tests in `plugins/openspec/hooks/delivery-train-after-citations.test.mjs` (invariant: the
   train's own-commit rule accepts the item the join wrote in a record it numbered and nothing else;
   layer: `trainCheck` behind `--ci` and the `trainOwnAccepts` items): T30 a real departure (`departIn`,
   `realGit(t)`) of `alpha` whose record holds the three-line `- Number: none; ...` item: the numbered
@@ -257,20 +257,20 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
   item: `ciOf` exits 0; T32 the same with ` (train 1)`: exits 0; T33 the item beside an earlier
   record's rewritten citation in the record: exits 0. Verify: the pattern
   `^train-join-number-item T3[0-3] ` passes.
-- [ ] 2.3 Tests T34 to T38 (invariant: every other item text fails as before, and the branch check is
+- [x] 2.3 Tests T34 to T38 (invariant: every other item text fails as before, and the branch check is
   unchanged; layer: as 2.2): T34 `- Number: 0002, ...` in `0001-alpha.md`; T35 an unboarded change's
   id; T36 ` (train 5)` on train 1; T37 the unnumbered form held the drafted form; each refused naming
   the join commit and `docs/adr/0001-alpha.md`; T38 `deliver.releaseOnlyEdit(root, before, after, path)`
   with its default context returns false for the commit T31 accepts. Verify: the pattern
   `^train-join-number-item T3[4-8] ` passes, and `delivery-train citations D-1` still lists seven items.
-- [ ] 2.4 Document in `docs/openspec-flow.md`: in the `--merge <rev>` bullet, one sentence that the
+- [x] 2.4 Document in `docs/openspec-flow.md`: in the `--merge <rev>` bullet, one sentence that the
   join of a noted change also rewrites the numbered record's `- Number: none` item to
   `- Number: <NNNN>, given by the delivery train at the join of change <id>` (with ` (train <n>)` on a
   `train/<n>` branch; a departure writes none) and gives it back before numbering such a record again;
   in "A noted change on the train", that `devkit-reviews` accepts that item in the renamed record.
   Verify: `grep -c "given by the delivery train at the join of change" docs/openspec-flow.md` prints 2
   and `python3 scripts/check.py` passes.
-- [ ] 2.5 Real run on a scratch repository under the system temporary folder (not a test), with the
+- [x] 2.5 Real run on a scratch repository under the system temporary folder (not a test), with the
   worktree's own `plugins/openspec/hooks/release-merge.mjs`: R1 a project naming
   `devkit.release_tag`, a noted change whose `docs/adr/feat.md` holds a three-line
   `- Number: none; ...` item, joined with `--merge <head> --json` on a detached HEAD and again, from the
@@ -284,7 +284,7 @@ Every test name starts `train-join-number-item`; T-ids are in the name. Phase 1 
   `grep -c "given by the delivery train at the join of change feat" openspec/changes/train-join-number-item/proof/real-run.txt`
   printing at least 3 and `grep -n "/Users/\|/home/" openspec/changes/train-join-number-item/proof/real-run.txt`
   printing nothing.
-- [ ] 2.6 Run the search of "Tests that pin what this change touches" again on the finished tree:
+- [x] 2.6 Run the search of "Tests that pin what this change touches" again on the finished tree:
   `git diff --stat origin/main -- plugins scripts` names only `deliver-check.mjs`, `release-merge.mjs`,
   `release-merge.test.mjs` and `delivery-train-after-citations.test.mjs`, and
   `grep -rln -e "- Number:" plugins scripts` names no file outside those four.
