@@ -125,3 +125,7 @@
 ## Round 71: follow-ups of train-record-list-budget
 
 No follow-up: the reviews left nothing open after round 2.
+
+## Round 72: follow-ups of train-head-orphan-registration
+- [ ] conventions-fs-error-codes (after: train-head-orphan-registration) — declared by the retro of train-head-orphan-registration (2026-12-07): H25 asserted `EACCES|EPERM` and failed on macOS with `ENOTEMPTY`, which cost train 88 four whole-suite runs; `docs/conventions.md` states that a test depending on the error code of a failed filesystem call (chmod, delete, rename) accepts the codes of every platform the trains run on (Linux and macOS) or asserts the effect, and that a test relying on file permissions gets a one-file Mac run (`DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`) before the change boards; its check: `python3 scripts/check.py` passes with the new paragraph
+- [ ] train-head-h25-root-skip (after: train-head-orphan-registration) — found by the code-quality and test-coverage reviews of train-head-orphan-registration (2026-12-07), a nit: H25 of `train-head.test.mjs` relies on `chmod 500` blocking deletion, which does not hold for root; its test: H25 skips itself when `process.getuid() === 0`, and still passes as a normal user
