@@ -105,7 +105,7 @@ script is added or moved, so the map is not edited.
 
 - [x] 2.1 In `docs/openspec-flow.md`, "The record." (`:708`), append to the clause `holding the last 80 lines of the failing run` the words "once the lines that start `pass <seconds>s ` (the runner's summary line of a passing file) are dropped", the middle part a code span as written here; no other sentence changes (AC-3); check: `python3 scripts/check.py` passes and `grep -rn "80 lines" plugins scripts --include=*.test.mjs` finds only the H11 test of `train-head.test.mjs`, which pins another file.
 - [x] 2.2 Run `openspec validate train-record-failures-first --type change --strict`; check: it exits 0, output saved under `proof/`.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-record-failures-first --type change --strict` (AC-1, AC-2, AC-3, AC-4), after the last merge of the base; each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line. No real-git part: `delivery-train-depart-failures.test.mjs` already runs on real git, and `tailOf` is a text function.
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-record-failures-first --type change --strict` (AC-1, AC-2, AC-3, AC-4), after the last merge of the base; each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line. No real-git part: `delivery-train-depart-failures.test.mjs` already runs on real git, and `tailOf` is a text function.
 
 ## Workflow follow-up
 
