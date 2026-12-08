@@ -1,0 +1,41 @@
+<!-- devkit-stage evidence result=passed attempt=1 commit=22a3475cab4fb94d837e802e98d5bd358c006676 -->
+Commit: 22a3475cab4fb94d837e802e98d5bd358c006676
+
+# Evidence: grill-answer-closes-requirements-header
+
+## Verification
+
+Verified at the head above (clean worktree, no uncommitted work). The change edits `plugins/openspec/hooks/change-loop.mjs` (`closeRequirementsHeader`, `recordAnswer`, the `--close` flag of `changeOptions`, `USAGE`), the `requirements-grill` SKILL.md, `docs/openspec-flow.md` and the tests in `plugins/openspec/hooks/change-loop-compozy-record.test.mjs`. In this verification no suite and no `node --test` run was started (a machine slot rule forbade it): the gate rows read the proof files the conductor recorded under `proof/` and cite what each holds. The checks I ran myself at this head are `python3 scripts/check.py` (`all checks passed`, exit 0), `openspec validate grill-answer-closes-requirements-header --type change --strict` (valid, exit 0), the read of the code, the skill and the flow document, and a search of the proof files for home paths (none). The `load:` line of each proof file is copied next to its time. No `trainHead` hand-off was named, so no `train head` row.
+
+### Gates
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| 1.8 phase 1 gate | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-direct.txt` holds the `tier: direct` line and 29 `selected` lines (among them `change-loop-compozy-record.test.mjs`, `change-loop-compozy-triage.test.mjs`, `change-loop-compozy.test.mjs`, `review-round.test.mjs`, each by the touched files); `suite: 29 files, 2052 tests, 2052 pass, 0 fail, 596.1s, concurrency 3`; `load: 2.96 2.30 2.85` |
+| 1.8 phase 1 gate | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, run at the head above |
+| 2.1 plan check | `openspec validate grill-answer-closes-requirements-header --type change --strict` | pass: `Change 'grill-answer-closes-requirements-header' is valid`, exit 0, run at the head above |
+| 2.2 real git | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^grill-answer-closes-requirements-header "` | pass: `proof/real-git.txt` (its own run, not a selective gate, so no `selected` line): T1 to T6 pass; `suite: 1 files, 6 tests, 6 pass, 0 fail, 26.2s, concurrency 3`; `load: 2.29 4.39 4.18` |
+| 2.3 evidence gate | `node scripts/test-suite.mjs --own-files` | pass: `proof/gate-own-files.txt` holds the 58 `selected` lines (among them `gen-agents.test.mjs` by `change-loop.mjs`, `review-round.test.mjs` by `docs/openspec-flow.md`, `change-loop-compozy-record.test.mjs` by the skill, the test file and `change-loop.mjs`), run after the last merge of the base; `suite: 58 files, 3838 tests, 3838 pass, 0 fail, 1176.5s, concurrency 3`; `load: 1.87 4.10 4.09` |
+| 2.3 evidence gate | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, run at the head above |
+| 1.2 red run | `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^grill-answer-closes-requirements-header "` | pass: `proof/red.txt`, the run before any code, failed as the task expects: T1, T3, T4, T5, T6 fail and T2 passes; `suite: 1 files, 6 tests, 1 pass, 5 fail, 10.1s, concurrency 3`; `load: 1.74 2.18 3.06` |
+| 1.3 green run | `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs` | pass: `proof/green.txt`, the whole record test file after the code; `suite: 1 files, 40 tests, 40 pass, 0 fail, 135.0s, concurrency 3` (no `load:` line in that file) |
+| 1.4 neighbours | `node scripts/test-suite.mjs plugins/compozy/kit/scripts/loop-templates.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs plugins/openspec/hooks/change-loop-compozy-triage.test.mjs plugins/openspec/hooks/guard.test.mjs` | pass: `proof/neighbours.txt`, the four files pass (`loop-templates` 0.3s, `change-loop-compozy-triage` 92.8s, `change-loop-compozy` 108.3s, `guard` 87.4s); `suite: 4 files, 516 tests, 512 pass, 0 fail, 108.3s, concurrency 3` (4 tests skipped by their own files, none failing); `load: 1.19 1.87 2.80` |
+
+### Acceptance criteria
+
+| AC | Criterion | Proof | Result |
+| --- | --- | --- | --- |
+| AC-1 | `record-answer --gate grill --close` on a pending header rewrites line 1 to `result=passed`, same attempt, `commit=` the worktree's HEAD, every other line byte for byte, records the answer, and the loop's `next` no longer asks for the grill; red when the header stays pending | Tests `grill-answer-closes-requirements-header T1` (`change-loop-compozy-record.test.mjs:541`: the header becomes passed with the same attempt and HEAD, the rest kept, the answer recorded, the view leaves the grill) and `T5` (line 618: `closeRequirementsHeader` rewrites a pending header). Code: `closeRequirementsHeader` (`change-loop.mjs:3431`) rewrites only line 1 and keeps the rest; `recordAnswer` (line 3444) calls it with `headOf(st.action.root)` (line 3455) when `close` is set. Red before the code: `proof/red.txt` shows T1 and T5 failing; green after: `proof/green.txt` shows them passing, and the real-git run too | pass |
+| AC-2 | Without `--close` the header and the file are unchanged, whatever `--source` says | Test `T2` (line 563): without `--close` a grill answer leaves `requirements.md` byte for byte and the view at the grill. Code: `recordAnswer` touches the file only inside `if (close)` (line 3451); `changeOptions` gives `close: opts.close === true` (line 3837). `proof/red.txt` shows T2 passing before the code (the default behaviour is the unchanged one), `proof/green.txt` and `proof/real-git.txt` after | pass |
+| AC-3 | With `--close` and a `passed` header the file is unchanged and the answer is recorded; with `failed`, `not-applicable`, malformed or missing header the command refuses and records nothing | Tests `T3` (line 574: passed header, file byte for byte, `closed false`, answer recorded), `T4` (line 590: failed, not-applicable, missing and malformed headers exit 3 and write nothing) and `T5` (line 618: the function keeps a passed header and refuses every other). Code: `closeRequirementsHeader` returns `{ text, closed: false }` for `passed` (line 3434) and refuses a missing, malformed or other-stage header (line 3432) and any result other than pending (line 3435), before the run record is written. Red in `proof/red.txt` (T3, T4, T5 fail), green in `proof/green.txt` | pass |
+| AC-4 | `--close` with `--gate approval` or `retro` is a usage error; the usage line names the flag | Test `T6` (line 642): both gates exit 3 naming the rule, nothing written, and the usage line names `--close`. Code: `recordAnswer` throws `LoopUsageError('record-answer takes --close only with --gate grill')` (line 3448); `USAGE` (line 3543) shows `[--close]` in the record-answer form; `changeOptions(args, [...], ['--close'])` (line 3835) declares it as a flag. Red in `proof/red.txt`, green in `proof/green.txt` | pass |
+| AC-5 | The `requirements-grill` skill and `docs/openspec-flow.md` name `--close` and when a session passes it | Read: `plugins/core/skills/requirements-grill/SKILL.md` line 47, the bullet after step 2b, says a session whose triage settled every question (no `owner` question, none answered without a source) records the last answer with `--close`, which sets the header from pending to passed, and never passes it while a question waits for the owner. Read: `docs/openspec-flow.md` line 308, paragraph `**Answering a grill.**`, says that without `--close` `record-answer` writes only the run record. `python3 scripts/check.py` (names, links, language) passes at the head. No test pins the wording; the proof is the read | pass |
+
+### Notes
+
+- Test lines are those of `plugins/openspec/hooks/change-loop-compozy-record.test.mjs` and code lines those of `plugins/openspec/hooks/change-loop.mjs`, counted at the head above.
+- The red run (T1, T3 to T6 fail, T2 passes) and the green run are the proof that the tests are red when the header stays pending.
+- The change's `release.md` and `merge-check.json` are not part of this verification.
+- The proof files hold no home path (searched with `grep -c "/home/"`: 0 in each of the six files).
+
+Outcome: verified

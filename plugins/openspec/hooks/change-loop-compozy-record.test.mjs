@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpRoot } from './test-tmp.mjs';
-import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange } from './test-fixtures.mjs';
+import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange, actionOf } from './test-fixtures.mjs';
 import { approvalState } from './deliver-check.mjs';
 import { makeOpenspec } from './flow-check.mjs';
 import * as DC from './deliver-check.mjs';
@@ -528,4 +528,127 @@ test('change-loop compozy usage: the usage line names every new subcommand', () 
   for (const name of ['compozy-start', 'confirm', 'record-approval', 'record-mockup', 'record-answer', 'record-outcome', 'run-gate', 'run-step', 'compozy-retry', '--view']) {
     assert.ok(JSON.parse(r.stdout).error.includes(name) || r.stderr.includes(name), name);
   }
+});
+
+// ---------------------------------------------------------------- grill-answer-closes-requirements-header (H-4)
+
+const GACRH_REQ = (root) => join(root, 'openspec', 'changes', 'feat', 'requirements.md');
+const GACRH_ANSWER = (...rest) => ['record-answer', '--change', 'feat', '--gate', 'grill', ...rest];
+const GACRH_PENDING = () => planChange({ have: ['requirements'], results: { requirements: 'pending' }, attempts: { requirements: 2 } });
+
+// Invariant (AC-1): `record-answer --gate grill --close` on a requirements.md at result=pending sets line 1 to result=passed with the same attempt and the worktree's HEAD, leaves the rest of the file byte for byte, records the answer, and the loop leaves the grill.
+// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('grill-answer-closes-requirements-header T1: --close turns a pending requirements header to passed with the same attempt and HEAD, keeps the rest, records the answer and leaves the grill', () => {
+  const root = GACRH_PENDING();
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+  const before = readFileSync(GACRH_REQ(root), 'utf8');
+  const r = step(root, GACRH_ANSWER('--question', 'Who uses it?', '--answer', 'The admins', '--close'));
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /"closed":\s*true/);
+  const after = readFileSync(GACRH_REQ(root), 'utf8');
+  const sha = git(root, 'rev-parse', 'HEAD').trim();
+  assert.equal(after.split('\n')[0], `<!-- devkit-stage requirements result=passed attempt=2 commit=${sha} -->`);
+  assert.equal(after.slice(after.indexOf('\n')), before.slice(before.indexOf('\n')), 'the text after line 1 is unchanged');
+  assert.deepEqual(readRec(root).answers.grill.map((a) => [a.question, a.answer]), [['Who uses it?', 'The admins']]);
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.notEqual(view.kind, 'grill');
+  assert.notEqual(view.stage, 'requirements');
+  const next = actionOf(main(['next', '--change', 'feat', '--lang', 'en'], { cwd: root, env: cleanEnv }).stdout);
+  assert.notEqual(next.kind, 'grill');
+  assert.notEqual(next.stage, 'requirements');
+});
+
+// Invariant (AC-2): without --close the record-answer step writes only the run record; requirements.md stays byte for byte and the view stays at the grill. A guard: green before and after the change.
+// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('grill-answer-closes-requirements-header T2: without --close a grill answer leaves requirements.md byte for byte and the view at the grill', () => {
+  const root = GACRH_PENDING();
+  const before = readFileSync(GACRH_REQ(root), 'utf8');
+  assert.equal(step(root, GACRH_ANSWER('--answer', 'a')).code, 0);
+  assert.equal(step(root, GACRH_ANSWER('--answer', 'b', '--source', 'docs/adr/0001-a.md:3')).code, 0);
+  assert.equal(readFileSync(GACRH_REQ(root), 'utf8'), before, 'byte for byte');
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+});
+
+// Invariant (AC-3, passed): --close on a header already passed keeps requirements.md as it is, prints closed: false and still records the answer.
+// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('grill-answer-closes-requirements-header T3: --close on a passed header keeps requirements.md byte for byte, prints closed false and records the answer', () => {
+  const root = planChange({ have: ['requirements', 'decisions'] });
+  const header = readFileSync(GACRH_REQ(root), 'utf8').split('\n')[0];
+  put(root, { 'openspec/changes/feat/requirements.md': `${header}\n# requirements\n\n### Answered by triage\n\n1. [scope] May it use a cron? → yes\n` });
+  commitAll(root, 'triage answers');
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+  const before = readFileSync(GACRH_REQ(root), 'utf8');
+  const r = step(root, GACRH_ANSWER('--answer', 'yes', '--close'));
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /"closed":\s*false/);
+  assert.equal(readFileSync(GACRH_REQ(root), 'utf8'), before, 'byte for byte');
+  assert.deepEqual(readRec(root).answers.grill.map((a) => a.answer), ['yes']);
+});
+
+// Invariant (AC-3, refusals): --close on a header that is failed, not-applicable, missing or malformed is refused with exit 3, no file changed and no run record written.
+// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing', () => {
+  const bogus = () => {
+    const root = planChange({ have: ['requirements'] });
+    put(root, { 'openspec/changes/feat/requirements.md': '<!-- devkit-stage requirements result=bogus attempt=1 commit=none -->\n# requirements\n' });
+    commitAll(root, 'a malformed header');
+    return root;
+  };
+  const fixtures = {
+    'result=failed': () => planChange({ have: ['requirements'], results: { requirements: 'failed' } }),
+    'result=not-applicable': () => planChange({ have: ['requirements'], results: { requirements: 'not-applicable' } }),
+    'no header line': () => planChange({ have: ['requirements'], headerless: true }),
+    'result=bogus': bogus,
+  };
+  for (const [label, build] of Object.entries(fixtures)) {
+    const root = build();
+    const onGrill = JSON.parse(viewOf(root).stdout).kind === 'grill';
+    const before = treeOf(root);
+    const r = step(root, GACRH_ANSWER('--answer', 'x', '--close'));
+    assert.equal(r.code, 3, `${label}: ${r.stdout}${r.stderr}`);
+    if (onGrill) assert.match(r.stdout + r.stderr, /requirements\.md (has no valid requirements stage header|is result=\w[\w-]*, which --close does not close)/, `${label}: the header reason, the view being the grill`);
+    // else: the checker moves past the stage, so the refusal is the view check's (not the header's), and exit 3 is what this label asserts.
+    assert.equal(treeOf(root), before, `${label}: no file changed`);
+    assert.equal(existsSync(recFile(root)), false, `${label}: no run record`);
+  }
+});
+
+// Invariant (AC-3, pure): closeRequirementsHeader rewrites only line 1 of a pending requirements header (a `\r` ending it kept), returns a passed header's own string, and throws a LoopUsageError ending `nothing was written or run` for every other header.
+// Layer: change-loop.mjs#closeRequirementsHeader, pure. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header', () => {
+  const close = changeLoopModule.closeRequirementsHeader;
+  const sha = 'abc1234';
+  const crlf = close('<!-- devkit-stage requirements result=pending attempt=3 commit=none -->\r\n# requirements\r\n\r\nbody\r\n', sha);
+  assert.deepEqual(crlf, { text: `<!-- devkit-stage requirements result=passed attempt=3 commit=${sha} -->\r\n# requirements\r\n\r\nbody\r\n`, closed: true });
+  const alone = close('<!-- devkit-stage requirements result=pending attempt=1 commit=none -->', sha);
+  assert.deepEqual(alone, { text: `<!-- devkit-stage requirements result=passed attempt=1 commit=${sha} -->`, closed: true });
+  const passed = '<!-- devkit-stage requirements result=passed attempt=1 commit=none -->\n# requirements\n';
+  const kept = close(passed, sha);
+  assert.equal(kept.closed, false);
+  assert.equal(kept.text, passed);
+  for (const [label, text] of Object.entries({
+    failed: '<!-- devkit-stage requirements result=failed attempt=1 commit=none -->\n# requirements\n',
+    'not-applicable': '<!-- devkit-stage requirements result=not-applicable attempt=1 commit=none -->\n# requirements\n',
+    malformed: '<!-- devkit-stage requirements result=bogus attempt=1 commit=none -->\n# requirements\n',
+    'no header line': '# requirements\n\nbody\n',
+    'another stage': '<!-- devkit-stage proposal result=pending attempt=1 commit=none -->\n# proposal\n',
+  })) {
+    assert.throws(() => close(text, sha), (e) => e instanceof changeLoopModule.LoopUsageError && /nothing was written or run$/.test(e.message), label);
+  }
+});
+
+// Invariant (AC-4): --close is taken only with --gate grill; the other gates refuse it before any state is read, with nothing written, and the usage line names the flag.
+// Layer: change-loop.mjs#recordAnswer and USAGE through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close', () => {
+  const root = approvalPlan();
+  const before = treeOf(root);
+  for (const gate of ['approval', 'retro']) {
+    const r = step(root, ['record-answer', '--change', 'feat', '--gate', gate, '--answer', 'x', '--close']);
+    assert.equal(r.code, 3, gate);
+    assert.match(r.stdout + r.stderr, /record-answer takes --close only with --gate grill/, gate);
+    assert.equal(treeOf(root), before, `${gate}: no file changed`);
+    assert.equal(existsSync(recFile(root)), false, `${gate}: no run record`);
+  }
+  const u = main(['teleport', '--lang', 'en'], { cwd: tmpRoot(), env: cleanEnv });
+  assert.ok(JSON.parse(u.stdout).error.includes('[--source <text>] [--close]') || u.stderr.includes('[--source <text>] [--close]'));
 });

@@ -54,6 +54,7 @@ all, where the alternative is no marker.
    is listed once. The hold, its `why: refused-commit`, its place ahead of every step, its message and
    the rule that only the owner lifts it are those of ADR 0048, unchanged. The reading goes through
    the hooks' git seam and adds no import to `deliver-check.mjs`.
+   Amended by ADR 0048 (2026-12-08): the hold now lives in the Note of ADR 0048 dated 2026-12-08, where the disable-auto-merge step comes ahead of it for an open pull request with auto-merge on.
 4. **A stale fallback marker holds nothing**, as ADR 0048 decision 3 says of the first one; the loop
    never deletes either.
 

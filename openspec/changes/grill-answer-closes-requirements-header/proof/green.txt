@@ -1,0 +1,53 @@
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✔ change-loop compozy record-approval: it writes approval.md in the form of the ship-change row, and approvalState reads it back as ok (1630.831171ms)
+✔ change-loop compozy record-approval: words over 200 characters are cut, and a replaced approval raises the attempt (1642.75407ms)
+✔ change-loop compozy record-approval: refused while the readiness review is due, with approval.md absent or unchanged (3183.61934ms)
+✔ lite-plan-approval T9 record-approval: a flow 3 lite change gets approval.md with the plan digest and no readiness line, read back as ok by plan (5199.148716ms)
+✔ lite-plan-approval T9 record-approval: a project that names a release note gets its hash recorded beside the plan, and a replaced approval raises the attempt (1710.93126ms)
+✔ lite-plan-approval T9 record-answer: the owner's notes on a flow 3 lite plan are recorded and the planner revises from them (3179.328832ms)
+✔ lite-plan-approval T9 accept-decisions: a current plan approval accepts the listed records; no approval or a stale one refuses with the plan's reason and changes no file (82.637358ms)
+✔ change-loop compozy record-answer: a grill answer is appended while the grill is on, refused for another gate, and the record is kept (8434.970086ms)
+✔ change-loop compozy record-answer: a grill answer is refused while the view is the plan approval, and the notes of the approval are set (6500.595067ms)
+✔ change-loop compozy record-answer: the retro answer is set by applyAnswer, as the other two gates are (1.864006ms)
+✔ change-loop compozy record-mockup: approve writes the passed header, the approval section, and the record keeps the words (7277.773009ms)
+✔ change-loop compozy record-mockup: changes writes the failed header and the notes, the record keeps nothing, and the designer is handed the notes (3180.21966ms)
+✔ change-loop compozy record-mockup: words over 200 characters are cut, and an unknown decision is refused (1642.215826ms)
+✔ change-loop compozy record-mockup: refused while the view is the plan approval, and when mockup.md has no valid header (6916.600679ms)
+✔ change-loop compozy run-step: a command step runs the checker's argv in the root, and a success clears a recorded failure (3326.554673ms)
+✔ change-loop compozy run-step: a refused command changes no file, records its own reply as the failure and exits 1 (7071.278912ms)
+✔ change-loop compozy run-step: refused while the view is not a command, running nothing (1597.916431ms)
+✔ change-loop compozy run-step: a command with no JSON on a non-zero exit records the role-failed reply (111.702379ms)
+✔ change-loop compozy run-step: switch-script runs the script subcommand and exits 0 (3505.040825ms)
+✔ change-loop compozy run-gate: the gate runs part by part in the root and a green one ticks its task (3520.291515ms)
+✔ change-loop compozy run-gate: a red part exits 1 and ticks nothing, and it refuses when the view is not the gate (3541.944899ms)
+✔ change-loop compozy handed key: run-gate runs the gate and ticks its task when the record holds the key of the gate (3370.524064ms)
+✔ change-loop compozy handed key: a red run-gate still exits 1 with the part that failed and the output tail, and ticks nothing (3315.212645ms)
+✔ change-loop compozy handed key: confirm records the gate as handed, and run-gate then runs it, as the live run does (5245.32348ms)
+✔ change-loop compozy handed key: run-step runs the command of the step the record holds the key of (3400.553841ms)
+✔ change-loop compozy handed key: record-approval writes approval.md when the record holds the key of the approval (3327.579776ms)
+✔ change-loop compozy handed key: record-mockup writes mockup.md when the record holds the key of the mock-up (3485.113316ms)
+✔ change-loop compozy handed key: record-answer writes a grill answer when the record holds the key of the grill (3356.91947ms)
+✔ change-loop compozy handed key: record-answer writes the retro answers when the record holds the key of the retro (3624.071625ms)
+✔ change-loop compozy handed key: next --view compozy with the key of the gate and nothing changed is still blocked with no-progress (3291.443241ms)
+✔ change-loop compozy handed key: confirm still refuses a view that differs from the guarded one, and records nothing (3563.173459ms)
+✔ change-loop compozy retry: it clears the handed key and a recorded failure, and only those (14.659994ms)
+✔ change-loop compozy record steps: a change name that is not one, and a missing option, are usage errors that touch nothing (15.252631ms)
+✔ change-loop compozy usage: the usage line names every new subcommand (0.416571ms)
+✔ grill-answer-closes-requirements-header T1: --close turns a pending requirements header to passed with the same attempt and HEAD, keeps the rest, records the answer and leaves the grill (6678.72425ms)
+✔ grill-answer-closes-requirements-header T2: without --close a grill answer leaves requirements.md byte for byte and the view at the grill (5343.565695ms)
+✔ grill-answer-closes-requirements-header T3: --close on a passed header keeps requirements.md byte for byte, prints closed false and records the answer (3327.222476ms)
+✔ grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing (10096.463168ms)
+✔ grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header (1.158742ms)
+✔ grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close (20.441839ms)
+ℹ tests 40
+ℹ suites 0
+ℹ pass 40
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 134902.405706
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: pass 135.0s
+pass 135.0s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 40 tests, 40 pass, 0 fail, 135.0s, concurrency 3
