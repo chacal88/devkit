@@ -1,0 +1,19 @@
+# node plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en at 3aff8c71602cc018c19bab218ea6056d42893d71
+# The branch2 run of proof/timing-loaded.txt (option A, one read for the selected ids), from this worktree's root under /usr/bin/time -p,
+# with git and gh counted by a PATH shim (load 38 to 24). It replaces the file of the first rule (a state for every change); the base
+# line of that first run is kept in proof/base-probe-timeout.txt. Extracted by a scratch script from the run's saved stdout and call log.
+# The claims were not saved by the run (the call log holds the commands, not their output), so "selected" is read from the answer:
+# selected = the change carries a state (claimed by this machine or placed here); unselected = state null. The calls naming each
+# change in the call logs of base2 (the base run of the same pair) and branch2 show which changes the branch read a state for.
+changes: 5, selected (with state): n = 4, unselected (state null): 1
+board-read-fits-pane-limit: selected yes; keys id,where,icon,waitsForPlace,state (in order); state.change board-read-fits-pane-limit (= id), state.root null, stageResults 11; calls naming it: base2 179, branch2 340
+boarded-pr-body-ac-ids: selected no; keys id,where,icon,waitsForPlace,state (in order); state null; calls naming it: base2 7, branch2 7
+change-state-other-machine: selected yes; keys id,where,icon,waitsForPlace,state (in order); state.change change-state-other-machine (= id), state.root null, stageResults 10; calls naming it: base2 141, branch2 305
+status-waiting-row-text: selected yes; keys id,where,icon,waitsForPlace,state (in order); state.change status-waiting-row-text (= id), state.root null, stageResults 10; calls naming it: base2 33, branch2 61
+suite-slot-outside-a-run: selected yes; keys id,where,icon,waitsForPlace,state (in order); state.change suite-slot-outside-a-run (= id), state.root null, stageResults 10; calls naming it: base2 119, branch2 243
+check: every change has the keys id, where, icon, waitsForPlace, state in that order: yes
+check: each selected change has state.change equal to its id and state.root null: yes
+check: each unselected change has state null and no more calls naming it than in the base run: yes
+base2 (the base pack's run of the same pair, proof/timing-loaded.txt): 5 changes, keys of every change: id,where,icon,waitsForPlace; any state key: no
+# the timing script saved stdout and the call log, not the exit code; the stdout is the whole answer above, and the run exited 0 as the conductor recorded it
+# exit 0
