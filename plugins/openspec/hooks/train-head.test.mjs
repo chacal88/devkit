@@ -4,7 +4,7 @@
 // repositories on real git (ADR 0041 decision 5). Suite: this file. Every test name starts `train-head-gate `.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -540,6 +540,145 @@ test('train-head-gate H17 the cleanup keeps another run\'s registered worktree w
   assert.deepEqual([code, out.result, out.swept], [0, 'passed', []], JSON.stringify(out));
   assert.ok(registered(p).includes(other), registered(p).join('\n'));
   assert.deepEqual(readdirSync(p.scratch), [], 'no scratch folder stays');
+});
+
+// H20 to H25 pin one invariant: the step leaves no worktree of its own registered, even when `git worktree remove` fails and the folder
+// is deleted by hand. Layer: hooks/train-head.mjs on real git (ADR 0041 decision 5); suite: this file. Another run's registration
+// with a live owner stays (H17), and no case needs `git worktree prune`.
+
+// Another run's registration, as H17 leaves one: a live owner and a head folder that is gone. Its path.
+function liveOwnerGone(p) {
+  const folder = realpathSync(tmpFolder('devkit-train-head-'));
+  const other = join(folder, 'head');
+  git(p.t.main, 'worktree', 'add', '-q', '--detach', other, 'origin/main');
+  writeFileSync(join(folder, 'owner.pid'), `${process.pid}\n`);
+  rmSync(other, { recursive: true, force: true });
+  return other;
+}
+const adminOf = (p) => join(git(p.t.main, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'worktrees');
+const realHead = (wt) => join(realpathSync(dirname(wt)), 'head');
+
+test('train-head-gate H20 dropHead of a head whose removal fails leaves it unregistered, keeps another run\'s registration, and a path never registered changes nothing', (t) => {
+  realGit(t);
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha', { pr: false });
+  const wt = scratchHead();
+  joinOne(p, wt, entryOf(p, 'alpha'));
+  const head = realHead(wt);
+  git(p.t.main, 'worktree', 'lock', wt);
+  const other = liveOwnerGone(p);
+  assert.ok(registered(p).includes(head), registered(p).join('\n'));
+
+  assert.equal(dropHead(p.t.main, depEnv(p), wt), null);
+  assert.equal(existsSync(wt), false);
+  assert.ok(!registered(p).includes(head), registered(p).join('\n'));
+  assert.ok(registered(p).includes(other), registered(p).join('\n'));
+
+  const before = registered(p);
+  assert.equal(dropHead(p.t.main, depEnv(p), scratchHead()), null);
+  assert.deepEqual(registered(p), before);
+});
+
+test('train-head-gate H21 the step whose command locks its own worktree leaves it unregistered and another run\'s registration kept', (t) => {
+  realGit(t);
+  const p = noted({ config: configOf({ key: `    train_head: 'git worktree lock "$PWD"'\n` }) });
+  const other = liveOwnerGone(p);
+  const { code, out } = step(p);
+  assert.deepEqual([code, out.result], [0, 'passed'], JSON.stringify(out));
+  assert.deepEqual(headWorktrees(p), [other]);
+  assert.deepEqual(readdirSync(p.scratch), [], 'no scratch folder stays');
+});
+
+test('train-head-gate H22 sweepHeads of a dead run\'s locked head leaves it unregistered and keeps the registration of a live owner', (t) => {
+  realGit(t);
+  const p = noted();
+  const left = deadRunLeft(p);
+  git(p.t.main, 'worktree', 'lock', join(left, 'head'));
+  const other = liveOwnerGone(p);
+  assert.ok(registered(p).includes(join(left, 'head')), registered(p).join('\n'));
+
+  assert.deepEqual(sweepHeads(p.t.main, depEnv(p)), [join(left, 'head')]);
+  assert.equal(existsSync(left), false);
+  assert.ok(!registered(p).includes(join(left, 'head')), registered(p).join('\n'));
+  assert.ok(registered(p).includes(other), registered(p).join('\n'));
+});
+
+test('train-head-gate H23 a registration whose gitdir names another path is left as it was', (t) => {
+  realGit(t);
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha', { pr: false });
+  const wt = scratchHead();
+  joinOne(p, wt, entryOf(p, 'alpha'));
+  const head = realHead(wt);
+  git(p.t.main, 'worktree', 'lock', wt);
+  const entry = git(wt, 'rev-parse', '--absolute-git-dir');
+  const elsewhere = join(realpathSync(tmpFolder('devkit-train-else-')), 'head');
+  writeFileSync(join(entry, 'gitdir'), `${join(elsewhere, '.git')}\n`);
+  assert.ok(registered(p).includes(elsewhere) && !registered(p).includes(head), registered(p).join('\n'));
+
+  // A line is not a promise of `null` before the change (today's drop returns nothing), so the answer is read as "no reason given".
+  assert.equal(dropHead(p.t.main, depEnv(p), wt) ?? null, null);
+  assert.equal(existsSync(wt), false);
+  assert.equal(readFileSync(join(entry, 'gitdir'), 'utf8'), `${join(elsewhere, '.git')}\n`);
+  assert.ok(registered(p).includes(elsewhere), registered(p).join('\n'));
+});
+
+test('train-head-gate H24 an administrative folder that resolves outside the common dir is kept and reported, by dropHead and by the step', (t) => {
+  realGit(t);
+  const p = noted({ config: configOf({ key: `    train_head: 'git worktree lock "$PWD" && a=$(git rev-parse --absolute-git-dir) && mv "$a" "$OUTSIDE/admin" && ln -s "$OUTSIDE/admin" "$a"'\n` }) });
+  const outside = tmpFolder('devkit-train-outside-');
+  const admin = adminOf(p);
+
+  // (a) dropHead: the head is registered through a link, and the link and the folder it names stay.
+  const wt = scratchHead();
+  joinOne(p, wt, entryOf(p, 'alpha'));
+  const head = realHead(wt);
+  git(p.t.main, 'worktree', 'lock', wt);
+  const own = git(wt, 'rev-parse', '--absolute-git-dir');
+  mkdirSync(join(outside, 'a'));
+  renameSync(own, join(outside, 'a', 'admin'));
+  symlinkSync(join(outside, 'a', 'admin'), own);
+  assert.ok(registered(p).includes(head), registered(p).join('\n'));
+  const why = dropHead(p.t.main, depEnv(p), wt);
+  assert.match(why, /resolves outside/);
+  assert.ok(existsSync(join(outside, 'a', 'admin', 'gitdir')));
+  assert.equal(lstatSync(own).isSymbolicLink(), true);
+  assert.ok(registered(p).includes(head), registered(p).join('\n'));
+
+  // (b) the step: its command does the same to its own head; the answer stays passed and stderr says why the registration stays.
+  mkdirSync(join(outside, 'b'));
+  const { code, out, err } = step(p, { env: { OUTSIDE: join(outside, 'b') } });
+  assert.deepEqual([code, out.result], [0, 'passed'], JSON.stringify(out) + err);
+  assert.ok(err.includes(`train-head: kept the registration of ${out.worktree}: `), err);
+  assert.ok(existsSync(join(outside, 'b', 'admin', 'gitdir')));
+  for (const entry of readdirSync(admin)) {
+    const path = join(admin, entry);
+    if (lstatSync(path).isSymbolicLink()) rmSync(path);
+  }
+});
+
+test('train-head-gate H25 a head whose folder cannot be deleted keeps its registration and its administrative folder', (t) => {
+  realGit(t);
+  const p = project({ train: 'true' });
+  addChange(p, 'alpha', { pr: false });
+  const wt = scratchHead();
+  joinOne(p, wt, entryOf(p, 'alpha'));
+  const head = realHead(wt);
+  // Locked too: a forced removal of an unlocked worktree whose folder cannot be emptied drops its registration in git itself.
+  git(p.t.main, 'worktree', 'lock', wt);
+  const entry = git(wt, 'rev-parse', '--absolute-git-dir');
+  const locked = join(wt, 'locked');
+  mkdirSync(locked);
+  writeFileSync(join(locked, 'held'), 'held\n');
+  chmodSync(locked, 0o500);
+  try {
+    assert.throws(() => dropHead(p.t.main, depEnv(p), wt), /EACCES|EPERM|ENOTEMPTY/);
+    assert.equal(existsSync(wt), true);
+    assert.ok(registered(p).includes(head), registered(p).join('\n'));
+    assert.ok(existsSync(join(entry, 'gitdir')));
+  } finally {
+    chmodSync(locked, 0o700);
+  }
 });
 
 // Sets a SIGTERM handler that does nothing, writes its pid as WAIT does, then stays; it ends by itself after two minutes.
