@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Reusable Claude Code agents, skills and an OpenSpec-based workflow, split into packs you install per project.",
-    "version": "0.74.16"
+    "version": "0.74.17"
   },
   "plugins": [
     {
@@ -48,7 +48,7 @@
       "name": "devkit-panel",
       "source": "./plugins/panel",
       "description": "Read-only side panels in the Claude desktop app: every roadmap's board, the change this session runs with its stages, its stage detail and documents, and the commands that work, read from the devkit-openspec change state, the JSON board of every roadmap and the change's stage results. It starts no session and fills no prompt.",
-      "version": "0.8.0",
+      "version": "0.8.1",
       "category": "development"
     },
     {

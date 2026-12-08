@@ -1,0 +1,22 @@
+F1-0 an opening of 0 spaces opens equal
+F1-1 an opening of 1 spaces opens equal
+F1-2 an opening of 2 spaces opens equal
+F1-3 an opening of 3 spaces opens equal
+F2 an opening of 4 spaces opens nothing equal
+F3 a tab before the run opens nothing equal
+F4 a tilde run opens equal
+F5 a run of two opens nothing equal
+F6 a backtick opening whose info string holds a backtick opens nothing equal
+F7 a tilde opening with a backtick in its info string opens equal
+F8 a longer run of the same character closes equal
+F9 a shorter run does not close equal
+F10a a tilde run does not close a backtick fence equal
+F10b a backtick run does not close a tilde fence equal
+F11 a closing line with text after the run closes nothing equal
+F12 spaces and tabs after the closing run still close equal
+F13a a closing line of 3 spaces closes equal
+F13b a closing line of 4 spaces closes nothing equal
+F14 a fence that never closes runs to the end, a heading included equal
+F15 CRLF lines read as LF lines equal
+F16 the fence lines themselves are inside their block equal
+F17 a run that mixes the two characters opens nothing equal
