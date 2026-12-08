@@ -1,0 +1,18 @@
+$ node scripts/test-suite.mjs --own-files --direct && openspec validate --specs && openspec validate auto-merge-requirement-openspec-only --strict && python3 scripts/check.py
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 6 files, 501 tests, 501 pass, 0 fail, 83.7s, concurrency 3
+exit(suite)=0
+exit(validate --specs)=0
+Change 'auto-merge-requirement-openspec-only' is valid
+exit(change strict)=0
+36
+0
+all checks passed
+exit(check)=0
+(the two numbers after the change validation: strict --specs 'very long' warnings = 36 on base fa3f560d, other warnings = 0)
