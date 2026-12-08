@@ -120,7 +120,7 @@
 
 ## Round 70: follow-ups of refused-marker-unwritable
 - [x] refused-marker-bare-repo-test (after: refused-marker-unwritable) — found by the test-coverage review of refused-marker-unwritable (2026-12-07), a nit: `refusedCommits` shares one `git rev-parse` between `--git-common-dir` and `--show-toplevel`, so a failing `--show-toplevel` (a bare repository) also drops the common directory's marker, with no test. Test: in `plugins/openspec/hooks/refused-commit.test.mjs`, a bare repository with a marker in the common directory still holds the push, red when the shared call drops it.
-- [ ] refused-folder-not-staged (after: refused-marker-unwritable) — found by the code-quality review of refused-marker-unwritable (2026-12-07), a nit: `.claude/devkit-refused/` is not ignored and only the commit agent is told never to stage it, so another agent's `git add` could stage a marker. The folder is ignored or the guard refuses a staged path under it. Test: a staged path under it is refused, red when the rule is removed.
+- [x] refused-folder-not-staged (after: refused-marker-unwritable) — found by the code-quality review of refused-marker-unwritable (2026-12-07), a nit: `.claude/devkit-refused/` is not ignored and only the commit agent is told never to stage it, so another agent's `git add` could stage a marker. The folder is ignored or the guard refuses a staged path under it. Test: a staged path under it is refused, red when the rule is removed.
 
 ## Round 71: follow-ups of train-record-list-budget
 
