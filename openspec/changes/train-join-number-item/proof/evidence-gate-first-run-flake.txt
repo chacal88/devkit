@@ -1,0 +1,2 @@
+suite: 71 files, 4777 tests, 4776 pass, 1 fail, 449.1s, concurrency 10
+✖ board-read-fits-pane-limit U7: a read cut by its timeout is made again (625.54825ms)
