@@ -3426,13 +3426,37 @@ export function recordMockup(cwd, id, { decision, words, lang, env, openspec, gh
 
 const GATE_VIEW = { grill: 'grill', approval: 'approval', retro: 'retro-answers' };
 
-export function recordAnswer(cwd, id, { gate, answer, question, source, lang, env, openspec, gh } = {}) {
+// The text of requirements.md with its stage header closed: `result=pending` becomes `result=passed` (same attempt, `commit`), every other byte kept.
+// A header already passed keeps the text (`closed: false`); any other header, or none, refuses.
+export function closeRequirementsHeader(text, commit) {
+  const header = parseStageHeader(text);
+  if (!header || header.malformed || header.stage !== 'requirements') throw refusal('requirements.md has no valid requirements stage header');
+  if (header.result === 'passed') return { text, closed: false };
+  if (header.result !== 'pending') throw refusal(`requirements.md is result=${header.result}, which --close does not close`);
+  const lineEnd = text.indexOf('\n');
+  const first = lineEnd === -1 ? text : text.slice(0, lineEnd);
+  const rest = lineEnd === -1 ? '' : text.slice(lineEnd);
+  const cr = first.endsWith('\r') ? '\r' : '';
+  return { text: `<!-- devkit-stage requirements result=passed attempt=${header.attempt} commit=${commit} -->${cr}${rest}`, closed: true };
+}
+
+// With `close` (--gate grill only) the answer also closes the grill: the requirements.md header goes from pending to passed before the answer is recorded.
+export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh } = {}) {
   if (!Object.hasOwn(GATE_VIEW, gate)) throw new LoopUsageError(`record-answer needs --gate ${Object.keys(GATE_VIEW).join(', ')}`);
   if (!String(answer ?? '').trim()) throw new LoopUsageError('record-answer needs --answer');
   if (String(source ?? '') !== '' && gate !== 'grill') throw new LoopUsageError('record-answer takes --source only with --gate grill');
+  if (close && gate !== 'grill') throw new LoopUsageError('record-answer takes --close only with --gate grill');
   const st = stateFor(cwd, id, GATE_VIEW[gate], { env, lang, openspec, gh });
+  let done = null;
+  if (close) {
+    const file = join(changeFolder(st.action, id), 'requirements.md');
+    let current;
+    try { current = readFileSync(file, 'utf8'); } catch { throw refusal('requirements.md cannot be read'); }
+    done = closeRequirementsHeader(current, headOf(st.action.root));
+    if (done.closed) writeFileSync(file, done.text);
+  }
   updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
-  return { version: 1, change: id, recorded: gate };
+  return { version: 1, change: id, recorded: gate, ...(done ? { closed: done.closed } : {}) };
 }
 
 // Ticks the gate task `task` of tasks.md: `- [ ] <task> ...` becomes `- [x] <task> ...`.
@@ -3516,7 +3540,7 @@ const USAGE = 'usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--af
   + '| write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> '
   + '| next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> '
   + '| record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> '
-  + '| record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] --lang <l> | run-gate --change <id> --lang <l> '
+  + '| record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] [--close] --lang <l> | run-gate --change <id> --lang <l> '
   + '| record-outcome --change <id> --outcome <done|failure> --lang <l> | run-step --change <id> --lang <l> | compozy-retry --change <id>';
 
 function parseArgs(argv, { values = [], multi = [], flags = [] } = {}) {
@@ -3778,8 +3802,8 @@ function runCompozyStart(args, { env, cwd, stdin }) {
 }
 
 // `--change <id> [--lang <l>] <the options of the step>`: the shared parse of the confirm and record steps.
-function changeOptions(args, values) {
-  const opts = parseArgs(args, { values: ['--change', '--lang', ...values] });
+function changeOptions(args, values, flags = []) {
+  const opts = parseArgs(args, { values: ['--change', '--lang', ...values], flags });
   if (!opts.change || opts.positional.length) throw new LoopUsageError(USAGE);
   return opts;
 }
@@ -3808,9 +3832,9 @@ function runRecord(sub, args, { env, cwd, openspec, gh }) {
     return { code: 0, stdout: json(recordMockup(cwd, opts.change, { ...common, decision: opts.decision, words: opts.words, lang: opts.lang })), stderr: '' };
   }
   if (sub === 'record-answer') {
-    const opts = changeOptions(args, ['--gate', '--answer', '--question', '--source']);
+    const opts = changeOptions(args, ['--gate', '--answer', '--question', '--source'], ['--close']);
     if (opts.gate === undefined || opts.answer === undefined) throw new LoopUsageError(USAGE);
-    return { code: 0, stdout: json(recordAnswer(cwd, opts.change, { ...common, gate: opts.gate, answer: opts.answer, question: opts.question, source: opts.source, lang: opts.lang })), stderr: '' };
+    return { code: 0, stdout: json(recordAnswer(cwd, opts.change, { ...common, gate: opts.gate, answer: opts.answer, question: opts.question, source: opts.source, close: opts.close === true, lang: opts.lang })), stderr: '' };
   }
   if (sub === 'record-outcome') {
     const opts = changeOptions(args, ['--outcome']);
