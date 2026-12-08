@@ -1028,3 +1028,88 @@ test('delivery-train docs: the post-merge section and CONTRIBUTING say what a me
     ['no tag for the boarded versions', /the intermediate versions of the boarded changes get no tag/],
   ]) assert.match(contributing, re, `CONTRIBUTING names ${what}`);
 });
+
+// ---- train-join-number-item: the train's own-commit rule accepts the `- Number:` item the join wrote
+
+const NUMBER_NONE_ITEM = '- Number: none; this record follows the release-note rule, so the delivery\n  numbers it once, at the merge\n  - and rewrites its citations\n';
+const itemRecord = (heading, item) => `${heading}\n\n- Status: accepted\n${item}- Relies on: something\n\nBody of the record.\n`;
+const JOIN_ITEM = (number, id, suffix = '') => `- Number: ${number}, given by the delivery train at the join of change ${id}${suffix}\n`;
+// A noted train cut by hand (numberingTrain) whose boarded change `alpha` holds a record with the three-line `- Number: none` item and whose
+// join leaves the numbered record `docs/adr/0001-alpha.md` with `item` in its place (`original` is the item the unnumbered record held).
+function itemTrain(item, { original = NUMBER_NONE_ITEM } = {}) {
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', original) } });
+  return numberingTrain(p, 1, 'alpha', { writes: { [FIRST]: itemRecord('# ADR 0001: alpha', item) } });
+}
+
+// Invariant: the train's own-commit rule accepts the item the join wrote in a record it numbered; layer: trainCheck behind `--ci` after the
+// real numberRelease of the departure (the join runs on a detached HEAD, so no train suffix); suite: this file.
+test('train-join-number-item T30: the real departure writes the item for its number, without a suffix, and devkit-reviews passes', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', NUMBER_NONE_ITEM) } });
+  const out = departIn(p);
+  assert.equal(out.code, 0, JSON.stringify(out.out));
+  const wt = out.out.worktree;
+  const number = readdirSync(join(wt, 'docs/adr')).map((n) => /^(\d{4})-alpha\.md$/.exec(n)?.[1]).find(Boolean);
+  assert.ok(number, 'the train numbers alpha');
+  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha')));
+  const r = ciIn(wt, { head: 'train/1' });
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: the rename and the item given back are the whole edit (`release-edit`); layer: trainCheck behind `--ci`; suite: this file.
+test('train-join-number-item T31: a hand join that writes the item for the record\'s number passes', (t) => {
+  realGit(t);
+  const r = ciOf(itemTrain(JOIN_ITEM('0001', 'alpha')));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+test('train-join-number-item T32: the same item ending (train 1) on train 1 passes', (t) => {
+  realGit(t);
+  const r = ciOf(itemTrain(JOIN_ITEM('0001', 'alpha', ' (train 1)')));
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: the item beside a rewritten earlier citation is judged line by line (`join-citations`); layer: trainCheck behind `--ci`; suite: this file.
+test('train-join-number-item T33: the item beside a rewritten citation of the record passes', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  const quoted = (cite) => `\nIt was ${cite}.\n`;
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', NUMBER_NONE_ITEM) + quoted('ADR [alpha]') } });
+  const made = numberingTrain(p, 1, 'alpha', { writes: { [FIRST]: itemRecord('# ADR 0001: alpha', JOIN_ITEM('0001', 'alpha')) + quoted('ADR 0001') } });
+  const r = ciOf(made);
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: every other item text fails as before; layer: trainCheck behind `--ci`; suite: this file. One guard each.
+const itemRefused = (t, item, opts) => {
+  realGit(t);
+  const made = itemTrain(item, opts);
+  const r = ciOf(made);
+  assert.equal(r.code, 1, r.out + r.err);
+  assert.match(r.out, new RegExp(`${made.ranAt.slice(0, 7)} \\(chore\\(train\\): join [^\\n]*changes docs/adr/0001-alpha\\.md:`));
+};
+test('train-join-number-item T34: an item for another number than the record\'s is refused', (t) => {
+  itemRefused(t, JOIN_ITEM('0002', 'alpha'));
+});
+test('train-join-number-item T35: an item that names a change the train does not board is refused', (t) => {
+  itemRefused(t, JOIN_ITEM('0001', 'gamma'));
+});
+test('train-join-number-item T36: an item ending (train 5) on train 1 is refused', (t) => {
+  itemRefused(t, JOIN_ITEM('0001', 'alpha', ' (train 5)'));
+});
+test('train-join-number-item T37: the join\'s item over an unnumbered form with no none item is refused', (t) => {
+  itemRefused(t, JOIN_ITEM('0001', 'alpha'), { original: '- Number: 0099, drafted by hand\n' });
+});
+
+// Invariant: the change's own pull request check judges the commit as before; layer: releaseOnlyEdit with its default context against
+// the train's release-edit item; suite: this file.
+test('train-join-number-item T38: releaseOnlyEdit with its default context refuses the commit the train\'s release-edit item accepts', (t) => {
+  realGit(t);
+  const made = itemTrain(JOIN_ITEM('0001', 'alpha'));
+  const before = made.boarded[0].head;
+  const item = deliver.trainOwnAccepts(made.wt, { record: 'openspec/trains/1.md', releaseFile: 'plugins/a/.claude-plugin/plugin.json', changes: ['alpha'] }).find((i) => i.id === 'release-edit');
+  assert.equal(item.accepts(FIRST, before, made.ranAt), true, 'the train accepts it');
+  assert.equal(deliver.releaseOnlyEdit(made.wt, before, made.ranAt, FIRST), false, 'the branch\'s own check does not');
+});
