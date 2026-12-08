@@ -3,6 +3,7 @@
 - Status: accepted
 - Accepted by: the owner, on 2026-12-05, in the approval of the plan of change push-after-refused-commit (openspec/changes/push-after-refused-commit/approval.md)
 - Amended by ADR 0055 (0055-refused-marker-unwritable.md) (the owner, 2026-12-07: `Aceito a ADR e as edições na 0048`)
+- Amended by change refused-commit-auto-merge-on (the owner, 2026-12-08: `aprovo a emenda como proposta`)
 - Date: 2026-12-05
 - Change: push-after-refused-commit
 - Relies on: ADR 0010 (0010-openspec-as-the-harness.md), decision 3 (the loop's ends, each with its
@@ -15,6 +16,11 @@
   reason of decision 2 below comes. The rest of the record is unchanged.
 
 ## Context
+
+Note (refused-commit-auto-merge-on, 2026-12-08): decision 2's hold has one step ahead of it: while the
+pull request the loop judges (the change's, or the archive's after the merge) is open with
+auto-merge on, the next step is the existing `disable-auto-merge`, naming the refused commit; once
+it is off, the hold answers `blocked` as before. Decisions 1, 3 and 4 are unchanged.
 
 The change commit-trailer-block taught `devkit-core:commit-and-pr` to confirm, after its own commit,
 that git reads every trailer line the call asked for, and to answer `refused` when one is missing. Its
@@ -65,10 +71,11 @@ where it lives, when it holds, the step it uses and how the hold ends.
   tree it committed in still lives only in its reply, as before; the loop reads no marker, so its next
   step may push the refused commit (Accepted: declared in the plan's `## Workflow follow-up`; a roadmap
   line at the retro).
-- Negative (known limit): the hold stops only what the loop hands. An auto-merge already enabled on
-  the change's pull request stays on, ahead of `disable-auto-merge`, so GitHub can still merge the head
-  the pull request already has, without the refused commit (Accepted: declared in the plan's
-  `## Workflow follow-up`; a roadmap line at the retro).
+- Negative: the hold stops only what the loop hands, and an auto-merge already enabled on the pull
+  request the loop judges could let GitHub merge the head it already has (Mitigated: while the
+  commit is held and that pull request, the change's or the archive's, is open with auto-merge on,
+  the loop's first step is `disable-auto-merge`; a pull request whose auto-merge the checker does
+  not read, a change's in `pr` mode without a train, keeps the limit).
 - Negative: the core agent and the openspec loop now share a path and a file format; a change to
   either side is a change to both (Mitigated: one marker per full sha, one missing line per line,
   pinned by the tests of both sides).

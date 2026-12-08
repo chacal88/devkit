@@ -1,0 +1,122 @@
+# Mutations M1 to M7 (design.md, task 1.5)
+
+Each mutation applied alone to the code left by tasks 1.1 and 1.3, its test file run through `node scripts/test-suite.mjs` (TMPDIR=/var/tmp), the code restored after the run. Coverage: R-1 M1; R-2 M2, M3; R-3 M2, M3, M4; R-4 M1; R-5 M1, M2, M3, M5; R-6 M1; L-1 M6; L-2 M7. After the seven runs `git diff` on deliver-check.mjs and change-loop.mjs is the one tasks 1.1 and 1.3 left.
+
+## M1
+File: plugins/openspec/hooks/deliver-check.mjs
+Edit: delete the `if (open...)` branch
+  - if (open?.state === 'OPEN' && open.autoMerge === true) {
+  + (deleted)
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+Exit: 1
+suite: 1 files, 33 tests, 28 pass, 5 fail, 4.8s, concurrency 6
+Red tests:
+  - push-after-refused-commit T6 a refused commit is the first row of nextStep but for an open pull request's auto-merge: blocked, with why, the first sha and each commit with its missing lines
+  - refused-commit-auto-merge-on R-1 a held refused commit and the change pull request open with auto-merge on give disable-auto-merge with its number and the hold's fields
+  - refused-commit-auto-merge-on R-4 in a train project the refused rule answers before T1, with the refused reason
+  - refused-commit-auto-merge-on R-5 after the merge the archive pull request is the one judged: open with auto-merge on it is turned off, off or absent it stays blocked
+  - refused-commit-auto-merge-on R-6 collected: a refused commit above the pushed head of a merge-mode change whose pull request has auto-merge on gives disable-auto-merge, then blocked once it is off, and the marker is left as it was
+Restored: yes
+
+## M2
+File: plugins/openspec/hooks/deliver-check.mjs
+Edit: test `open?.autoMerge !== false` instead of `open?.state === 'OPEN' && open.autoMerge === true`
+  - if (open?.state === 'OPEN' && open.autoMerge === true) {
+  + if (open?.autoMerge !== false) {
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+Exit: 1
+suite: 1 files, 33 tests, 23 pass, 10 fail, 3.4s, concurrency 6
+Red tests:
+  - push-after-refused-commit T6 a refused commit is the first row of nextStep but for an open pull request's auto-merge: blocked, with why, the first sha and each commit with its missing lines
+  - push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected
+  - push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused
+  - push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it
+  - push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit
+  - refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it
+  - refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected
+  - refused-commit-auto-merge-on R-2 a held refused commit with auto-merge off, or with no pull request, stays blocked as before
+  - refused-commit-auto-merge-on R-3 a pull request that is not open, or whose auto-merge was not read, gives no disable-auto-merge
+  - refused-commit-auto-merge-on R-5 after the merge the archive pull request is the one judged: open with auto-merge on it is turned off, off or absent it stays blocked
+Restored: yes
+
+## M3
+File: plugins/openspec/hooks/deliver-check.mjs
+Edit: drop `open?.state === 'OPEN' && `
+  - if (open?.state === 'OPEN' && open.autoMerge === true) {
+  + if (open.autoMerge === true) {
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+Exit: 1
+suite: 1 files, 33 tests, 24 pass, 9 fail, 3.4s, concurrency 6
+Red tests:
+  - push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected
+  - push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused
+  - push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it
+  - push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit
+  - refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it
+  - refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected
+  - refused-commit-auto-merge-on R-2 a held refused commit with auto-merge off, or with no pull request, stays blocked as before
+  - refused-commit-auto-merge-on R-3 a pull request that is not open, or whose auto-merge was not read, gives no disable-auto-merge
+  - refused-commit-auto-merge-on R-5 after the merge the archive pull request is the one judged: open with auto-merge on it is turned off, off or absent it stays blocked
+Restored: yes
+
+## M4
+File: plugins/openspec/hooks/deliver-check.mjs
+Edit: `open.autoMerge !== false` in place of `open.autoMerge === true`
+  - if (open?.state === 'OPEN' && open.autoMerge === true) {
+  + if (open?.state === 'OPEN' && open.autoMerge !== false) {
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+Exit: 1
+suite: 1 files, 33 tests, 31 pass, 2 fail, 4.7s, concurrency 6
+Red tests:
+  - push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused
+  - refused-commit-auto-merge-on R-3 a pull request that is not open, or whose auto-merge was not read, gives no disable-auto-merge
+Restored: yes
+
+## M5
+File: plugins/openspec/hooks/deliver-check.mjs
+Edit: read `state.pr` only (`const open = state.pr`)
+  - const open = state.archive ? state.archive.pr : state.pr;
+  + const open = state.pr;
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+Exit: 1
+suite: 1 files, 33 tests, 32 pass, 1 fail, 3.7s, concurrency 6
+Red tests:
+  - refused-commit-auto-merge-on R-5 after the merge the archive pull request is the one judged: open with auto-merge on it is turned off, off or absent it stays blocked
+Restored: yes
+
+## M6
+File: plugins/openspec/hooks/change-loop.mjs
+Edit: drop `|| refusedOff`
+  - facts.row?.next?.forced || refusedOff ? null
+  + facts.row?.next?.forced ? null
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+Exit: 1
+suite: 1 files, 110 tests, 109 pass, 1 fail, 64.5s, concurrency 6
+Red tests:
+  - refused-commit-auto-merge-on L-1 a disable-auto-merge row held by a refused commit goes to the session ahead of a unit-tests stage, a place and the check of a merge
+Restored: yes
+
+## M7
+File: plugins/openspec/hooks/change-loop.mjs
+Edit: `refusedOff` keyed on the step alone
+  - facts.row?.next?.step === 'disable-auto-merge' && facts.row.next.why === 'refused-commit';
+  + facts.row?.next?.step === 'disable-auto-merge';
+Command: node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+Exit: 1
+suite: 1 files, 110 tests, 109 pass, 1 fail, 66.3s, concurrency 6
+Red tests:
+  - refused-commit-auto-merge-on L-2 a disable-auto-merge row with no why keeps its place behind a unit-tests stage
+Restored: yes
+
+## M8 (review round 1 fix, L-3)
+File: plugins/openspec/hooks/delivery-row.mjs
+Edit: `deliveryRow` drops the checker's `why` on a disable-auto-merge row
+  - if (d.report.next.step === 'disable-auto-merge') return { ...plain, ...info };
+  + if (d.report.next.step === 'disable-auto-merge') return { ...plain, next: { ...plain.next, why: undefined }, ...info };
+Command: TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+Exit: 1
+suite: 1 files, 114 tests, 113 pass, 1 fail, 63.3s, concurrency 6
+Red tests:
+  - refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+    actual: [ 'agent', 'unit-tests', 'unit-tests', undefined, 0 ], expected: [ 'session', 'disable-auto-merge', 'delivery', 12, 0 ]
+Restored: yes (git diff on delivery-row.mjs empty)
