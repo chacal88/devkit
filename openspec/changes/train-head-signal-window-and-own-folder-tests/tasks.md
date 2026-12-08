@@ -39,7 +39,7 @@ Rules for every task:
 
 ## 1. The signal window of onHead (AC-1)
 
-- [ ] 1.1 Test first, in `plugins/openspec/hooks/train-head.test.mjs`, one case right after the two H13 cases:
+- [x] 1.1 Test first, in `plugins/openspec/hooks/train-head.test.mjs`, one case right after the two H13 cases:
   `train-head-gate H13 a signal that arrives during the rev-parse of the joined head is seen before the spawn: the command never runs`.
   It calls `realGit(t)`, builds `noted({ command: 'touch $MARKER' })` with a marker under `tmpFolder(...)`, resolves the
   real git's absolute path once (`command -v git` through `sh`), and writes into a fresh `tmpFolder(...)` an executable
@@ -52,11 +52,11 @@ Rules for every task:
   with that folder first on `PATH`. It asserts `[code, out.result, out.signal]` equals `[143, 'interrupted', 'SIGTERM']`,
   that `err` holds no `train-head: running` line, that the marker does not exist, and `nothingLeft(p)`. Check: the new
   case fails on the base code (1.2) and passes after 1.3.
-- [ ] 1.2 Prove 1.1 red before the guard exists: run `node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs`
+- [x] 1.2 Prove 1.1 red before the guard exists: run `node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs`
   on the unguarded `onHead` and save the output under `proof/` (`ac1-red.txt`). Expected: the new case fails on the
   `train-head: running` assertion (the command was spawned before the signal was dispatched); every other case passes.
   Check: the saved file names the new case as the only failure.
-- [ ] 1.3 The guard, in `onHead` of `plugins/openspec/hooks/train-head.mjs`: after `report.numbered = numberedAt(...)`
+- [x] 1.3 The guard, in `onHead` of `plugins/openspec/hooks/train-head.mjs`: after `report.numbered = numberedAt(...)`
   and before the line that writes `train-head: running` to stderr, one turn of the event loop
   (`await new Promise((resolve) => { setImmediate(resolve); });`) and `if (signals.received) return interrupted();`,
   with a one-line comment that `rev-parse` and `numberedAt` are synchronous too. Then the mutation: remove those two lines
@@ -69,7 +69,7 @@ Rules for every task:
 
 ## 2. The own-folder cases of openspecOnlySince (AC-2, AC-3)
 
-- [ ] 2.1 In `plugins/openspec/hooks/train-head-gate.test.mjs`, right after `train-head-step-nits AC-4 T3`, one constant
+- [x] 2.1 In `plugins/openspec/hooks/train-head-gate.test.mjs`, right after `train-head-step-nits AC-4 T3`, one constant
   `OTHER_EVIDENCE = { 'openspec/changes/other/evidence.md': 'Commit: y\n' }` and two cases, one per variant (a test
   stops at its first failed assertion, so each variant's red shows only in a case of its own):
   `train-head-signal-window-and-own-folder-tests AC-2 T1 a failing row is set aside when the branch committed only another change's evidence.md`
@@ -78,14 +78,14 @@ Rules for every task:
   `train-head-signal-window-and-own-folder-tests AC-2 T2 the change's own evidence is dropped and another change's evidence.md still counts`
   (the same assertions on `failedAt(result, { ...OWN_EVIDENCE, ...OTHER_EVIDENCE })`). Check: both cases pass on the
   base code.
-- [ ] 2.2 Prove 2.1 red: in `openspecOnlySince` of `plugins/openspec/hooks/deliver-check.mjs`, temporarily drop every
+- [x] 2.2 Prove 2.1 red: in `openspecOnlySince` of `plugins/openspec/hooks/deliver-check.mjs`, temporarily drop every
   `evidence.md` and `proof/` path under `openspec/changes/` instead of only the change's own (the filter's `own` prefix
   replaced by `openspec/changes/` plus any folder), run
   `node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs`, save the output (`ac2-mutation.txt`
   under `proof/`), and restore the line. Expected: AC-2 T1 and T2 fail (the row reads as written), and
   `train-head-step-nits AC-4 T1` to T3 still pass. Check: the saved file names exactly those two cases as failing;
   `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` is empty after the restore.
-- [ ] 2.3 In the same file, after 2.1, an optional third parameter of `failedAt`, `{ base, branch }`, that replaces the
+- [x] 2.3 In the same file, after 2.1, an optional third parameter of `failedAt`, `{ base, branch }`, that replaces the
   shas of the `ran(B, F)` it writes and defaults to `B` and `F`, so every existing caller is unchanged; and two cases,
   one per variant:
   `train-head-signal-window-and-own-folder-tests AC-3 T3 a failing row whose recorded base does not resolve is read as written though only openspec/ changed`
@@ -94,7 +94,7 @@ Rules for every task:
   `train-head-signal-window-and-own-folder-tests AC-3 T4 a failing row whose recorded branch does not resolve is read as written though only openspec/ changed`
   (the same with `{ branch: 'deadbee' }`). Check: both cases pass on the base code; `train-head-step-nits AC-4` T1 to T3
   pass unedited.
-- [ ] 2.4 Prove 2.3 red: in `openspecOnlySince`, temporarily remove the line
+- [x] 2.4 Prove 2.3 red: in `openspecOnlySince`, temporarily remove the line
   `if (!resolvesAll(root, [baseSha, branchHead])) return false;`, run
   `node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs`, save the output (`ac3-mutation.txt`
   under `proof/`), and restore the line. Expected: AC-3 T3 fails on its assertion (the row is set aside `openspec-only`,
@@ -102,7 +102,7 @@ Rules for every task:
   the error the diff of a commit that does not resolve throws out of `tasksItem`; `evidence.md` copies each case's
   failure line from the saved file. Check: the saved file names AC-3 T3 and T4 as failing; `git diff origin/main --
   plugins/openspec/hooks/deliver-check.mjs` is empty after the restore.
-- [ ] 2.5 Confirm the negative of AC-2 stays pinned: `train-head-step-nits AC-4 T3` (the change's own evidence alone
+- [x] 2.5 Confirm the negative of AC-2 stays pinned: `train-head-step-nits AC-4 T3` (the change's own evidence alone
   keeps the row) is unedited (`git diff origin/main -- plugins/openspec/hooks/train-head-gate.test.mjs` shows only the
   four added cases, `OTHER_EVIDENCE` and the optional parameter of `failedAt`) and passes in the run of 2.2's mutation and
   in the restored run.
