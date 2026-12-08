@@ -3,3 +3,4 @@ created: 2026-12-08
 x-devkit-machine: avell
 x-devkit-version: 0.68.14
 x-devkit-flow: 3
+skip_specs: true
