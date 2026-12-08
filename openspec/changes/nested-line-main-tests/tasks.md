@@ -203,8 +203,8 @@ mode in a synthetic tree runs as T-17 of `selective-tests-by-map-2` (line 1699) 
   `proof/phase-3-mutations.txt` (AC-4, AC-5). Check: the M7 run exits 1 with T-4 failing on the whole-line
   assertion (the actual line reads `over 11`); the run with no mutation exits 0; `git diff --exit-code
   origin/main -- scripts/test-suite.mjs` exits 0.
-- [ ] 3.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-4, AC-5); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
-- [ ] 3.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1, AC-2, AC-3, AC-4, AC-5), the evidence gate, after the last merge of the base; its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
+- [x] 3.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-4, AC-5); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
+- [x] 3.5 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1, AC-2, AC-3, AC-4, AC-5), the evidence gate, after the last merge of the base; its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
 
 ## Workflow follow-up
 
