@@ -29,4 +29,4 @@ One line, `planner-grep-checks-and-gate-rows`, of the next free round (81, after
 ### Brief notes (memory)
 Proposal 4 is two notes in the session's memory; no repository file changes.
 - Answer: approved
-- Applied: no (memory scope, no repository file)
+- Applied: yes
