@@ -91,6 +91,10 @@ evidence or run its review again.
 ### Requirement: Auto-merge is never enabled on a boarded pull request
 In a train project, devkit SHALL never enable auto-merge on a change's own pull request or on an
 archive pull request, and SHALL disable it first where it finds it on.
+In a conducted run, a ready pull request whose every changed file is under `openspec/` boards no
+train and is exempt: it merges on its required checks as in a project with no train
+(`roadmap-conductor`, "A pull request of openspec files only boards no train"). Outside a conducted
+run the rule holds.
 
 #### Scenario: Auto-merge left on from before
 - **WHEN** a change of a train project has auto-merge on and every boarding item holds
@@ -103,6 +107,10 @@ archive pull request, and SHALL disable it first where it finds it on.
 #### Scenario: Auto-merge on an archive pull request
 - **WHEN** an archive pull request of a train project has auto-merge on and its retro answers and files pass
 - **THEN** the next step disables auto-merge, and the one after reports the archive boarded
+
+#### Scenario: An archive of openspec files only in a conducted run
+- **WHEN** an archive pull request whose every changed file is under `openspec/` is ready in a conducted run of a `trunk-auto` train project
+- **THEN** it is not boarded, and the next step enables auto-merge on it instead of disabling it
 
 ### Requirement: Boarding order is the order in which changes became boarded
 Changes SHALL board in the order they became boarded: a change by the commit time of the newest commit
