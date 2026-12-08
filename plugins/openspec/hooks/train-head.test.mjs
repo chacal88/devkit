@@ -686,6 +686,8 @@ test('train-head-gate H24 an administrative folder that resolves outside the com
 });
 
 test('train-head-gate H25 a head whose folder cannot be deleted keeps its registration and its administrative folder', (t) => {
+  // A folder of mode 0500 does not stop root from deleting it, so the premise of this test does not hold: the body does not run as root.
+  if (process.getuid() === 0) return t.diagnostic('H25 does not hold as root: a folder of mode 0500 does not stop root');
   realGit(t);
   const p = project({ train: 'true' });
   addChange(p, 'alpha', { pr: false });
