@@ -1,0 +1,5 @@
+T1 on the files without the S-1 paragraph (skill paragraph removed, nothing else)
+exit 1
+✖ plan-real-run-combined-outcomes AC-1 AC-2 AC-4 T1 the readiness skill asks a combined real run for each ordering rule (1.201375ms)
+✖ plan-real-run-combined-outcomes AC-1 AC-2 AC-4 T1 the readiness skill asks a combined real run for each ordering rule (1.201375ms)
+  AssertionError [ERR_ASSERTION]: plugins/core/skills/plan-readiness-review/SKILL.md names the definition

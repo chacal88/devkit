@@ -849,18 +849,16 @@ test('suite-socket-path AC-4 a TMPDIR of exactly the longest base keeps the run 
 });
 
 // ---------------------------------------------------------------- suite-tmpdir-nested-root: the nested run roots
-// Invariant: the bytes a nested run adds under a file's TMPDIR are the parts `start()` of this file and the nested script give it
+// Invariant: the nested numbers are the literals 36, 71 and 12 (11 from 101 files), and the nested base is the folder `start()` of this file gives
 // (the /devkit-b-XXXXXX base and the run root's name), so the longest real folder that leaves room for it is 12 bytes up to 100 files.
-// Layer: scripts/test-suite.mjs#nestedTmpLimit and its constants. Suite: test-suite.test.mjs.
+// Layer: scripts/test-suite.mjs#nestedTmpLimit, #runRootLimit and their constants. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file\'s own nested runs take', () => {
+  assert.equal(suiteScript.NESTED_RUN_ROOT_BYTES, 36, 'a nested run adds 36 bytes: /devkit-b-XXXXXX and /devkit-suite-XXXXXX');
+  assert.equal(suiteScript.runRootLimit(1), 71, 'the run root of one file takes at most 71 bytes');
   assert.equal(suiteScript.NESTED_BASE_BYTES, Buffer.byteLength('/' + basename(tmpFolder('devkit-b-'))));
   assert.equal(suiteScript.nestedTmpLimit(1), 12);
   assert.equal(suiteScript.nestedTmpLimit(100), 12);
   assert.equal(suiteScript.nestedTmpLimit(101), 11);
-  assert.equal(
-    suiteScript.nestedTmpLimit(1) + suiteScript.RUN_ROOT_NAME_BYTES + suiteScript.placeBytes(1) + suiteScript.NESTED_RUN_ROOT_BYTES,
-    suiteScript.runRootLimit(1),
-  );
 });
 
 // Invariant: the nested limit is in bytes and inclusive: 12 bytes fit, 13 do not, a non-ASCII byte counts as its bytes.
@@ -893,7 +891,8 @@ test('suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, 
   );
 });
 
-// Invariant: the warning is a print only: with a long TMPDIR and the nesting file it is printed once, and the exit code and the run root's
+// Invariant: the warning is a print only: with a long TMPDIR and the nesting file it is printed once, as the whole line (its bytes and the maximum
+// for the tree's 2 files), and the exit code and the run root's
 // base are those of a run without it; a selection without the nesting file prints none. Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else', async () => {
   const root = tree({ [`${HOOKS}/test-suite${TEST_EXT}`]: probe(), [`${HOOKS}/a${TEST_EXT}`]: probe() });
@@ -906,13 +905,90 @@ test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and
     assert.equal(first.code, 0, either(first));
     const lines = first.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
     assert.equal(lines.length, 1, first.stdout);
-    assert.ok(lines[0].startsWith(`nested run root: TMPDIR ${real} takes `), lines[0]);
+    assert.equal(
+      lines[0],
+      `nested run root: TMPDIR ${real} takes ${Buffer.byteLength(real)} bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer`,
+      lines[0],
+    );
     assert.deepEqual(runRootLines(first), []);
     assert.deepEqual(readdirSync(base), []);
     const second = await run(root, [`${HOOKS}/a${TEST_EXT}`], { base });
     assert.equal(second.code, 0, either(second));
     assert.equal(second.stdout.split('\n').some((line) => line.startsWith('nested run root: ')), false, second.stdout);
     assert.deepEqual(runRootLines(second), []);
+  } finally {
+    cleanup();
+  }
+});
+
+// Invariant: in the `--own-files` branch `main()` passes the selected files as `chosen` and the suite's file count as `fileCount`: the whole
+// line is printed once, with the maximum of 101 files, when the own file selects the nesting file, and none when it selects another.
+// Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
+test('nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another', async () => {
+  const NEST = 'plugins/openspec/hooks/test-suite.test.mjs';
+  const A = `${HOOKS}/a${TEST_EXT}`;
+  const NEST_MOD = `${HOOKS}/nest.mjs`;
+  const A_MOD = `${HOOKS}/mod-a.mjs`;
+  const FILL_MOD = `${HOOKS}/fill.mjs`;
+  const CHECK = `${HOOKS}/deliver-check.mjs`;
+  const fillers = Array.from({ length: 99 }, (_, n) => `${HOOKS}/f${String(n).padStart(2, '0')}${TEST_EXT}`);
+  const files = { [NEST]: probe(), [A]: probe(), [NEST_MOD]: 'export const x = 1;\n', [A_MOD]: 'export const x = 1;\n', [FILL_MOD]: 'export const x = 1;\n' };
+  for (const filler of fillers) files[filler] = probe();
+  files['scripts/test-map.json'] = JSON.stringify({ slow: [], shared: {}, files: { [NEST_MOD]: [NEST], [A_MOD]: [A], [FILL_MOD]: fillers, [CHECK]: [A] } });
+  const root = tree(files);
+  const { folder: base, cleanup } = exactTmp(30);
+  try {
+    const real = realpathSync(base);
+    assert.equal(suiteScript.suiteFiles(root).length, 101, 'the tree holds 101 suite files');
+    assert.ok(Buffer.byteLength(real) > 12, `this test needs a real TMPDIR over 12 bytes: ${real}`);
+    assert.equal(runParent(base, 101), real, 'the run root stays under the base');
+    const nestedLines = (out) => out.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
+    const selected = (out) => out.stdout.split('\n').filter((line) => line.startsWith('selected '));
+
+    commitOnBranch(root, { [NEST_MOD]: 'export const x = 2;\n' });
+    const first = await run(root, ['--own-files'], { base });
+    assert.equal(first.code, 0, either(first));
+    assert.deepEqual(selected(first), [`selected ${NEST} by ${NEST_MOD}`]);
+    assert.deepEqual(startLines(first), [NEST]);
+    assert.deepEqual(
+      nestedLines(first),
+      [`nested run root: TMPDIR ${real} takes ${Buffer.byteLength(real)} bytes, over 11, so the run roots ${NEST} makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer`],
+    );
+    assert.deepEqual(runRootLines(first), []);
+    assert.deepEqual(readdirSync(base), []);
+
+    gitIn(root, 'switch', '-q', '-c', 'feature-2', 'main');
+    commitOnBranch(root, { [A_MOD]: 'export const x = 2;\n' });
+    const second = await run(root, ['--own-files'], { base });
+    assert.equal(second.code, 0, either(second));
+    assert.deepEqual(selected(second), [`selected ${A} by ${A_MOD}`]);
+    assert.deepEqual(startLines(second), [A]);
+    assert.deepEqual(nestedLines(second), [], 'no nesting file selected, no line');
+  } finally {
+    cleanup();
+  }
+});
+
+// Invariant: `main()` measures the folder of the run root it made, not the TMPDIR it was given: a TMPDIR too long for the run root puts the run
+// root under the short folder, where the nested need fits, so no line is printed. Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
+test('nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line', async () => {
+  const NEST = 'plugins/openspec/hooks/test-suite.test.mjs';
+  const A = `${HOOKS}/a${TEST_EXT}`;
+  const root = tree({ [NEST]: probe(), [A]: probe() });
+  const { folder: base, cleanup } = exactTmp(60);
+  try {
+    const short = realpathSync('/tmp');
+    assert.equal(Buffer.byteLength(realpathSync(base)), 60, 'the base is 60 bytes, too long for the run root of 2 files');
+    assert.equal(runParent(base, 2), short, 'the run root falls back to the short folder');
+    assert.ok(Buffer.byteLength(short) <= 12, `this test needs the real /tmp within the nested limit of 12 bytes: ${short}`);
+    const out = await run(root, [], { base });
+    assert.equal(out.code, 0, either(out));
+    const lines = runRootLines(out);
+    assert.equal(lines.length, 1, out.stdout);
+    assert.ok(lines[0].startsWith(`run root: ${short}/devkit-suite-`), lines[0]);
+    assert.equal(out.stdout.split('\n').some((line) => line.startsWith('nested run root: ')), false, out.stdout);
+    assert.deepEqual(startLines(out).sort(), [A, NEST].sort());
+    assert.deepEqual(readdirSync(base), []);
   } finally {
     cleanup();
   }
@@ -2568,6 +2644,30 @@ test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its m
     assert.equal(selects([key], 'direct'), moved, `${key} selects it in the direct tier`);
   }
   assert.equal(selects([`${HOOKS}/test-fixtures.mjs`], 'full'), moved, 'test-fixtures.mjs selects it through S3 exactly when it is not slow');
+});
+
+// ---- test-map-adr-amendments: an amended ADR selects the test that reads its lines ----
+// Invariant: an edit of ADR 0017 selects the fast test that reads its `Amended by` lines, in both tiers; without the key it selects
+// none. Layer: the data of scripts/test-map.json, read through the pure selectTests and sharedUses of scripts/test-suite.mjs.
+// Suite: test-suite.
+const ADR_0017 = 'docs/adr/0017-a-change-state-is-derived-in-one-place.md';
+const ROADMAP_BOARD = `${HOOKS}/roadmap-board${TEST_EXT}`;
+
+test('test-map-adr-amendments AC-1 AC-2 AC-3 an edit of ADR 0017 selects roadmap-board.test.mjs in the full and the direct tier, and none without its key', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  const { map } = found;
+  const listed = suiteFiles(REPO_ROOT);
+  for (const tier of ['full', 'direct']) {
+    assert.deepEqual(realSelection(map, listed, [ADR_0017], tier), { kind: 'files', files: [{ file: ROADMAP_BOARD, by: [ADR_0017] }] }, `the ${tier} tier selects roadmap-board.test.mjs for ADR 0017`);
+  }
+  assert.deepEqual(map.files[ADR_0017], [ROADMAP_BOARD], 'the key lists roadmap-board.test.mjs and nothing else');
+  assert.equal(map.slow.includes(ROADMAP_BOARD), false, 'roadmap-board.test.mjs is not slow');
+  assert.ok(readFileSync(join(REPO_ROOT, ROADMAP_BOARD), 'utf8').includes('0017-a-change-state-is-derived-in-one-place.md'), 'the listed test reads the ADR');
+  const without = { ...map, files: Object.fromEntries(Object.entries(map.files).filter(([key]) => key !== ADR_0017)) };
+  for (const tier of ['full', 'direct']) {
+    assert.deepEqual(realSelection(without, listed, [ADR_0017], tier), { kind: 'none', count: 1 }, `without the key the ${tier} tier selects no test`);
+  }
 });
 
 // ---- fast-suite: where the gates run (D-16) ----
