@@ -69,7 +69,7 @@ const stateOf = (id: string, state = 'running', fields: Record<string, unknown> 
 const ok = (stdout: string): Run => ({ exitCode: 0, stdout, stderr: '' })
 const timedOut = (ms = READ_LIMIT_MS): Answer => ({ reject: `timed out after ${ms} ms` })
 /** A board of version 1 whose roadmaps hold these in-progress lines (and, when given, ready and stuck ones). */
-const boardWith = (roadmaps: { name: string; inProgress?: { id: string; machine?: string }[]; ready?: string[]; stuck?: string[]; archived?: number; total?: number }[]): string =>
+const boardWith = (roadmaps: { name: string; inProgress?: { id: string; machine?: string; state?: unknown }[]; ready?: string[]; stuck?: string[]; archived?: number; total?: number }[]): string =>
   JSON.stringify({
     version: 1,
     roadmaps: roadmaps.map(r => ({
@@ -80,7 +80,7 @@ const boardWith = (roadmaps: { name: string; inProgress?: { id: string; machine?
       places: null,
       rounds: [],
       groups: {
-        inProgress: (r.inProgress ?? []).map(l => ({ id: l.id, machine: l.machine ?? null, phases: null })),
+        inProgress: (r.inProgress ?? []).map(l => ({ id: l.id, machine: l.machine ?? null, phases: null, ...(l.state !== undefined ? { state: l.state } : {}) })),
         ready: (r.ready ?? []).map(id => ({ id })),
         waiting: [],
         stuck: (r.stuck ?? []).map(id => ({ id, reason: 'a step of the archive failed' })),
@@ -108,7 +108,8 @@ const rowStateOf = (answer: Answer): unknown => {
 }
 /**
  * The board answer as the pane gets it (D-22): each in-progress row of this clone carries the entry `w.state(id)` gives at the run, a
- * row on another machine `state: null`. An answer that did not run or is not a JSON board is given as it is.
+ * row on another machine the state the board gave it (the entry its machine answered), else `state: null` (change-state-other-machine).
+ * An answer that did not run or is not a JSON board is given as it is.
  */
 const filledBoard = (board: Answer, state: (id: string) => Answer): Answer => {
   if ('reject' in board || board.exitCode !== 0) return board
@@ -121,7 +122,7 @@ const filledBoard = (board: Answer, state: (id: string) => Answer): Answer => {
   const roadmaps = typeof parsed === 'object' && parsed !== null ? (parsed as { roadmaps?: unknown }).roadmaps : undefined
   if (!Array.isArray(roadmaps)) return board
   for (const r of roadmaps as { groups?: { inProgress?: { id: string; machine: string | null; state?: unknown }[] } }[]) {
-    for (const row of r.groups?.inProgress ?? []) row.state = row.machine === null ? rowStateOf(state(row.id)) : null
+    for (const row of r.groups?.inProgress ?? []) row.state = row.machine === null ? rowStateOf(state(row.id)) : (row.state ?? null)
   }
   return { ...board, stdout: JSON.stringify(parsed) }
 }
@@ -1319,6 +1320,24 @@ test('D-6 a line open on another machine has no press; a line of this clone has 
   await ui.unmount()
 })
 
+test('change-state-other-machine AC-5 AC-6 the pane draws a remote row\'s state without a state read, no press, and the Now box and the band count nothing waiting', async ($, on) => {
+  const w = world(on)
+  const remote = rowStateOf(ok(stateOf('s', 'waiting-for-owner', { root: null })))
+  w.board = ok(boardWith([{ name: 'default', inProgress: [{ id: 'a' }, { id: 's', machine: 'avell', state: remote }] }]))
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).not.toContain('s')
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  expect(await ui.find({ key: 'open:s' })).toBeUndefined()
+  await ui.unmount()
+  const text = await statusLines($, 'roadmap')
+  expect(text).toContain('  aberta em avell · implementation · você age')
+  expect(text).toContain('Nada espera a sua aprovação')
+  expect((await bandLines($))[0]).toContain('nada espera você')
+  expect(await bandGlyphColor($)).toBe(MOCK.done)
+})
+
 test('D-11 #3 the band\'s button opens the pane when it is closed and leaves it open when it is open, and does nothing else', async ($, on) => {
   const w = world(on)
   await start($)
@@ -2266,6 +2285,24 @@ test('outside P-10 in English an outside row\'s state is drawn from the board an
   expect(stateIds(w)).not.toContain('loose')
   const text = await statusLines($, 'roadmap')
   expect(between(text, 'Outside the roadmaps · 2', '').slice(0, 3)).toEqual(['Unfinished changes that no roadmap lists', '◐ loose · 1 of 2 stages ›', '  implementation · Claude acts'])
+})
+
+test('change-state-other-machine AC-5 the pane draws an outside row on avell from its state with no state read and no press', async ($, on) => {
+  const w = world(on)
+  const board = JSON.parse(LOOSE_BOARD) as { outside: { id: string; state: unknown }[] }
+  const row = board.outside.find(o => o.id === 's')
+  if (row === undefined) throw new Error('no outside row s')
+  row.state = rowStateOf(ok(stateOf('s', 'running', { root: null })))
+  w.board = ok(JSON.stringify(board))
+  await start($)
+  await openPane($, w)
+  expect(stateIds(w)).not.toContain('s')
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  expect(await ui.find({ key: 'change:s' })).toBeUndefined()
+  expect(await ui.find({ key: 'open:s' })).toBeUndefined()
+  await ui.unmount()
+  const text = await statusLines($, 'roadmap')
+  expect(between(text, 'Fora dos roadmaps · 2', '')).toContain('  aberta em avell · implementation · Claude age')
 })
 
 test('outside P-9 a press on an outside line in the pane shows its change panel and runs no session', async ($, on) => {
