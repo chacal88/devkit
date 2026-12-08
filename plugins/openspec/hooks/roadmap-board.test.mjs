@@ -653,8 +653,9 @@ test('T-22 status prints the alpha change in its state\'s block naming alpha, an
 // ---------------------------------------------------------------- T-23 to T-26: the state entry on the in-progress rows (D-22)
 
 // Invariant: each in-progress row of this clone carries its change's state entry, the object the state command prints for it, built by the
-// one `stateEntryOf` from the action and the run facts the board already holds; a row with no readable action and a row open on another
-// machine carry `state: null`; every in-progress row has the keys id, machine, phases and state. Layer: change-loop.mjs#stateEntryOf, and
+// one `stateEntryOf` from the action and the run facts the board already holds; a row with no readable action carries `state: null`, and a row
+// open on another machine carries its machine's answer less `stageResults` (`root` null), `state: null` without one (change-state-other-machine);
+// every in-progress row has the keys id, machine, phases and state. Layer: change-loop.mjs#stateEntryOf, and
 // roadmap-loop.mjs#boardJsonOf (pure) and `status --board` through #main beside change-loop.mjs `state --change` (on `roundRepo`
 // repositories). Suite: roadmap-board.
 
@@ -819,6 +820,86 @@ test('T-25 an in-progress row open on another machine carries state null, even w
   const f = machinesWorld();
   const g = jsonOf({ ...f, actions: { ...f.actions, bbb: agentAct('bbb') } }, MACHINE_LINES).groups;
   assert.deepEqual(g.inProgress.filter((r) => r.machine !== null).map((r) => [r.id, r.state]), [['bbb', null], ['ccc', null]]);
+});
+
+// change-state-other-machine (D-2): a row open on another machine carries the entry its machine's probe answered for the change, less
+// `stageResults`, with `root` null; null when the machine did not answer, did not list the change or printed no state.
+const stageResultsOf = [{ stage: 'requirements', result: 'passed' }];
+// `machinesWorld()` with an action for `bbb` (as T-25) and `bbb`'s answer carrying `state`.
+const worldAnswering = (state) => {
+  const f = machinesWorld();
+  return { ...f, actions: { ...f.actions, bbb: agentAct('bbb') }, machines: f.machines.map((m) => ({ ...m, changes: m.changes.map((c) => (c.id === 'bbb' ? { ...c, state } : c)) })) };
+};
+const remoteRows = (f) => jsonOf(f, MACHINE_LINES).groups.inProgress.filter((r) => r.machine !== null);
+
+test('change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe\'s order', () => {
+  const probed = entryOf(worldAnswering(null), 'bbb');
+  const g = worldAnswering({ ...probed, root: '/x/bbb', stageResults: stageResultsOf });
+  const row = remoteRows(g).find((r) => r.id === 'bbb');
+  assert.deepEqual(row.state, { ...probed, root: null });
+  assert.deepEqual(Object.keys(row.state), Object.keys(probed));
+  assert.equal(Object.hasOwn(row.state, 'stageResults'), false);
+  assert.deepEqual(remoteRows(g).find((r) => r.id === 'ccc').state, null, 'ccc is not in the answer');
+});
+
+test('change-state-other-machine AC-3 a remote row of a machine that did not answer carries state null', () => {
+  const f = worldAnswering({ ...entryOf(worldAnswering(null), 'bbb') });
+  const silent = { ...f, machines: f.machines.map((m) => ({ ...m, answered: false, changes: [] })) };
+  assert.deepEqual(remoteRows(silent).map((r) => [r.id, r.state]), [['bbb', null], ['ccc', null]]);
+});
+
+test('change-state-other-machine AC-3 a remote row whose machine\'s answer has no state key carries state null', () => {
+  assert.deepEqual(remoteRows(machinesWorld()).map((r) => [r.id, r.state]), [['bbb', null], ['ccc', null]]);
+});
+
+test('change-state-other-machine AC-3 a state null, a string or an array in the answer reads null', () => {
+  for (const bad of [null, 'running', ['running'], 7]) {
+    assert.equal(remoteRows(worldAnswering(bad)).find((r) => r.id === 'bbb').state, null, JSON.stringify(bad));
+  }
+});
+
+test('change-state-other-machine AC-3 a remote row its machine\'s answer does not list carries state null', () => {
+  const probed = entryOf(worldAnswering(null), 'bbb');
+  assert.equal(remoteRows(worldAnswering({ ...probed, root: '/x/bbb' })).find((r) => r.id === 'ccc').state, null);
+});
+
+test('change-state-other-machine AC-3 AC-4 a state in the answer changes neither the text board nor the row of this clone', () => {
+  const probed = entryOf(worldAnswering(null), 'bbb');
+  const withState = worldAnswering({ ...probed, root: '/x/bbb', stageResults: stageResultsOf });
+  const without = worldAnswering(undefined);
+  assert.equal(RL.boardOf(withState), RL.boardOf(without));
+  for (const f of [withState, without]) {
+    assert.deepEqual(jsonOf(f, MACHINE_LINES).groups.inProgress.find((r) => r.id === 'aaa').state, entryOf(f, 'aaa'));
+  }
+});
+
+test('change-state-other-machine rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf', () => {
+  const probed = entryOf(worldAnswering(null), 'bbb');
+  const f = withStateFacts(worldAnswering({ ...probed, root: '/x/bbb', stageResults: stageResultsOf }));
+  assert.deepEqual(RL.rowStateOf(f, { id: 'aaa', machine: null }, 'en'), CL.stateEntryOf(f.actions.aaa, f.stateFacts.aaa, { lang: 'en' }));
+  assert.equal(RL.rowStateOf(f, { id: 'zzz', machine: null }, 'en'), null, 'no action and no facts');
+  assert.deepEqual(RL.rowStateOf(f, { id: 'bbb', machine: 'avell' }, 'en'), RL.remoteStateOf(f, 'avell', 'bbb'));
+  assert.deepEqual(RL.remoteStateOf(f, 'avell', 'bbb'), { ...probed, root: null });
+});
+
+test('change-state-other-machine rowStateOf reads the facts given as local instead of f\'s', () => {
+  const f = withStateFacts(plainWorld());
+  const local = outsideFactsOf('off');
+  assert.notEqual(RL.rowStateOf(f, { id: 'a', machine: null }, 'en'), null, 'a is in f\'s facts');
+  assert.equal(RL.rowStateOf(f, { id: 'a', machine: null }, 'en', local), null, 'a is not in local');
+  assert.deepEqual(RL.rowStateOf(f, { id: 'off', machine: null }, 'en', local), outsideEntry('off'));
+  assert.equal(RL.rowStateOf(f, { id: 'off', machine: null }, 'en'), null, 'off is not in f\'s facts');
+});
+
+test('change-state-other-machine outsideJsonOf: a claim with no machine name takes the local branch and stays null', () => {
+  const answered = { ...outsideEntry('anon'), root: '/x/anon' };
+  const f = {
+    ...plainWorld(), outsideFacts: outsideFactsOf('off'),
+    machines: [{ name: 'avell', host: 'avell', folder: '/r', places: 2, answered: true, changes: [{ id: 'anon', where: 'x', icon: null, waitsForPlace: false, state: answered }, { id: 'other', where: 'x', icon: null, waitsForPlace: false, state: answered }] }],
+  };
+  assert.equal(RL.rowStateOf(f, { id: 'anon', machine: null }, 'en', f.outsideFacts), null);
+  const rows = RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: new Map([['anon', claimOf('anon', undefined)]]) });
+  assert.deepEqual(rows.find((r) => r.id === 'anon'), { id: 'anon', machine: null, phases: null, state: null });
 });
 
 test('T-26 stateEntryOf is the change id, changeState\'s fields, then the action\'s script, root, branch and stages (null when it lists none)', () => {
@@ -1103,7 +1184,7 @@ test('T-21 ADR 0017\'s header is amended by the coordination-panels record, afte
 
 // ---------------------------------------------------------------- T-27: the time of a state on the board (change-state-time D-5; AC-4, AC-7)
 // Invariant: an in-progress row's `state` is the state command's entry, so it carries `since` (the run-file record's time, null with none);
-// a row open on another machine keeps `state: null`; the text board reads no time, so it prints the same words with every record's `at`
+// a row open on another machine keeps `state: null` when its machine's answer carries none; the text board reads no time, so it prints the same words with every record's `at`
 // removed. Layer: `status --board` through roadmap-loop.mjs#main beside change-loop.mjs#main `state --change`, `boardJsonOf` and `boardOf`
 // (pure, on the worlds above). Suite: roadmap-board.
 
@@ -1378,4 +1459,18 @@ test('outside O-17 every roadmap\'s groups are the same with and without an unli
   assert.deepEqual(withIt.roadmaps, without.roadmaps);
   assert.deepEqual(without.outside, []);
   assert.deepEqual(withIt.outside.map((r) => r.id), ['loose']);
+});
+
+test('change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row\'s state by rowStateOf: a far row from its machine\'s answer, a far row with no answer or no machine null, an own row its outsideFacts entry', () => {
+  const answered = { ...outsideEntry('far'), root: '/x/far', stageResults: stageResultsOf };
+  const f = {
+    ...plainWorld(), outsideFacts: outsideFactsOf('off'),
+    machines: [{ name: 'avell', host: 'avell', folder: '/r', places: 2, answered: true, changes: [{ id: 'far', where: 'x', icon: null, waitsForPlace: false, state: answered }] }],
+  };
+  const remote = new Map([['far', claimOf('far', 'avell')], ['quiet', claimOf('quiet', 'avell')], ['anon', claimOf('anon', undefined)]]);
+  const rows = Object.fromEntries(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote }).map((r) => [r.id, r]));
+  assert.deepEqual(rows.far.state, { ...outsideEntry('far'), root: null });
+  assert.equal(rows.quiet.state, null, 'avell does not list quiet');
+  assert.equal(rows.anon.state, null, 'a claim with no machine name');
+  assert.deepEqual(rows.off.state, outsideEntry('off'), 'an own row keeps its outsideFacts entry');
 });
