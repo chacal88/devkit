@@ -13,7 +13,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import { render } from './change-loop.mjs';
 import {
   git, project, addChange, train, depEnv, departIn, roadmapOfIds, gitOf, showOn, addArchive, SUITE_COUNTER, recordOn, noScratch, reportingSuite,
-  trainWorktree, sectionOf, CONFLICT_BASE, mainEdits, taken, refsOf, recordFolder,
+  trainWorktree, sectionOf, CONFLICT_BASE, mainEdits, taken, refsOf, recordFolder, openTrain, updateWith, BASE_BREAKS,
 } from './delivery-train-fixtures.mjs';
 
 // ---------------------------------------------------------------- the failing tests a departure keeps (train-failure-record D-4, D-6, D-7)
@@ -446,5 +446,82 @@ test('train-failure-record AC-2 archive: an archive taken off red keeps its TAP 
   assert.equal(r.code, 0, JSON.stringify(r.out));
   assert.deepEqual([r.out.result, r.out.left.map((l) => [l.kind, l.id, l.why])], ['passed', [['archive', 'gamma', 'red']]]);
   assert.deepEqual(committed(p), ['openspec/trains/1.md', `openspec/trains/1/archive-gamma__${FLAT}.tap`]);
+  noScratch(p);
+});
+
+// ---------------------------------------------------------------- the suite's pass lines leave the tail (train-record-failures-first)
+
+// A suite that prints `lines`, one each, and fails with exit 1 when `when` (a shell condition) holds.
+const redPrinting = (lines, when = 'true') => scripted(`if ${when}; then`, `printf '%s\\n' ${lines.map((l) => `'${l}'`).join(' ')}`, 'exit 1', 'fi');
+const passLine = (n) => `pass 0.${n}s plugins/x/hooks/f${n}.test.mjs`;
+const FAIL_LINE = 'FAIL 1.2s plugins/x/hooks/beta.test.mjs';
+const SUITE_LINE = 'suite: 4 files, 4 tests, 3 pass, 1 fail';
+const manyLines = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => `line ${from + i}`);
+const passLines = (count) => Array.from({ length: count }, (_, i) => passLine(i + 1));
+const outputOf = (lines) => train.runSuite(tmpFolder('devkit-train-run-'), redPrinting(lines)).output;
+// What a red run prints around its pass lines, and the tail that must stay of it.
+const WITH_PASSES = ['beta is red', passLine(1), passLine(2), FAIL_LINE, passLine(3), SUITE_LINE];
+const KEPT_OF_THEM = ['beta is red', FAIL_LINE, SUITE_LINE].join('\n');
+
+// Invariant: the tail a red leaver keeps drops the runner's summary lines of passing files and keeps every other line. Layer: the
+// departure, real git. Suite: delivery-train-depart-failures.test.mjs.
+test('train-record-failures-first AC-1 a red leaver\'s tail drops the suite\'s pass lines and keeps its FAIL and suite: lines', () => {
+  const { p, text } = betaLeaves(redPrinting(WITH_PASSES, 'test -e src/beta.txt'));
+  const section = sectionOf(text, '## Failure of `beta`').trimEnd();
+  assert.ok(!/^pass \d/m.test(section), section);
+  assert.ok(section.includes(FAIL_LINE) && section.includes(SUITE_LINE), section);
+  assert.equal(section, tailOnly(KEPT_OF_THEM));
+  assert.equal(recordOn(p, 'train/1', 1).left[0].failure, KEPT_OF_THEM);
+});
+
+// Invariant: only the summary line of a passing file leaves the tail, the runner's other non-pass status stays. Layer: `runSuite`,
+// a unit. Suite: delivery-train-depart-failures.test.mjs.
+test('train-record-failures-first AC-1 LEFT: a LEFT summary line stays in the tail', () => {
+  const left = 'LEFT 2.0s plugins/x/hooks/g.test.mjs left: a handle stayed open';
+  const r = train.runSuite(tmpFolder('devkit-train-run-'), redPrinting([passLine(1), left, passLine(2), SUITE_LINE]));
+  assert.equal(r.ok, false);
+  assert.equal(r.output, [left, SUITE_LINE].join('\n'));
+});
+
+// Invariant: a line leaves the tail only when it has a summary `pass <seconds>s ` line's shape at its start. Layer: `runSuite`, a
+// unit. Suite: delivery-train-depart-failures.test.mjs.
+test('train-record-failures-first AC-2 a line that holds pass anywhere but a summary line\'s start stays in the tail', () => {
+  const stays = ['=== plugins/x/hooks/a.test.mjs: pass 0.3s', '# pass 12', 'ok 1 - pass the token', 'pass', 'pass 3 of 4 checks', 'pass 1.5s'];
+  const r = train.runSuite(tmpFolder('devkit-train-run-'), redPrinting([stays[0], stays[1], 'pass 0.3s a.test.mjs', ...stays.slice(2), SUITE_LINE]));
+  assert.equal(r.ok, false);
+  assert.equal(r.output, [...stays, SUITE_LINE].join('\n'));
+});
+
+// Invariant: the 80-line window counts the lines left once the pass lines are dropped. Layer: `runSuite`, a unit. Suite:
+// delivery-train-depart-failures.test.mjs.
+test('train-record-failures-first AC-3 the last 80 lines are counted once the pass lines are dropped', () => {
+  const run = (lastLine) => outputOf([...manyLines(1, lastLine), ...passLines(79), FAIL_LINE, SUITE_LINE]);
+  assert.equal(run(100), [...manyLines(23, 100), FAIL_LINE, SUITE_LINE].join('\n'), '102 lines left: the oldest 22 are out');
+  assert.equal(run(78), [...manyLines(1, 78), FAIL_LINE, SUITE_LINE].join('\n'), 'exactly 80 left: all kept');
+  assert.equal(run(79), [...manyLines(2, 79), FAIL_LINE, SUITE_LINE].join('\n'), '81 left: the oldest is out');
+});
+
+// Invariant: a run with no summary pass line keeps the tail it had before: its last 80 lines, trailing newlines dropped. Layer:
+// `runSuite`, a unit. Suite: delivery-train-depart-failures.test.mjs.
+test('train-record-failures-first AC-4 a run with no pass line keeps the tail it had', () => {
+  const printed = [...manyLines(1, 100), FAIL_LINE, SUITE_LINE, '', ''];
+  const oracle = `${printed.join('\n')}\n`.replace(/\n+$/, '').split('\n').slice(-80).join('\n');
+  const r = train.runSuite(tmpFolder('devkit-train-run-'), redPrinting(printed));
+  assert.equal(r.ok, false);
+  assert.equal(r.output, oracle);
+  assert.equal(oracle.split('\n').length, 80);
+});
+
+// Invariant: a red update records its run's section, and replies, with the tail the same filter made. Layer: `depart --update`,
+// real git and the simulated GitHub. Suite: delivery-train-depart-failures.test.mjs.
+test('train-record-failures-first AC-1 update: a red depart --update records and replies with the tail without the pass lines', () => {
+  const train1 = openTrain(['alpha'], { suite: redPrinting(['base broke', ...WITH_PASSES.slice(1)], 'test -e src/base-broke.txt'), red: [] });
+  const { p } = train1;
+  const tail = ['base broke', FAIL_LINE, SUITE_LINE].join('\n');
+  const r = updateWith(train1, BASE_BREAKS);
+  assert.equal(r.code, 2, JSON.stringify(r.out));
+  assert.equal(r.out.error, `the suite fails on train 1 after merging main; what broke is what main brought:\n${tail}`);
+  const head = `## Failure of run ${train1.runs + 1} after merging \`main\``;
+  assert.equal(sectionOf(trainText(p), head).trimEnd(), `${head}\n\n\`\`\`text\n${tail}\n\`\`\``);
   noScratch(p);
 });
