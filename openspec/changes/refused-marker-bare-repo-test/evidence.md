@@ -23,9 +23,9 @@ Change: `refused-marker-bare-repo-test` (devkit-lite script). First pass at the 
 
 | Gate | Command | Result |
 | --- | --- | --- |
-| 1.5 | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3` | pass: selected 21 test files (21 `selected` lines in `proof/gate-direct.txt`, no whole-suite line); `suite: 21 files, 1699 tests, 1699 pass, 0 fail, 220.4s, concurrency 3` |
+| 1.5 | `node scripts/test-suite.mjs --own-files --direct` | pass (run as `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files --direct`): selected 21 test files (21 `selected` lines in `proof/gate-direct.txt`, no whole-suite line); `suite: 21 files, 1699 tests, 1699 pass, 0 fail, 220.4s, concurrency 3` |
 | 1.5 | `python3 scripts/check.py` | pass: `all checks passed`, `check exit 0` (`proof/check-phase1.txt`) |
-| 2.2 | `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3` | pass: selected 66 test files (66 `selected` lines and 66 `pass` file lines in `proof/gate-evidence.txt`, no whole-suite line); `suite: 66 files, 4567 tests, 4567 pass, 0 fail, 1253.6s, concurrency 3`, `suite exit 0`; at `544fc996`, the evidence gate |
+| 2.2 | `node scripts/test-suite.mjs --own-files` | pass (run as `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files`): selected 66 test files (66 `selected` lines and 66 `pass` file lines in `proof/gate-evidence.txt`, no whole-suite line); `suite: 66 files, 4567 tests, 4567 pass, 0 fail, 1253.6s, concurrency 3`, `suite exit 0`; at `544fc996`, the evidence gate |
 | 2.2 | `python3 scripts/check.py` | pass: `all checks passed`, `check exit 0` (`proof/gate-evidence-checks.txt`) |
 | 2.2 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: `21 CompozyOS agents are up to date`, `gen-agents exit 0` (`proof/gate-evidence-checks.txt`) |
 | 2.2 | `python3 scripts/gen-catalog.py --check` | pass: `catalog exit 0` (`proof/gate-evidence-checks.txt`) |
