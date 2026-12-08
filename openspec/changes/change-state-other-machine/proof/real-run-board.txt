@@ -1,0 +1,55 @@
+# env TMPDIR=/var/tmp/ds node <scratchpad>/board-run.mjs <base pack> <stdout file> at 66ab76aef739680aa4e67ffd07739dd8ff264cdf
+# scratch script (outside the tree): design D-10 runs 1 to 5 through roadmap-loop.mjs main with an injected ssh; real git; <me> is this machine's name
+# (the base pack is the archive of plugins/openspec at 39087e63; run 1's board stdout is plugins/panel/hooks/fixtures/remote-run.ts with <me> written avel)
+# rows print: id, machine, phases, and the state's change, state, stage, root and number of keys (null: state null)
+## run 1: localSsh, the real probe piping the real status --json of the other clone
+ssh calls: [["<me>","state"]]
+row aaa: {"id":"aaa","machine":"<me>","phases":null,"state":{"change":"aaa","state":"waiting-for-owner","stage":"requirements","root":null,"keys":14}}
+row bbb: {"id":"bbb","machine":null,"phases":null,"state":{"change":"bbb","state":"waiting-for-owner","stage":"requirements","root":"/w/bbb","keys":14}}
+outside zzz: {"id":"zzz","machine":"<me>","phases":null,"state":{"change":"zzz","state":"waiting-for-owner","stage":"requirements","root":null,"keys":14}}
+state --change aaa (other clone): change=aaa state=waiting-for-owner stage=requirements stageResults=14
+state --change zzz (other clone): change=zzz state=waiting-for-owner stage=requirements stageResults=14
+deep-equal: row aaa state == entry of state --change aaa less stageResults, root null: yes
+deep-equal: outside zzz state == entry of state --change zzz less stageResults, root null: yes
+ssh calls of run 1 are one state call: yes
+other clone run 1 aaa keys: {"id":"aaa","where":"waiting for you at the requirements (grill)","icon":"❓","waitsForPlace":false}
+other clone run 1 zzz keys: {"id":"zzz","where":"waiting for you at the requirements (grill)","icon":"❓","waitsForPlace":false}
+## run 2: silentSsh
+ssh calls: []
+row aaa: {"id":"aaa","machine":"<me>","phases":null,"state":null}
+row bbb: {"id":"bbb","machine":null,"phases":null,"state":{"change":"bbb","state":"waiting-for-owner","stage":"requirements","root":"/w/bbb","keys":14}}
+outside zzz: {"id":"zzz","machine":"<me>","phases":null,"state":null}
+aaa and zzz state null, bbb row the same as run 1: yes
+## run 3: ssh running the base pack's probe (no state)
+ssh calls: [["<me>","state"]]
+row aaa: {"id":"aaa","machine":"<me>","phases":null,"state":null}
+row bbb: {"id":"bbb","machine":null,"phases":null,"state":{"change":"bbb","state":"waiting-for-owner","stage":"requirements","root":"/w/bbb","keys":14}}
+outside zzz: {"id":"zzz","machine":"<me>","phases":null,"state":null}
+aaa and zzz state null, bbb row the same as run 1: yes
+## run 4: localSsh after aaa .openspec.yaml is made a directory in the other clone
+ssh calls: [["<me>","state"]]
+row aaa: {"id":"aaa","machine":"<me>","phases":null,"state":null}
+row bbb: {"id":"bbb","machine":null,"phases":null,"state":{"change":"bbb","state":"waiting-for-owner","stage":"requirements","root":"/w/bbb","keys":14}}
+outside zzz: {"id":"zzz","machine":"<me>","phases":null,"state":null}
+aaa and zzz state null (one unreadable selected change nulls every state), bbb row the same as run 1: yes
+other clone status --json exit code: 0
+run 4 other keys equal run 1's, but aaa where empty and icon null: yes
+other clone aaa: {"id":"aaa","where":"","icon":null,"waitsForPlace":false,"state":null}
+other clone zzz: {"id":"zzz","where":"waiting for you at the requirements (grill)","icon":"❓","waitsForPlace":false,"state":null}
+## run 5: avel claims aaa and zzz, aaa held in the other clone's occupied, localSsh
+ssh calls: [["avel","state"]]
+row aaa: {"id":"aaa","machine":"avel","phases":null,"state":{"change":"aaa","state":"waiting-for-owner","stage":"requirements","root":null,"keys":14}}
+row bbb: null
+outside zzz: {"id":"zzz","machine":"avel","phases":null,"state":null}
+state --change aaa (other clone): change=aaa state=waiting-for-owner stage=requirements stageResults=14
+deep-equal: row aaa state == entry less stageResults, root null: yes
+outside zzz state null (another machine's claim): yes
+ℹ tests 0
+ℹ suites 0
+ℹ pass 0
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60967.830833
+# exit 0
