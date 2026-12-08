@@ -177,13 +177,13 @@ mode in a synthetic tree runs as T-17 of `selective-tests-by-map-2` (line 1699) 
 
 ## 2. main()-level tests of the --own-files branch and the fallback
 
-- [ ] 2.1 The test `nested-line-main-tests AC-2 T-1` of H-3 in `plugins/openspec/hooks/test-suite.test.mjs`
+- [x] 2.1 The test `nested-line-main-tests AC-2 T-1` of H-3 in `plugins/openspec/hooks/test-suite.test.mjs`
   (AC-2). Check: `node --test --test-name-pattern="^nested-line-main-tests AC-2 " plugins/openspec/hooks/test-suite.test.mjs`
   exits 0 with that one test passing.
-- [ ] 2.2 The test `nested-line-main-tests AC-3 T-2` of H-3 in `plugins/openspec/hooks/test-suite.test.mjs`
+- [x] 2.2 The test `nested-line-main-tests AC-3 T-2` of H-3 in `plugins/openspec/hooks/test-suite.test.mjs`
   (AC-3). Check: `node --test --test-name-pattern="^nested-line-main-tests AC-3 " plugins/openspec/hooks/test-suite.test.mjs`
   exits 0 with that one test passing.
-- [ ] 2.3 The M3, M4, M5 and M6 runs of the mutation table, each undone before the next, then one run
+- [x] 2.3 The M3, M4, M5 and M6 runs of the mutation table, each undone before the next, then one run
   with no mutation, all with the pattern `^nested-line-main-tests AC-[23] ` and saved in
   `proof/phase-2-mutations.txt` (AC-2, AC-3, AC-5). Check: M3, M4 and M5 runs exit 1 with AC-2 T-1 failing
   (M3 on run 2's no-line assertion, M4 on run 1's one-line assertion, M5 on the line's `over 11`); the M6

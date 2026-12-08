@@ -916,6 +916,79 @@ test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and
   }
 });
 
+// Invariant: in the `--own-files` branch `main()` passes the selected files as `chosen` and the suite's file count as `fileCount`: the whole
+// line is printed once, with the maximum of 101 files, when the own file selects the nesting file, and none when it selects another.
+// Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
+test('nested-line-main-tests AC-2 T-1 --own-files over 101 files prints the whole line once when the own file selects the nesting file, and none when it selects another', async () => {
+  const NEST = 'plugins/openspec/hooks/test-suite.test.mjs';
+  const A = `${HOOKS}/a${TEST_EXT}`;
+  const NEST_MOD = `${HOOKS}/nest.mjs`;
+  const A_MOD = `${HOOKS}/mod-a.mjs`;
+  const FILL_MOD = `${HOOKS}/fill.mjs`;
+  const CHECK = `${HOOKS}/deliver-check.mjs`;
+  const fillers = Array.from({ length: 99 }, (_, n) => `${HOOKS}/f${String(n).padStart(2, '0')}${TEST_EXT}`);
+  const files = { [NEST]: probe(), [A]: probe(), [NEST_MOD]: 'export const x = 1;\n', [A_MOD]: 'export const x = 1;\n', [FILL_MOD]: 'export const x = 1;\n' };
+  for (const filler of fillers) files[filler] = probe();
+  files['scripts/test-map.json'] = JSON.stringify({ slow: [], shared: {}, files: { [NEST_MOD]: [NEST], [A_MOD]: [A], [FILL_MOD]: fillers, [CHECK]: [A] } });
+  const root = tree(files);
+  const { folder: base, cleanup } = exactTmp(30);
+  try {
+    const real = realpathSync(base);
+    assert.equal(suiteScript.suiteFiles(root).length, 101, 'the tree holds 101 suite files');
+    assert.ok(Buffer.byteLength(real) > 12, `this test needs a real TMPDIR over 12 bytes: ${real}`);
+    assert.equal(runParent(base, 101), real, 'the run root stays under the base');
+    const nestedLines = (out) => out.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
+    const selected = (out) => out.stdout.split('\n').filter((line) => line.startsWith('selected '));
+
+    commitOnBranch(root, { [NEST_MOD]: 'export const x = 2;\n' });
+    const first = await run(root, ['--own-files'], { base });
+    assert.equal(first.code, 0, either(first));
+    assert.deepEqual(selected(first), [`selected ${NEST} by ${NEST_MOD}`]);
+    assert.deepEqual(startLines(first), [NEST]);
+    assert.deepEqual(
+      nestedLines(first),
+      [`nested run root: TMPDIR ${real} takes ${Buffer.byteLength(real)} bytes, over 11, so the run roots ${NEST} makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer`],
+    );
+    assert.deepEqual(runRootLines(first), []);
+    assert.deepEqual(readdirSync(base), []);
+
+    gitIn(root, 'switch', '-q', '-c', 'feature-2', 'main');
+    commitOnBranch(root, { [A_MOD]: 'export const x = 2;\n' });
+    const second = await run(root, ['--own-files'], { base });
+    assert.equal(second.code, 0, either(second));
+    assert.deepEqual(selected(second), [`selected ${A} by ${A_MOD}`]);
+    assert.deepEqual(startLines(second), [A]);
+    assert.deepEqual(nestedLines(second), [], 'no nesting file selected, no line');
+  } finally {
+    cleanup();
+  }
+});
+
+// Invariant: `main()` measures the folder of the run root it made, not the TMPDIR it was given: a TMPDIR too long for the run root puts the run
+// root under the short folder, where the nested need fits, so no line is printed. Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
+test('nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it under the short folder and prints no nested line', async () => {
+  const NEST = 'plugins/openspec/hooks/test-suite.test.mjs';
+  const A = `${HOOKS}/a${TEST_EXT}`;
+  const root = tree({ [NEST]: probe(), [A]: probe() });
+  const { folder: base, cleanup } = exactTmp(60);
+  try {
+    const short = realpathSync('/tmp');
+    assert.equal(Buffer.byteLength(realpathSync(base)), 60, 'the base is 60 bytes, too long for the run root of 2 files');
+    assert.equal(runParent(base, 2), short, 'the run root falls back to the short folder');
+    assert.ok(Buffer.byteLength(short) <= 12, `this test needs the real /tmp within the nested limit of 12 bytes: ${short}`);
+    const out = await run(root, [], { base });
+    assert.equal(out.code, 0, either(out));
+    const lines = runRootLines(out);
+    assert.equal(lines.length, 1, out.stdout);
+    assert.ok(lines[0].startsWith(`run root: ${short}/devkit-suite-`), lines[0]);
+    assert.equal(out.stdout.split('\n').some((line) => line.startsWith('nested run root: ')), false, out.stdout);
+    assert.deepEqual(startLines(out).sort(), [A, NEST].sort());
+    assert.deepEqual(readdirSync(base), []);
+  } finally {
+    cleanup();
+  }
+});
+
 // Invariant: CONTRIBUTING.md states the number the script computes and names the line. Layer: the text of CONTRIBUTING.md. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line', () => {
   const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
