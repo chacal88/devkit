@@ -114,8 +114,8 @@ rules), and the red run (a) is made on the merged base.
 
 ## 2. Validation
 
-- [ ] 2.1 Record the scope (AC-3); check: `git diff --name-only origin/main` lists only `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/refused-commit.test.mjs` and files under `openspec/changes/refused-marker-bare-repo-test/`, its output in an `evidence.md` row.
-- [ ] 2.2 Gate (the evidence gate): `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate refused-marker-bare-repo-test --type change --strict` (AC-1, AC-2, AC-3); each part its own `pass` row in `evidence.md`, the selective one with its `selected` lines and `suite:` line saved under `proof/`.
+- [x] 2.1 Record the scope (AC-3); check: `git diff --name-only origin/main` lists only `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/refused-commit.test.mjs` and files under `openspec/changes/refused-marker-bare-repo-test/`, its output in an `evidence.md` row.
+- [x] 2.2 Gate (the evidence gate): `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate refused-marker-bare-repo-test --type change --strict` (AC-1, AC-2, AC-3); each part its own `pass` row in `evidence.md`, the selective one with its `selected` lines and `suite:` line saved under `proof/`.
 
 ## Workflow follow-up
 
