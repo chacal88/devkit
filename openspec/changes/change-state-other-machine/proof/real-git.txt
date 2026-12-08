@@ -1,0 +1,11 @@
+# env TMPDIR=/var/tmp/ds DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 <file> at 38eb0041ca82d77d9181cebce1d02623a254d58f
+# <file> = plugins/openspec/hooks/roadmap-board.test.mjs
+suite: 1 files, 141 tests, 141 pass, 0 fail, 270.4s, concurrency 3
+# exit 0
+# <file> = plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+suite: 1 files, 59 tests, 59 pass, 0 fail, 160.0s, concurrency 3
+# exit 0
+# <file> = plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 284 tests, 284 pass, 0 fail, 248.4s, concurrency 3
+# exit 0
+# exit 0

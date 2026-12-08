@@ -1,0 +1,6 @@
+# <claude-bin> plugin test /var/tmp/ds/red-panel-model/panel (a copy of red-wt2/plugins/panel keeping model.test.tsx only) at a272fc01797ba825161e56bfa8b87b550fa9271c
+# test files copied from branch head 38eb0041ca82d77d9181cebce1d02623a254d58f
+ 134 pass
+ 0 fail
+Ran 134 tests across 1 file. [0.21s]
+# exit 0
