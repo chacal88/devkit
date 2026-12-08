@@ -1,0 +1,12 @@
+R1 detached: node release-merge.mjs --merge <feat head> --json, on main detached
+exit 0; adrs [{"from":"docs/adr/feat.md","to":"docs/adr/0002-feat.md"}]
+docs/adr/0002-feat.md:5:- Number: 0002, given by the delivery train at the join of change feat
+R1 on branch train/7: same join, same start
+exit 0; adrs [{"from":"docs/adr/feat.md","to":"docs/adr/0002-feat.md"}]
+docs/adr/0002-feat.md:5:- Number: 0002, given by the delivery train at the join of change feat (train 7)
+R2: head of branch `joined` (holds the detached join output) joined into a fresh train whose tip holds docs/adr/0002-other.md
+exit 0; adrs [{"from":"docs/adr/feat.md","to":"docs/adr/0003-feat.md"}]
+docs/adr/0003-feat.md:5:- Number: 0003, given by the delivery train at the join of change feat
+docs/adr/0002-other.md names feat: false
+the side's own commit 6cadd28 docs/adr/feat.md item equals the original: true
+docs/adr/feat.md@feat:5:- Number: none; this record follows the release-note rule, so the delivery
