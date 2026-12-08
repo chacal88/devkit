@@ -1,0 +1,333 @@
+TAP version 13
+# Subtest: constants: the check name, the workflow path, the ruleset name and the method fields (design D4)
+ok 1 - constants: the check name, the workflow path, the ruleset name and the method fields (design D4)
+  ---
+  duration_ms: 0.970833
+  type: 'test'
+  ...
+# Subtest: workflow (this repository): the job id is the check name, with no job name and no paths filter
+ok 2 - workflow (this repository): the job id is the check name, with no job name and no paths filter
+  ---
+  duration_ms: 0.59025
+  type: 'test'
+  ...
+# Subtest: workflow (this repository): pull_request only, never pull_request_target, read-only token
+ok 3 - workflow (this repository): pull_request only, never pull_request_target, read-only token
+  ---
+  duration_ms: 0.269333
+  type: 'test'
+  ...
+# Subtest: workflow (this repository): checks out the PR head with full history and runs Node 22
+ok 4 - workflow (this repository): checks out the PR head with full history and runs Node 22
+  ---
+  duration_ms: 0.191625
+  type: 'test'
+  ...
+# Subtest: workflow (the setup template): the job id is the check name, with no job name and no paths filter
+ok 5 - workflow (the setup template): the job id is the check name, with no job name and no paths filter
+  ---
+  duration_ms: 0.3005
+  type: 'test'
+  ...
+# Subtest: workflow (the setup template): pull_request only, never pull_request_target, read-only token
+ok 6 - workflow (the setup template): pull_request only, never pull_request_target, read-only token
+  ---
+  duration_ms: 0.15425
+  type: 'test'
+  ...
+# Subtest: workflow (the setup template): checks out the PR head with full history and runs Node 22
+ok 7 - workflow (the setup template): checks out the PR head with full history and runs Node 22
+  ---
+  duration_ms: 0.095416
+  type: 'test'
+  ...
+# Subtest: workflow (this repository): runs the checker from the checkout with --ci
+ok 8 - workflow (this repository): runs the checker from the checkout with --ci
+  ---
+  duration_ms: 0.090625
+  type: 'test'
+  ...
+# Subtest: workflow (the setup template): downloads the checker from chacal88/devkit/{{ref}} into $RUNNER_TEMP only and runs it from there
+ok 9 - workflow (the setup template): downloads the checker from chacal88/devkit/{{ref}} into $RUNNER_TEMP only and runs it from there
+  ---
+  duration_ms: 0.186125
+  type: 'test'
+  ...
+# Subtest: mergeSetup: all four facts met is ok, with the default branch and the exact gh calls (AC-6)
+ok 10 - mergeSetup: all four facts met is ok, with the default branch and the exact gh calls (AC-6)
+  ---
+  duration_ms: 427.631167
+  type: 'test'
+  ...
+# Subtest: mergeSetup: each fact missing alone is listed with its exact text and the /devkit setup pointer (AC-6)
+ok 11 - mergeSetup: each fact missing alone is listed with its exact text and the /devkit setup pointer (AC-6)
+  ---
+  duration_ms: 1757.551375
+  type: 'test'
+  ...
+# Subtest: mergeSetup: the merge method must be allowed, per method (AC-8)
+ok 12 - mergeSetup: the merge method must be allowed, per method (AC-8)
+  ---
+  duration_ms: 1404.571958
+  type: 'test'
+  ...
+# Subtest: mergeSetup: several facts missing are all listed, in the table order
+ok 13 - mergeSetup: several facts missing are all listed, in the table order
+  ---
+  duration_ms: 334.904709
+  type: 'test'
+  ...
+# Subtest: mergeSetup: classic branch protection naming devkit-reviews counts, by contexts or by checks[].context
+ok 14 - mergeSetup: classic branch protection naming devkit-reviews counts, by contexts or by checks[].context
+  ---
+  duration_ms: 1255.153417
+  type: 'test'
+  ...
+# Subtest: mergeSetup: classic protection answering 404 or 403 is "none", not an error
+ok 15 - mergeSetup: classic protection answering 404 or 403 is "none", not an error
+  ---
+  duration_ms: 966.691917
+  type: 'test'
+  ...
+# Subtest: mergeSetup: any other gh error fails closed as "cannot read the repository settings" (design D4)
+ok 16 - mergeSetup: any other gh error fails closed as "cannot read the repository settings" (design D4)
+  ---
+  duration_ms: 1473.788
+  type: 'test'
+  ...
+# Subtest: mergeSetup: gh missing from PATH fails closed
+ok 17 - mergeSetup: gh missing from PATH fails closed
+  ---
+  duration_ms: 137.296791
+  type: 'test'
+  ...
+# Subtest: merge-setup-at-base T1: the workflow only on origin/main answers atBase, with the same three gh calls
+ok 18 - merge-setup-at-base T1: the workflow only on origin/main answers atBase, with the same three gh calls
+  ---
+  duration_ms: 733.72525
+  type: 'test'
+  ...
+# Subtest: merge-setup-at-base T2: another fact missing beside the workflow gives no atBase
+ok 19 - merge-setup-at-base T2: another fact missing beside the workflow gives no atBase
+  ---
+  duration_ms: 989.423083
+  type: 'test'
+  ...
+# Subtest: merge-setup-at-base T3: each of the three other facts missing alone, with the workflow at HEAD, gives no atBase
+ok 20 - merge-setup-at-base T3: each of the three other facts missing alone, with the workflow at HEAD, gives no atBase
+  ---
+  duration_ms: 1160.2425
+  type: 'test'
+  ...
+# Subtest: merge-setup-at-base T4: no origin/main ref, or one without the workflow, gives no atBase
+ok 21 - merge-setup-at-base T4: no origin/main ref, or one without the workflow, gives no atBase
+  ---
+  duration_ms: 863.948666
+  type: 'test'
+  ...
+# Subtest: merge-setup-at-base T5: unreadable settings with the workflow only on origin/main keep today's failure
+ok 22 - merge-setup-at-base T5: unreadable settings with the workflow only on origin/main keep today's failure
+  ---
+  duration_ms: 458.450667
+  type: 'test'
+  ...
+# Subtest: requiredChecks: the rule and classic contexts of a branch, unique; an error object when gh fails
+ok 23 - requiredChecks: the rule and classic contexts of a branch, unique; an error object when gh fails
+  ---
+  duration_ms: 599.669209
+  type: 'test'
+  ...
+# Subtest: workflow (the setup template): deliver-check --ci and guard.mjs ci run from only the files the template downloads
+ok 24 - workflow (the setup template): deliver-check --ci and guard.mjs ci run from only the files the template downloads
+  ---
+  duration_ms: 588.390167
+  type: 'test'
+  ...
+# Subtest: release-note AC-9 boundary: deliver-check --ci and guard.mjs ci run from the three downloaded files for a noted change
+ok 25 - release-note AC-9 boundary: deliver-check --ci and guard.mjs ci run from the three downloaded files for a noted change
+  ---
+  duration_ms: 6170.856916
+  type: 'test'
+  ...
+# Subtest: merge-setup-at-base T12 deliver-check.mjs gives update-branch for a workflow only the base holds, run from the three downloaded files (AC-1, AC-7)
+ok 26 - merge-setup-at-base T12 deliver-check.mjs gives update-branch for a workflow only the base holds, run from the three downloaded files (AC-1, AC-7)
+  ---
+  duration_ms: 843.702125
+  type: 'test'
+  ...
+# Subtest: guard.mjs ci with deliver-check.mjs but without merge-setup.mjs fails closed naming the missing files
+ok 27 - guard.mjs ci with deliver-check.mjs but without merge-setup.mjs fails closed naming the missing files
+  ---
+  duration_ms: 200.678125
+  type: 'test'
+  ...
+# Subtest: gh-version 1: parseGhVersion reads only the first line
+ok 28 - gh-version 1: parseGhVersion reads only the first line
+  ---
+  duration_ms: 0.21425
+  type: 'test'
+  ...
+# Subtest: gh-version 2: parseGhVersion gives null for odd input
+ok 29 - gh-version 2: parseGhVersion gives null for odd input
+  ---
+  duration_ms: 0.070958
+  type: 'test'
+  ...
+# Subtest: gh-version 3: versionOlder compares numbers and the minimum is 2.50.0
+ok 30 - gh-version 3: versionOlder compares numbers and the minimum is 2.50.0
+  ---
+  duration_ms: 0.073792
+  type: 'test'
+  ...
+# Subtest: gh-version 4: ghVersion runs gh --version once and sorts the answer
+ok 31 - gh-version 4: ghVersion runs gh --version once and sorts the answer
+  ---
+  duration_ms: 0.173875
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U1: inside a scope a read-only call is made once
+ok 32 - board-read-fits-pane-limit U1: inside a scope a read-only call is made once
+  ---
+  duration_ms: 416.756916
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U2: the key is the directory, the arguments and the input
+ok 33 - board-read-fits-pane-limit U2: the key is the directory, the arguments and the input
+  ---
+  duration_ms: 448.019666
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U3: readOnlyGhCall accepts each read shape
+ok 34 - board-read-fits-pane-limit U3: readOnlyGhCall accepts each read shape
+  ---
+  duration_ms: 0.257166
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U4: readOnlyGhCall refuses every other shape, one case per guard
+ok 35 - board-read-fits-pane-limit U4: readOnlyGhCall refuses every other shape, one case per guard
+  ---
+  duration_ms: 0.096
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U5: in a scope a write and an unlisted option are made each time
+ok 36 - board-read-fits-pane-limit U5: in a scope a write and an unlisted option are made each time
+  ---
+  duration_ms: 329.909708
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U5b: a write answered with exit 0 is not remembered, each write shape
+ok 37 - board-read-fits-pane-limit U5b: a write answered with exit 0 is not remembered, each write shape
+  ---
+  duration_ms: 371.605875
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U6: a failed read is made again and returns the same failure
+ok 38 - board-read-fits-pane-limit U6: a failed read is made again and returns the same failure
+  ---
+  duration_ms: 351.837541
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U7: a read cut by its timeout is made again
+not ok 39 - board-read-fits-pane-limit U7: a read cut by its timeout is made again
+  ---
+  duration_ms: 775.794792
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-xNLWs5/train-95-run-1/plugins/openspec/hooks/merge-setup.test.mjs:534:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-xNLWs5/train-95-run-1/plugins/openspec/hooks/merge-setup.test.mjs:538:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: board-read-fits-pane-limit U8: a failure, then an answer, then the answer from the memo
+ok 40 - board-read-fits-pane-limit U8: a failure, then an answer, then the answer from the memo
+  ---
+  duration_ms: 282.337375
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U9: a failure does not touch another remembered read
+ok 41 - board-read-fits-pane-limit U9: a failure does not touch another remembered read
+  ---
+  duration_ms: 379.248417
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U10: outside a scope every call is made
+ok 42 - board-read-fits-pane-limit U10: outside a scope every call is made
+  ---
+  duration_ms: 375.51675
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U11: the scope opens, nests, returns and closes
+ok 43 - board-read-fits-pane-limit U11: the scope opens, nests, returns and closes
+  ---
+  duration_ms: 490.50825
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U12: clonewideGhCall names the four clone-wide classes and nothing else
+ok 44 - board-read-fits-pane-limit U12: clonewideGhCall names the four clone-wide classes and nothing else
+  ---
+  duration_ms: 0.411708
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U13: a repository route asked from two directories reaches gh once
+ok 45 - board-read-fits-pane-limit U13: a repository route asked from two directories reaches gh once
+  ---
+  duration_ms: 877.4895
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U14: a pull request list without --head asked from two directories reaches gh once
+ok 46 - board-read-fits-pane-limit U14: a pull request list without --head asked from two directories reaches gh once
+  ---
+  duration_ms: 475.075959
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U15: a numbered pull request view asked from two directories reaches gh once
+ok 47 - board-read-fits-pane-limit U15: a numbered pull request view asked from two directories reaches gh once
+  ---
+  duration_ms: 413.215459
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U16: numbered pull request checks asked from two directories reach gh once
+ok 48 - board-read-fits-pane-limit U16: numbered pull request checks asked from two directories reach gh once
+  ---
+  duration_ms: 517.920417
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U17: a pull request view with no number is asked once per directory
+ok 49 - board-read-fits-pane-limit U17: a pull request view with no number is asked once per directory
+  ---
+  duration_ms: 543.523291
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U18: a pull request list by head is asked once per directory
+ok 50 - board-read-fits-pane-limit U18: a pull request list by head is asked once per directory
+  ---
+  duration_ms: 755.184125
+  type: 'test'
+  ...
+# Subtest: board-read-fits-pane-limit U19: a GraphQL query and a call naming a repository are asked once per directory
+ok 51 - board-read-fits-pane-limit U19: a GraphQL query and a call naming a repository are asked once per directory
+  ---
+  duration_ms: 1029.435708
+  type: 'test'
+  ...
+1..51
+# tests 51
+# suites 0
+# pass 50
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 29305.97075
