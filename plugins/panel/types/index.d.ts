@@ -4,7 +4,7 @@
 
 // ---------------------------------------------------------------- the new pane (coordination-panels D-5)
 
-/** One line of a board's `groups.inProgress`: its id, the machine it is open on (`null` for this clone), its phase count, if known, and its change's state entry (`null` on another machine or with no readable action, D-22). */
+/** One line of a board's `groups.inProgress`: its id, the machine it is open on (`null` for this clone), its phase count, if known, and its change's state entry (`null` with no readable action, D-22, and on another machine when that machine did not answer or printed no state; a remote row's entry has no `stageResults` and a null `root`, change-state-other-machine D-6). */
 export type PanelsInProgress = { id: string; machine: string | null; phases: number | null; state: PanelsState | null }
 /** One round of a roadmap (one `## ` heading): its label, its title, its archived lines and all its lines. */
 export type PanelsRound = { label: string; title: string; delivered: number; total: number }
