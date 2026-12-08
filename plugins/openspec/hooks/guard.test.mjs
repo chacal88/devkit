@@ -2886,6 +2886,17 @@ test('conductor train pr: with no live train claim and outside a tick, no train/
   }
 });
 
+// Invariant: a root whose .git cannot be read holds no train record, so the train's pull request is refused with the absent-record message and never let through.
+// Layer: the bash hook of guard.mjs, trainRecordProblem's commonDirOf null branch. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('conductor train pr: with no live train claim and outside a tick, a project folder with no readable .git is refused naming the record', () => {
+  const root = project({ config: 'schema: devkit\n' });
+  assert.equal(GUARD.commonDirOf(root), null, 'the folder has no readable .git');
+  const r = prAs(root, TRAIN_PR);
+  assert.equal(r.code, 2, r.err);
+  assert.match(r.err, /the pull request of train\/3 needs its train record: the branch train\/3 holds no openspec\/trains\/3\.md/);
+  noSeveral(r, 'no readable .git');
+});
+
 test("conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number", () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, { 'openspec/trains/3.md': TRAIN_RECORD(4) });
@@ -2940,6 +2951,22 @@ test('conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses th
   assert.equal(r.status, 2, r.stderr);
   assert.match(r.stderr, /the pull request of train\/3 needs its train record: deliver-check\.mjs, which reads it, could not be loaded beside guard\.mjs \(/);
   assert.doesNotMatch(r.stderr, /several active OpenSpec changes/);
+});
+
+// Invariant: a rejection while judging the train's record never exits 0 (the awaited dispatch turns no rejection into an allow).
+// Layer: the bash dispatch of guard.mjs after judgeTrainHeads. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test("conductor train pr: a rejection while judging the train's record does not exit 0", () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  const beside = tmpFolder('devkit-reject-');
+  const copy = join(beside, 'guard.mjs');
+  cpSync(guard, copy);
+  writeFileSync(join(beside, 'deliver-check.mjs'), "export function parseTrainRecord() { throw new Error('record reader exploded'); }\n");
+  const input = { cwd: root, tool_name: 'Bash', tool_input: { command: TRAIN_PR }, session_id: 'S-w' };
+  const r = spawnSync('node', [copy, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
+  assert.notEqual(r.status, 0, r.stderr);
+  assert.notEqual(r.status, 2, r.stderr);
+  assert.match(r.stderr, /record reader exploded/);
 });
 
 test('conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal', () => {

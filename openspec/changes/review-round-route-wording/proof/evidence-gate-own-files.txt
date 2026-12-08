@@ -1,0 +1,14 @@
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/core/skills/review-change/scrip
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.workflow.js
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.workflow.js
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/core/skills/review-change/scripts/review-round.workflo
+selected plugins/openspec/hooks/guard.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 10 files, 918 tests, 918 pass, 0 fail, 58.3s, concurrency 10
+check.py: all checks passed
+gen-catalog --check: exit 0
+gen-agents --check: 21 CompozyOS agents are up to date
