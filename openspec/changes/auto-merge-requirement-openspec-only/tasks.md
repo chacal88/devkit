@@ -105,7 +105,7 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
 
 ## 2. Validation (evidence gate)
 
-- [ ] 2.1 Conductor: the canonical spec after archive (AC-1), in a fresh H-5 scratch worktree at the
+- [x] 2.1 Conductor: the canonical spec after archive (AC-1), in a fresh H-5 scratch worktree at the
   committed head that holds the pin: run `openspec archive auto-merge-requirement-openspec-only --yes`
   there, then the 1.2 command and `openspec validate --specs`, and `openspec validate --specs --strict` counted for warnings (35 "very long" lines of base `9d6ed0cc`, no other warning), there (H-4). Check: the archive
   exits 0 and moves the change folder; the H-2 test passes reading `openspec/specs/delivery-train/spec.md`;
@@ -114,13 +114,13 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
   the scratch tree removed. If a hook refuses `openspec archive` in the scratch tree, the file records
   the refusal word for word, the run stops and the refusal goes to the coordinator as a plan question;
   no other path is tried.
-- [ ] 2.2 Conductor: merge `origin/main` right before the evidence gate (no fetch was made for this
+- [x] 2.2 Conductor: merge `origin/main` right before the evidence gate (no fetch was made for this
   plan). Check: `git status --short` is clean after the merge; if the merge touched
   `openspec/specs/delivery-train/spec.md`'s requirement "Auto-merge is never enabled on a boarded pull
   request", `plugins/openspec/hooks/delivery-train-next.test.mjs` or the map entries of H-3, 1.1 to
   1.5 are redone on the merged head, and `proposal.md` and this file are edited in the same commit
   when a line number, path or count they state changes.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && openspec validate --specs && openspec validate auto-merge-requirement-openspec-only --strict && python3 scripts/check.py` green (AC-1, AC-2, AC-3, AC-4 by 1.4 on the same tree); output saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/gate-evidence.txt`; its `selected` and `suite:` lines are their own `pass` row in `evidence.md`, and each validation and `check.py` its own row (the strict `--specs` count row names base `9d6ed0cc`), made again after every base merge that stales the evidence (H-4).
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && openspec validate --specs && openspec validate auto-merge-requirement-openspec-only --strict && python3 scripts/check.py` green (AC-1, AC-2, AC-3, AC-4 by 1.4 on the same tree); output saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/gate-evidence.txt`; its `selected` and `suite:` lines are their own `pass` row in `evidence.md`, and each validation and `check.py` its own row (the strict `--specs` count row names base `9d6ed0cc`), made again after every base merge that stales the evidence (H-4).
 
 ## Workflow follow-up
 

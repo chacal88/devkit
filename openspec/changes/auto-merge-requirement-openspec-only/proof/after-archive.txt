@@ -1,0 +1,47 @@
+$ openspec archive auto-merge-requirement-openspec-only --yes
+Task status: 5/8 tasks
+Warning: 3 incomplete task(s) found. Continuing due to --yes flag.
+
+Specs to update:
+  delivery-train: update
+Applying changes to openspec/specs/delivery-train/spec.md:
+  ~ 1 modified
+Totals: + 0, ~ 1, - 0, → 0
+Specs updated successfully.
+Change 'auto-merge-requirement-openspec-only' archived as '2026-12-07-auto-merge-requirement-openspec-only'.
+exit=0
+0
+2026-12-07-auto-merge-requirement-openspec-only
+$ node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^delivery-train auto-merge-requirement-openspec-only T1 plugins/openspec/hooks/delivery-train-next.test.mjs
+ℹ duration_ms 186.101945
+=== plugins/openspec/hooks/delivery-train-next.test.mjs: pass 0.3s
+pass 0.3s plugins/openspec/hooks/delivery-train-next.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.3s, concurrency 3
+exit=0
+exit(validate --specs)=0
+strict very-long warnings: 36; other warnings: 0
+--- canonical requirement block
+### Requirement: Auto-merge is never enabled on a boarded pull request
+In a train project, devkit SHALL never enable auto-merge on a change's own pull request or on an
+archive pull request, and SHALL disable it first where it finds it on.
+In a conducted run, a ready pull request whose every changed file is under `openspec/` boards no
+train and is exempt: it merges on its required checks as in a project with no train
+(`roadmap-conductor`, "A pull request of openspec files only boards no train"). Outside a conducted
+run the rule holds.
+
+#### Scenario: Auto-merge left on from before
+- **WHEN** a change of a train project has auto-merge on and every boarding item holds
+- **THEN** the next step disables auto-merge, and the one after reports the change boarded
+
+#### Scenario: Auto-merge on in a trunk project
+- **WHEN** the model is `trunk`, the train is on, and a change's own pull request has auto-merge on
+- **THEN** the delivery checker reads the pull request's auto-merge state and the next step disables it
+
+#### Scenario: Auto-merge on an archive pull request
+- **WHEN** an archive pull request of a train project has auto-merge on and its retro answers and files pass
+- **THEN** the next step disables auto-merge, and the one after reports the archive boarded
+
+#### Scenario: An archive of openspec files only in a conducted run
+- **WHEN** an archive pull request whose every changed file is under `openspec/` is ready in a conducted run of a `trunk-auto` train project
+- **THEN** it is not boarded, and the next step enables auto-merge on it instead of disabling it
+
