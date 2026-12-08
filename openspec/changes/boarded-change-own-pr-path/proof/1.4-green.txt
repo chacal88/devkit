@@ -1,0 +1,9 @@
+✔ flow-check boarded-change-own-pr-path T5: the boarded readout names who departs the train, in both languages (0.051834ms)
+✔ delivery-train boarded-change-own-pr-path T1: a boarded change names who departs its train, in the report and the readout, in and outside a conducted run (2279.768125ms)
+✔ delivery-train boarded-change-own-pr-path T2: a boarded archive pull request names who departs its train, its summary line unchanged (1492.897333ms)
+✔ delivery-train boarded-change-own-pr-path T3: with no train no text of a change or an archive names the departure (2489.282792ms)
+✔ delivery-train boarded-change-own-pr-path T4: the loop reply of a boarded change names who departs its train, in both languages (0.245625ms)
+pass 130.2s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 87.6s plugins/openspec/hooks/flow-check.test.mjs
+suite: 2 files, 283 tests, 283 pass, 0 fail, 130.2s, concurrency 3
+exit 0
