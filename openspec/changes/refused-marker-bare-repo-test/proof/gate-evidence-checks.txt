@@ -1,0 +1,9 @@
+all checks passed
+check exit 0
+21 CompozyOS agents are up to date
+.compozy/: 28 files match kit-manifest.json and 21 agents match their templates
+gen-agents exit 0
+catalog exit 0
+Change 'refused-marker-bare-repo-test' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+validate exit 0
