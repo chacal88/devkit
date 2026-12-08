@@ -19,7 +19,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord, ownCitationPathspec, ADR_LINES, rewriteCitations, landedNumber } from './deliver-check.mjs';
+import { RELEASE_FILE, pinsIn, setPins, ReleaseError, bumpKind, applyBump, resolveManifest, withoutVersions, PIN_FILE, PIN_PACK, PIN_PACK_NAME, ADR_DIRS, RELEASE_NOTE, ShipConfigError, parseReleaseNote, repoReader, computeRelease, changeAdrs, releaseStateAt, releaseTagOf, withReleaseVersion, CITATION_PATHSPEC, adrFileRe, adrNumberRe, maskCitations, stepRecord, ownCitationPathspec, ADR_LINES, rewriteCitations, landedNumber, writeNumberItem, joinNumberItemOf, withNumberItemOf } from './deliver-check.mjs';
 import { spawnGit } from './guard.mjs';
 // The pin definition (ADR 0027) and the helpers every consumer CI needs live in deliver-check.mjs, which it downloads alone (release-at-merge D-3a);
 // each name stays importable from here as the same object.
@@ -513,8 +513,18 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
       }
       for (const [path, text] of masked) writeStaged(root, touched, path, text);
       if (roadmapMerged !== null) writeStaged(root, touched, ROADMAP_FILE, roadmapMerged);
+      // The Number item the join wrote into a record the side holds (train-join-number-item) goes back to its original text before step 3
+      // numbers the record again: the original is the record's text in the newest commit of the side, outside `target`, that holds the
+      // unnumbered path. A record whose item is anything else is left as it is.
+      const itemBack = (a, text) => {
+        const written = joinNumberItemOf(text);
+        if (written === null || written.number !== a.number || written.id !== id) return text;
+        const commit = listPaths(root, ['rev-list', side, `^${target}`]).find((c) => show(root, c, a.from) !== null);
+        return (commit === undefined ? null : withNumberItemOf(text, show(root, commit, a.from)));
+      };
       for (const a of own) {
-        const text = unassign(a.path, readFileSync(join(root, a.path), 'utf8'));
+        const text = itemBack(a, unassign(a.path, readFileSync(join(root, a.path), 'utf8')));
+        if (text === null) return refuse({ error: `cannot give back the Number item of ${a.path}` });
         touched.push(a.path, a.from);
         gitOut(root, ['mv', '-f', a.path, a.from]);
         writeStaged(root, touched, a.from, text);
@@ -585,10 +595,15 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
       if (!sh(root, ['add', '--', CATALOG]).ok) throw new ReleaseError(`git add ${CATALOG} failed`);
       files.push(CATALOG);
     }
+    // The train the join runs on, for the item it writes (train-join-number-item): the digits of `train/<digits>`, the checkout's own branch
+    // only. The departure joins in a detached worktree, so it writes no suffix; no environment variable is read (CI and the suite set
+    // DEVKIT_BRANCH and GITHUB_HEAD_REF, which the join must not depend on).
+    const train = merging ? (/^train\/(\d+)$/.exec(sh(root, ['symbolic-ref', '--short', '-q', 'HEAD']).out)?.[1] ?? null) : null;
     for (const a of computed.adrs) {
       touched.push(a.from, a.to);
       gitOut(root, ['mv', a.from, a.to]);
-      writeStaged(root, touched, a.to, rewriteCitations(readFileSync(join(root, a.to), 'utf8'), a.slug, a.number, a.to));
+      const text = rewriteCitations(readFileSync(join(root, a.to), 'utf8'), a.slug, a.number, a.to);
+      writeStaged(root, touched, a.to, merging ? writeNumberItem(text, { number: a.number, id, train }) : text);
     }
     // The citations, in every tracked file that holds citations (CITATION_PATHSPEC): the change's own ADRs and those it cites that the target
     // numbered.

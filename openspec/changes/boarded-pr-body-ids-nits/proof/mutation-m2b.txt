@@ -1,0 +1,10 @@
+mutation M2b: deliver-check.mjs collectState post-merge branch, `checked(8, 'body', { missing: [] })` replaced by `bodyItem(id, { pr: { body: '' } }, [])` (hand edit, undone by the inverse edit)
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs --test-name-pattern="^boarded-pr-body-"
+exit: 1
+✔ boarded-pr-body-ac-ids T1
+✔ boarded-pr-body-ac-ids T2
+✔ boarded-pr-body-ids-nits T1
+✖ boarded-pr-body-ids-nits T2
+  item 8: actual ['open', ['gamma', 'openspec/changes/gamma/evidence.md']], expected ['met', []]
+suite: 1 files, 4 tests, 3 pass, 1 fail, 24.0s, concurrency 10
+uptime: 2:10  up 4 days,  2:12, 1 user, load averages: 2.76 4.19 6.13
