@@ -1,5 +1,49 @@
 # Changelog
 
+## 0.75.2 — generating the agents also refreshes the installed agents and their digests
+
+- **devkit-compozy** 0.8.9: `gen-agents.mjs` without `--check`, when the root holds a readable
+  `.compozy/kit-manifest.json`, writes each installed agent that is absent, unedited since its recorded
+  digest, or already equal to its new template from that template, sets its digest in the manifest, and
+  names each copy it refreshed; an installed agent the project edited is left with its digest and named,
+  with the installer as the way to see its difference. The manifest is rewritten in the installer's
+  format, and only when a digest changed. A root with no `.compozy/` or no readable manifest is written
+  as before, and `--check` still writes nothing.
+- Repository: `docs/compozy-kit.md` states what the generator now refreshes; tests in
+  `gen-agents.test.mjs`.
+
+## 0.75.1 — The review writer's route line says which part of the heredoc is quoted
+
+- **devkit-core** 0.20.14: the route line of the stage-3 writer prompt of `review-change` (the Bash heredoc a writer
+  uses when the Write tool refuses its verdict path) now says the heredoc's delimiter is quoted and its
+  redirection target is that same path, unquoted, as the `review-round` spec states, instead of "one quoted
+  heredoc to that same path". The rest of the prompt is unchanged.
+- Repository: `review-round.test.mjs` drops an assertion that compared `routeLine` with itself and checks the
+  line's structure instead (the heredoc opening once, the closing instruction after it, the spec's wording).
+
+## 0.75.0 — a change open on another machine shows its state on the board and in the panels
+
+- **devkit-openspec** 0.69.0: `roadmap-loop.mjs status --json`, the object another machine's probe prints,
+  carries for each change a `state` key: for a change this machine claims on `origin` or holds a place
+  for, the entry `change-loop.mjs state` prints for that change, its `root` null; for every other
+  change, `null`. When those states cannot be read (one of those changes the state command cannot
+  read included), every `state` is `null`, `status --json` still exits 0, and the other keys (`id`,
+  `where`, `icon`, `waitsForPlace`) print as before. `change-loop.mjs`'s `stateEntries` takes an `ids`
+  option, the entries of those ids in one read. In `status --board`, an
+  in-progress row open on another machine carries the state that machine's probe answered, less its
+  `stageResults` and with `root` null, as a row of this clone carries none; a machine that did not
+  answer, or that runs an older devkit-openspec whose probe prints no `state`, leaves the row's
+  `state` null as before. The text board, the rows of this clone and the way the machines are asked
+  do not change.
+- **devkit-panel** 0.9.0: a line under In progress open on another machine whose row carries a state draws
+  its stage, who acts, the stage count, the stage dots and how long the state has lasted, after the
+  words `aberta em <machine>` (`open on <machine>`), with no press and no Open row. With no state it
+  draws as before. The Now box, the counts line, the line of who owes the next action and the band
+  never count such a line as waiting for you.
+- Repository: ADR 0056 amends ADR 0042 decision 2 and its consequence on a
+  change open on another machine; `docs/openspec-flow.md` and the panel's README say what the probe
+  and the board carry.
+
 ## 0.74.18 — a boarded change says who departs its train
 
 - **devkit-openspec** 0.68.14: in a project with a delivery train, a change or an archive pull request that has

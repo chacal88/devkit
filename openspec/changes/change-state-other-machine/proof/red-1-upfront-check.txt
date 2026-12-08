@@ -1,0 +1,15 @@
+# env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs at a272fc01797ba825161e56bfa8b87b550fa9271c
+# test files copied from branch head 38eb0041ca82d77d9181cebce1d02623a254d58f
+suite: 1 files, 59 tests, 49 pass, 10 fail, 72.4s, concurrency 3
+✖ change-state-other-machine AC-1 status --json carries the state of a change this machine claims on origin, the entry state --change prints with root null (3310.731334ms)
+✖ change-state-other-machine AC-1 status --json carries the state of a change placed here, though its claim names another machine (4628.870583ms)
+✖ change-state-other-machine AC-1 a change no claim names and no run holds prints state null and its other keys as before (5569.987041ms)
+✖ change-state-other-machine AC-1 a change another machine claims prints state null (3555.05675ms)
+✖ change-state-other-machine AC-1 one selected change whose state cannot be read makes every state null, and status --json still exits 0 with its other keys unchanged (6762.462875ms)
+✖ change-state-other-machine AC-1 the probe through the injected ssh carries the state of a change the other clone claims, root null (1335.29175ms)
+✖ change-state-other-machine AC-1 a claim read with no machine name that no run holds prints state null (3183.636209ms)
+✖ change-state-other-machine AC-1 when the run files cannot be read no change counts as placed here: every state is null and status --json still exits 0 with its other keys (6268.917209ms)
+✖ change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and the machine is asked once (4417.371666ms)
+✖ change-state-other-machine AC-2 AC-3 an outside change open only on another machine carries that machine's answer for it, and null when it is silent (2686.860166ms)
+# failing tests: eight status --json tests (J1 to J8 in the design's table), then C1 and C4; C2 and C3 pass
+# exit 1
