@@ -112,8 +112,8 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
   the validation exits 0 and the strict run adds no warning beyond the base's 35; the commands, exit codes, outputs and the requirement block of the scratch
   canonical spec saved as `openspec/changes/auto-merge-requirement-openspec-only/proof/after-archive.txt`;
   the scratch tree removed. If a hook refuses `openspec archive` in the scratch tree, the file records
-  the refusal word for word and AC-1's after-archive proof moves to the archive pull request (see
-  Workflow follow-up); no other path is tried.
+  the refusal word for word, the run stops and the refusal goes to the coordinator as a plan question;
+  no other path is tried.
 - [ ] 2.2 Conductor: merge `origin/main` right before the evidence gate (no fetch was made for this
   plan). Check: `git status --short` is clean after the merge; if the merge touched
   `openspec/specs/delivery-train/spec.md`'s requirement "Auto-merge is never enabled on a boarded pull
@@ -131,6 +131,6 @@ Change: `auto-merge-requirement-openspec-only` · Date: 2026-12-07 · Owner: Kau
 - No real run of an agent: the change alters no agent's output and no hook.
 - The delivery reads `release.md` (`packs: []`): no version, no `CHANGELOG.md` entry, no ADR number.
 - The train runs the whole suite on real git at the merge; the test reads no git.
-- The archive pull request applies the delta to `openspec/specs/delivery-train/spec.md`; its
-  `openspec validate --specs` (and the strict warning count) and the H-2 test, then reading the canonical spec, prove AC-1
-  on `main` (and stand in for 2.1 if a hook refused the scratch archive).
+- The archive pull request applies the delta to `openspec/specs/delivery-train/spec.md`; no check
+  runs the H-2 test there (CI's `--own-files` selects no test for `openspec/` paths), so task 2.1
+  is the only proof of AC-1 after archive.
