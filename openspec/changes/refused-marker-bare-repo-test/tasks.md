@@ -106,11 +106,11 @@ rules), and the red run (a) is made on the merged base.
 
 ## 1. The bare repository case
 
-- [ ] 1.1 After the coordinator's `GO`, merge `origin/main` into the branch (H-6); check: `git merge-base --is-ancestor origin/main HEAD` exits 0, and any H-6 correction is in the merge commit.
-- [ ] 1.2 Add T1 and T2 to `plugins/openspec/hooks/refused-commit.test.mjs` (H-3) and make red run (a) of H-4 (AC-1, AC-2); check: `proof/red-at-base.txt` shows T1 failing alone, its row in `evidence.md`.
-- [ ] 1.3 Split the call in `plugins/openspec/hooks/deliver-check.mjs#refusedCommits` (H-2; AC-1, AC-2, AC-3); check: `node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs` passes every test, and again with `DEVKIT_SUITE_GIT=real`, saved as `proof/refused-commit-green.txt` and `proof/refused-commit-green-real.txt`, one row each.
-- [ ] 1.4 Make red run (b) of H-4 and restore the fix (AC-1); check: both red files show T1 failing alone, and `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` shows the H-2 lines only.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2, AC-3); each part its own `pass` row in `evidence.md`, the selective one with its `selected` lines and `suite:` line saved under `proof/`.
+- [x] 1.1 After the coordinator's `GO`, merge `origin/main` into the branch (H-6); check: `git merge-base --is-ancestor origin/main HEAD` exits 0, and any H-6 correction is in the merge commit.
+- [x] 1.2 Add T1 and T2 to `plugins/openspec/hooks/refused-commit.test.mjs` (H-3) and make red run (a) of H-4 (AC-1, AC-2); check: `proof/red-at-base.txt` shows T1 failing alone, its row in `evidence.md`.
+- [x] 1.3 Split the call in `plugins/openspec/hooks/deliver-check.mjs#refusedCommits` (H-2; AC-1, AC-2, AC-3); check: `node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs` passes every test, and again with `DEVKIT_SUITE_GIT=real`, saved as `proof/refused-commit-green.txt` and `proof/refused-commit-green-real.txt`, one row each.
+- [x] 1.4 Make red run (b) of H-4 and restore the fix (AC-1); check: both red files show T1 failing alone, and `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` shows the H-2 lines only.
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` (AC-1, AC-2, AC-3); each part its own `pass` row in `evidence.md`, the selective one with its `selected` lines and `suite:` line saved under `proof/`.
 
 ## 2. Validation
 
