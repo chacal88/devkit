@@ -1,0 +1,8 @@
+✖ merge-refused-commit-in-progress T7 on real git a merge stopped on a conflict, then fully staged, then committed: held, held, commit again
+--- second scratch (the three commit rows unchanged) ---
+suite: 1 files, 203 tests, 198 pass, 5 fail, 27.4s, concurrency 10
+✖ merge-refused-commit-in-progress T1 uncommitted paths outside openspec/ become the hold naming the merge and up to three unmerged paths
+✖ merge-refused-commit-in-progress T2 a merge with every path staged is held and says no unmerged path
+✖ merge-refused-commit-in-progress T3 the uncommitted fix of a review finding is held, with an unmerged path and with none
+✖ merge-refused-commit-in-progress T4 the uncommitted change folder before a review round is held, with an unmerged path and with none
+✖ merge-refused-commit-in-progress T7 on real git a merge stopped on a conflict, then fully staged, then committed: held, held, commit again

@@ -94,7 +94,7 @@ Repeat: run `deliver-check <id> --json`; do exactly the step `next.step` names; 
 | `rerun-checks` | `gh run rerun <run> --failed` for each id in `next.runs` (the base pull request's `devkit-reviews` ran before the test-branch pull request merged), then continue the loop. |
 | `ready-test-branch` | Report ready (`two-prs` mode): the owner merges pull request #`next.number` to `next.branch` first; the one to `next.base` waits for it. |
 | `ready-base` | Report ready (`two-prs` mode): the owner merges pull request #`next.number` to `next.base`. |
-| `boarded` | Report boarded (a project with a delivery train): the change leaves with the next train, which `/devkit train` departs. Do nothing else: never enable auto-merge, never update the branch. |
+| `boarded` | Report boarded (a project with a delivery train): the change waits for the owner's train, departed by `/devkit train` typed by the owner or, in a conducted run, by the conductor's tick. Do nothing else: never enable auto-merge, never update the branch. |
 | `draft-pr` | Report that pull request #`next.number` is a draft and boards once the owner marks it ready for review; never run `gh pr ready`; stop. |
 | `on-train` | Report that the change rides train `next.train`: wait for its pull request #`next.number`. Nothing else to do. |
 | `wait-train` | Report that train `next.train` took the change off and its pull request #`next.number` is open: wait for it. Nothing else to do. |
@@ -114,6 +114,7 @@ Stop the run, saying why and which step stopped it, when:
 - `tdd-implementer` returns `Outcome: failure`;
 - `next.step` is a `stop-*` or `blocked`;
 - `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/` or `.claude/devkit-refused/` of the working tree: only the owner lifts the hold;
+- `next.step` is `blocked` with `next.why` `merge-in-progress` (a merge begun in the worktree and not committed, as a host that refused the merge commit leaves it): name the merge (`next.sha`) and its unmerged paths (`next.paths`), and never commit, abort or resolve it: only the owner concludes or aborts it;
 - the same `next` comes back twice in a row after its step ran ("no progress after <step>");
 - a third fix dispatch is needed for the same item in one run.
 

@@ -1,0 +1,41 @@
+node scripts/test-suite.mjs --own-files --direct (env TMPDIR=/var/tmp/devkit-suite), phase 1 gate
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md, plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/compozy/kit/scripts/install-kit.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/compozy/kit/scripts/loop-templates.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/core/agents/plan-readiness-reviewer.md, plugins/core/skills/plan-readiness-review/SKILL.md, plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md, plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md, plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md, plugins/core/agents/plan-readiness-reviewer.md
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md, plugins/core/skills/plan-readiness-review/SKILL.md
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md, plugins/core/agents/plan-readiness-reviewer.md, plugins/openspec/hooks/deliver-check-records.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/validate-type.test.mjs by plugins/core/agents/plan-readiness-reviewer.md, plugins/core/skills/plan-readiness-review/SKILL.md
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md
+suite: 36 files, 2131 tests, 2127 pass, 0 fail, 161.5s, concurrency 10
+check.py exit 0
+all checks passed

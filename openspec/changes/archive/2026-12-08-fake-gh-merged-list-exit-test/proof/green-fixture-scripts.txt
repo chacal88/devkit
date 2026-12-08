@@ -1,0 +1,21 @@
+start plugins/openspec/hooks/fixture-scripts.test.mjs
+=== plugins/openspec/hooks/fixture-scripts.test.mjs
+✔ fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on stdout outside the whole-write helper (2.599061ms)
+✔ fixture-scripts-answer-forms AC-1 stdoutWrites flags console.log( (0.341153ms)
+✔ fixture-scripts-answer-forms AC-1 stdoutWrites flags process.stdout.end( (0.611729ms)
+✔ fake-gh-writes-whole AC-3 the whole-write loop is written once and every fixture script carries it (3.787339ms)
+✔ fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over whole through a slowly drained pipe, with its code (964.597926ms)
+✔ whole-write-eagain-test AC-1 AC-2 the node fake gh retries a stdout write that throws EAGAIN once and hands a 200 KiB answer over whole, with its code (330.666262ms)
+✔ fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over whole and keeps its answers and codes (446.36224ms)
+✔ fake-gh-merged-list-exit-test AC-1 the node fake gh answers a merged list with the fixture exit code and the projected array (47.74946ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1928.857802
+=== plugins/openspec/hooks/fixture-scripts.test.mjs: pass 2.0s
+pass 2.0s plugins/openspec/hooks/fixture-scripts.test.mjs
+suite: 1 files, 8 tests, 8 pass, 0 fail, 2.0s, concurrency 3

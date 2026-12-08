@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "change": "train-record-failures-first",
+  "merge": "67bc3745b1e37d814078b38ad1b3ae1ff79404e4",
+  "result": "green",
+  "at": "2026-12-08T04:46:22.825Z"
+}

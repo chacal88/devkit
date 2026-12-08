@@ -1943,7 +1943,7 @@ function guardBash(input) {
     const v = prViolation(root, ch);
     if (v) block(v);
   }
-  // The only path that returns a promise: its pending import keeps the process alive until the verdict (the dispatch does not await it).
+  // The only path that returns a promise; the dispatch waits for it and then exits, as it does for `ci`.
   if (trainHeads.length) return judgeTrainHeads(trainHeads);
 }
 
@@ -2361,7 +2361,7 @@ if (isMain()) {
   if (mode === 'ci') ci().then(() => process.exit(process.exitCode || 0));
   else if (process.env.DEVKIT_BYPASS === '1') process.exit(0);
   else if (mode === 'edit') guardEdit(readStdin());
-  else if (mode === 'bash') guardBash(readStdin());
+  else if (mode === 'bash') Promise.resolve(guardBash(readStdin())).then(() => process.exit(process.exitCode || 0));
   else if (mode === 'session') session(readStdin());
   else if (mode === 'ask') ask(readStdin());
   else if (Object.hasOwn(LOCKS, mode)) lock(mode, readStdin());

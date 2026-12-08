@@ -1,0 +1,14 @@
+# 2.2 mutation: openspecOnlySince drops every openspec/changes/<any>/evidence.md and proof/ path (extracted lines of node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs)
+✔ train-head-step-nits AC-4 T1 a failing row is set aside when the branch changed only openspec/ since the run
+✔ train-head-step-nits AC-4 T2 a failing row is read as written when the branch also changed a path outside openspec/
+✔ train-head-step-nits AC-4 T3 a failing row is read as written when nothing but the run's own evidence changed
+✖ train-head-signal-window-and-own-folder-tests AC-2 T1 a failing row is set aside when the branch committed only another change's evidence.md
+  AssertionError [ERR_ASSERTION]: conflict
+  actual:   row: 'conflict', paths: [ 'src/a.txt' ]
+  expected: row: 'missing', paths: [], setAside: 'openspec-only'
+✖ train-head-signal-window-and-own-folder-tests AC-2 T2 the change's own evidence is dropped and another change's evidence.md still counts
+  AssertionError [ERR_ASSERTION]: conflict
+  actual:   row: 'conflict', paths: [ 'src/a.txt' ]
+  expected: row: 'missing', paths: [], setAside: 'openspec-only'
+suite: 1 files, 82 tests, 80 pass, 2 fail, 2.9s, concurrency 10
+# line restored; before the mutation the same file ran: suite: 1 files, 82 tests, 82 pass, 0 fail, 2.7s, concurrency 10

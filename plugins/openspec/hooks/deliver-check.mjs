@@ -1576,6 +1576,17 @@ export function testBranchCommit(root, { base, testBranch, head }) {
   } catch { return null; }
 }
 
+// The merge begun and not concluded in the checkout `root` (merge-refused-commit-in-progress): `{ sha, paths }`, `sha` the full id
+// `MERGE_HEAD` names (git resolves it from that checkout's own git directory, so a linked worktree reads its own merge) and
+// `paths` its unmerged paths in git's order; null when `MERGE_HEAD` does not resolve; the one reader of `MERGE_HEAD` in this
+// file. It writes nothing.
+export function mergeInProgress(root) {
+  let sha = '';
+  try { sha = git(root, ['rev-parse', '--verify', '--quiet', 'MERGE_HEAD']).trim(); } catch { return null; }
+  if (!sha) return null;
+  return { sha, paths: git(root, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean) };
+}
+
 // The support branch of the change (D-4, D-8): { branch, exists, worktree | null, path, merging | null, head, hasTask, hasTest,
 // pushed }. `merging` lists the conflicted paths while its worktree holds an unfinished merge; `hasTask` is the task branch being
 // an ancestor of the support head, `hasTest` the remote-tracking test branch being one, `pushed` the remote-tracking support
@@ -1589,9 +1600,7 @@ export function supportState(root, id, testBranch) {
   const state = { branch, exists: head !== null, worktree, path, merging: null, head, hasTask: false, hasTest: false, pushed: false };
   if (!head) return state;
   const within = (ref) => ref !== null && gitOk(root, ['merge-base', '--is-ancestor', ref, head]);
-  if (worktree && gitOk(worktree, ['rev-parse', '--verify', '--quiet', 'MERGE_HEAD'])) {
-    state.merging = git(worktree, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean);
-  }
+  if (worktree) state.merging = mergeInProgress(worktree)?.paths ?? null;
   state.hasTask = within(rev(`refs/heads/${id}`) ?? rev('HEAD'));
   state.hasTest = within(rev(`refs/remotes/origin/${testBranch}`));
   state.pushed = rev(`refs/remotes/origin/${branch}`) === head;
@@ -2578,6 +2587,63 @@ export function rewriteCitations(text, slug, number, path = '') {
     .replace(adrFileRe(slug, path), (_, dir = '') => `${dir}${number}-${slug}.md`);
 }
 
+// The `- Number:` item of a record's header block (train-join-number-item). The header block is the run of lines that starts at the first
+// line beginning `- ` and ends before the first empty line after it (or at the end of the text), provided no line beginning `## ` comes
+// before it. The item is the first line of that block beginning `- Number:` with its continuation lines (the lines after it that begin with
+// two spaces). Lines are split on `\n`, so a `\r` stays at the end of its line. Returns { lines, start, end } (the item is lines[start, end)),
+// or null when the text holds no header block or no item: an empty text has none.
+function numberItemOf(text) {
+  const lines = text.split('\n');
+  const first = lines.findIndex((l) => l.startsWith('- ') || l.startsWith('## '));
+  if (first === -1 || !lines[first].startsWith('- ')) return null;
+  let stop = lines.findIndex((l, i) => i > first && l.replace(/\r$/, '') === '');
+  if (stop === -1) stop = lines.length;
+  const start = lines.findIndex((l, i) => i >= first && i < stop && l.startsWith('- Number:'));
+  if (start === -1) return null;
+  let end = start + 1;
+  while (end < stop && lines[end].startsWith('  ')) end++;
+  return { lines, start, end };
+}
+
+// The line the delivery train's join writes in place of a `- Number: none` item: the number, the change, and ` (train <n>)` when `train`
+// is not null.
+export function joinNumberLine({ number, id, train }) {
+  return `- Number: ${number}, given by the delivery train at the join of change ${id}${train === null ? '' : ` (train ${train})`}`;
+}
+
+const NUMBER_NONE = /^- Number: none(?![A-Za-z0-9])/;
+
+// `text` with its `- Number:` item replaced by the join line when the item starts `- Number: none`, else `text` as it is. Only the first
+// item counts. An item that ends the text keeps its lack of a final newline, and a `\r` at the end of the item's last line is kept.
+export function writeNumberItem(text, { number, id, train }) {
+  const item = numberItemOf(text);
+  if (item === null || !NUMBER_NONE.test(item.lines[item.start])) return text;
+  const cr = item.lines[item.end - 1].endsWith('\r') ? '\r' : '';
+  const lines = [...item.lines];
+  lines.splice(item.start, item.end - item.start, `${joinNumberLine({ number, id, train })}${cr}`);
+  return lines.join('\n');
+}
+
+// { number, id, train } (the train as its digits, null with no suffix) when the item is exactly one line of the form joinNumberLine writes,
+// else null. A two-line item, such as ADR 0037's, is not the join's.
+export function joinNumberItemOf(text) {
+  const item = numberItemOf(text);
+  if (item === null || item.end - item.start !== 1) return null;
+  const m = /^- Number: (\d{4}), given by the delivery train at the join of change ([A-Za-z0-9][A-Za-z0-9._-]*)(?: \(train (\d+)\))?\r?$/.exec(item.lines[item.start]);
+  return m === null ? null : { number: m[1], id: m[2], train: m[3] ?? null };
+}
+
+// `text` with its `- Number:` item replaced by the item of `original`, byte for byte, when `original`'s item starts `- Number: none`; null
+// when it does not, or when `text` holds no item.
+export function withNumberItemOf(text, original) {
+  const was = numberItemOf(original);
+  const now = numberItemOf(text);
+  if (was === null || now === null || !NUMBER_NONE.test(was.lines[was.start])) return null;
+  const lines = [...now.lines];
+  lines.splice(now.start, now.end - now.start, ...was.lines.slice(was.start, was.end));
+  return lines.join('\n');
+}
+
 // The ADR part of maskRelease (D-5, D-18, D-19), on its own for the give-back of the step and the join: in a text of a file that holds
 // citations (holdsCitations, no NUL byte), `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to
 // `<slug>.md`, for each numbered record { number, slug } of `adrs`. Any other text is returned as it is. With `change`, the files of that
@@ -2637,7 +2703,10 @@ export function releaseOnlyEdit(root, before, after, path, ctx = releaseContext(
   if (wasText === null && nowText !== null) {
     if (!numbered(path)) return false;
     const left = forms(was).filter((p) => p !== path && reader.file(after, p) === null);
-    return left.length === 1 && masked(was, left[0]) === nowText;
+    if (left.length !== 1) return false;
+    const raw = reader.file(after, path);
+    const given = itemGivenBack(ctx, raw, reader.file(before, left[0]), path);
+    return masked(was, left[0]) === (given === raw ? nowText : maskRelease(given, path, now.map));
   }
   if (wasText !== null && nowText === null) return forms(now).filter((p) => p !== path && numbered(p) && reader.file(before, p) === null).length === 1;
   return false;
@@ -2710,7 +2779,7 @@ function joinCitationEdit(root, before, after, path, ctx) {
   const numbering = new Set(records.map((r) => r.slug));
   const landed = () => [...new Set(ctx.adrsAt(before).map((r) => r.slug))].filter((slug) => !numbering.has(slug))
     .map((slug) => ({ slug, number: landedNumber(reader, before, slug) }));
-  return citationLinesNumbered(was, reader.file(after, path), path, records, ctx.changes, landed);
+  return citationLinesNumbered(was, renamed ? itemGivenBack(ctx, reader.file(after, path), was, path) : reader.file(after, path), path, records, ctx.changes, landed);
 }
 
 // Whether `nowText` (masked) is `raw` masked where `map.adrs` holds two or more records with one number (a merge by hand of a base that
@@ -2733,7 +2802,19 @@ function sharedNumberMatch(raw, path, map, nowText) {
 
 function releaseContext(root, file = null, reader = repoReader(root), changes = []) {
   const cache = new Map();
-  return { file, reader, changes, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
+  return { file, reader, changes, numberItem: null, adrsAt: (rev) => { if (!cache.has(rev)) cache.set(rev, numberedAdrs(reader, rev)); return cache.get(rev); } };
+}
+
+// The text of a numbered record at `after` with its `- Number:` item given back as the unnumbered form `was` held it (train-join-number-item),
+// when `ctx.numberItem` ({ train }) is set, the item is the join's one-line form for the record's own number (from `path`), a change of
+// `ctx.changes`, and no train or this one, and `was` held a `- Number: none` item; else `text` as it is.
+function itemGivenBack(ctx, text, was, path) {
+  if (ctx.numberItem === null || typeof text !== 'string' || typeof was !== 'string') return text;
+  const item = joinNumberItemOf(text);
+  const number = /^(\d{4})-/.exec(path.slice(path.lastIndexOf('/') + 1))?.[1];
+  if (item === null || item.number !== number || !ctx.changes.includes(item.id)) return text;
+  if (item.train !== null && Number(item.train) !== Number(ctx.numberItem.train)) return text;
+  return withNumberItemOf(text, was) ?? text;
 }
 
 // The branch's release-edit predicate (branch-numbering-line-rule D-1): what releaseOnlyEdit accepts, and otherwise a file the step numbered
@@ -2970,6 +3051,9 @@ function setupStep(setup, update) {
   return step('stop-merge-setup', `merge mode needs the repository prepared: ${setup.missing.join('; ')}${base}`, { missing: setup.missing });
 }
 
+// Who departs a train: ADR 0022, ADR 0044 decision 12.
+const TRAIN_WAIT = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick";
+
 // The post-merge rows P0-P14 (archive-after-merge D7), first match wins. Runs
 // when the change PR is merged or the change is archived locally; every item
 // is met, so the rows read `state.archive`, not the eight items.
@@ -3074,7 +3158,7 @@ function archiveNext(state) {
       if (train.onTrain) return step('on-train', `the archive of ${state.id} is carried by train ${train.onTrain.n}, pull request #${train.onTrain.number}`, { number: train.onTrain.number, train: train.onTrain.n, url: train.onTrain.url, waitingFor: `pull request #${train.onTrain.number} of train ${train.onTrain.n}` });
       // A4a (train-draft-boarding D-2): a draft waits for the owner; nothing here ever marks it ready.
       if (pr.isDraft) return step('draft-pr', `archive pull request #${pr.number} is a draft: it boards once the owner marks it ready for review`, { number: pr.number });
-      return step('boarded', `the archive PR #${pr.number} is ready; it leaves with the next train`, { number: pr.number });
+      return step('boarded', `the archive PR #${pr.number} is ready; it waits for ${TRAIN_WAIT}`, { number: pr.number });
     }
     if (two && !merge) return two.testPr ? readyBoth() : openTestArchive();
     if (!merge) return step('archive-pr-ready', `archive PR #${pr.number} is open; merge it, then run again`, { number: pr.number, url: pr.url });
@@ -3114,13 +3198,18 @@ function archiveNext(state) {
 // With `byPlan` (the short script's flow from version 3, lite-plan-approval D-3) there is no readiness to link: `ok` needs "- Status: APPROVED" and a
 // "- Plan:" equal to the plan digest now, before and after the start, and the release note covered as above; the answer carries `plan` and
 // `recordedPlan` and a null `recorded` and `readiness`. The default call is unchanged.
+// plan-digests-numbering-lines (ADR 0040 decision 2): the values reported are those of the files as they are, the ones a writer records. A
+// recorded plan digest or readiness hash that differs from them is read once more against the revision of approval.md's last commit (when
+// that file is committed as on disk): when the files differ from the files then only by the numbering of the change's own records numbered
+// since, line by line, the recorded value matches and is reported as the value of the files now (`recordedPlan` as `plan`, `recorded` as
+// `readiness`), so a plan that already quoted the number its record took keeps its approval. Any other edit is still an edit.
 export function approvalState(dir, { release, byPlan = false } = {}) {
   const withNote = release ?? namesReleaseTag(changeRoot(dir));
   if (byPlan) {
     const file = join(dir, 'approval.md');
     const status = readValue(file, 'Status');
     const plan = planDigest(dir);
-    const recordedPlan = readValue(file, 'Plan')?.toLowerCase() ?? null;
+    const recordedPlan = coveredPlan(dir, plan, readValue(file, 'Plan')?.toLowerCase() ?? null);
     const note = withNote ? releaseNoteHash(dir) : null;
     const recordedNote = withNote ? readValue(file, 'Release note')?.toLowerCase() ?? null : null;
     return {
@@ -3132,12 +3221,12 @@ export function approvalState(dir, { release, byPlan = false } = {}) {
   const readinessFile = join(dir, 'readiness.md');
   // The bytes of readiness.md with the numbers of the change's own records masked (ownNumbers), so the numbering is no new readiness round.
   const root = changeRoot(dir);
-  const readiness = existsSync(readinessFile)
-    ? `sha256:${createHash('sha256').update(maskedBytes(readFileSync(readinessFile), `${relative(root ?? dir, dir).split(sep).join('/')}/readiness.md`, ownNumbers(dir, { root }))).digest('hex').slice(0, 12)}`
-    : null;
+  const readinessPath = `${relative(root ?? dir, dir).split(sep).join('/')}/readiness.md`;
+  const readinessBytes = existsSync(readinessFile) ? readFileSync(readinessFile) : null;
+  const readiness = readinessBytes === null ? null : readinessHashOf(maskedBytes(readinessBytes, readinessPath, ownNumbers(dir, { root })));
   const file = join(dir, 'approval.md');
   const status = readValue(file, 'Status');
-  const recorded = readValue(file, 'Readiness')?.toLowerCase() ?? null;
+  const recorded = coveredReadiness(dir, { bytes: readinessBytes, path: readinessPath, readiness }, readValue(file, 'Readiness')?.toLowerCase() ?? null);
   const note = withNote ? releaseNoteHash(dir) : null;
   const recordedNote = withNote ? readValue(file, 'Release note')?.toLowerCase() ?? null : null;
   const covered = note === recordedNote;
@@ -3187,60 +3276,134 @@ function specFiles(dir) {
 // with every checkbox of tasks.md read as `[ ]` (a tick is no plan edit). `sha256:<first 12 hex>`. `read(rel)` answers a Buffer or
 // null (missing); `specs` is the sorted list of 'specs/<...>.md' paths.
 // `masking` is { numbers, prefix }: each entry's bytes go through maskedBytes with the repository path `<prefix>/<rel>` (round-29 D-2).
-function digestPlan(read, specs, masking = { numbers: [], prefix: '' }) {
+// plan-digests-numbering-lines D-3: with a `baseline` (planBaseline), an entry whose bytes differ from the baseline's only by the numbering of
+// the change's own records numbered since (numberingOnly, after the checkbox reading of tasks.md on both sides) is hashed as the baseline's
+// bytes masked as they were then, the digest the approval recorded; any other entry is hashed as above. A null `baseline` is the digest as before.
+function digestPlan(read, specs, masking = { numbers: [], prefix: '' }, baseline = null) {
   const hash = createHash('sha256');
-  const entry = (rel, bytes) => {
+  const entry = (rel, raw) => {
+    const prepared = (bytes) => (rel === 'tasks.md' ? uncheckedTasks(bytes) : bytes);
+    const path = `${masking.prefix}/${rel}`;
+    const now = prepared(raw);
+    const then = baseline === null ? null : prepared(baseline.read(rel));
     hash.update(`${rel}\0`);
-    hash.update(maskedBytes(bytes, `${masking.prefix}/${rel}`, masking.numbers) ?? '<missing>');
+    hash.update((baseline !== null && numberingOnly(then, now, path, baseline) ? maskedBytes(then, path, baseline.numbers) : maskedBytes(now, path, masking.numbers)) ?? '<missing>');
     hash.update('\0');
   };
   entry('proposal.md', read('proposal.md'));
   entry('design.md', read('design.md'));
-  const tasks = read('tasks.md');
-  entry('tasks.md', tasks === null ? null : Buffer.from(tasks.toString('utf8').replace(/^(\s*[-*]\s+\[)[^\]\n]*(\])/gm, '$1 $2')));
+  entry('tasks.md', read('tasks.md'));
   for (const rel of specs) entry(rel, read(rel));
   return `sha256:${hash.digest('hex').slice(0, 12)}`;
 }
 
-export function planDigest(dir) {
-  const root = changeRoot(dir);
-  const masking = { numbers: ownNumbers(dir, { root }), prefix: root ? relative(root, dir).split(sep).join('/') : '' };
-  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir), masking);
+// The bytes of tasks.md with every checkbox read as `[ ]`; null stays null.
+const uncheckedTasks = (bytes) => (bytes === null ? null : Buffer.from(bytes.toString('utf8').replace(/^(\s*[-*]\s+\[)[^\]\n]*(\])/gm, '$1 $2')));
+
+// The `sha256:<first 12 hex>` of the readiness file's bytes (as masked), the value of approval.md's "- Readiness:" line.
+const readinessHashOf = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex').slice(0, 12)}`;
+
+// The bytes of `path` at `rev` as a Buffer, or null when git has none (a missing file, an unknown revision, any git error).
+function blobAt(root, rev, path) {
+  try { return execGit(['-C', root, 'cat-file', 'blob', `${rev}:${path}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
 }
 
-// The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit.
-export function planDigestAt(root, dir, rev) {
+// The commit that last changed `file` of change folder `dir`, when HEAD holds the file as it is on disk; null for an uncommitted, changed or
+// missing file, no commit of it, any git error, or no `root` (the first half of planRevisedSince, readiness-after-plan-fix).
+function committedAt(root, dir, file) {
+  if (!root) return null;
+  try {
+    const rel = relative(root, dir).split(sep).join('/');
+    const committed = blobAt(root, 'HEAD', `${rel}/${file}`);
+    if (committed === null || !committed.equals(readFileSync(join(dir, file)))) return null;
+    const base = execGit(['-C', root, 'log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8').trim();
+    return base === '' ? null : base;
+  } catch { return null; }
+}
+
+// The baseline a digest is read against (plan-digests-numbering-lines D-2): null, or { read(rel), numbers, records, prefix, id } for the change
+// folder `dir` at revision `since`: `read` answers a file's bytes then, `numbers` the change's own records numbered at `since` (the mask the digest
+// had then) and `records` those numbered at `current` (a revision, or null for the working tree) and not at `since`. Null with no `root` or `since`,
+// no record numbered since (nothing to read otherwise), an archived or foreign folder, or any git error: the digest is read as before.
+function planBaseline(root, dir, since, current) {
+  if (!root || !since) return null;
+  try {
+    const numbers = ownNumbers(dir, { root, rev: since });
+    const records = ownNumbers(dir, { root, rev: current }).filter((r) => !numbers.some((n) => n.slug === r.slug && n.number === r.number));
+    if (!records.length) return null;
+    const prefix = relative(root, dir).split(sep).join('/');
+    return { read: (rel) => blobAt(root, since, `${prefix}/${rel}`), numbers, records, prefix, id: basename(dir) };
+  } catch { return null; }
+}
+
+// Whether `now` is `then` with nothing but the numbering of the baseline's records, line by line (citationLinesNumbered, for the change's own folder:
+// no line added or removed, no changed `- ADR:` line); both must exist. Equal texts are accepted.
+function numberingOnly(then, now, path, baseline) {
+  return then !== null && now !== null && citationLinesNumbered(then.toString('utf8'), now.toString('utf8'), path, baseline.records, [baseline.id], []);
+}
+
+// The recorded plan digest as the readers report it (plan-digests-numbering-lines D-4): `recorded`, or `plan` (the digest of the files now) when
+// `recorded` differs from it but equals the digest read against the revision of approval.md's last commit (planDigest with `since`).
+function coveredPlan(dir, plan, recorded) {
+  if (recorded === null || recorded === plan) return recorded;
+  const since = committedAt(changeRoot(dir), dir, 'approval.md');
+  return since !== null && planDigest(dir, { since }) === recorded ? plan : recorded;
+}
+
+// The recorded readiness hash as approvalState reports it, the same rule for readiness.md alone: `recorded`, or `readiness` (the hash of the file
+// now) when `recorded` differs from it but equals the hash of readiness.md as of approval.md's last commit and the file differs from it only by the
+// numbering of the change's own records numbered since. `file` is { bytes, path, readiness } of the file on disk.
+function coveredReadiness(dir, file, recorded) {
+  if (file.bytes === null || recorded === null || recorded === file.readiness) return recorded;
+  const root = changeRoot(dir);
+  const since = committedAt(root, dir, 'approval.md');
+  const baseline = since === null ? null : planBaseline(root, dir, since, null);
+  if (baseline === null) return recorded;
+  const then = baseline.read('readiness.md');
+  if (!numberingOnly(then, file.bytes, file.path, baseline)) return recorded;
+  return readinessHashOf(maskedBytes(then, file.path, baseline.numbers)) === recorded ? file.readiness : recorded;
+}
+
+// The plan digest of the files on disk. With `since` (a revision) an entry that differs from its text at `since` only by the numbering of the change's
+// own records numbered since is read as it was then (digestPlan, plan-digests-numbering-lines D-3); `planDigest(dir)` is the digest of the files as they are.
+export function planDigest(dir, { since = null } = {}) {
+  const root = changeRoot(dir);
+  const masking = { numbers: ownNumbers(dir, { root }), prefix: root ? relative(root, dir).split(sep).join('/') : '' };
+  return digestPlan((rel) => (existsSync(join(dir, rel)) ? readFileSync(join(dir, rel)) : null), specFiles(dir), masking, planBaseline(root, dir, since, null));
+}
+
+// The same digest over the plan files as committed at `rev` (readiness-after-plan-fix); null when `rev` names no commit. `since` as in planDigest, the
+// baseline's records being those numbered at `rev` (plan-digests-numbering-lines D-3).
+export function planDigestAt(root, dir, rev, { since = null } = {}) {
   const rel = relative(root, dir).split(sep).join('/');
   const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   try {
     git('rev-parse', '--verify', '-q', `${rev}^{commit}`);
     const specs = git('ls-tree', '-r', '--name-only', rev, '--', `${rel}/specs/`).toString('utf8').split('\n')
       .filter((p) => p.endsWith('.md')).map((p) => p.slice(rel.length + 1)).sort();
-    const read = (r) => { try { return git('cat-file', 'blob', `${rev}:${rel}/${r}`); } catch { return null; } };
-    return digestPlan(read, specs, { numbers: ownNumbers(dir, { root, rev }), prefix: rel });
+    const read = (r) => blobAt(root, rev, `${rel}/${r}`);
+    return digestPlan(read, specs, { numbers: ownNumbers(dir, { root, rev }), prefix: rel }, planBaseline(root, dir, since, rev));
   } catch { return null; }
 }
 
 // Whether the plan files committed at HEAD differ from those at the commit that last changed `file` (relative to `dir`), which must be
-// committed as it is on disk; false on any git error, an uncommitted or missing file, or no commit of it (readiness-after-plan-fix).
+// committed as it is on disk; false on any git error, an uncommitted or missing file, or no commit of it (readiness-after-plan-fix). HEAD is read
+// against that commit, so a plan whose only change since is the numbering of its own records is not revised (plan-digests-numbering-lines D-4).
 export function planRevisedSince(root, dir, file) {
-  try {
-    const rel = relative(root, dir).split(sep).join('/');
-    const git = (...args) => execGit(['-C', root, ...args], { maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
-    if (!git('cat-file', 'blob', `HEAD:${rel}/${file}`).equals(readFileSync(join(dir, file)))) return false;
-    const base = git('log', '--topo-order', '-1', '--format=%H', '--', `${rel}/${file}`).toString('utf8').trim();
-    if (base === '') return false;
-    const then = planDigestAt(root, dir, base);
-    const now = planDigestAt(root, dir, 'HEAD');
-    return then !== null && now !== null && then !== now;
-  } catch { return false; }
+  const base = committedAt(root, dir, file);
+  if (base === null) return false;
+  const then = planDigestAt(root, dir, base);
+  const now = planDigestAt(root, dir, 'HEAD', { since: base });
+  return then !== null && now !== null && then !== now;
 }
 
 // The plan the owner approved against the plan files now (D-7): { plan, recorded, changed }. `recorded` is approval.md's
-// "- Plan:" value, lowercased, or null; with no such line nothing is changed (an approval written before this rule).
+// "- Plan:" value, lowercased, or null; with no such line nothing is changed (an approval written before this rule). A recorded digest that
+// the plan files match as of approval.md's last commit, up to the numbering of the change's own records, is reported as `plan`
+// (plan-digests-numbering-lines D-4).
 export function planRevision(dir) {
   const plan = planDigest(dir);
-  const recorded = readValue(join(dir, 'approval.md'), 'Plan')?.toLowerCase() ?? null;
+  const recorded = coveredPlan(dir, plan, readValue(join(dir, 'approval.md'), 'Plan')?.toLowerCase() ?? null);
   return { plan, recorded, changed: recorded !== null && recorded !== plan };
 }
 
@@ -3292,6 +3455,13 @@ function trainHeadRun(id, simulated) {
 export function nextStep(state) {
   const it = (n) => state.items[n - 1];
   const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
+  // A commit held while a merge is in progress (merge-refused-commit-in-progress): the three commit rows only.
+  const commitStep = (reason, extra) => {
+    if (!state.mergeInProgress) return step('commit', reason, extra);
+    const { sha, paths } = state.mergeInProgress;
+    const named = paths.length ? `unmerged: ${paths.slice(0, 3).join(', ')}` : 'no unmerged path';
+    return step('blocked', `a merge of ${sha.slice(0, 7)} is in progress and not committed (${named}); the commit waits until it is concluded or aborted: ${reason}`, { why: 'merge-in-progress', sha, paths });
+  };
 
   // R0 (push-after-refused-commit D-4): a commit the commit agent refused and no remote holds stops every step, the archive's
   // included, until the owner rewrites it, pushes it by hand or deletes its marker; nothing here writes or deletes the marker.
@@ -3387,7 +3557,7 @@ export function nextStep(state) {
       return step('gate', `phase ${p.n} is implemented; run its gate ${p.gate.id}`, { phase: p.n, task: p.gate.id, command: p.gate.command });
     }
   }
-  if (state.dirty.length) return step('commit', `uncommitted changes outside openspec/: ${state.dirty.slice(0, 3).join(', ')}`, { paths: state.dirty });
+  if (state.dirty.length) return commitStep(`uncommitted changes outside openspec/: ${state.dirty.slice(0, 3).join(', ')}`, { paths: state.dirty });
 
   // N1 to N4 and N7 (release-at-merge D-8): the release a project that names devkit.release_tag holds, judged before the reviews.
   const rel = state.release?.applies ? state.release : null;
@@ -3416,7 +3586,7 @@ export function nextStep(state) {
     ].filter(Boolean).join('; ');
     // A fix written in the change folder and not committed goes to commit first (jira-entry-followups D-2).
     const planDirty = state.planDirty ?? [];
-    if (planDirty.length) return step('commit', `the fix for ${fix.join(', ')} is not committed: ${planDirty.slice(0, 3).join(', ')}`, { paths: planDirty });
+    if (planDirty.length) return commitStep(`the fix for ${fix.join(', ')} is not committed: ${planDirty.slice(0, 3).join(', ')}`, { paths: planDirty });
     return step('fix-review', reason, {
       reviewers: fix,
       findings: it(3).details.undisposed.filter((f) => fix.includes(f.reviewer)),
@@ -3442,7 +3612,7 @@ export function nextStep(state) {
   if (toReview.length) {
     // The review round runs on a clean change folder (loop-place-and-evidence D-2): its commit first, with no product path.
     if (state.folderDirty?.length) {
-      return step('commit', `uncommitted files in the change folder before the review round: ${state.folderDirty.slice(0, 3).join(', ')}`, { paths: [] });
+      return commitStep(`uncommitted files in the change folder before the review round: ${state.folderDirty.slice(0, 3).join(', ')}`, { paths: [] });
     }
     const reRejected = toReview.some((n) => {
       const r = state.reviews.find((x) => x.name === n);
@@ -3561,7 +3731,7 @@ export function nextStep(state) {
   if (train?.onTrain) return step('on-train', `carried by train ${train.onTrain.n}, pull request #${train.onTrain.number}`, { number: train.onTrain.number, train: train.onTrain.n, url: train.onTrain.url, waitingFor: `pull request #${train.onTrain.number} of train ${train.onTrain.n}` });
   // T8a (train-draft-boarding D-2): a draft waits for the owner; nothing here ever marks it ready.
   if (train && state.pr.isDraft) return step('draft-pr', `pull request #${state.pr.number} is a draft: it boards once the owner marks it ready for review`, { number: state.pr.number });
-  if (train) return step('boarded', 'every item of the contract is met; the change leaves with the next train', { number: state.pr.number });
+  if (train) return step('boarded', `every item of the contract is met; the change waits for ${TRAIN_WAIT}`, { number: state.pr.number });
   // N6 (D-8): the last step before the merge, until the branch holds the base and the release computed from it.
   if (noted && !rel.state.current) {
     return assign(rel.state.kind === 'unassigned' ? `the release of ${state.id} is not assigned yet; assign it before the merge` : `${rel.base} moved since the release of ${state.id} was assigned; assign it again`);
@@ -3632,6 +3802,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
   // `two-prs` change before its merge the support branch too.
   const refused = refusedCommits(root, ['HEAD', ...(two && !postMerge ? [`refs/heads/${id}-${testBranch}`] : [])]);
+  // The merge in progress in the checkout judged (merge-refused-commit-in-progress): a field of the state only while there is one.
+  const merging = mergeInProgress(root);
   const common = {
     id,
     schema,
@@ -3640,6 +3812,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     branch,
     head: facts.head,
     dirty: facts.dirty,
+    ...(merging ? { mergeInProgress: merging } : {}),
     mergedLeft,
     forced,
     unreadMerge: delivery.unreadMerge,
@@ -3824,7 +3997,7 @@ function summaryOf(state, next, itemsSummary) {
     }
   }
   if (next.step === 'stop-plan-approval') return "waiting for the owner's plan approval";
-  if (next.step === 'boarded') return 'boarded: waiting for the next train';
+  if (next.step === 'boarded') return `boarded: waiting for ${TRAIN_WAIT}`;
   if (next.step === 'draft-pr') return `draft: waiting for the owner to mark pull request #${next.number} ready for review`;
   if (next.step === 'on-train') return `on train ${next.train}: waiting for its pull request #${next.number}`;
   if (next.step === 'wait-train') return `left train ${next.train}: waiting for its pull request #${next.number}`;
@@ -4225,7 +4398,7 @@ function judgeBoarded(root, entry, base, parts) {
 // train's record, `releaseFile` the file devkit.release_tag names (or null), `changes` the boarded change ids. The last two items share one
 // release context, so the records of a revision are read once.
 export function trainOwnAccepts(root, { record, releaseFile, changes }) {
-  const ctx = releaseContext(root, releaseFile, undefined, changes);
+  const ctx = { ...releaseContext(root, releaseFile, undefined, changes), numberItem: { train: /(\d+)\.md$/.exec(record)?.[1] ?? null } };
   const folder = record.replace(/\.md$/, '/'); // openspec/trains/<n>/
   return [
     { id: 'release-file', says: 'release files', accepts: (path) => RELEASE_FILE.test(path) },

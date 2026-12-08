@@ -1554,6 +1554,11 @@ test('flow-check readout: both languages cover every reason code', () => {
   }
 });
 
+test('flow-check boarded-change-own-pr-path T5: the boarded readout names who departs the train, in both languages', () => {
+  assert.equal(reasonText('en', 'boarded'), "every check of the contract is met; the change waits for the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick");
+  assert.equal(reasonText('pt-BR', 'boarded'), 'todos os itens do contrato estão cumpridos; a change espera o trem do dono, despachado pelo /devkit train digitado pelo dono ou, numa execução conduzida, pelo tick do condutor');
+});
+
 // ---- a draft pull request in a train project (train-draft-boarding D-2)
 
 // Invariant: in a train project a draft reads as the owner's wait, and a draft an open train carries reads on that train, the checker's own order.
@@ -1593,7 +1598,7 @@ const askOpenspecOnly = ({ trainOn = true, run = '{"version":1,"task":{}}', pr =
 };
 const listing = (...files) => ({ status: 0, stdout: files.map((f) => `${f}\n`).join(''), stderr: '' });
 
-// Invariant (T1 to T8): a pull request is openspec/-only exactly when the project has a train, the run is conducted, the pull request is open
+// Invariant: a pull request is openspec/-only exactly when the project has a train, the run is conducted, the pull request is open
 // with a number and its file list is read, not empty and under openspec/ throughout. Layer: deliver-check.mjs#openspecOnlyOf. Suite: flow-check.test.mjs.
 test('flow-check openspec-only predicate: an open pull request of openspec/ files only, in a conducted run of a train project, is openspec-only and its files are asked once', () => {
   const { only, calls } = askOpenspecOnly();
@@ -1745,6 +1750,25 @@ test('flow-check delivery train: in a conducted run an empty or unreadable file 
     assert.deepEqual(short({ gh }), ['waiting-for-owner', 'boarded', undefined], why);
     assert.ok(asked > 0, `${why}: the readout asked for the files`);
   }
+});
+
+// Invariant: the readout asks for a pull request's file list only when the walk reaches the train rows, after the rows that end it earlier
+// (a head that is not pushed reads `not-pushed` first). Layer: flow-check.mjs#readDelivery through `collectFlow` and `computeFlow`, on real git
+// and the simulated GitHub. Suite: flow-check.test.mjs.
+test('flow-check delivery train: a conducted change whose head is not pushed reads not-pushed and asks for no file list', (t) => {
+  realGit(t);
+  const { p, wt, short } = trainChange();
+  conduct(p.t.main);
+  git(wt, 'commit', '-q', '--allow-empty', '-m', 'local only');
+  const real = makeGh(wt, p.env);
+  const asked = [];
+  const gh = (args) => { asked.push(args); return real(args); };
+  assert.deepEqual(short({ gh }).slice(0, 2), ['delivery', 'not-pushed']);
+  assert.deepEqual(asked.filter((a) => a[0] === 'api' && /\/pulls\/\d+\/files$/.test(a[1])), [], 'no file list was asked for');
+  git(wt, 'push', '-q', 'origin', 'docs');
+  asked.length = 0;
+  assert.notEqual(short({ gh })[1], 'not-pushed');
+  assert.equal(asked.filter((a) => a[0] === 'api' && /\/pulls\/\d+\/files$/.test(a[1])).length > 0, true, 'once pushed, the walk reaches the train rows and asks');
 });
 
 // Invariant: where a train boards the pull request, auto-merge is turned off before a draft is read as the owner's wait (train-draft-boarding

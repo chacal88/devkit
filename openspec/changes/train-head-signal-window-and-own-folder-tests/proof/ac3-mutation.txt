@@ -1,0 +1,12 @@
+# 2.4 mutation: the line `if (!resolvesAll(root, [baseSha, branchHead])) return false;` removed from openspecOnlySince (extracted lines of node scripts/test-suite.mjs plugins/openspec/hooks/train-head-gate.test.mjs)
+✖ train-head-signal-window-and-own-folder-tests AC-3 T3 a failing row whose recorded base does not resolve is read as written though only openspec/ changed
+  AssertionError [ERR_ASSERTION]: conflict
+  actual:   paths: [], row: 'missing', setAside: 'openspec-only'
+  expected: paths: [ 'src/a.txt' ], row: 'conflict'
+✖ train-head-signal-window-and-own-folder-tests AC-3 T4 a failing row whose recorded branch does not resolve is read as written though only openspec/ changed
+  Error: Command failed: git -C <scratch>/devkit-deliver-<id> diff --name-only -z --no-renames deadbee <sha>
+  fatal: ambiguous argument 'deadbee': unknown revision or path not in the working tree.
+# also red under the mutation, a case this change does not edit (its 'a branch sha that does not resolve' variant throws the same git error):
+✖ train-head-gate T8 tasksItem: a failing row is read as written on a rerun on the same base, an unmerged base, a sha that does not resolve or no recorded commits
+suite: 1 files, 82 tests, 79 pass, 3 fail, 2.6s, concurrency 10
+# line restored; with it in place the same file ran 82 pass, 0 fail

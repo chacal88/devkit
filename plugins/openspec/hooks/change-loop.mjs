@@ -269,7 +269,7 @@ export const MESSAGES = {
     'waiting-merge-test-branch': 'Pull request #{number} of {id} to {branch} is ready: in this project, merging it is up to you. The pull request to {base} waits for it.',
     'waiting-merge-base': 'Pull request #{number} of {id} to {base} is ready: in this project, merging it is up to you.',
     'waiting-archive-merges': 'The archive pull requests of {id} are ready: {list}. In this project, merging them is up to you.',
-    'waiting-train': '{id} is boarded: it leaves with the next train, which /devkit train departs.',
+    'waiting-train': "{id} is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the conductor's tick.",
     'waiting-draft': 'Pull request #{number} of {id} is a draft, so it does not board the train: it boards once you mark it ready for review on GitHub; devkit never marks it ready.',
     'train-off': 'This project has no delivery train: devkit.delivery.train in its devkit settings switches it on. Nothing was created.',
     'train-running': 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file ({where}) or wait: after six hours a new departure takes it over.',
@@ -452,6 +452,7 @@ export const MESSAGES = {
     'blocked-why.merge-defect': 'the merge of the base at {sha} left the plan failing its check {attempt} times in a row; fix the plan by hand, then resume',
     'blocked-why.merge-check-failed': 'the check of the plan after the merge of the base could not run ({error})',
     'blocked-why.refused-commit': 'the commit agent refused its commit {sha}, which lacks an attribution line it was asked to write, so nothing is pushed',
+    'blocked-why.merge-in-progress': 'a merge of {sha} was begun and not committed, so no commit is made until that merge is concluded or aborted',
     'blocked-why.open-failed': 'the run could not open it; start it again from Claude Code with its request, /devkit change <request>',
     'blocked-why.base-conflict': 'the default branch could not be merged into it: {error}',
     'what.checks': 'the checks of the pull request',
@@ -604,7 +605,7 @@ export const MESSAGES = {
     'waiting-merge-test-branch': 'O pull request #{number} de {id} para {branch} está pronto: neste projeto, o merge é com você. O pull request para {base} espera por ele.',
     'waiting-merge-base': 'O pull request #{number} de {id} para {base} está pronto: neste projeto, o merge é com você.',
     'waiting-archive-merges': 'Os pull requests de arquivo de {id} estão prontos: {list}. Neste projeto, o merge deles é com você.',
-    'waiting-train': '{id} está embarcada: ela sai com o próximo trem, que o /devkit train despacha.',
+    'waiting-train': '{id} está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pelo tick do condutor.',
     'waiting-draft': 'O pull request #{number} de {id} é um rascunho, então não embarca no trem: ele embarca quando você o marcar como pronto para revisão no GitHub; o devkit nunca o marca como pronto.',
     'train-off': 'Este projeto não tem trem de entrega: devkit.delivery.train nas configurações devkit do projeto o liga. Nada foi criado.',
     'train-running': 'Um trem está saindo agora, então um segundo não começa. Se nenhuma saída estiver rodando (uma sessão acabou no meio de uma), apague o arquivo de trava ({where}) ou espere: depois de seis horas uma nova saída assume a trava.',
@@ -787,6 +788,7 @@ export const MESSAGES = {
     'blocked-why.merge-defect': 'o merge da base em {sha} deixou o plano falhando na verificação {attempt} vezes seguidas; corrija o plano à mão e retome',
     'blocked-why.merge-check-failed': 'a verificação do plano após o merge da base não pôde rodar ({error})',
     'blocked-why.refused-commit': 'o agente de commit recusou o commit {sha}, que não tem uma linha de atribuição pedida, então nada é enviado',
+    'blocked-why.merge-in-progress': 'um merge de {sha} foi começado e não foi commitado, então nenhum commit é feito até esse merge ser concluído ou abortado',
     'blocked-why.open-failed': 'a execução não conseguiu abri-la; comece de novo pelo Claude Code com o pedido dela, /devkit change <pedido>',
     'blocked-why.base-conflict': 'não foi possível mesclar o branch padrão nela: {error}',
     'what.checks': 'os checks do pull request',
@@ -1545,6 +1547,10 @@ export function decide(facts) {
     const step = row.next.step;
     const spec = ROWS[step];
     if (!spec) return blocked('unknown-step', {}, currentId);
+    // merge-refused-commit-in-progress: a commit held by a merge in progress ends the run where the row's step is read, so a test stage
+    // keeps its place; the checker's own step is read too, as an override may have taken its place.
+    const mergeHeld = [row.next, row.delivered?.next].find((n) => n?.step === 'blocked' && n.why === 'merge-in-progress');
+    if (mergeHeld) return blocked('merge-in-progress', { sha: String(mergeHeld.sha).slice(0, 7) }, currentId, { sha: mergeHeld.sha, paths: mergeHeld.paths ?? [] });
     // D-9: a change that records its places takes one before its first implementation step.
     const place = facts.place;
     if (place && !place.taken && spec.stage === 'implementation') {

@@ -1,0 +1,3 @@
+pass 50.2s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 29.1s plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 2 files, 314 tests, 314 pass, 0 fail, 50.2s, concurrency 10

@@ -1,0 +1,42 @@
+start plugins/openspec/hooks/fixture-scripts.test.mjs
+=== plugins/openspec/hooks/fixture-scripts.test.mjs
+✔ fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on stdout outside the whole-write helper (2.666571ms)
+✔ fixture-scripts-answer-forms AC-1 stdoutWrites flags console.log( (0.391107ms)
+✔ fixture-scripts-answer-forms AC-1 stdoutWrites flags process.stdout.end( (0.566696ms)
+✔ fake-gh-writes-whole AC-3 the whole-write loop is written once and every fixture script carries it (3.653766ms)
+✔ fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over whole through a slowly drained pipe, with its code (966.990173ms)
+✔ whole-write-eagain-test AC-1 AC-2 the node fake gh retries a stdout write that throws EAGAIN once and hands a 200 KiB answer over whole, with its code (322.050505ms)
+✔ fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over whole and keeps its answers and codes (377.919631ms)
+✖ fake-gh-merged-list-exit-test AC-1 the node fake gh answers a merged list with the fixture exit code and the projected array (34.64415ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1850.70578
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/fixture-scripts.test.mjs:142:1
+✖ fake-gh-merged-list-exit-test AC-1 the node fake gh answers a merged list with the fixture exit code and the projected array (34.64415ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 4
+  
+      at TestContext.<anonymous> (file://<scratch>/plugins/openspec/hooks/fixture-scripts.test.mjs:146:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/fixture-scripts.test.mjs: FAIL 1.9s
+FAIL 1.9s plugins/openspec/hooks/fixture-scripts.test.mjs
+suite: 1 files, 8 tests, 7 pass, 1 fail, 1.9s, concurrency 3

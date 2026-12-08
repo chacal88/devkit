@@ -1,0 +1,8 @@
+FAIL 125.7s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+suite: 1 files, 32 tests, 27 pass, 5 fail, 125.7s, concurrency 10
+✔ train-record-failures-first AC-4 a run with no pass line keeps the tail it had
+✖ train-record-failures-first AC-1 LEFT: a LEFT summary line stays in the tail
+✖ train-record-failures-first AC-1 a red leaver's tail drops the suite's pass lines and keeps its FAIL and suite: lines
+✖ train-record-failures-first AC-1 update: a red depart --update records and replies with the tail without the pass lines
+✖ train-record-failures-first AC-2 a line that holds pass anywhere but a summary line's start stays in the tail
+✖ train-record-failures-first AC-3 the last 80 lines are counted once the pass lines are dropped

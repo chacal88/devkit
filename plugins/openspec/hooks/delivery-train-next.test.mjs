@@ -4,12 +4,14 @@
 // Tests of the setting, the join (`release-merge.mjs --merge`), the roadmap tick, the train record, the train facts, boarding, the bisection, the departure scenarios and the rows of `next`. Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs`.
 // Every scenario runs on real Git in a temporary folder; the env blanks every variable a pull-request run on CI sets. Every test name starts `delivery-train `, but the ones of the conducted run's openspec/-only pull request (helper-conductor D-25), which start `train AC-22 openspec-only `. What the parts share is in delivery-train-fixtures.mjs.
+// The file also holds the section `boarded-change-own-pr-path` (T1 to T4): a boarded change names who departs its train.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import * as nodeModule from 'node:module';
 import { put, commitAll } from './test-fixtures.mjs';
 import * as mergeSetupModule from './merge-setup.mjs';
 import * as deliver from './deliver-check.mjs';
@@ -706,6 +708,66 @@ test('boarded-pr-body-ac-ids T2: next and the departure show the body gap in ski
   assert.deepEqual(go.out.boarded.map((b) => b.id), ['alpha']);
 });
 
+// The hook that gives train-loop.mjs?no-missing a deliver-check.mjs whose edit-pr-body step carries no `missing` (once per process).
+// It needs module.registerHooks, which exists from Node 22.15; a namespace import keeps an older Node from failing at link time with no message.
+let looseHooked = false;
+async function looseTrain() {
+  if (!looseHooked) {
+    looseHooked = true;
+    const real = new URL('./deliver-check.mjs', import.meta.url).href;
+    const wrapper = `import * as real from ${JSON.stringify(real)};\nexport * from ${JSON.stringify(real)};\n`
+      + 'export function nextStep(state) { const n = real.nextStep(state); if (n.step !== \'edit-pr-body\') return n; const { missing, ...rest } = n; return rest; }\n';
+    const url = `data:text/javascript,${encodeURIComponent(wrapper)}`;
+    nodeModule.registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier === './deliver-check.mjs' && String(context.parentURL).endsWith('/train-loop.mjs?no-missing')) return { shortCircuit: true, url };
+        return nextResolve(specifier, context);
+      },
+    });
+  }
+  return import(new URL('./train-loop.mjs?no-missing', import.meta.url).href);
+}
+
+// Invariant: a pull request whose next step is edit-pr-body with no `missing` field is skipped with the reason `its next step is
+// edit-pr-body: its body is missing ` (empty list), not as an unreadable state. No fixture yields such a step: bodyItem leaves `missing`
+// out only with no pull request, and nextStep gives open-pr there first; so train-loop.mjs is loaded a second time, through a registerHooks
+// resolve hook, with a deliver-check.mjs wrapper that drops `missing`. Layer: train-loop.mjs#boardedSet on the fake git and the simulated
+// GitHub. Suite: delivery-train-next.test.mjs.
+test('boarded-pr-body-ids-nits T1: boardedSet skips an edit-pr-body step with no missing field by its reason, not as an unreadable state', async () => {
+  assert.equal(typeof nodeModule.registerHooks, 'function', 'boarded-pr-body-ids-nits T1 needs module.registerHooks, which exists from Node 22.15 (the Node floor of this test); update Node, do not skip it');
+  const p = project({ train: 'true' });
+  const beta = addChange(p, 'beta');
+  p.sim.setPr(beta.number, { body: 'beta\nopenspec/changes/beta/evidence.md\n' });
+  const loose = await looseTrain();
+  assert.deepEqual([p.next('beta').step, p.next('beta').missing], ['edit-pr-body', ['AC-1']]);
+  assert.notEqual(loose.boardedSet, train.boardedSet);
+  const set = loose.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+  assert.deepEqual(set.boarded, []);
+  assert.deepEqual(set.skipped, [{ number: beta.number, branch: 'beta', why: 'its next step is edit-pr-body: its body is missing ' }]);
+  noScratch(p);
+});
+
+// Invariant: the delivery check never judges an archive pull request's body: its item 8 is met with no missing item, its next step is
+// boarded, and boardedSet boards it with no skipped entry, while a change pull request's body gap is skipped. collectState takes its
+// post-merge branch for an archived folder (item 8 `checked`, the body never read) and nextStep hands the state to archiveNext, which
+// has no edit-pr-body step (ADR 0022 decision 2). Layer: deliver-check.mjs#collectState, nextStep, and train-loop.mjs#boardedSet on the
+// fake git and the simulated GitHub. Suite: delivery-train-next.test.mjs.
+test('boarded-pr-body-ids-nits T2: an archive pull request with an incomplete body is boarded and not skipped, beside a change one that is skipped', () => {
+  const p = project();
+  const beta = addChange(p, 'beta');
+  p.sim.setPr(beta.number, { body: 'beta\nopenspec/changes/beta/evidence.md\n' });
+  const gamma = addArchive(p, 'gamma');
+  p.sim.setPr(gamma.number, { body: '' });
+  const state = deliver.collectState(gamma.wt, 'gamma', { env: p.env });
+  assert.deepEqual([state.items[7].status, state.items[7].details.missing], ['met', []]);
+  assert.equal(deliver.nextStep(state).step, 'boarded');
+  assert.deepEqual([p.next('beta').step, p.next('beta').missing], ['edit-pr-body', ['AC-1']]);
+  const set = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+  assert.deepEqual(set.boarded.map((b) => `${b.kind}:${b.id}`), ['archive:gamma']);
+  assert.deepEqual(set.skipped, [{ number: beta.number, branch: 'beta', why: 'its next step is edit-pr-body: its body is missing AC-1' }]);
+  noScratch(p);
+});
+
 test('delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again', () => {
   const p = project();
   addChange(p, 'alpha');
@@ -810,4 +872,93 @@ test('train AC-22 openspec-only: with no run file, a run file with no task, one 
   assert.equal(step(), 'boarded', 'a file that does not parse');
   conduct(p, { file: 'roadmap-run-alpha.json' });
   assert.equal(step(), 'enable-auto-merge', 'alpha records the task, the default one none');
+});
+
+// Invariant: the delivery-train requirement "Auto-merge is never enabled on a boarded pull request" states the conducted run's openspec/-only
+// exception and keeps its scenarios (auto-merge-requirement-openspec-only AC-1, AC-3). Layer: the delivery-train capability's spec text (the
+// change's delta while the change is active, the canonical spec after archive). Suite: delivery-train-next.test.mjs, one process of
+// `node scripts/test-suite.mjs` (ADR 0026).
+test('delivery-train auto-merge-requirement-openspec-only T1: the never-enable-auto-merge requirement states the conducted run\'s openspec/-only exception and keeps its scenarios', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+  const delta = join(root, 'openspec', 'changes', 'auto-merge-requirement-openspec-only', 'specs', 'delivery-train', 'spec.md');
+  const file = existsSync(delta) ? delta : join(root, 'openspec', 'specs', 'delivery-train', 'spec.md');
+  const text = readFileSync(file, 'utf8');
+  const heading = '### Requirement: Auto-merge is never enabled on a boarded pull request';
+  const start = text.indexOf(heading);
+  assert.notEqual(start, -1, `${file} has no requirement "Auto-merge is never enabled on a boarded pull request"`);
+  const next = text.indexOf('\n### Requirement:', start + heading.length);
+  const requirement = (next === -1 ? text.slice(start) : text.slice(start, next)).replace(/\s+/g, ' ');
+  const EXCEPTION = 'In a conducted run, a ready pull request whose every changed file is under `openspec/` boards no train and is exempt: it '
+    + 'merges on its required checks as in a project with no train (`roadmap-conductor`, "A pull request of openspec files only boards no '
+    + 'train"). Outside a conducted run the rule holds.';
+  assert.ok(requirement.includes(EXCEPTION), `${file}: the requirement does not state the conducted run's openspec/-only exception`);
+  for (const name of [
+    'Auto-merge left on from before',
+    'Auto-merge on in a trunk project',
+    'Auto-merge on an archive pull request',
+    'An archive of openspec files only in a conducted run',
+  ]) {
+    assert.ok(requirement.includes(`#### Scenario: ${name}`), `${file}: the requirement has no scenario "${name}"`);
+  }
+});
+
+// ---------------------------------------------------------------- boarded-change-own-pr-path: a boarded change names who departs its train
+
+// Invariant: in a train project the `boarded` step of a change and of an archive, the loop's end on it and the flow readout name who departs the train, with no step or field changed; in a project with no train no text names it.
+// Layers: the delivery checker's report (collectState, nextStep, buildReport, renderHuman) on the fake git and the simulated GitHub of delivery-train-fixtures.mjs; the loop's message table (render). Suite: delivery-train.
+const TAIL = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick";
+
+test('delivery-train boarded-change-own-pr-path T1: a boarded change names who departs its train, in the report and the readout, in and outside a conducted run', () => {
+  const p = project();
+  const { number } = addChange(p, 'feat');
+  const reason = `every item of the contract is met; the change waits for ${TAIL}`;
+  const check = () => {
+    const report = deliver.buildReport(p.state('feat'), p.env);
+    assert.equal(report.next.step, 'boarded');
+    assert.equal(report.next.reason, reason);
+    assert.equal(report.next.number, number);
+    assert.equal(report.summary, `boarded: waiting for ${TAIL}`);
+    return report;
+  };
+  const report = check();
+  const lines = deliver.renderHuman(report).split('\n');
+  assert.ok(lines.includes(`${report.met}/8 met: boarded: waiting for ${TAIL}`), 'the one-line readout names the departure');
+  assert.ok(lines.includes(`next: boarded: ${reason}`), 'the next line names the departure');
+  conduct(p);
+  check();
+});
+
+test('delivery-train boarded-change-own-pr-path T2: a boarded archive pull request names who departs its train, its summary line unchanged', () => {
+  const p = project();
+  addArchive(p, 'gamma');
+  const n = p.archives.gamma.number;
+  const report = deliver.buildReport(deliver.collectState(p.archives.gamma.wt, 'gamma', { env: p.env }), p.env);
+  const reason = `the archive PR #${n} is ready; it waits for ${TAIL}`;
+  assert.equal(report.next.step, 'boarded');
+  assert.equal(report.next.reason, reason);
+  assert.equal(report.next.number, n);
+  assert.equal(report.summary, 'merged: archive step boarded');
+  assert.ok(deliver.renderHuman(report).split('\n').includes(`next: boarded: ${reason}`));
+});
+
+test('delivery-train boarded-change-own-pr-path T3: with no train no text of a change or an archive names the departure', () => {
+  const p = project({ train: null });
+  addChange(p, 'feat');
+  addArchive(p, 'gamma');
+  const reports = [
+    deliver.buildReport(p.state('feat'), p.env),
+    deliver.buildReport(deliver.collectState(p.archives.gamma.wt, 'gamma', { env: p.env }), p.env),
+  ];
+  for (const report of reports) {
+    assert.equal(report.next.step, 'enable-auto-merge');
+    for (const text of [report.next.reason, report.summary, deliver.renderHuman(report)]) {
+      assert.ok(!text.includes("owner's train"), text);
+      assert.ok(!text.includes("conductor's tick"), text);
+    }
+  }
+});
+
+test('delivery-train boarded-change-own-pr-path T4: the loop reply of a boarded change names who departs its train, in both languages', () => {
+  assert.equal(render('en', 'waiting-train', { id: 'feat' }), "feat is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the conductor's tick.");
+  assert.equal(render('pt-BR', 'waiting-train', { id: 'feat' }), 'feat está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pelo tick do condutor.');
 });
