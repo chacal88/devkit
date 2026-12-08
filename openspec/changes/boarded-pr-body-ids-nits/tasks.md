@@ -104,11 +104,11 @@ Other tests that pin `skipped` stay green unedited: `delivery-train-depart.test.
 
 ## 2. Evidence
 
-- [ ] 2.1 `openspec validate boarded-pr-body-ids-nits --type change --strict` passes on the working tree.
-- [ ] 2.2 Real-git proof of T1 and T2 (AC-1, AC-2):
+- [x] 2.1 `openspec validate boarded-pr-body-ids-nits --type change --strict` passes on the working tree.
+- [x] 2.2 Real-git proof of T1 and T2 (AC-1, AC-2):
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs --test-name-pattern="^boarded-pr-body-ids-nits "`.
   Its `selected` and `suite:` lines go under `proof/` and form a row of their own in `evidence.md`.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` green after the last merge of `origin/main` (AC-1, AC-2). The run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, handed to the pr-verifier.
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files` and `python3 scripts/check.py` green after the last merge of `origin/main` (AC-1, AC-2). The run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, handed to the pr-verifier.
 
 ## Workflow follow-up
 
