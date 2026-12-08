@@ -643,7 +643,7 @@ export function boardedSet(start, opts = {}) {
         // A draft is named first, whatever its body: nextStep gives an incomplete body before the draft.
         const draft = next.step === 'draft-pr' || (next.step === 'edit-pr-body' && state.pr?.isDraft === true);
         if (draft) skipped.push({ number: pr.number, branch: pr.headRefName, why: 'its pull request is a draft' });
-        else if (next.step === 'edit-pr-body') skipped.push({ number: pr.number, branch: pr.headRefName, why: `its next step is edit-pr-body: its body is missing ${next.missing.join(', ')}` });
+        else if (next.step === 'edit-pr-body') skipped.push({ number: pr.number, branch: pr.headRefName, why: `its next step is edit-pr-body: its body is missing ${(next.missing || []).join(', ')}` });
         if (next.step !== 'boarded') continue;
         boarded.push({ kind, id, number: pr.number, url: pr.url, head: pr.headRefOid, branch: pr.headRefName, at: boardingTime(root, env, kind, id, pr.headRefOid) });
       } catch (e) {

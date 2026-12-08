@@ -19,6 +19,7 @@ the train does with an archive pull request whose body is incomplete.
   functions. No change to `deliver-check.mjs`.
 - `plugins/openspec/hooks/delivery-train-next.test.mjs`: two new tests, `boarded-pr-body-ids-nits T1` (AC-1) and
   `T2` (AC-2), after `boarded-pr-body-ac-ids T2`, plus one import of `registerHooks` from `node:module`.
+- Node floor: T1 needs `module.registerHooks`, which exists from Node 22.15 (CI runs Node 22); T1 asserts it up front and fails naming that floor, never skipping.
 - No behaviour changes for a step that carries `missing`: the reason stays
   `its next step is edit-pr-body: its body is missing <items>`, as `boarded-pr-body-ac-ids T1` and `T2` pin.
 

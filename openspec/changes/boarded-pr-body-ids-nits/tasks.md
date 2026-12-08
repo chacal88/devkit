@@ -38,7 +38,7 @@ Other tests that pin `skipped` stay green unedited: `delivery-train-depart.test.
 
 ## 1. The guard and the archive pinned (one phase, test first)
 
-- [ ] 1.1 Red, AC-1. In `delivery-train-next.test.mjs`, add `import { registerHooks } from 'node:module';` to the
+- [x] 1.1 Red, AC-1. In `delivery-train-next.test.mjs`, add `import { registerHooks } from 'node:module';` to the
   import block. After `boarded-pr-body-ac-ids T2`, add a helper `looseTrain()`. On its first call it runs
   `registerHooks({ resolve })`, once per process. The `resolve` hook answers only the specifier `./deliver-check.mjs`
   from a parent URL that ends with `/train-loop.mjs?no-missing`. To that parent it returns `{ shortCircuit: true, url }`,
@@ -66,7 +66,7 @@ Other tests that pin `skipped` stay green unedited: `delivery-train-depart.test.
   `cannot read its state: Cannot read properties of undefined (reading 'join')`: `boardedSet`'s `try` catches the
   `TypeError`, so nothing throws. The two `boarded-pr-body-ac-ids` tests pass. Save the run as
   `proof/red-base-t1.txt`; its evidence row reads `pass: red on the base as the plan expects`, with the counts.
-- [ ] 1.2 AC-2, the archive pinned. In the same file, after T1, add test T2 on `project()`. Add a change `beta` with the
+- [x] 1.2 AC-2, the archive pinned. In the same file, after T1, add test T2 on `project()`. Add a change `beta` with the
   body of 1.1. Then `const gamma = addArchive(p, 'gamma')` and `p.sim.setPr(gamma.number, { body: '' })`, so the
   archive's body names neither an AC id nor `openspec/changes/gamma/evidence.md`. T2 asserts:
   - with `const state = deliver.collectState(gamma.wt, 'gamma', { env: p.env })`,
@@ -82,12 +82,12 @@ Other tests that pin `skipped` stay green unedited: `delivery-train-depart.test.
   judged. `collectState` takes the post-merge branch for an archived folder, with item 8 `checked` and the body
   never read. `nextStep` hands the state to `archiveNext`, which has no `edit-pr-body` step (ADR 0022 decision 2).
   Check: the 1.1 run passes T2 at the base. T2 pins today's behaviour; 1.4 proves it red under M2a and M2b.
-- [ ] 1.3 Green, AC-1. In `plugins/openspec/hooks/train-loop.mjs` `boardedSet`, line 646, replace
+- [x] 1.3 Green, AC-1. In `plugins/openspec/hooks/train-loop.mjs` `boardedSet`, line 646, replace
   `next.missing.join(', ')` with `(next.missing || []).join(', ')`. That is the guard `deliver-check.mjs` uses for the
   same field in its `edit-pr-body` message. Change nothing else in the file. Check: the 1.1 command passes T1, T2 and
   both `boarded-pr-body-ac-ids` tests. `git diff origin/main -- plugins/openspec/hooks/train-loop.mjs` shows that one
   line. `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` is empty.
-- [ ] 1.4 The mutation runs, AC-1 and AC-2. Run the 1.1 command once per mutation, each on the green tree of 1.3, and
+- [x] 1.4 The mutation runs, AC-1 and AC-2. Run the 1.1 command once per mutation, each on the green tree of 1.3, and
   undo each mutation before the next one:
   - M1: take the `|| []` guard out of line 646 again. T1 fails with the `cannot read its state:` entry, and T2 passes.
   - M2a: in `boardedSet`, change the condition `else if (next.step === 'edit-pr-body')` to
@@ -100,7 +100,7 @@ Other tests that pin `skipped` stay green unedited: `delivery-train-depart.test.
   Save each run as `proof/mutation-m1.txt`, `proof/mutation-m2a.txt` and `proof/mutation-m2b.txt`. Each is its own
   evidence row, reading `pass: red under <mutation> as the plan expects`. Check: after the last undo, the two
   `git diff origin/main` commands of 1.3 give the same result as in 1.3, and the 1.1 command passes all four tests.
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py` green (AC-1, AC-2). The run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`.
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct` and `python3 scripts/check.py` green (AC-1, AC-2). The run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`.
 
 ## 2. Evidence
 

@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import * as nodeModule from 'node:module';
 import { put, commitAll } from './test-fixtures.mjs';
 import * as mergeSetupModule from './merge-setup.mjs';
 import * as deliver from './deliver-check.mjs';
@@ -704,6 +705,66 @@ test('boarded-pr-body-ac-ids T2: next and the departure show the body gap in ski
   assert.equal(go.code, 0);
   assert.deepEqual(go.out.skipped, [entryOf(beta)]);
   assert.deepEqual(go.out.boarded.map((b) => b.id), ['alpha']);
+});
+
+// The hook that gives train-loop.mjs?no-missing a deliver-check.mjs whose edit-pr-body step carries no `missing` (once per process).
+// It needs module.registerHooks, which exists from Node 22.15; a namespace import keeps an older Node from failing at link time with no message.
+let looseHooked = false;
+async function looseTrain() {
+  if (!looseHooked) {
+    looseHooked = true;
+    const real = new URL('./deliver-check.mjs', import.meta.url).href;
+    const wrapper = `import * as real from ${JSON.stringify(real)};\nexport * from ${JSON.stringify(real)};\n`
+      + 'export function nextStep(state) { const n = real.nextStep(state); if (n.step !== \'edit-pr-body\') return n; const { missing, ...rest } = n; return rest; }\n';
+    const url = `data:text/javascript,${encodeURIComponent(wrapper)}`;
+    nodeModule.registerHooks({
+      resolve(specifier, context, nextResolve) {
+        if (specifier === './deliver-check.mjs' && String(context.parentURL).endsWith('/train-loop.mjs?no-missing')) return { shortCircuit: true, url };
+        return nextResolve(specifier, context);
+      },
+    });
+  }
+  return import(new URL('./train-loop.mjs?no-missing', import.meta.url).href);
+}
+
+// Invariant: a pull request whose next step is edit-pr-body with no `missing` field is skipped with the reason `its next step is
+// edit-pr-body: its body is missing ` (empty list), not as an unreadable state. No fixture yields such a step: bodyItem leaves `missing`
+// out only with no pull request, and nextStep gives open-pr there first; so train-loop.mjs is loaded a second time, through a registerHooks
+// resolve hook, with a deliver-check.mjs wrapper that drops `missing`. Layer: train-loop.mjs#boardedSet on the fake git and the simulated
+// GitHub. Suite: delivery-train-next.test.mjs.
+test('boarded-pr-body-ids-nits T1: boardedSet skips an edit-pr-body step with no missing field by its reason, not as an unreadable state', async () => {
+  assert.equal(typeof nodeModule.registerHooks, 'function', 'boarded-pr-body-ids-nits T1 needs module.registerHooks, which exists from Node 22.15 (the Node floor of this test); update Node, do not skip it');
+  const p = project({ train: 'true' });
+  const beta = addChange(p, 'beta');
+  p.sim.setPr(beta.number, { body: 'beta\nopenspec/changes/beta/evidence.md\n' });
+  const loose = await looseTrain();
+  assert.deepEqual([p.next('beta').step, p.next('beta').missing], ['edit-pr-body', ['AC-1']]);
+  assert.notEqual(loose.boardedSet, train.boardedSet);
+  const set = loose.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+  assert.deepEqual(set.boarded, []);
+  assert.deepEqual(set.skipped, [{ number: beta.number, branch: 'beta', why: 'its next step is edit-pr-body: its body is missing ' }]);
+  noScratch(p);
+});
+
+// Invariant: the delivery check never judges an archive pull request's body: its item 8 is met with no missing item, its next step is
+// boarded, and boardedSet boards it with no skipped entry, while a change pull request's body gap is skipped. collectState takes its
+// post-merge branch for an archived folder (item 8 `checked`, the body never read) and nextStep hands the state to archiveNext, which
+// has no edit-pr-body step (ADR 0022 decision 2). Layer: deliver-check.mjs#collectState, nextStep, and train-loop.mjs#boardedSet on the
+// fake git and the simulated GitHub. Suite: delivery-train-next.test.mjs.
+test('boarded-pr-body-ids-nits T2: an archive pull request with an incomplete body is boarded and not skipped, beside a change one that is skipped', () => {
+  const p = project();
+  const beta = addChange(p, 'beta');
+  p.sim.setPr(beta.number, { body: 'beta\nopenspec/changes/beta/evidence.md\n' });
+  const gamma = addArchive(p, 'gamma');
+  p.sim.setPr(gamma.number, { body: '' });
+  const state = deliver.collectState(gamma.wt, 'gamma', { env: p.env });
+  assert.deepEqual([state.items[7].status, state.items[7].details.missing], ['met', []]);
+  assert.equal(deliver.nextStep(state).step, 'boarded');
+  assert.deepEqual([p.next('beta').step, p.next('beta').missing], ['edit-pr-body', ['AC-1']]);
+  const set = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+  assert.deepEqual(set.boarded.map((b) => `${b.kind}:${b.id}`), ['archive:gamma']);
+  assert.deepEqual(set.skipped, [{ number: beta.number, branch: 'beta', why: 'its next step is edit-pr-body: its body is missing AC-1' }]);
+  noScratch(p);
 });
 
 test('delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again', () => {
