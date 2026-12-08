@@ -1,0 +1,20 @@
+load: 2.29 4.39 4.18
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✔ grill-answer-closes-requirements-header T1: --close turns a pending requirements header to passed with the same attempt and HEAD, keeps the rest, records the answer and leaves the grill (6909.349589ms)
+✔ grill-answer-closes-requirements-header T2: without --close a grill answer leaves requirements.md byte for byte and the view at the grill (5109.706524ms)
+✔ grill-answer-closes-requirements-header T3: --close on a passed header keeps requirements.md byte for byte, prints closed false and records the answer (3402.726233ms)
+✔ grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing (10530.043885ms)
+✔ grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header (1.270997ms)
+✔ grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close (57.122312ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26150.499028
+=== plugins/openspec/hooks/change-loop-compozy-record.test.mjs: pass 26.2s
+pass 26.2s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 6 tests, 6 pass, 0 fail, 26.2s, concurrency 3
