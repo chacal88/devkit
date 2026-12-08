@@ -161,11 +161,11 @@ files at the gate (task 1.8). Assumption: `headOf` reads the change worktree, as
 ## 2. Evidence
 
 - [x] 2.1 `openspec validate grill-answer-closes-requirements-header --type change --strict` passes on the working tree.
-- [ ] 2.2 Real-git run of the new tests:
+- [x] 2.2 Real-git run of the new tests:
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^grill-answer-closes-requirements-header "`
   (T1 reads the real `HEAD` into the header). Its `selected` and `suite:` lines go to `proof/real-git.txt` and form
   a row of their own in `evidence.md` (AC-1, AC-3).
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after the last merge of `origin/main` (AC-1, AC-2, AC-3, AC-4, AC-5); its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-own-files.txt`, handed to the pr-verifier.
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after the last merge of `origin/main` (AC-1, AC-2, AC-3, AC-4, AC-5); its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-own-files.txt`, handed to the pr-verifier.
 
 ## Workflow follow-up
 
