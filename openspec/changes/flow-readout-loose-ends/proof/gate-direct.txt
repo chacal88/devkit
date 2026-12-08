@@ -1,0 +1,7 @@
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/hooks/flow-check.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/flow-check.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/flow-check.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/flow-check.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/flow-check.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/flow-check.test.mjs
+suite: 6 files, 683 tests, 683 pass, 0 fail, 83.9s, concurrency 10
