@@ -19,3 +19,4 @@ F13b a closing line of 4 spaces closes nothing equal
 F14 a fence that never closes runs to the end, a heading included equal
 F15 CRLF lines read as LF lines equal
 F16 the fence lines themselves are inside their block equal
+F17 a run that mixes the two characters opens nothing equal
