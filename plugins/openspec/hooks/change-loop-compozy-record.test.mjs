@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { tmpRoot } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange } from './test-fixtures.mjs';
 import { approvalState } from './deliver-check.mjs';
+import { makeOpenspec } from './flow-check.mjs';
 import * as DC from './deliver-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { render, main } from './change-loop.mjs';
@@ -69,6 +70,32 @@ test('change-loop compozy record-approval: refused while the readiness review is
   put(stale, { 'openspec/changes/feat/approval.md': old });
   assert.equal(step(stale, ['record-approval', '--change', 'feat', '--words', 'go']).code, 3);
   assert.equal(readFileSync(changeFile(stale, 'approval.md'), 'utf8'), old, 'byte for byte');
+});
+
+// lite-plan-approval-loose-ends-nits AC-3. Invariant: `record-approval` on a change read by readiness (`changeApproval`'s kind 'readiness') writes nothing when
+// readiness.md is absent, even when the loop asks the approval (ADR 0052 decision 3's other side: only the short script's approval needs no readiness.md).
+// Layer: the loop's record steps (`recordApproval`). Suite: change-loop-compozy-record. The openspec runner reports the readiness artifact as skipped, so the
+// loop asks the approval with no readiness.md on disk.
+test('lite-plan-approval-loose-ends-nits AC-3 record-approval: a full-script approval asked with no readiness.md is refused and writes no approval.md', () => {
+  const root = planChange({ have: ['requirements', 'proposal', 'specs', 'design', 'tasks'] });
+  const real = makeOpenspec(root, cleanEnv);
+  const openspec = (args) => {
+    const r = real(args);
+    if (args[0] !== 'status') return r;
+    const j = JSON.parse(r.stdout);
+    for (const a of j.artifacts ?? []) if (a.id === 'readiness') a.status = 'skipped';
+    return { ...r, stdout: JSON.stringify(j) };
+  };
+  openspec.cli = real.cli;
+  assert.equal(DC.changeApproval(root, join(root, 'openspec', 'changes', 'feat')).kind, 'readiness');
+  const view = JSON.parse(viewOf(root, { openspec }).stdout);
+  assert.deepEqual([view.kind, view.stage], ['approval', 'approval'], 'the run asks the approval');
+  const before = treeOf(root);
+  const r = main(['record-approval', '--change', 'feat', '--words', 'go', '--lang', 'en'], { cwd: root, env: cleanEnv, openspec });
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.match(r.stdout + r.stderr, /the plan has no readiness\.md to approve/);
+  assert.equal(existsSync(changeFile(root, 'approval.md')), false, 'no approval.md');
+  assert.deepEqual(treeOf(root), before, 'nothing written');
 });
 
 // lite-plan-approval T9 (D-7). Invariant (AC-3, AC-6): on a `devkit-lite` change that follows flow version 3 the CompozyOS record steps treat the approval as the full
