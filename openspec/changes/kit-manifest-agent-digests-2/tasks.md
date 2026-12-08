@@ -232,7 +232,7 @@ digest" (lines 147 to 161); agents are written verbatim (`isVerbatim`, line 41).
   as `proof/gen-agents-check.txt`.
 - [x] 2.5 `git diff --exit-code -- .compozy scripts/test-map.json plugins/compozy/kit/templates plugins/compozy/kit/scripts/install-kit.mjs`
   exits 0 (no file the plan leaves alone changed).
-- [ ] 2.6 Gate: `node scripts/test-suite.mjs --own-files` green after the last merge of `origin/main` (AC-1, AC-2, AC-3, AC-4); the run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, handed to the pr-verifier.
+- [x] 2.6 Gate: `node scripts/test-suite.mjs --own-files` green after the last merge of `origin/main` (AC-1, AC-2, AC-3, AC-4); the run's `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, handed to the pr-verifier.
 
 ## Workflow follow-up
 
