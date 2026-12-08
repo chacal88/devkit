@@ -1,0 +1,26 @@
+M1 exit 1
+✖ kit-manifest-agent-digests-2 AC-1 an installed agent copied by hand gets its template's digest
+✖ kit-manifest-agent-digests-2 AC-1 an unedited installed agent is refreshed with its digest after its source changes
+suite: 1 files, 6 tests, 4 pass, 2 fail, 1.5s, concurrency 10
+M2 exit 1
+✖ kit-manifest-agent-digests-2 AC-1 an unedited installed agent is refreshed with its digest after its source changes
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.6s, concurrency 10
+M3 exit 1
+✖ kit-manifest-agent-digests-2 AC-1 a missing installed agent is written from its template
+✖ kit-manifest-agent-digests-2 AC-1 an installed agent copied by hand gets its template's digest
+✖ kit-manifest-agent-digests-2 AC-1 an unedited installed agent is refreshed with its digest after its source changes
+✖ kit-manifest-agent-digests-2 AC-2 an installed agent the project edited is left with its digest and named
+✖ kit-manifest-agent-digests-2 AC-3 a root with no .compozy/, no manifest, an unreadable manifest or nothing to refresh is left as it is
+suite: 1 files, 6 tests, 1 pass, 5 fail, 1.6s, concurrency 10
+M4 exit 1
+✖ kit-manifest-agent-digests-2 AC-2 an installed agent the project edited is left with its digest and named
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.6s, concurrency 10
+M5 exit 1
+✖ kit-manifest-agent-digests-2 AC-1 a missing installed agent is written from its template
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.6s, concurrency 10
+M6 exit 1
+✖ kit-manifest-agent-digests-2 AC-3 a root with no .compozy/, no manifest, an unreadable manifest or nothing to refresh is left as it is
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.6s, concurrency 10
+M7 exit 1
+✖ kit-manifest-agent-digests-2 AC-3 a root with no .compozy/, no manifest, an unreadable manifest or nothing to refresh is left as it is
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.5s, concurrency 10

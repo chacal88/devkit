@@ -1,0 +1,8 @@
+suite: 1 files, 6 tests, 2 pass, 4 fail, 1.3s, concurrency 10
+✔ kit-manifest-agent-digests-2 AC-3 a root with no .compozy/, no manifest, an unreadable manifest or nothing to refresh is left as it is (531.958375ms)
+✔ kit-manifest-agent-digests-2 AC-4 --check after a source change writes nothing under .compozy/ or the templates (144.500958ms)
+✖ failing tests:
+✖ kit-manifest-agent-digests-2 AC-1 a missing installed agent is written from its template (135.387709ms)
+✖ kit-manifest-agent-digests-2 AC-1 an installed agent copied by hand gets its template's digest (131.050667ms)
+✖ kit-manifest-agent-digests-2 AC-1 an unedited installed agent is refreshed with its digest after its source changes (171.1965ms)
+✖ kit-manifest-agent-digests-2 AC-2 an installed agent the project edited is left with its digest and named (135.809084ms)
