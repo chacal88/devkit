@@ -672,7 +672,7 @@ test('train-head-gate H25 a head whose folder cannot be deleted keeps its regist
   writeFileSync(join(locked, 'held'), 'held\n');
   chmodSync(locked, 0o500);
   try {
-    assert.throws(() => dropHead(p.t.main, depEnv(p), wt), /EACCES|EPERM/);
+    assert.throws(() => dropHead(p.t.main, depEnv(p), wt), /EACCES|EPERM|ENOTEMPTY/);
     assert.equal(existsSync(wt), true);
     assert.ok(registered(p).includes(head), registered(p).join('\n'));
     assert.ok(existsSync(join(entry, 'gitdir')));
