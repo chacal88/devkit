@@ -165,7 +165,7 @@ change touches and stays green; the gate that runs it is named.
 - [x] 2.1 Edit `docs/openspec-flow.md` as H-4 says. Check: `git diff origin/main -- docs/openspec-flow.md` changes only the `**Boarding.**` line, and the new sentence is in it. (AC-4)
 - [x] 2.2 Edit `plugins/openspec/skills/ship-change/SKILL.md` as H-4 says. Check: `git diff origin/main -- plugins/openspec/skills/ship-change/SKILL.md` changes only the `boarded` row. (AC-4)
 - [x] 2.3 Check the spec delta and the language. Check: `openspec validate boarded-change-own-pr-path --type change --strict` and `python3 scripts/check.py` exit 0; outputs saved as `proof/2.3-validate.txt` and `proof/2.3-check.txt`. (AC-4)
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2, AC-3, AC-4), with no `selected the whole suite` line. This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2, AC-3, AC-4), with no `selected the whole suite` line. This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
 
 ## Workflow follow-up
 
