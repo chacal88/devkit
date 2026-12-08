@@ -80,7 +80,7 @@ docs/conventions.md` prints `1`, and `grep '^## ' docs/conventions.md` lists `##
 
 - [x] 2.1 Gate: `openspec validate conventions-fs-error-codes --strict` passes; its output is its own
   `pass` row of `evidence.md`.
-- [ ] 2.2 Gate: `node scripts/test-suite.mjs --own-files` exits 0 after the last merge of the base (H-4:
+- [x] 2.2 Gate: `node scripts/test-suite.mjs --own-files` exits 0 after the last merge of the base (H-4:
   the coordinator's slot, expected to select no test file); its `selected` lines, or
   `selected no test file`, and its `suite:` line are their own `pass` row of `evidence.md`, made again
   after every base merge that stales the evidence. Covers AC-1, AC-2, AC-3 (no test of the repository
