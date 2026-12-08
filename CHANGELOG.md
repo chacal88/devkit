@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.75.2 — generating the agents also refreshes the installed agents and their digests
+
+- **devkit-compozy** 0.8.9: `gen-agents.mjs` without `--check`, when the root holds a readable
+  `.compozy/kit-manifest.json`, writes each installed agent that is absent, unedited since its recorded
+  digest, or already equal to its new template from that template, sets its digest in the manifest, and
+  names each copy it refreshed; an installed agent the project edited is left with its digest and named,
+  with the installer as the way to see its difference. The manifest is rewritten in the installer's
+  format, and only when a digest changed. A root with no `.compozy/` or no readable manifest is written
+  as before, and `--check` still writes nothing.
+- Repository: `docs/compozy-kit.md` states what the generator now refreshes; tests in
+  `gen-agents.test.mjs`.
+
+## 0.75.1 — The review writer's route line says which part of the heredoc is quoted
+
+- **devkit-core** 0.20.14: the route line of the stage-3 writer prompt of `review-change` (the Bash heredoc a writer
+  uses when the Write tool refuses its verdict path) now says the heredoc's delimiter is quoted and its
+  redirection target is that same path, unquoted, as the `review-round` spec states, instead of "one quoted
+  heredoc to that same path". The rest of the prompt is unchanged.
+- Repository: `review-round.test.mjs` drops an assertion that compared `routeLine` with itself and checks the
+  line's structure instead (the heredoc opening once, the closing instruction after it, the spec's wording).
+
 ## 0.75.0 — a change open on another machine shows its state on the board and in the panels
 
 - **devkit-openspec** 0.69.0: `roadmap-loop.mjs status --json`, the object another machine's probe prints,

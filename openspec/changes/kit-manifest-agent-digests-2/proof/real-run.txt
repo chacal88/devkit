@@ -1,0 +1,49 @@
+Real run of H-6 (extracted lines; each command run on its own; scratch folders under a temp folder, removed at the end).
+
+Step 1, this worktree
+$ node plugins/compozy/kit/scripts/gen-agents.mjs
+21 CompozyOS agents written
+exit 0
+$ git status --short -- .compozy plugins/compozy/kit/templates
+(prints nothing)
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+.compozy/: 28 files match kit-manifest.json and 21 agents match their templates
+exit 0
+
+Step 2, scratch copy of plugins and .compozy, one line appended to plugins/core/agents/spec-reviewer.md
+$ node plugins/compozy/kit/scripts/gen-agents.mjs
+21 CompozyOS agents written
+.compozy/agents/spec-reviewer/AGENT.md: refreshed from its template, kit-manifest.json records its digest
+exit 0
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+.compozy/: 28 files match kit-manifest.json and 21 agents match their templates
+exit 0
+$ node plugins/compozy/kit/scripts/install-kit.mjs . --json   (states counted)
+28 "state": "same"      (no agent edited)
+
+Step 3, same scratch: a line appended to the installed spec-reviewer copy and another to its source
+$ shasum -a 256 of the copy and of the manifest
+ce6d3a66a165384f21d0acee9c1c984d4d6059792918c86795b65a49a66c6541  .compozy/agents/spec-reviewer/AGENT.md
+30edea5fcf9ac8254716dcf89a18cd5bea87c8da26d93c8a54b38eb764b751b4  .compozy/kit-manifest.json
+$ node plugins/compozy/kit/scripts/gen-agents.mjs
+21 CompozyOS agents written
+.compozy/agents/spec-reviewer/AGENT.md: edited by the project, left in place with its kit-manifest.json digest; run node plugins/compozy/kit/scripts/install-kit.mjs . to see its difference
+exit 0
+$ shasum -a 256 of the copy and of the manifest   (equal to the two lines above)
+ce6d3a66a165384f21d0acee9c1c984d4d6059792918c86795b65a49a66c6541  .compozy/agents/spec-reviewer/AGENT.md
+30edea5fcf9ac8254716dcf89a18cd5bea87c8da26d93c8a54b38eb764b751b4  .compozy/kit-manifest.json
+$ node plugins/compozy/kit/scripts/install-kit.mjs . --json   (states counted)
+1 "state": "edited"     (spec-reviewer)
+27 "state": "same"
+
+Step 4, scratch with only plugins
+$ node plugins/compozy/kit/scripts/gen-agents.mjs
+21 CompozyOS agents written
+exit 0
+$ ls .compozy
+ls: .compozy: No such file or directory
+ls-exit 1
+
+Step 5, both scratch folders removed; ls of each fails (No such file or directory).

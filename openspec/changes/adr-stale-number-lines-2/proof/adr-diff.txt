@@ -1,0 +1,58 @@
+$ git diff -U0 origin/main -- docs/adr/
+diff --git a/docs/adr/0049-coordination-cleanup.md b/docs/adr/0049-coordination-cleanup.md
+index 13bcae50..a041ae8b 100644
+--- a/docs/adr/0049-coordination-cleanup.md
++++ b/docs/adr/0049-coordination-cleanup.md
+@@ -7,2 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decisions 1 and 3): the delivery numbers it once, at the merge, and rewrites its citations
++- Number: 0049, given by the release step of change coordination-cleanup, in commit 5692fc7e
++  (chore(release): assign the release of coordination-cleanup, 2026-12-06)
+diff --git a/docs/adr/0051-tick-firing-in-another-folder.md b/docs/adr/0051-tick-firing-in-another-folder.md
+index a46e0dfe..c46607c8 100644
+--- a/docs/adr/0051-tick-firing-in-another-folder.md
++++ b/docs/adr/0051-tick-firing-in-another-folder.md
+@@ -7,3 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decisions 1 and 3): the change carries a release note (`release.md`), so the delivery numbers this
+-  record once, at the merge, and rewrites its citations
++- Number: 0051, given by the delivery train at the join of change tick-firing-in-another-folder,
++  in commit b0bcf61e (2026-12-06)
+diff --git a/docs/adr/0053-change-state-stage-results.md b/docs/adr/0053-change-state-stage-results.md
+index 91b0adf9..9102d175 100644
+--- a/docs/adr/0053-change-state-stage-results.md
++++ b/docs/adr/0053-change-state-stage-results.md
+@@ -7,3 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decisions 1 and 3): the change carries a release note (`release.md`), so the delivery numbers this
+-  record once, at the merge, and rewrites its citations
++- Number: 0053, given by the delivery train at the join of change change-state-stage-results,
++  in commit 98e887b9 (2026-12-06)
+diff --git a/docs/adr/0054-roadmap-run-preopens-sessions.md b/docs/adr/0054-roadmap-run-preopens-sessions.md
+index 58167148..08f124ca 100644
+--- a/docs/adr/0054-roadmap-run-preopens-sessions.md
++++ b/docs/adr/0054-roadmap-run-preopens-sessions.md
+@@ -7,5 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
+-  its citations outside `openspec/changes/`. The requirements' line "the number is the next free one
+-  on `origin/main` when the change merges the base" is read as that rule: the number is given at the
+-  merge, not by hand.
++- Number: 0054, given by the delivery train at the join of change roadmap-run-preopens-sessions,
++  in commit 0b8ad7e3 (2026-12-06)
+diff --git a/docs/adr/0055-refused-marker-unwritable.md b/docs/adr/0055-refused-marker-unwritable.md
+index eb012ea9..051d3403 100644
+--- a/docs/adr/0055-refused-marker-unwritable.md
++++ b/docs/adr/0055-refused-marker-unwritable.md
+@@ -7,3 +7,2 @@
+-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
+-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
+-  its citations outside `openspec/changes/`.
++- Number: 0055, given by the delivery train at the join of change refused-marker-unwritable,
++  in commit 61d38866 (2026-12-07)
+$ git status --short -- docs/adr/
+ M docs/adr/0049-coordination-cleanup.md
+ M docs/adr/0051-tick-firing-in-another-folder.md
+ M docs/adr/0053-change-state-stage-results.md
+ M docs/adr/0054-roadmap-run-preopens-sessions.md
+ M docs/adr/0055-refused-marker-unwritable.md
