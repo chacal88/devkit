@@ -4,10 +4,10 @@
 // `node scripts/test-suite.mjs plugins/openspec/hooks/release-note.test.mjs`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync, cpSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as D from './deliver-check.mjs';
 import * as R from './release-merge.mjs';
@@ -557,6 +557,163 @@ for (const merging of [true, false]) {
     assert.equal(D.planDigest(dir), planned, 'the plan digest is the approved one');
   });
 }
+
+// ---------------------------------------------------------------- plan-digests-numbering-lines: a plan that already quoted the number
+//
+// Invariant (ADR 0040 decision 2): a plan whose only change since the owner's approval is the numbering of the change's own records
+// is judged current as before the step, also when a plan file already quoted the number the record takes (`ADR 0002` beside
+// `ADR [feat]`), and any other edit in the same commit stays an edit of the plan. Layer: the digest readers of deliver-check.mjs
+// (approvalState in both readings, planRevision, planRevisedSince, through planDigest and planDigestAt). Suite: this file, a `direct`
+// entry of deliver-check.mjs in scripts/test-map.json. R1 to R3 fail on the one-sided mask (their positive case); R4 to R7 and F1 to F4
+// are guards that hold before and after.
+const QUOTED_DESIGN = 'The rule is ADR [feat] (docs/adr/feat.md).\nThe record takes ADR 0002.\n';
+const QUOTED_READINESS = '# Readiness\n\n- Status: APPROVED\n\nReviewed ADR [feat]; it takes ADR 0002.\n';
+const NO_CITATION_READINESS = '# Readiness\n\n- Status: APPROVED\n';
+const NUMBERED_DESIGN = 'The rule is ADR 0002 (docs/adr/0002-feat.md).\nThe record takes ADR 0002.\n';
+const NUMBERED_READINESS = '# Readiness\n\n- Status: APPROVED\n\nReviewed ADR 0002; it takes ADR 0002.\n';
+const PLAN_DIR = 'openspec/changes/feat';
+const NUMBERED_PLAN = { [`${PLAN_DIR}/design.md`]: NUMBERED_DESIGN, [`${PLAN_DIR}/readiness.md`]: NUMBERED_READINESS };
+const BY_PLAN = { release: false, byPlan: true };
+const BY_READINESS = { release: false };
+// What the one-sided mask answers on the quoted plan after a numbering: no approval ok in either reading, the plan changed.
+const TODAY = { readiness: false, byPlan: false, changed: true };
+const readingsOf = (dir) => ({
+  readiness: D.approvalState(dir, BY_READINESS).ok, byPlan: D.approvalState(dir, BY_PLAN).ok, changed: D.planRevision(dir).changed,
+});
+
+// A repository whose plan quotes the number its record takes, approved: approval.md holds today's readiness hash and plan digest and is
+// committed after the plan files (`commitApproval: false` leaves it untracked). Returns { root, dir, approved } (approved: the approval's commit).
+function quotedPlan({ readiness = QUOTED_READINESS, commitApproval = true } = {}) {
+  const root = noteRepo({ extra: { [`${PLAN_DIR}/design.md`]: QUOTED_DESIGN, [`${PLAN_DIR}/readiness.md`]: readiness } });
+  const dir = join(root, 'openspec', 'changes', 'feat');
+  put(root, { [`${PLAN_DIR}/approval.md`]: `# Approval\n\n- Status: APPROVED\n- Readiness: ${D.approvalState(dir, BY_READINESS).readiness}\n- Plan: ${D.planDigest(dir)}\n` });
+  return { root, dir, approved: commitApproval ? commitAll(root, 'approve the plan') : null };
+}
+// The numbering as the step writes it, by hand: the record renamed and its citations rewritten, `files` (path -> text) written beside it,
+// and a commit of exactly those paths, so an untracked or modified approval.md stays as it is.
+function handNumbering(root, files = {}) {
+  git(root, 'mv', 'docs/adr/feat.md', 'docs/adr/0002-feat.md');
+  const written = { 'docs/adr/0002-feat.md': '# ADR 0002: the rule\n\n- Status: proposed\n- Change: `feat`\n', 'docs/x.md': 'See ADR 0002 for the rule.\n', ...files };
+  put(root, written);
+  git(root, 'add', ...Object.keys(written));
+  git(root, 'commit', '-q', '-m', 'chore(release): number the record by hand');
+}
+const recordedIn = (root, key) => new RegExp(`^- ${key}: (\\S+)$`, 'm').exec(readIn(root, `${PLAN_DIR}/approval.md`))[1];
+const lastCommitOf = (root, path) => git(root, 'log', '--topo-order', '-1', '--format=%H', '--', path);
+// The readings of a plan whose numbering commit carries `files` besides: the byPlan approval and planRevision on the quoted plan, and
+// planRevisedSince on a plan whose readiness.md holds no citation (its own commit stays the base).
+function readNumbered(files) {
+  const quoted = quotedPlan();
+  handNumbering(quoted.root, files);
+  const plain = quotedPlan({ readiness: NO_CITATION_READINESS });
+  handNumbering(plain.root, files);
+  const state = D.approvalState(quoted.dir, BY_PLAN);
+  return {
+    ok: state.ok, reason: D.planApprovalReason(state), changed: D.planRevision(quoted.dir).changed,
+    since: D.planRevisedSince(plain.root, plain.dir, 'readiness.md'),
+  };
+}
+
+test('plan-digests-numbering-lines AC-1, AC-4 R1: the plan digest of a plan that quoted its number is current after the step', () => {
+  const { root, dir, approved } = quotedPlan();
+  assert.equal(D.approvalState(dir, BY_PLAN).ok, true);
+  assert.equal(D.planRevision(dir).changed, false);
+  assert.equal(D.planDigest(dir, { since: 'HEAD' }), D.planDigest(dir), 'before the step the baseline reading is today\'s');
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, `${PLAN_DIR}/design.md`), NUMBERED_DESIGN, 'the step numbered the citation and kept the quoted number');
+  assert.equal(D.approvalState(dir, BY_PLAN).ok, true);
+  assert.equal(D.planRevision(dir).changed, false);
+  assert.equal(D.planRevision(dir).plan, D.planDigest(dir), 'the reported plan is the digest of the files as they are');
+  assert.equal(D.planDigest(dir, { since: approved }), recordedIn(root, 'Plan'), 'the digest at the approval is the recorded one');
+});
+
+test('plan-digests-numbering-lines AC-1, AC-4 R2: the readiness hash of a readiness that quoted its number is current after the step', () => {
+  const { root, dir } = quotedPlan();
+  assert.equal(D.approvalState(dir, BY_READINESS).ok, true);
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, `${PLAN_DIR}/readiness.md`), NUMBERED_READINESS, 'the step numbered the citation and kept the quoted number');
+  const state = D.approvalState(dir, BY_READINESS);
+  assert.equal(state.ok, true);
+  assert.equal(state.recorded, state.readiness);
+});
+
+test('plan-digests-numbering-lines AC-2, AC-4 R3: planRevisedSince reads a plan that quoted its number as not revised after the step', () => {
+  const { root, dir } = quotedPlan({ readiness: NO_CITATION_READINESS });
+  const base = lastCommitOf(root, `${PLAN_DIR}/readiness.md`);
+  assert.equal(D.planRevisedSince(root, dir, 'readiness.md'), false);
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, `${PLAN_DIR}/design.md`), NUMBERED_DESIGN);
+  assert.equal(lastCommitOf(root, `${PLAN_DIR}/readiness.md`), base, 'the step left readiness.md, so its commit stays the base');
+  assert.equal(D.planRevisedSince(root, dir, 'readiness.md'), false);
+  assert.equal(D.planDigestAt(root, dir, 'HEAD', { since: base }), D.planDigestAt(root, dir, base));
+});
+
+test('plan-digests-numbering-lines AC-1 R4 guard: an approval recorded again after the numbering is current, uncommitted and committed', () => {
+  const { root, dir } = quotedPlan();
+  assert.equal(assignIn(root).code, 0);
+  put(root, { [`${PLAN_DIR}/approval.md`]: `# Approval\n\n- Status: APPROVED\n- Readiness: ${D.approvalState(dir, BY_READINESS).readiness}\n- Plan: ${D.planDigest(dir)}\n` });
+  const current = { readiness: true, byPlan: true, changed: false };
+  assert.deepEqual(readingsOf(dir), current, 'uncommitted');
+  commitAll(root, 'approve the plan again');
+  assert.deepEqual(readingsOf(dir), current, 'committed');
+});
+
+test('plan-digests-numbering-lines AC-3 R5 guard: a real edit on the line a numbering rewrites is still an edit in the three readers', () => {
+  const state = readNumbered({ [`${PLAN_DIR}/design.md`]: 'The rule is ADR 0002 (docs/adr/0002-feat.md), now stricter\nThe record takes ADR 0002.\n' });
+  assert.deepEqual(state, { ok: false, reason: 'plan changed after approval', changed: true, since: true });
+  const { dir, root } = quotedPlan();
+  handNumbering(root, { [`${PLAN_DIR}/readiness.md`]: '# Readiness\n\n- Status: APPROVED\n\nReviewed ADR 0002; it takes ADR 0002, reworded.\n' });
+  assert.equal(D.approvalState(dir, BY_READINESS).ok, false, 'the readiness hash too');
+});
+
+test('plan-digests-numbering-lines AC-3 R6 guard: a real edit in another file beside a numbering-only file is still an edit in the three readers', () => {
+  const proposal = (root) => readIn(root, `${PLAN_DIR}/proposal.md`);
+  const quoted = quotedPlan();
+  const edited = `${proposal(quoted.root)}One more sentence.\n`;
+  assert.deepEqual(readNumbered({ [`${PLAN_DIR}/design.md`]: NUMBERED_DESIGN, [`${PLAN_DIR}/proposal.md`]: edited }),
+    { ok: false, reason: 'plan changed after approval', changed: true, since: true });
+});
+
+test('plan-digests-numbering-lines AC-3 R7 guard: a line added beside a numbering is still an edit in the three readers', () => {
+  assert.deepEqual(readNumbered({ [`${PLAN_DIR}/design.md`]: `${NUMBERED_DESIGN}A third line.\n` }),
+    { ok: false, reason: 'plan changed after approval', changed: true, since: true });
+});
+
+test('plan-digests-numbering-lines AC-4 F1 guard: with no approval commit the readers read the files as they are', () => {
+  const { root, dir } = quotedPlan({ commitApproval: false });
+  handNumbering(root, NUMBERED_PLAN);
+  assert.deepEqual(readingsOf(dir), TODAY);
+});
+
+test('plan-digests-numbering-lines AC-4 F2 guard: with no record numbered a quoted number written by hand is an edit', () => {
+  const { root, dir, approved } = quotedPlan();
+  put(root, { [`${PLAN_DIR}/design.md`]: 'The rule is ADR 0002 (docs/adr/feat.md).\nThe record takes ADR 0002.\n' });
+  commitAll(root, 'quote the number by hand, no rename');
+  assert.equal(D.planRevision(dir).changed, true);
+  assert.equal(D.approvalState(dir, BY_PLAN).ok, false);
+  assert.equal(D.planDigest(dir, { since: approved }), D.planDigest(dir), 'no record numbered: the baseline reading is today\'s');
+});
+
+test('plan-digests-numbering-lines AC-4 F3 guard: an approval.md changed on disk and not committed has no baseline', () => {
+  const { root, dir } = quotedPlan();
+  handNumbering(root, NUMBERED_PLAN);
+  put(root, { [`${PLAN_DIR}/approval.md`]: `${readIn(root, `${PLAN_DIR}/approval.md`)}- Date: 2026-12-07\n` });
+  assert.deepEqual(readingsOf(dir), TODAY);
+});
+
+test('plan-digests-numbering-lines AC-4 F4 guard: a git error leaves the readers on the files as they are, with no throw', (t) => {
+  const { root } = quotedPlan();
+  handNumbering(root, NUMBERED_PLAN);
+  const copy = tmpFolder('devkit-nogit-');
+  cpSync(root, copy, { recursive: true, filter: (source) => basename(source) !== '.git' });
+  realGit(t);
+  const dir = join(copy, 'openspec', 'changes', 'feat');
+  assert.deepEqual(readingsOf(dir), TODAY);
+  assert.equal(D.planRevisedSince(copy, dir, 'readiness.md'), false);
+});
 
 // round-29 D-2. Invariant: the scope the step greps and the scope the readers mask are one rule; layer: deliver-check.mjs's scope
 // (ownCitationPathspec, holdsCitations); suite: this file. Compare the test of CITATION_PATHSPEC above.

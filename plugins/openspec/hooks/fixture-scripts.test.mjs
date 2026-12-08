@@ -3,7 +3,7 @@
 // Layer: the test fixtures (test-fixtures.mjs), read as source and run as child processes. Suite: this file, in a process of its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -70,6 +70,42 @@ test('fake-gh-writes-whole AC-1 the node fake gh hands a 200 KiB answer over who
   assert.equal(slept.status, 3);
   assert.equal(slept.stdout.toString(), big);
   assert.equal(slept.stderr.toString(), 'warn\n');
+});
+
+// The preload of the EAGAIN case: the first write on fd 1 throws EAGAIN once and is recorded in the counter file.
+const EAGAIN_ONCE = (counter) => `const fs = require('node:fs');
+const writeSync = fs.writeSync;
+let thrown = false;
+fs.writeSync = function (fd, ...rest) {
+  if (fd === 1 && !thrown) {
+    thrown = true;
+    fs.appendFileSync(${JSON.stringify(counter)}, 'x');
+    throw Object.assign(new Error('EAGAIN: resource temporarily unavailable, write (simulated)'), { code: 'EAGAIN' });
+  }
+  return writeSync.call(fs, fd, ...rest);
+};
+`;
+
+// Runs the node fake gh script with the preload, resolving the run and what the counter file holds.
+async function eagainOnce(gh, script) {
+  const folder = tmpFolder('devkit-eagain-');
+  const counter = join(folder, 'throws');
+  writeFileSync(counter, '');
+  const preload = join(folder, 'eagain-once.cjs');
+  writeFileSync(preload, EAGAIN_ONCE(counter));
+  const run = await drainSlowly(process.execPath, ['--require', preload, script, 'pr', 'checks', '5'], gh.env);
+  return { ...run, throws: readFileSync(counter, 'utf8') };
+}
+
+// Invariant (whole-write-eagain-test AC-1, AC-2): the whole-write loop retries a stdout write that throws EAGAIN, so the answer still arrives whole.
+test('whole-write-eagain-test AC-1 AC-2 the node fake gh retries a stdout write that throws EAGAIN once and hands a 200 KiB answer over whole, with its code', async () => {
+  const gh = fakeGh();
+  gh.set('pr-checks', { stdout: big, stderr: 'warn\n', exit: 3 });
+  const run = await eagainOnce(gh, join(gh.bin, 'gh-node.cjs'));
+  assert.equal(run.throws, 'x');
+  assert.equal(run.status, 3);
+  assert.equal(run.stdout.toString(), big);
+  assert.equal(run.stderr.toString(), 'warn\n');
 });
 
 // Invariant (AC-2): the fake compozy hands a large answer over whole and keeps its answers and codes.

@@ -1,0 +1,13 @@
+# grep -rn "T-1 the nested need\|T-4 end to end" --include=*.mjs --include=*.md . (node_modules and .git excluded; lines cut to 220 characters)
+plugins/openspec/hooks/test-suite.test.mjs:855:test('suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file\'s own nested runs take', () => {
+plugins/openspec/hooks/test-suite.test.mjs:898:test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else', async () => {
+openspec/changes/archive/2026-12-07-suite-tmpdir-nested-root/tasks.md:87:| T-1 the nested need equals what the file's own nested runs take | AC-1 | the constant's parts are the bytes `start()` and the nested script add |
+openspec/changes/archive/2026-12-07-suite-tmpdir-nested-root/tasks.md:90:| T-4 end to end, the line is printed once and changes nothing else | AC-2 | the warning is a print only: same exit code, run root under the same b
+openspec/changes/archive/2026-12-07-suite-tmpdir-nested-root/reviews/test-coverage-reviewer.md:19:- T-4 end to end: print once, absent without the nesting file, run root under the base, now independent of the machine's T
+openspec/changes/nested-line-main-tests/tasks.md:167:- [ ] 1.1 The greps of H-5 on the working tree: `grep -rn "T-1 the nested need\|T-4 end to end" --include=*.mjs --include=*.md .`
+openspec/trains/86.md:123:test: suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else
+# exit 0
+
+# grep -rn "test-suite${TEST_EXT}\|hooks/test-suite.test.mjs'" plugins/openspec/hooks/*.mjs
+# (no hit)
+# exit 1
