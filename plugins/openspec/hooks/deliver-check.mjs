@@ -3051,6 +3051,9 @@ function setupStep(setup, update) {
   return step('stop-merge-setup', `merge mode needs the repository prepared: ${setup.missing.join('; ')}${base}`, { missing: setup.missing });
 }
 
+// Who departs a train: ADR 0022, ADR 0044 decision 12.
+const TRAIN_WAIT = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick";
+
 // The post-merge rows P0-P14 (archive-after-merge D7), first match wins. Runs
 // when the change PR is merged or the change is archived locally; every item
 // is met, so the rows read `state.archive`, not the eight items.
@@ -3155,7 +3158,7 @@ function archiveNext(state) {
       if (train.onTrain) return step('on-train', `the archive of ${state.id} is carried by train ${train.onTrain.n}, pull request #${train.onTrain.number}`, { number: train.onTrain.number, train: train.onTrain.n, url: train.onTrain.url, waitingFor: `pull request #${train.onTrain.number} of train ${train.onTrain.n}` });
       // A4a (train-draft-boarding D-2): a draft waits for the owner; nothing here ever marks it ready.
       if (pr.isDraft) return step('draft-pr', `archive pull request #${pr.number} is a draft: it boards once the owner marks it ready for review`, { number: pr.number });
-      return step('boarded', `the archive PR #${pr.number} is ready; it leaves with the next train`, { number: pr.number });
+      return step('boarded', `the archive PR #${pr.number} is ready; it waits for ${TRAIN_WAIT}`, { number: pr.number });
     }
     if (two && !merge) return two.testPr ? readyBoth() : openTestArchive();
     if (!merge) return step('archive-pr-ready', `archive PR #${pr.number} is open; merge it, then run again`, { number: pr.number, url: pr.url });
@@ -3721,7 +3724,7 @@ export function nextStep(state) {
   if (train?.onTrain) return step('on-train', `carried by train ${train.onTrain.n}, pull request #${train.onTrain.number}`, { number: train.onTrain.number, train: train.onTrain.n, url: train.onTrain.url, waitingFor: `pull request #${train.onTrain.number} of train ${train.onTrain.n}` });
   // T8a (train-draft-boarding D-2): a draft waits for the owner; nothing here ever marks it ready.
   if (train && state.pr.isDraft) return step('draft-pr', `pull request #${state.pr.number} is a draft: it boards once the owner marks it ready for review`, { number: state.pr.number });
-  if (train) return step('boarded', 'every item of the contract is met; the change leaves with the next train', { number: state.pr.number });
+  if (train) return step('boarded', `every item of the contract is met; the change waits for ${TRAIN_WAIT}`, { number: state.pr.number });
   // N6 (D-8): the last step before the merge, until the branch holds the base and the release computed from it.
   if (noted && !rel.state.current) {
     return assign(rel.state.kind === 'unassigned' ? `the release of ${state.id} is not assigned yet; assign it before the merge` : `${rel.base} moved since the release of ${state.id} was assigned; assign it again`);
@@ -3987,7 +3990,7 @@ function summaryOf(state, next, itemsSummary) {
     }
   }
   if (next.step === 'stop-plan-approval') return "waiting for the owner's plan approval";
-  if (next.step === 'boarded') return 'boarded: waiting for the next train';
+  if (next.step === 'boarded') return `boarded: waiting for ${TRAIN_WAIT}`;
   if (next.step === 'draft-pr') return `draft: waiting for the owner to mark pull request #${next.number} ready for review`;
   if (next.step === 'on-train') return `on train ${next.train}: waiting for its pull request #${next.number}`;
   if (next.step === 'wait-train') return `left train ${next.train}: waiting for its pull request #${next.number}`;
