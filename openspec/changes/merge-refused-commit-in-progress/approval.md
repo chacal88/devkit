@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=a2cd5c35db254b567075d9c2105a2b913728dd95 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=21da4b7351220d886f60423bc7405519d8d84ddb -->
 # Plan approval: merge-refused-commit-in-progress
 
 - Status: APPROVED
-- Plan: sha256:ad46589c30b2
+- Plan: sha256:fd7d565b44ac
 - Release note: sha256:1c5a9026f59b
-- Date: 2026-12-07
-- Owner's words: "`plan approved by the coordinator on the owner's delegation, 2026-12-07`"
+- Date: 2026-12-08
+- Owner's words: "`plan re-approved by the coordinator on the owner's delegation, 2026-12-08: ticks and result notes in tasks.md only`"
