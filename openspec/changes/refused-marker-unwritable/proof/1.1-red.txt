@@ -1,0 +1,179 @@
+start plugins/openspec/hooks/refused-commit.test.mjs
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✔ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (39.002604ms)
+✔ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (20.722831ms)
+✔ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (19.334294ms)
+✔ push-after-refused-commit T4 a marker of a commit on another branch is ignored (19.457336ms)
+✔ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (40.686397ms)
+✔ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (1.838515ms)
+✔ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (192.191ms)
+✔ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (226.76114ms)
+✔ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (410.735105ms)
+✔ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (145.891113ms)
+✔ push-after-refused-commit T11 deliver-check.mjs loads only node modules, guard.mjs and merge-setup.mjs (17.676037ms)
+✔ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (1.091726ms)
+✔ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (1.225462ms)
+✔ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (2.913851ms)
+✔ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (0.513173ms)
+✖ refused-marker-unwritable T1 refusedCommits reads a fallback marker alone: lines trimmed, an empty or unreadable marker holds, a name that is no full sha holds nothing, a plain file for the folder throws (19.353163ms)
+✔ refused-marker-unwritable T2 a fallback marker of a pushed commit, of a commit reset away and of a commit on another branch is ignored (26.914979ms)
+✖ refused-marker-unwritable T3 a commit marked in both folders is listed once with the common directory lines, and two commits marked one per folder come oldest first (24.046093ms)
+✖ refused-marker-unwritable T4 a fallback marker is read from the working tree that holds it and from no other worktree (23.678345ms)
+✖ refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it (298.750821ms)
+✖ refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected (201.504609ms)
+✔ refused-marker-unwritable T7 a fallback marker of a pushed commit is no uncommitted change: the dirty paths and the next step stay as they are (316.754781ms)
+✔ refused-marker-unwritable T8 an empty fallback folder and no common marker leave the state with no refused key and as it was without the folder (310.951774ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 18
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2519.44177
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:261:1
+✖ refused-marker-unwritable T1 refusedCommits reads a fallback marker alone: lines trimmed, an empty or unreadable marker holds, a name that is no full sha holds nothing, a plain file for the folder throws (19.353163ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     lines: [
+  -       'Co-Authored-By: First <first@example.invalid>',
+  -       'Co-Authored-By: Second <second@example.invalid>'
+  -     ],
+  -     sha: '5a1062ffae57a742a8049922406d31b59eec31cd'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:265:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { sha: '5a1062ffae57a742a8049922406d31b59eec31cd', lines: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:301:1
+✖ refused-marker-unwritable T3 a commit marked in both folders is listed once with the common directory lines, and two commits marked one per folder come oldest first (24.046093ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        lines: [
+          'Co-Authored-By: First <first@example.invalid>'
+        ],
+        sha: '5a1062ffae57a742a8049922406d31b59eec31cd'
+      },
+  -   {
+  -     lines: [
+  -       'Co-Authored-By: Second <second@example.invalid>'
+  -     ],
+  -     sha: '389312db414b7d3ef0f536c85b4f8c80636c1716'
+  -   }
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:310:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { sha: '5a1062ffae57a742a8049922406d31b59eec31cd', lines: [Array] } ],
+    expected: [ { sha: '5a1062ffae57a742a8049922406d31b59eec31cd', lines: [Array] }, { sha: '389312db414b7d3ef0f536c85b4f8c80636c1716', lines: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:317:1
+✖ refused-marker-unwritable T4 a fallback marker is read from the working tree that holds it and from no other worktree (23.678345ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     lines: [
+  -       'Co-Authored-By: First <first@example.invalid>'
+  -     ],
+  -     sha: '407d9d7b6336e5ceb98f9f49a53b2dd5c9a08e49'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:322:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { sha: '407d9d7b6336e5ceb98f9f49a53b2dd5c9a08e49', lines: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:331:1
+✖ refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it (298.750821ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'stop-not-approved',
+  +   undefined,
+  +   undefined
+  -   'blocked',
+  -   'refused-commit',
+  -   'f17dccdd91c9990420fdd0f8b368e96ee7b614b1'
+    ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:338:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'stop-not-approved', undefined, undefined ],
+    expected: [ 'blocked', 'refused-commit', 'f17dccdd91c9990420fdd0f8b368e96ee7b614b1' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:346:1
+✖ refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected (201.504609ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   {
+  -     lines: [
+  -       'Co-Authored-By: First <first@example.invalid>',
+  -       'Co-Authored-By: Second <second@example.invalid>'
+  -     ],
+  -     sha: 'c0af64218f15b69caa8728746d327d71cb64f70a'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:352:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ { sha: 'c0af64218f15b69caa8728746d327d71cb64f70a', lines: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 2.6s
+FAIL 2.6s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 1 files, 23 tests, 18 pass, 5 fail, 2.6s, concurrency 3

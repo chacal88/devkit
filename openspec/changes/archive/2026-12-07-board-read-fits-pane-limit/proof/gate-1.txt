@@ -1,0 +1,19 @@
+# env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --concurrency=3 --own-files --direct at 8f9dec10 (load 2.89 3.41 5.66)
+selected plugins/openspec/hooks/change-state-since.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs, plugins/openspec/hooks/roadmap-board-gh-once.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs, plugins/openspec/hooks/roadmap-board-gh-once.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/openspec/hooks/merge-setup.mjs, plugins/openspec/hooks/merge-setup.test.mjs
+selected plugins/openspec/hooks/roadmap-board-gh-once.test.mjs by plugins/openspec/hooks/merge-setup.mjs, plugins/openspec/hooks/roadmap-board-gh-once.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-overlaps.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs, plugins/openspec/hooks/roadmap-board-gh-once.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs, plugins/openspec/hooks/roadmap-board-gh-once.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+suite: 16 files, 1155 tests, 1155 pass, 0 fail, 230.5s, concurrency 3
+# exit 0

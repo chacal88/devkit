@@ -158,6 +158,9 @@
     "docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md": [
       "plugins/openspec/hooks/guard.test.mjs"
     ],
+    "docs/adr/0048-push-after-refused-commit.md": [
+      "plugins/openspec/hooks/refused-commit.test.mjs"
+    ],
     "docs/catalog.md": [
       "plugins/openspec/hooks/guard.test.mjs"
     ],
@@ -679,6 +682,7 @@
       "plugins/openspec/hooks/change-state-since.test.mjs",
       "plugins/openspec/hooks/change-state-stages.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
       "plugins/openspec/hooks/roadmap-named.test.mjs",
       "plugins/openspec/hooks/status-line.test.mjs"
@@ -894,6 +898,7 @@
       "plugins/openspec/hooks/status-line.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/train-head-gate.test.mjs",
+      "plugins/openspec/hooks/unnumbered-adr-citations.test.mjs",
       "plugins/openspec/hooks/version-pin.test.mjs",
       "plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
@@ -1332,6 +1337,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs",
@@ -1559,6 +1565,7 @@
       "plugins/openspec/hooks/release-merge.test.mjs",
       "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/release-tags.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
@@ -2002,7 +2009,8 @@
     "plugins/openspec/hooks/git-seam.test.mjs",
     "plugins/openspec/hooks/guard.test.mjs",
     "plugins/openspec/hooks/test-suite.test.mjs",
-    "plugins/openspec/hooks/test-tmp.test.mjs"
+    "plugins/openspec/hooks/test-tmp.test.mjs",
+    "plugins/openspec/hooks/unnumbered-adr-citations.test.mjs"
   ],
   "direct": {
     "plugins/openspec/hooks/archive-links.mjs": [
@@ -2074,7 +2082,8 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
     ],
     "plugins/openspec/hooks/merge-setup.mjs": [
-      "plugins/openspec/hooks/merge-setup.test.mjs"
+      "plugins/openspec/hooks/merge-setup.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs"
     ],
     "plugins/openspec/hooks/project-loop.mjs": [
       "plugins/openspec/hooks/project-loop-documents.test.mjs",
@@ -2090,6 +2099,7 @@
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
       "plugins/openspec/hooks/change-state-since.test.mjs",
+      "plugins/openspec/hooks/roadmap-board-gh-once.test.mjs",
       "plugins/openspec/hooks/roadmap-board.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-sessions.test.mjs",

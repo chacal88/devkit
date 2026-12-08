@@ -15,7 +15,7 @@ import { mergeSetup, WORKFLOW_PATH, readRepoSettings, requiredChecks, makeGh, gh
 export { makeGh };
 // The `Commit:` line reader moved to guard.mjs, which the slice contract reads it from; still importable from here.
 export { parseCommitLine };
-import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, asksLiteApproval, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
+import { conductedOf, archiveBranchChange, mainCheckout, parseDevkitBlock, deliverySettings, trainSetting, releaseTagSetting, changeDir, parseCommitLine, parseStageHeader, sliceProblems, changeSchema, changeSchemaAt, DEVKIT_SCHEMAS, findRoot, readValue, valueIn, resolveChange, changeDeclares, asksLiteApproval, isLiteApprovalFlow, REQUIRED_REVIEWERS, listRoadmaps, isRoadmapFile, execGit, spawnGit, readTrainHeadSetting, readTrainSetting } from './guard.mjs';
 
 // ---------------------------------------------------------------- ship config
 
@@ -355,35 +355,41 @@ export function headInBase(root, facts) {
 }
 
 // The folder of the git common directory where the commit agent marks a commit it refused (push-after-refused-commit D-1): one file
-// per commit, named with its full sha, holding the missing attribution lines.
+// per commit, named with its full sha, holding the missing attribution lines. The fallback folder `.claude/devkit-refused/` of the
+// working tree, written only when the common directory's cannot be (`ADR 0055`), is read the same way.
 export const REFUSED_DIR = 'devkit-refused';
 const FULL_SHA = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
-// The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
-// `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
-// folder that cannot be listed may hold a marker, so it throws.
-export function refusedCommits(root, refs = ['HEAD']) {
-  let common = '';
-  try { common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(); } catch { /* not a repository */ }
-  if (!common) return [];
-  const dir = join(common, REFUSED_DIR);
-  let names;
+// Lists `dir` and maps each name `FULL_SHA` accepts to its path; a folder that does not exist gives an empty map.
+function refusalMarkers(dir) {
   try {
-    names = readdirSync(dir);
+    return new Map(readdirSync(dir).filter((name) => FULL_SHA.test(name)).map((name) => [name, join(dir, name)]));
   } catch (error) {
-    if (error.code === 'ENOENT') return [];
+    if (error.code === 'ENOENT') return new Map();
     throw new Error(`cannot read the refusal markers in ${dir}: ${error.code}`);
   }
-  const marked = new Set(names.filter((name) => FULL_SHA.test(name)));
-  if (!marked.size) return [];
+}
+
+// The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
+// `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
+// folder that cannot be listed may hold a marker, so it throws. Both folders are read: the common directory's, then the working
+// tree's fallback, a sha in both kept with the common directory's path.
+export function refusedCommits(root, refs = ['HEAD']) {
+  let common = '';
+  let toplevel = '';
+  try { [common = '', toplevel = ''] = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir', '--show-toplevel']).split('\n').map((line) => line.trim()); } catch { /* not a repository */ }
+  if (!common || !toplevel) return [];
+  const markers = refusalMarkers(join(common, REFUSED_DIR));
+  for (const [sha, path] of refusalMarkers(join(toplevel, '.claude', REFUSED_DIR))) if (!markers.has(sha)) markers.set(sha, path);
+  if (!markers.size) return [];
   const tips = refs.flatMap((ref) => { try { return [git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).trim()]; } catch { return []; } }).filter(Boolean);
   if (!tips.length) return [];
   const remoteTips = [...new Set(git(root, ['for-each-ref', '--format=%(objectname)', 'refs/remotes']).split('\n').filter(Boolean))];
   const unpushed = git(root, ['rev-list', ...tips, ...remoteTips.map((sha) => `^${sha}`)]).split('\n').filter(Boolean);
   const linesOf = (sha) => {
-    try { return readFileSync(join(dir, sha), 'utf8').split('\n').map((line) => line.trimEnd()).filter(Boolean); } catch { return []; }
+    try { return readFileSync(markers.get(sha), 'utf8').split('\n').map((line) => line.trimEnd()).filter(Boolean); } catch { return []; }
   };
-  return unpushed.filter((sha) => marked.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
+  return unpushed.filter((sha) => markers.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
 }
 
 // The paths that differ between the merge base of `tip` and `head` and the head, both sides of a move included, less the release
@@ -3154,6 +3160,18 @@ export function planApprovalReason(a) {
 // the delivery row's approve step and accept-decisions give the same reason).
 export const noteMoved = (a) => a.status === 'APPROVED' && a.recorded === a.readiness && (a.release ?? null) !== (a.recordedRelease ?? null);
 
+// The approval of the change in `dir`, read the way its flow asks (lite-plan-approval-loose-ends H-1): by the plan digest when the flow is the short
+// script's from version 3, by readiness otherwise. A caller that holds the flow passes it; else the change's pin decides. With `askedOnly`, a flow that
+// declares neither a readiness nor the short script's approval has none to read: null. `release` goes to approvalState as given.
+export function changeApproval(root, dir, { flow, release, askedOnly = false } = {}) {
+  const asksPlan = flow !== undefined ? isLiteApprovalFlow(flow) : asksLiteApproval(root, dir);
+  if (askedOnly && !asksPlan && !changeDeclares(root, dir, 'readiness')) return null;
+  return approvalState(dir, { release, byPlan: asksPlan });
+}
+
+// Did changeApproval read by the plan digest? Only a byPlan answer carries `plan` (approvalState's header).
+export const readsByPlan = (answer) => answer !== null && Object.hasOwn(answer, 'plan');
+
 // The .md files under the change folder's specs/, by their path relative to the folder ('specs/<...>.md'), sorted.
 function specFiles(dir) {
   const specs = join(dir, 'specs');
@@ -3693,7 +3711,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     bodyItem(id, fetched, acceptance.details.ids),
   ];
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
-  const byPlan = !needsReadiness && asksLiteApproval(root, dir); // the short script's approval from flow version 3 (lite-plan-approval D-5)
+  const approval = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
   const changeOnly = openspecOnly(fetched.pr);
@@ -3702,9 +3720,9 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     branchOk: selected?.name === id && Boolean(branch) && !defaultBranches(root).includes(branch),
     needsReadiness,
     readiness: needsReadiness ? readValue(join(dir, 'readiness.md'), 'Status') : null,
-    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : byPlan ? approvalState(dir, { release: releaseFacts(root, id, facts).applies, byPlan: true }) : null,
+    approval,
     // The plan the approval records against the plan files now (D-7); null for a flow with neither a readiness nor the short script's approval.
-    plan: needsReadiness || byPlan ? planRevision(dir) : null,
+    plan: approval ? planRevision(dir) : null,
     started: existsSync(join(dir, 'tasks.md')) && parseTasks(readFileSync(join(dir, 'tasks.md'), 'utf8')).some((t) => t.done),
     phases: readPhases(join(dir, 'tasks.md')),
     reviewMd: readReviewMd(join(dir, 'review.md')),

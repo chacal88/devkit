@@ -113,7 +113,7 @@ Stop the run, saying why and which step stopped it, when:
 - an archive step's command or agent fails: `blocked: archive (<step>): <reason>`;
 - `tdd-implementer` returns `Outcome: failure`;
 - `next.step` is a `stop-*` or `blocked`;
-- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/`: only the owner lifts the hold;
+- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/` or `.claude/devkit-refused/` of the working tree: only the owner lifts the hold;
 - the same `next` comes back twice in a row after its step ran ("no progress after <step>");
 - a third fix dispatch is needed for the same item in one run.
 

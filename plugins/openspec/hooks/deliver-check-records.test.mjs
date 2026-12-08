@@ -994,3 +994,48 @@ test('lite-plan-approval T4 approvalState: the default call keeps its four keys 
   assert.deepEqual(Object.keys(approvalState(liteAt(t))), ['status', 'recorded', 'readiness', 'ok']);
   assert.equal(approvalState(liteAt(t)).ok, false, 'no readiness to link it');
 });
+
+// ---- lite-plan-approval-loose-ends H-1: one helper decides how a change's approval is read
+// Invariant (AC-3): `changeApproval` reads a flow 3 `devkit-lite` change by its plan digest, a full-script change by its readiness, and a flow 1 or 2
+// `devkit-lite` change never by plan (null with `askedOnly`); a `flow` the caller passes decides over the pin; `readsByPlan` tells the two answers apart.
+// Layer: the checker's approval reader (deliver-check.mjs). Suite: deliver-check-records.
+const pinned = (t, schema, flow) => put(t.root, { 'openspec/changes/feat/.openspec.yaml': `schema: ${schema}\nx-devkit-flow: ${flow}\n` });
+const keptFlow = (n) => JSON.parse(readFileSync(new URL(`../schemas/devkit-lite/flows/${n}.json`, import.meta.url), 'utf8'));
+const READINESS_KEYS = ['status', 'recorded', 'readiness', 'ok'];
+
+test('lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change reads by plan, a full-script change by readiness, a flow 1 or 2 lite change never by plan', () => {
+  const { t } = approvedLite();
+  const dir = liteAt(t);
+  pinned(t, 'devkit-lite', 3);
+  const byPlan = DC.changeApproval(t.root, dir);
+  assert.deepEqual(byPlan, approvalState(dir, { byPlan: true }), 'flow 3 lite');
+  assert.deepEqual(Object.keys(byPlan), PLAN_KEYS);
+  assert.equal(byPlan.ok, true);
+  assert.equal(DC.readsByPlan(byPlan), true);
+  assert.deepEqual(DC.changeApproval(t.root, dir, { askedOnly: true }), byPlan, 'askedOnly keeps a by-plan answer');
+
+  pinned(t, 'devkit', 2);
+  const full = DC.changeApproval(t.root, dir);
+  assert.deepEqual(full, approvalState(dir), 'full script');
+  assert.deepEqual(Object.keys(full), READINESS_KEYS);
+  assert.equal(DC.readsByPlan(full), false);
+  assert.deepEqual(DC.changeApproval(t.root, dir, { askedOnly: true }), full, 'a flow with a readiness is asked');
+
+  for (const n of [1, 2]) {
+    pinned(t, 'devkit-lite', n);
+    const lite = DC.changeApproval(t.root, dir);
+    assert.deepEqual(Object.keys(lite), READINESS_KEYS, `flow ${n} lite`);
+    assert.equal(DC.readsByPlan(lite), false, `flow ${n} lite`);
+    assert.equal(DC.changeApproval(t.root, dir, { askedOnly: true }), null, `flow ${n} lite asks no approval`);
+  }
+});
+
+test('lite-plan-approval-loose-ends AC-3 changeApproval: a flow the caller passes decides over the pin; readsByPlan of null is false', () => {
+  const { t } = approvedLite();
+  const dir = liteAt(t);
+  pinned(t, 'devkit-lite', 3);
+  assert.equal(DC.readsByPlan(DC.changeApproval(t.root, dir, { flow: keptFlow(2) })), false, 'flow 2 passed on a flow 3 change');
+  pinned(t, 'devkit-lite', 2);
+  assert.equal(DC.readsByPlan(DC.changeApproval(t.root, dir, { flow: keptFlow(3) })), true, 'flow 3 passed on a flow 2 change');
+  assert.equal(DC.readsByPlan(null), false);
+});

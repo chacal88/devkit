@@ -1,0 +1,20 @@
+# map check at 5b9ee3222a0950e64017b65d176afee938158d8b
+plugins/openspec/hooks/deliver-check.mjs files true direct true
+plugins/openspec/hooks/change-loop.mjs files true direct true
+schema.yaml files true
+# map unchanged exit 0
+1805:    approval: approvalState(dir, { release: namesReleaseTag(found.root), byPlan: isLiteApprovalFlow(flow) }),
+2122:  const byPlan = asksLiteApproval(root, located.dir); // the short script's flow version 3: the plan digest, no readiness (lite-plan-approval D-7)
+2123:  const approval = approvalState(located.dir, { byPlan });
+2124:  if (!approval.ok) throw refuse(byPlan ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
+3397:  const byPlan = asksLiteApproval(st.action.root, dir); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
+3398:  const approval = approvalState(dir, { release: namesReleaseTag(st.action.root), byPlan });
+3400:  if (!byPlan && !hash) throw refusal('the plan has no readiness.md to approve');
+3404:  writeFileSync(file, approvalText({ id, attempt, commit: headOf(st.action.root), readiness: byPlan ? null : hash, plan: planDigest(dir), release: approval.release ?? null, date: today(), words: wordsOf(words) }));
+3108:// With `byPlan` (the short script's flow from version 3, lite-plan-approval D-3) there is no readiness to link: `ok` needs "- Status: APPROVED" and a
+3111:export function approvalState(dir, { release, byPlan = false } = {}) {
+3113:  if (byPlan) {
+3145:// Why a `byPlan` approval is not ok (lite-plan-approval D-3), or null when it is: the loop's, the checker's and the conductor's reason.
+3696:  const byPlan = !needsReadiness && asksLiteApproval(root, dir); // the short script's approval from flow version 3 (lite-plan-approval D-5)
+3705:    approval: needsReadiness ? approvalState(dir, { release: releaseFacts(root, id, facts).applies }) : byPlan ? approvalState(dir, { release: releaseFacts(root, id, facts).applies, byPlan: true }) : null,
+3707:    plan: needsReadiness || byPlan ? planRevision(dir) : null,

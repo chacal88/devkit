@@ -1,0 +1,33 @@
+<!-- devkit-stage evidence result=passed attempt=2 commit=15044868bb0c3bdfe74fc4875b129970e8a91955 -->
+Commit: 15044868bb0c3bdfe74fc4875b129970e8a91955
+
+# Evidence
+
+Change: `unnumbered-adr-citation-tests` (devkit-lite, script). Verified at the head above, after the review-1 fix commit `15044868` (the numbered-form check per test block; new fixtures T7 to T10). The only uncommitted files are the saved gate outputs under `openspec/changes/unnumbered-adr-citation-tests/proof/`. The gate outputs were saved by the conducting session and read here without being re-run (the suite was not run in this verification); `python3 scripts/check.py` was run again here. Test names T1 to T10 are as they appear in the saved outputs. The files `proof/gate-1-direct.txt`, `proof/gate-2-own-files.txt` and `proof/real-git.txt` are the pre-fix runs (head `1766653d`, T1 to T6, 452 tests); the `r1fix` files below are the runs on this head.
+
+## Verification
+
+### Gates
+
+| Gate | Command | Result |
+|---|---|---|
+| 1.6 phase gate | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-r1fix-direct.txt`; selected 6 files: `git-seam.test.mjs`, `guard.test.mjs` (each by `test-suite.test.mjs` and `unnumbered-adr-citations.test.mjs`), `test-map-skills.test.mjs` (by `scripts/test-map.json`), `test-suite.test.mjs` (by itself, `unnumbered-adr-citations.test.mjs` and `scripts/test-map.json`), `test-tmp.test.mjs` and `unnumbered-adr-citations.test.mjs` (each by `test-suite.test.mjs` and `unnumbered-adr-citations.test.mjs`); `suite: 6 files, 456 tests, 456 pass, 0 fail, 67.1s, concurrency 3`; no failing line (0 `✖`). Pre-fix run: `proof/gate-1-direct.txt`, 452 pass |
+| 1.6 phase gate | `python3 scripts/check.py` | train: proven by the train record (the train command `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs && python3 scripts/check.py` holds this part; it was also run in this verification: `all checks passed`, exit 0) |
+| 2.2 evidence gate | `node scripts/test-suite.mjs --own-files` | pass: `proof/gate-r1fix-own-files.txt`; the same 6 `selected` lines as the phase gate (same selection); `suite: 6 files, 456 tests, 456 pass, 0 fail, 72.3s, concurrency 3`; no failing line (0 `✖`). Pre-fix run: `proof/gate-2-own-files.txt`, 452 pass |
+| 2.2 evidence gate | `python3 scripts/check.py` | train: proven by the train record (run in this verification: `all checks passed`, exit 0) |
+| real git | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/unnumbered-adr-citations.test.mjs` | pass: `proof/real-git-r1fix.txt`; started `unnumbered-adr-citations.test.mjs`; `suite: 1 files, 10 tests, 10 pass, 0 fail, 0.2s, concurrency 3`; T1 to T10 pass on real git. Pre-fix run: `proof/real-git.txt` (2 files, 158 pass) |
+
+No `train head` row: the hand-off named no `trainHead`. The change adds no train key. `deliver-check.mjs` is read-only here (import, as planned).
+
+### Acceptance criteria
+
+| AC | Criterion | Proof | Result |
+|---|---|---|---|
+| AC-1 | `slug-only-test-fails`: a test file that reads a document citing an unnumbered ADR and holds only the slug citation is listed, naming the test file, the slug and the document | `plugins/openspec/hooks/unnumbered-adr-citations.test.mjs`: `unnumbered-adr-citation-tests T1 (AC-1) a test naming a citing document and holding only the slug form is listed, its line naming the test, the slug and the document` builds a `tmpFolder` fixture tree and asserts the one entry and a line naming test, slug and document, and the rewrite hazard (`rewriteCitations` leaves `ADR 9999`, no `ADR [<slug>]`). `T7 (AC-1)` (a slug-only pin in its own test block is listed though another block holds a `\d{4}` or a `rewriteCitations` call; the numbered-form check is per test block), `T9 (AC-1)` (a document path built with `join()` or a template holding `${` is not seen) and `T10 (AC-1)` (a pin of a record under `docs/decisions`, or in the escaped `\[slug\]` form, is listed) also pass. All pass in `proof/gate-r1fix-direct.txt` (lines 41, 46, 48, 49), `proof/gate-r1fix-own-files.txt` (40, 45, 47, 48) and `proof/real-git-r1fix.txt` (3, 8, 10, 11) | pass |
+| AC-2 | `both-forms-pass`: a test holding the slug form and the numbered form (or `rewriteCitations`) passes | `T2 (AC-2) a test holding the slug form and a rewriteCitations call, or a \d{4} alternative, is not listed` and `T8 (AC-2) a test block holding the slug form and its \d{4} alternative is not listed beside a block that does not cite the slug`: both pass in the direct run (lines 42, 47), the own-files run (41, 46) and on real git (4, 9) | pass |
+| AC-3 | `numbered-only-not-this-tests-job`: a test holding only a numbered citation is not listed | `T3 (AC-3) a test naming the citing document and holding only a numbered citation is not listed`: passes in the direct run (line 43), the own-files run (42) and on real git (5) | pass |
+| AC-4 | `main-passes`: no unnumbered ADR in the tree: the test passes; it passes on the repository at the change's head | `T4 (AC-4) a tree with only numbered records, or with no ADR folder, lists nothing` (fixtures) and `T6 (AC-4) no test file of the repository pins only the slug citation of an unnumbered ADR` (the repository's root, merged with the base per `merge-check.json`): both pass in the direct run (lines 44, 50), the own-files run (43, 49) and on real git (6, 12) | pass |
+| AC-5 | `no-false-list-of-fixtures`: a test that holds the slug only as data it writes into a fixture repository and reads no real document citing the record is not listed | `T5 (AC-5) a fixture writer naming no citing file of the tree, or naming a document out of the rewrite's scope, is not listed`: passes in the direct run (line 45), the own-files run (44) and on real git (7). `T9` pins the same boundary from the path side (a path built with `join()` or a template is not seen) but is labelled AC-1 in the test file; it passes too | pass |
+| AC-6 | `map-and-checks`: the new file is in `scripts/test-map.json`; `python3 scripts/check.py` and the `--own-files` run pass | `scripts/test-map.json` lists `plugins/openspec/hooks/unnumbered-adr-citations.test.mjs` under `files["plugins/openspec/hooks/deliver-check.mjs"]` and in `scanners`; `test-suite.test.mjs` pins both lists and passes in the 456-test runs; both selective runs select the new file by itself and as a scanner and print no map problem. `python3 scripts/check.py` run here: `all checks passed`, exit 0. The `--own-files` run: `suite: 6 files, 456 tests, 456 pass, 0 fail` (`proof/gate-r1fix-own-files.txt`) | pass |
+
+Outcome: verified. No defect found. All six criteria have a passing proof; none is left as "no proof".

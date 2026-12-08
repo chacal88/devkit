@@ -1,0 +1,17 @@
+# node scripts/test-suite.mjs --test-name-pattern="^lite-plan-approval-loose-ends AC-3" plugins/openspec/hooks/deliver-check-records.test.mjs (TMPDIR=/var/tmp/ds DEVKIT_SUITE_GIT=real --concurrency=3) at 5b9ee3222a0950e64017b65d176afee938158d8b (with the helper)
+start plugins/openspec/hooks/deliver-check-records.test.mjs
+=== plugins/openspec/hooks/deliver-check-records.test.mjs
+✔ lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change reads by plan, a full-script change by readiness, a flow 1 or 2 lite change never by plan (110.37226ms)
+✔ lite-plan-approval-loose-ends AC-3 changeApproval: a flow the caller passes decides over the pin; readsByPlan of null is false (69.816784ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 350.749504
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: pass 0.4s
+pass 0.4s plugins/openspec/hooks/deliver-check-records.test.mjs
+suite: 1 files, 2 tests, 2 pass, 0 fail, 0.4s, concurrency 3
+# exit 0
