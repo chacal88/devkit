@@ -344,12 +344,13 @@ test('train-head-gate T8 tasksItem: a failing row is read as written on a rerun 
 });
 
 // ship/feat holds its record at F over the origin/main commit B; a failing row recorded (base B, branch F), then `files` committed on top.
-function failedAt(result, files) {
+// `recorded` replaces the shas of the recorded `ran(B, F)`: { base, branch }, each defaulting to B and F.
+function failedAt(result, files, recorded = {}) {
   const root = branched({ changes: { feat: CHANGE } });
   const B = git(root, 'rev-parse', 'origin/main');
   const F = adding(root, { 'docs/adr/x.md': '# x\n' });
   const head = files ? adding(root, files) : F;
-  prove(root, head, GATE_ROW, row(`${result} ${ran(B, F)}`));
+  prove(root, head, GATE_ROW, row(`${result} ${ran(recorded.base ?? B, recorded.branch ?? F)}`));
   return root;
 }
 const OPENSPEC_FIX = { 'openspec/specs/demo/spec.md': '# demo\n' };
@@ -374,6 +375,39 @@ test('train-head-step-nits AC-4 T3 a failing row is read as written when nothing
   for (const [name, result, paths] of FAILING) {
     assert.deepEqual(itemOne(failedAt(result, null), needed()).details.trainHead, found(name, paths), `${name}: the head at the run's branch`);
     assert.deepEqual(itemOne(failedAt(result, OWN_EVIDENCE), needed()).details.trainHead, found(name, paths), `${name}: an evidence commit`);
+  }
+});
+
+const OTHER_EVIDENCE = { 'openspec/changes/other/evidence.md': 'Commit: y\n' };
+
+// Invariant: only the change's own evidence.md and proof/ files are dropped; another change's evidence.md is an openspec/ path that counts.
+// Layer: deliver-check (openspecOnlySince through tasksItem). Suite: train-head-gate.test.mjs.
+test('train-head-signal-window-and-own-folder-tests AC-2 T1 a failing row is set aside when the branch committed only another change\'s evidence.md', () => {
+  for (const [name, result] of FAILING) {
+    const item = itemOne(failedAt(result, OTHER_EVIDENCE), needed());
+    assert.deepEqual([item.status, item.reason], ['open', NO_ROW], name);
+    assert.deepEqual(item.details.trainHead, { ...found('missing'), setAside: 'openspec-only' }, name);
+  }
+});
+
+test('train-head-signal-window-and-own-folder-tests AC-2 T2 the change\'s own evidence is dropped and another change\'s evidence.md still counts', () => {
+  for (const [name, result] of FAILING) {
+    const item = itemOne(failedAt(result, { ...OWN_EVIDENCE, ...OTHER_EVIDENCE }), needed());
+    assert.deepEqual([item.status, item.reason], ['open', NO_ROW], name);
+    assert.deepEqual(item.details.trainHead, { ...found('missing'), setAside: 'openspec-only' }, name);
+  }
+});
+
+// Invariant: a row whose recorded commits do not resolve is read as written, never set aside. Layer: deliver-check. Suite: train-head-gate.test.mjs.
+test('train-head-signal-window-and-own-folder-tests AC-3 T3 a failing row whose recorded base does not resolve is read as written though only openspec/ changed', () => {
+  for (const [name, result, paths] of FAILING) {
+    assert.deepEqual(itemOne(failedAt(result, OPENSPEC_FIX, { base: 'deadbee' }), needed()).details.trainHead, found(name, paths), name);
+  }
+});
+
+test('train-head-signal-window-and-own-folder-tests AC-3 T4 a failing row whose recorded branch does not resolve is read as written though only openspec/ changed', () => {
+  for (const [name, result, paths] of FAILING) {
+    assert.deepEqual(itemOne(failedAt(result, OPENSPEC_FIX, { branch: 'deadbee' }), needed()).details.trainHead, found(name, paths), name);
   }
 });
 

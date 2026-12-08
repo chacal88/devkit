@@ -244,6 +244,9 @@ async function onHead({ root, env, id, output, signals, progress, report }) {
   }
   report.head = git(report.worktree, env, 'rev-parse', 'HEAD').stdout.trim();
   report.numbered = numberedAt(root, report.head, report.adrs);
+  // `rev-parse` and `numberedAt` are synchronous too: a signal that came during them is dispatched only once the event loop turns.
+  await new Promise((resolve) => { setImmediate(resolve); });
+  if (signals.received) return interrupted();
   process.stderr.write(`train-head: running ${report.command} in ${report.worktree}\n`);
   const run = await runDeclared({ cwd: report.worktree, command: report.command, env, output, signals, progress });
   report.tail = run.tail;
