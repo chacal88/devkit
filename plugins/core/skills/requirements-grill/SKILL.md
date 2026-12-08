@@ -44,6 +44,7 @@ Draft the questions of the four axes, then hand them all to the `devkit-core:req
 
 - Record each `answered` in `requirements.md` under `### Answered by triage`, one item per question: `<n>. [<axis>] <question> → <answer> (source: \`<path>[:<line>]\`)`.
 - Ask the owner, one at a time, only the `owner` questions and those the agent answered with no source: an answer with no source is not an answer, and the loop sends a change whose triage section holds one back to its grill.
+- When the triage settled every question (no `owner` question and none answered without a source) and `requirements.md` holds the request, the assumptions and the criteria, record the last answer with `change-loop.mjs record-answer --change <id> --gate grill --answer <text> --source <path> --close --lang <l>`: `--close` sets the header from `result=pending` to `result=passed`, so the loop moves past the grill. While any question waits for the owner, never pass `--close`: the header passes only after the owner's answer.
 - A question that changes what is delivered is the owner's whenever the agent is not certain; the triage never approves a plan and never answers a retro proposal.
 
 ### 2c. A conducted grill
