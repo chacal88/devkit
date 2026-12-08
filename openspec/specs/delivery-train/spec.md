@@ -61,7 +61,7 @@ not keep it off.
 
 #### Scenario: Boarded with pending checks
 - **WHEN** every item above holds and the change's `check` is still running
-- **THEN** the change is reported as boarded and its run ends waiting for the train's departure
+- **THEN** the change is reported as boarded and its run ends waiting for the owner's train, saying the train is departed by `/devkit train` typed by the owner or, in a conducted run, by the conductor's tick
 
 #### Scenario: Behind the base
 - **WHEN** every item above holds and its pull request is behind `main`

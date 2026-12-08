@@ -2326,9 +2326,10 @@ export function stateFactsOf(start, id, { roadmapIds, index = null }) {
   return runFactsOf(index?.find((e) => e.file === file)?.run ?? readRun(file), id, { onRoadmap: roadmapIds.has(id) });
 }
 
-// The state of each change in play (every unfinished change and every change the run file names, or just `id`), in id order.
-// Reads only; calls `nextAction` per change and never `updateRun`.
-export function stateEntries(cwd, { id = null, lang, env = process.env, openspec, gh } = {}) {
+// The state of each change in play (every unfinished change and every change the run file names, or just `id`, or just the `ids` given, in
+// that order), in id order. `id` wins over `ids`; a change `ids` names that cannot be read throws, as for `id`. The run files and the
+// roadmaps are read once per call whichever of the three is given. Reads only; calls `nextAction` per change and never `updateRun`.
+export function stateEntries(cwd, { id = null, ids: only = null, lang, env = process.env, openspec, gh } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
@@ -2336,7 +2337,7 @@ export function stateEntries(cwd, { id = null, lang, env = process.env, openspec
   const runs = index.map((e) => e.run);
   const roadmapIds = new Set(listRoadmaps(start).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((item) => item.id))));
   const named = new Set(runs.flatMap((r) => [...namedByRun(r)]));
-  const ids = id !== null ? [id] : listingIds(start, runs, { env, gh });
+  const ids = id !== null ? [id] : only !== null ? only : listingIds(start, runs, { env, gh });
   let archived = null;
   const archivedIds = () => (archived ??= archivedOnDefault(start, { env, gh })); // read at most once per command, only when asked
   let days = null; // archivedDates(start, ...), read at most once per command, only when an id is unplaced
