@@ -1,0 +1,10 @@
+# env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-board.test.mjs at a272fc01797ba825161e56bfa8b87b550fa9271c
+# test files copied from branch head 38eb0041ca82d77d9181cebce1d02623a254d58f
+suite: 1 files, 141 tests, 136 pass, 5 fail, 145.3s, concurrency 3
+✖ change-state-other-machine AC-2 a remote row whose machine answered with a state carries it less stageResults, root null, keys in the probe's order (0.880958ms)
+✖ change-state-other-machine rowStateOf: a row of this clone is stateEntryOf of its action and facts, or null without them; a remote row is remoteStateOf (0.097416ms)
+✖ change-state-other-machine rowStateOf reads the facts given as local instead of f's (0.103459ms)
+✖ change-state-other-machine outsideJsonOf: a claim with no machine name takes the local branch and stays null (0.11375ms)
+✖ change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row's state by rowStateOf: a far row from its machine's answer, a far row with no answer or no machine null, an own row its outsideFacts entry (0.646416ms)
+# failing tests are B1, B7, B8, B9 and O1, as the design's table plans
+# exit 1
