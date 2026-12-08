@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=0c9aaadccbbfa95029f0df8ebdb402f5516e43c9 -->
-Commit: 0c9aaadccbbfa95029f0df8ebdb402f5516e43c9
+<!-- devkit-stage evidence result=passed attempt=1 commit=81ac9f6d478cd26bf98f0735349590b3c90a652c -->
+Commit: 81ac9f6d478cd26bf98f0735349590b3c90a652c
 
 # Evidence: train-head-orphan-registration
 
@@ -14,6 +14,10 @@ verification. `grep -n "'prune'" plugins/openspec/hooks/train-head.mjs` finds no
 | 1.9 phase gate | `node scripts/test-suite.mjs --own-files --direct` | pass: 6 selected files (`git-seam`, `guard`, `test-suite`, `test-tmp` by `train-head.test.mjs`; `train-head-gate` by `train-head.mjs`; `train-head` by `train-head.mjs, train-head.test.mjs`; the `selected` lines are at the top of `proof/gate-direct.txt`), every file `pass`; `suite: 6 files, 561 tests, 561 pass, 0 fail, 70.7s, concurrency 3` (`proof/gate-direct.txt`) |
 | 2.9 evidence gate | `node scripts/test-suite.mjs --own-files` | pass: 13 selected files (`delivery-train-after-citations`, `-after-real-run`, `-after`, `-archives`, `-depart-failures`, `-depart`, `-next` by `train-head.mjs`; `git-seam`, `guard`, `test-suite`, `test-tmp`, `train-head-gate`, `train-head`; the `selected` lines are at lines 1 to 13 of `proof/gate-own-files.txt`), every file `pass`, none `FAIL` or `LEFT`; `suite: 13 files, 844 tests, 844 pass, 0 fail, 222.4s, concurrency 3` (`proof/gate-own-files.txt`) |
 | 2.9 real git | `DEVKIT_SUITE_GIT=real TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/train-head-gate.test.mjs` | pass: exit 0, `pass` for `train-head-gate.test.mjs` (10.6s) and `train-head.test.mjs` (35.6s); H20 to H25 each `✔`; `suite: 2 files, 124 tests, 124 pass, 0 fail, 35.6s, concurrency 3` (`proof/real-git.txt`) |
+| 1.9 phase gate, after base merge and the H25 fix | `node scripts/test-suite.mjs --own-files --direct` | pass: 7 selected files (`git-seam`, `guard`, `test-suite`, `test-tmp`, `unnumbered-adr-citations` by `train-head.test.mjs`; `train-head-gate` by `train-head.mjs`; `train-head` by both; the `selected` lines are in `proof/gate-direct-after-merge.txt`); `suite: 7 files, 577 tests, 577 pass, 0 fail, 79.5s, concurrency 3` |
+| 2.9 evidence gate, after base merge and the H25 fix | `node scripts/test-suite.mjs --own-files` | pass: 14 selected files (`selected` lines in `proof/gate-own-files-after-merge.txt`); `suite: 14 files, 867 tests, 867 pass, 0 fail, 243.6s, concurrency 3` |
+| 2.9 real git, after the H25 fix | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/train-head.test.mjs` | pass: `suite: 1 files, 46 tests, 46 pass, 0 fail, 37.9s, concurrency 3` (`proof/real-git-after-merge.txt`) |
+| H25 fix | trigger: on macOS at `374d212a` the same file on real git gave `suite: 1 files, 46 tests, 45 pass, 1 fail`, H25 got `ENOTEMPTY, Directory not empty` instead of `EACCES\|EPERM` | pass: invariant (a head whose folder cannot be deleted keeps its registration and administrative folder, whatever code the platform reports) is owned by `dropHead`, which does not read the code, so the fix is test-only: H25 accepts `/EACCES\|EPERM\|ENOTEMPTY/`; Linux run above is green; the Mac re-run is the coordinator's `MAC-CHECK` |
 | 1.9 / 2.9 check | `python3 scripts/check.py` | train: proven by the train record |
 | 2.9 validate | `openspec validate train-head-orphan-registration --strict` | pass: `Change 'train-head-orphan-registration' is valid`, exit 0 (run in this verification) |
 
