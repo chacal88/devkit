@@ -173,7 +173,7 @@ mode in a synthetic tree runs as T-17 of `selective-tests-by-map-2` (line 1699) 
   `proof/phase-1-mutations.txt` (AC-5). Check: M1 and M2 runs exit 1 with T-1 the one failing test, the
   failing assertion naming 36 (M1) and 71 (M2); the run with no mutation exits 0; `git diff --exit-code
   origin/main -- scripts/test-suite.mjs` exits 0 at the end.
-- [ ] 1.3 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-1, AC-5); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
+- [x] 1.3 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-1, AC-5); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
 
 ## 2. main()-level tests of the --own-files branch and the fallback
 
