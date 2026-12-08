@@ -1,0 +1,4 @@
+change: merge-refused-commit-in-progress
+head: c135e7ad2b97eb3daabada5b04c38cd71cc03305
+next: {"step":"commit","reason":"uncommitted changes outside openspec/: proof-merge.txt","paths":["proof-merge.txt"]}
+exit 2

@@ -452,6 +452,7 @@ export const MESSAGES = {
     'blocked-why.merge-defect': 'the merge of the base at {sha} left the plan failing its check {attempt} times in a row; fix the plan by hand, then resume',
     'blocked-why.merge-check-failed': 'the check of the plan after the merge of the base could not run ({error})',
     'blocked-why.refused-commit': 'the commit agent refused its commit {sha}, which lacks an attribution line it was asked to write, so nothing is pushed',
+    'blocked-why.merge-in-progress': 'a merge of {sha} was begun and not committed, so no commit is made until that merge is concluded or aborted',
     'blocked-why.open-failed': 'the run could not open it; start it again from Claude Code with its request, /devkit change <request>',
     'blocked-why.base-conflict': 'the default branch could not be merged into it: {error}',
     'what.checks': 'the checks of the pull request',
@@ -787,6 +788,7 @@ export const MESSAGES = {
     'blocked-why.merge-defect': 'o merge da base em {sha} deixou o plano falhando na verificação {attempt} vezes seguidas; corrija o plano à mão e retome',
     'blocked-why.merge-check-failed': 'a verificação do plano após o merge da base não pôde rodar ({error})',
     'blocked-why.refused-commit': 'o agente de commit recusou o commit {sha}, que não tem uma linha de atribuição pedida, então nada é enviado',
+    'blocked-why.merge-in-progress': 'um merge de {sha} foi começado e não foi commitado, então nenhum commit é feito até esse merge ser concluído ou abortado',
     'blocked-why.open-failed': 'a execução não conseguiu abri-la; comece de novo pelo Claude Code com o pedido dela, /devkit change <pedido>',
     'blocked-why.base-conflict': 'não foi possível mesclar o branch padrão nela: {error}',
     'what.checks': 'os checks do pull request',
@@ -1543,6 +1545,10 @@ export function decide(facts) {
     const step = row.next.step;
     const spec = ROWS[step];
     if (!spec) return blocked('unknown-step', {}, currentId);
+    // merge-refused-commit-in-progress: a commit held by a merge in progress ends the run where the row's step is read, so a test stage
+    // keeps its place; the checker's own step is read too, as an override may have taken its place.
+    const mergeHeld = [row.next, row.delivered?.next].find((n) => n?.step === 'blocked' && n.why === 'merge-in-progress');
+    if (mergeHeld) return blocked('merge-in-progress', { sha: String(mergeHeld.sha).slice(0, 7) }, currentId, { sha: mergeHeld.sha, paths: mergeHeld.paths ?? [] });
     // D-9: a change that records its places takes one before its first implementation step.
     const place = facts.place;
     if (place && !place.taken && spec.stage === 'implementation') {
