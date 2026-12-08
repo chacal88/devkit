@@ -1,0 +1,4 @@
+change: merge-refused-commit-in-progress
+head: e3e73e11073ad2389b777c7c6a51e8c0d50e7eae
+next: {"step":"commit","reason":"uncommitted changes outside openspec/: scratch-dirty.txt","paths":["scratch-dirty.txt"]}
+exit 2

@@ -1,0 +1,7 @@
+devkit-run: merge-refused-commit-in-progress
+kind: agent
+stage: delivery
+agent: devkit-core:commit-and-pr
+step: commit
+{"detail":{"step":"commit","reason":"uncommitted changes outside openspec/: scratch-dirty.txt","paths":["scratch-dirty.txt"]}}
+exit 0

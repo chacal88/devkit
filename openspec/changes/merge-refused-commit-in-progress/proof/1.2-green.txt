@@ -1,0 +1,7 @@
+1.2-items.txt:pass 29.5s plugins/openspec/hooks/deliver-check-items.test.mjs
+1.2-items.txt:suite: 1 files, 203 tests, 203 pass, 0 fail, 29.5s, concurrency 10
+1.2-others.txt:pass 35.2s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+1.2-others.txt:pass 71.4s plugins/openspec/hooks/delivery-models-archive.test.mjs
+1.2-others.txt:pass 5.0s plugins/openspec/hooks/refused-commit.test.mjs
+1.2-others.txt:suite: 3 files, 192 tests, 192 pass, 0 fail, 71.4s, concurrency 10
+check.py: all checks passed

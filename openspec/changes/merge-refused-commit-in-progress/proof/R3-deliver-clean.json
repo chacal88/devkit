@@ -1,0 +1,4 @@
+change: merge-refused-commit-in-progress
+head: e3e73e11073ad2389b777c7c6a51e8c0d50e7eae
+next: {"step":"verify","reason":"evidence.md is missing, stale or lacks a gate or criterion row"}
+exit 2
