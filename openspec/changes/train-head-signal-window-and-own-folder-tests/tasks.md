@@ -63,7 +63,7 @@ Rules for every task:
   again, run the file, confirm the new case fails as in 1.2 (`ac1-mutation.txt` under `proof/`), and restore them.
   Check: `node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs` green with the guard in place, and
   `git diff origin/main -- plugins/openspec/hooks/train-head.mjs` shows only the guard and its comment.
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green; AC-1. Its `selected` lines and `suite:` line
+- [x] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green; AC-1. Its `selected` lines and `suite:` line
   are a `pass` row of `evidence.md` whose command cell is this literal command (the `env TMPDIR=...` prefix goes in the
   result cell).
 
@@ -106,7 +106,7 @@ Rules for every task:
   keeps the row) is unedited (`git diff origin/main -- plugins/openspec/hooks/train-head-gate.test.mjs` shows only the
   four added cases, `OTHER_EVIDENCE` and the optional parameter of `failedAt`) and passes in the run of 2.2's mutation and
   in the restored run.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files` green after the last merge of the base (the evidence gate);
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files` green after the last merge of the base (the evidence gate);
   AC-1, AC-2, AC-3. Its `selected` lines and `suite:` line are a `pass` row of `evidence.md` whose command cell is this
   literal command. The real-run proof of AC-1 is the new H case itself, which runs the step as a process on real git
   (`realGit`); a run with `DEVKIT_SUITE_GIT=real` is not required by this plan.
