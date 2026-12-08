@@ -87,5 +87,9 @@ Open decisions inherited: none.
 - Known limit, accepted: a commit run in a form the rule does not parse (after a pipe, inside
   `$(...)`, with `--git-dir` or `--work-tree`, through an alias or a script) is not judged; the commit
   agent's own text still refuses a staged marker.
+- Known limit, accepted (review round 1, `reviews/code-quality-reviewer.md` F1): the rule reads the index when the command
+  starts, so a marker staged by an earlier segment of the same command (`git add -f <marker> && git commit`), a tracked
+  marker taken by `git commit -a` and a pathspec commit (`git commit -- <marker>`) are not judged; a marker staged by an
+  earlier command is. The test `refused-folder-not-staged T7` pins it; refusing it needs add-time parsing, a non-goal here.
 - Known limit, accepted: a staged deletion of a marker committed before this rule is refused too, since
   `git diff --cached --name-only` lists it; the owner removes it with `DEVKIT_BYPASS=1` or by hand.

@@ -304,6 +304,18 @@ test('refused-folder-not-staged T6: the refusal names every staged marker in one
   assert.equal(GUARD.REFUSED_MARKERS, `.claude/${D.REFUSED_DIR}/`);
 });
 
+// A known limit the plan accepts (proposal, Workflow follow-up): the rule judges the index as it is when the command starts, so a
+// marker staged by an earlier segment of the same command, or a tracked marker taken by `commit -a`, is not seen. Pinned so that a
+// later change to this behaviour is a decision, not an accident.
+test('refused-folder-not-staged T7: a marker staged by the same command is not judged, the index being read before the command runs (accepted limit)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  for (const cmd of [`git add -f ${MARKER} && git commit -m x`, `git commit -m x -- ${MARKER}`]) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+    assert.equal(r.err, '');
+  }
+});
+
 // ---------------------------------------------------------------- CI
 
 const CI_TASKS = '## 1. First\n- [x] 1.1 code\n- [x] 1.2 Gate: `node -e 0` green\n';
