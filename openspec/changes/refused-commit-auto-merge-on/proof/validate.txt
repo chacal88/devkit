@@ -1,0 +1,6 @@
+$ openspec validate refused-commit-auto-merge-on --type change --strict
+Change 'refused-commit-auto-merge-on' is valid
+exit: 0
+$ claude plugin validate .
+✔ Validation passed
+exit: 0

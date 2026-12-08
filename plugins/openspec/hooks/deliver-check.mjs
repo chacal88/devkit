@@ -3255,11 +3255,12 @@ export const noteMoved = (a) => a.status === 'APPROVED' && a.recorded === a.read
 export function changeApproval(root, dir, { flow, release, askedOnly = false } = {}) {
   const asksPlan = flow !== undefined ? isLiteApprovalFlow(flow) : asksLiteApproval(root, dir);
   if (askedOnly && !asksPlan && !changeDeclares(root, dir, 'readiness')) return null;
-  return approvalState(dir, { release, byPlan: asksPlan });
+  return { ...approvalState(dir, { release, byPlan: asksPlan }), kind: asksPlan ? 'plan' : 'readiness' }; // the answer names its reading in `kind` (lite-plan-approval-loose-ends-nits)
 }
 
-// Did changeApproval read by the plan digest? Only a byPlan answer carries `plan` (approvalState's header).
-export const readsByPlan = (answer) => answer !== null && Object.hasOwn(answer, 'plan');
+// Did changeApproval read by the plan digest? It reads the kind changeApproval set, never a field of approvalState's answer (an answer with no `kind`, as
+// approvalState returns it, reads false), so a field added to either answer later flips no caller.
+export const readsByPlan = (answer) => answer?.kind === 'plan';
 
 // The .md files under the change folder's specs/, by their path relative to the folder ('specs/<...>.md'), sorted.
 function specFiles(dir) {
@@ -3465,9 +3466,16 @@ export function nextStep(state) {
 
   // R0 (push-after-refused-commit D-4): a commit the commit agent refused and no remote holds stops every step, the archive's
   // included, until the owner rewrites it, pushes it by hand or deletes its marker; nothing here writes or deletes the marker.
+  // refused-commit-auto-merge-on D-1: but first, the pull request judged (the change's, or the archive's after the merge) that is open with
+  // auto-merge on is turned off, so GitHub merges nothing while the commit is held; an auto-merge not read (undefined) keeps the hold.
   if (state.refused?.length) {
     const named = state.refused.map(({ sha, lines }) => `${sha.slice(0, 7)} (missing ${lines.length ? lines.join('; ') : 'no line recorded'})`).join(', ');
-    return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused });
+    const held = { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused };
+    const open = state.archive ? state.archive.pr : state.pr;
+    if (open?.state === 'OPEN' && open.autoMerge === true) {
+      return step('disable-auto-merge', `auto-merge is on for PR #${open.number} while the commit agent's refused commit ${named} is held; turn it off so GitHub merges nothing until the owner settles that commit`, { number: open.number, ...held });
+    }
+    return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, held);
   }
 
   const merge = state.ship === 'merge';
@@ -3884,7 +3892,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     bodyItem(id, fetched, acceptance.details.ids),
   ];
   const needsReadiness = changeDeclares(root, dir, 'readiness'); // the flow the change follows (guard.mjs#changeFlow)
-  const approval = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
+  const asked = changeApproval(root, dir, { release: releaseFacts(root, id, facts).applies, askedOnly: true }); // readiness, or the short script's plan digest from flow version 3 (lite-plan-approval D-5); null when the flow asks none
+  const approval = asked && Object.fromEntries(Object.entries(asked).filter(([k]) => k !== 'kind')); // the state and the report keep approvalState's keys (the kind is for the loop's callers)
   // The train facts are read only once items 1 to 4 are met and the pull request is open: they cost one list and up to five records.
   const boardable = items.slice(0, 4).every((i) => i.status === 'met') && fetched.pr?.state === 'OPEN';
   const changeOnly = openspecOnly(fetched.pr);

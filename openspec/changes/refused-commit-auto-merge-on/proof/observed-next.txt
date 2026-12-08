@@ -1,0 +1,81 @@
+# Observed output: the refused-commit hold turns auto-merge off (review round 1 fix)
+
+Run on the uncommitted working tree of branch refused-commit-auto-merge-on at HEAD e2ac407f (plus this fix's edits), real git,
+the suite's fake gh (test-fixtures.mjs `fakeGh`, its answers set per run), TMPDIR=/var/tmp/ds, scratch fixture repos built by a
+scratch script outside the tree from the suite's own fixtures: `shipRepo({ ship: 'merge' })` (deliver-check runs, as R-6 and T9 build them),
+`deliveredChange` with ship mode merge and `presetSetup` (change-loop runs; a devkit-lite change at its delivery part), `pm` on
+`chore/archive-feat` with an open archive PR #13 (archive runs), and `shipRepo` with `devkit.delivery: { model: trunk-auto, train }` (train runs).
+In each repo the branch head was set as pushed (`refs/remotes/origin/<branch>` or a push to the bare origin), one more commit was made and its
+marker written in `<git common dir>/devkit-refused/<full sha>` with one missing line. Each run prints the command (paths redacted: `<worktree>`
+is this change's worktree, `$TMPDIR` the scratch folder), its exit code and the extracted fields of `next` (deliver-check) or of the action
+(change-loop: kind, step, stage, detail.number, end, detail.why, detail.sha prefix). The scratch repos and script were removed after the runs.
+The archive case through `change-loop next` could not be run: the `pm` fixture's change has no stage files, and the loop ends it
+`previous-script` before the delivery part; the archive case is shown through deliver-check alone.
+
+refused sha: bb30a49
+
+=== deliver-check, merge mode, change PR #12 with auto-merge on
+$ cd $TMPDIR/devkit-deliver-WcKV7v && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 2
+next: {"step":"disable-auto-merge","number":12,"why":"refused-commit","sha":"bb30a49"}
+reason: auto-merge is on for PR #12 while the commit agent's refused commit bb30a49 (missing Co-Authored-By: First <first@example.invalid>) is held; turn it off so GitHub merges nothing until the owner settles that commit
+
+=== deliver-check, merge mode, change PR #12 with auto-merge off
+$ cd $TMPDIR/devkit-deliver-WcKV7v && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 2
+next: {"step":"blocked","why":"refused-commit","sha":"bb30a49"}
+reason: the commit agent refused commit bb30a49 (missing Co-Authored-By: First <first@example.invalid>), and no remote holds it; nothing is pushed
+
+refused sha: 195ffe3
+
+=== change-loop next, merge mode, change PR #12 with auto-merge on
+$ cd $TMPDIR/devkit-deliver-9NzcZt && node <worktree>/plugins/openspec/hooks/change-loop.mjs next --change feat --lang en
+exit: 0
+devkit-run: feat
+action: {"kind":"session","step":"disable-auto-merge","stage":"delivery","number":12,"end":null,"why":"refused-commit","sha":"195ffe3"}
+detail.reason: auto-merge is on for PR #12 while the commit agent's refused commit 195ffe3 (missing Co-Authored-By: First <first@example.invalid>) is held; turn it off so GitHub merges nothing until the owner settles that commit
+
+=== change-loop next, merge mode, change PR #12 with auto-merge off
+$ cd $TMPDIR/devkit-deliver-9NzcZt && node <worktree>/plugins/openspec/hooks/change-loop.mjs next --change feat --lang en
+exit: 2
+devkit-run: feat
+devkit-end: feat blocked
+action: {"kind":"end","step":null,"stage":"delivery","number":null,"end":{"state":"blocked","why":"refused-commit"},"why":null,"sha":null}
+reply: The change feat stopped: the commit agent refused its commit 195ffe3, which lacks an attribution line it was asked to write, so nothing is pushed. Nothing more runs until this is sorted out.
+
+refused sha: edf5f9c
+
+=== deliver-check, after the merge, archive PR #13 with auto-merge on
+$ cd $TMPDIR/devkit-deliver-UR8Dry && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 0
+next: {"step":"disable-auto-merge","number":13,"why":"refused-commit","sha":"edf5f9c"}
+reason: auto-merge is on for PR #13 while the commit agent's refused commit edf5f9c (missing Co-Authored-By: First <first@example.invalid>) is held; turn it off so GitHub merges nothing until the owner settles that commit
+
+refused sha: da57a2b
+
+=== deliver-check, after the merge, archive PR #13 with auto-merge off
+$ cd $TMPDIR/devkit-deliver-yRC9PP && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 0
+next: {"step":"blocked","why":"refused-commit","sha":"da57a2b"}
+reason: the commit agent refused commit da57a2b (missing Co-Authored-By: First <first@example.invalid>), and no remote holds it; nothing is pushed
+
+refused sha: 2cbd52d
+
+=== deliver-check, delivery-train project, change PR #12 with auto-merge on
+$ cd $TMPDIR/devkit-deliver-3Yhvfh && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 2
+next: {"step":"disable-auto-merge","number":12,"why":"refused-commit","sha":"2cbd52d"}
+reason: auto-merge is on for PR #12 while the commit agent's refused commit 2cbd52d (missing Co-Authored-By: First <first@example.invalid>) is held; turn it off so GitHub merges nothing until the owner settles that commit
+
+=== deliver-check, delivery-train project, change PR #12 with auto-merge off
+$ cd $TMPDIR/devkit-deliver-3Yhvfh && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 2
+next: {"step":"blocked","why":"refused-commit","sha":"2cbd52d"}
+reason: the commit agent refused commit 2cbd52d (missing Co-Authored-By: First <first@example.invalid>), and no remote holds it; nothing is pushed
+
+=== control: deliver-check, delivery-train project, no marker, change PR #12 with auto-merge on (rule T1)
+$ cd $TMPDIR/devkit-deliver-3Yhvfh && node <worktree>/plugins/openspec/hooks/deliver-check.mjs feat --json
+exit: 2
+next: {"step":"disable-auto-merge","number":12}
+reason: auto-merge is on but a change of a delivery train never merges by itself
+

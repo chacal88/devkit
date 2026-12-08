@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.75.4 — a refused commit held by the loop turns off the auto-merge of its open pull request
+
+- **devkit-openspec** 0.69.2: while a commit the `commit-and-pr` agent refused is held, `deliver-check` no
+  longer leaves an auto-merge on: when the pull request it judges (the change's, or the archive's after
+  the merge) is open with auto-merge on, its next step is `disable-auto-merge`, naming the refused
+  commit, and once auto-merge is off it answers `blocked` with `why` `refused-commit` as before. A pull
+  request that is not open, or whose auto-merge it does not read, still gives `blocked`. `/devkit change`
+  hands that step to the session ahead of a test stage, and `ship-change` and the flow page say why
+  auto-merge went off. No new step name, and `deliver-check.mjs` imports no new file.
+- Repository: ADR 0048's known limit on an auto-merge already on is now mitigated, with an
+  `Amended by` line and a dated Note; tests in `refused-commit.test.mjs` and
+  `change-loop-next.test.mjs`.
+
+## 0.75.3 — the plan approval's reader names its kind
+
+- **devkit-openspec** 0.69.1: `changeApproval` (in `hooks/deliver-check.mjs`) returns the kind of its reading,
+  `plan` for the short script's plan-digest approval and `readiness` otherwise, and `readsByPlan` reads
+  that kind instead of the presence of a `plan` key, so a field added later to the readiness answer cannot
+  change how the loop and the delivery checker read an approval. The checker's state and report keep their
+  `approval` keys. New tests pin a flow that declares both a readiness and the short script's approval, and
+  the refusal of `record-approval` when a full-script plan has no `readiness.md`.
+
 ## 0.75.2 — generating the agents also refreshes the installed agents and their digests
 
 - **devkit-compozy** 0.8.9: `gen-agents.mjs` without `--check`, when the root holds a readable
