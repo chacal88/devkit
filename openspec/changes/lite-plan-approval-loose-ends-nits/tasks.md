@@ -126,27 +126,27 @@ gate and evidence 1).
 
 ## 1. The kind, its readers and the two tests (phase 1)
 
-- [ ] 1.1 Check the map and the base (AC-4): `node -e` over `scripts/test-map.json` shows `files` and
+- [x] 1.1 Check the map and the base (AC-4): `node -e` over `scripts/test-map.json` shows `files` and
   `direct` keys for `plugins/openspec/hooks/deliver-check.mjs` whose `direct` list holds
   `deliver-check-records.test.mjs` and `deliver-check-items.test.mjs`, and both edited test files are
   suite test files (each selects itself); save it, with `grep -rn "changeApproval\|readsByPlan"
   plugins scripts --include=*.mjs`, in `proof/base.txt`. Check: every key is present and
   `git diff --quiet -- scripts/test-map.json` exits 0.
-- [ ] 1.2 Red half of H-2 (AC-1, AC-2): edit the five assertions and write the new test in
+- [x] 1.2 Red half of H-2 (AC-1, AC-2): edit the five assertions and write the new test in
   `plugins/openspec/hooks/deliver-check-records.test.mjs` as H-2 states, then run
   `node scripts/test-suite.mjs --test-name-pattern="^lite-plan-approval-loose-ends"
   plugins/openspec/hooks/deliver-check-records.test.mjs`, saved in `proof/red-records.txt`. This run is
   expected to fail; it is no gate. Check: the section ends `# exit 1`, the failures name `kind` and the
   `readsByPlan` of the readiness answer with a `plan` field; `git diff -U0 origin/main --
   plugins/openspec/hooks/deliver-check-records.test.mjs` removes exactly the five base lines H-2 names.
-- [ ] 1.3 Red half of H-3 (AC-3): write the test of H-3 in
+- [x] 1.3 Red half of H-3 (AC-3): write the test of H-3 in
   `plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, then run `node scripts/test-suite.mjs
   --test-name-pattern="^lite-plan-approval-loose-ends-nits"
   plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, saved in `proof/red-record-approval.txt`.
   This run is expected to fail; it is no gate. Check: the section ends `# exit 1` on step 1's `kind`;
   `git diff -U0 origin/main -- plugins/openspec/hooks/change-loop-compozy-record.test.mjs` shows added
   lines only.
-- [ ] 1.4 The kind and `collectState` (AC-1, AC-2, AC-3, AC-4): edit
+- [x] 1.4 The kind and `collectState` (AC-1, AC-2, AC-3, AC-4): edit
   `plugins/openspec/hooks/deliver-check.mjs` as H-1 states. Check: the runs of 1.2 and 1.3 again, saved in
   `proof/green-records.txt` and `proof/green-record-approval.txt`, end `# exit 0`; `grep -n
   "hasOwn(answer, 'plan')" plugins/openspec/hooks/deliver-check.mjs` prints nothing; `git diff --quiet
