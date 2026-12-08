@@ -14,8 +14,9 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const MODULE = readFileSync(join(HERE, 'test-fixtures.mjs'), 'utf8');
 const big = 'x'.repeat(200 * 1024);
 
-// Each line of `text` that writes on stdout other than through the helper, as `<line>: <text>`.
-const stdoutWrites = (text) => text.split('\n').flatMap((l, i) => (l.includes('process.stdout.write') ? [`${i + 1}: ${l.trim()}`] : []));
+// Each line of `text` that writes on stdout other than through the helper, as `<line>: <text>`: a line holding one of these forms.
+const stdoutForms = ['process.stdout.write', 'console.log(', 'process.stdout.end('];
+const stdoutWrites = (text) => text.split('\n').flatMap((l, i) => (stdoutForms.some((f) => l.includes(f)) ? [`${i + 1}: ${l.trim()}`] : []));
 
 // Spawns the command, holds its stdout unread for 300 ms, then reads both streams to the end.
 function drainSlowly(command, args, env) {
@@ -38,6 +39,18 @@ test('fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on
   assert.equal(stdoutWrites('process.stdout.write(x);\nprocess.exit(1);').length, 1);
   assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
   assert.deepEqual(stdoutWrites(MODULE), []);
+});
+
+// Invariant (AC-1): a `console.log(` beside an exit cuts an answer on a Mac as `process.stdout.write` does, so the scan flags it too.
+test('fixture-scripts-answer-forms AC-1 stdoutWrites flags console.log(', () => {
+  assert.equal(stdoutWrites('console.log(x);\nprocess.exit(0);').length, 1);
+  assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
+});
+
+// Invariant (AC-1): a `process.stdout.end(` beside an exit cuts an answer on a Mac as `process.stdout.write` does, so the scan flags it too.
+test('fixture-scripts-answer-forms AC-1 stdoutWrites flags process.stdout.end(', () => {
+  assert.equal(stdoutWrites('process.stdout.end(x);\nprocess.exit(0);').length, 1);
+  assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
 });
 
 // Invariant (AC-3): the loop is written once and every fixture script carries it.
