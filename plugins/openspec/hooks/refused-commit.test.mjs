@@ -400,6 +400,24 @@ test('refused-marker-unwritable T8 an empty fallback folder and no common marker
   assert.deepEqual(nextOf(), nextWithout);
 });
 
+// Invariant (refused-marker-bare-repo-test AC-1, AC-2): the common directory's marker holds with or without a working tree; outside a repository nothing holds.
+test('refused-marker-bare-repo-test T1 a bare repository keeps the common directory marker of an unpushed commit, with its lines', () => {
+  const work = gitRepo();
+  const sha = commit(work, 'one');
+  const bare = tmpFolder('devkit-refused-bare-');
+  git(bare, 'init', '-q', '--bare', '-b', 'main');
+  git(work, 'push', '-q', bare, 'HEAD:refs/heads/main');
+  assert.throws(() => git(bare, 'rev-parse', '--show-toplevel'), 'a bare repository has no working tree');
+  mark(bare, sha);
+  assert.deepEqual(D.refusedCommits(bare), [{ sha, lines: LINES }]);
+});
+
+test('refused-marker-bare-repo-test T2 a folder that is no repository gives no refused commit', () => {
+  const folder = tmpFolder('devkit-refused-no-repo-');
+  assert.throws(() => git(folder, 'rev-parse', '--git-common-dir'), 'the temp folder sits in no repository');
+  assert.deepEqual(D.refusedCommits(folder), []);
+});
+
 // The agent's refusal command (step 3 of commit-and-pr.md), run on real git in a linked worktree: the fenced block taken from the
 // agent's text, its two placeholder lines replaced by LINES, its five-space indent removed.
 const agentCommand = () => {

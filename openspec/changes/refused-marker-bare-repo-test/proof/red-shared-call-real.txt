@@ -1,0 +1,71 @@
+start plugins/openspec/hooks/refused-commit.test.mjs
+=== plugins/openspec/hooks/refused-commit.test.mjs
+✔ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (150.920021ms)
+✔ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (72.063357ms)
+✔ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (77.945386ms)
+✔ push-after-refused-commit T4 a marker of a commit on another branch is ignored (89.763872ms)
+✔ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (234.066658ms)
+✔ push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines (2.517656ms)
+✔ push-after-refused-commit T7 the archive phase is held: the row comes ahead of open-archive-pr and the archive branch marker is collected (310.632144ms)
+✔ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused (605.43016ms)
+✔ push-after-refused-commit T9 the checker CLI answers blocked for a marked unpushed commit, leaves the marker as it was, and answers as before without it (607.341492ms)
+✔ push-after-refused-commit T10 the three files consumer CI downloads, copied alone, hold on a refused commit (319.969892ms)
+✔ push-after-refused-commit T11 deliver-check.mjs loads only node modules, guard.mjs and merge-setup.mjs (22.304007ms)
+✔ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (1.149553ms)
+✔ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (2.898601ms)
+✔ push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold (9.266182ms)
+✔ push-after-refused-commit T15 the folder the agent's command names is the one the checker reads (1.145751ms)
+✔ refused-marker-unwritable T1 refusedCommits reads a fallback marker alone: lines trimmed, an empty or unreadable marker holds, a name that is no full sha holds nothing, a plain file for the folder throws (254.087901ms)
+✔ refused-marker-unwritable T2 a fallback marker of a pushed commit, of a commit reset away and of a commit on another branch is ignored (223.520321ms)
+✔ refused-marker-unwritable T3 a commit marked in both folders is listed once with the common directory lines, and two commits marked one per folder come oldest first (194.341906ms)
+✔ refused-marker-unwritable T4 a fallback marker is read from the working tree that holds it and from no other worktree (260.181353ms)
+✔ refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it (473.903827ms)
+✔ refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected (293.283355ms)
+✔ refused-marker-unwritable T7 a fallback marker of a pushed commit is no uncommitted change: the dirty paths and the next step stay as they are (500.593528ms)
+✔ refused-marker-unwritable T8 an empty fallback folder and no common marker leave the state with no refused key and as it was without the folder (431.94962ms)
+✖ refused-marker-bare-repo-test T1 a bare repository keeps the common directory marker of an unpushed commit, with its lines (101.737564ms)
+✔ refused-marker-bare-repo-test T2 a folder that is no repository gives no refused commit (6.227267ms)
+✔ refused-marker-unwritable T9 the agent's command writes the common directory marker, and only when that fails the fallback in the working tree, and fails when neither can be written (639.966551ms)
+✔ refused-marker-unwritable T10 the agent never stages the fallback folder: step 1 says so and step 2 refuses a staged path in it (0.532719ms)
+✔ refused-marker-unwritable T11 ADR 0048 is amended: its header names the record after the acceptance, and its first known limit names the fallback (1.865626ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 27
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6054.340895
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/refused-commit.test.mjs:394:1
+✖ refused-marker-bare-repo-test T1 a bare repository keeps the common directory marker of an unpushed commit, with its lines (101.737564ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     lines: [
+  -       'Co-Authored-By: First <first@example.invalid>',
+  -       'Co-Authored-By: Second <second@example.invalid>'
+  -     ],
+  -     sha: '921c0bcba064b6fb91897a6d4dfa471e27f34732'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-bare-repo-test/plugins/openspec/hooks/refused-commit.test.mjs:402:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { sha: '921c0bcba064b6fb91897a6d4dfa471e27f34732', lines: [Array] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/refused-commit.test.mjs: FAIL 6.1s
+FAIL 6.1s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 1 files, 28 tests, 27 pass, 1 fail, 6.1s, concurrency 3

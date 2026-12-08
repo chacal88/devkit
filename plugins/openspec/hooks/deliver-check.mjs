@@ -373,14 +373,16 @@ function refusalMarkers(dir) {
 // The commits the commit agent refused that are reachable from one of `refs` and from no remote-tracking ref, oldest first, as
 // `{ sha, lines }` (push-after-refused-commit D-2); `[]` holds nothing. A marker that cannot be read still holds, with no line; a
 // folder that cannot be listed may hold a marker, so it throws. Both folders are read: the common directory's, then the working
-// tree's fallback, a sha in both kept with the common directory's path.
+// tree's fallback, a sha in both kept with the common directory's path. A bare repository has no working tree: its common
+// directory's folder is read alone.
 export function refusedCommits(root, refs = ['HEAD']) {
   let common = '';
+  try { common = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(); } catch { /* not a repository */ }
+  if (!common) return [];
   let toplevel = '';
-  try { [common = '', toplevel = ''] = git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir', '--show-toplevel']).split('\n').map((line) => line.trim()); } catch { /* not a repository */ }
-  if (!common || !toplevel) return [];
+  try { toplevel = git(root, ['rev-parse', '--path-format=absolute', '--show-toplevel']).trim(); } catch { /* a bare repository: no working tree */ }
   const markers = refusalMarkers(join(common, REFUSED_DIR));
-  for (const [sha, path] of refusalMarkers(join(toplevel, '.claude', REFUSED_DIR))) if (!markers.has(sha)) markers.set(sha, path);
+  if (toplevel) for (const [sha, path] of refusalMarkers(join(toplevel, '.claude', REFUSED_DIR))) if (!markers.has(sha)) markers.set(sha, path);
   if (!markers.size) return [];
   const tips = refs.flatMap((ref) => { try { return [git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).trim()]; } catch { return []; } }).filter(Boolean);
   if (!tips.length) return [];

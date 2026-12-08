@@ -1,0 +1,16 @@
+openspec/changes/refused-marker-bare-repo-test/.openspec.yaml
+openspec/changes/refused-marker-bare-repo-test/approval.md
+openspec/changes/refused-marker-bare-repo-test/proof/check-phase1.txt
+openspec/changes/refused-marker-bare-repo-test/proof/gate-direct.txt
+openspec/changes/refused-marker-bare-repo-test/proof/red-at-base.txt
+openspec/changes/refused-marker-bare-repo-test/proof/red-shared-call-real.txt
+openspec/changes/refused-marker-bare-repo-test/proof/red-shared-call.txt
+openspec/changes/refused-marker-bare-repo-test/proof/refused-commit-green-real.txt
+openspec/changes/refused-marker-bare-repo-test/proof/refused-commit-green.txt
+openspec/changes/refused-marker-bare-repo-test/proof/scope.txt
+openspec/changes/refused-marker-bare-repo-test/proposal.md
+openspec/changes/refused-marker-bare-repo-test/release.md
+openspec/changes/refused-marker-bare-repo-test/requirements.md
+openspec/changes/refused-marker-bare-repo-test/tasks.md
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/refused-commit.test.mjs
