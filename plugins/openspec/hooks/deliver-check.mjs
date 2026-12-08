@@ -1576,6 +1576,17 @@ export function testBranchCommit(root, { base, testBranch, head }) {
   } catch { return null; }
 }
 
+// The merge begun and not concluded in the checkout `root` (merge-refused-commit-in-progress): `{ sha, paths }`, `sha` the full id
+// `MERGE_HEAD` names (git resolves it from that checkout's own git directory, so a linked worktree reads its own merge) and
+// `paths` its unmerged paths in git's order; null when `MERGE_HEAD` does not resolve; the one reader of `MERGE_HEAD` in this
+// file. It writes nothing.
+export function mergeInProgress(root) {
+  let sha = '';
+  try { sha = git(root, ['rev-parse', '--verify', '--quiet', 'MERGE_HEAD']).trim(); } catch { return null; }
+  if (!sha) return null;
+  return { sha, paths: git(root, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean) };
+}
+
 // The support branch of the change (D-4, D-8): { branch, exists, worktree | null, path, merging | null, head, hasTask, hasTest,
 // pushed }. `merging` lists the conflicted paths while its worktree holds an unfinished merge; `hasTask` is the task branch being
 // an ancestor of the support head, `hasTest` the remote-tracking test branch being one, `pushed` the remote-tracking support
@@ -1589,9 +1600,7 @@ export function supportState(root, id, testBranch) {
   const state = { branch, exists: head !== null, worktree, path, merging: null, head, hasTask: false, hasTest: false, pushed: false };
   if (!head) return state;
   const within = (ref) => ref !== null && gitOk(root, ['merge-base', '--is-ancestor', ref, head]);
-  if (worktree && gitOk(worktree, ['rev-parse', '--verify', '--quiet', 'MERGE_HEAD'])) {
-    state.merging = git(worktree, ['diff', '--name-only', '--diff-filter=U']).split('\n').filter(Boolean);
-  }
+  if (worktree) state.merging = mergeInProgress(worktree)?.paths ?? null;
   state.hasTask = within(rev(`refs/heads/${id}`) ?? rev('HEAD'));
   state.hasTest = within(rev(`refs/remotes/origin/${testBranch}`));
   state.pushed = rev(`refs/remotes/origin/${branch}`) === head;
@@ -3443,6 +3452,13 @@ function trainHeadRun(id, simulated) {
 export function nextStep(state) {
   const it = (n) => state.items[n - 1];
   const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
+  // A commit held while a merge is in progress (merge-refused-commit-in-progress): the three commit rows only.
+  const commitStep = (reason, extra) => {
+    if (!state.mergeInProgress) return step('commit', reason, extra);
+    const { sha, paths } = state.mergeInProgress;
+    const named = paths.length ? `unmerged: ${paths.slice(0, 3).join(', ')}` : 'no unmerged path';
+    return step('blocked', `a merge of ${sha.slice(0, 7)} is in progress and not committed (${named}); the commit waits until it is concluded or aborted: ${reason}`, { why: 'merge-in-progress', sha, paths });
+  };
 
   // R0 (push-after-refused-commit D-4): a commit the commit agent refused and no remote holds stops every step, the archive's
   // included, until the owner rewrites it, pushes it by hand or deletes its marker; nothing here writes or deletes the marker.
@@ -3531,7 +3547,7 @@ export function nextStep(state) {
       return step('gate', `phase ${p.n} is implemented; run its gate ${p.gate.id}`, { phase: p.n, task: p.gate.id, command: p.gate.command });
     }
   }
-  if (state.dirty.length) return step('commit', `uncommitted changes outside openspec/: ${state.dirty.slice(0, 3).join(', ')}`, { paths: state.dirty });
+  if (state.dirty.length) return commitStep(`uncommitted changes outside openspec/: ${state.dirty.slice(0, 3).join(', ')}`, { paths: state.dirty });
 
   // N1 to N4 and N7 (release-at-merge D-8): the release a project that names devkit.release_tag holds, judged before the reviews.
   const rel = state.release?.applies ? state.release : null;
@@ -3560,7 +3576,7 @@ export function nextStep(state) {
     ].filter(Boolean).join('; ');
     // A fix written in the change folder and not committed goes to commit first (jira-entry-followups D-2).
     const planDirty = state.planDirty ?? [];
-    if (planDirty.length) return step('commit', `the fix for ${fix.join(', ')} is not committed: ${planDirty.slice(0, 3).join(', ')}`, { paths: planDirty });
+    if (planDirty.length) return commitStep(`the fix for ${fix.join(', ')} is not committed: ${planDirty.slice(0, 3).join(', ')}`, { paths: planDirty });
     return step('fix-review', reason, {
       reviewers: fix,
       findings: it(3).details.undisposed.filter((f) => fix.includes(f.reviewer)),
@@ -3586,7 +3602,7 @@ export function nextStep(state) {
   if (toReview.length) {
     // The review round runs on a clean change folder (loop-place-and-evidence D-2): its commit first, with no product path.
     if (state.folderDirty?.length) {
-      return step('commit', `uncommitted files in the change folder before the review round: ${state.folderDirty.slice(0, 3).join(', ')}`, { paths: [] });
+      return commitStep(`uncommitted files in the change folder before the review round: ${state.folderDirty.slice(0, 3).join(', ')}`, { paths: [] });
     }
     const reRejected = toReview.some((n) => {
       const r = state.reviews.find((x) => x.name === n);
@@ -3776,6 +3792,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
   // `two-prs` change before its merge the support branch too.
   const refused = refusedCommits(root, ['HEAD', ...(two && !postMerge ? [`refs/heads/${id}-${testBranch}`] : [])]);
+  // The merge in progress in the checkout judged (merge-refused-commit-in-progress): a field of the state only while there is one.
+  const merging = mergeInProgress(root);
   const common = {
     id,
     schema,
@@ -3784,6 +3802,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     branch,
     head: facts.head,
     dirty: facts.dirty,
+    ...(merging ? { mergeInProgress: merging } : {}),
     mergedLeft,
     forced,
     unreadMerge: delivery.unreadMerge,

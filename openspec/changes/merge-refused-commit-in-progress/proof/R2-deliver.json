@@ -1,0 +1,4 @@
+change: merge-refused-commit-in-progress
+head: c135e7ad2b97eb3daabada5b04c38cd71cc03305
+next: {"step":"blocked","reason":"a merge of 4ceadf2 is in progress and not committed (no unmerged path); the commit waits until it is concluded or aborted: uncommitted changes outside openspec/: proof-merge.txt","why":"merge-in-progress","sha":"4ceadf28b4a573a6d5a98d977e92e150304125c5","paths":[]}
+exit 2
