@@ -1,0 +1,6 @@
+# task 1.3, extracted lines
+# command: git diff origin/main -- scripts/test-suite.mjs
+(no output)
+# command: git diff origin/main --numstat -- scripts/test-map.json plugins/openspec/hooks/test-suite.test.mjs
+24	0	plugins/openspec/hooks/test-suite.test.mjs
+3	0	scripts/test-map.json
