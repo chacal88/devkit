@@ -5,6 +5,12 @@ selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/panel/ho
 selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
 selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
 selected plugins/openspec/hooks/flow-check.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/panel-fence-parity.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/panel-fence-parity.test.mjs
+selected plugins/openspec/hooks/panel-fence-parity.test.mjs by plugins/openspec/hooks/panel-fence-parity.test.mjs, plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
 selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
-selected plugins/openspec/hooks/test-suite.test.mjs by plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts
-suite: 9 files, 982 tests, 982 pass, 0 fail, 142.6s, concurrency 10
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/panel-fence-parity.test.mjs, plugins/panel/hooks/fixtures/fences.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/phases.test.tsx, plugins/panel/hooks/phases.ts, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/panel-fence-parity.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/panel-fence-parity.test.mjs
+suite: 15 files, 1310 tests, 1310 pass, 0 fail, 145.1s, concurrency 10
