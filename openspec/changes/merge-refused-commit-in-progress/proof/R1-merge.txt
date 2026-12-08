@@ -1,0 +1,4 @@
+Auto-merging proof-merge.txt
+CONFLICT (add/add): Merge conflict in proof-merge.txt
+Automatic merge failed; fix conflicts and then commit the result.
+exit 1

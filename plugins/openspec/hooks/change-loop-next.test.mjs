@@ -570,6 +570,38 @@ test('push-after-refused-commit T18 a refused commit under an override of the de
   assert.deepEqual(shape(build(rowOf('blocked'))), ['end', 'blocked', 'pr-problem', 2]);
 });
 
+// merge-refused-commit-in-progress H-4. Invariant: a delivery row holding a commit for a merge in progress ends the run blocked with its own
+// reason in both languages, and nothing else of the build part reads differently. Layer: `decide`. Suite: this file.
+const MERGE_SHA = `a1b2c3d${'0'.repeat(33)}`;
+const mergeRow = () => rowOf('blocked', { why: 'merge-in-progress', sha: MERGE_SHA, paths: ['src/a.ts'] });
+const mergeHeld = (a, label) => assert.deepEqual(shape(a), ['end', 'blocked', 'merge-in-progress', 2], label);
+
+test('merge-refused-commit-in-progress T10 a merge in progress ends blocked, and the reply names the merge in each language with no command', () => {
+  const replies = ['en', 'pt-BR'].map((lang) => {
+    const a = build(mergeRow(), {}, { lang });
+    mergeHeld(a, lang);
+    assert.equal(a.reply, says('blocked', { why: 'merge-in-progress', sha: 'a1b2c3d' }, lang), lang);
+    assert.doesNotMatch(a.reply, /`|\bgit /, lang);
+    assert.deepEqual(a.detail, { sha: MERGE_SHA, paths: ['src/a.ts'] }, lang);
+    return a.reply;
+  });
+  assert.notEqual(replies[0], replies[1]);
+});
+
+test('merge-refused-commit-in-progress T11 the hold wins under an override of the delivery row and over the check of a merge', () => {
+  mergeHeld(build({ ...rowOf('renumber-adr'), delivered: { next: mergeRow().next } }), 'renumber-adr, under an override of the row');
+  mergeHeld(build(mergeRow(), pmvFacts()), 'merge-check');
+});
+
+test('merge-refused-commit-in-progress T12 a unit-tests stage keeps its place under the hold, and the other blocked rows read as before', () => {
+  const unit = { rep: buildRep({ next: nextOf(FLOWS.devkit, 'unit-tests', 'no-file', { stage: 'unit-tests' }) }) };
+  const tests = { unit: 'npm test', coverage: { command: null, target: null } };
+  const handed = run({ ...unit, facts: { row: mergeRow(), tests } });
+  assert.deepEqual([handed.kind, handed.step], ['agent', 'unit-tests'], 'the unit-tests agent is handed');
+  heldBy(run({ ...unit, facts: { row: refusedRow() } }), 'the refused-commit row still holds');
+  assert.deepEqual(shape(build(rowOf('blocked'))), ['end', 'blocked', 'pr-problem', 2]);
+});
+
 test('change-loop decide: B15 an archived change at the delivery checker ends archived', () => {
   const rep = { ...reportOf(FLOWS.devkit, { end: endOf('archived', null, 'archived') }), stages: [] };
   const a = run({ report: rep, facts: { archiving: true, row: rowOf('archived') } });
