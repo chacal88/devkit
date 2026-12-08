@@ -6,3 +6,4 @@
 - Release note: sha256:3eac9bcb9836
 - Date: 2026-12-07
 - Owner's words: "`Coordinator, under the owner's delegation (session message): plan approved; task 2.1 (ADR 0048) stays provisional until the owner's word`"
+- ADR 0048 amendment (task 2.1), 2026-12-08, relayed by the coordinator under the owner's delegation: owner's words: "`aprovo a emenda como proposta`"

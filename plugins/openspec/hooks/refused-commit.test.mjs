@@ -571,6 +571,30 @@ test('refused-commit-auto-merge-on R-6 collected: a refused commit above the pus
   assert.deepEqual(readFileSync(path), bytes, 'the marker holds the same bytes');
 });
 
+// refused-commit-auto-merge-on D-6. Invariant: ADR 0048 records, on the owner's word, that the hold turns auto-merge off first, and no
+// longer keeps that as a known limit. Layer: the Markdown. Suite: this file.
+test('refused-commit-auto-merge-on R-7 ADR 0048 is amended by the change: its header names the owner\'s word after the ADR 0055 line, its Context opens with the Note, and the auto-merge limit is mitigated', () => {
+  const text = repoFile('docs/adr/0048-push-after-refused-commit.md');
+  const fold = (s) => s.replace(/\s+/g, ' ').trim();
+  const header = text.split('\n## Context')[0].split('\n');
+  const amended = header.indexOf('- Amended by change refused-commit-auto-merge-on (the owner, 2026-12-08: `aprovo a emenda como proposta`)');
+  const byRecord = header.findIndex((l) => l.startsWith('- Amended by ADR ') && l.includes('refused-marker-unwritable.md)'));
+  assert.ok(byRecord >= 0 && amended > byRecord, 'the header line comes after the ADR 0055 line');
+  assert.ok(amended < header.findIndex((l) => l.startsWith('- Date:')), 'the header line comes before Date');
+  const context = text.split('\n## Context\n')[1] ?? '';
+  assert.equal(fold(context.trimStart().split('\n\n')[0]), fold(`Note (refused-commit-auto-merge-on, 2026-12-08): decision 2's hold has one step ahead of it: while the
+    pull request the loop judges (the change's, or the archive's after the merge) is open with
+    auto-merge on, the next step is the existing \`disable-auto-merge\`, naming the refused commit; once
+    it is off, the hold answers \`blocked\` as before. Decisions 1, 3 and 4 are unchanged.`), 'the Note opens Context');
+  assert.ok(fold(text).includes(fold(`- Negative: the hold stops only what the loop hands, and an auto-merge already enabled on the pull
+    request the loop judges could let GitHub merge the head it already has (Mitigated: while the
+    commit is held and that pull request, the change's or the archive's, is open with auto-merge on,
+    the loop's first step is \`disable-auto-merge\`; a pull request whose auto-merge the checker does
+    not read, a change's in \`pr\` mode without a train, keeps the limit).`)), 'the mitigated bullet');
+  const limits = fold(text).split(' - ').filter((b) => b.startsWith('Negative (known limit):'));
+  assert.ok(!limits.some((b) => /auto-merge.*stays on/.test(b)), 'no known limit keeps auto-merge on');
+});
+
 // refused-commit-auto-merge-on D-5. Invariant: the session's row and the flow page say why auto-merge went off while a refused commit is held.
 // Layer: the Markdown. Suite: this file.
 test('refused-commit-auto-merge-on R-8 the ship-change disable-auto-merge row, the merge-mode Steps bullet and a Troubleshooting row name the refused commit', () => {
