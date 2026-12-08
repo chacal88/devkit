@@ -1,0 +1,11 @@
+red: scratch copy, the done count of row F1-0 raised by one
+✖ panel-fence-parity F1-0 an opening of 0 spaces opens (1.113ms)
+ℹ tests 22
+ℹ pass 21
+ℹ fail 1
+✖ failing tests:
+✖ panel-fence-parity F1-0 an opening of 0 spaces opens (1.113ms)
+green: the branch
+ℹ tests 22
+ℹ pass 22
+ℹ fail 0
