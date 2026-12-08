@@ -230,6 +230,80 @@ test('bypass only from the hook process env', () => {
   assert.equal(bash(root, 'git push --force', undefined, { DEVKIT_BYPASS: '1' }).code, 0);
 });
 
+// ---------------------------------------------------------------- refused-folder-not-staged
+// Invariant: a commit never takes a refusal marker the index holds, in an opted-in project, and nothing
+// else is refused by this rule. Layer: the guard's `bash` hook, spawned as its own process. Suite: this file.
+
+const MARKER = `.claude/devkit-refused/${'a'.repeat(40)}`;
+const MARKER2 = `.claude/devkit-refused/${'b'.repeat(40)}`;
+// An opted-in (by default) committed repository with a marker and a file in its tree, `staged` added to the index.
+function markerRepo({ config = 'schema: devkit-lite\n', staged = [MARKER, 'a.txt'] } = {}) {
+  const root = gitRepo({ config });
+  put(root, { [MARKER]: 'Co-Authored-By: x\n', [MARKER2]: 'Co-Authored-By: y\n', 'a.txt': 'a\n' });
+  gitIn(root, 'add', ...staged);
+  return root;
+}
+
+test('refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1)', () => {
+  const root = markerRepo();
+  const other = gitRepo();
+  for (const [from, cmd] of [
+    [root, 'git commit -m x'],
+    [join(root, 'openspec'), 'git commit -m x'],
+    [root, 'git add a.txt && git commit -q -m x'],
+    [other, `cd ${root} && git commit -m x`],
+    [other, `git -C ${root} commit -m x`],
+  ]) {
+    const r = bash(from, cmd);
+    assert.equal(r.code, 2, `${cmd} from ${from}: ${r.err}`);
+    assert.ok(r.err.includes(MARKER), `${cmd}: ${r.err}`);
+  }
+  for (const cmd of ['git status', 'git commit-graph write', 'git log -1']) {
+    const r = bash(root, cmd);
+    assert.equal(r.code, 0, `${cmd}: ${r.err}`);
+  }
+});
+
+test('refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2)', () => {
+  const root = markerRepo({ staged: ['a.txt'] });
+  const r = bash(root, 'git commit -m x');
+  assert.equal(r.code, 0, r.err);
+  assert.equal(r.err, '');
+});
+
+test('refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit\'s own project decides (AC-3)', () => {
+  const root = markerRepo({ config: 'schema: spec-driven\n' });
+  const here = bash(root, 'git commit -m x');
+  assert.equal(here.code, 0, here.err);
+  const from = bash(gitRepo(), `git -C ${root} commit -m x`);
+  assert.equal(from.code, 0, from.err);
+});
+
+test('refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4)', () => {
+  const root = markerRepo({ staged: [MARKER] });
+  assert.equal(bash(root, 'git commit -m x', undefined, { DEVKIT_BYPASS: '1' }).code, 0);
+  assert.equal(bash(root, 'DEVKIT_BYPASS=1 git commit -m x').code, 2);
+});
+
+test('refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5)', () => {
+  const plain = project({ config: 'schema: devkit-lite\n' });
+  const a = bash(plain, 'git commit -m x');
+  assert.equal(a.code, 0, a.err);
+  const root = markerRepo();
+  const b = bash(root, `git -C ${join(root, 'missing')} commit -m x`);
+  assert.equal(b.code, 0, b.err);
+});
+
+test('refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6)', async () => {
+  const root = markerRepo({ staged: [MARKER, MARKER2, 'a.txt'] });
+  const r = bash(root, 'git commit -m x');
+  assert.equal(r.code, 2);
+  assert.equal(r.err, `devkit guard: blocked: a refusal marker is staged: ${MARKER}, ${MARKER2}; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.\n`);
+  assert.match(r.err, /^[\x00-\x7f]*$/);
+  const D = await import('./deliver-check.mjs');
+  assert.equal(GUARD.REFUSED_MARKERS, `.claude/${D.REFUSED_DIR}/`);
+});
+
 // ---------------------------------------------------------------- CI
 
 const CI_TASKS = '## 1. First\n- [x] 1.1 code\n- [x] 1.2 Gate: `node -e 0` green\n';

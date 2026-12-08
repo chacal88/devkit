@@ -30,7 +30,7 @@
 //    "- Status: APPROVED"; `gh pr create` needs every review in reviews/ to be
 //    approved (code-quality-reviewer and test-coverage-reviewer at least) and an
 //    evidence.md.
-// 3. Destructive git is refused, and so is `node ... change-loop.mjs declare` run by a subagent:
+// 3. Destructive git is refused, a `git commit` holding a path under .claude/devkit-refused/ too (ADR 0055), and so is `node ... change-loop.mjs declare` run by a subagent:
 //    the steps it records are the main session's (coordinator-loop-fixes D-1).
 // 4. A `/devkit change` run (the newest slash command typed in the session, and the
 //    `devkit-run: <id>` line the loop printed after it, both read from the transcript):
@@ -1074,6 +1074,24 @@ export function testBranchViolation(cmd, cwd) {
   return null;
 }
 
+// A refusal marker of the working tree (ADR 0055 decision 1: "It never stages that file") is never committed: a `git commit`
+// whose index holds a path under `.claude/devkit-refused/` is refused, naming each one. The index is read in the commit's own
+// directory (a `cd`, a `-C`), in an opted-in project; anything the rule cannot read (no git, no directory, a failing diff) is allowed.
+export const REFUSED_MARKERS = '.claude/devkit-refused/';
+export function stagedMarkerViolation(cmd, cwd) {
+  for (const { text, dir } of commandSegments(cmd, cwd)) {
+    const m = /^(?:\w+=\S*\s+)*git\s+((?:-[Cc]\s+\S+\s+)*)commit(?:\s|$)/.exec(text);
+    if (!m) continue;
+    let at = dir ?? process.cwd();
+    for (const c of m[1].matchAll(/-C\s+(\S+)/g)) at = resolve(at, c[1].replace(/^~(?=\/|$)/, homedir()));
+    const root = findRoot(at);
+    if (!root || !optedIn(root)) continue;
+    const staged = gitOut(at, ['diff', '--cached', '--name-only']).split('\n').filter((p) => p.startsWith(REFUSED_MARKERS));
+    if (staged.length) return `a refusal marker is staged: ${staged.join(', ')}; a path under ${REFUSED_MARKERS} is never committed (ADR 0055): unstage it with git restore --staged -- <path>`;
+  }
+  return null;
+}
+
 // The conducted train's own pull request (D-39). The head of a `gh pr create` segment: the value of `--head`, `--head=` or `-H` (cut after an `<owner>:` prefix), else `branch`;
 // a head the sanitizer blanked reads as ''.
 function prHead(text, branch) {
@@ -1854,7 +1872,7 @@ function guardBash(input) {
   const cmd = (input.tool_input || {}).command || '';
   // The git rules follow the session's project; writes and PRs follow their own target root.
   const sessionRoot = findRoot(input.cwd);
-  const why = sessionRoot && optedIn(sessionRoot) ? gitViolation(cmd) ?? testBranchViolation(cmd, input.cwd) : null;
+  const why = sessionRoot && optedIn(sessionRoot) ? gitViolation(cmd) ?? testBranchViolation(cmd, input.cwd) ?? stagedMarkerViolation(cmd, input.cwd) : null;
   if (why) block(`blocked: ${why}. If you really need it, ask the user to run it.`);
   const declared = sessionRoot && optedIn(sessionRoot) ? declareViolation(cmd, role(input)) : null;
   if (declared) block(declared);
