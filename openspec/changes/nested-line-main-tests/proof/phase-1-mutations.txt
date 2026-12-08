@@ -1,0 +1,22 @@
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^suite-tmpdir-nested-root AC-1 T-1 " plugins/openspec/hooks/test-suite.test.mjs at 14c3469df4ebb7a159ec9963a92bdd3b4d697826 (mutation M1: scripts/test-suite.mjs line 502, NESTED_BASE_BYTES = 16 to 17)
+✖ suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file's own nested runs take
+  AssertionError [ERR_ASSERTION]: a nested run adds 36 bytes: /devkit-b-XXXXXX and /devkit-suite-XXXXXX
+  37 !== 36
+    actual: 37,
+    expected: 36,
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^suite-tmpdir-nested-root AC-1 T-1 " plugins/openspec/hooks/test-suite.test.mjs at 14c3469df4ebb7a159ec9963a92bdd3b4d697826 (mutation M2: scripts/test-suite.mjs line 484, runRootLimit returns its expression + 1)
+✖ suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file's own nested runs take
+  AssertionError [ERR_ASSERTION]: the run root of one file takes at most 71 bytes
+  72 !== 71
+    actual: 72,
+    expected: 71,
+# exit 1
+
+# env TMPDIR=/var/tmp/devkit-suite node --test --test-name-pattern="^suite-tmpdir-nested-root AC-1 T-1 " plugins/openspec/hooks/test-suite.test.mjs at 14c3469df4ebb7a159ec9963a92bdd3b4d697826 (no mutation)
+✔ suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file's own nested runs take
+# exit 0
+
+# git diff --exit-code origin/main -- scripts/test-suite.mjs
+# exit 0
