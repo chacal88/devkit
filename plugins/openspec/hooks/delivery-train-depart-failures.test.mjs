@@ -486,7 +486,7 @@ test('train-record-failures-first AC-1 LEFT: a LEFT summary line stays in the ta
 // Invariant: a line leaves the tail only when it has a summary `pass <seconds>s ` line's shape at its start. Layer: `runSuite`, a
 // unit. Suite: delivery-train-depart-failures.test.mjs.
 test('train-record-failures-first AC-2 a line that holds pass anywhere but a summary line\'s start stays in the tail', () => {
-  const stays = ['=== plugins/x/hooks/a.test.mjs: pass 0.3s', '# pass 12', 'ok 1 - pass the token', 'pass', 'pass 3 of 4 checks', 'pass 1.5s'];
+  const stays = ['=== plugins/x/hooks/a.test.mjs: pass 0.3s', '# pass 12', 'ok 1 - pass the token', 'pass', 'pass 3 of 4 checks', 'pass 1.5s', 'x pass 0.3s a.test.mjs'];
   const r = train.runSuite(tmpFolder('devkit-train-run-'), redPrinting([stays[0], stays[1], 'pass 0.3s a.test.mjs', ...stays.slice(2), SUITE_LINE]));
   assert.equal(r.ok, false);
   assert.equal(r.output, [...stays, SUITE_LINE].join('\n'));
