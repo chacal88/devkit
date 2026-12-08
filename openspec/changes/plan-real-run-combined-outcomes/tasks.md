@@ -301,43 +301,43 @@ edits applied in memory.
 
 ## 1. The rule in the readiness skill
 
-- [ ] 1.1 Write T1 of H-5 in `plugins/openspec/hooks/deliver-check-records.test.mjs` and run it on the files as
+- [x] 1.1 Write T1 of H-5 in `plugins/openspec/hooks/deliver-check-records.test.mjs` and run it on the files as
   they are: `node scripts/test-suite.mjs --test-name-pattern="^plan-real-run-combined-outcomes AC-" plugins/openspec/hooks/deliver-check-records.test.mjs`.
   Check: the run fails T1 and no other test; its output saved as `proof/1.1-red.txt`. (AC-1, AC-2, AC-4)
-- [ ] 1.2 Edit `plugins/core/skills/plan-readiness-review/SKILL.md` (H-1: S-1). Check: `git diff plugins/core/skills/`
+- [x] 1.2 Edit `plugins/core/skills/plan-readiness-review/SKILL.md` (H-1: S-1). Check: `git diff plugins/core/skills/`
   removes no line, and the command of 1.1 passes T1. (AC-1, AC-2, AC-4)
-- [ ] 1.3 Add the two links of H-4 to the key `plugins/core/skills/plan-readiness-review/SKILL.md` of
+- [x] 1.3 Add the two links of H-4 to the key `plugins/core/skills/plan-readiness-review/SKILL.md` of
   `scripts/test-map.json`. Check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/test-map-skills.test.mjs`
   passes (the map's own checks). (AC-1, AC-2, AC-4)
-- [ ] 1.4 The mutation proofs M1 and M2 of H-5. Check: each red output saved as `proof/1.4-mutation-M<n>.txt`, the
+- [x] 1.4 The mutation proofs M1 and M2 of H-5. Check: each red output saved as `proof/1.4-mutation-M<n>.txt`, the
   command of 1.1 then passes T1, and `git diff` shows no leftover of a mutation. (AC-1, AC-2, AC-4)
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-1, AC-2, AC-4); its output saved as `proof/gate-1.5.txt`, with the run's `tier: direct`, `selected` and `suite:` lines for the evidence's own `pass` row.
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-1, AC-2, AC-4); its output saved as `proof/gate-1.5.txt`, with the run's `tier: direct`, `selected` and `suite:` lines for the evidence's own `pass` row.
 
 ## 2. The reviewer's pointer, its copies and the real runs
 
-- [ ] 2.1 Write T2 of H-5 in `plugins/openspec/hooks/deliver-check-records.test.mjs` and run the command of 1.1.
+- [x] 2.1 Write T2 of H-5 in `plugins/openspec/hooks/deliver-check-records.test.mjs` and run the command of 1.1.
   Check: T2 fails, T1 passes; output saved as `proof/2.1-red.txt`. (AC-3)
-- [ ] 2.2 Edit `plugins/core/agents/plan-readiness-reviewer.md` (H-2: A-1). Check: `git diff plugins/core/agents/`
+- [x] 2.2 Edit `plugins/core/agents/plan-readiness-reviewer.md` (H-2: A-1). Check: `git diff plugins/core/agents/`
   removes no line, and in the command of 1.1 T2 fails only with messages naming a path under
   `plugins/compozy/kit/templates/agents/` or `.compozy/agents/`. (AC-3)
-- [ ] 2.3 Run `node plugins/compozy/kit/scripts/gen-agents.mjs`, copy
+- [x] 2.3 Run `node plugins/compozy/kit/scripts/gen-agents.mjs`, copy
   `plugins/compozy/kit/templates/agents/plan-readiness-reviewer/AGENT.md` over
   `.compozy/agents/plan-readiness-reviewer/AGENT.md`, and update the one digest of `.compozy/kit-manifest.json` (H-3).
   Check: `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0 and prints
   `28 files match kit-manifest.json and 21 agents match their templates`; `git diff .compozy/kit-manifest.json`
   changes one line; the command of 1.1 passes T1 and T2. (AC-3)
-- [ ] 2.4 Add the link of H-4 to the key `plugins/core/agents/plan-readiness-reviewer.md` of `scripts/test-map.json`.
+- [x] 2.4 Add the link of H-4 to the key `plugins/core/agents/plan-readiness-reviewer.md` of `scripts/test-map.json`.
   Check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` passes. (AC-3)
-- [ ] 2.5 The mutation proofs M3 and M4 of H-5. Check: each red output saved as `proof/2.5-mutation-M<n>.txt`, the
+- [x] 2.5 The mutation proofs M3 and M4 of H-5. Check: each red output saved as `proof/2.5-mutation-M<n>.txt`, the
   command of 1.1 then passes T1 and T2, `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0, and
   `git diff` shows no leftover of a mutation. (AC-3)
-- [ ] 2.6 Conductor: the real runs of H-6: write `proof/samples/r1/`, `proof/samples/r2/` and `proof/samples/r3/`,
+- [x] 2.6 Conductor: the real runs of H-6: write `proof/samples/r1/`, `proof/samples/r2/` and `proof/samples/r3/`,
   then the probe, then R1, R2 and R3, on this worktree's `plugins/core` as edited by 1.2 and 2.2. Check:
   `proof/probe.txt`, and for each case `proof/<case>-readiness.md`, `proof/<case>-run.txt`,
   `proof/<case>-status-before.txt` and `proof/<case>-status-after.txt` are under `proof/`; `proof/checks.txt`
   holds each pass condition of H-6's table with the command that checked it and its result, every one met; the
   `grep` of H-6 prints nothing. These files are in place before the first review round. (AC-1, AC-2, AC-4)
-- [ ] 2.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate .` green (AC-1 to AC-4); its output saved as `proof/gate-2.7.txt`, with the run's `selected` and `suite:` lines for the evidence's own `pass` row.
+- [x] 2.7 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && python3 scripts/gen-catalog.py --check && claude plugin validate .` green (AC-1 to AC-4); its output saved as `proof/gate-2.7.txt`, with the run's `selected` and `suite:` lines for the evidence's own `pass` row.
 
 ## Workflow follow-up
 

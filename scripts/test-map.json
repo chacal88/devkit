@@ -396,6 +396,7 @@
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/deliver-check-records.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/project-loop-start.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
@@ -495,6 +496,8 @@
       "plugins/openspec/hooks/change-loop-compozy.test.mjs"
     ],
     "plugins/core/skills/plan-readiness-review/SKILL.md": [
+      "plugins/openspec/hooks/deliver-check-records.test.mjs",
+      "plugins/openspec/hooks/release-note.test.mjs",
       "plugins/openspec/hooks/validate-type.test.mjs"
     ],
     "plugins/core/skills/plan-readiness-review/templates/report.md": [
