@@ -1,13 +1,12 @@
 Verdict: approved
-Commit: b2b7113fbc8c1a7dc4be714d9e43c31c0e445397
+Commit: 5f964f2aa15f11d65fa0023432e99a87134d830d
 
-## Quality review — train-record-failures-first (round 1)
+## Quality review — train-record-failures-first (round 2)
 
 ### Findings
-- [nit] plugins/openspec/hooks/train-loop.mjs:83 — PASS_LINE hardcodes the runner's `pass <seconds>s ` shape; the runner builds it in scripts/test-suite.mjs:762 (`${status} ${seconds.toFixed(1)}s ${file}`), so a format change there silently stops the filter. The comment names the source and T-1..T-6 pin the shape, which is enough; a shared constant is optional.
-- [praise] plugins/openspec/hooks/train-loop.mjs:84 — the filter runs before `slice(-FAILURE_LINES)`, the single `tailOf` caller is `runSuite` (:95), so the record section, the failure field and the `depart --update` reply all get the same tail. The change stays inside scope (boardedSet, budgets, renderDetails, train-head untouched).
-- [praise] plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:452+ — negatives are covered one per guard (word `pass` elsewhere, `pass 1.0s` without file, LEFT stays, 79-pass-line window count, no-pass-line unchanged, update path), and 5 of them were red at base as planned.
+- [nit] plugins/openspec/hooks/train-loop.mjs:83 — PASS_LINE hardcodes the runner's `pass <seconds>s ` shape; the runner builds it in scripts/test-suite.mjs:762. T-1..T-6 pin the shape, which is enough; a shared constant is optional. (Round 1 nit, still open, optional.)
+- [praise] plugins/openspec/hooks/delivery-train-depart-failures.test.mjs:489 — the added `x pass 0.3s a.test.mjs` entry in the AC-2 stays array pins the start anchor of PASS_LINE. It is a summary-shaped line that does not start the line, so it fails only when the `^` is lost. The author reports 31/32 without the anchor and 32/32 as committed; I did not re-run it.
 
 ### Summary
-- 3 findings (0 blocking, 0 important, 1 nit) + 2 praise
-- Justification: the regex matches the runner's real output (`toFixed(1)` seconds, one space, file), the filter order matches the spec delta scenarios and the docs sentence, and only `runSuite` consumes the tail. The tasks and evidence AC-1..AC-4 each carry a real-run output and the red-at-base proof. Suite results were taken as given (not re-run, as instructed).
+- 2 findings (0 blocking, 0 important, 1 nit) + 1 praise
+- Justification: re-review limited to the changes since round 1. Commit 0b94a2e0 adds one line to a test array (the diff shows it as a one-line change) and touches no production code. Evidence and proof files were not re-audited. Test and suite results (32/32 file, own-files gates 789/789 and 1223/1223) are taken as given from the caller, with no suite run, as instructed. There were no blocking or important findings in round 1, so none carry over.
