@@ -4,4 +4,4 @@ selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/tr
 selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/train-head.test.mjs
 selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.test.mjs
 selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/train-head.test.mjs
-suite: 6 files, 505 tests, 505 pass, 0 fail, 89.4s, concurrency 10
+suite: 6 files, 505 tests, 505 pass, 0 fail, 93.8s, concurrency 10
