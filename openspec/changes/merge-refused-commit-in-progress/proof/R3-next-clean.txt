@@ -1,0 +1,7 @@
+devkit-run: merge-refused-commit-in-progress
+kind: session
+stage: evidence
+agent: undefined
+step: merge-check
+{"detail":{"command":["node","<W>/plugins/openspec/hooks/change-loop.mjs","merge-check","merge-refused-commit-in-progress","--lang","en"],"merge":"e3e73e11073ad2389b777c7c6a51e8c0d50e7eae","base":"main"}}
+exit 0
