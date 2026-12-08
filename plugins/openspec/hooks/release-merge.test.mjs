@@ -1488,3 +1488,253 @@ test('release-note AC-4 assign: a slug refusal after the step gave back its own 
   assert.equal(read(root, 'docs/adr/0002-feat.md'), '# ADR 0002: the rule\n\n- Status: proposed\n- Change: `feat`\n');
   assert.equal(read(root, 'docs/feat.md'), 'See ADR 0002 in docs/adr/0002-feat.md.\n');
 });
+
+// ---------------------------------------------------------------- train-join-number-item: the item helpers (T1 to T9)
+// Invariant: the item helpers rewrite only a header item starting `- Number: none`, read back only the join's one-line form and restore the
+// original item byte for byte; layer: the item helpers of deliver-check.mjs; suite: this file.
+
+const ITEM_NONE = '- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),\n  decisions 1 and 3): the change carries a release note (`release.md`), so the delivery numbers this\n  record once, at the merge, and rewrites its citations\n';
+const ITEM_NONE_SUB = '- Number: none; the delivery numbers this record:\n  - once, at the merge\n  - and rewrites its citations\n';
+const itemRecord = (item, { before = '- Status: accepted\n- Change: feat\n', after = '- Relies on: ADR 0004 (0004-devkit-per-project.md)\n', body = '\n## Context\n\nText.\n' } = {}) => `# ADR [feat]: the rule\n\n${before}${item}${after}${body}`;
+const JOIN_LINE = (n = '0002', id = 'feat') => `- Number: ${n}, given by the delivery train at the join of change ${id}\n`;
+
+test('train-join-number-item T1 helpers: a one-line `- Number: none` item becomes the join line', () => {
+  const text = itemRecord('- Number: none\n');
+  assert.equal(D.writeNumberItem(text, { number: '0002', id: 'feat', train: null }), itemRecord(JOIN_LINE()));
+});
+
+test('train-join-number-item T2 helpers: a three-line item with a `  - ` sub-line is replaced whole, the next item and the body byte-equal', () => {
+  for (const item of [ITEM_NONE, ITEM_NONE_SUB]) {
+    const out = D.writeNumberItem(itemRecord(item), { number: '0002', id: 'feat', train: null });
+    assert.equal(out, itemRecord(JOIN_LINE()));
+  }
+});
+
+test('train-join-number-item T3 helpers: the suffix is the train number, and none when the train is null', () => {
+  const text = itemRecord('- Number: none\n');
+  assert.equal(D.joinNumberLine({ number: '0002', id: 'feat', train: null }), '- Number: 0002, given by the delivery train at the join of change feat');
+  assert.equal(D.joinNumberLine({ number: '0002', id: 'feat', train: 7 }), '- Number: 0002, given by the delivery train at the join of change feat (train 7)');
+  assert.equal(D.writeNumberItem(text, { number: '0002', id: 'feat', train: 7 }), itemRecord('- Number: 0002, given by the delivery train at the join of change feat (train 7)\n'));
+  assert.equal(D.writeNumberItem(text, { number: '0002', id: 'feat', train: null }), itemRecord(JOIN_LINE()));
+});
+
+test('train-join-number-item T4 helpers: the drafted form, ADR 0037\'s two-line form and `none` followed by a letter stay as they are', () => {
+  const forms = [
+    '- Number: 0037\n',
+    '- Number: 0037, given by the delivery train at the join of change fast-suite,\n  in commit 435e69ed (train 28, 2026-11-29)\n',
+    '- Number: nonetheless\n',
+    '- Number: 0001\n',
+  ];
+  for (const item of forms) {
+    const text = itemRecord(item);
+    assert.equal(D.writeNumberItem(text, { number: '0002', id: 'feat', train: null }), text, item);
+  }
+});
+
+test('train-join-number-item T5 helpers: a text with no item, or `- Number: none` only under a heading, stays as it is', () => {
+  const none = '# ADR [feat]: the rule\n\n- Status: accepted\n- Change: feat\n\n## Context\n\n- Number: none\n';
+  const noItem = '# ADR [feat]: the rule\n\n- Status: accepted\n- Change: feat\n\n## Context\n\nText.\n';
+  const afterBlank = '# ADR [feat]: the rule\n\n- Status: accepted\n\n- Number: none\n';
+  for (const text of [none, noItem, afterBlank, '# Title only\n']) {
+    assert.equal(D.writeNumberItem(text, { number: '0002', id: 'feat', train: null }), text);
+    assert.equal(D.joinNumberItemOf(text), null);
+  }
+});
+
+test('train-join-number-item T6 helpers: only the first `- Number: none` item of the header block is rewritten', () => {
+  const text = itemRecord('- Number: none\n', { after: '- Number: none; second\n' });
+  assert.equal(D.writeNumberItem(text, { number: '0002', id: 'feat', train: null }), itemRecord(JOIN_LINE(), { after: '- Number: none; second\n' }));
+});
+
+test('train-join-number-item T7 helpers: empty text, no final newline and CRLF are handled as the parser rule says', () => {
+  const args = { number: '0002', id: 'feat', train: null };
+  assert.equal(D.writeNumberItem('', args), '');
+  assert.equal(D.joinNumberItemOf(''), null);
+  assert.equal(D.writeNumberItem('- Number: none', args), JOIN_LINE().trimEnd(), 'an item at the end with no final newline gets none');
+  assert.equal(D.writeNumberItem('# T\n\n- Number: none;\n  more', args), `# T\n\n${JOIN_LINE().trimEnd()}`);
+  const crlf = '# T\r\n\r\n- Status: accepted\r\n- Number: none;\r\n  more\r\n- Change: feat\r\n';
+  assert.equal(D.writeNumberItem(crlf, args), `# T\r\n\r\n- Status: accepted\r\n${JOIN_LINE().trimEnd()}\r\n- Change: feat\r\n`);
+  assert.deepEqual(D.joinNumberItemOf(`# T\r\n\r\n${JOIN_LINE().trimEnd()}\r\n`), { number: '0002', id: 'feat', train: null });
+});
+
+test('train-join-number-item T8 helpers: joinNumberItemOf reads the join line with and without its suffix and nothing else', () => {
+  assert.deepEqual(D.joinNumberItemOf(itemRecord(JOIN_LINE())), { number: '0002', id: 'feat', train: null });
+  assert.deepEqual(D.joinNumberItemOf(itemRecord('- Number: 0012, given by the delivery train at the join of change fast-suite (train 7)\n')), { number: '0012', id: 'fast-suite', train: '7' });
+  assert.equal(D.joinNumberItemOf(itemRecord('- Number: 0037, given by the delivery train at the join of change fast-suite,\n  in commit 435e69ed (train 28, 2026-11-29)\n')), null, 'a two-line item is not the join\'s');
+  assert.equal(D.joinNumberItemOf(itemRecord('- Number: 0002, given by the delivery train at the join of change feat,\n')), null, 'a trailing comma');
+  assert.equal(D.joinNumberItemOf(itemRecord('- Number: none\n')), null);
+  assert.equal(D.joinNumberItemOf(itemRecord(`${JOIN_LINE().trimEnd()}\n  continued\n`)), null, 'a continuation line');
+});
+
+test('train-join-number-item T9 helpers: withNumberItemOf gives the original item back byte for byte, null when the original has none', () => {
+  for (const item of [ITEM_NONE, ITEM_NONE_SUB, '- Number: none\n']) {
+    const original = itemRecord(item);
+    const written = D.writeNumberItem(original, { number: '0002', id: 'feat', train: 3 });
+    assert.notEqual(written, original);
+    assert.equal(D.withNumberItemOf(written, original), original);
+  }
+  const drafted = itemRecord('- Number: 0037\n');
+  assert.equal(D.withNumberItemOf(itemRecord(JOIN_LINE()), drafted), null, 'the original holds no `none` item');
+  assert.equal(D.withNumberItemOf(itemRecord(JOIN_LINE()), '# no item\n'), null);
+  assert.equal(D.withNumberItemOf('# no item\n', itemRecord('- Number: none\n')), null, 'the text holds no item');
+});
+
+// ---------------------------------------------------------------- train-join-number-item: the join writes the item (T10 to T17)
+// Invariant: the join writes the item for the record it numbers, with the suffix only on a `train/<n>` branch, and no other record, no other
+// form and no step changes; layer: release-merge.mjs --merge, real git, the fixtures notedMain and notedChange; suite: this file.
+
+const ITEM_ADR_0051 = '- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),\n  decisions 1 and 3): the change carries a release note (`release.md`), so the delivery numbers this\n  record once, at the merge, and rewrites its citations\n';
+const FEAT_RELIES = '- Relies on: ADR 0004 (0004-devkit-per-project.md), the opt-in by the project\'s\n  `openspec/config.yaml`\n';
+const featRecord = (item, title = '# ADR [feat]: the rule') => `${title}\n\n- Status: proposed\n- Change: \`feat\`\n${item}${FEAT_RELIES}\n## Context\n\nText.\n`;
+const joinedRecord = (item, number = '0002') => featRecord(item, `# ADR ${number}: the rule`);
+const joinItemLine = (number, suffix = '') => `- Number: ${number}, given by the delivery train at the join of change feat${suffix}\n`;
+// A noted change `feat` whose record holds `item`, and the root checked out at main's tip on the branch `branch` (detached with none).
+function joinFixture({ item = ITEM_ADR_0051, branch = null, files = {}, main = {} } = {}) {
+  const { root } = notedMain(main);
+  const head = notedChange(root, 'feat', { files: { 'docs/adr/feat.md': featRecord(item), ...files } });
+  git(root, 'checkout', '-q', ...(branch === null ? ['--detach'] : ['-b', branch]), 'main');
+  return { root, head };
+}
+const joinRun = (root, rev, env = {}) => {
+  const r = spawnSync(process.execPath, [script, '--merge', rev, '--json'], { cwd: root, encoding: 'utf8', env: { ...ENV, ...BRANCH_VARS, ...env } });
+  let out = null;
+  try { out = JSON.parse(r.stdout); } catch { /* human output */ }
+  return { code: r.status, out, stdout: r.stdout, stderr: r.stderr };
+};
+
+test('train-join-number-item T10 join: the three-line item of ADR 0051\'s shape becomes the join line on a detached HEAD, the rest unchanged', () => {
+  const { root, head } = joinFixture();
+  const r = joinRun(root, head);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002')));
+  assert.deepEqual(r.out.adrs, [{ from: 'docs/adr/feat.md', to: 'docs/adr/0002-feat.md' }]);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+  const one = joinFixture({ item: '- Number: none\n' });
+  assert.equal(joinRun(one.root, one.head).code, 0);
+  assert.equal(read(one.root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002')));
+});
+
+test('train-join-number-item T11 join: on the branch train/7 the item ends with (train 7)', () => {
+  const { root, head } = joinFixture({ branch: 'train/7' });
+  const r = joinRun(root, head);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002', ' (train 7)')));
+});
+
+test('train-join-number-item T12 join: a branch not named train/<digits> writes no suffix (train-7, feature/train/7, train/x)', () => {
+  for (const branch of ['train-7', 'feature/train/7', 'train/x']) {
+    const { root, head } = joinFixture({ branch });
+    const r = joinRun(root, head);
+    assert.equal(r.code, 0, `${branch}: ${r.stderr}${r.stdout}`);
+    assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002')), branch);
+  }
+});
+
+test('train-join-number-item T13 join: a detached HEAD writes no suffix though DEVKIT_BRANCH and GITHUB_HEAD_REF name train/9', () => {
+  const { root, head } = joinFixture();
+  const r = joinRun(root, head, { DEVKIT_BRANCH: 'train/9', GITHUB_HEAD_REF: 'train/9' });
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002')));
+});
+
+test('train-join-number-item T14 join: the drafted `Number:` form joins with its item unchanged', () => {
+  const { root, head } = joinFixture({ item: '- Number: 0099\n' });
+  const r = joinRun(root, head);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord('- Number: 0099\n'));
+});
+
+test('train-join-number-item T15 join: a record with no item joins to the text the numbering wrote before this change', () => {
+  const { root } = notedMain();
+  const head = notedChange(root, 'feat');
+  git(root, 'checkout', '-q', '--detach', 'main');
+  const r = joinRun(root, head);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), '# ADR 0002: the rule\n\n- Status: proposed\n- Change: `feat`\n');
+  assert.equal(read(root, 'docs/feat.md'), 'See ADR 0002 in docs/adr/0002-feat.md.\n');
+});
+
+test('train-join-number-item T16 join: a record the join does not number keeps its `Number: none` item byte for byte', () => {
+  const old = `# ADR 0001: old\n\n- Status: accepted\n${ITEM_ADR_0051}- Date: 2026-12-01\n\n## Context\n\nText.\n`;
+  const { root, head } = joinFixture({ main: { 'docs/adr/0001-old.md': old }, files: { 'docs/feat.md': 'See ADR [feat] in docs/adr/feat.md, and ADR 0001.\n' } });
+  const r = joinRun(root, head);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0001-old.md'), old);
+  assert.equal(read(root, 'docs/feat.md'), 'See ADR 0002 in docs/adr/0002-feat.md, and ADR 0001.\n');
+});
+
+test('train-join-number-item T17 step: --assign leaves the `Number: none` item in the numbered record', () => {
+  const { root } = notedRepo({ files: { 'docs/adr/feat.md': featRecord(ITEM_ADR_0051) } });
+  const r = assign(root);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(ITEM_ADR_0051));
+});
+
+// ---------------------------------------------------------------- train-join-number-item: the give-back in step 2 (T18 to T21)
+// Invariant: a head that holds the join's item is given its original item before it is numbered again, and a head with no original is
+// refused with the tree as it was; layer: release-merge.mjs --merge, real git; suite: this file.
+
+// `feat` joined into main on a detached HEAD (the first join, `joined`), then another change released on main (ADR 0002-other), the root
+// detached at main's new tip. `base` is main before that release.
+function rejoinFixture() {
+  const { root, head } = joinFixture();
+  const first = joinRun(root, head);
+  assert.equal(first.code, 0, first.stderr + first.stdout);
+  const joined = sha(root);
+  const base = sha(root, 'main');
+  mainReleases(root, 'main');
+  git(root, 'checkout', '-q', '--detach', 'main');
+  return { root, joined, base };
+}
+const adrNames = (root) => readdirSync(join(root, 'docs/adr')).sort();
+
+test('train-join-number-item T18 join: a head holding a join\'s output joins into a train that took its number, renumbered with the item for the new number', () => {
+  const { root, joined } = rejoinFixture();
+  const r = joinRun(root, joined);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0003-feat.md'), joinedRecord(joinItemLine('0003'), '0003'));
+  assert.deepEqual(adrNames(root).filter((n) => /feat/.test(n)), ['0003-feat.md']);
+  assert.ok(adrNames(root).includes('0002-other.md'));
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
+test('train-join-number-item T19 join: a side whose record the step numbered (item still none) joins with the item written for the new number', () => {
+  const { root } = notedMain();
+  notedChange(root, 'feat', { files: { 'docs/adr/feat.md': featRecord(ITEM_ADR_0051) } });
+  assert.equal(assign(root).code, 0);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(ITEM_ADR_0051));
+  const head = sha(root);
+  mainReleases(root, 'feat');
+  git(root, 'checkout', '-q', '--detach', 'main');
+  const r = joinRun(root, head);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0003-feat.md'), joinedRecord(joinItemLine('0003'), '0003'));
+  assert.deepEqual(adrNames(root).filter((n) => /feat/.test(n)), ['0003-feat.md']);
+});
+
+// A side of one commit on `parent` holding the tree of the first join, so the commits of the side hold docs/adr/feat.md only where `parent` does.
+const sideOfJoinTree = (root, joined, parent) => git(root, 'commit-tree', `${joined}^{tree}`, '-p', parent, '-m', 'the first join as one commit');
+
+test('train-join-number-item T20 join: no commit of the side holds the unnumbered record, so the join is refused naming it and the tree stays as it was', () => {
+  const { root, joined, base } = rejoinFixture();
+  const side = sideOfJoinTree(root, joined, base);
+  const before = sha(root);
+  const r = joinRun(root, side);
+  assert.equal(r.code, 2, r.stderr + r.stdout);
+  assert.equal(r.out.error, 'cannot give back the Number item of docs/adr/0002-feat.md');
+  asItWas(root, before);
+});
+
+test('train-join-number-item T21 join: the commit holding the unnumbered record has no `Number: none` item, so the join is refused and the tree stays as it was', () => {
+  const { root, joined, base } = rejoinFixture();
+  git(root, 'checkout', '-q', '--detach', base);
+  write(root, { 'docs/adr/feat.md': featRecord('- Number: 0099\n') });
+  const drafted = commit(root, 'the record in its drafted form');
+  const side = sideOfJoinTree(root, joined, drafted);
+  git(root, 'checkout', '-q', '--detach', 'main');
+  const before = sha(root);
+  const r = joinRun(root, side);
+  assert.equal(r.code, 2, r.stderr + r.stdout);
+  assert.equal(r.out.error, 'cannot give back the Number item of docs/adr/0002-feat.md');
+  asItWas(root, before);
+});
