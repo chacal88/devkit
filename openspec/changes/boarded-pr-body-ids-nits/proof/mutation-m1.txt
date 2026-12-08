@@ -1,0 +1,10 @@
+mutation M1: the `|| []` guard removed from boardedSet (hand edit, undone by the inverse edit)
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs --test-name-pattern="^boarded-pr-body-"
+exit: 1
+✔ boarded-pr-body-ac-ids T1
+✔ boarded-pr-body-ac-ids T2
+✖ boarded-pr-body-ids-nits T1
+✔ boarded-pr-body-ids-nits T2
+suite: 1 files, 4 tests, 3 pass, 1 fail, 27.6s, concurrency 10
+uptime: 2:09  up 4 days,  2:11, 1 user, load averages: 2.83 4.60 6.43
+green run before it (1.3): suite: 1 files, 4 tests, 4 pass, 0 fail, 28.5s, concurrency 10; exit 0

@@ -1,0 +1,11 @@
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-next.test.mjs --test-name-pattern="^boarded-pr-body-"
+exit: 1
+✔ boarded-pr-body-ac-ids T1: boardedSet lists a body missing items as skipped, a draft once with its draft reason, and a failing check not at all
+✔ boarded-pr-body-ac-ids T2: next and the departure show the body gap in skipped, with nothing boarded and beside a boarded change
+✖ boarded-pr-body-ids-nits T1: boardedSet skips an edit-pr-body step with no missing field by its reason, not as an unreadable state
+✔ boarded-pr-body-ids-nits T2: an archive pull request with an incomplete body is boarded and not skipped, beside a change one that is skipped
+actual why: cannot read its state: Cannot read properties of undefined (reading 'join')
+expected why: its next step is edit-pr-body: its body is missing
+ℹ tests 4 / pass 3 / fail 1
+suite: 1 files, 4 tests, 3 pass, 1 fail, 28.3s, concurrency 10
+uptime: 2:09  up 4 days,  2:11, load averages: about 2.6 (taken at the start of the run)
