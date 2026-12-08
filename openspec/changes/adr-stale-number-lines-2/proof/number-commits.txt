@@ -1,0 +1,32 @@
+$ git merge-base --is-ancestor 5692fc7e origin/main && echo "5692fc7e ancestor"
+5692fc7e ancestor
+$ git merge-base --is-ancestor b0bcf61e origin/main && echo "b0bcf61e ancestor"
+b0bcf61e ancestor
+$ git merge-base --is-ancestor 98e887b9 origin/main && echo "98e887b9 ancestor"
+98e887b9 ancestor
+$ git merge-base --is-ancestor 0b8ad7e3 origin/main && echo "0b8ad7e3 ancestor"
+0b8ad7e3 ancestor
+$ git merge-base --is-ancestor 61d38866 origin/main && echo "61d38866 ancestor"
+61d38866 ancestor
+$ git show -s --format='%h | %p | %ad | %s' --date=short 5692fc7e b0bcf61e 98e887b9 0b8ad7e3 61d38866
+5692fc7e | c9d1feb2 | 2026-12-06 | chore(release): assign the release of coordination-cleanup
+b0bcf61e | 55f5afcf 3afcce5f | 2026-12-06 | chore(train): join 3afcce5 and renumber its release above the train
+98e887b9 | c544d328 bcd82191 | 2026-12-06 | chore(train): join bcd8219 and renumber its release above the train
+0b8ad7e3 | e8d05e8c 2bc50d2c | 2026-12-06 | chore(train): join 2bc50d2 and renumber its release above the train
+61d38866 | 04e4baff ed15ea3e | 2026-12-07 | chore(train): join ed15ea3 and renumber its release above the train
+$ git diff -M --name-status 5692fc7e^1 5692fc7e -- docs/adr/
+M	docs/adr/0006-phases-as-child-sessions.md
+M	docs/adr/0010-openspec-as-the-harness.md
+M	docs/adr/0024-compozy-runs-the-short-loop.md
+R097	docs/adr/coordination-cleanup.md	docs/adr/0049-coordination-cleanup.md
+$ git diff -M --name-status b0bcf61e^2 b0bcf61e -- docs/adr/
+R098	docs/adr/tick-firing-in-another-folder.md	docs/adr/0051-tick-firing-in-another-folder.md
+$ git diff -M --name-status 98e887b9^2 98e887b9 -- docs/adr/
+R098	docs/adr/change-state-stage-results.md	docs/adr/0053-change-state-stage-results.md
+$ git diff -M --name-status 0b8ad7e3^2 0b8ad7e3 -- docs/adr/
+M	docs/adr/0013-the-roadmap-coordinator-is-the-owners-session.md
+R099	docs/adr/roadmap-run-preopens-sessions.md	docs/adr/0054-roadmap-run-preopens-sessions.md
+$ git diff -M --name-status 61d38866^2 61d38866 -- docs/adr/
+M	docs/adr/0017-a-change-state-is-derived-in-one-place.md
+M	docs/adr/0048-push-after-refused-commit.md
+R097	docs/adr/refused-marker-unwritable.md	docs/adr/0055-refused-marker-unwritable.md
