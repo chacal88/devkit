@@ -4,7 +4,8 @@
 // `deliver-check.mjs` is read as a namespace, so a missing export fails its own test and not the file's load.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
@@ -13,7 +14,7 @@ import { git, gitRepo, put, commitAll, roundRepo, scenario, runCli } from './tes
 import { here, head, s7, devkitRepo, state, open } from './deliver-check-fixtures.mjs';
 import { onArchiveBranch } from './deliver-check-archive-fixtures.mjs';
 import { twoState, SUPPORT } from './delivery-models-fixtures.mjs';
-import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
@@ -23,6 +24,15 @@ const markerDir = (root) => join(git(root, 'rev-parse', '--path-format=absolute'
 function mark(root, sha, content = `${LINES.join('\n')}\n`) {
   mkdirSync(markerDir(root), { recursive: true });
   const path = join(markerDir(root), sha);
+  writeFileSync(path, content);
+  return path;
+}
+// The fallback folder of the working tree `root`: where the commit agent writes the marker of `sha` when the common directory's
+// cannot be written (refused-marker-unwritable); returns the marker's path.
+const fallbackDir = (root) => join(git(root, 'rev-parse', '--show-toplevel'), '.claude', 'devkit-refused');
+function fallback(root, sha, content = `${LINES.join('\n')}\n`) {
+  mkdirSync(fallbackDir(root), { recursive: true });
+  const path = join(fallbackDir(root), sha);
   writeFileSync(path, content);
   return path;
 }
@@ -200,24 +210,26 @@ const repoFile = (path) => readFileSync(join(here, '..', '..', '..', path), 'utf
 const AGENT = 'plugins/core/agents/commit-and-pr.md';
 const TEMPLATE = 'plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md';
 const INSTALLED = '.compozy/agents/commit-and-pr/AGENT.md';
-const COMMAND = `d="$(git rev-parse --path-format=absolute --git-common-dir)/devkit-refused" && mkdir -p "$d" && cat > "$d/$(git rev-parse HEAD)" <<'DEVKIT_REFUSED_EOF'`;
+const COMMAND = String.raw`m="$(cat <<'DEVKIT_REFUSED_EOF'`;
+const COMMAND_TAIL = String.raw`)" && s="$(git rev-parse HEAD)" && { { d="$(git rev-parse --path-format=absolute --git-common-dir)/devkit-refused" && mkdir -p "$d" && printf '%s\n' "$m" > "$d/$s"; } || { d="$(git rev-parse --show-toplevel)/.claude/devkit-refused" && mkdir -p "$d" && printf '%s\n' "$m" > "$d/$s"; }; } && echo "marker written: $d/$s"`;
 const CONFIRM = [
-  "   - **Confirm after the commit.** Run `git log -1 --format='%(trailers)'`. When a line the check expected is missing, the commit stays as it is: do not push and do not amend; record the refusal with the command below, run in the directory where you ran `git commit`, writing each missing line on a line of its own between its first line and `DEVKIT_REFUSED_EOF`: it writes the marker `devkit-refused/<full sha>` in the git common directory, which every worktree of the clone shares, and the loop holds the branch while that commit is on no remote. Then stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` (see Escalate), adding ` (marker not written: <the error>)` when the command fails.",
+  "   - **Confirm after the commit.** Run `git log -1 --format='%(trailers)'`. When a line the check expected is missing, the commit stays as it is: do not push and do not amend; record the refusal with the command below, run in the directory where you ran `git commit`, writing each missing line on a line of its own between its first line and `DEVKIT_REFUSED_EOF`: it writes the marker `devkit-refused/<full sha>` in the git common directory, which every worktree of the clone shares, and only when that write fails the same marker under `.claude/devkit-refused/` of the working tree, which you never stage; it prints the path it wrote, and the loop holds the branch while that commit is on no remote. Then stop with `Outcome: refused — trailers missing at <sha>: <line>; <line>` (see Escalate), adding ` (marker not written: <the error>)` only when the command fails: neither marker was written, the refusal lives only in this reply, and the loop's next `push` is not held.",
   '     ```',
   `     ${COMMAND}`,
   '     <the first missing line>',
   '     <the next one>',
   '     DEVKIT_REFUSED_EOF',
+  `     ${COMMAND_TAIL}`,
   '     ```',
 ].join('\n');
-const ESCALATE = "- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge. Leave the marker of Method step 3 (`<git common dir>/devkit-refused/<full sha>`): the loop stops on it until the owner rewrites the commit, pushes it or deletes the marker; if it could not be written, say so in the reason.";
+const ESCALATE = "- **The confirmation after the commit misses a trailer** (a hook rewrote the message): show the sha and each missing line. Don't push, don't amend; the commit stays for the caller to judge. Leave the marker of Method step 3 (`<git common dir>/devkit-refused/<full sha>`, or `<git toplevel>/.claude/devkit-refused/<full sha>` when the first cannot be written): the loop stops on it until the owner rewrites the commit, pushes it or deletes the marker; if neither could be written, say so in the reason: nothing then holds the loop's next `push`.";
 const section = (text, title) => text.split(`\n## ${title}`)[1]?.split('\n## ')[0] ?? '';
 
 test('push-after-refused-commit T12 the commit agent\'s step 3 gives the command that writes the marker, and Escalate names the marker', () => {
   const text = repoFile(AGENT);
   const method = section(text, 'Method');
   assert.ok(method.includes(CONFIRM), 'the bullet and its command, exactly');
-  for (const held of ['--path-format=absolute --git-common-dir', 'git rev-parse HEAD', 'DEVKIT_REFUSED_EOF', '(marker not written: <the error>)', 'do not push and do not amend']) {
+  for (const held of ['--path-format=absolute --git-common-dir', '--show-toplevel', '.claude/devkit-refused', 'marker written:', 'git rev-parse HEAD', 'DEVKIT_REFUSED_EOF', '(marker not written: <the error>)', 'do not push and do not amend']) {
     assert.ok(method.includes(held), held);
   }
   assert.ok(section(text, 'Escalate').includes(ESCALATE));
@@ -231,20 +243,248 @@ test('push-after-refused-commit T13 the agent\'s two copies hold the same step 3
 
 // The flow page's closing citation of the record, in its slug form or its numbered one.
 const CITED = / \(ADR (?:\[push-after-refused-commit\]|\d{4})\)\.$/;
+const CITED_FALLBACK = / \(ADR (?:\[refused-marker-unwritable\]|\d{4})\)\.$/;
+const FALLBACK_SENTENCE = ' When the common directory cannot be written, that call writes the same marker under `.claude/devkit-refused/` of the working tree it committed in, which the loop reads the same way and nobody stages; when neither can be written, its reply says so and nothing holds the next `push`';
 
 test('push-after-refused-commit T14 ship-change stops on the refused commit, and the flow page says what holds it and who lifts the hold', () => {
   const stops = section(repoFile('plugins/openspec/skills/ship-change/SKILL.md'), 'Stops');
-  assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/`: only the owner lifts the hold;\n"));
+  assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/` or `.claude/devkit-refused/` of the working tree: only the owner lifts the hold;\n"));
   const flow = repoFile('docs/openspec-flow.md');
   // The record carries its slug on the branch and a number after the train joins it: both texts are held on both heads.
-  for (const text of [flow, D.rewriteCitations(flow, 'push-after-refused-commit', '9999', 'docs/openspec-flow.md')]) {
+  for (const text of [flow, D.rewriteCitations(flow, 'refused-marker-unwritable', '9999', 'docs/openspec-flow.md'), D.rewriteCitations(flow, 'refused-marker-unwritable', '0055', 'docs/openspec-flow.md')]) {
     const attribution = text.split('\n').find((l) => l.startsWith('**Attribution.**'));
-    assert.match(attribution, CITED);
-    assert.ok(attribution.replace(CITED, '').endsWith('a call that finds a line missing after its own commit pushes nothing and amends nothing. That call also writes the marker `<git common dir>/devkit-refused/<full sha>`, one missing line per line; while that commit is reachable from the branch the loop judges and from no remote-tracking ref, `deliver-check` answers `blocked` with `why` `refused-commit` ahead of every other step and `/devkit change` ends the run blocked naming the commit. The loop never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes the marker'));
+    assert.match(attribution, CITED_FALLBACK);
+    const before = attribution.replace(CITED_FALLBACK, '');
+    assert.ok(before.endsWith(FALLBACK_SENTENCE), 'the fallback sentence closes the line');
+    const old = before.slice(0, -FALLBACK_SENTENCE.length);
+    assert.match(old, CITED, 'the push-after-refused-commit citation still closes the old sentence');
+    assert.ok(old.replace(CITED, '').endsWith('a call that finds a line missing after its own commit pushes nothing and amends nothing. That call also writes the marker `<git common dir>/devkit-refused/<full sha>`, one missing line per line; while that commit is reachable from the branch the loop judges and from no remote-tracking ref, `deliver-check` answers `blocked` with `why` `refused-commit` ahead of every other step and `/devkit change` ends the run blocked naming the commit. The loop never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes the marker'));
   }
 });
 
 test('push-after-refused-commit T15 the folder the agent\'s command names is the one the checker reads', () => {
   const named = /\)\/([^/"\s]+)" && mkdir -p/.exec(repoFile(AGENT))?.[1];
   assert.equal(named, D.REFUSED_DIR);
+  const fallbackNamed = /--show-toplevel\)\/([^"\s]+)" && mkdir -p/.exec(repoFile(AGENT))?.[1];
+  assert.equal(fallbackNamed, `.claude/${D.REFUSED_DIR}`);
+});
+
+test('refused-marker-unwritable T1 refusedCommits reads a fallback marker alone: lines trimmed, an empty or unreadable marker holds, a name that is no full sha holds nothing, a plain file for the folder throws', () => {
+  const root = featRepo();
+  const sha = commit(root, 'one');
+  fallback(root, sha, `${LINES[0]}  \n\n${LINES[1]}\n`);
+  assert.deepEqual(D.refusedCommits(root), [{ sha, lines: LINES }]);
+  fallback(root, sha, '');
+  assert.deepEqual(D.refusedCommits(root), [{ sha, lines: [] }], 'an empty marker holds');
+  rmSync(join(fallbackDir(root), sha));
+  mkdirSync(join(fallbackDir(root), sha));
+  assert.deepEqual(D.refusedCommits(root), [{ sha, lines: [] }], 'a marker that cannot be read holds');
+
+  rmSync(fallbackDir(root), { recursive: true });
+  mkdirSync(fallbackDir(root));
+  fallback(root, 'abc');
+  fallback(root, sha.slice(0, 39));
+  assert.deepEqual(D.refusedCommits(root), [], 'a name that is not a full sha');
+
+  rmSync(fallbackDir(root), { recursive: true });
+  writeFileSync(fallbackDir(root), 'a plain file\n');
+  assert.throws(() => D.refusedCommits(root), (error) => error.message === `cannot read the refusal markers in ${fallbackDir(root)}: ENOTDIR`);
+});
+
+test('refused-marker-unwritable T2 a fallback marker of a pushed commit, of a commit reset away and of a commit on another branch is ignored', () => {
+  const root = featRepo();
+  const one = commit(root, 'one');
+  fallback(root, one);
+  pushed(root, 'feat');
+  assert.deepEqual(D.refusedCommits(root), [], 'a commit a remote-tracking ref holds');
+
+  const two = commit(root, 'two');
+  fallback(root, two);
+  git(root, 'reset', '-q', '--hard', 'HEAD~1');
+  assert.deepEqual(D.refusedCommits(root), [], 'a commit rewritten away');
+
+  git(root, 'switch', '-q', '-c', 'other');
+  fallback(root, commit(root, 'elsewhere'));
+  git(root, 'switch', '-q', 'feat');
+  assert.deepEqual(D.refusedCommits(root), [], 'a commit on another branch');
+});
+
+test('refused-marker-unwritable T3 a commit marked in both folders is listed once with the common directory lines, and two commits marked one per folder come oldest first', () => {
+  const root = featRepo();
+  const first = commit(root, 'one');
+  mark(root, first, `${LINES[0]}\n`);
+  fallback(root, first, `${LINES[1]}\n`);
+  assert.deepEqual(D.refusedCommits(root), [{ sha: first, lines: [LINES[0]] }]);
+
+  const second = commit(root, 'two');
+  fallback(root, second, `${LINES[1]}\n`);
+  assert.deepEqual(D.refusedCommits(root), [{ sha: first, lines: [LINES[0]] }, { sha: second, lines: [LINES[1]] }]);
+  rmSync(markerDir(root), { recursive: true });
+  const third = commit(root, 'three');
+  mark(root, third, `${LINES[0]}\n`);
+  assert.deepEqual(D.refusedCommits(root).map((c) => c.sha), [first, second, third], 'one marker per folder, oldest first');
+});
+
+test('refused-marker-unwritable T4 a fallback marker is read from the working tree that holds it and from no other worktree', () => {
+  const t = roundRepo({ roadmap: '# Roadmap\n' });
+  const wt = t.addWt('feat');
+  const first = commit(wt, 'one');
+  fallback(wt, first, `${LINES[0]}\n`);
+  assert.deepEqual(D.refusedCommits(wt), [{ sha: first, lines: [LINES[0]] }]);
+
+  const support = t.addWt('feat-develop');
+  const aside = commit(support, 'aside');
+  fallback(support, aside, `${LINES[1]}\n`);
+  assert.deepEqual(D.refusedCommits(wt, ['refs/heads/feat-develop']), [], 'the support worktree fallback is not read from wt');
+  assert.deepEqual(D.refusedCommits(support), [{ sha: aside, lines: [LINES[1]] }], 'it is read from the support worktree');
+});
+
+test('refused-marker-unwritable T5 the checker CLI answers blocked for a fallback marker alone, leaves it as it was, and answers as before without it', () => {
+  const t = unpushedChange();
+  const nextOf = () => JSON.parse(runCli(t, ['feat', '--json']).out).next;
+  const before = nextOf();
+  const path = fallback(t.root, t.sha);
+  const bytes = readFileSync(path);
+  const held = nextOf();
+  assert.deepEqual([held.step, held.why, held.sha], ['blocked', 'refused-commit', t.sha]);
+  assert.match(held.reason, new RegExp(`refused commit ${s7(t.sha)} `));
+  assert.deepEqual(readFileSync(path), bytes);
+  rmSync(path);
+  assert.notEqual(before.why, 'refused-commit');
+  assert.deepEqual(nextOf(), before);
+});
+
+test('refused-marker-unwritable T6 the archive phase is held by a fallback marker: it comes ahead of open-archive-pr and is collected', () => {
+  const t = onArchiveBranch();
+  assert.equal(D.nextStep(t.state()).step, 'open-archive-pr');
+  const sha = head(t.root);
+  fallback(t.root, sha);
+  const after = t.state();
+  assert.deepEqual(after.refused, [{ sha, lines: LINES }]);
+  const n = D.nextStep(after);
+  assert.deepEqual([n.step, n.why, n.sha], ['blocked', 'refused-commit', sha]);
+});
+
+test('refused-marker-unwritable T7 a fallback marker of a pushed commit is no uncommitted change: the dirty paths and the next step stay as they are', () => {
+  const t = unpushedChange();
+  git(t.root, 'update-ref', 'refs/remotes/origin/ship/feat', 'HEAD');
+  const nextOf = () => JSON.parse(runCli(t, ['feat', '--json']).out).next;
+  const before = { dirty: t.state().dirty, next: nextOf() };
+  fallback(t.root, t.sha);
+  assert.deepEqual(D.gitFacts(t.root).dirty, []);
+  assert.deepEqual(t.state().dirty, before.dirty);
+  const after = nextOf();
+  assert.notEqual(after.step, 'commit');
+  assert.deepEqual(after, before.next);
+});
+
+test('refused-marker-unwritable T8 an empty fallback folder and no common marker leave the state with no refused key and as it was without the folder', () => {
+  const t = unpushedChange();
+  const without = t.state();
+  const nextOf = () => JSON.parse(runCli(t, ['feat', '--json']).out).next;
+  const nextWithout = nextOf();
+  mkdirSync(fallbackDir(t.root), { recursive: true });
+  const withFolder = t.state();
+  assert.equal('refused' in withFolder, false);
+  assert.deepEqual(withFolder, without);
+  assert.deepEqual(nextOf(), nextWithout);
+});
+
+// The agent's refusal command (step 3 of commit-and-pr.md), run on real git in a linked worktree: the fenced block taken from the
+// agent's text, its two placeholder lines replaced by LINES, its five-space indent removed.
+const agentCommand = () => {
+  const fence = /\n {5}```\n([\s\S]*?)\n {5}```/.exec(section(repoFile(AGENT), 'Method'))?.[1] ?? '';
+  return fence.split('\n').map((l) => l.replace(/^ {5}/, '')).join('\n')
+    .replace('<the first missing line>', LINES[0]).replace('<the next one>', LINES[1]);
+};
+// A linked worktree `feat` with one commit; the paths the command writes to.
+function agentScene(t) {
+  realGit(t);
+  const main = roundRepo({ roadmap: '# Roadmap\n' });
+  const wt = main.addWt('feat');
+  const sha = commit(wt, 'one');
+  const common = git(wt, 'rev-parse', '--path-format=absolute', '--git-common-dir');
+  return { wt, sha, common, viaCommon: join(common, 'devkit-refused', sha), viaFallback: join(wt, '.claude', 'devkit-refused', sha) };
+}
+const runAgent = (wt) => spawnSync('bash', ['-c', agentCommand()], { cwd: wt, encoding: 'utf8' });
+const STORED = `${LINES.join('\n')}\n`;
+
+test('refused-marker-unwritable T9 the agent\'s command writes the common directory marker, and only when that fails the fallback in the working tree, and fails when neither can be written', (t) => {
+  assert.ok(agentCommand().includes('DEVKIT_REFUSED_EOF'), 'the fenced command is found in step 3');
+
+  {
+    const a = agentScene(t);
+    const r = runAgent(a.wt);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(readFileSync(a.viaCommon, 'utf8'), STORED);
+    assert.equal(existsSync(join(a.wt, '.claude', 'devkit-refused')), false, 'no fallback when the common directory is writable');
+    assert.equal(r.stdout, `marker written: ${a.viaCommon}\n`);
+  }
+
+  const b = agentScene(t);
+  writeFileSync(join(b.common, 'devkit-refused'), '');
+  const rb = runAgent(b.wt);
+  assert.equal(rb.status, 0, rb.stderr);
+  assert.equal(readFileSync(b.viaFallback, 'utf8'), STORED);
+  assert.equal(rb.stdout, `marker written: ${b.viaFallback}\n`);
+  assert.equal(git(b.wt, 'status', '--porcelain', '-uall'), `?? .claude/devkit-refused/${b.sha}`);
+  assert.deepEqual(D.gitFacts(b.wt).dirty, []);
+
+  if (process.getuid() === 0) {
+    t.diagnostic('(b\') skipped: a folder of mode 0500 does not stop root');
+  } else {
+    const p = agentScene(t);
+    mkdirSync(join(p.common, 'devkit-refused'));
+    chmodSync(join(p.common, 'devkit-refused'), 0o500);
+    try {
+      const rp = runAgent(p.wt);
+      assert.equal(rp.status, 0, rp.stderr);
+      assert.equal(readFileSync(p.viaFallback, 'utf8'), STORED);
+      assert.deepEqual(D.refusedCommits(p.wt), [{ sha: p.sha, lines: LINES }]);
+    } finally { chmodSync(join(p.common, 'devkit-refused'), 0o700); }
+  }
+
+  const c = agentScene(t);
+  writeFileSync(join(c.common, 'devkit-refused'), '');
+  mkdirSync(join(c.wt, '.claude'), { recursive: true });
+  writeFileSync(join(c.wt, '.claude', 'devkit-refused'), '');
+  const rc = runAgent(c.wt);
+  assert.notEqual(rc.status, 0);
+  assert.notEqual(rc.stderr.trim(), '', 'git or the shell says why');
+  assert.doesNotMatch(rc.stdout, /marker written:/);
+  for (const path of [join(c.common, 'devkit-refused'), join(c.wt, '.claude', 'devkit-refused')]) {
+    assert.ok(statSync(path).isFile() && readFileSync(path, 'utf8') === '', `${path} is as it was`);
+  }
+  assert.deepEqual(readdirSync(join(c.wt, '.claude')), ['devkit-refused']);
+});
+
+test('refused-marker-unwritable T10 the agent never stages the fallback folder: step 1 says so and step 2 refuses a staged path in it', () => {
+  const lines = section(repoFile(AGENT), 'Method').split('\n');
+  assert.ok(lines.includes("1. **Stage by name.** `git add <path> <path> ...`. Never `git add -A` or `git add .`, unless the user explicitly says so. Never stage a path under `.claude/devkit-refused/` (a refusal marker of step 3), even when the files come from `git status` or the user allowed `git add -A`."));
+  const two = lines.find((l) => l.startsWith('2. **Refuse secrets.**'));
+  assert.ok(two?.endsWith('On a hit, stop: name the file and refuse to commit. A staged path under `.claude/devkit-refused/` is refused the same way: name it and refuse to commit.'));
+});
+
+test('refused-marker-unwritable T11 ADR 0048 is amended: its header names the record after the acceptance, and its first known limit names the fallback', () => {
+  const ADR_PATH = 'docs/adr/0048-push-after-refused-commit.md';
+  const onDisk = repoFile(ADR_PATH);
+  const limit = 'a refusal whose marker the agent could write neither in the git common directory nor, as ADR [refused-marker-unwritable] adds, under `.claude/devkit-refused/` of the working tree it committed in still lives only in its reply, as before; the loop reads no marker, so its next step may push the refused commit (Accepted: declared in the plan\'s `## Workflow follow-up`; a roadmap line at the retro).';
+  // The record carries its slug on the branch and a number after the train joins it (0055 on the simulated train head): the file is held in both states.
+  for (const state of [onDisk, D.rewriteCitations(onDisk, 'refused-marker-unwritable', '0055', ADR_PATH)]) {
+  // The slug form of the file in either state: a numbered header (`ADR <NNNN> (<NNNN>-refused-marker-unwritable.md)`) goes back to the slug.
+  const numbered = state.match(/Amended by ADR (\d{4}) \(\1-refused-marker-unwritable\.md\)/);
+  const adr = numbered ? D.maskNumbers(state, ADR_PATH, [{ number: numbered[1], slug: 'refused-marker-unwritable' }]) : state;
+  for (const form of ['slug', 'numbered']) {
+    const text = form === 'slug' ? adr : D.rewriteCitations(adr, 'refused-marker-unwritable', '9999', ADR_PATH);
+    const header = text.split('\n## Context')[0].split('\n');
+    const amended = form === 'slug'
+      ? '- Amended by ADR [refused-marker-unwritable] (refused-marker-unwritable.md)'
+      : '- Amended by ADR 9999 (9999-refused-marker-unwritable.md)';
+    const at = header.findIndex((l) => l.startsWith(amended));
+    assert.ok(at > header.findIndex((l) => l.startsWith('- Accepted by:')), `${form}: after Accepted by`);
+    assert.ok(at < header.findIndex((l) => l.startsWith('- Date:')), `${form}: before Date`);
+    const folded = text.replace(/\s+/g, ' ');
+    assert.ok(folded.includes(`- Negative (known limit): ${form === 'slug' ? limit : limit.replace('ADR [refused-marker-unwritable]', 'ADR 9999')}`), `${form}: the reworded known limit`);
+  }
+  }
 });

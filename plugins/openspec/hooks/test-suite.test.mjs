@@ -1503,7 +1503,7 @@ const KEPT_HUB_READERS = {
     'project-loop-rounds', 'project-loop-start', 'refused-commit', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
-    'roadmap-named', 'train-head-gate',
+    'roadmap-named', 'train-head-gate', 'unnumbered-adr-citations',
   ],
 };
 
@@ -2303,7 +2303,7 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
   const listed = suiteFiles(REPO_ROOT);
-  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`]);
+  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`, `${HOOKS}/unnumbered-adr-citations${TEST_EXT}`]);
   for (const name of ['change-loop-remote-state-budget', 'guard']) {
     assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
   }
