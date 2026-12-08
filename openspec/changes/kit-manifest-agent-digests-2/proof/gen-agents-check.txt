@@ -1,0 +1,4 @@
+$ node plugins/compozy/kit/scripts/gen-agents.mjs --check
+21 CompozyOS agents are up to date
+.compozy/: 28 files match kit-manifest.json and 21 agents match their templates
+exit 0
