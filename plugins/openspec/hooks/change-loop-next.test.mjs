@@ -9,10 +9,10 @@ import { join } from 'node:path';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { spawnSync } from 'node:child_process';
 import {
-  gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run, planChange,
+  gitRepo, put, commitAll, git, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run, planChange, shipRepo,
 } from './test-fixtures.mjs';
 import { shipConfig, collectState, buildReport, parseTasks } from './deliver-check.mjs';
-import { actorOf } from './delivery-row.mjs';
+import { actorOf, deliveryRow } from './delivery-row.mjs';
 import { TEXT } from './flow-check.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import {
@@ -587,6 +587,33 @@ test('refused-commit-auto-merge-on L-1 a disable-auto-merge row held by a refuse
 test('refused-commit-auto-merge-on L-2 a disable-auto-merge row with no why keeps its place behind a unit-tests stage', () => {
   const a = unitRun(rowOf('disable-auto-merge', { number: 12 }));
   assert.deepEqual([a.kind, a.step, a.stage], ['agent', 'unit-tests', 'unit-tests']);
+});
+
+// refused-commit-auto-merge-on D-1 and D-3, collected. Invariant: the row deliveryRow builds from the collected state of a merge-mode change
+// whose refused commit is held and whose open pull request has auto-merge on carries the step's `why`, so the loop hands the session
+// disable-auto-merge ahead of a pending unit-tests stage; once auto-merge is off, the run ends blocked on the commit. Layer: collectState ->
+// buildReport -> deliveryRow -> `decide`. Suite: this file.
+test('refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off', () => {
+  const t = shipRepo({ ship: 'merge' });
+  const pushedHead = git(t.root, 'rev-parse', 'HEAD');
+  git(t.root, 'update-ref', 'refs/remotes/origin/ship/feat', 'HEAD');
+  put(t.root, { 'src/work.ts': 'work\n' });
+  const sha = commitAll(t.root, 'work');
+  const markers = join(git(t.root, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'devkit-refused');
+  mkdirSync(markers, { recursive: true });
+  writeFileSync(join(markers, sha), 'Co-Authored-By: First <first@example.invalid>\n');
+  const pass = (autoMergeRequest) => {
+    t.gh.set('pr-view', { stdout: {
+      number: 12, url: 'https://github.com/o/r/pull/12', state: 'OPEN', headRefOid: pushedHead, baseRefName: 'main', mergeable: 'MERGEABLE',
+      body: '', autoMergeRequest, mergeStateStatus: 'CLEAN',
+    } });
+    const state = collectState(t.root, 'feat', { env: t.env });
+    const row = deliveryRow({ ref: 'origin/main', base: 'main' }, { id: 'feat', worktree: t.root }, { state, report: buildReport(state, t.env) });
+    return unitRun(row);
+  };
+  const on = pass({ enabledAt: '2026-12-07T00:00:00Z' });
+  assert.deepEqual([on.kind, on.step, on.stage, on.detail?.number, exitCodeOf(on)], ['session', 'disable-auto-merge', 'delivery', 12, 0]);
+  heldBy(pass(null), 'auto-merge off');
 });
 
 // merge-refused-commit-in-progress H-4. Invariant: a delivery row holding a commit for a merge in progress ends the run blocked with its own

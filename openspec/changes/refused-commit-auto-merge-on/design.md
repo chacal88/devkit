@@ -146,7 +146,8 @@ follows is today's `blocked`/`refused-commit` with its message (D-4). Three text
   off on a pull request, then ended blocked on a refused commit"; Cause "The commit agent refused a
   commit that no remote holds, and the pull request had auto-merge on (ADR 0048)"; Fix "Rewrite the
   commit, push it by hand or delete its marker; in `merge` mode the loop enables auto-merge again at
-  8/8, otherwise enable it again yourself".
+  8/8, otherwise enable it again yourself, except a delivery train's change pull request, whose
+  auto-merge stays off".
 
 **D-6 The ADR 0048 edit (provisional: pending the owner's own word).** In
 `docs/adr/0048-push-after-refused-commit.md`:

@@ -107,3 +107,16 @@ suite: 1 files, 110 tests, 109 pass, 1 fail, 66.3s, concurrency 6
 Red tests:
   - refused-commit-auto-merge-on L-2 a disable-auto-merge row with no why keeps its place behind a unit-tests stage
 Restored: yes
+
+## M8 (review round 1 fix, L-3)
+File: plugins/openspec/hooks/delivery-row.mjs
+Edit: `deliveryRow` drops the checker's `why` on a disable-auto-merge row
+  - if (d.report.next.step === 'disable-auto-merge') return { ...plain, ...info };
+  + if (d.report.next.step === 'disable-auto-merge') return { ...plain, next: { ...plain.next, why: undefined }, ...info };
+Command: TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+Exit: 1
+suite: 1 files, 114 tests, 113 pass, 1 fail, 63.3s, concurrency 6
+Red tests:
+  - refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+    actual: [ 'agent', 'unit-tests', 'unit-tests', undefined, 0 ], expected: [ 'session', 'disable-auto-merge', 'delivery', 12, 0 ]
+Restored: yes (git diff on delivery-row.mjs empty)

@@ -39,7 +39,8 @@ off.
 Non-goals: rewriting, amending, pushing or deleting the refused commit or its marker; any new step
 name or second marker reader; reading `autoMergeRequest` where the checker does not read it today (a
 change's pull request in `pr` mode without a train); turning auto-merge back on (the loop's existing
-`enable-auto-merge` row does that in `merge` mode once the hold is lifted and the contract is 8/8).
+`enable-auto-merge` row does that in `merge` mode once the hold is lifted and the contract is 8/8,
+except a delivery train's change pull request, whose auto-merge stays off).
 
 ## Acceptance criteria
 
