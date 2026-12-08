@@ -4,9 +4,8 @@
 - Date: 2026-12-06
 - Accepted by: the owner, on 2026-12-06, typed in the session of change change-state-stage-results, answering the ADR acceptance the coordinator had relayed: the whole message, `Aceito o ADR, pode implementar`
 - Change: change-state-stage-results
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decisions 1 and 3): the change carries a release note (`release.md`), so the delivery numbers this
-  record once, at the merge, and rewrites its citations
+- Number: 0053, given by the delivery train at the join of change change-state-stage-results,
+  in commit 98e887b9 (2026-12-06)
 - Relies on: ADR 0017 (0017-a-change-state-is-derived-in-one-place.md), decision 1, a change's state
   derived in one place and read by the panels through the state command
 - Amends: ADR 0042 (0042-coordination-panels.md):

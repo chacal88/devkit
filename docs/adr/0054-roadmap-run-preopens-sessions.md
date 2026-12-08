@@ -4,11 +4,8 @@
 - Accepted by: the owner, on 2026-12-06, with his own typed words `Aprovo o plano e aceito o ADR`, typed in the change's own session (session id 158c321f-afca-4c1b-aa27-91671a0ba259); the later re-approvals of the plan were delegated and accept no record (ADR 0052)
 - Date: 2026-12-06
 - Change: roadmap-run-preopens-sessions
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations outside `openspec/changes/`. The requirements' line "the number is the next free one
-  on `origin/main` when the change merges the base" is read as that rule: the number is given at the
-  merge, not by hand.
+- Number: 0054, given by the delivery train at the join of change roadmap-run-preopens-sessions,
+  in commit 0b8ad7e3 (2026-12-06)
 - Owner's words: to the two questions of `requirements.md` that touch ADR 0044 (question 2, whether
   the request replaces the scheduled-task model or adds a second mode; question 6, whether the typed
   `/devkit roadmap` is the go-ahead for each opened session to run `change-loop.mjs open` on its
