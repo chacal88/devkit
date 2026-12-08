@@ -189,7 +189,7 @@ mode in a synthetic tree runs as T-17 of `selective-tests-by-map-2` (line 1699) 
   (M3 on run 2's no-line assertion, M4 on run 1's one-line assertion, M5 on the line's `over 11`); the M6
   run exits 1 with AC-3 T-2 failing on its no-line assertion; the run with no mutation exits 0 with both
   passing; `git diff --exit-code origin/main -- scripts/test-suite.mjs` exits 0 at the end.
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-2, AC-3, AC-5); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` green (AC-2, AC-3, AC-5); its `selected` lines and `suite:` line are its own `pass` row in `evidence.md`.
 
 ## 3. T-4 asserts the whole line
 
