@@ -1,9 +1,9 @@
-# <claude-bin> plugin test plugins/panel at 38eb0041ca82d77d9181cebce1d02623a254d58f
+# <claude-bin> plugin test plugins/panel at 2ba945e7 (merge of origin/main ae7a7fb2)
  470 pass
  0 fail
-Ran 470 tests across 3 files. [9.62s]
+Ran 470 tests across 3 files. [5.38s]
 # exit 0
-# env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3 at 38eb0041ca82d77d9181cebce1d02623a254d58f
+# env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --concurrency=3 at 2ba945e7
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/fixtures/remote-run.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/screens.test.tsx, plugins/panel/types/index.d.ts
@@ -59,6 +59,7 @@ selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-board-gh-once.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/panel/hooks/fixtures/remote-run.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/screens.test.tsx, plugins/panel/types/index.d.ts
 selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
@@ -77,14 +78,12 @@ selected plugins/openspec/hooks/test-slots.test.mjs by plugins/openspec/hooks/ro
 selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/roadmap-named.test.mjs, plugins/panel/README.md, plugins/panel/hooks/fixtures/remote-run.ts, plugins/panel/hooks/model.test.tsx, plugins/panel/hooks/panel.test.tsx, plugins/panel/hooks/roadmap-panel.ts, plugins/panel/hooks/screens.test.tsx, plugins/panel/types/index.d.ts
 selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/roadmap-named.test.mjs
 selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/roadmap-board.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/roadmap-named.test.mjs
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
-suite: 78 files, 5303 tests, 5303 pass, 0 fail, 1554.1s, concurrency 3
+suite: 80 files, 5430 tests, 5430 pass, 0 fail, 1324.8s, concurrency 3
 # exit 0
-# python3 scripts/check.py: all checks passed (exit 0)
-# python3 scripts/gen-catalog.py --check: exit 0
-# <claude-bin> plugin validate .: Validation passed (exit 0)
-# exit 0
+# python3 scripts/check.py: all checks passed; python3 scripts/gen-catalog.py --check: exit 0; claude plugin validate .: Validation passed

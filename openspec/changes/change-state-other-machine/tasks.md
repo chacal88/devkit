@@ -268,10 +268,11 @@ task with `git status --short`.
   `plugins/openspec/hooks/run-file.mjs` and `docs/adr/0042-coordination-panels.md` are not among them;
   `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` touches only `stateEntries`;
   `docs/adr` shows only `docs/adr/change-state-other-machine.md`.
-- [ ] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate .`
+- [x] 2.9 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel && env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && python3 scripts/gen-catalog.py --check && claude plugin validate .`
   green; the evidence gate; covers AC-1 to AC-6 before the verifier's run. The `plugin test` part and the
   `--own-files` part are each their own `pass` row in `evidence.md`, the second with its `selected` lines
   and `suite:` line, saved as `proof/gate-2.txt`.
+  Done at `2ba945e7` (merge of `origin/main` `ae7a7fb2`): `plugin test plugins/panel` 470 pass, 0 fail; `--own-files` (run with `TMPDIR=/var/tmp/devkit-suite`) `suite: 80 files, 5430 tests, 5430 pass, 0 fail`, exit 0; `check.py`, `gen-catalog --check` and `plugin validate` pass. The run before the last two base merges is kept as `proof/gate-2-9-stale.txt` (one `merge-setup.test.mjs` flake under load, green alone).
 
 ## Workflow follow-up
 
