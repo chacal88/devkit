@@ -1,0 +1,5 @@
+# 1.2 red: the new H13 case on the unguarded onHead (extracted lines of node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs)
+✖ train-head-gate H13 a signal that arrives during the rev-parse of the joined head is seen before the spawn: the command never runs
+  AssertionError [ERR_ASSERTION]: the command was never started: train-head: running touch $MARKER in <scratch>/devkit-train-head-GF7gvT/head
+FAIL plugins/openspec/hooks/train-head.test.mjs
+suite: 1 files, 47 tests, 46 pass, 1 fail, 80.6s, concurrency 10

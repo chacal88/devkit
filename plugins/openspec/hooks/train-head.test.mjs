@@ -480,6 +480,34 @@ test('train-head-gate H13 a signal recorded before the spawn skips the command: 
   assert.deepEqual([free.code, free.out.result, existsSync(marker)], [0, 'passed', true], JSON.stringify(free.out));
 });
 
+// Invariant: a signal received before the spawn skips the command (ADR 0046), also when it arrives after the join's guard,
+// during the synchronous `rev-parse HEAD` of the joined head. Layer: the step's `onHead`. Suite: train-head.test.mjs.
+// A `git` first on PATH signals the step (its parent) on that one `rev-parse HEAD`, in a `devkit-train-head-` folder, then runs the real git.
+test('train-head-gate H13 a signal that arrives during the rev-parse of the joined head is seen before the spawn: the command never runs', (t) => {
+  realGit(t);
+  const marker = join(tmpFolder('devkit-train-head-marker-test-'), 'ran');
+  const p = noted({ command: 'touch $MARKER' });
+  const real = spawnNodeSync('sh', ['-c', 'command -v git'], { encoding: 'utf8' }).stdout.trim();
+  const bin = tmpFolder('devkit-train-head-wrapper-test-');
+  const wrapper = [
+    '#!/bin/sh',
+    'if [ "$*" = "rev-parse HEAD" ]; then',
+    '  case "$(pwd)" in *devkit-train-head-*)',
+    '    case "$(ps -o command= -p "$PPID")" in *train-head.mjs*) kill -TERM "$PPID" ;; esac ;;',
+    '  esac',
+    'fi',
+    `exec "${real}" "$@"`,
+    '',
+  ].join('\n');
+  writeFileSync(join(bin, 'git'), wrapper);
+  chmodSync(join(bin, 'git'), 0o755);
+  const { code, out, err } = step(p, { env: { MARKER: marker, PATH: `${bin}:${process.env.PATH}` } });
+  assert.deepEqual([code, out.result, out.signal], [143, 'interrupted', 'SIGTERM'], JSON.stringify(out));
+  assert.ok(!err.includes('train-head: running'), `the command was never started: ${err}`);
+  assert.equal(existsSync(marker), false, 'the declared command never ran');
+  nothingLeft(p);
+});
+
 // ---------------------------------------------------------------- H15 to H19: the sweep, the join, the cleanup, the kill, a stray signal
 
 // A worktree a dead run left, as H10 leaves one: a `devkit-train-head-` folder whose owner.pid names an ended process. Its folder.
