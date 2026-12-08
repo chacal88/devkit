@@ -3523,6 +3523,55 @@ test('lite-plan-approval T7 guard: flow 1 or 2, an unpinned change and an unread
   }
 });
 
+// Invariant: on a flow 3 devkit-lite change a write to a product test file is refused to the main session, every agent and a shell redirect until approval.md says - Status: APPROVED (ADR 0052 decision 2), and allowed after it; the change's own folder and the adr-author's record stay open before it.
+// Layer: the guard (classify, violationFor, liteApprovalViolation) through its edit and bash modes. Suite: guard. Pins existing behaviour, so its red half is the scratch mutation of the plan's task 1.2.
+const TEST_PATHS = ['plugins/x/flow-check.test.mjs', 'src/a.spec.ts', 'e2e/a.spec.ts', 'tests/a.py'];
+const BEFORE = [
+  { label: 'no approval.md', status: 'missing', files: lite3 },
+  { label: 'Status NEEDS-REVISION', status: 'NEEDS-REVISION', files: { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: NEEDS-REVISION\n' } },
+];
+const WRITERS = [
+  { label: 'the main session', write: (root, path) => edit(root, path, '') },
+  { label: 'tdd-implementer', write: (root, path) => edit(root, path, 'tdd-implementer') },
+  { label: 'e2e-tester', write: (root, path) => edit(root, path, 'e2e-tester') },
+  { label: 'a shell redirect', write: (root, path) => bash(root, `cat > ${path} <<'EOF'\nx\nEOF`) },
+];
+
+for (const { label, status, files } of BEFORE) {
+  for (const { label: who, write } of WRITERS) {
+    test(`guard-test-write-before-approval AC-1 guard: ${label} refuses a test file written by ${who}`, () => {
+      const root = repo({ changes: { feat: files } });
+      const refusal = new RegExp(`change "feat" has no recorded plan approval \\(Status: ${status}\\)\\. Product code stays closed until the owner's approval is recorded in openspec/changes/feat/approval\\.md\\. Run: openspec status --change feat`);
+      for (const path of TEST_PATHS) {
+        const r = write(root, path);
+        assert.equal(r.code, 2, `${label}: ${who}: ${path}`);
+        assert.match(r.err, refusal, `${label}: ${who}: ${path}`);
+      }
+    });
+  }
+}
+
+for (const { label: who, write } of WRITERS) {
+  test(`guard-test-write-before-approval AC-2 guard: after APPROVED a test file written by ${who} is allowed`, () => {
+    const root = repo({ changes: { feat: liteApproved } });
+    for (const path of TEST_PATHS) assert.equal(write(root, path).code, 0, `APPROVED: ${who}: ${path}`);
+  });
+}
+
+test('guard-test-write-before-approval AC-3 guard: before the approval the change\'s own folder stays allowed', () => {
+  for (const { label, files } of BEFORE) {
+    const root = repo({ changes: { feat: files } });
+    assert.equal(edit(root, 'openspec/changes/feat/tasks.md', '').code, 0, `${label}: the main session`);
+  }
+});
+
+test('guard-test-write-before-approval AC-3 guard: before the approval the adr-author\'s record stays allowed', () => {
+  for (const { label, files } of BEFORE) {
+    const root = repo({ changes: { feat: files } });
+    assert.equal(edit(root, 'docs/adr/0001-x.md', 'adr-author').code, 0, `${label}: adr-author`);
+  }
+});
+
 // train-pr-typed-and-roadmap-line: the owner's roadmap-line pull request (a head that differs from the base only by roadmap files) is judged by that, not by the active changes' reviews.
 // Invariant: the head's changed files are all `isRoadmapFile`; an empty diff, any other file, an unreadable comparison or a head that does not exist keep today's judgement. Layer: guard hook, `gh pr create`.
 function roadmapBranchWith(root, name, files, { origin = true } = {}) {

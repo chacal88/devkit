@@ -64,7 +64,9 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - Cut bloat, keep method. Don't invent rules the sources didn't have.
 - Body in English.
 - A study's recommendation marks each decision that rests on an open point as `(provisional until O-n)`, and any command output pasted into it is scrubbed of personal paths and e-mails when it is pasted.
+- A plan that quotes a count or a time measured on the base (a warning count, a suite's minutes) states the rule against the base's value at a named commit, never a bare number, and the evidence row names the commit and the value.
 
 ## Tests
 
 - A new test is mapped in `scripts/test-map.json` under the key of the files it reads, never under a hub key whose kept readers `plugins/openspec/hooks/test-suite.test.mjs` pins (the `plugins/openspec/hooks/deliver-check.mjs` key is one). The change runs the new test file alone, under its slot, right after the map edit, so a pinned key is found before the gate.
+- A test that depends on the error code of a failed filesystem call (`chmod`, delete or rename) accepts the error code of every platform the trains run on, Linux and macOS, or asserts the effect of the call instead of its code: the file still there, the mode unchanged. The same failed delete of a folder that holds a read-only subfolder ends with `EACCES` or `EPERM` on Linux and with `ENOTEMPTY` on macOS, so a test that names one code passes on one platform and fails on the other. A test that relies on file permissions gets a one-file Mac run, `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`, before the change boards.
