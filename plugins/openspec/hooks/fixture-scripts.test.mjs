@@ -121,6 +121,83 @@ test('whole-write-eagain-test AC-1 AC-2 the node fake gh retries a stdout write 
   assert.equal(run.stderr.toString(), 'warn\n');
 });
 
+// The preload of the rethrow case: every write on fd 1 throws EPIPE, recorded as 'x' in the counter file, up to 20 throws;
+// then writes pass through, so a loop that retried every error ends instead of hanging the suite.
+const EPIPE_ALWAYS = (counter) => `const fs = require('node:fs');
+const writeSync = fs.writeSync;
+let thrown = 0;
+fs.writeSync = function (fd, ...rest) {
+  if (fd === 1 && thrown < 20) {
+    thrown += 1;
+    fs.appendFileSync(${JSON.stringify(counter)}, 'x');
+    throw Object.assign(new Error('EPIPE: broken pipe, write (simulated)'), { code: 'EPIPE' });
+  }
+  return writeSync.call(fs, fd, ...rest);
+};
+`;
+
+// The preload of the partial-write case: the first write on fd 1 writes half of what it is asked and returns that count ('h'),
+// the next one throws EAGAIN once ('x'), then writes pass through.
+const HALF_THEN_EAGAIN = (counter) => `const fs = require('node:fs');
+const writeSync = fs.writeSync;
+let step = 0;
+fs.writeSync = function (fd, ...rest) {
+  if (fd === 1 && step === 0) {
+    const [buffer, offset] = rest;
+    const from = offset === undefined ? 0 : offset;
+    const written = writeSync.call(fs, fd, buffer, from, Math.floor((buffer.length - from) / 2));
+    step = 1;
+    fs.appendFileSync(${JSON.stringify(counter)}, 'h');
+    return written;
+  }
+  if (fd === 1 && step === 1) {
+    step = 2;
+    fs.appendFileSync(${JSON.stringify(counter)}, 'x');
+    throw Object.assign(new Error('EAGAIN: resource temporarily unavailable, write (simulated)'), { code: 'EAGAIN' });
+  }
+  return writeSync.call(fs, fd, ...rest);
+};
+`;
+
+// A 200 KiB answer whose bytes carry their position, so a repeated or skipped stretch changes the bytes, not only the length.
+const ordered = Array.from({ length: 200 * 1024 }, (_, i) => 'abcdefghijklmnopqrstuvwxyz'[i % 26]).join('');
+
+// Runs `pr checks 5` of the node fake gh script with the preload made by `source`, resolving the run and what the counter file holds.
+async function withPreload(gh, script, source) {
+  const folder = tmpFolder('devkit-preload-');
+  const counter = join(folder, 'steps');
+  writeFileSync(counter, '');
+  const preload = join(folder, 'preload.cjs');
+  writeFileSync(preload, source(counter));
+  const run = await drainSlowly(process.execPath, ['--require', preload, script, 'pr', 'checks', '5'], gh.env);
+  return { ...run, steps: readFileSync(counter, 'utf8') };
+}
+
+// Invariant (fake-gh-rethrow-and-partial-write-test AC-1): the whole-write loop retries EAGAIN only; any other write error leaves the script at once, named, with no retry.
+// Layer: the ANSWER_SOURCE loop of the FAKE_GH script of test-fixtures.mjs (gh-node.cjs), run as a child process with a preload. Suite: this file, in a process of its own.
+test('fake-gh-rethrow-and-partial-write-test AC-1 the node fake gh leaves on a stdout write that throws EPIPE, naming it, with no retry', async () => {
+  const gh = fakeGh();
+  gh.set('pr-checks', { stdout: 'ok', exit: 3 });
+  const run = await withPreload(gh, join(gh.bin, 'gh-node.cjs'), EPIPE_ALWAYS);
+  assert.equal(run.steps, 'x');
+  assert.equal(run.status, 1);
+  assert.match(run.stderr.toString(), /EPIPE/);
+  assert.equal(run.stdout.toString(), '');
+});
+
+// Invariant (fake-gh-rethrow-and-partial-write-test AC-2): after a partial write the loop resumes at the first byte not yet written, so the answer arrives whole and in order.
+// Layer: the ANSWER_SOURCE loop of the FAKE_GH script of test-fixtures.mjs (gh-node.cjs), run as a child process with a preload. Suite: this file, in a process of its own.
+test('fake-gh-rethrow-and-partial-write-test AC-2 the node fake gh resumes after a half write and an EAGAIN and hands a 200 KiB answer over whole and in order, with its code', async () => {
+  const gh = fakeGh();
+  gh.set('pr-checks', { stdout: ordered, stderr: 'warn\n', exit: 3 });
+  const run = await withPreload(gh, join(gh.bin, 'gh-node.cjs'), HALF_THEN_EAGAIN);
+  assert.equal(run.steps, 'hx');
+  assert.equal(run.status, 3);
+  assert.equal(run.stdout.length, ordered.length);
+  assert.ok(run.stdout.equals(Buffer.from(ordered)), 'stdout is the answer byte for byte');
+  assert.equal(run.stderr.toString(), 'warn\n');
+});
+
 // Invariant (AC-2): the fake compozy hands a large answer over whole and keeps its answers and codes.
 test('fake-gh-writes-whole AC-2 the fake compozy hands a 200 KiB answer over whole and keeps its answers and codes', async () => {
   const c = fakeCompozy({ 'loop runs': { stdout: big, stderr: 'e', code: 3 }, 'workspace info': { stdout: { workspace: { name: 'w' } } } });

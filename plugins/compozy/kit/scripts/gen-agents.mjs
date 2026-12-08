@@ -10,8 +10,11 @@
 // else 0. When the root holds `.compozy/`, `--check` also reads it: every file
 // `.compozy/kit-manifest.json` lists must exist with its recorded digest, and each installed agent must
 // equal its template and have a manifest entry; a difference exits 1 naming the file and
-// `run: node plugins/compozy/kit/scripts/install-kit.mjs .`, the repair. It writes nothing under
-// `.compozy/`. Exit 2 when a source cannot be read (no opening or closing `---` line, empty, no `name` or
+// `run: node plugins/compozy/kit/scripts/install-kit.mjs .`, the repair. `--check` writes nothing under
+// `.compozy/`. Without `--check`, when `.compozy/kit-manifest.json` can be read, each installed agent
+// that is absent, equal to its recorded digest or already equal to its template is written from the
+// template and its digest set in the manifest (rewritten only when a digest changes), and one the
+// project edited is left with its digest and named. Exit 2 when a source cannot be read (no opening or closing `---` line, empty, no `name` or
 // `description`, a description that is a block scalar), naming the file and writing nothing. The
 // generated `description` is the source's, shortened to the 280 characters CompozyOS accepts (a longer
 // one makes `compozy agent list` refuse the agent); the instructions body is the source text, unchanged.
@@ -230,6 +233,55 @@ export function installedKitProblems(root = DEFAULT_ROOT) {
   return { problems, files: listed.length, agents };
 }
 
+// Brings the installed agents of a root with a readable manifest in line with the templates; returns null when
+// the manifest cannot be read, else `{ refreshed, edited }` (the roles written or recorded, the roles left as the project edited them).
+function refreshInstalledAgents(root, want) {
+  const manifestPath = join(root, KIT_DIR, MANIFEST);
+  if (!existsSync(manifestPath)) return null;
+  let manifest;
+  try {
+    manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  } catch {
+    return null;
+  }
+  if (!isPlainObject(manifest) || !isPlainObject(manifest.files)) return null;
+  const files = { ...manifest.files };
+  const refreshed = [];
+  const edited = [];
+  let changed = false;
+  for (const [role, text] of want) {
+    const key = `agents/${role}/AGENT.md`;
+    const path = join(root, KIT_DIR, 'agents', role, 'AGENT.md');
+    const wanted = Buffer.from(text);
+    const digest = sha256(wanted);
+    if (!existsSync(path)) {
+      mkdirSync(dirname(path), { recursive: true });
+      writeFileSync(path, wanted);
+      refreshed.push(role);
+    } else {
+      const installed = readFileSync(path);
+      if (installed.equals(wanted)) {
+        if (files[key] !== digest) refreshed.push(role);
+      } else if (files[key] === sha256(installed)) {
+        writeFileSync(path, wanted);
+        refreshed.push(role);
+      } else {
+        edited.push(role);
+        continue;
+      }
+    }
+    if (files[key] !== digest) {
+      files[key] = digest;
+      changed = true;
+    }
+  }
+  if (changed) {
+    const sorted = Object.fromEntries(Object.keys(files).sort().map((file) => [file, files[file]]));
+    writeFileSync(manifestPath, `${JSON.stringify({ ...manifest, files: sorted }, null, 2)}\n`);
+  }
+  return { refreshed, edited };
+}
+
 export async function main(argv, out = process.stdout, err = process.stderr) {
   let root = DEFAULT_ROOT;
   let check = false;
@@ -269,7 +321,14 @@ export async function main(argv, out = process.stdout, err = process.stderr) {
       writeFileSync(join(agentsDir(root), role, 'AGENT.md'), text);
     }
     for (const role of have) if (!want.has(role)) rmSync(join(agentsDir(root), role), { recursive: true });
+    const kit = refreshInstalledAgents(root, want);
     out.write(`${want.size} CompozyOS agents written\n`);
+    if (kit) {
+      for (const role of kit.refreshed) out.write(`${KIT_DIR}/agents/${role}/AGENT.md: refreshed from its template, ${MANIFEST} records its digest\n`);
+      for (const role of kit.edited) {
+        out.write(`${KIT_DIR}/agents/${role}/AGENT.md: edited by the project, left in place with its ${MANIFEST} digest; run node plugins/compozy/kit/scripts/install-kit.mjs . to see its difference\n`);
+      }
+    }
     return 0;
   } catch (e) {
     if (e instanceof AgentSourceError || e instanceof UsageError) { err.write(`gen-agents: ${e.message}\n`); return 2; }

@@ -992,15 +992,30 @@ test('review-writer-isolated-worktree AC-1 AC-3 the writer prompt gives the here
   assert.equal(cli('check-file', { file: written, outcome: o }).status, 0);
 });
 
-// Invariant: the test file holds no copy of the route sentence; it reads the one shared routeLine of the rules section.
-// Layer: the test file's own text and the rules' routeLine, loaded through review-round.mjs. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+// Invariant: the test file holds no copy of the route sentence and declares no routeLine of its own.
+// Layer: the test file's own text. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
 test('review-round-route-wording AC-3 the test file holds no copy of the route sentence', () => {
   const text = readFileSync(fileURLToPath(import.meta.url), 'utf8');
   assert.ok(!text.includes(['refuses', 'that', 'path'].join(' ')), 'the test file holds the route phrase');
   const own = new RegExp('\\b(?:const|let|var|function)\\s+' + 'route' + 'Line\\b');
   assert.ok(!text.split('\n').some((l) => own.test(l)), 'the test file declares its own routeLine');
+});
+
+// Invariant: the route line says the heredoc delimiter is quoted and the redirection target is that same path, unquoted; the heredoc opening comes once, before its closing instruction.
+// Layer: the rules' routeLine, loaded through review-round.mjs. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-route-prompt-wording AC-1 AC-2 the route line says the delimiter is quoted and the target unquoted, the heredoc opening once before its closing', () => {
   const f = 'openspec/changes/demo/reviews/code-quality-reviewer.md';
-  assert.equal(routeLine(f), loadRules().routeLine(f));
+  const route = routeLine(f);
+  const opening = `cat > ${f} <<'DEVKIT_VERDICT_EOF'`;
+  const closing = 'then DEVKIT_VERDICT_EOF alone on its line';
+  const target = 'whose redirection target is that same path, unquoted';
+  assert.equal(route.split(opening).length - 1, 1, 'the heredoc opening is not there exactly once');
+  assert.equal(route.split(closing).length - 1, 1, 'the closing instruction is not there exactly once');
+  assert.ok(route.indexOf(closing) > route.indexOf(opening) + opening.length - 1, 'the closing instruction is not after the opening');
+  assert.ok(route.includes('whose delimiter is quoted'), 'the line does not say the delimiter is quoted');
+  assert.ok(route.includes(target), 'the line does not say the target is that same path, unquoted');
+  assert.ok(route.indexOf(target) < route.indexOf(opening), 'the target wording is not before the opening');
+  assert.ok(!route.includes('one quoted heredoc'), 'the line still says one quoted heredoc');
 });
 
 // Invariant: routeLine(file) is the line right after the verdict path line of a writer prompt, and holds the heredoc's opening and closing instructions for that file only.

@@ -4,9 +4,8 @@
 - Accepted by: the owner, on 2026-12-07 (his words: `Aceito a ADR e as edições na 0048`), in the approval of the plan of change refused-marker-unwritable (openspec/changes/refused-marker-unwritable/approval.md)
 - Date: 2026-12-07
 - Change: refused-marker-unwritable
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations outside `openspec/changes/`.
+- Number: 0055, given by the delivery train at the join of change refused-marker-unwritable,
+  in commit 61d38866 (2026-12-07)
 - Relies on: ADR 0017 (0017-a-change-state-is-derived-in-one-place.md), decision 1 (the state is
   derived on every read); ADR 0041 (0041-git-seam-tests.md), decision 1 (the hooks reach git through
   one seam); ADR 0048 (0048-push-after-refused-commit.md), decisions 2 to 4 (the hold, stale markers,
