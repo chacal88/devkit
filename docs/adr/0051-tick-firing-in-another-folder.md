@@ -4,9 +4,8 @@
 - Accepted by: the owner, on 2026-12-06, typed in the session of change tick-firing-in-another-folder, answering the ADR acceptance the coordinator had relayed (the coordinator also relayed `3 - aceito`, typed in its own session): the whole message, `aprovo`
 - Date: 2026-12-06
 - Change: tick-firing-in-another-folder
-- Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
-  decisions 1 and 3): the change carries a release note (`release.md`), so the delivery numbers this
-  record once, at the merge, and rewrites its citations
+- Number: 0051, given by the delivery train at the join of change tick-firing-in-another-folder,
+  in commit b0bcf61e (2026-12-06)
 - Relies on: ADR 0004 (0004-devkit-per-project.md), the opt-in by the project's
   `openspec/config.yaml`; ADR 0044 (0044-helper-conductor.md), decision 1, one scheduled task of the
   project, and decision 2, the tick's prompt hook and the envelope it recognises

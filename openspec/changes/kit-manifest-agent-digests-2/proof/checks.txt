@@ -1,0 +1,8 @@
+$ openspec validate kit-manifest-agent-digests-2 --type change --strict
+Change 'kit-manifest-agent-digests-2' is valid
+$ python3 scripts/check.py
+all checks passed
+$ python3 scripts/gen-catalog.py --check
+exit 0 (no difference reported)
+$ git status --short -- .compozy scripts/test-map.json plugins/compozy/kit/templates plugins/compozy/kit/scripts/install-kit.mjs
+(prints nothing: no file the plan leaves alone changed)
