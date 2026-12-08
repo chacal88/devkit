@@ -1,0 +1,209 @@
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✖ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (200.330784ms)
+✔ refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2) (118.473874ms)
+✔ refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit's own project decides (AC-3) (196.405297ms)
+✖ refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4) (145.894679ms)
+✔ refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5) (177.329716ms)
+✖ refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6) (81.866688ms)
+✖ refused-folder-not-staged T7: a command that adds a marker and commits is refused, from a subfolder and with -C; adding a normal file passes (AC-7, AC-6) (124.122909ms)
+✖ refused-folder-not-staged T8: adding the marker folder or .claude in a commit command is refused, in any spelling; a sibling path passes (AC-8) (102.460738ms)
+✖ refused-folder-not-staged T9: a marker named as a commit pathspec is refused; a marker as an option value or a message is not (AC-9) (92.746289ms)
+✖ refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6) (99.929549ms)
+✖ refused-folder-not-staged T11: adding a marker without a commit passes, and the next commit reads the index (AC-11, AC-1) (238.793793ms)
+✖ refused-folder-not-staged T12: a pathspec the guard cannot read passes (the declared limit), a glob under the folder and .claude are refused (AC-12) (609.51126ms)
+✔ refused-folder-not-staged T13: a directory that does not exist refuses nothing, for an add or a commit -a (AC-5) (148.62215ms)
+✖ refused-folder-not-staged T14: a plainly quoted pathspec is read as its content; other quoted text stays blanked (AC-13, AC-6) (95.85187ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 4
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2681.452156
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:247:1
+✖ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (200.330784ms)
+  AssertionError [ERR_ASSERTION]: git commit -m x from /var/tmp/ds/devkit-suite-4m5IXF/52/devkit-deliver-CZhi36: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:258:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:282:1
+✖ refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4) (145.894679ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:285:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:297:1
+✖ refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6) (81.866688ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:300:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:307:1
+✖ refused-folder-not-staged T7: a command that adds a marker and commits is refused, from a subfolder and with -C; adding a normal file passes (AC-7, AC-6) (124.122909ms)
+  AssertionError [ERR_ASSERTION]: git add -f .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa && git commit -m x from /var/tmp/ds/devkit-suite-4m5IXF/52/devkit-deliver-F3LdBD: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:318:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:329:1
+✖ refused-folder-not-staged T8: adding the marker folder or .claude in a commit command is refused, in any spelling; a sibling path passes (AC-8) (102.460738ms)
+  AssertionError [ERR_ASSERTION]: git add .claude && git commit -m x: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:340:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:350:1
+✖ refused-folder-not-staged T9: a marker named as a commit pathspec is refused; a marker as an option value or a message is not (AC-9) (92.746289ms)
+  AssertionError [ERR_ASSERTION]: git commit -m x -- .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:354:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:364:1
+✖ refused-folder-not-staged T10: git commit -a that would take a tracked marker is refused in every spelling; without a tracked marker it passes (AC-10, AC-6) (99.929549ms)
+  AssertionError [ERR_ASSERTION]: git commit -am x: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:369:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:385:1
+✖ refused-folder-not-staged T11: adding a marker without a commit passes, and the next commit reads the index (AC-11, AC-1) (238.793793ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:394:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:398:1
+✖ refused-folder-not-staged T12: a pathspec the guard cannot read passes (the declared limit), a glob under the folder and .claude are refused (AC-12) (609.51126ms)
+  AssertionError [ERR_ASSERTION]: git add .claude/devkit-refused/* && git commit -m x: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:418:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/guard.test.mjs:432:1
+✖ refused-folder-not-staged T14: a plainly quoted pathspec is read as its content; other quoted text stays blanked (AC-13, AC-6) (95.85187ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:435:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 2.8s
+FAIL 2.8s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 14 tests, 4 pass, 10 fail, 2.8s, concurrency 3

@@ -1,0 +1,590 @@
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (552.848373ms)
+✔ refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2) (90.477155ms)
+✔ refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit's own project decides (AC-3) (174.36536ms)
+✔ refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4) (147.351118ms)
+✖ refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5) (60.978844ms)
+✔ refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6) (147.250031ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1368.845139
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:288:1
+✖ refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5) (60.978844ms)
+  AssertionError [ERR_ASSERTION]: error: unknown option `cached'
+  usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]
+  
+  Diff output format options
+      -p, --patch           generate patch
+      -s, --no-patch        suppress diff output
+      -u                    generate patch
+      -U, --unified[=<n>]   generate diffs with <n> lines context
+      -W, --[no-]function-context
+                            generate diffs with <n> lines context
+      --raw                 generate the diff in raw format
+      --patch-with-raw      synonym for '-p --raw'
+      --patch-with-stat     synonym for '-p --stat'
+      --numstat             machine friendly --stat
+      --shortstat           output only the last line of --stat
+      -X, --dirstat[=<param1>,<param2>...]
+                            output the distribution of relative amount of changes for each sub-directory
+      --cumulative          synonym for --dirstat=cumulative
+      --dirstat-by-file[=<param1>,<param2>...]
+                            synonym for --dirstat=files,<param1>,<param2>...
+      --check               warn if changes introduce conflict markers or whitespace errors
+      --summary             condensed summary such as creations, renames and mode changes
+      --name-only           show only names of changed files
+      --name-status         show only names and status of changed files
+      --stat[=<width>[,<name-width>[,<count>]]]
+                            generate diffstat
+      --stat-width <width>  generate diffstat with a given width
+      --stat-name-width <width>
+                            generate diffstat with a given name width
+      --stat-graph-width <width>
+                            generate diffstat with a given graph width
+      --stat-count <count>  generate diffstat with limited lines
+      --[no-]compact-summary
+                            generate compact summary in diffstat
+      --binary              output a binary diff that can be applied
+      --[no-]full-index     show full pre- and post-image object names on the "index" lines
+      --[no-]color[=<when>] show colored diff
+      --ws-error-highlight <kind>
+                            highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff
+      -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat
+      --[no-]abbrev[=<n>]   use <n> digits to display object names
+      --src-prefix <prefix> show the given source prefix instead of "a/"
+      --dst-prefix <prefix> show the given destination prefix instead of "b/"
+      --line-prefix <prefix>
+                            prepend an additional prefix to every line of output
+      --no-prefix           do not show any source or destination prefix
+      --default-prefix      use default prefixes a/ and b/
+      --inter-hunk-context <n>
+                            show context between diff hunks up to the specified number of lines
+      --output-indicator-new <char>
+                            specify the character to indicate a new line instead of '+'
+      --output-indicator-old <char>
+                            specify the character to indicate an old line instead of '-'
+      --output-indicator-context <char>
+                            specify the character to indicate a context instead of ' '
+  
+  Diff rename options
+      -B, --break-rewrites[=<n>[/<m>]]
+                            break complete rewrite changes into pairs of delete and create
+      -M, --find-renames[=<n>]
+                            detect renames
+      -D, --irreversible-delete
+                            omit the preimage for deletes
+      -C, --find-copies[=<n>]
+                            detect copies
+      --[no-]find-copies-harder
+                            use unmodified files as source to find copies
+      --no-renames          disable rename detection
+      --[no-]rename-empty   use empty blobs as rename source
+      --[no-]follow         continue listing the history of a file beyond renames
+      -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit
+  
+  Diff algorithm options
+      --minimal             produce the smallest possible diff
+      -w, --ignore-all-space
+                            ignore whitespace when comparing lines
+      -b, --ignore-space-change
+                            ignore changes in amount of whitespace
+      --ignore-space-at-eol ignore changes in whitespace at EOL
+      --ignore-cr-at-eol    ignore carrier-return at the end of line
+      --ignore-blank-lines  ignore changes whose lines are all blank
+      -I, --[no-]ignore-matching-lines <regex>
+                            ignore changes whose all lines match <regex>
+      --[no-]indent-heuristic
+                            heuristic to shift diff hunk boundaries for easy reading
+      --patience            generate diff using the "patience diff" algorithm
+      --histogram           generate diff using the "histogram diff" algorithm
+      --diff-algorithm <algorithm>
+                            choose a diff algorithm
+      --anchored <text>     generate diff using the "anchored diff" algorithm
+      --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words
+      --word-diff-regex <regex>
+                            use <regex> to decide what a word is
+      --color-words[=<regex>]
+                            equivalent to --word-diff=color --word-diff-regex=<regex>
+      --[no-]color-moved[=<mode>]
+                            moved lines of code are colored differently
+      --[no-]color-moved-ws <mode>
+                            how white spaces are ignored in --color-moved
+  
+  Other diff options
+      --[no-]relative[=<prefix>]
+                            when run from subdir, exclude changes outside and show relative paths
+      -a, --[no-]text       treat all files as text
+      -R                    swap two inputs, reverse the diff
+      --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+      --[no-]quiet          disable all output of the program
+      --[no-]ext-diff       allow an external diff helper to be executed
+      --[no-]textconv       run external text conversion filters when comparing binary files
+      --ignore-submodules[=<when>]
+                            ignore changes to submodules in the diff generation
+      --submodule[=<format>]
+                            specify how differences in submodules are shown
+      --ita-invisible-in-index
+                            hide 'git add -N' entries from the index
+      --ita-visible-in-index
+                            treat 'git add -N' entries as real in the index
+      -S <string>           look for differences that change the number of occurrences of the specified string
+      -G <regex>            look for differences that change the number of occurrences of the specified regex
+      --pickaxe-all         show all changes in the changeset with -S or -G
+      --pickaxe-regex       treat <string> in -S as extended POSIX regular expression
+      -O <file>             control the order in which files appear in the output
+      --rotate-to <path>    show the change in the specified path first
+      --skip-to <path>      skip the output to the specified path
+      --find-object <object-id>
+                            look for differences that change the number of occurrences of the specified object
+      --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                            select files by diff type
+      --max-depth <depth>   maximum tree depth to recurse
+      --output <file>       output to a specific file
+  
+  node:internal/errors:983
+    const err = new Error(message);
+                ^
+  
+  Error: Command failed: git -C /var/tmp/ds/devkit-suite-fZO9kb/52/devkit-optin-rEnErf diff --cached --name-only
+  error: unknown option `cached'
+  usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]
+  
+  Diff output format options
+      -p, --patch           generate patch
+      -s, --no-patch        suppress diff output
+      -u                    generate patch
+      -U, --unified[=<n>]   generate diffs with <n> lines context
+      -W, --[no-]function-context
+                            generate diffs with <n> lines context
+      --raw                 generate the diff in raw format
+      --patch-with-raw      synonym for '-p --raw'
+      --patch-with-stat     synonym for '-p --stat'
+      --numstat             machine friendly --stat
+      --shortstat           output only the last line of --stat
+      -X, --dirstat[=<param1>,<param2>...]
+                            output the distribution of relative amount of changes for each sub-directory
+      --cumulative          synonym for --dirstat=cumulative
+      --dirstat-by-file[=<param1>,<param2>...]
+                            synonym for --dirstat=files,<param1>,<param2>...
+      --check               warn if changes introduce conflict markers or whitespace errors
+      --summary             condensed summary such as creations, renames and mode changes
+      --name-only           show only names of changed files
+      --name-status         show only names and status of changed files
+      --stat[=<width>[,<name-width>[,<count>]]]
+                            generate diffstat
+      --stat-width <width>  generate diffstat with a given width
+      --stat-name-width <width>
+                            generate diffstat with a given name width
+      --stat-graph-width <width>
+                            generate diffstat with a given graph width
+      --stat-count <count>  generate diffstat with limited lines
+      --[no-]compact-summary
+                            generate compact summary in diffstat
+      --binary              output a binary diff that can be applied
+      --[no-]full-index     show full pre- and post-image object names on the "index" lines
+      --[no-]color[=<when>] show colored diff
+      --ws-error-highlight <kind>
+                            highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff
+      -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat
+      --[no-]abbrev[=<n>]   use <n> digits to display object names
+      --src-prefix <prefix> show the given source prefix instead of "a/"
+      --dst-prefix <prefix> show the given destination prefix instead of "b/"
+      --line-prefix <prefix>
+                            prepend an additional prefix to every line of output
+      --no-prefix           do not show any source or destination prefix
+      --default-prefix      use default prefixes a/ and b/
+      --inter-hunk-context <n>
+                            show context between diff hunks up to the specified number of lines
+      --output-indicator-new <char>
+                            specify the character to indicate a new line instead of '+'
+      --output-indicator-old <char>
+                            specify the character to indicate an old line instead of '-'
+      --output-indicator-context <char>
+                            specify the character to indicate a context instead of ' '
+  
+  Diff rename options
+      -B, --break-rewrites[=<n>[/<m>]]
+                            break complete rewrite changes into pairs of delete and create
+      -M, --find-renames[=<n>]
+                            detect renames
+      -D, --irreversible-delete
+                            omit the preimage for deletes
+      -C, --find-copies[=<n>]
+                            detect copies
+      --[no-]find-copies-harder
+                            use unmodified files as source to find copies
+      --no-renames          disable rename detection
+      --[no-]rename-empty   use empty blobs as rename source
+      --[no-]follow         continue listing the history of a file beyond renames
+      -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit
+  
+  Diff algorithm options
+      --minimal             produce the smallest possible diff
+      -w, --ignore-all-space
+                            ignore whitespace when comparing lines
+      -b, --ignore-space-change
+                            ignore changes in amount of whitespace
+      --ignore-space-at-eol ignore changes in whitespace at EOL
+      --ignore-cr-at-eol    ignore carrier-return at the end of line
+      --ignore-blank-lines  ignore changes whose lines are all blank
+      -I, --[no-]ignore-matching-lines <regex>
+                            ignore changes whose all lines match <regex>
+      --[no-]indent-heuristic
+                            heuristic to shift diff hunk boundaries for easy reading
+      --patience            generate diff using the "patience diff" algorithm
+      --histogram           generate diff using the "histogram diff" algorithm
+      --diff-algorithm <algorithm>
+                            choose a diff algorithm
+      --anchored <text>     generate diff using the "anchored diff" algorithm
+      --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words
+      --word-diff-regex <regex>
+                            use <regex> to decide what a word is
+      --color-words[=<regex>]
+                            equivalent to --word-diff=color --word-diff-regex=<regex>
+      --[no-]color-moved[=<mode>]
+                            moved lines of code are colored differently
+      --[no-]color-moved-ws <mode>
+                            how white spaces are ignored in --color-moved
+  
+  Other diff options
+      --[no-]relative[=<prefix>]
+                            when run from subdir, exclude changes outside and show relative paths
+      -a, --[no-]text       treat all files as text
+      -R                    swap two inputs, reverse the diff
+      --[no-]exit-code      exit with 1 if there were differences, 0 otherwise
+      --[no-]quiet          disable all output of the program
+      --[no-]ext-diff       allow an external diff helper to be executed
+      --[no-]textconv       run external text conversion filters when comparing binary files
+      --ignore-submodules[=<when>]
+                            ignore changes to submodules in the diff generation
+      --submodule[=<format>]
+                            specify how differences in submodules are shown
+      --ita-invisible-in-index
+                            hide 'git add -N' entries from the index
+      --ita-visible-in-index
+                            treat 'git add -N' entries as real in the index
+      -S <string>           look for differences that change the number of occurrences of the specified string
+      -G <regex>            look for differences that change the number of occurrences of the specified regex
+      --pickaxe-all         show all changes in the changeset with -S or -G
+      --pickaxe-regex       treat <string> in -S as extended POSIX regular expression
+      -O <file>             control the order in which files appear in the output
+      --rotate-to <path>    show the change in the specified path first
+      --skip-to <path>      skip the output to the specified path
+      --find-object <object-id>
+                            look for differences that change the number of occurrences of the specified object
+      --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]
+                            select files by diff type
+      --max-depth <depth>   maximum tree depth to recurse
+      --output <file>       output to a specific file
+  
+  
+      at genericNodeError (node:internal/errors:983:15)
+      at wrappedFn (node:internal/errors:537:14)
+      at checkExecSyncError (node:child_process:916:11)
+      at execFileSync (node:child_process:952:15)
+      at execGit (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.mjs:71:56)
+      at stagedMarkerViolation (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.mjs:1089:20)
+      at guardBash (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.mjs:1875:113)
+      at file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.mjs:2382:45
+      at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+      at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26) {
+    status: 129,
+    signal: null,
+    output: [
+      null,
+      '',
+      "error: unknown option `cached'\n" +
+        'usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n' +
+        '\n' +
+        'Diff output format options\n' +
+        '    -p, --patch           generate patch\n' +
+        '    -s, --no-patch        suppress diff output\n' +
+        '    -u                    generate patch\n' +
+        '    -U, --unified[=<n>]   generate diffs with <n> lines context\n' +
+        '    -W, --[no-]function-context\n' +
+        '                          generate diffs with <n> lines context\n' +
+        '    --raw                 generate the diff in raw format\n' +
+        "    --patch-with-raw      synonym for '-p --raw'\n" +
+        "    --patch-with-stat     synonym for '-p --stat'\n" +
+        '    --numstat             machine friendly --stat\n' +
+        '    --shortstat           output only the last line of --stat\n' +
+        '    -X, --dirstat[=<param1>,<param2>...]\n' +
+        '                          output the distribution of relative amount of changes for each sub-directory\n' +
+        '    --cumulative          synonym for --dirstat=cumulative\n' +
+        '    --dirstat-by-file[=<param1>,<param2>...]\n' +
+        '                          synonym for --dirstat=files,<param1>,<param2>...\n' +
+        '    --check               warn if changes introduce conflict markers or whitespace errors\n' +
+        '    --summary             condensed summary such as creations, renames and mode changes\n' +
+        '    --name-only           show only names of changed files\n' +
+        '    --name-status         show only names and status of changed files\n' +
+        '    --stat[=<width>[,<name-width>[,<count>]]]\n' +
+        '                          generate diffstat\n' +
+        '    --stat-width <width>  generate diffstat with a given width\n' +
+        '    --stat-name-width <width>\n' +
+        '                          generate diffstat with a given name width\n' +
+        '    --stat-graph-width <width>\n' +
+        '                          generate diffstat with a given graph width\n' +
+        '    --stat-count <count>  generate diffstat with limited lines\n' +
+        '    --[no-]compact-summary\n' +
+        '                          generate compact summary in diffstat\n' +
+        '    --binary              output a binary diff that can be applied\n' +
+        '    --[no-]full-index     show full pre- and post-image object names on the "index" lines\n' +
+        '    --[no-]color[=<when>] show colored diff\n' +
+        '    --ws-error-highlight <kind>\n' +
+        "                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n" +
+        '    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n' +
+        '    --[no-]abbrev[=<n>]   use <n> digits to display object names\n' +
+        '    --src-prefix <prefix> show the given source prefix instead of "a/"\n' +
+        '    --dst-prefix <prefix> show the given destination prefix instead of "b/"\n' +
+        '    --line-prefix <prefix>\n' +
+        '                          prepend an additional prefix to every line of output\n' +
+        '    --no-prefix           do not show any source or destination prefix\n' +
+        '    --default-prefix      use default prefixes a/ and b/\n' +
+        '    --inter-hunk-context <n>\n' +
+        '                          show context between diff hunks up to the specified number of lines\n' +
+        '    --output-indicator-new <char>\n' +
+        "                          specify the character to indicate a new line instead of '+'\n" +
+        '    --output-indicator-old <char>\n' +
+        "                          specify the character to indicate an old line instead of '-'\n" +
+        '    --output-indicator-context <char>\n' +
+        "                          specify the character to indicate a context instead of ' '\n" +
+        '\n' +
+        'Diff rename options\n' +
+        '    -B, --break-rewrites[=<n>[/<m>]]\n' +
+        '                          break complete rewrite changes into pairs of delete and create\n' +
+        '    -M, --find-renames[=<n>]\n' +
+        '                          detect renames\n' +
+        '    -D, --irreversible-delete\n' +
+        '                          omit the preimage for deletes\n' +
+        '    -C, --find-copies[=<n>]\n' +
+        '                          detect copies\n' +
+        '    --[no-]find-copies-harder\n' +
+        '                          use unmodified files as source to find copies\n' +
+        '    --no-renames          disable rename detection\n' +
+        '    --[no-]rename-empty   use empty blobs as rename source\n' +
+        '    --[no-]follow         continue listing the history of a file beyond renames\n' +
+        '    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n' +
+        '\n' +
+        'Diff algorithm options\n' +
+        '    --minimal             produce the smallest possible diff\n' +
+        '    -w, --ignore-all-space\n' +
+        '                          ignore whitespace when comparing lines\n' +
+        '    -b, --ignore-space-change\n' +
+        '                          ignore changes in amount of whitespace\n' +
+        '    --ignore-space-at-eol ignore changes in whitespace at EOL\n' +
+        '    --ignore-cr-at-eol    ignore carrier-return at the end of line\n' +
+        '    --ignore-blank-lines  ignore changes whose lines are all blank\n' +
+        '    -I, --[no-]ignore-matching-lines <regex>\n' +
+        '                          ignore changes whose all lines match <regex>\n' +
+        '    --[no-]indent-heuristic\n' +
+        '                          heuristic to shift diff hunk boundaries for easy reading\n' +
+        '    --patience            generate diff using the "patience diff" algorithm\n' +
+        '    --histogram           generate diff using the "histogram diff" algorithm\n' +
+        '    --diff-algorithm <algorithm>\n' +
+        '                          choose a diff algorithm\n' +
+        '    --anchored <text>     generate diff using the "anchored diff" algorithm\n' +
+        '    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n' +
+        '    --word-diff-regex <regex>\n' +
+        '                          use <regex> to decide what a word is\n' +
+        '    --color-words[=<regex>]\n' +
+        '                          equivalent to --word-diff=color --word-diff-regex=<regex>\n' +
+        '    --[no-]color-moved[=<mode>]\n' +
+        '                          moved lines of code are colored differently\n' +
+        '    --[no-]color-moved-ws <mode>\n' +
+        '                          how white spaces are ignored in --color-moved\n' +
+        '\n' +
+        'Other diff options\n' +
+        '    --[no-]relative[=<prefix>]\n' +
+        '                          when run from subdir, exclude changes outside and show relative paths\n' +
+        '    -a, --[no-]text       treat all files as text\n' +
+        '    -R                    swap two inputs, reverse the diff\n' +
+        '    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n' +
+        '    --[no-]quiet          disable all output of the program\n' +
+        '    --[no-]ext-diff       allow an external diff helper to be executed\n' +
+        '    --[no-]textconv       run external text conversion filters when comparing binary files\n' +
+        '    --ignore-submodules[=<when>]\n' +
+        '                          ignore changes to submodules in the diff generation\n' +
+        '    --submodule[=<format>]\n' +
+        '                          specify how differences in submodules are shown\n' +
+        '    --ita-invisible-in-index\n' +
+        "                          hide 'git add -N' entries from the index\n" +
+        '    --ita-visible-in-index\n' +
+        "                          treat 'git add -N' entries as real in the index\n" +
+        '    -S <string>           look for differences that change the number of occurrences of the specified string\n' +
+        '    -G <regex>            look for differences that change the number of occurrences of the specified regex\n' +
+        '    --pickaxe-all         show all changes in the changeset with -S or -G\n' +
+        '    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n' +
+        '    -O <file>             control the order in which files appear in the output\n' +
+        '    --rotate-to <path>    show the change in the specified path first\n' +
+        '    --skip-to <path>      skip the output to the specified path\n' +
+        '    --find-object <object-id>\n' +
+        '                          look for differences that change the number of occurrences of the specified object\n' +
+        '    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n' +
+        '                          select files by diff type\n' +
+        '    --max-depth <depth>   maximum tree depth to recurse\n' +
+        '    --output <file>       output to a specific file\n' +
+        '\n'
+    ],
+    pid: 2411588,
+    stdout: '',
+    stderr: "error: unknown option `cached'\n" +
+      'usage: git diff --no-index [<options>] <path> <path> [<pathspec>...]\n' +
+      '\n' +
+      'Diff output format options\n' +
+      '    -p, --patch           generate patch\n' +
+      '    -s, --no-patch        suppress diff output\n' +
+      '    -u                    generate patch\n' +
+      '    -U, --unified[=<n>]   generate diffs with <n> lines context\n' +
+      '    -W, --[no-]function-context\n' +
+      '                          generate diffs with <n> lines context\n' +
+      '    --raw                 generate the diff in raw format\n' +
+      "    --patch-with-raw      synonym for '-p --raw'\n" +
+      "    --patch-with-stat     synonym for '-p --stat'\n" +
+      '    --numstat             machine friendly --stat\n' +
+      '    --shortstat           output only the last line of --stat\n' +
+      '    -X, --dirstat[=<param1>,<param2>...]\n' +
+      '                          output the distribution of relative amount of changes for each sub-directory\n' +
+      '    --cumulative          synonym for --dirstat=cumulative\n' +
+      '    --dirstat-by-file[=<param1>,<param2>...]\n' +
+      '                          synonym for --dirstat=files,<param1>,<param2>...\n' +
+      '    --check               warn if changes introduce conflict markers or whitespace errors\n' +
+      '    --summary             condensed summary such as creations, renames and mode changes\n' +
+      '    --name-only           show only names of changed files\n' +
+      '    --name-status         show only names and status of changed files\n' +
+      '    --stat[=<width>[,<name-width>[,<count>]]]\n' +
+      '                          generate diffstat\n' +
+      '    --stat-width <width>  generate diffstat with a given width\n' +
+      '    --stat-name-width <width>\n' +
+      '                          generate diffstat with a given name width\n' +
+      '    --stat-graph-width <width>\n' +
+      '                          generate diffstat with a given graph width\n' +
+      '    --stat-count <count>  generate diffstat with limited lines\n' +
+      '    --[no-]compact-summary\n' +
+      '                          generate compact summary in diffstat\n' +
+      '    --binary              output a binary diff that can be applied\n' +
+      '    --[no-]full-index     show full pre- and post-image object names on the "index" lines\n' +
+      '    --[no-]color[=<when>] show colored diff\n' +
+      '    --ws-error-highlight <kind>\n' +
+      "                          highlight whitespace errors in the 'context', 'old' or 'new' lines in the diff\n" +
+      '    -z                    do not munge pathnames and use NULs as output field terminators in --raw or --numstat\n' +
+      '    --[no-]abbrev[=<n>]   use <n> digits to display object names\n' +
+      '    --src-prefix <prefix> show the given source prefix instead of "a/"\n' +
+      '    --dst-prefix <prefix> show the given destination prefix instead of "b/"\n' +
+      '    --line-prefix <prefix>\n' +
+      '                          prepend an additional prefix to every line of output\n' +
+      '    --no-prefix           do not show any source or destination prefix\n' +
+      '    --default-prefix      use default prefixes a/ and b/\n' +
+      '    --inter-hunk-context <n>\n' +
+      '                          show context between diff hunks up to the specified number of lines\n' +
+      '    --output-indicator-new <char>\n' +
+      "                          specify the character to indicate a new line instead of '+'\n" +
+      '    --output-indicator-old <char>\n' +
+      "                          specify the character to indicate an old line instead of '-'\n" +
+      '    --output-indicator-context <char>\n' +
+      "                          specify the character to indicate a context instead of ' '\n" +
+      '\n' +
+      'Diff rename options\n' +
+      '    -B, --break-rewrites[=<n>[/<m>]]\n' +
+      '                          break complete rewrite changes into pairs of delete and create\n' +
+      '    -M, --find-renames[=<n>]\n' +
+      '                          detect renames\n' +
+      '    -D, --irreversible-delete\n' +
+      '                          omit the preimage for deletes\n' +
+      '    -C, --find-copies[=<n>]\n' +
+      '                          detect copies\n' +
+      '    --[no-]find-copies-harder\n' +
+      '                          use unmodified files as source to find copies\n' +
+      '    --no-renames          disable rename detection\n' +
+      '    --[no-]rename-empty   use empty blobs as rename source\n' +
+      '    --[no-]follow         continue listing the history of a file beyond renames\n' +
+      '    -l <n>                prevent rename/copy detection if the number of rename/copy targets exceeds given limit\n' +
+      '\n' +
+      'Diff algorithm options\n' +
+      '    --minimal             produce the smallest possible diff\n' +
+      '    -w, --ignore-all-space\n' +
+      '                          ignore whitespace when comparing lines\n' +
+      '    -b, --ignore-space-change\n' +
+      '                          ignore changes in amount of whitespace\n' +
+      '    --ignore-space-at-eol ignore changes in whitespace at EOL\n' +
+      '    --ignore-cr-at-eol    ignore carrier-return at the end of line\n' +
+      '    --ignore-blank-lines  ignore changes whose lines are all blank\n' +
+      '    -I, --[no-]ignore-matching-lines <regex>\n' +
+      '                          ignore changes whose all lines match <regex>\n' +
+      '    --[no-]indent-heuristic\n' +
+      '                          heuristic to shift diff hunk boundaries for easy reading\n' +
+      '    --patience            generate diff using the "patience diff" algorithm\n' +
+      '    --histogram           generate diff using the "histogram diff" algorithm\n' +
+      '    --diff-algorithm <algorithm>\n' +
+      '                          choose a diff algorithm\n' +
+      '    --anchored <text>     generate diff using the "anchored diff" algorithm\n' +
+      '    --word-diff[=<mode>]  show word diff, using <mode> to delimit changed words\n' +
+      '    --word-diff-regex <regex>\n' +
+      '                          use <regex> to decide what a word is\n' +
+      '    --color-words[=<regex>]\n' +
+      '                          equivalent to --word-diff=color --word-diff-regex=<regex>\n' +
+      '    --[no-]color-moved[=<mode>]\n' +
+      '                          moved lines of code are colored differently\n' +
+      '    --[no-]color-moved-ws <mode>\n' +
+      '                          how white spaces are ignored in --color-moved\n' +
+      '\n' +
+      'Other diff options\n' +
+      '    --[no-]relative[=<prefix>]\n' +
+      '                          when run from subdir, exclude changes outside and show relative paths\n' +
+      '    -a, --[no-]text       treat all files as text\n' +
+      '    -R                    swap two inputs, reverse the diff\n' +
+      '    --[no-]exit-code      exit with 1 if there were differences, 0 otherwise\n' +
+      '    --[no-]quiet          disable all output of the program\n' +
+      '    --[no-]ext-diff       allow an external diff helper to be executed\n' +
+      '    --[no-]textconv       run external text conversion filters when comparing binary files\n' +
+      '    --ignore-submodules[=<when>]\n' +
+      '                          ignore changes to submodules in the diff generation\n' +
+      '    --submodule[=<format>]\n' +
+      '                          specify how differences in submodules are shown\n' +
+      '    --ita-invisible-in-index\n' +
+      "                          hide 'git add -N' entries from the index\n" +
+      '    --ita-visible-in-index\n' +
+      "                          treat 'git add -N' entries as real in the index\n" +
+      '    -S <string>           look for differences that change the number of occurrences of the specified string\n' +
+      '    -G <regex>            look for differences that change the number of occurrences of the specified regex\n' +
+      '    --pickaxe-all         show all changes in the changeset with -S or -G\n' +
+      '    --pickaxe-regex       treat <string> in -S as extended POSIX regular expression\n' +
+      '    -O <file>             control the order in which files appear in the output\n' +
+      '    --rotate-to <path>    show the change in the specified path first\n' +
+      '    --skip-to <path>      skip the output to the specified path\n' +
+      '    --find-object <object-id>\n' +
+      '                          look for differences that change the number of occurrences of the specified object\n' +
+      '    --diff-filter [(A|C|D|M|R|T|U|X|B)...[*]]\n' +
+      '                          select files by diff type\n' +
+      '    --max-depth <depth>   maximum tree depth to recurse\n' +
+      '    --output <file>       output to a specific file\n' +
+      '\n'
+  }
+  
+  Node.js v22.23.5
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:291:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 1.5s
+FAIL 1.5s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.5s, concurrency 3

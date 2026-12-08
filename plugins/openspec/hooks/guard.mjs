@@ -30,7 +30,7 @@
 //    "- Status: APPROVED"; `gh pr create` needs every review in reviews/ to be
 //    approved (code-quality-reviewer and test-coverage-reviewer at least) and an
 //    evidence.md.
-// 3. Destructive git is refused, and so is `node ... change-loop.mjs declare` run by a subagent:
+// 3. Destructive git is refused, a `git commit` that would take a path under .claude/devkit-refused/ too (ADR 0055), and so is `node ... change-loop.mjs declare` run by a subagent:
 //    the steps it records are the main session's (coordinator-loop-fixes D-1).
 // 4. A `/devkit change` run (the newest slash command typed in the session, and the
 //    `devkit-run: <id>` line the loop printed after it, both read from the transcript):
@@ -866,10 +866,11 @@ export function declareViolation(cmd, actor) {
 // and heredoc bodies removed) as { text, dir }, where `dir` is the directory the
 // segment runs in: `cwd`, moved by any `cd <dir>` before it. `cd` segments
 // themselves are not yielded. Without `cwd`, `dir` is undefined.
-export function commandSegments(cmd, cwd) {
+// `clean` (default `sanitize`) gives the text that is split; `stagedMarkerViolation` passes `plainQuotesKept`.
+export function commandSegments(cmd, cwd, clean = sanitize) {
   const out = [];
   let dir = cwd;
-  for (const seg of sanitize(cmd).split(/&&|\|\||[;\n]/)) {
+  for (const seg of clean(cmd).split(/&&|\|\||[;\n]/)) {
     const text = seg.trim();
     const cdm = text.match(/^cd\s+([^\s|<>()]+)\s*$/);
     if (cdm) { if (dir) dir = resolve(dir, cdm[1].replace(/^~(?=\/|$)/, homedir())); continue; }
@@ -1070,6 +1071,94 @@ export function testBranchViolation(cmd, cwd) {
       ? remotes.some((r) => gitOut(at, ['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}']) === `${r}/${testBranch}`)
       : words.some((w) => namesTestBranch(w, testBranch, remotes));
     if (named) return `the task branch never receives ${testBranch}: merge ${testBranch} into the support branch ${branch}-${testBranch} instead (the flow creates it when the pull request to ${testBranch} has a conflict)`;
+  }
+  return null;
+}
+
+// A refusal marker of the working tree (ADR 0055 decision 1: "It never stages that file") is never committed. A command holding a
+// `git commit` is refused when a commit's index holds a path under `.claude/devkit-refused/` (staged by an earlier call), when one of
+// its `git add` or `git commit` segments names such a path, that folder or `.claude` (staged by the command itself), or when a
+// `git commit -a` would take a tracked one. Each segment is read in its own directory (a `cd`, a `-C`), in an opted-in project;
+// anything the rule cannot read (no git, no directory, a failing git call, a variable, a glob, quoted text other than a plain
+// quoted token) is allowed.
+export const REFUSED_MARKERS = '.claude/devkit-refused/';
+// A token wholly wrapped in matching quotes whose content holds no `$`, backtick, glob character (`*?[`), whitespace, quote,
+// backslash or shell operator character: `".claude"` and `'.claude/devkit-refused/<sha>'` read as their content.
+const PLAIN_QUOTED = /(?<=^|\s)(?:'([^'"\s$`*?[\\;&|<>()]*)'|"([^'"\s$`*?[\\;&|<>()]*)")(?=\s|$|[;&|])/gm;
+// The command as `sanitize` gives it (here-document bodies removed, quoted text blanked), except that each plain quoted token is
+// kept as its content. Only `stagedMarkerViolation` reads it, through `commandSegments`'s third parameter.
+export function plainQuotesKept(cmd) {
+  return withoutHeredocs(cmd).replace(PLAIN_QUOTED, (_, single, double) => single ?? double)
+    .replace(/'[^']*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
+}
+const MARKER_CALL = /^(?:\w+=\S*\s+)*git\s+((?:-[Cc]\s+\S+\s+)*)(add|commit)(?:\s+(.*))?$/;
+// The options whose value is the next word: the long ones of each verb, and `git commit`'s short letters; a letter of
+// `OPTIONAL_VALUE` takes the rest of its word and never the next one.
+const VALUE_LONG = {
+  add: ['--pathspec-from-file'],
+  commit: ['--message', '--file', '--reuse-message', '--reedit-message', '--template', '--author', '--date', '--fixup', '--squash', '--cleanup', '--trailer', '--pathspec-from-file'],
+};
+const VALUE_SHORT = 'mFCct';
+const OPTIONAL_VALUE = 'Su';
+// The pathspecs among a `git add` or `git commit` segment's words (every word after `--`; before it, every word that is no option
+// and no option's value), and whether a commit takes every tracked file (`-a`, `--all`, or `a` in a folded `-am`).
+function markerCallWords(verb, words) {
+  const paths = [];
+  let all = false;
+  let skip = false;
+  let ended = false;
+  for (const w of words) {
+    if (skip) { skip = false; continue; }
+    if (ended || !w.startsWith('-')) { paths.push(w); continue; }
+    if (w === '--') { ended = true; continue; }
+    if (w.startsWith('--')) {
+      if (verb === 'commit' && w === '--all') all = true;
+      if (VALUE_LONG[verb].includes(w)) skip = true;
+      continue;
+    }
+    if (verb !== 'commit') continue;
+    for (let i = 1; i < w.length; i += 1) {
+      if (OPTIONAL_VALUE.includes(w[i])) break;
+      if (VALUE_SHORT.includes(w[i])) { skip = i === w.length - 1; break; }
+      if (w[i] === 'a') all = true;
+    }
+  }
+  return { paths, all };
+}
+// A path, relative to the repository's top, that stages a marker: `.claude`, `.claude/devkit-refused` or a path under it.
+const takesMarker = (rel) => rel === '.claude' || rel === '.claude/devkit-refused' || rel.startsWith(REFUSED_MARKERS);
+export function stagedMarkerViolation(cmd, cwd) {
+  const calls = [];
+  for (const { text, dir } of commandSegments(cmd, cwd, plainQuotesKept)) {
+    const m = MARKER_CALL.exec(text);
+    if (!m) continue;
+    let at = dir ?? process.cwd();
+    for (const c of m[1].matchAll(/-C\s+(\S+)/g)) at = resolve(at, c[1].replace(/^~(?=\/|$)/, homedir()));
+    const root = findRoot(at);
+    if (!root || !optedIn(root)) continue;
+    calls.push({ verb: m[2], at, ...markerCallWords(m[2], (m[3] ?? '').split(/\s+/).filter(Boolean)) });
+  }
+  const commits = calls.filter((c) => c.verb === 'commit');
+  if (!commits.length) return null;
+  const rule = `a path under ${REFUSED_MARKERS} is never committed (ADR 0055)`;
+  for (const c of commits) {
+    const staged = gitOut(c.at, ['diff', '--cached', '--name-only']).split('\n').filter((p) => p.startsWith(REFUSED_MARKERS));
+    if (staged.length) return `a refusal marker is staged: ${staged.join(', ')}; ${rule}: unstage it with git restore --staged -- <path>`;
+  }
+  const named = [];
+  for (const c of calls) {
+    const top = c.paths.length ? gitOut(c.at, ['rev-parse', '--show-toplevel']) : '';
+    if (!top) continue;
+    for (const p of c.paths) {
+      const rel = relative(realpathSync(top), resolve(realpathSync(c.at), p)).split(sep).join('/');
+      if (takesMarker(rel) && !named.includes(p)) named.push(p);
+    }
+  }
+  if (named.length) return `a refusal marker is staged by this command: ${named.join(', ')}; ${rule}: stage the files to commit by name, outside ${REFUSED_MARKERS}`;
+  for (const c of commits) {
+    const top = c.all ? gitOut(c.at, ['rev-parse', '--show-toplevel']) : '';
+    const tracked = top ? gitOut(top, ['ls-files', '--', REFUSED_MARKERS]).split('\n').filter(Boolean) : [];
+    if (tracked.length) return `a refusal marker is staged by git commit -a: ${tracked.join(', ')}; ${rule}: name the files to commit instead of -a`;
   }
   return null;
 }
@@ -1854,7 +1943,7 @@ function guardBash(input) {
   const cmd = (input.tool_input || {}).command || '';
   // The git rules follow the session's project; writes and PRs follow their own target root.
   const sessionRoot = findRoot(input.cwd);
-  const why = sessionRoot && optedIn(sessionRoot) ? gitViolation(cmd) ?? testBranchViolation(cmd, input.cwd) : null;
+  const why = sessionRoot && optedIn(sessionRoot) ? gitViolation(cmd) ?? testBranchViolation(cmd, input.cwd) ?? stagedMarkerViolation(cmd, input.cwd) : null;
   if (why) block(`blocked: ${why}. If you really need it, ask the user to run it.`);
   const declared = sessionRoot && optedIn(sessionRoot) ? declareViolation(cmd, role(input)) : null;
   if (declared) block(declared);

@@ -1,0 +1,40 @@
+start plugins/openspec/hooks/guard.test.mjs
+=== plugins/openspec/hooks/guard.test.mjs
+✔ refused-folder-not-staged T1: a commit holding a staged marker is refused from the root, a subfolder, a chain, cd and -C; other git commands pass (AC-1) (531.832503ms)
+✔ refused-folder-not-staged T2: a marker only in the tree, not in the index, does not stop a commit (AC-2) (93.680694ms)
+✖ refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit's own project decides (AC-3) (245.527282ms)
+✔ refused-folder-not-staged T4: DEVKIT_BYPASS in the hook env lets the commit through, a command prefix does not (AC-4) (171.834567ms)
+✔ refused-folder-not-staged T5: no git repository, or an index that cannot be read, refuses nothing (AC-5) (196.041915ms)
+✔ refused-folder-not-staged T6: the refusal names every staged marker in one exact ASCII message built from the shared marker folder (AC-1, AC-6) (115.187794ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1559.075366
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:274:1
+✖ refused-folder-not-staged T3: a project that has not opted in is not judged, and the commit's own project decides (AC-3) (245.527282ms)
+  AssertionError [ERR_ASSERTION]: devkit guard: blocked: a refusal marker is staged: .claude/devkit-refused/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa; a path under .claude/devkit-refused/ is never committed (ADR 0055): unstage it with git restore --staged -- <path>. If you really need it, ask the user to run it.
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-folder-not-staged/plugins/openspec/hooks/guard.test.mjs:279:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+=== plugins/openspec/hooks/guard.test.mjs: FAIL 1.6s
+FAIL 1.6s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 6 tests, 5 pass, 1 fail, 1.6s, concurrency 3
