@@ -891,7 +891,8 @@ test('suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, 
   );
 });
 
-// Invariant: the warning is a print only: with a long TMPDIR and the nesting file it is printed once, and the exit code and the run root's
+// Invariant: the warning is a print only: with a long TMPDIR and the nesting file it is printed once, as the whole line (its bytes and the maximum
+// for the tree's 2 files), and the exit code and the run root's
 // base are those of a run without it; a selection without the nesting file prints none. Layer: scripts/test-suite.mjs#main. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and changes nothing else', async () => {
   const root = tree({ [`${HOOKS}/test-suite${TEST_EXT}`]: probe(), [`${HOOKS}/a${TEST_EXT}`]: probe() });
@@ -904,7 +905,11 @@ test('suite-tmpdir-nested-root AC-2 T-4 end to end, the line is printed once and
     assert.equal(first.code, 0, either(first));
     const lines = first.stdout.split('\n').filter((line) => line.startsWith('nested run root: '));
     assert.equal(lines.length, 1, first.stdout);
-    assert.ok(lines[0].startsWith(`nested run root: TMPDIR ${real} takes `), lines[0]);
+    assert.equal(
+      lines[0],
+      `nested run root: TMPDIR ${real} takes ${Buffer.byteLength(real)} bytes, over 12, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 12 bytes or fewer`,
+      lines[0],
+    );
     assert.deepEqual(runRootLines(first), []);
     assert.deepEqual(readdirSync(base), []);
     const second = await run(root, [`${HOOKS}/a${TEST_EXT}`], { base });

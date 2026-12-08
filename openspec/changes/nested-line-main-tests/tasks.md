@@ -193,13 +193,13 @@ mode in a synthetic tree runs as T-17 of `selective-tests-by-map-2` (line 1699) 
 
 ## 3. T-4 asserts the whole line
 
-- [ ] 3.1 Before the T-4 edit: the M7 run on the T-4 of the base, undone after, saved as the first run of
+- [x] 3.1 Before the T-4 edit: the M7 run on the T-4 of the base, undone after, saved as the first run of
   `proof/phase-3-mutations.txt` (AC-4). Check: the run exits 0 (the prefix check misses a changed count,
   the review's finding).
-- [ ] 3.2 The T-4 edit of H-4 in `plugins/openspec/hooks/test-suite.test.mjs` (AC-4). Check: `node --test
+- [x] 3.2 The T-4 edit of H-4 in `plugins/openspec/hooks/test-suite.test.mjs` (AC-4). Check: `node --test
   --test-name-pattern="^suite-tmpdir-nested-root AC-2 T-4 " plugins/openspec/hooks/test-suite.test.mjs`
   exits 0.
-- [ ] 3.3 The M7 run on the T-4 of H-4, undone after, then one run with no mutation, appended to
+- [x] 3.3 The M7 run on the T-4 of H-4, undone after, then one run with no mutation, appended to
   `proof/phase-3-mutations.txt` (AC-4, AC-5). Check: the M7 run exits 1 with T-4 failing on the whole-line
   assertion (the actual line reads `over 11`); the run with no mutation exits 0; `git diff --exit-code
   origin/main -- scripts/test-suite.mjs` exits 0.
