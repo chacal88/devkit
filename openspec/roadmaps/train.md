@@ -80,7 +80,7 @@
 - [ ] plan-real-run-combined-outcomes (after: evidence-variant-needs-test) — found by evidence-variant-needs-test's review round 1 (2026-12-06): a plan whose rule orders two outcomes (such as `fail` over `no proof`) listed a real run per outcome, and the order itself had no run. The plan-readiness review asks, for each ordering rule a plan states, for one real-run case that holds both outcomes together.
 
 ## Round 53: follow-ups of branch-numbering-line-rule
-- [ ] plan-digests-numbering-lines (after: branch-numbering-line-rule) — declared limit of branch-numbering-line-rule (2026-12-06): `approvalState`, `planRevision` and `planRevisedSince` still read a citation line that the assign-release step rewrote as a plan edit; they judge it line by line as the train does. Needs a `change-stages` spec delta and probably the full `devkit` script. Test: a plan whose only change is the number in a citation line keeps its approval and readiness.
+- [x] plan-digests-numbering-lines (after: branch-numbering-line-rule) — declared limit of branch-numbering-line-rule (2026-12-06): `approvalState`, `planRevision` and `planRevisedSince` still read a citation line that the assign-release step rewrote as a plan edit; they judge it line by line as the train does. Needs a `change-stages` spec delta and probably the full `devkit` script. Test: a plan whose only change is the number in a citation line keeps its approval and readiness.
 
 ## Round 54: follow-ups of implementer-hand-off-end
 - [ ] merge-refused-commit-in-progress (after: implementer-hand-off-end) — found by the real runs C13 and C14 of implementer-hand-off-end (2026-12-06): when the host refuses the commit of the base merge a hand-off asks for, the merge stays staged and in progress and the agent ends in `Outcome: failure`; the loop's next `commit` step does not read the merge in progress, so it could commit a conflict marker or be refused again. The loop reads the merge in progress (`MERGE_HEAD`, unmerged paths) before `commit` and holds the step, naming it. Test: in `plugins/openspec/hooks/train-head-gate.test.mjs`, a refused merge commit holds `commit` and a resolved one does not.
@@ -135,6 +135,10 @@ No follow-up: the reviews left nothing open after round 2.
 
 ## Round 74: follow-ups of flow-readout-loose-ends
 - [ ] guard-test-write-before-approval — declared by the retro of flow-readout-loose-ends (2026-12-07): a session wrote a product test file while the plan approval was not recorded and the hooks guard did not refuse it; the guard refuses a write to a product test file while the plan approval is not recorded. Test: in `plugins/openspec/hooks/guard.test.mjs`, a write to a test file before `record-approval` is refused and the same write after it is allowed.
+
+## Round 75: follow-ups of plan-digests-numbering-lines
+
+No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no repository rather than a corrupt git, no test ticks a checkbox beside a numbering) are in the review record.
 
 ## Round 79: follow-ups of test-map-adr-amendments
 - [ ] check-py-home-path-in-changes (after: test-map-adr-amendments) — declared by the retro of test-map-adr-amendments (2026-12-08): the planner left an absolute home path in `tasks.md`, which the public-repo rule forbids, and its removal changed the plan hash, so the loop asked for approval a second time; `scripts/check.py` refuses a home path in any file under `openspec/changes/`; its test: a file there that holds a home path fails the check, red when the rule is removed
