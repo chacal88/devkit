@@ -1,0 +1,101 @@
+# Gate 1.9 (phase 1)
+
+Command: TMPDIR=/var/tmp node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py
+Run on the uncommitted working tree of branch refused-commit-auto-merge-on (base 2b166980), fake git; load average 2.43 on 8 cores at start.
+Extracted lines of the output as printed (the full output is 4031 lines): the tier line, every `selected` line, each file's result line, the `suite:` line, the exit codes and check.py's output.
+
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared-ends.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-jira.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-worker.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-listing.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-since.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-own-files.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/deliver-check-update-step.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/refused-commit.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/refused-commit.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/hooks/refused-commit.test.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/refused-commit.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/refused-commit.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/deliver-check.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/refused-commit.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
+pass 19.2s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 149.9s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+pass 112.4s plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+pass 139.5s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 105.5s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+pass 86.1s plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+pass 161.4s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+pass 83.1s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 71.0s plugins/openspec/hooks/change-loop-open.test.mjs
+pass 68.9s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 95.4s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 79.7s plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+pass 83.2s plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+pass 93.2s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+pass 105.3s plugins/openspec/hooks/change-loop-remote-worker.test.mjs
+pass 51.6s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 4.7s plugins/openspec/hooks/change-state-since.test.mjs
+pass 86.9s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 53.6s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 44.1s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+pass 19.7s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 57.2s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 25.0s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 30.7s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+pass 16.4s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 10.1s plugins/openspec/hooks/deliver-check-records.test.mjs
+pass 10.8s plugins/openspec/hooks/deliver-check-update-step.test.mjs
+pass 64.2s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 62.3s plugins/openspec/hooks/delivery-models-rows.test.mjs
+pass 44.2s plugins/openspec/hooks/delivery-models-support.test.mjs
+pass 115.1s plugins/openspec/hooks/flow-check.test.mjs
+pass 2.8s plugins/openspec/hooks/git-seam.test.mjs
+pass 118.5s plugins/openspec/hooks/guard.test.mjs
+pass 11.4s plugins/openspec/hooks/refused-commit.test.mjs
+pass 30.1s plugins/openspec/hooks/release-note.test.mjs
+pass 32.3s plugins/openspec/hooks/release-tags.test.mjs
+pass 182.3s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 103.2s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 61.0s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 19.1s plugins/openspec/hooks/status-line.test.mjs
+pass 66.2s plugins/openspec/hooks/test-suite.test.mjs
+pass 1.1s plugins/openspec/hooks/test-tmp.test.mjs
+pass 7.1s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 0.3s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+pass 91.1s plugins/openspec/hooks/version-pin.test.mjs
+suite: 45 files, 3633 tests, 3633 pass, 0 fail, 672.2s, concurrency 6
+test-suite exit: 0
+all checks passed
+check.py exit: 0

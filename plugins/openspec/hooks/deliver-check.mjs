@@ -3295,9 +3295,16 @@ export function nextStep(state) {
 
   // R0 (push-after-refused-commit D-4): a commit the commit agent refused and no remote holds stops every step, the archive's
   // included, until the owner rewrites it, pushes it by hand or deletes its marker; nothing here writes or deletes the marker.
+  // refused-commit-auto-merge-on D-1: but first, the pull request judged (the change's, or the archive's after the merge) that is open with
+  // auto-merge on is turned off, so GitHub merges nothing while the commit is held; an auto-merge not read (undefined) keeps the hold.
   if (state.refused?.length) {
     const named = state.refused.map(({ sha, lines }) => `${sha.slice(0, 7)} (missing ${lines.length ? lines.join('; ') : 'no line recorded'})`).join(', ');
-    return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused });
+    const held = { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused };
+    const open = state.archive ? state.archive.pr : state.pr;
+    if (open?.state === 'OPEN' && open.autoMerge === true) {
+      return step('disable-auto-merge', `auto-merge is on for PR #${open.number} while the commit agent's refused commit ${named} is held; turn it off so GitHub merges nothing until the owner settles that commit`, { number: open.number, ...held });
+    }
+    return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, held);
   }
 
   const merge = state.ship === 'merge';

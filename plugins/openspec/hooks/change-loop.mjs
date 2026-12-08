@@ -1535,7 +1535,9 @@ export function decide(facts) {
     // (`delivered.next`): an override of the delivery row (adrClash's `renumber-adr`) may have taken its place.
     const refusedStep = [facts.row?.next, facts.row?.delivered?.next].find((n) => n?.step === 'blocked' && n.why === 'refused-commit');
     if (refusedStep) return blocked('refused-commit', { sha: String(refusedStep.sha).slice(0, 7) }, currentId);
-    const testStage = facts.row?.next?.forced ? null : testStageStep();
+    // refused-commit-auto-merge-on D-3: auto-merge on while a refused commit is held is turned off by the session before a test stage.
+    const refusedOff = facts.row?.next?.step === 'disable-auto-merge' && facts.row.next.why === 'refused-commit';
+    const testStage = facts.row?.next?.forced || refusedOff ? null : testStageStep();
     if (testStage) return testStage;
     const row = facts.row;
     if (!row) return blocked('unknown-step', {}, currentId);

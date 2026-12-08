@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import * as D from './deliver-check.mjs';
 import { git, gitRepo, put, commitAll, roundRepo, scenario, runCli } from './test-fixtures.mjs';
-import { here, head, s7, devkitRepo, state, open } from './deliver-check-fixtures.mjs';
+import { here, head, s7, devkitRepo, state, open, mergeReady, prJson, PR_BODY } from './deliver-check-fixtures.mjs';
 import { onArchiveBranch } from './deliver-check-archive-fixtures.mjs';
 import { twoState, SUPPORT } from './delivery-models-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
@@ -53,6 +53,9 @@ function unpushedChange() {
   return { ...t, sha };
 }
 const REFUSED = [{ sha: `a1b2c3d${'0'.repeat(33)}`, lines: LINES }, { sha: `e4f5a6b${'1'.repeat(33)}`, lines: [] }];
+const NAMED = `a1b2c3d (missing ${LINES.join('; ')}), e4f5a6b (missing no line recorded)`;
+const HELD_REASON = `the commit agent refused commit ${NAMED}, and no remote holds it; nothing is pushed`;
+const OFF_REASON = (number) => `auto-merge is on for PR #${number} while the commit agent's refused commit ${NAMED} is held; turn it off so GitHub merges nothing until the owner settles that commit`;
 
 test('push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws', () => {
   const root = featRepo();
@@ -119,7 +122,7 @@ test('push-after-refused-commit T5 a linked worktree reads the common directory,
   assert.deepEqual(D.refusedCommits(wt).map((c) => c.sha), [first, second]);
 });
 
-test('push-after-refused-commit T6 a refused commit is the first row of nextStep: blocked, with why, the first sha and each commit with its missing lines', () => {
+test('push-after-refused-commit T6 a refused commit is the first row of nextStep but for an open pull request\'s auto-merge: blocked, with why, the first sha and each commit with its missing lines', () => {
   const states = {
     'disable-auto-merge': { ship: 'merge', pr: { number: 12, url: 'u', state: 'OPEN', autoMerge: true }, items: { 2: open({ stale: ['x'] }) } },
     verify: { items: { 1: open({ evidence: 'stale' }) } },
@@ -128,9 +131,16 @@ test('push-after-refused-commit T6 a refused commit is the first row of nextStep
   for (const [step, over] of Object.entries(states)) {
     assert.equal(D.nextStep(state(over)).step, step, `${step} without a refused commit`);
     const n = D.nextStep(state({ ...over, refused: REFUSED }));
-    assert.deepEqual([n.step, n.why, n.sha], ['blocked', 'refused-commit', REFUSED[0].sha], step);
+    // refused-commit-auto-merge-on D-1: an open pull request with auto-merge on is turned off first, naming the refused commit.
+    const held = step === 'disable-auto-merge';
+    assert.deepEqual([n.step, n.why, n.sha], [held ? 'disable-auto-merge' : 'blocked', 'refused-commit', REFUSED[0].sha], step);
     assert.deepEqual(n.refused, REFUSED);
-    assert.equal(n.reason, `the commit agent refused commit a1b2c3d (missing ${LINES.join('; ')}), e4f5a6b (missing no line recorded), and no remote holds it; nothing is pushed`);
+    if (held) {
+      assert.equal(n.number, 12);
+      assert.equal(n.reason, OFF_REASON(12));
+    } else {
+      assert.equal(n.reason, HELD_REASON);
+    }
   }
 });
 
@@ -258,7 +268,7 @@ test('push-after-refused-commit T14 ship-change stops on the refused commit, and
     assert.ok(before.endsWith(FALLBACK_SENTENCE), 'the fallback sentence closes the line');
     const old = before.slice(0, -FALLBACK_SENTENCE.length);
     assert.match(old, CITED, 'the push-after-refused-commit citation still closes the old sentence');
-    assert.ok(old.replace(CITED, '').endsWith('a call that finds a line missing after its own commit pushes nothing and amends nothing. That call also writes the marker `<git common dir>/devkit-refused/<full sha>`, one missing line per line; while that commit is reachable from the branch the loop judges and from no remote-tracking ref, `deliver-check` answers `blocked` with `why` `refused-commit` ahead of every other step and `/devkit change` ends the run blocked naming the commit. The loop never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes the marker'));
+    assert.ok(old.replace(CITED, '').endsWith('a call that finds a line missing after its own commit pushes nothing and amends nothing. That call also writes the marker `<git common dir>/devkit-refused/<full sha>`, one missing line per line; while that commit is reachable from the branch the loop judges and from no remote-tracking ref, `deliver-check` answers `blocked` with `why` `refused-commit` ahead of every other step but one: while the pull request it judges is open with auto-merge on, it first answers `disable-auto-merge`, and `/devkit change` ends the run blocked naming the commit. The loop never amends, resets or deletes the marker: the owner rewrites the commit, pushes it by hand or deletes the marker'));
   }
 });
 
@@ -487,4 +497,87 @@ test('refused-marker-unwritable T11 ADR 0048 is amended: its header names the re
     assert.ok(folded.includes(`- Negative (known limit): ${form === 'slug' ? limit : limit.replace('ADR [refused-marker-unwritable]', 'ADR 9999')}`), `${form}: the reworded known limit`);
   }
   }
+});
+
+// refused-commit-auto-merge-on (design D-1, D-2): while a refused commit is held, the pull request the checker judges (the change's, or the
+// archive's after the merge) that is open with auto-merge on is turned off first; everything else keeps the hold. Layer: nextStep (pure).
+// Suite: this file.
+const OFF = { why: 'refused-commit', sha: REFUSED[0].sha, refused: REFUSED };
+const offOf = (n) => ({ step: n.step, number: n.number, why: n.why, sha: n.sha, refused: n.refused });
+const isHeld = (n, label) => {
+  assert.deepEqual([n.step, n.why, n.sha, n.number], ['blocked', 'refused-commit', REFUSED[0].sha, undefined], label);
+  assert.deepEqual(n.refused, REFUSED, label);
+  assert.equal(n.reason, HELD_REASON, label);
+};
+
+test('refused-commit-auto-merge-on R-1 a held refused commit and the change pull request open with auto-merge on give disable-auto-merge with its number and the hold\'s fields', () => {
+  const over = { ship: 'merge', pr: { number: 12, url: 'u', state: 'OPEN', autoMerge: true } };
+  assert.notEqual(D.nextStep(state(over)).step, 'disable-auto-merge', 'the contract is met: no other disable-auto-merge row fires');
+  const n = D.nextStep(state({ ...over, refused: REFUSED }));
+  assert.deepEqual(offOf(n), { step: 'disable-auto-merge', number: 12, ...OFF });
+  assert.ok(n.reason.includes('refused commit a1b2c3d'), n.reason);
+  assert.equal(n.reason, OFF_REASON(12));
+});
+
+test('refused-commit-auto-merge-on R-2 a held refused commit with auto-merge off, or with no pull request, stays blocked as before', () => {
+  isHeld(D.nextStep(state({ ship: 'merge', pr: { number: 12, url: 'u', state: 'OPEN', autoMerge: false }, refused: REFUSED })), 'auto-merge off');
+  isHeld(D.nextStep(state({ ship: 'merge', pr: null, refused: REFUSED })), 'no pull request');
+});
+
+test('refused-commit-auto-merge-on R-3 a pull request that is not open, or whose auto-merge was not read, gives no disable-auto-merge', () => {
+  for (const prState of ['MERGED', 'CLOSED']) {
+    isHeld(D.nextStep(state({ ship: 'merge', pr: { number: 12, url: 'u', state: prState, autoMerge: true }, refused: REFUSED })), prState);
+  }
+  isHeld(D.nextStep(state({ ship: 'pr', pr: { number: 12, url: 'u', state: 'OPEN' }, refused: REFUSED })), 'no autoMerge key (pr mode)');
+});
+
+test('refused-commit-auto-merge-on R-4 in a train project the refused rule answers before T1, with the refused reason', () => {
+  const over = { ship: 'merge', train: { suite: 'npm test' }, pr: { number: 12, url: 'u', state: 'OPEN', autoMerge: true } };
+  assert.match(D.nextStep(state(over)).reason, /delivery train/, 'T1 without a refused commit');
+  const n = D.nextStep(state({ ...over, refused: REFUSED }));
+  assert.deepEqual(offOf(n), { step: 'disable-auto-merge', number: 12, ...OFF });
+  assert.ok(n.reason.includes('refused commit'), n.reason);
+  assert.doesNotMatch(n.reason, /delivery train/);
+});
+
+test('refused-commit-auto-merge-on R-5 after the merge the archive pull request is the one judged: open with auto-merge on it is turned off, off or absent it stays blocked', () => {
+  const t = onArchiveBranch();
+  const s = t.state();
+  const merged = { ...s.pr, number: 12, state: 'MERGED', autoMerge: true };
+  const withArchivePr = (pr) => ({ ...s, pr: merged, archive: { ...s.archive, pr }, refused: REFUSED });
+  const n = D.nextStep(withArchivePr({ number: 13, state: 'OPEN', autoMerge: true }));
+  assert.deepEqual(offOf(n), { step: 'disable-auto-merge', number: 13, ...OFF });
+  assert.equal(n.reason, OFF_REASON(13));
+  isHeld(D.nextStep(withArchivePr({ number: 13, state: 'OPEN', autoMerge: false })), 'archive auto-merge off');
+  isHeld(D.nextStep(withArchivePr(null)), 'no archive pull request');
+});
+
+test('refused-commit-auto-merge-on R-6 collected: a refused commit above the pushed head of a merge-mode change whose pull request has auto-merge on gives disable-auto-merge, then blocked once it is off, and the marker is left as it was', () => {
+  const t = mergeReady();
+  const pushedHead = head(t.root);
+  pushed(t.root, 'feat');
+  const sha = commit(t.root, 'work');
+  const path = mark(t.root, sha);
+  const bytes = readFileSync(path);
+  const nextWith = (autoMergeRequest) => {
+    t.gh.set('pr-view', { stdout: prJson({ headRefOid: pushedHead, body: PR_BODY, autoMergeRequest }) });
+    return D.nextStep(D.collectState(t.root, 'feat', { env: t.env }));
+  };
+  const on = nextWith({ enabledAt: '2026-12-07T00:00:00Z' });
+  assert.deepEqual([on.step, on.number, on.why, on.sha], ['disable-auto-merge', 12, 'refused-commit', sha]);
+  assert.ok(on.reason.includes(`refused commit ${s7(sha)}`), on.reason);
+  const off = nextWith(null);
+  assert.deepEqual([off.step, off.why, off.sha], ['blocked', 'refused-commit', sha]);
+  assert.deepEqual(readFileSync(path), bytes, 'the marker holds the same bytes');
+});
+
+// refused-commit-auto-merge-on D-5. Invariant: the session's row and the flow page say why auto-merge went off while a refused commit is held.
+// Layer: the Markdown. Suite: this file.
+test('refused-commit-auto-merge-on R-8 the ship-change disable-auto-merge row, the merge-mode Steps bullet and a Troubleshooting row name the refused commit', () => {
+  const row = repoFile('plugins/openspec/skills/ship-change/SKILL.md').split('\n').find((l) => l.startsWith('| `disable-auto-merge` |')) ?? '';
+  assert.ok(row.includes('After the merge `next.number` is the archive PR. With `next.why` `refused-commit` it was on while a commit `devkit-core:commit-and-pr` refused (`next.sha`) is held: turn it off, then continue; the next pass stops blocked on that commit.'), row);
+  assert.ok(row.includes('`gh pr merge <next.number> --disable-auto`'), 'the row keeps its command');
+  const flow = repoFile('docs/openspec-flow.md');
+  assert.ok(flow.includes('- **Steps** (`next.step`, merge mode only): `disable-auto-merge` (auto-merge is on and an item is no longer met, or a refused commit is held (`why` `refused-commit`); ahead of every stop and of `push`);'), 'the Steps bullet');
+  assert.ok(flow.split('\n## Troubleshooting')[1]?.includes('\n| `/devkit change` turned auto-merge off on a pull request, then ended blocked on a refused commit | The commit agent refused a commit that no remote holds, and the pull request had auto-merge on (ADR 0048) | Rewrite the commit, push it by hand or delete its marker; in `merge` mode the loop enables auto-merge again at 8/8, otherwise enable it again yourself |\n'), 'the Troubleshooting row');
 });

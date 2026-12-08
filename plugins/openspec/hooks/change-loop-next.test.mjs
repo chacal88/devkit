@@ -570,6 +570,25 @@ test('push-after-refused-commit T18 a refused commit under an override of the de
   assert.deepEqual(shape(build(rowOf('blocked'))), ['end', 'blocked', 'pr-problem', 2]);
 });
 
+// refused-commit-auto-merge-on D-3. Invariant: a delivery row that turns off auto-merge because a refused commit is held goes to the session
+// ahead of a test stage; a disable-auto-merge row without that why keeps its place behind it. Layer: `decide`. Suite: this file.
+const UNIT_TESTS = { unit: 'npm test', coverage: { command: null, target: null } };
+const unitRun = (row, facts = {}) => run({ rep: buildRep({ next: nextOf(FLOWS.devkit, 'unit-tests', 'no-file', { stage: 'unit-tests' }) }), facts: { row, tests: UNIT_TESTS, ...facts } });
+
+test('refused-commit-auto-merge-on L-1 a disable-auto-merge row held by a refused commit goes to the session ahead of a unit-tests stage, a place and the check of a merge', () => {
+  const row = () => rowOf('disable-auto-merge', { number: 12, why: 'refused-commit', sha: REFUSED_SHA });
+  const cases = { 'unit-tests': {}, 'take-place': { place: { taken: false, held: 0, places: 2, machine: 'm' } }, 'merge-check': pmvFacts() };
+  for (const [label, facts] of Object.entries(cases)) {
+    const a = unitRun(row(), facts);
+    assert.deepEqual([a.kind, a.step, a.stage, a.detail?.number, exitCodeOf(a)], ['session', 'disable-auto-merge', 'delivery', 12, 0], label);
+  }
+});
+
+test('refused-commit-auto-merge-on L-2 a disable-auto-merge row with no why keeps its place behind a unit-tests stage', () => {
+  const a = unitRun(rowOf('disable-auto-merge', { number: 12 }));
+  assert.deepEqual([a.kind, a.step, a.stage], ['agent', 'unit-tests', 'unit-tests']);
+});
+
 test('change-loop decide: B15 an archived change at the delivery checker ends archived', () => {
   const rep = { ...reportOf(FLOWS.devkit, { end: endOf('archived', null, 'archived') }), stages: [] };
   const a = run({ report: rep, facts: { archiving: true, row: rowOf('archived') } });
