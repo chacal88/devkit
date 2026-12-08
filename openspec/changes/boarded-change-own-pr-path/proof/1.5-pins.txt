@@ -1,0 +1,4 @@
+pass 26.3s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 127.6s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+suite: 2 files, 164 tests, 164 pass, 0 fail, 127.6s, concurrency 3
+exit 0
