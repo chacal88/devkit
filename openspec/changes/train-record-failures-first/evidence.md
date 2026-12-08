@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=78225daae4540ab6f22141a9bdc084d2f6bdc9ec -->
-Commit: 78225daae4540ab6f22141a9bdc084d2f6bdc9ec
+<!-- devkit-stage evidence result=passed attempt=1 commit=cd3d1b7d5a3741e01d94f0bb8a3c0c70c3b7c0ca -->
+Commit: cd3d1b7d5a3741e01d94f0bb8a3c0c70c3b7c0ca
 
 # Evidence
 
@@ -11,7 +11,7 @@ Change: `train-record-failures-first`. The test runs of the gates were made earl
 |---|---|---|
 | 1.2 | `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart-failures.test.mjs` | pass: red at the base as planned, 5 fail and 27 pass (`suite: 1 files, 32 tests, 27 pass, 5 fail, 125.7s, concurrency 10`, `FAIL 125.7s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs`); failing: AC-1 LEFT, AC-1 leaver tail, AC-1 update, AC-2 pass anywhere, AC-3 last 80 lines; AC-4 passes at the base; in `proof/red-base.txt` |
 | 1.3 | `env TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart-failures.test.mjs` | pass: green with the filter, `suite: 1 files, 32 tests, 32 pass, 0 fail, 129.2s, concurrency 10`, in `proof/green-file.txt` |
-| 1.4 | `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py` | pass: part 1 ran as `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct`; 13 selected files (`delivery-train-after-citations`, `delivery-train-after-real-run`, `delivery-train-after`, `delivery-train-archives`, `delivery-train-depart-failures`, `delivery-train-depart`, `delivery-train-next`, `git-seam`, `guard`, `test-suite`, `test-tmp`, `train-head`, `unnumbered-adr-citations`, all under `plugins/openspec/hooks/`, each by `train-loop.mjs` or by the new test file); `suite: 13 files, 789 tests, 789 pass, 0 fail, 178.6s, concurrency 10`; the `selected` lines are in `proof/gate-direct.txt`; part 2 is the next row |
+| 1.4 | `node scripts/test-suite.mjs --own-files --direct` | pass: part 1 ran as `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files --direct`; 13 selected files (`delivery-train-after-citations`, `delivery-train-after-real-run`, `delivery-train-after`, `delivery-train-archives`, `delivery-train-depart-failures`, `delivery-train-depart`, `delivery-train-next`, `git-seam`, `guard`, `test-suite`, `test-tmp`, `train-head`, `unnumbered-adr-citations`, all under `plugins/openspec/hooks/`, each by `train-loop.mjs` or by the new test file); `suite: 13 files, 789 tests, 789 pass, 0 fail, 178.6s, concurrency 10`; the `selected` lines are in `proof/gate-direct.txt`; part 2 is the next row |
 | 1.4 | `python3 scripts/check.py` | pass: `all checks passed` (run again for this file at the head above) |
 | 2.3 | `node scripts/test-suite.mjs --own-files` | pass: ran as `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --own-files` on the merge with `origin/main` `7545feec`; 17 selected files (the 13 of the direct gate plus `review-round`, `refused-commit`, `status-line`, `train-head-gate`, chosen by `docs/openspec-flow.md` or `train-loop.mjs`); `suite: 17 files, 1223 tests, 1223 pass, 0 fail, 189.8s, concurrency 10`; the `selected` lines are in `proof/gate-own-files.txt` |
 | 2.3 | `python3 scripts/check.py` | pass: `all checks passed` (run for this file) |
