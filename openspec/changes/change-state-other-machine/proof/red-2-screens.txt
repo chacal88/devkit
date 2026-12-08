@@ -1,0 +1,13 @@
+# <claude-bin> plugin test /var/tmp/ds/red-panel-screens/panel (a copy of red-wt2/plugins/panel keeping screens.test.tsx only) at a272fc01797ba825161e56bfa8b87b550fa9271c
+# test files copied from branch head 38eb0041ca82d77d9181cebce1d02623a254d58f
+ 191 pass
+ 6 fail
+Ran 197 tests across 1 file. [0.42s]
+(fail) change-state-other-machine AC-5 a line on another machine with a state reads open on it, then its stage and who acts, with the stage count, the marks and the time, in both languages [1.23ms]
+(fail) change-state-other-machine AC-5 AC-6 a line on another machine waiting for the owner has the accent and the tint, and the Now box, the counts and the owes line do not count it [0.60ms]
+(fail) change-state-other-machine AC-5 a line on a machine with no name and a state reads open on another machine first [0.65ms]
+(fail) change-state-other-machine AC-5 a line on another machine draws its row's state only, never the pane's states map [0.34ms]
+(fail) change-state-other-machine AC-5 the real board of D-10 draws the remote cards of aaa and zzz from avel's answer [0.31ms]
+(fail) change-state-other-machine AC-5 AC-6 an outside row on avell waiting for the owner draws its state, and the owes line counts it among the agents [0.18ms]
+# failing tests are S1 to S5 and S7, as the design's table plans
+# exit 1

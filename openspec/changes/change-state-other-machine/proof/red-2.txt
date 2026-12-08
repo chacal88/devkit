@@ -1,0 +1,12 @@
+# red run 2.2 (same scratch worktree; claude plugin test plugins/panel)
+(fail) change-state-other-machine AC-5 AC-6 the pane draws a remote row's state without a state read, no press, and the Now box and the band count nothing waiting [32.94ms]
+(fail) change-state-other-machine AC-5 the pane draws an outside row on avell from its state with no state read and no press [23.60ms]
+(fail) change-state-other-machine AC-5 a line on another machine with a state reads open on it, then its stage and who acts, with the stage count, the marks and the time, in both languages [0.30ms]
+(fail) change-state-other-machine AC-5 AC-6 a line on another machine waiting for the owner has the accent and the tint, and the Now box, the counts and the owes line do not count it [0.25ms]
+(fail) change-state-other-machine AC-5 a line on a machine with no name and a state reads open on another machine first [0.24ms]
+(fail) change-state-other-machine AC-5 a line on another machine draws its row's state only, never the pane's states map [0.24ms]
+(fail) change-state-other-machine AC-5 AC-6 an outside row on avell waiting for the owner draws its state, and the owes line counts it among the agents [0.16ms]
+ 462 pass
+ 7 fail
+Ran 469 tests across 3 files. [5.35s]
+# exit 1

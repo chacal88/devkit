@@ -19,10 +19,10 @@ catches it before a change boards.
 
 ## What Changes
 
-- `docs/conventions.md`: a new `## Tests` section placed right after `## Content` (the last section on
-  `main` at `39107512`), holding one paragraph that states both rules of the acceptance criteria. If a
-  merge of the base brings a `## Tests` section first (a sibling change may add one), the paragraph
-  joins that section instead and no second `## Tests` heading is added.
+- `docs/conventions.md`: one bullet, the last of the `## Tests` section that the base brought (at
+  `03fa3004`; the section follows `## Content`), stating both rules of the acceptance criteria. The
+  plan first placed its own `## Tests` section after `## Content`; the merge of the base superseded
+  that, so the section is the base's and appears once.
 - No script, no test file, no `scripts/test-map.json` entry, no pack, no hook: no behaviour changes.
 
 ## Acceptance criteria

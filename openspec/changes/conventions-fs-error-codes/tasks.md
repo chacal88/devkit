@@ -20,7 +20,8 @@ Change: `conventions-fs-error-codes` · Date: 2026-12-08 · Owner: Kaue (chacal8
   `Linux`, `macOS`, `error code`, `effect`, `file permissions`, `one-file Mac run`,
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>` and `boards`. It names no test, train,
   change, ADR number or date (the `## Content` rule of the same file: no history), and no personal path.
-- H-2 The join. If a merge of the base brings a `## Tests` section before this change is delivered (a
+- H-2 The join (applied: the base at `03fa3004` brought the section, so the paragraph is the last
+  bullet of the base's `## Tests` section and this change adds no heading). If a merge of the base brings a `## Tests` section before this change is delivered (a
   sibling change may add one), the paragraph becomes the last paragraph of that section, its own
   heading goes, and `## Tests` appears once. The merge commit edits `proposal.md` (What Changes) and
   this file in the same commit when the section's place moves (CLAUDE.md working rule on a merge that

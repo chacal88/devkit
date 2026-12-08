@@ -1313,12 +1313,12 @@ test('round-29 AC-4 an open change no roadmap lists is under "Outside the roadma
   assert.ok(!rowsOf(out).some((r) => /^loose .*· roadmap /.test(r)), out);
 });
 
-test('round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its fields (guard of today, passes on the base)', () => {
+test('round-29 AC-4 a change no roadmap lists stays outside, and status --json keeps its four fields and adds state', () => {
   const root = openOnAlpha();
   const json = jsonOf(cmd(root, ['status', '--json', ...FLAGS]).stdout);
   assert.deepEqual(Object.keys(json), ['version', 'machine', 'changes']);
   assert.deepEqual(json.changes.map((c) => c.id).sort(), ['a1', 'd1', 'loose']);
-  assert.ok(json.changes.every((c) => JSON.stringify(Object.keys(c)) === JSON.stringify(['id', 'where', 'icon', 'waitsForPlace'])));
+  assert.ok(json.changes.every((c) => JSON.stringify(Object.keys(c)) === JSON.stringify(['id', 'where', 'icon', 'waitsForPlace', 'state'])));
   const outside = statusOf(root);
   assert.match(outside.slice(outside.indexOf('Outside the roadmap')), /loose +not on the roadmap: /);
 });
@@ -1521,6 +1521,31 @@ test('roadmap-named-nits AC-2 R1 stateEntries reads each run file once per call 
   const one = call({ id: 'a2' });
   assert.deepEqual(one.entries.map((e) => e.change), ['a2']);
   assert.deepEqual(one.counts, { [defaultFile]: 1, [alphaRun]: 1 }, `reads per run file: ${JSON.stringify(one.counts)}`);
+});
+test('change-state-other-machine stateEntries with ids gives the entries of those ids in that order, reading each run file once, and throws when one of them cannot be read', () => {
+  const root = twoRoadmaps();
+  const defaultFile = RUN.runFilePath(root);
+  const alphaRun = RUN.runFilePath(root, 'alpha');
+  writeRunAt(defaultFile, declaredTwo('d1', 'd2', 'blocked', 'tests-red', (n) => ({ phase: String(n) })));
+  writeRunAt(alphaRun, declaredTwo('a1', 'a2', 'waiting-for-owner', 'waiting-pr-decision', () => ({ gate: 'decision' })));
+  const call = (opts) => {
+    let entries;
+    const counts = countReads([defaultFile, alphaRun], () => { entries = CHANGE.stateEntries(root, { lang: 'en', env: cleanEnvLoop, gh: OFFLINE, ...opts }); });
+    return { entries, counts };
+  };
+  const listing = call({});
+  const picked = call({ ids: ['d1', 'a2'] });
+  assert.deepEqual(picked.entries.map((e) => [e.change, e.state, e.reason.code]), [['d1', 'blocked', 'tests-red'], ['a2', 'waiting-for-owner', 'waiting-pr-decision']], 'the entries of those ids, in that order');
+  assert.deepEqual(picked.entries[0], call({ id: 'd1' }).entries[0], 'each entry is the one id gives');
+  assert.deepEqual(picked.entries[1], call({ id: 'a2' }).entries[0], 'each entry is the one id gives');
+  assert.deepEqual(picked.counts, { [defaultFile]: 1, [alphaRun]: 1 }, `reads per run file: ${JSON.stringify(picked.counts)}`);
+  assert.deepEqual(call({ ids: [] }).entries, []);
+  assert.throws(() => call({ ids: ['d1', 'nope'] }), /no change named nope/);
+  assert.deepEqual(call({ id: 'a2', ids: ['d1'] }).entries.map((e) => e.change), ['a2'], 'id wins over ids');
+  // No ids and no id: the listing as before, the other callers unchanged.
+  assert.deepEqual(listing.entries.map((e) => e.change), ['a1', 'a2', 'd1', 'd2']);
+  assert.deepEqual(call({ ids: null }).entries, listing.entries);
+  assert.deepEqual(call({ ids: ['a1', 'a2', 'd1', 'd2'] }).entries, listing.entries, 'the listing\'s own ids give the listing\'s entries');
 });
 test('roadmap-named-nits AC-2 R2 runFileOfChange reads no run file with an index and reads them as before without one', () => {
   const root = twoRoadmaps();
