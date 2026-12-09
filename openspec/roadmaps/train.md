@@ -217,3 +217,6 @@ No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no
 
 ## Round 100: follow-ups of test-map-document-keys
 - [ ] test-map-documents-scanner (after: test-map-document-keys) — declared by the retro of test-map-document-keys (2026-12-09): adding or moving a test file does not run the document-key check; `scripts/test-map.json` lists `plugins/openspec/hooks/test-map-documents.test.mjs` under `scanners`. Test: the map's scanner list names it, red when dropped.
+
+## Round 101: follow-ups of refused-commit-auto-merge-pr-mode
+- [ ] refused-commit-auto-merge-one-scan (after: refused-commit-auto-merge-pr-mode) — declared by the retro of refused-commit-auto-merge-pr-mode (2026-12-09): the post-merge narrowing of two-prs runs refusedCommits' git scan a second time; one scan feeds both. Test: call count of the scan is one per run.
