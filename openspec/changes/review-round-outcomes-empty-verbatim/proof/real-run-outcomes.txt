@@ -17,3 +17,5 @@ then a blank line, then the line: ### Summary
 then this line, verbatim, as the last line of the file:
 - 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: none
 has-block: true
+case W (whitespace-only sections, round 1 review F1) exit=0
+has-block: false
