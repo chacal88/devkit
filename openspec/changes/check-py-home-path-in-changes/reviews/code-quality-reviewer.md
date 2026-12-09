@@ -1,13 +1,14 @@
-Verdict: approved
-Commit: 35d3ec5919b0edca2cd710f5ac4e7dc6e3f534a6
+Verdict: rejected
+Commit: c535683d716a25c3376c13f3a5d54040ce7d433a
 
 ## Quality review — check-py-home-path-in-changes (round 1)
 
 ### Findings
-- [praise] plugins/openspec/hooks/check-home-path.test.mjs:18 — Fixtures build every refused form from one NAME constant, so the test file passes its own check; each variant (mac, linux, two Windows forms) and each pass case has a test, and proof/red.txt shows one mutation per guard (call, name class, archive skip).
-- [nit] scripts/check.py:41 — HOME_PATH is case-sensitive and unanchored: /users/<name> (macOS is case-insensitive) is missed, and a mid-path match such as a URL segment /home/x would be refused. Acceptable for a first guard; consider re.I or a leading boundary if false results appear.
-- [nit] scripts/check.py:446 — parts[0] == 'archive' skips only the top-level archive folder, as intended and tested (archive-notes is read); the file is read whole and decoded with errors=replace, so binary files cannot crash it.
+- [important] openspec/changes/check-py-home-path-in-changes/reviews/code-quality-reviewer.md:8 — At HEAD python3 scripts/check.py exits 1: the previous round's committed verdict file holds a mid-path /home/ plus one letter fragment in its nit text, so the new check refuses the change's own file (contradicts the 'all checks passed' claim). Stage 3 overwrites that file; it must not repeat the literal.
+- [nit] scripts/check.py:41 — HOME_PATH is case-sensitive and unanchored: a lowercase users folder (macOS is case-insensitive) is missed, and a mid-path segment (as F1 shows) is refused. Consider re.I and a leading boundary.
+- [praise] plugins/openspec/hooks/check-home-path.test.mjs:18 — Fixtures build every refused form from one NAME constant so the test file passes its own check; each variant and pass case (written forms, undecodable bytes, archive, outside folders) has a test, and red.txt shows mutations.
+- [praise] scripts/check.py:443 — check_changes_home_path reads bytes and decodes with errors=replace, skips top-level archive and SKIP_DIRS, reports file:line; no traceback on binary files.
 
 
 ### Summary
-- 2 findings (0 blocking, 0 important, 2 nit) + 1 praise; open: F2, F3; fixed: none; refuted: none
+- 2 findings (0 blocking, 1 important, 1 nit) + 2 praise; open: F1, F2; fixed: none; refuted: none
