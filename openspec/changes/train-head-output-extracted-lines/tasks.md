@@ -48,9 +48,9 @@ Change: `train-head-output-extracted-lines` · Date: 2026-12-08 · Owner: the re
 
 ## 2. Validation and the evidence gate (phase 2)
 
-- [ ] 2.1 Run `openspec validate train-head-output-extracted-lines --type change --strict` and `claude plugin validate .`. Check: both exit 0, their output saved as `proof/validate.txt`.
-- [ ] 2.2 Conductor: right before the evidence gate, merge `origin/main` when it moved since the plan base, correcting `proposal.md` and `tasks.md` in the same commit when the merge supersedes a claim they make (a moved line, a renamed helper); when the merge brought a change to an own file (the other session's edits of `train-head.mjs` or `train-head.test.mjs`, R-1), run the checks of 1.2, 1.3 and 1.6 again. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-head-output-extracted-lines --type change --strict` green (AC-1, AC-2, AC-3, AC-4). This is the evidence gate, run after 2.2; the selective part's `selected` and `suite:` lines saved as `proof/gate-2-own-files.txt`, its own `pass` row in `evidence.md`; `grep -rlF "$HOME" openspec/changes/train-head-output-extracted-lines/proof/` prints nothing.
+- [x] 2.1 Run `openspec validate train-head-output-extracted-lines --type change --strict` and `claude plugin validate .`. Check: both exit 0, their output saved as `proof/validate.txt`.
+- [x] 2.2 Conductor: right before the evidence gate, merge `origin/main` when it moved since the plan base, correcting `proposal.md` and `tasks.md` in the same commit when the merge supersedes a claim they make (a moved line, a renamed helper); when the merge brought a change to an own file (the other session's edits of `train-head.mjs` or `train-head.test.mjs`, R-1), run the checks of 1.2, 1.3 and 1.6 again. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate train-head-output-extracted-lines --type change --strict` green (AC-1, AC-2, AC-3, AC-4). This is the evidence gate, run after 2.2; the selective part's `selected` and `suite:` lines saved as `proof/gate-2-own-files.txt`, its own `pass` row in `evidence.md`; `grep -rlF "$HOME" openspec/changes/train-head-output-extracted-lines/proof/` prints nothing.
 
 ## Workflow follow-up
 
