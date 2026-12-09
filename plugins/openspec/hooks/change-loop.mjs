@@ -1161,6 +1161,10 @@ const detailOf = (next) => {
   const { actor, agent, askable, blockedState, ...rest } = next; // eslint-disable-line no-unused-vars
   return rest;
 };
+// refused-commit-auto-merge-budget D-1: the one action the token budget's hold lets through at the cap: the session step that turns
+// off the auto-merge of a pull request while a refused commit is held (refused-commit-auto-merge-on D-3), so GitHub merges nothing while
+// the run waits. Every other hand-off and session step is held as before.
+export const passesBudgetHold = (action) => action?.kind === 'session' && action.step === 'disable-auto-merge' && action.detail?.why === 'refused-commit';
 
 // helper-conductor D-37 (b): whether a task's text names a check that reads a commit or a range ending at HEAD, which the implementer
 // (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
@@ -1394,10 +1398,11 @@ export function decide(facts) {
     return action;
   };
   // The token budget (change-budget D-4): at or above the cap, a hand-off or a session step becomes an end waiting for the owner,
-  // after `guard`, so a no-progress or not-delivered end still comes first. A spend that could not be read holds nothing.
+  // after `guard`, so a no-progress or not-delivered end still comes first. The one exception is the session step `disable-auto-merge`
+  // of a held refused commit (`passesBudgetHold`, refused-commit-auto-merge-budget D-1). A spend that could not be read holds nothing.
   const hold = (action) => {
     const b = facts.budget;
-    if (!b || b.spent === null || b.spent < b.cap || (action.kind !== 'agent' && action.kind !== 'session')) return action;
+    if (!b || b.spent === null || b.spent < b.cap || (action.kind !== 'agent' && action.kind !== 'session') || passesBudgetHold(action)) return action;
     return waiting('waiting-for-owner', 'waiting-budget', action.stage, { spent: b.spent, cap: b.cap, file: b.file },
       { held: { kind: action.kind, stage: action.stage, step: action.step ?? null, agent: action.agent ?? null } });
   };
