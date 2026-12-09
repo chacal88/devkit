@@ -45,3 +45,26 @@ None.
 
 ## Next
 Ready to ship.
+
+# Review: test-map-document-keys, round 1
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 1809ceb |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 1809ceb |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Stale-only re-review after a merge of main and the nested-limit fix 97489d5e; no finding needed verification.
+
+## Next
+Ready to ship.
