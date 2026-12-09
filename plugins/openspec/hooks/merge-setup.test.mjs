@@ -530,14 +530,17 @@ test('board-read-fits-pane-limit U6: a failed read is made again and returns the
   assert.deepEqual(a, b);
 });
 
-// board-read-fits-pane-limit U7: AC-3 (times out), a read cut by its timeout is not remembered.
+// board-read-fits-pane-limit U7: AC-3 (times out), a read cut by its timeout is not remembered; the spawner stands in for gh and reports the timeout at once, so no clock is raced (merge-setup-timeout-test-load).
 test('board-read-fits-pane-limit U7: a read cut by its timeout is made again', () => {
-  const { g, root } = readWorld({ stdout: [], sleep: 2000 });
-  const run = M.makeGh(root, g.env, 300);
+  const seen = [];
+  const spawn = (cmd, args, opts) => { seen.push([cmd, args, opts.cwd, opts.timeout]); return { pid: 0, output: [null, '', ''], stdout: '', stderr: '', status: null, signal: 'SIGTERM', error: Object.assign(new Error('spawnSync gh ETIMEDOUT'), { code: 'ETIMEDOUT' }) }; };
+  const run = M.makeGh(here, { ...process.env, PATH: '/nonexistent' }, 300, spawn);
   const [a, b] = M.withReadOnceGh(() => [run(['api', READ_ROUTE]), run(['api', READ_ROUTE])]);
-  assert.equal(g.calls().length, 2);
+  assert.deepEqual(seen, [['gh', ['api', READ_ROUTE], here, 300], ['gh', ['api', READ_ROUTE], here, 300]], 'both calls reach the spawner');
   assert.equal(a.timedOut, true);
   assert.equal(b.timedOut, true);
+  assert.equal(a.status, null);
+  assert.deepEqual(a, b);
 });
 
 // board-read-fits-pane-limit U8: AC-3, the same call later returns what gh returns then, and that answer is remembered.

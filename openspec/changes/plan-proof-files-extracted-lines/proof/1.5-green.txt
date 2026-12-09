@@ -1,0 +1,5 @@
+✔ plan-proof-files-extracted-lines AC-1 T1 change-planner and its copies say a proof file keeps the extracted lines only (2.026209ms)
+ℹ pass 1
+ℹ fail 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+exit 0
