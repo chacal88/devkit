@@ -1,0 +1,15 @@
+# seams S1-S4 at cbadae14c04a52934e495558341da09888067671 (command per block: node scripts/test-suite.mjs plugins/openspec/hooks/release-merge.test.mjs --concurrency=3)
+## S1: in numberRelease, 'given ??' dropped (the branch read alone)
+✖ train-join-passes-train-number R1 join: --train 12 on a detached HEAD ends the item with (train 12)
+✖ train-join-passes-train-number R2 join: --train 12 on the branch train/7 wins over the branch
+suite: 1 files, 105 tests, 103 pass, 2 fail, 50.0s, concurrency 3
+## S2: (branchRead ?? given) in place of (given ?? branchRead)
+✖ train-join-passes-train-number R2 join: --train 12 on the branch train/7 wins over the branch
+suite: 1 files, 105 tests, 104 pass, 1 fail, 49.4s, concurrency 3
+## S3: in parseArgs, the /^\d+$/ test dropped (v === undefined kept)
+✖ train-join-passes-train-number R3 join: --train that is not digits is a usage error that writes nothing
+suite: 1 files, 105 tests, 104 pass, 1 fail, 48.2s, concurrency 3
+## S4: the 'opts.train !== null && !opts.merge' check dropped
+✖ train-join-passes-train-number R4 --train without --merge is a usage error
+suite: 1 files, 105 tests, 104 pass, 1 fail, 50.2s, concurrency 3
+# exit 1 (each run); file restored after each, git diff of release-merge.mjs equal to the phase-1 diff
