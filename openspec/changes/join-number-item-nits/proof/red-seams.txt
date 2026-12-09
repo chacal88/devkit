@@ -1,0 +1,5 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/release-merge.test.mjs --concurrency=3 at e9101ec6a4b2e010b80d14413179ee7ba69d4e99
+# S1: in itemBack of plugins/openspec/hooks/release-merge.mjs, ` || written.id !== id` dropped from line 528 (restored after the run)
+✖ join-number-item-nits N1 join: a record whose join item names another change than the joined one is left as it is by the give-back
+suite: 1 files, 106 tests, 105 pass, 1 fail, 49.2s, concurrency 3
+# exit 1
