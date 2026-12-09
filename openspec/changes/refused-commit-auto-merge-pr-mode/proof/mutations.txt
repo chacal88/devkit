@@ -1,0 +1,87 @@
+# Mutations M1-M8 of design.md, each applied alone to collectState in plugins/openspec/hooks/deliver-check.mjs on top of D-1 (the working tree above fec60ecaf6f0b3b0b9d24a1591ca4a2dbb8ab279),
+# then restored byte for byte (cmp against the D-1 copy before and after each run).
+
+## M1
+- edit: mergeFields: readAutoMerge(refusedEarly),
++ edit: mergeFields: merge || trainOn,
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-pr-mode P-1 a held refused commit and a pr-mode change pull request open with auto-merge on: the pull request is read with the merge fields, the step is disable-auto-merge for PR 12, and the JSON report keeps its keys
+✖ refused-commit-auto-merge-pr-mode P-2 a held refused commit and a pr-mode change pull request with auto-merge off, or closed with auto-merge recorded, stays blocked, read with the merge fields
+✖ refused-commit-auto-merge-pr-mode P-4 two-prs before the merge: a refused commit held on the support branch alone and the change pull request to the base open with auto-merge on give disable-auto-merge with its number
+suite: 2 files, 158 tests, 155 pass, 3 fail, 63.7s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M2
+- edit: ...(readAutoMerge(refused) ? { autoMerge:
++ edit: ...(merge || trainOn ? { autoMerge:
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-pr-mode P-1 a held refused commit and a pr-mode change pull request open with auto-merge on: the pull request is read with the merge fields, the step is disable-auto-merge for PR 12, and the JSON report keeps its keys
+✖ refused-commit-auto-merge-pr-mode P-2 a held refused commit and a pr-mode change pull request with auto-merge off, or closed with auto-merge recorded, stays blocked, read with the merge fields
+✖ refused-commit-auto-merge-pr-mode P-4 two-prs before the merge: a refused commit held on the support branch alone and the change pull request to the base open with auto-merge on give disable-auto-merge with its number
+✖ refused-commit-auto-merge-pr-mode L-4 collected in pr mode: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+suite: 2 files, 158 tests, 154 pass, 4 fail, 62.8s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M3
+- edit: const readAutoMerge = (held) => merge || trainOn || (ship === 'pr' && held.length > 0);
++ edit: const readAutoMerge = (held) => merge || trainOn || held.length > 0;
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-pr-mode P-6 plan mode with a refused commit held keeps today's read: today's fields, no auto-merge in the state, and blocked
+suite: 2 files, 158 tests, 157 pass, 1 fail, 63.3s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M4
+- edit: const refusedEarly = refusedCommits(root, ['HEAD', ...(two ? [`refs/heads/${id}-${testBranch}`] : [])]);
++ edit: const refusedEarly = refusedCommits(root, ['HEAD']);
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused
+✖ refused-commit-auto-merge-pr-mode P-4 two-prs before the merge: a refused commit held on the support branch alone and the change pull request to the base open with auto-merge on give disable-auto-merge with its number
+suite: 2 files, 158 tests, 156 pass, 2 fail, 63.4s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M5
+- edit: const refused = two && postMerge && refusedEarly.length ? refusedCommits(root, ['HEAD']) : refusedEarly;
++ edit: const refused = refusedEarly;
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-pr-mode P-5 two-prs after the merge: a refused commit held on the support branch alone holds nothing and adds no auto-merge to the state
+suite: 2 files, 158 tests, 157 pass, 1 fail, 63.4s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M6
+- edit: const readAutoMerge = (held) => merge || trainOn || (ship === 'pr' && held.length > 0);
++ edit: const readAutoMerge = () => merge || trainOn || ship === 'pr';
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-pr-mode P-3 with no refused commit held a pr-mode change pull request is read with today's fields, its state has no auto-merge, and its answer and report do not depend on auto-merge
+✖ refused-commit-auto-merge-pr-mode P-5 two-prs after the merge: a refused commit held on the support branch alone holds nothing and adds no auto-merge to the state
+suite: 2 files, 158 tests, 156 pass, 2 fail, 61.7s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M7
+- edit: const readAutoMerge = (held) => merge || trainOn || (ship === 'pr' && held.length > 0);
++ edit: const readAutoMerge = (held) => trainOn || (ship === 'pr' && held.length > 0);
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-on R-6 collected: a refused commit above the pushed head of a merge-mode change whose pull request has auto-merge on gives disable-auto-merge, then blocked once it is off, and the marker is left as it was
+✖ refused-commit-auto-merge-pr-mode P-7 merge mode asks the merge fields and gives the same pull request keys with and without a refused commit held
+✖ refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+suite: 2 files, 158 tests, 155 pass, 3 fail, 62.8s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+## M8
+- edit: const readAutoMerge = (held) => merge || trainOn || (ship === 'pr' && held.length > 0);
++ edit: const readAutoMerge = (held) => merge || (ship === 'pr' && held.length > 0);
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/delivery-train-boarding.test.mjs
+✖ delivery-train P3 T1: auto-merge found on a change of a train project is disabled first, in trunk-auto and in trunk
+✖ delivery-train draft T1: a draft change with every item met gets draft-pr with its number, and no gh write
+✖ delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today's
+suite: 1 files, 92 tests, 89 pass, 3 fail, 53.5s, concurrency 3
+# exit 1
+# restored: cmp identical to D-1
+
+# Afterwards git diff plugins/openspec/hooks/deliver-check.mjs is the one task 1.2 left (cmp identical to the D-1 copy).

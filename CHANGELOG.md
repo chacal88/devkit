@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.76.18 — The review round writes each agent's prompt to a file on the agents path
+
+- **devkit-core** 0.20.21: on the `agents` path of `review-change`, `review-round.mjs stage1` and `review-round.mjs
+  outcomes`, given the round's `answerDir`, write each job's prompt to `<answerDir>/<reviewer>.stage1.prompt.md` or
+  `<answerDir>/<reviewer>.stage3.prompt.md`, byte for byte, and print its path as the job's `promptFile`;
+  `outcomes` takes `answerDir` and refuses a relative one as `stage1` does. The skill now hands each reviewer and
+  each writer the line `Read this file and follow it exactly: <promptFile>` instead of a prompt copied by hand, so
+  no retyped word reaches a verdict file. Without `answerDir` both commands print and write what they did before.
+- Repository: `review-round.test.mjs` adds five tests (the stage-1 and stage-3 files equal the printed prompts, no
+  file without `answerDir`, the relative folder refused on `outcomes`, the skill's text); `docs/openspec-flow.md`
+  names the prompt files.
+
+## 0.76.17 — the train's own-commit rule refuses a train-numbered item over a record with no number
+
+- **devkit-openspec** 0.70.12: the train's own-commit rule (`deliver-check.mjs`) no longer reads a train record whose
+  file name holds no digits as train 0: over such a record, a join's `- Number:` item that names a train is
+  refused, where `Number(null)` accepted an item ending ` (train 0)`. An item with no train suffix is accepted
+  as before, and a train's pull request check, whose record is always `openspec/trains/<n>.md`, judges as
+  before.
+- Repository: a named test pins the join's give-back guard (a numbered record whose join item names another
+  change is left as it is) in `release-merge.test.mjs`, and one pins the null case in
+  `delivery-train-after-citations.test.mjs`.
+
+## 0.76.16 — a refused commit held in pr mode turns off the auto-merge of the change pull request too
+
+- **devkit-openspec** 0.70.11: in `pr` mode without a delivery train, while a commit the `commit-and-pr` agent
+  refused is held on the branch `deliver-check` judges, the checker reads the change pull request's
+  auto-merge, as it already did in `merge` mode and with a train: open with auto-merge on, it gives
+  `disable-auto-merge` with that pull request's number, naming the refused commit, and once it is off it
+  answers `blocked` with `why` `refused-commit` as before. With no refused commit held, a `pr`-mode
+  change asks GitHub for the same fields as before; `plan` mode, `merge` mode and a train project read
+  and answer as before, and the JSON report of a `pr`-mode change gains no field. No new step name, and
+  `deliver-check.mjs` imports no new file.
+- Repository: tests in `refused-commit.test.mjs` and `change-loop-next.test.mjs`.
+
 ## 0.76.15 — The planner recounts every figure it states about a file from the planned diff
 
 - **devkit-core** 0.20.20: the `change-planner` agent recomputes from the planned diff, before the plan goes to

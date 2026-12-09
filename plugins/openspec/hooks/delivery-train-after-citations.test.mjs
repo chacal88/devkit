@@ -1133,3 +1133,18 @@ test('train-join-number-item T38: releaseOnlyEdit with its default context refus
   assert.equal(item.accepts(FIRST, before, made.ranAt), true, 'the train accepts it');
   assert.equal(deliver.releaseOnlyEdit(made.wt, before, made.ranAt, FIRST), false, 'the branch\'s own check does not');
 });
+
+// ---- join-number-item-nits: a train record with no number has no train (N2)
+
+// Invariant: an item that names a train is the train's own only over a record whose file name gives that train's number: over a record
+// path with no digits (`ctx.numberItem.train` null) an item ending ` (train 0)` is accepted by no item of trainOwnAccepts, and an item
+// with no suffix is accepted as over a numbered record; layer: trainOwnAccepts in process on the train worktree of itemTrain, real git;
+// suite: this file.
+const NO_DIGITS_RECORD = 'openspec/trains/train.md';
+const acceptingItems = (made, record) => deliver.trainOwnAccepts(made.wt, { record, releaseFile: 'plugins/a/.claude-plugin/plugin.json', changes: ['alpha'] })
+  .filter((item) => item.accepts(FIRST, made.boarded[0].head, made.ranAt)).map((item) => item.id);
+test('join-number-item-nits N2: over a train record whose file name has no digits, an item ending (train 0) is refused and an item with no train is accepted', (t) => {
+  realGit(t);
+  assert.deepEqual(acceptingItems(itemTrain(JOIN_ITEM('0001', 'alpha', ' (train 0)')), NO_DIGITS_RECORD), [], 'an item that names a train');
+  assert.deepEqual(acceptingItems(itemTrain(JOIN_ITEM('0001', 'alpha')), NO_DIGITS_RECORD), ['release-edit', 'join-citations'], 'an item with no train');
+});
