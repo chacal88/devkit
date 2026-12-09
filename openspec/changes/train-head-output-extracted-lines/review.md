@@ -23,3 +23,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: train-head-output-extracted-lines, round 2
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 522dc79 |
+| spec-reviewer | rejected | 0 | 1 | 1 | 0 | 522dc79 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 522dc79 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 522dc79 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- spec-reviewer — [important] plugins/openspec/hooks/train-head.mjs KEPT_LINE vs specs/delivery-train/spec.md requirement 'The step's output file holds the run's summary lines and its result' — Round 2 changed KEPT_LINE to a word-boundary match (passport, selectedX, FAILED, LEFTOVER no longer kept) but the spec and requirements.md say lines that 'start' with selected/pass/suite:/FAIL/LEFT; the narrowing is resolved silently in code and design D-1, not in the spec delta. Extend the spec (requirement text and a scenario) or revert.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.
