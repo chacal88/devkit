@@ -209,3 +209,22 @@ test("openspec-type-flag AC-3 the repository's own files pass the check", () => 
   const r = spawnSync('python3', [CHECK_PY], { cwd: REPO, encoding: 'utf8' });
   assert.deepEqual(refused(r.stdout + r.stderr), []);
 });
+
+// Invariant: the short script's proposal instruction tells the planner about `skip_specs: true` before the
+// sections it drafts. Layer: the shipped schema text. Suite: validate-type.
+test('lite-skip-specs-upfront AC-1 AC-2 the devkit-lite proposal instruction names skip_specs before its Sections list', () => {
+  const SKIP_SPECS_SENTENCE = "Before writing Capabilities, decide whether the requirements settle any new spec requirement; if none does, write no capability and set `skip_specs: true` in the change's .openspec.yaml now, because `openspec validate --strict` refuses a zero-delta change without it.";
+  const rel = 'plugins/openspec/schemas/devkit-lite/schema.yaml';
+  const lines = linesOf(rel);
+  const start = lines.indexOf('  - id: proposal');
+  const end = lines.indexOf('  - id: specs');
+  const at = lines.indexOf('      ' + SKIP_SPECS_SENTENCE);
+  const opening = lines.indexOf('      Create the proposal document that establishes WHY this change is needed.');
+  const sections = lines.indexOf('      Sections:', start);
+  assert.ok(start !== -1 && end !== -1 && start < end, `${rel}: the proposal and specs artifacts are found, proposal first`);
+  assert.equal(lines.filter((l) => l === '      ' + SKIP_SPECS_SENTENCE).length, 1, `${rel} holds the skip_specs sentence exactly once`);
+  assert.ok(at !== -1, `${rel} holds the skip_specs sentence line: ${SKIP_SPECS_SENTENCE}`);
+  assert.ok(start < at && at < end, `${rel}: the skip_specs sentence is inside the proposal instruction`);
+  assert.ok(opening < at, `${rel}: the skip_specs sentence comes after the proposal instruction's opening line`);
+  assert.ok(at < sections, `${rel}: the skip_specs sentence comes before the Sections list`);
+});

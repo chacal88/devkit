@@ -1,0 +1,39 @@
+## M1
+edit: in plugins/openspec/hooks/change-loop.mjs replace ` || passesBudgetHold(action)) return action;` with `) return action;`
+$ TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-next.test.mjs
+failing tests:
+✖ refused-commit-auto-merge-budget B-1 at or above the cap a disable-auto-merge row of a refused commit is handed to the session, alone or ahead of a unit-tests stage, as with no cap
+✖ refused-commit-auto-merge-budget B-7 collected above the cap: a held refused commit with auto-merge on hands disable-auto-merge for PR 12, then ends blocked once it is off
+suite: 1 files, 121 tests, 119 pass, 2 fail, 64.9s, concurrency 3
+exit 1
+restored: yes
+
+## M2
+edit: in plugins/openspec/hooks/change-loop.mjs replace `&& action.detail?.why === 'refused-commit';` with `&& true;`
+$ TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-next.test.mjs
+failing tests:
+✖ refused-commit-auto-merge-budget B-2 at the cap a disable-auto-merge row with no why or another why still ends at the budget
+✖ refused-commit-auto-merge-budget B-4 passesBudgetHold is true only for the session step disable-auto-merge with why refused-commit
+suite: 1 files, 121 tests, 119 pass, 2 fail, 70.3s, concurrency 3
+exit 1
+restored: yes
+
+## M3
+edit: in plugins/openspec/hooks/change-loop.mjs replace `&& action.step === 'disable-auto-merge' &&` with `&& true &&`
+$ TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-next.test.mjs
+failing tests:
+✖ refused-commit-auto-merge-budget B-3 at the cap an enable-auto-merge row carrying why refused-commit still ends at the budget
+✖ refused-commit-auto-merge-budget B-4 passesBudgetHold is true only for the session step disable-auto-merge with why refused-commit
+suite: 1 files, 121 tests, 119 pass, 2 fail, 64.8s, concurrency 3
+exit 1
+restored: yes
+
+## M4
+edit: in plugins/openspec/hooks/change-loop.mjs replace `=> action?.kind === 'session' &&` with `=> true &&`
+$ TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-next.test.mjs
+failing tests:
+✖ refused-commit-auto-merge-budget B-4 passesBudgetHold is true only for the session step disable-auto-merge with why refused-commit
+suite: 1 files, 121 tests, 120 pass, 1 fail, 64.1s, concurrency 3
+exit 1
+restored: yes
+

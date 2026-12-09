@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.76.9 — the short script's proposal instruction names skip_specs before its sections
+
+- **devkit-openspec** 0.70.7: the `proposal` instruction of the `devkit-lite` schema now says, right after its
+  opening line and before its Sections list, that the planner decides whether the requirements settle any
+  new spec requirement before writing Capabilities; when none does, the change writes no capability and
+  sets `skip_specs: true` in its `.openspec.yaml` at once, because `openspec validate --strict` refuses a
+  zero-delta change without it. The later mentions of `skip_specs` stay. The `devkit` schema, the flow
+  files and the flow version are unchanged.
+- Repository: `plugins/openspec/hooks/validate-type.test.mjs` pins the sentence and its place before the
+  Sections list.
+
+## 0.76.8 — a refused commit held after the merge turns off the auto-merge of the test-branch archive pull request too
+
+- **devkit-openspec** 0.70.6: in a `two-prs` project, while a commit the `commit-and-pr` agent refused is
+  held after the change's merge, `deliver-check` reads both archive pull requests for auto-merge, the
+  one to the default branch first and the one to the test branch second: the first of them open with
+  auto-merge on gives `disable-auto-merge` with its number, naming the refused commit, and once both
+  are off it answers `blocked` with `why` `refused-commit` as before. A test-branch archive pull
+  request that is not open, whose auto-merge is off or unread, or that does not exist still gives
+  `blocked`. Before the merge, and in a project without a test branch, nothing changes. No new step
+  name, and `deliver-check.mjs` imports no new file.
+- Repository: tests in `refused-commit.test.mjs`.
+
+## 0.76.7 — the auto-merge step of a held refused commit runs at the token budget's cap too
+
+- **devkit-openspec** 0.70.5: with a token budget set and the spend at or above its cap, `/devkit change` no
+  longer turns the session step `disable-auto-merge` that a held refused commit asks for (`why`
+  `refused-commit`) into the budget's waiting end: the session still turns off the pull request's
+  auto-merge, so GitHub merges nothing while the run waits, and the next call ends the run blocked on
+  that commit as before. Every other hand-off and session step, a `disable-auto-merge` with no `why` or
+  another `why` included, still stops at the cap; below the cap nothing changes. The flow page's token
+  budget paragraph names the exception.
+- Repository: tests in `change-loop-next.test.mjs` and `refused-commit.test.mjs`.
+
+## 0.76.6 — The planner keeps a gate's extracted lines under proof
+
+- **devkit-core** 0.20.17: the `change-planner` agent tells each task that saves a gate's output under `proof/`
+  to keep the extracted lines only (the `selected` lines, the `suite:` line, the exit line), never the
+  raw log, since a raw log carries paths and names the repository should not publish. Before, a plan could save a run's raw output there, and the
+  files had to be cut to their extracted lines afterwards.
+- **devkit-compozy** 0.8.11: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: a test in `deliver-check-records.test.mjs` pins the sentence in the agent and its copies.
+
+## 0.76.5 — Test U7 of the read-once memo no longer races the clock under load
+
+- **devkit-openspec** 0.70.4: `makeGh` in `plugins/openspec/hooks/merge-setup.mjs` takes an optional fourth
+  argument, the spawner, which defaults to `spawnSync`; every caller keeps the default, so no `gh` call,
+  result or memo changes. Test `board-read-fits-pane-limit U7` hands it a fake spawner that reports the
+  timeout at once, so the test that a read cut by its timeout is made again no longer depends on a fake
+  `gh` starting within 300 ms, and passes on a loaded machine.
+
 ## 0.76.4 — The guard looks at the sibling worktrees before the plan approval
 
 - **devkit-openspec** 0.70.3: a write to product code or to a test file in a checkout that holds no active

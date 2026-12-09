@@ -1,0 +1,1 @@
+15: - [ ] 1.4 Keep the check command's output as evidence: run `node --test` and write to `openspec/changes/label-table/proof/check.txt` only the extracted lines, the `tests`, `pass` and `fail` summary lines and an `exit: <code>` line, never the raw log (it carries local paths); verify the file exists, shows `fail 0` and `exit: 0`, and holds no absolute path (AC-2).

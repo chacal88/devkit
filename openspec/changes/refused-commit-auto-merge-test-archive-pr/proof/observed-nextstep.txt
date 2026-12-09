@@ -1,0 +1,5 @@
+# nextStep on a two-prs archived state with a refused commit held (fixture of deliver-check-archive-fixtures.mjs, HEAD 316f8afa); extracted lines only
+default off, test open+on: step=disable-auto-merge number=14 why=refused-commit
+both open+on: step=disable-auto-merge number=13 why=refused-commit
+default off, test off: step=blocked number=undefined why=refused-commit
+default off, test merged: step=blocked number=undefined why=refused-commit

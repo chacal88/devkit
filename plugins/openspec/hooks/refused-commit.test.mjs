@@ -13,7 +13,7 @@ import * as D from './deliver-check.mjs';
 import { git, gitRepo, put, commitAll, roundRepo, scenario, runCli, shipRepo, archiving } from './test-fixtures.mjs';
 import { here, head, s7, devkitRepo, state, open, mergeReady, prJson, PR_BODY, driveToReady, PR_FIELDS, MERGE_FIELDS } from './deliver-check-fixtures.mjs';
 import { onArchiveBranch } from './deliver-check-archive-fixtures.mjs';
-import { twoState, SUPPORT } from './delivery-models-fixtures.mjs';
+import { twoState, SUPPORT, TEST_PR } from './delivery-models-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -570,6 +570,81 @@ test('refused-commit-auto-merge-on R-5 after the merge the archive pull request 
   isHeld(D.nextStep(withArchivePr(null)), 'no archive pull request');
 });
 
+// refused-commit-auto-merge-test-archive-pr (design D-1): after the merge the archive pull requests are judged in order, the one to the
+// default branch first, then the one to the test branch. Layer: nextStep (pure). Suite: this file.
+const DEFAULT_ON = { number: 13, state: 'OPEN', autoMerge: true };
+const DEFAULT_OFF = { number: 13, state: 'OPEN', autoMerge: false };
+const TEST_ON = { number: 14, state: 'OPEN', autoMerge: true };
+const twoArchiveOf = (s) => (pr, testPr) => ({
+  ...s, pr: { ...s.pr, number: 12, state: 'MERGED', autoMerge: true }, archive: { ...s.archive, pr, testBranch: 'develop', testPr }, refused: REFUSED,
+});
+
+test('refused-commit-auto-merge-test-archive-pr Q-1 the test-branch archive pull request open with auto-merge on is turned off when the default branch\'s is merged, off or absent', () => {
+  const two = twoArchiveOf(onArchiveBranch().state());
+  for (const [label, pr] of [['default merged', { number: 13, state: 'MERGED', autoMerge: true }], ['default off', DEFAULT_OFF], ['default absent', null]]) {
+    const n = D.nextStep(two(pr, TEST_ON));
+    assert.deepEqual(offOf(n), { step: 'disable-auto-merge', number: 14, ...OFF }, label);
+    assert.equal(n.reason, OFF_REASON(14), label);
+  }
+});
+
+test('refused-commit-auto-merge-test-archive-pr Q-2 both archive pull requests with auto-merge on: the default branch\'s is turned off first, then the test branch\'s, then the hold is blocked', () => {
+  const two = twoArchiveOf(onArchiveBranch().state());
+  const both = D.nextStep(two(DEFAULT_ON, TEST_ON));
+  assert.deepEqual(offOf(both), { step: 'disable-auto-merge', number: 13, ...OFF }, 'both on: the default branch\'s first');
+  assert.equal(both.reason, OFF_REASON(13));
+  const next = D.nextStep(two(DEFAULT_OFF, TEST_ON));
+  assert.deepEqual(offOf(next), { step: 'disable-auto-merge', number: 14, ...OFF }, 'the default branch\'s off: the test branch\'s next');
+  assert.equal(next.reason, OFF_REASON(14));
+  isHeld(D.nextStep(two(DEFAULT_OFF, { ...TEST_ON, autoMerge: false })), 'both off');
+});
+
+test('refused-commit-auto-merge-test-archive-pr Q-3 a test-branch archive pull request merged, closed, off, unread, null or absent gives no disable-auto-merge', () => {
+  const two = twoArchiveOf(onArchiveBranch().state());
+  const cases = [
+    ['test merged', { ...TEST_ON, state: 'MERGED' }],
+    ['test closed', { ...TEST_ON, state: 'CLOSED' }],
+    ['test auto-merge off', { ...TEST_ON, autoMerge: false }],
+    ['test auto-merge not read (no autoMerge key)', { number: 14, state: 'OPEN' }],
+    ['no test archive pull request (null)', null],
+  ];
+  for (const [label, testPr] of cases) isHeld(D.nextStep(two(DEFAULT_OFF, testPr)), label);
+  const absent = two(DEFAULT_OFF, undefined);
+  delete absent.archive.testPr;
+  assert.equal('testPr' in absent.archive, false, 'the testPr key is absent');
+  isHeld(D.nextStep(absent), 'no testPr key');
+});
+
+test('refused-commit-auto-merge-test-archive-pr Q-4 before the merge a two-prs change judges its own pull request alone, not its test pull request', () => {
+  const t = twoState().twoPrs.test;
+  const testOn = { test: { ...t, pr: { ...TEST_PR, autoMerge: true } } };
+  isHeld(D.nextStep(twoState({ refused: REFUSED }, testOn)), 'the change pull request has no autoMerge key; its test pull request has auto-merge on');
+  const n = D.nextStep(twoState({ refused: REFUSED, pr: { number: 12, url: 'u', state: 'OPEN', autoMerge: true } }, testOn));
+  assert.deepEqual(offOf(n), { step: 'disable-auto-merge', number: 12, ...OFF });
+});
+
+// refused-commit-auto-merge-test-archive-pr C-1. Layer: collectState and nextStep on the GitHub simulator, real git. Suite: this file.
+test('refused-commit-auto-merge-test-archive-pr C-1 collected: a refused commit on the archive branch of a two-prs change turns off the test-branch archive pull request, then the default branch\'s first when both are on, then blocked, and the marker is left as it was', (t) => {
+  realGit(t);
+  const s = archiving();
+  s.cutTest();
+  const testPr = s.testPr();
+  pushed(s.wt, 'chore/archive-feat');
+  const sha = commit(s.wt, 'work');
+  const path = mark(s.wt, sha);
+  const bytes = readFileSync(path);
+  assert.deepEqual(s.state().refused, [{ sha, lines: LINES }]);
+  const read = () => { const n = s.next(); return [n.step, n.number, n.why, n.sha]; };
+  s.sim.setAutoMerge(testPr, 'merge');
+  assert.deepEqual(read(), ['disable-auto-merge', testPr, 'refused-commit', sha], 'the test-branch archive pull request alone with auto-merge on');
+  s.sim.setAutoMerge(s.basePr, 'merge');
+  assert.deepEqual(read(), ['disable-auto-merge', s.basePr, 'refused-commit', sha], 'both on: the default branch\'s first');
+  s.sim.setAutoMerge(testPr, null);
+  s.sim.setAutoMerge(s.basePr, null);
+  assert.deepEqual(read(), ['blocked', undefined, 'refused-commit', sha], 'both off');
+  assert.deepEqual(readFileSync(path), bytes, 'the marker holds the same bytes');
+});
+
 test('refused-commit-auto-merge-on R-6 collected: a refused commit above the pushed head of a merge-mode change whose pull request has auto-merge on gives disable-auto-merge, then blocked once it is off, and the marker is left as it was', () => {
   const t = mergeReady();
   const pushedHead = head(t.root);
@@ -747,4 +822,13 @@ test('refused-commit-auto-merge-pr-mode P-7 merge mode asks the merge fields and
   assert.deepEqual(Object.keys(b.pr), Object.keys(a.pr));
   assert.equal(a.refused, undefined);
   assert.deepEqual(b.refused, [{ sha, lines: LINES }]);
+});
+
+// refused-commit-auto-merge-budget D-3. Invariant: the flow page's token budget paragraph names the one session step that passes the cap.
+// Layer: the Markdown. Suite: this file.
+test('refused-commit-auto-merge-budget B-8 the token budget paragraph of the flow page names disable-auto-merge of a refused commit as the step that passes the cap', () => {
+  const flow = repoFile('docs/openspec-flow.md');
+  const paragraph = flow.slice(flow.indexOf('**The token budget.**')).split('\n\n')[0];
+  assert.ok(paragraph.startsWith('**The token budget.**'), 'the paragraph is found');
+  assert.ok(paragraph.includes('One session step passes the cap: `disable-auto-merge` with `why` `refused-commit`, which turns off the auto-merge of a pull request while a commit the commit agent refused is held, so that GitHub merges nothing while the run waits; the next call then ends the run blocked on that commit.'), paragraph);
 });
