@@ -1,0 +1,8 @@
+ok 43 - train-head-gate H11 an error after the command ran leaves the command's output in --output
+# tests 47
+# pass 47
+# fail 0
+# skipped 0
+id -u: 501
+diagnostic count: 0
+exit: 0
