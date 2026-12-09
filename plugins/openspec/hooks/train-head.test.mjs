@@ -804,6 +804,8 @@ test('train-head-gate H11 --output is not written by a usage error, an answer th
 });
 
 test('train-head-gate H11 an error after the command ran leaves the command\'s extracted lines and the run\'s result in --output', (t) => {
+  // A folder of mode 0500 does not stop root from deleting it, so the premise of this test does not hold: the body does not run as root.
+  if (process.getuid() === 0) return t.diagnostic('H11 an error after the command ran does not hold as root: a folder of mode 0500 does not stop root');
   realGit(t);
   // A folder the command leaves read-only makes the removal of the worktree fail once the run is over.
   const p = noted({ command: "echo 'selected locked by pwd'; pwd; mkdir locked && touch locked/held && chmod 500 locked" });

@@ -1,0 +1,12 @@
+<!-- devkit-stage tasks result=passed attempt=1 commit=5730157c6b5763831e114be89450648ce8a2bd98 -->
+# Tasks
+
+Change: `label-kinds` · Date: 2026-12-08 · Owner: repository owner · PRD/tech spec: n/a · Proposal: [proposal.md](proposal.md)
+
+After the plan approval the plan files, this `tasks.md` included, are not edited except for ticks:
+each task's box is ticked here when the task is done, and the loop reads the ticks from this file.
+A tick does not make the approval stale; any other edit of a plan file does.
+
+One phase: the characterization tests and the refactor land together, the tests first. The
+implementer never commits; every check runs on the uncommitted working tree.
+
