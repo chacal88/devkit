@@ -826,6 +826,24 @@ test('plan-real-run-combined-outcomes AC-3 T2 the reviewer and its copies point 
   }
 });
 
+// ---------------------------------------------------------------- planner-preamble-ticks-only-edit: ticks are the only edit after the approval (H-1)
+// Invariant: the planner tells the plan's tasks.md preamble to say that the plan files are not edited after the plan
+// approval but for ticks, which the loop reads and which do not stale the approval; the generated copies carry the same
+// text. Layer: the agent's text. Suite: deliver-check.
+test('planner-preamble-ticks-only-edit AC-1 T1 change-planner and its copies say the plan files are not edited after the approval but for ticks', () => {
+  const parts = [
+    ['the preamble rule', 'In OpenSpec mode, the preamble of `tasks.md` (the lines before its first section) says that the plan files, `tasks.md` included, are not edited after the plan approval but for ticks'],
+    ['the ticks the loop reads', "each task's box is ticked in `tasks.md` when the task is done, the loop reads the ticks there"],
+    ['the approval kept', 'a tick does not make the approval stale, while any other edit of a plan file does'],
+  ];
+  for (const path of evntCopies('change-planner')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+  const raw = readFileSync(join(here, '..', '..', '..', 'plugins/core/agents/change-planner.md'), 'utf8').split('\n');
+  const bullet = raw.find((line) => line.startsWith('   - `tasks.md` — checkable'));
+  assert.ok(bullet && bullet.includes(parts[0][1]), 'the rule is in the tasks.md bullet of step 4');
+});
+
 // ---------------------------------------------------------------- selective-tests-by-map-2 AC-4, AC-5: the own paths of the branch (D-2)
 // Invariant: `branchOwnPaths` gives the paths the selective test run reads, from the same diff as the staleness rule
 // (`ownDiffPaths`): the committed paths off the base and the dirty ones, less the release files, sorted; and a reason when
