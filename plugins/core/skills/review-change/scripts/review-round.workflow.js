@@ -389,7 +389,7 @@ function writerPrompt(args, outcome) {
     + 'a blank line, then the line: ### Findings\n'
     + 'then these lines, verbatim:\n'
     + outcome.lines.join('\n') + '\n'
-    + (rest === '' ? '' : 'then a blank line, then this text, verbatim:\n' + rest + '\n')
+    + (rest.trim() === '' ? '' : 'then a blank line, then this text, verbatim:\n' + rest + '\n')
     + 'then a blank line, then the line: ### Summary\n'
     + 'then this line, verbatim, as the last line of the file:\n'
     + summaryLine(outcome) + '\n'
