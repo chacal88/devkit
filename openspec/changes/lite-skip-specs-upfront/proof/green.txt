@@ -1,0 +1,12 @@
+# validate-type.test.mjs, whole file
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+suite: 1 files, 12 tests, 12 pass, 0 fail, 6.6s, concurrency 3
+exit 0
+# flow-check copies identical
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 11.0s, concurrency 3
+exit 0

@@ -1,0 +1,4 @@
+$ openspec instructions proposal --change lite-skip-specs-upfront --json
+sentence index 543
+Sections: index 812
+exit 0
