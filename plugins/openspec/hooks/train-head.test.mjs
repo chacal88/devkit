@@ -940,7 +940,6 @@ test('train-head-gate O4 summaryLines writes whole kept lines whatever the chunk
   assert.deepEqual(run(['pass 1.0s b\n']), ['pass 1.0s b\n']);
   assert.deepEqual(run(['pass 1.0s b\nnoise\n# pass 3\n']), ['pass 1.0s b\n']);
   assert.deepEqual(run(['noise\n', 'no newline, not kept']), []);
-  assert.deepEqual(run(['passport 1\nselectedX\nFAILED a\nLEFTOVER\n']), []);
   assert.deepEqual(run(['FAIL 1.0s a\nLEFT 2.0s b left: x\nsuite: 2\n']), ['FAIL 1.0s a\n', 'LEFT 2.0s b left: x\n', 'suite: 2\n']);
 });
 

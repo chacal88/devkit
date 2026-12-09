@@ -47,7 +47,7 @@ only ... never a raw transcript."
 ## Decisions
 
 **D-1. The kept lines.** A line is kept when it starts with one of `selected`, `pass`, `suite:`, `FAIL`, `LEFT`
-(the regular expression `/^(?:(?:selected|pass|FAIL|LEFT)\b|suite:)/`, a word at the start of the line, so `passport` is not `pass`, a module constant `KEPT_LINE` placed with the
+(the regular expression `/^(?:selected|pass|suite:|FAIL|LEFT)/`, a module constant `KEPT_LINE` placed with the
 other constants at the top of `train-head.mjs`), exactly as `requirements.md` states. No other filter: the
 declared command may be any command, not only `test-suite.mjs`, so the rule does not ask for the seconds field
 that `train-loop.mjs`'s `PASS_LINE` reads. A kept line is written as it came, followed by `\n`.
