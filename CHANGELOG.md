@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.76.5 — Test U7 of the read-once memo no longer races the clock under load
+
+- **devkit-openspec** 0.70.4: `makeGh` in `plugins/openspec/hooks/merge-setup.mjs` takes an optional fourth
+  argument, the spawner, which defaults to `spawnSync`; every caller keeps the default, so no `gh` call,
+  result or memo changes. Test `board-read-fits-pane-limit U7` hands it a fake spawner that reports the
+  timeout at once, so the test that a read cut by its timeout is made again no longer depends on a fake
+  `gh` starting within 300 ms, and passes on a loaded machine.
+
 ## 0.76.4 — The guard looks at the sibling worktrees before the plan approval
 
 - **devkit-openspec** 0.70.3: a write to product code or to a test file in a checkout that holds no active
