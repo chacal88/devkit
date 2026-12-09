@@ -1,0 +1,353 @@
+TAP version 13
+# Subtest: delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages
+ok 1 - delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages
+  ---
+  duration_ms: 4244.015458
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way
+ok 2 - delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way
+  ---
+  duration_ms: 3387.401125
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N2: a train branch with its record that is not on origin is pushed with a command that names no folder
+ok 3 - delivery-train P9 N2: a train branch with its record that is not on origin is pushed with a command that names no folder
+  ---
+  duration_ms: 2202.540875
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too
+ok 4 - delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too
+  ---
+  duration_ms: 3029.979667
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body
+ok 5 - delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body
+  ---
+  duration_ms: 2466.286833
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three leavers past 65,536 characters opens the pull request with a cut body from the train's git directory, and the body goes with the worktree
+ok 6 - delivery-train P9 N3 train-record-body-bound AC-1 AC-4: a record of three leavers past 65,536 characters opens the pull request with a cut body from the train's git directory, and the body goes with the worktree
+  ---
+  duration_ms: 6042.523917
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N3 train-record-body-bound AC-1: the fake gh hands a record past 65,536 characters over whole, as the pipe takes it and with no exit cutting the write short
+ok 7 - delivery-train P9 N3 train-record-body-bound AC-1: the fake gh hands a record past 65,536 characters over whole, as the pipe takes it and with no exit cutting the write short
+  ---
+  duration_ms: 1753.423917
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked
+ok 8 - delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked
+  ---
+  duration_ms: 2029.997541
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background
+ok 9 - delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background
+  ---
+  duration_ms: 1997.1515
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link
+ok 10 - delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link
+  ---
+  duration_ms: 2140.007958
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it
+ok 11 - delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it
+  ---
+  duration_ms: 10571.607
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto
+ok 12 - delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto
+  ---
+  duration_ms: 4386.47275
+  type: 'test'
+  ...
+# Subtest: setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer
+ok 13 - setup AC-2 train: the blocked train reply lists the missing merge facts without the setup pointer
+  ---
+  duration_ms: 2640.150416
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head
+ok 14 - delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head
+  ---
+  duration_ms: 1001575.29725
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it
+not ok 15 - helper-conductor D-38 trunk-auto: a clean train pull request with green checks, a current record and no auto-merge gives merge-train, not enable-auto-merge, and no record-direct-merge or push-train step comes before it
+  ---
+  duration_ms: 751661.458291
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-next.test.mjs:311:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   3,
+    +   'end',
+    +   'unreadable'
+    -   0,
+    -   'session',
+    -   'merge-train'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 0
+    1: 'session'
+    2: 'merge-train'
+  actual:
+    0: 3
+    1: 'end'
+    2: 'unreadable'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-next.test.mjs:314:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force
+ok 16 - helper-conductor D-38 bound 3: a clean train pull request gives merge-train, its command exactly gh pr merge <number> --merge --match-head-commit <head> --body <text>, with no --auto, no --admin and no --force
+  ---
+  duration_ms: 4854.063416
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next
+ok 17 - helper-conductor D-38 bound 4: merge-train adds no commit to the train branch: the train branch's head before the merge equals the --match-head-commit value and the pull request's headRefOid, and the checkout's HEAD and origin's train/<n> are unchanged by next
+  ---
+  duration_ms: 3120.837416
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included
+ok 18 - helper-conductor D-38 bound 2: a train pull request GitHub reports BLOCKED, BEHIND, UNSTABLE, DIRTY, UNKNOWN or HAS_HOOKS, or with a check pending, keeps the old path: update-train for BEHIND, enable-auto-merge with --auto pinned to its head for every other: auto-merge already on ends train-auto-merge-on, CLEAN included
+  ---
+  duration_ms: 11956.209708
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train
+ok 19 - helper-conductor D-38 bound 1: a change's own pull request GitHub reports CLEAN gets deliver-check's enable-auto-merge with --auto on the path of a project with no train (a conducted run's openspec-only change) and boards with a file outside openspec/, and train-loop's next names its number in no merge-train
+  ---
+  duration_ms: 9541.47975
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked
+ok 20 - helper-conductor D-38 trunk-auto: enable-auto-merge refused for clean status, then next --after it gives merge-train, not train-blocked
+  ---
+  duration_ms: 2646.101583
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged
+ok 21 - helper-conductor D-38 trunk-auto: a clean pull request with a failing check, a stale record or no merge setup still ends blocked and is not merged
+  ---
+  duration_ms: 5638.13275
+  type: 'test'
+  ...
+# Subtest: helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read
+ok 22 - helper-conductor D-38 bound 3: the merge-train command merges the pull request with the body on the merge commit, and GitHub refuses it when the head moved after the read
+  ---
+  duration_ms: 4115.843959
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge
+ok 23 - delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge
+  ---
+  duration_ms: 1809.494584
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge
+ok 24 - delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge
+  ---
+  duration_ms: 2302.315708
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment
+ok 25 - delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment
+  ---
+  duration_ms: 3002.566291
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone
+ok 26 - delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone
+  ---
+  duration_ms: 2147.396916
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else
+ok 27 - delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else
+  ---
+  duration_ms: 2133.119916
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion
+ok 28 - delivery-train P9 N13: next fetches origin before the branch step, so a stale origin/<base> does not make git refuse the deletion
+  ---
+  duration_ms: 2551.324208
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on
+ok 29 - delivery-train P9 N13: a train branch its upstream does not hold (the owner squashed the merge) is left, and the run goes on
+  ---
+  duration_ms: 2633.402916
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second
+ok 30 - delivery-train P9 N13: the worktree step and the branch step carry different progress keys, so --after never blocks the second
+  ---
+  duration_ms: 2613.349167
+  type: 'test'
+  ...
+# Subtest: train-loop-worktree-guard T1: run from a change's worktree, the push and both clean-train steps do their work
+ok 31 - train-loop-worktree-guard T1: run from a change's worktree, the push and both clean-train steps do their work
+  ---
+  duration_ms: 2715.601667
+  type: 'test'
+  ...
+# Subtest: train-loop-worktree-guard T2: a train with no worktree is pushed with the same command, from a change's worktree
+ok 32 - train-loop-worktree-guard T2: a train with no worktree is pushed with the same command, from a change's worktree
+  ---
+  duration_ms: 1699.814875
+  type: 'test'
+  ...
+# Subtest: train-loop-worktree-guard T3: the skill's train steps run from the session's own folder
+ok 33 - train-loop-worktree-guard T3: the skill's train steps run from the session's own folder
+  ---
+  duration_ms: 0.283792
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing
+ok 34 - delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing
+  ---
+  duration_ms: 758.135083
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background
+ok 35 - delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background
+  ---
+  duration_ms: 4652.718
+  type: 'test'
+  ...
+# Subtest: boarded-pr-body-ac-ids T1: boardedSet lists a body missing items as skipped, a draft once with its draft reason, and a failing check not at all
+ok 36 - boarded-pr-body-ac-ids T1: boardedSet lists a body missing items as skipped, a draft once with its draft reason, and a failing check not at all
+  ---
+  duration_ms: 17125.967167
+  type: 'test'
+  ...
+# Subtest: boarded-pr-body-ac-ids T2: next and the departure show the body gap in skipped, with nothing boarded and beside a boarded change
+ok 37 - boarded-pr-body-ac-ids T2: next and the departure show the body gap in skipped, with nothing boarded and beside a boarded change
+  ---
+  duration_ms: 11843.696958
+  type: 'test'
+  ...
+# Subtest: boarded-pr-body-ids-nits T1: boardedSet skips an edit-pr-body step with no missing field by its reason, not as an unreadable state
+ok 38 - boarded-pr-body-ids-nits T1: boardedSet skips an edit-pr-body step with no missing field by its reason, not as an unreadable state
+  ---
+  duration_ms: 4424.799916
+  type: 'test'
+  ...
+# Subtest: boarded-pr-body-ids-nits T2: an archive pull request with an incomplete body is boarded and not skipped, beside a change one that is skipped
+ok 39 - boarded-pr-body-ids-nits T2: an archive pull request with an incomplete body is boarded and not skipped, beside a change one that is skipped
+  ---
+  duration_ms: 6998.213916
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again
+ok 40 - delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again
+  ---
+  duration_ms: 2784.373458
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on
+ok 41 - delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on
+  ---
+  duration_ms: 5690.070959
+  type: 'test'
+  ...
+# Subtest: train AC-22 openspec-only: an archive pull request of openspec/ files only gives enable-auto-merge under trunk-auto and never boarded, and boardedSet leaves it out
+ok 42 - train AC-22 openspec-only: an archive pull request of openspec/ files only gives enable-auto-merge under trunk-auto and never boarded, and boardedSet leaves it out
+  ---
+  duration_ms: 3200.289417
+  type: 'test'
+  ...
+# Subtest: train AC-22 openspec-only: an archive pull request of openspec/ files only gives archive-pr-ready under trunk and never boarded, and boardedSet leaves it out
+ok 43 - train AC-22 openspec-only: an archive pull request of openspec/ files only gives archive-pr-ready under trunk and never boarded, and boardedSet leaves it out
+  ---
+  duration_ms: 3162.998083
+  type: 'test'
+  ...
+# Subtest: train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run
+ok 44 - train AC-22 openspec-only: a change pull request with a file outside openspec/ still boards in a conducted run
+  ---
+  duration_ms: 3995.305417
+  type: 'test'
+  ...
+# Subtest: train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train
+ok 45 - train AC-22 openspec-only: a change pull request of openspec/ files only is not boarded either, and merges on the path of a project with no train
+  ---
+  duration_ms: 1887.460792
+  type: 'test'
+  ...
+# Subtest: train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr
+ok 46 - train AC-22 openspec-only: a draft change pull request of openspec/ files only gets the same step as a non-draft one, never draft-pr
+  ---
+  duration_ms: 2946.744584
+  type: 'test'
+  ...
+# Subtest: train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted
+ok 47 - train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted
+  ---
+  duration_ms: 3369.164542
+  type: 'test'
+  ...
+# Subtest: delivery-train auto-merge-requirement-openspec-only T1: the never-enable-auto-merge requirement states the conducted run's openspec/-only exception and keeps its scenarios
+ok 48 - delivery-train auto-merge-requirement-openspec-only T1: the never-enable-auto-merge requirement states the conducted run's openspec/-only exception and keeps its scenarios
+  ---
+  duration_ms: 2.446042
+  type: 'test'
+  ...
+# Subtest: delivery-train boarded-change-own-pr-path T1: a boarded change names who departs its train, in the report and the readout, in and outside a conducted run
+ok 49 - delivery-train boarded-change-own-pr-path T1: a boarded change names who departs its train, in the report and the readout, in and outside a conducted run
+  ---
+  duration_ms: 2539.048166
+  type: 'test'
+  ...
+# Subtest: delivery-train boarded-change-own-pr-path T2: a boarded archive pull request names who departs its train, its summary line unchanged
+ok 50 - delivery-train boarded-change-own-pr-path T2: a boarded archive pull request names who departs its train, its summary line unchanged
+  ---
+  duration_ms: 1679.038958
+  type: 'test'
+  ...
+# Subtest: delivery-train boarded-change-own-pr-path T3: with no train no text of a change or an archive names the departure
+ok 51 - delivery-train boarded-change-own-pr-path T3: with no train no text of a change or an archive names the departure
+  ---
+  duration_ms: 2637.3575
+  type: 'test'
+  ...
+# Subtest: delivery-train boarded-change-own-pr-path T4: the loop reply of a boarded change names who departs its train, in both languages
+ok 52 - delivery-train boarded-change-own-pr-path T4: the loop reply of a boarded change names who departs its train, in both languages
+  ---
+  duration_ms: 0.163292
+  type: 'test'
+  ...
+1..52
+# tests 52
+# suites 0
+# pass 51
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1945406.954167

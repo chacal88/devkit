@@ -1145,7 +1145,7 @@ const rejoinBrief = (detail) => {
 
 // The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
 const trainHeadBrief = (detail, id) => {
-  const record = `the step's output is in openspec/changes/${id}/proof/train-head.txt and its \`train head\` row in openspec/changes/${id}/evidence.md`;
+  const record = `the step's summary lines and result fields are in openspec/changes/${id}/proof/train-head.txt (its failure detail is the \`tail\` of the step's JSON answer) and its \`train head\` row in openspec/changes/${id}/evidence.md`;
   const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\``;
   return `${detail.why === 'red'
     ? `the declared command \`${detail.command}\` fails on the simulated train head (origin/${detail.base} with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); `
@@ -3448,21 +3448,30 @@ export function closeRequirementsHeader(text, commit) {
 }
 
 // With `close` (--gate grill only) the answer also closes the grill: the requirements.md header goes from pending to passed before the answer is recorded.
-export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh } = {}) {
+// When the run record cannot be written, the text requirements.md held is written back and the record's error is rethrown.
+export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh, write = writeFileSync } = {}) {
   if (!Object.hasOwn(GATE_VIEW, gate)) throw new LoopUsageError(`record-answer needs --gate ${Object.keys(GATE_VIEW).join(', ')}`);
   if (!String(answer ?? '').trim()) throw new LoopUsageError('record-answer needs --answer');
   if (String(source ?? '') !== '' && gate !== 'grill') throw new LoopUsageError('record-answer takes --source only with --gate grill');
   if (close && gate !== 'grill') throw new LoopUsageError('record-answer takes --close only with --gate grill');
   const st = stateFor(cwd, id, GATE_VIEW[gate], { env, lang, openspec, gh });
   let done = null;
+  let file;
+  let current;
   if (close) {
-    const file = join(changeFolder(st.action, id), 'requirements.md');
-    let current;
+    file = join(changeFolder(st.action, id), 'requirements.md');
     try { current = readFileSync(file, 'utf8'); } catch { throw refusal('requirements.md cannot be read'); }
     done = closeRequirementsHeader(current, headOf(st.action.root));
-    if (done.closed) writeFileSync(file, done.text);
+    if (done.closed) write(file, done.text);
   }
-  updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
+  try {
+    updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
+  } catch (e) {
+    if (done?.closed) {
+      try { write(file, current); } catch { /* the record's error explains the failure: it is the one rethrown below */ }
+    }
+    throw e;
+  }
   return { version: 1, change: id, recorded: gate, ...(done ? { closed: done.closed } : {}) };
 }
 

@@ -1,0 +1,4 @@
+$ openspec validate lite-skip-specs-upfront --type change --strict
+Change 'lite-skip-specs-upfront' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+exit 0

@@ -1,0 +1,12 @@
+# green: deliver-check.mjs with D-1 in R0; env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/deliver-check-archive-phase.test.mjs plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 37.7s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 44.5s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 11.2s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 3 files, 130 tests, 130 pass, 0 fail, 44.5s, concurrency 3
+# exit 0
+# the same with GITHUB_HEAD_REF=refused-commit-auto-merge-test-archive-pr set; env GITHUB_HEAD_REF=refused-commit-auto-merge-test-archive-pr TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/deliver-check-archive-phase.test.mjs plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 34.3s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 41.2s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 10.4s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 3 files, 130 tests, 130 pass, 0 fail, 41.2s, concurrency 3
+# exit 0

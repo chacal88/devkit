@@ -1,0 +1,10 @@
+# node scripts/test-suite.mjs --own-files --direct --concurrency=3 at cbadae14c04a52934e495558341da09888067671
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/release-merge.mjs, plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+suite: 6 files, 610 tests, 610 pass, 0 fail, 89.9s, concurrency 3
+# exit 0

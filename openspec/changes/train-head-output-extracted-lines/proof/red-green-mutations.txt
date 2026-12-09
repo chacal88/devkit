@@ -1,0 +1,52 @@
+== red
+✖ train-head-gate H11 --output holds no line of a log with no summary line, only the result fields, and tail its last 
+✖ train-head-gate H11 an error after the command ran leaves the command's extracted lines and the run's result in --ou
+✖ train-head-gate H11 stderr's summary lines reach --output, every line reaches the tail, and a file that cannot be wr
+✖ train-head-gate O1 a long log leaves in --output only its selected, pass and suite: lines, then the result fields
+✖ train-head-gate O2 a failed run keeps its FAIL and LEFT lines, and the fields say failed with the exit code
+✖ train-head-gate O3 lines cut across chunks reach --output whole, stdout and stderr each
+✖ train-head-gate O4 summaryLines writes whole kept lines whatever the chunks, and flushes the last line at end
+✖ train-head-gate O5 a command ended by a signal the step did not receive leaves its lines and result: error in --outp
+✖ train-head-gate O6 a run interrupted while the command runs leaves its lines and result: interrupted in --output
+✖ train-head-gate O7 a result that cannot be appended leaves the answer as it is, and stderr names the file
+suite: 1 files, 54 tests, 44 pass, 10 fail, 43.0s, concurrency 3
+== green
+suite: 1 files, 54 tests, 54 pass, 0 fail, 42.6s, concurrency 3
+== M1
+✖ train-head-gate H11 --output holds no line of a log with no summary line, only the result fields, and tail its last 
+✖ train-head-gate H11 an error after the command ran leaves the command's extracted lines and the run's result in --ou
+✖ train-head-gate H11 stderr's summary lines reach --output, every line reaches the tail, and a file that cannot be wr
+✖ train-head-gate O1 a long log leaves in --output only its selected, pass and suite: lines, then the result fields
+✖ train-head-gate O2 a failed run keeps its FAIL and LEFT lines, and the fields say failed with the exit code
+✖ train-head-gate O4 summaryLines writes whole kept lines whatever the chunks, and flushes the last line at end
+suite: 1 files, 54 tests, 48 pass, 6 fail, 41.5s, concurrency 3
+== M2
+✖ train-head-gate O3 lines cut across chunks reach --output whole, stdout and stderr each
+✖ train-head-gate O4 summaryLines writes whole kept lines whatever the chunks, and flushes the last line at end
+suite: 1 files, 54 tests, 52 pass, 2 fail, 41.3s, concurrency 3
+== M3
+✖ train-head-gate O3 lines cut across chunks reach --output whole, stdout and stderr each
+✖ train-head-gate O4 summaryLines writes whole kept lines whatever the chunks, and flushes the last line at end
+suite: 1 files, 54 tests, 52 pass, 2 fail, 41.5s, concurrency 3
+== M4
+✖ train-head-gate H11 --output holds no line of a log with no summary line, only the result fields, and tail its last 
+✖ train-head-gate H11 an error after the command ran leaves the command's extracted lines and the run's result in --ou
+✖ train-head-gate H11 stderr's summary lines reach --output, every line reaches the tail, and a file that cannot be wr
+✖ train-head-gate O1 a long log leaves in --output only its selected, pass and suite: lines, then the result fields
+✖ train-head-gate O2 a failed run keeps its FAIL and LEFT lines, and the fields say failed with the exit code
+✖ train-head-gate O3 lines cut across chunks reach --output whole, stdout and stderr each
+✖ train-head-gate O5 a command ended by a signal the step did not receive leaves its lines and result: error in --outp
+✖ train-head-gate O6 a run interrupted while the command runs leaves its lines and result: interrupted in --output
+✖ train-head-gate O7 a result that cannot be appended leaves the answer as it is, and stderr names the file
+suite: 1 files, 54 tests, 45 pass, 9 fail, 40.7s, concurrency 3
+== M5
+✖ train-head-gate O5 a command ended by a signal the step did not receive leaves its lines and result: error in --outp
+✖ train-head-gate O6 a run interrupted while the command runs leaves its lines and result: interrupted in --output
+suite: 1 files, 54 tests, 52 pass, 2 fail, 41.5s, concurrency 3
+== edits (design.md M1-M5)
+red: train-head.mjs at HEAD plus a stub export summaryLines that throws
+M1: summaryLines writes every complete line (KEPT_LINE test dropped)
+M2: summaryLines drops the carry
+M3: summaryLines drops the flush in end()
+M4: onHead drops the keepResult call
+M5: keepResult only for passed and failed

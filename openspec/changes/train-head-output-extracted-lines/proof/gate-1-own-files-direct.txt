@@ -1,0 +1,23 @@
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+pass 12.9s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 1.0s plugins/openspec/hooks/git-seam.test.mjs
+pass 85.8s plugins/openspec/hooks/guard.test.mjs
+pass 5.7s plugins/openspec/hooks/refused-commit.test.mjs
+pass 14.7s plugins/openspec/hooks/status-line.test.mjs
+pass 50.7s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.7s plugins/openspec/hooks/test-tmp.test.mjs
+pass 4.9s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 50.8s plugins/openspec/hooks/train-head.test.mjs
+pass 0.3s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+suite: 10 files, 979 tests, 979 pass, 0 fail, 85.8s, concurrency 3
+exit 0
