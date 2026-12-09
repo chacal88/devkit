@@ -1043,18 +1043,38 @@ function itemTrain(item, { original = NUMBER_NONE_ITEM } = {}) {
 }
 
 // Invariant: the train's own-commit rule accepts the item the join wrote in a record it numbered; layer: trainCheck behind `--ci` after the
-// real numberRelease of the departure (the join runs on a detached HEAD, so no train suffix); suite: this file.
-test('train-join-number-item T30: the real departure writes the item for its number, without a suffix, and devkit-reviews passes', (t) => {
+// real numberRelease of the departure (the join runs on a detached HEAD and is given the train's number, so the item ends with it); suite: this file.
+test('train-join-number-item T30: the real departure writes the item for its number with the suffix of its train, and devkit-reviews passes', (t) => {
   realGit(t);
   const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
   addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', NUMBER_NONE_ITEM) } });
   const out = departIn(p);
   assert.equal(out.code, 0, JSON.stringify(out.out));
+  assert.equal(out.out.n, 1);
   const wt = out.out.worktree;
   const number = readdirSync(join(wt, 'docs/adr')).map((n) => /^(\d{4})-alpha\.md$/.exec(n)?.[1]).find(Boolean);
   assert.ok(number, 'the train numbers alpha');
-  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha')));
+  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha', ' (train 1)')));
   const r = ciIn(wt, { head: 'train/1' });
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: a departure numbered other than 1 writes its own number and the own-commit rule reads the same number from the record; layer: as
+// T30, behind a local train/4 branch with no record (nextNumber gives 5, underWay sees no train under way); suite: this file.
+test('train-join-passes-train-number D1: a departure numbered 5 writes (train 5), and devkit-reviews on train/5 accepts it', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', NUMBER_NONE_ITEM) } });
+  git(p.t.main, 'branch', 'train/4', 'origin/main');
+  const out = departIn(p);
+  assert.equal(out.code, 0, JSON.stringify(out.out));
+  assert.equal(out.out.n, 5);
+  assert.equal(out.out.branch, 'train/5');
+  const wt = out.out.worktree;
+  const number = readdirSync(join(wt, 'docs/adr')).map((n) => /^(\d{4})-alpha\.md$/.exec(n)?.[1]).find(Boolean);
+  assert.ok(number, 'the train numbers alpha');
+  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha', ' (train 5)')));
+  const r = ciIn(wt, { head: 'train/5' });
   assert.equal(r.code, 0, r.out + r.err);
 });
 

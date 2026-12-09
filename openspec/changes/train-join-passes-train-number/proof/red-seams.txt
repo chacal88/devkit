@@ -13,3 +13,18 @@ suite: 1 files, 105 tests, 104 pass, 1 fail, 48.2s, concurrency 3
 ✖ train-join-passes-train-number R4 --train without --merge is a usage error
 suite: 1 files, 105 tests, 104 pass, 1 fail, 50.2s, concurrency 3
 # exit 1 (each run); file restored after each, git diff of release-merge.mjs equal to the phase-1 diff
+
+# seams S5-S7 at 896832e61ba0ce6e5da0dd5648d3b936de1deafd (command per block: node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs --concurrency=3)
+## S5: in joinHead, the --train spread dropped from the argument list
+✖ train-head-gate P1 joinHead with a train number joins with --train, so the item ends with (train 7)
+✖ train-join-number-item T30: the real departure writes the item for its number with the suffix of its train, and devkit-reviews passes
+✖ train-join-passes-train-number D1: a departure numbered 5 writes (train 5), and devkit-reviews on train/5 accepts it
+suite: 2 files, 147 tests, 144 pass, 3 fail, 73.4s, concurrency 3
+## S6: in departTrain, make passes no n to build
+✖ train-join-number-item T30: the real departure writes the item for its number with the suffix of its train, and devkit-reviews passes
+✖ train-join-passes-train-number D1: a departure numbered 5 writes (train 5), and devkit-reviews on train/5 accepts it
+suite: 2 files, 147 tests, 145 pass, 2 fail, 73.9s, concurrency 3
+## S7: in onHead, the joinHead call given train: 1
+✖ train-head-gate P3 the simulated head passes no train number: its item has no suffix
+suite: 2 files, 147 tests, 146 pass, 1 fail, 75.5s, concurrency 3
+# exit 1 (each run); file restored after each, git diff of train-head.mjs and train-loop.mjs equal to the phase-2 diff

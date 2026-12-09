@@ -41,13 +41,14 @@ const firstLine = (r) => String(r.stderr || r.stdout || '').trim().split('\n')[0
 
 // A detached worktree `wt` at origin/<base> with each entry's head joined in order (`release-merge.mjs --merge`):
 // { wt, joined: [entry], conflicted: [{ entry, out, stderr }] }, `conflicted` the joins that exit 2, `out` their JSON or null.
-export function joinHead({ root, env, base, wt, list }) {
+// With `train` (a train's number) each join gets `--train <train>`, so the item it writes ends ` (train <train>)`; the simulated head passes none.
+export function joinHead({ root, env, base, wt, list, train = null }) {
   const added = spawnGit(['worktree', 'add', '-q', '--detach', wt, `origin/${base}`], { cwd: root, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
   if (added.status !== 0) throw new JoinError(`git worktree add -q --detach ${wt} origin/${base} failed: ${firstLine(added) || `exit ${added.status}`}`);
   const joined = [];
   const conflicted = [];
   for (const entry of list) {
-    const r = spawnSync(process.execPath, [RELEASE_MERGE, '--merge', entry.head, '--json'], { cwd: wt, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
+    const r = spawnSync(process.execPath, [RELEASE_MERGE, '--merge', entry.head, ...(train === null ? [] : ['--train', String(train)]), '--json'], { cwd: wt, env, encoding: 'utf8', maxBuffer: MAX_BUFFER });
     let out = null;
     try { out = JSON.parse(r.stdout); } catch { /* human output */ }
     if (r.status === 0) joined.push(entry);
