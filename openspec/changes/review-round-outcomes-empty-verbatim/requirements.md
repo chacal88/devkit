@@ -12,7 +12,7 @@ domain=process type=bug flags=[] (confirmed by the request: a prompt defect in a
 ## Assumptions
 
 - The prompt builder is `writerPrompt` in `plugins/core/skills/review-change/scripts/review-round.workflow.js`; `review-round.mjs` re-exports it. (answered by the code)
-- The block to drop is the two lines `then a blank line, then this text, verbatim:` and the `withoutSummary(outcome.sections)` text under them; it is dropped when `withoutSummary(outcome.sections)` is the empty string.
+- The block to drop is the two lines `then a blank line, then this text, verbatim:` and the `withoutSummary(outcome.sections)` text under them; it is dropped when `withoutSummary(outcome.sections)` is empty or holds only whitespace (round 1 review F1 widened it from exactly the empty string).
 - With the block dropped the prompt still reads in order: heading, `### Findings`, the finding lines, then `then a blank line, then the line: ### Summary`, the summary line. No other line changes.
 - A reviewer whose sections hold other text keeps the block exactly as today.
 

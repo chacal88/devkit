@@ -14,7 +14,7 @@ change's `.openspec.yaml` sets `skip_specs: true`.
 - **H-1, the code.** In `plugins/core/skills/review-change/scripts/review-round.workflow.js`, `writerPrompt`
   (line 377) computes `withoutSummary(outcome.sections)` once into a local constant and adds the two pieces
   `'then a blank line, then this text, verbatim:\n'` and `<that text> + '\n'` (lines 391 and 392 today) only
-  when that text is not the empty string (`=== ''`, no trim: the requirement names the empty string). Every
+  when that text is not empty after `.trim()` (round 1 review F1: a remainder of only spaces or blank lines, such as the `'\n'` that `'\n\n### Summary\n- x'` leaves, shows no text and drops the block too). Every
   other piece of the returned string stays byte for byte, in its order. The function keeps to the rules
   section's limits (no module loading, clock, randomness, process or fs use), so the static test
   `review round: the script holds no module loading, clock, randomness, process or fs use, and a literal meta`
@@ -26,7 +26,7 @@ change's `.openspec.yaml` sets `skip_specs: true`.
   `responder`, `cli`):
   - **T-A** `review-round-outcomes-empty-verbatim AC-1 a writer prompt drops the verbatim block when sections
     hold only the summary`. For each `sections` of `'### Summary\n- 2 findings; F1 is open'`,
-    `'## SUMMARY\n### Detail\nGone.\n'` and `''`, with one `nit` finding: (a) the prompt does not include
+    `'## SUMMARY\n### Detail\nGone.\n'`, `''` and `'\n\n### Summary\n- x'` (a whitespace-only remainder), with one `nit` finding: (a) the prompt does not include
     `then this text, verbatim:`; (b) the line right after the last finding line is
     `then a blank line, then the line: ### Summary`; (c) no line of the prompt but its trailing one is empty;
     (d) the prompt equals the prompt of the same outcome with `sections: 'Some section.'` with the substring
@@ -106,7 +106,6 @@ Estimate: optimistic 1 h, likely 1.5 h, pessimistic 3 h (the slot waits and both
 | Risk | Probability × impact | Mitigation |
 | --- | --- | --- |
 | H-1 changes a byte outside the block and the prompt drifts for every reviewer | LOW × MEDIUM | T-A (d) compares the whole prompt with the block-holding one minus the block, and the `PROMPT_BEFORE_ROUTE` comparison pins the prompt with text byte for byte |
-| A stage-1 `sections` made only of spaces or blank lines still gives a block with no visible text | LOW × LOW | out of scope by the requirement (the empty string); named in the proposal's non-goals, a roadmap line if a review asks for it |
 | The two paths build different prompts (one path not using `writerPrompt`) | LOW × MEDIUM | T-C runs both paths on the same fixtures; 2.1 runs the real CLI |
 | The base moves after `abeb23aa` and touches `writerPrompt` or its tests | LOW × MEDIUM | a merge that touches either file runs 1.4 again and the evidence gate runs on the merged head |
 

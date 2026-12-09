@@ -18,7 +18,7 @@ nothing, followed by an empty line: a writer reads a block with no content and m
 ## What Changes
 
 - `writerPrompt` leaves out the two lines `then a blank line, then this text, verbatim:` and the text under them
-  when `withoutSummary(outcome.sections)` is the empty string. The prompt then goes from the finding lines
+  when `withoutSummary(outcome.sections)` is empty or holds only whitespace (`.trim() === ''`). The prompt then goes from the finding lines
   straight to `then a blank line, then the line: ### Summary`. No other line of the prompt changes.
 - When `withoutSummary(outcome.sections)` holds any text, the block stays exactly as today.
 - Both paths of the round carry the change at once: the `workflow` write stage and the `jobs` of
@@ -27,8 +27,7 @@ nothing, followed by an empty line: a writer reads a block with no content and m
 - `review-round.test.mjs` gains three tests: the empty block is dropped, the block with text is kept, and both
   paths follow the two rules.
 
-Non-goals: any other line of the writer prompt; a remainder made only of spaces or blank lines (the requirement
-names the empty string; such a remainder keeps the block as today); the stage-3 job files and the `agents` path
+Non-goals: any other line of the writer prompt; the stage-3 job files and the `agents` path
 inputs (separate roadmap lines); the canonical spec (its requirement "The writer prompt leaves out the
 reviewer's own summary" still holds: the rest of `sections`, here nothing, reaches the prompt verbatim; no spec
 line names the block's wording, so no spec delta and `skip_specs: true`). No ADR: no decision changes.
