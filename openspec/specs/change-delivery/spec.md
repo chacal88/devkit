@@ -1307,7 +1307,11 @@ change's pull request alone and, after it, the archive pull request to the defau
 in a `two-prs` project, the archive pull request to the test branch second; the first of them that is
 open with its auto-merge read as on gives that step. A pull request that is not open, whose
 auto-merge the checker did not read, or that does not exist SHALL give no `disable-auto-merge` step,
-and with none left the next step SHALL be that `blocked` step. The heads judged are the checkout's
+and with none left the next step SHALL be that `blocked` step. While such a commit is held, the checker SHALL read the auto-merge of
+the change's pull request in `pr` mode as it does in `merge` mode and in a project with a delivery
+train; with none held, it SHALL ask GitHub for no auto-merge of a `pr`-mode change's pull request
+without a train, as before, and in `plan` mode it SHALL ask for none either way. The JSON report of a
+`pr`-mode change SHALL carry no auto-merge field in either case. The heads judged are the checkout's
 `HEAD` and, in a `two-prs` change before its merge, the support branch `<id>-<test branch>`. A refusal
 marker is a file `<full sha>` in `<git common dir>/devkit-refused/` or in
 `<git toplevel>/.claude/devkit-refused/` of the checkout judged.
@@ -1325,8 +1329,24 @@ marker is a file `<full sha>` in `<git common dir>/devkit-refused/` or in
 - **THEN** the next step is `blocked` with `why` `refused-commit`, as without this rule
 
 #### Scenario: A pull request that is not open, or an auto-merge not read
-- **WHEN** the same marked commit is unpushed and the pull request is merged or closed with an auto-merge request recorded, or open with an auto-merge the checker did not read (a change's pull request in `pr` mode without a train)
+- **WHEN** the same marked commit is unpushed and the pull request is merged or closed with an auto-merge request recorded, or open with an auto-merge the checker did not read (a change's pull request in `plan` mode)
 - **THEN** the next step is `blocked` with `why` `refused-commit`, never `disable-auto-merge`
+
+#### Scenario: A pr-mode change pull request with auto-merge on
+- **WHEN** in `pr` mode without a delivery train a marked commit is unpushed on the change branch and the change's pull request #12 is open with auto-merge on
+- **THEN** `deliver-check.mjs feat --json` answers `next.step` `disable-auto-merge`, `next.number` 12, `next.why` `refused-commit` and `next.sha` that commit's full id, and the report's `pr` holds `number` and `url` alone, with no `merge` object
+
+#### Scenario: A pr-mode change pull request with auto-merge off, or not open
+- **WHEN** in `pr` mode without a delivery train the same marked commit is unpushed and the change's pull request is open with auto-merge off, or closed with an auto-merge request recorded
+- **THEN** the next step is `blocked` with `why` `refused-commit`, never `disable-auto-merge`
+
+#### Scenario: A held support-branch commit in pr mode
+- **WHEN** in a `two-prs` project, before the change's merge, the support branch `feat-develop` holds an unpushed commit with a marker, the change branch holds none, and the change's pull request to the base branch is open with auto-merge on
+- **THEN** the next step is `disable-auto-merge` with that pull request's `number`, `why` `refused-commit` and `sha` that commit's full id
+
+#### Scenario: No refused commit in pr mode, or plan mode
+- **WHEN** in `pr` mode without a delivery train no marker holds a commit and the change's pull request is open with auto-merge on, or in `plan` mode a marked commit is unpushed on the change branch
+- **THEN** the checker asks GitHub for no auto-merge of the change's pull request, the report gains no field, and the next step is the one the checker gave before this rule: never `disable-auto-merge`, and in `plan` mode `blocked` with `why` `refused-commit`
 
 #### Scenario: A delivery train
 - **WHEN** in a project with a delivery train the change's pull request is open with auto-merge on and a marked commit is unpushed on its branch
