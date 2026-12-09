@@ -1904,6 +1904,7 @@
       "plugins/openspec/hooks/test-map-skills.test.mjs"
     ],
     "scripts/check.py": [
+      "plugins/openspec/hooks/check-home-path.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-items.test.mjs",
       "plugins/openspec/hooks/delivery-train-after-citations.test.mjs",
@@ -2159,6 +2160,9 @@
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+    ],
+    "scripts/check.py": [
+      "plugins/openspec/hooks/check-home-path.test.mjs"
     ]
   }
 }

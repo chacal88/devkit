@@ -1,0 +1,5 @@
+mutation b
+ℹ tests 19
+ℹ pass 18
+ℹ fail 1
+✖ guard-no-active-change-sibling-worktree AC-3 allowed: the adr-author's record
