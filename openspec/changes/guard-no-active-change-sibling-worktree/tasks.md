@@ -77,8 +77,8 @@ Test table:
 
 ## 2. Validation
 
-- [ ] 2.1 Gate: `node scripts/test-suite.mjs --own-files` green after the last merge of the base (the evidence gate); its `selected` lines and `suite:` line are their own `pass` row of `evidence.md`. Covers AC-1, AC-2, AC-3, AC-4.
-- [ ] 2.2 Gate: `python3 scripts/check.py` exits 0 after the last merge of the base.
-- [ ] 2.3 The new cases under CI's branch variable: `env TMPDIR=/var/tmp/devkit-suite GITHUB_HEAD_REF=guard-no-active-change-sibling-worktree node --test --test-name-pattern='^guard-no-active-change-sibling-worktree' plugins/openspec/hooks/guard.test.mjs` reports every case passing; its summary lines are a row of `evidence.md`. Covers AC-1, AC-2, AC-3.
-- [ ] 2.4 No test edited: `git diff --numstat origin/main -- plugins/openspec/hooks/guard.test.mjs` shows 0 in its deleted column; the output is a row of `evidence.md`. Covers AC-4.
-- [ ] 2.5 Gate: `openspec validate guard-no-active-change-sibling-worktree --type change --strict` passes.
+- [x] 2.1 Gate: `node scripts/test-suite.mjs --own-files` green after the last merge of the base (the evidence gate); its `selected` lines and `suite:` line are their own `pass` row of `evidence.md`. Covers AC-1, AC-2, AC-3, AC-4.
+- [x] 2.2 Gate: `python3 scripts/check.py` exits 0 after the last merge of the base.
+- [x] 2.3 The new cases under CI's branch variable: `env TMPDIR=/var/tmp/devkit-suite GITHUB_HEAD_REF=guard-no-active-change-sibling-worktree node --test --test-name-pattern='^guard-no-active-change-sibling-worktree' plugins/openspec/hooks/guard.test.mjs` reports every case passing; its summary lines are a row of `evidence.md`. Covers AC-1, AC-2, AC-3.
+- [x] 2.4 No test edited: `git diff --numstat origin/main -- plugins/openspec/hooks/guard.test.mjs` shows 0 in its deleted column; the output is a row of `evidence.md`. Covers AC-4.
+- [x] 2.5 Gate: `openspec validate guard-no-active-change-sibling-worktree --type change --strict` passes.
