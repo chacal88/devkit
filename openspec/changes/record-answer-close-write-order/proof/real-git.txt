@@ -1,0 +1,4 @@
+command: DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --concurrency=3 --test-name-pattern="^record-answer-close-write-order "
+load before: 3.87 3.43 3.03
+suite: 1 files, 4 tests, 4 pass, 0 fail, 12.6s, concurrency 3
+exit 0

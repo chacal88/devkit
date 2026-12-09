@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.76.10 — a failed grill record leaves the requirements header as it was
+
+- **devkit-openspec** 0.70.8: `change-loop.mjs record-answer --gate grill --close` no longer leaves `requirements.md` at
+  `result=passed` when the run record cannot be written: the header it closed is written back to what it was, and
+  the command fails with the record's error, so the loop still asks for the grill and the answer can be given
+  again. The success path, the refusals and the output are unchanged.
+
 ## 0.76.9 — the short script's proposal instruction names skip_specs before its sections
 
 - **devkit-openspec** 0.70.7: the `proposal` instruction of the `devkit-lite` schema now says, right after its

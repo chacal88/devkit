@@ -3448,21 +3448,30 @@ export function closeRequirementsHeader(text, commit) {
 }
 
 // With `close` (--gate grill only) the answer also closes the grill: the requirements.md header goes from pending to passed before the answer is recorded.
-export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh } = {}) {
+// When the run record cannot be written, the text requirements.md held is written back and the record's error is rethrown.
+export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh, write = writeFileSync } = {}) {
   if (!Object.hasOwn(GATE_VIEW, gate)) throw new LoopUsageError(`record-answer needs --gate ${Object.keys(GATE_VIEW).join(', ')}`);
   if (!String(answer ?? '').trim()) throw new LoopUsageError('record-answer needs --answer');
   if (String(source ?? '') !== '' && gate !== 'grill') throw new LoopUsageError('record-answer takes --source only with --gate grill');
   if (close && gate !== 'grill') throw new LoopUsageError('record-answer takes --close only with --gate grill');
   const st = stateFor(cwd, id, GATE_VIEW[gate], { env, lang, openspec, gh });
   let done = null;
+  let file;
+  let current;
   if (close) {
-    const file = join(changeFolder(st.action, id), 'requirements.md');
-    let current;
+    file = join(changeFolder(st.action, id), 'requirements.md');
     try { current = readFileSync(file, 'utf8'); } catch { throw refusal('requirements.md cannot be read'); }
     done = closeRequirementsHeader(current, headOf(st.action.root));
-    if (done.closed) writeFileSync(file, done.text);
+    if (done.closed) write(file, done.text);
   }
-  updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
+  try {
+    updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
+  } catch (e) {
+    if (done?.closed) {
+      try { write(file, current); } catch { /* the record's error explains the failure: it is the one rethrown below */ }
+    }
+    throw e;
+  }
   return { version: 1, change: id, recorded: gate, ...(done ? { closed: done.closed } : {}) };
 }
 

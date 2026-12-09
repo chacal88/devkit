@@ -3,7 +3,7 @@
 // The header of the file before the split: change-coordinator, part 2 of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-remote.test.mjs): the command and the wiring, the skill and the documents, the field-fixes, stage-roles, the compozy driver's view and record steps, and the triage as flow version 2. What the three parts share is in change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync, chmodSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpRoot } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange, actionOf } from './test-fixtures.mjs';
@@ -651,4 +651,100 @@ test('grill-answer-closes-requirements-header T6: --close with --gate approval o
   }
   const u = main(['teleport', '--lang', 'en'], { cwd: tmpRoot(), env: cleanEnv });
   assert.ok(JSON.parse(u.stdout).error.includes('[--source <text>] [--close]') || u.stderr.includes('[--source <text>] [--close]'));
+});
+
+// ---------------------------------------------------------------- record-answer-close-write-order (H-3)
+
+// Invariant (AC-1, AC-3): when the run record cannot be written, `record-answer --close` fails with a non-zero exit and leaves requirements.md byte for byte as it was (header still pending), with no answer recorded and the run still at the grill.
+// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill', (t) => {
+  if (process.getuid?.() === 0) return t.diagnostic('record-answer-close-write-order T1 does not hold as root: a folder of mode 0555 does not stop root');
+  const root = GACRH_PENDING();
+  const folder = dirname(recFile(root));
+  assert.equal(existsSync(folder), false, 'the fixture alone decides the record folder');
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+  const before = readFileSync(GACRH_REQ(root));
+  mkdirSync(folder);
+  chmodSync(folder, 0o555);
+  assert.equal(statSync(folder).mode & 0o777, 0o555);
+  try {
+    const r = step(root, GACRH_ANSWER('--question', 'Who uses it?', '--answer', 'The admins', '--close'));
+    assert.equal(r.code, 3, r.stdout + r.stderr);
+    assert.match(r.stdout + r.stderr, /devkit-compozy/);
+    assert.doesNotMatch(r.stdout + r.stderr, /does not ask for/);
+    const after = readFileSync(GACRH_REQ(root));
+    assert.ok(after.equals(before), 'requirements.md byte for byte');
+    assert.match(after.toString('utf8').split('\n')[0], /result=pending/);
+    assert.equal(existsSync(recFile(root)), false, 'no run record');
+    assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+  } finally {
+    chmodSync(folder, 0o755);
+  }
+});
+
+// Invariant (AC-2): with a writable record folder, `record-answer --close` still closes the pending header and records the answer (the new `try` keeps the success path). A guard: green before and after the change.
+// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer', () => {
+  const root = GACRH_PENDING();
+  const folder = dirname(recFile(root));
+  assert.equal(existsSync(folder), false, 'the fixture alone decides the record folder');
+  mkdirSync(folder);
+  chmodSync(folder, 0o755);
+  const r = step(root, GACRH_ANSWER('--answer', 'The admins', '--close'));
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /"closed":\s*true/);
+  const sha = git(root, 'rev-parse', 'HEAD').trim();
+  assert.equal(readFileSync(GACRH_REQ(root), 'utf8').split('\n')[0], `<!-- devkit-stage requirements result=passed attempt=2 commit=${sha} -->`);
+  assert.deepEqual(readRec(root).answers.grill.map((a) => a.answer), ['The admins']);
+});
+
+// Invariant: when the header was already passed (nothing closed) and the run record cannot be written, nothing is written back and requirements.md stays byte for byte. A guard: green before and after the change.
+// Layer: change-loop.mjs#recordAnswer called directly, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back', () => {
+  const root = planChange({ have: ['requirements', 'decisions'] });
+  const header = readFileSync(GACRH_REQ(root), 'utf8').split('\n')[0];
+  put(root, { 'openspec/changes/feat/requirements.md': `${header}\n# requirements\n\n### Answered by triage\n\n1. [scope] May it use a cron? → yes\n` });
+  commitAll(root, 'triage answers');
+  assert.equal(JSON.parse(viewOf(root).stdout).kind, 'grill');
+  const folder = dirname(recFile(root));
+  assert.equal(existsSync(folder), false, 'the fixture alone decides the record folder');
+  writeFileSync(folder, 'not a folder\n');
+  const before = readFileSync(GACRH_REQ(root));
+  let calls = 0;
+  const write = (...args) => { calls += 1; return writeFileSync(...args); };
+  assert.throws(() => changeLoopModule.recordAnswer(root, 'feat', { gate: 'grill', answer: 'yes', close: true, lang: 'en', env: cleanEnv, write }));
+  assert.equal(calls, 0, 'nothing written back');
+  assert.ok(readFileSync(GACRH_REQ(root)).equals(before), 'requirements.md byte for byte');
+  assert.equal(existsSync(recFile(root)), false, 'no run record');
+});
+
+// Invariant (H-2): when the write-back itself fails, the error reported is the run record's, not the write-back's; the closed header stays (the double failure) and no answer is recorded.
+// Layer: change-loop.mjs#recordAnswer called directly, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+test('record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header', () => {
+  const root = GACRH_PENDING();
+  const folder = dirname(recFile(root));
+  assert.equal(existsSync(folder), false, 'the fixture alone decides the record folder');
+  writeFileSync(folder, 'not a folder\n');
+  const before = readFileSync(GACRH_REQ(root), 'utf8');
+  const refused = new Error('write-back refused');
+  const texts = [];
+  const write = (file, text) => {
+    texts.push(text);
+    if (texts.length === 1) return writeFileSync(file, text);
+    throw refused;
+  };
+  let caught = null;
+  try {
+    changeLoopModule.recordAnswer(root, 'feat', { gate: 'grill', answer: 'The admins', close: true, lang: 'en', env: cleanEnv, write });
+  } catch (e) {
+    caught = e;
+  }
+  assert.ok(caught, 'the call throws');
+  assert.notEqual(caught, refused);
+  assert.ok(!String(caught.message).includes('write-back refused'), caught.message);
+  assert.ok(String(caught.message).includes('devkit-compozy'), caught.message);
+  assert.equal(texts.length, 2, 'the header write and the write-back');
+  assert.equal(texts[1], before, 'the write-back writes the text read');
+  assert.match(readFileSync(GACRH_REQ(root), 'utf8').split('\n')[0], /result=passed/);
+  assert.equal(existsSync(recFile(root)), false, 'no run record');
 });
