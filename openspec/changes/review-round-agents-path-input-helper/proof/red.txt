@@ -1,0 +1,12 @@
+env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern='^review-round-agents-path-input-helper' plugins/core/skills/review-change/scripts/review-round.test.mjs
+(TMPDIR=/var/tmp/ds, not /var/tmp/devkit-suite: the longer path fails the suite's self-tests)
+  AssertionError [ERR_ASSERTION]: review usage: expected one of stage1, verify, outcomes, consolidate, check-file, tree, owner, got inputs
+  AssertionError [ERR_ASSERTION]: review usage: expected one of stage1, verify, outcomes, consolidate, check-file, tree, owner, got inputs
+  AssertionError [ERR_ASSERTION]: review usage: expected one of stage1, verify, outcomes, consolidate, check-file, tree, owner, got inputs
+  AssertionError [ERR_ASSERTION]: review usage: expected one of stage1, verify, outcomes, consolidate, check-file, tree, owner, got inputs
+  AssertionError [ERR_ASSERTION]: {"stage":"write"}
+  AssertionError [ERR_ASSERTION]: verify: review usage: expected one of stage1, verify, outcomes, consolidate, check-file, tree, owner, got inputs
+  AssertionError [ERR_ASSERTION]: review-round.mjs inputs --input <json>
+FAIL 0.5s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 7 tests, 0 pass, 7 fail, 0.5s, concurrency 3
+exit 1

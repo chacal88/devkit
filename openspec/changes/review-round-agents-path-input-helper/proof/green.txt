@@ -1,0 +1,4 @@
+env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/core/skills/review-change/scripts/review-round.test.mjs plugins/openspec/hooks/validate-type.test.mjs
+(TMPDIR=/var/tmp/ds, not /var/tmp/devkit-suite: the longer path fails the suite's self-tests)
+suite: 2 files, 163 tests, 163 pass, 0 fail, 13.0s, concurrency 3
+exit 0

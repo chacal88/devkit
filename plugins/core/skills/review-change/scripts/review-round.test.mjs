@@ -2062,3 +2062,186 @@ test('review-round conductor text: Which path runs counts the scheduled prompt o
   assert.equal(rules.filter((l) => l.includes('Workflow tool') && l.includes('this round')).length, 1, 'one rule keeps the Workflow tool for this round');
   assert.equal(rules.filter((l) => ['`workflow` path', 'except', 'tick session', 'conducted'].every((m) => l.includes(m))).length, 1, 'one rule keeps the workflow path off untyped turns');
 });
+
+// ---- review-round-agents-path-input-helper: the agents path inputs written by the script (AC-1 to AC-7) ----
+
+// `cli`'s spawn on an input file given as it is (the file `inputs` wrote), not one the test builds.
+function runOn(sub, file) {
+  const r = spawnNodeSync(process.execPath, [CLI, sub, '--input', file], { encoding: 'utf8' });
+  let json = null;
+  try { json = JSON.parse(r.stdout); } catch { /* not JSON */ }
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr, json };
+}
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const inputVotes = () => ({
+  [`${cq}#F1`]: [keep(), keep(), keep()],
+  [`${cq}#F2`]: [refute(), refute(), keep()],
+  [`${tc}#F1`]: [keep(), keep(), refute()],
+});
+
+// Invariant: `inputs` with stage verify writes the file `verify` takes by hand, `{ args, stage1Files }` over every bench reviewer, and prints its path. Layer: the `inputs` and `verify` CLIs, real process. Suite: review-round.
+test('review-round-agents-path-input-helper AC-1 inputs verify writes verify.json, the input verify takes by hand', () => {
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: fenced(stage1Of(tc, [finding()])) });
+  const r = cli('inputs', { stage: 'verify', args, answerDir });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.json, { files: { verify: join(answerDir, 'inputs', 'verify.json') } });
+  const byHand = { args, stage1Files };
+  assert.deepEqual(readJson(r.json.files.verify), byHand);
+  const written = runOn('verify', r.json.files.verify);
+  assert.equal(written.status, 0, written.stderr);
+  assert.ok(written.json.jobs.length > 0);
+  assert.deepEqual(written.json, cli('verify', byHand).json);
+});
+
+// Invariant: `inputs` with stage outcomes writes the file `outcomes` takes by hand, `votes` as given or `{}`, with the round's answerDir. Layer: the `inputs` and `outcomes` CLIs, real process. Suite: review-round.
+test('review-round-agents-path-input-helper AC-2 inputs outcomes writes outcomes.json with the votes given or {}', () => {
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: fenced(stage1Of(tc, [finding()])) });
+  const votes = inputVotes();
+  const withVotes = cli('inputs', { stage: 'outcomes', args, answerDir, votes });
+  assert.equal(withVotes.status, 0, withVotes.stderr);
+  assert.deepEqual(withVotes.json, { files: { outcomes: join(answerDir, 'inputs', 'outcomes.json') } });
+  const byHand = { args, stage1Files, votes, answerDir };
+  assert.deepEqual(readJson(withVotes.json.files.outcomes), byHand);
+  const written = runOn('outcomes', withVotes.json.files.outcomes);
+  assert.equal(written.status, 0, written.stderr);
+  assert.ok(written.json.jobs.length > 0);
+  assert.deepEqual(written.json, cli('outcomes', byHand).json);
+
+  const without = cli('inputs', { stage: 'outcomes', args, answerDir });
+  assert.equal(without.status, 0, without.stderr);
+  const noVotes = { args, stage1Files, votes: {}, answerDir };
+  assert.deepEqual(readJson(without.json.files.outcomes), noVotes);
+  assert.deepEqual(runOn('outcomes', without.json.files.outcomes).json, cli('outcomes', noVotes).json);
+});
+
+// Invariant: `inputs` with stage finish writes one check-file input per reviewer with an outcome, its `file` the verdict path the writer prompt names (verdictDir included), and the check-file command accepts that file's content and refuses another verdict. Layer: the `inputs`, `outcomes` and `check-file` CLIs, real process. Suite: review-round.
+test('review-round-agents-path-input-helper AC-3 inputs finish writes one check-file input per reviewer that accepts the verdict the writer prompt asks for', () => {
+  const changeDir = tmpFolder('devkit-review-round-inputs-');
+  const answerDir = answerFolder();
+  const votes = inputVotes();
+  for (const verdictDir of [undefined, 'reviews/resolution']) {
+    const args = baseArgs({ changeDir, bench: bench(cq, tc), ...(verdictDir ? { verdictDir } : {}) });
+    const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]) });
+    const r = cli('inputs', { stage: 'finish', args, answerDir, votes });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(Object.keys(r.json.files).sort(), [`check-file-${cq}`, `check-file-${tc}`, 'consolidate']);
+    const byHand = cli('outcomes', { args, stage1Files, votes });
+    for (const reviewer of [cq, tc]) {
+      const file = `${changeDir}/${verdictDir || 'reviews'}/${reviewer}.md`;
+      const outcome = byHand.json.outcomes.find((o) => o.reviewer === reviewer);
+      const written = r.json.files[`check-file-${reviewer}`];
+      assert.deepEqual(readJson(written), { file, outcome });
+      assert.ok(byHand.json.jobs.find((j) => j.reviewer === reviewer).prompt.includes(`Write your verdict file ${file}, overwriting it`), reviewer);
+      mkdirSync(dirname(file), { recursive: true });
+      const body = (o, verdict) => `Verdict: ${verdict}\nCommit: ${o.commit}\n\n${o.heading}\n\n### Findings\n${o.lines.join('\n')}\n\n${o.sections}\n`;
+      writeFileSync(file, body(outcome, outcome.verdict));
+      const ok = runOn('check-file', written);
+      assert.equal(ok.status, 0, ok.stderr);
+      writeFileSync(file, body(outcome, outcome.verdict === 'approved' ? 'rejected' : 'approved'));
+      const bad = runOn('check-file', written);
+      assert.equal(bad.status, 2, reviewer);
+      assert.match(bad.stderr, /^review file mismatch:/);
+    }
+    assert.deepEqual(readdirSync(answerDir).filter((n) => n.endsWith('.prompt.md')), []);
+  }
+});
+
+// Invariant: `inputs` with stage finish writes the file `consolidate` takes by hand, a reviewer whose answer does not parse in `failed` and with no check-file input. Layer: the `inputs`, `outcomes` and `consolidate` CLIs, real process. Suite: review-round.
+test('review-round-agents-path-input-helper AC-4 inputs finish writes consolidate.json, the input consolidate takes by hand', () => {
+  const args = baseArgs({ bench: bench(cq, tc, ar) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]), [ar]: 'not json at all' });
+  const votes = inputVotes();
+  const r = cli('inputs', { stage: 'finish', args, answerDir, votes });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.json.files[`check-file-${ar}`], undefined);
+  const { outcomes, failed } = cli('outcomes', { args, stage1Files, votes }).json;
+  const byHand = { args, outcomes, failed, notes: [] };
+  assert.deepEqual(failed.map((f) => f.error), [`review stage failed: ${ar} review`]);
+  assert.deepEqual(readJson(r.json.files.consolidate), byHand);
+  const written = runOn('consolidate', r.json.files.consolidate);
+  assert.equal(written.status, 0, written.stderr);
+  assert.ok(written.json.text.length > 0);
+  assert.deepEqual(written.json, cli('consolidate', byHand).json);
+});
+
+// Invariant: `inputs` refuses an unknown stage, a missing or relative answerDir and votes `outcomes` refuses, exit 3, before it writes anything. Layer: the `inputs` CLI, real process. Suite: review-round.
+test('review-round-agents-path-input-helper AC-5 inputs refuses an unknown stage and a bad answerDir, and writes nothing', () => {
+  const args = baseArgs({ bench: bench(cq) });
+  const cases = [
+    [{ stage: 'write' }, /^review input invalid: stage must be verify, outcomes or finish/],
+    [{}, /^review input invalid: stage must be verify, outcomes or finish/],
+    [{ stage: 7 }, /^review input invalid: stage must be verify, outcomes or finish/],
+    [{ stage: 'verify', answerDir: 'answers' }, /^review input invalid: answerDir must be an absolute folder/],
+    [{ stage: 'verify', answerDir: '' }, /^review input invalid: answerDir must be an absolute folder/],
+    [{ stage: 'verify', answerDir: null }, /^review input invalid: answerDir must be an absolute folder/],
+    [{ stage: 'verify', omitAnswerDir: true }, /^review input invalid: answerDir must be an absolute folder/],
+    [{ stage: 'outcomes', votes: [] }, /^review input invalid: votes must be an object/],
+  ];
+  for (const [over, pattern] of cases) {
+    const cwd = tmpFolder('devkit-review-round-inputs-');
+    const answerDir = answerFolder();
+    answerFiles(answerDir, { [cq]: stage1Of(cq, [finding()]) });
+    const { omitAnswerDir, ...rest } = over;
+    const input = { args, ...(omitAnswerDir ? {} : { answerDir }), ...rest };
+    const r = cli('inputs', input, { cwd });
+    assert.equal(r.status, 3, JSON.stringify(over));
+    assert.match(r.stderr, pattern, JSON.stringify(over));
+    assert.equal(existsSync(join(answerDir, 'inputs')), false, JSON.stringify(over));
+    assert.deepEqual(readdirSync(cwd), [], JSON.stringify(over));
+  }
+});
+
+// Invariant: a bench reviewer whose answer file is missing stays in every written file, so `verify` and `outcomes` count it as a failed review as they do on the hand-built input; `inputs` exits 0 and prints one stderr warning line. Layer: the `inputs`, `verify`, `outcomes` and `consolidate` CLIs, real process. Suite: review-round.
+test('review-round-agents-path-input-helper AC-7 inputs keeps a reviewer whose answer file is missing, as verify and outcomes do, with one warning line', () => {
+  const args = baseArgs({ changeDir: tmpFolder('devkit-review-round-inputs-'), bench: bench(cq, tc) });
+  const votes = { [`${cq}#F1`]: [keep(), keep(), keep()], [`${cq}#F2`]: [refute(), refute(), keep()] };
+  const warning = /^review inputs warning: no stage-1 answer file for test-coverage-reviewer \(.*test-coverage-reviewer\.json\)/;
+  const failedTc = `review stage failed: ${tc} review`;
+  for (const stage of ['verify', 'outcomes', 'finish']) {
+    const answerDir = answerFolder();
+    const present = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()) });
+    const stage1Files = { [cq]: present[cq], [tc]: join(answerDir, `${tc}.json`) };
+    const r = cli('inputs', { stage, args, answerDir, ...(stage === 'verify' ? {} : { votes }) });
+    assert.equal(r.status, 0, `${stage}: ${r.stderr}`);
+    const lines = r.stderr.split('\n').filter((l) => l.trim());
+    assert.equal(lines.length, 1, `${stage}: ${r.stderr}`);
+    assert.match(lines[0], warning, stage);
+    if (stage === 'verify') {
+      assert.deepEqual(readJson(r.json.files.verify), { args, stage1Files });
+      const written = runOn('verify', r.json.files.verify);
+      assert.deepEqual(written.json, cli('verify', { args, stage1Files }).json);
+      assert.deepEqual(written.json.failed.map((f) => f.error), [failedTc]);
+    } else if (stage === 'outcomes') {
+      const byHand = { args, stage1Files, votes, answerDir };
+      assert.deepEqual(readJson(r.json.files.outcomes), byHand);
+      const written = runOn('outcomes', r.json.files.outcomes);
+      assert.deepEqual(written.json, cli('outcomes', byHand).json);
+      assert.deepEqual(written.json.failed.map((f) => f.error), [failedTc]);
+    } else {
+      assert.equal(r.json.files[`check-file-${tc}`], undefined);
+      const { outcomes, failed } = cli('outcomes', { args, stage1Files, votes }).json;
+      const byHand = { args, outcomes, failed, notes: [] };
+      assert.deepEqual(readJson(r.json.files.consolidate), byHand);
+      const written = runOn('consolidate', r.json.files.consolidate);
+      assert.deepEqual(written.json, cli('consolidate', byHand).json);
+      assert.deepEqual(failed.map((f) => f.error), [failedTc]);
+    }
+  }
+});
+
+// Invariant: the agents path text names `inputs`, its three stages and its warning, the verify and outcomes steps pass the files it writes, and the flow page's agents line names it. Layer: the review-change skill's text and the flow page. Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
+test('review-round-agents-path-input-helper AC-6 text the agents path names the inputs command and its three stages', () => {
+  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+  for (const m of ['review-round.mjs inputs --input <json>', 'stage: "verify"', 'stage: "outcomes"', 'stage: "finish"', 'review inputs warning:', 'run `inputs` as is']) assert.ok(s.includes(m), m);
+  assert.ok(!s.includes('answer file missing'));
+  const lineOf = (start) => s.split('\n').find((l) => l.startsWith(start));
+  assert.ok(lineOf('2. `node <skill-dir>/scripts/review-round.mjs verify ')?.includes('verify.json'));
+  assert.ok(lineOf('3. `node <skill-dir>/scripts/review-round.mjs outcomes ')?.includes('outcomes.json'));
+  const flow = readRoot('docs/openspec-flow.md').split('\n').find((l) => l.startsWith('- the `agents` path runs '));
+  assert.ok(flow?.includes('`review-round.mjs inputs`'));
+});
