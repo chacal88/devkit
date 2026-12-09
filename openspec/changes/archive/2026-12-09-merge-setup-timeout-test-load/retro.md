@@ -16,6 +16,9 @@ wrote measures the machine's load, not the code.
 
 ## Proposed updates
 
-1. `docs/conventions.md`: add a testing rule: a test of a timeout path injects the spawner and a fake timeout result,
-   never a real child process with a short timeout, and never a count of what the child itself logs.
-   Answer: approved
+### `docs/conventions.md` (project-rule)
+A test of a timeout path injects the spawner and a fake timeout result.
+- before: the test rules do not say how a timeout path is tested
++ after: one sentence in the test rules: a test of a timeout path injects the spawner and a fake timeout result; it never runs a real child process with a short timeout, and never counts what the child logs on its own.
+- Answer: approved
+- Applied: yes
