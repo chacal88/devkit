@@ -7,17 +7,16 @@
 
 ## Proposed updates
 
-| # | Learning | kind | action | scope |
-| --- | --- | --- | --- | --- |
-| 1 | A test that is green at the base is named as such in its task line | process-friction | one line in `docs/conventions.md` | project |
-| 2 | A rejection from the awaited `guardBash` dispatch exits 1 with a `devkit guard:` message, not a stack trace | followup | one line in `openspec/roadmaps/train.md` | project |
-
-### Proposal 1: name a test that is green at the base
-
-- Scope: `docs/conventions.md`, one sentence under the rule about tasks and their checks.
+### `docs/conventions.md` (process-friction)
+One sentence under the rule about tasks and their checks: a task that adds a test which is already green at the base says so in its line, so a reader does not look for a red run.
+- before: (no sentence)
++ after: a bullet in `docs/conventions.md` saying so
 - Answer: approved
+- Applied: yes
 
-### Proposal 2: readable message on a dispatch rejection
-
-- Scope: `openspec/roadmaps/train.md`, a line `guard-bash-dispatch-rejection-message (after: train-pr-guard-loose-ends)` under the new `## Round 100: follow-ups of train-pr-guard-loose-ends` at the end of the file.
+### `openspec/roadmaps/train.md` (followup)
+A roadmap line `guard-bash-dispatch-rejection-message (after: train-pr-guard-loose-ends)` under a new section `## Round 100: follow-ups of train-pr-guard-loose-ends` at the end of the file: a rejection from the awaited `guardBash` dispatch exits 1 with a `devkit guard:` message, not a stack trace.
+- before: (no line)
++ after: `- [ ] guard-bash-dispatch-rejection-message (after: train-pr-guard-loose-ends)`
 - Answer: approved
+- Applied: yes
