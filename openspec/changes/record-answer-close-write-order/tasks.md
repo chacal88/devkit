@@ -154,11 +154,11 @@ selective gates take about 10 min on the machine.
   `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^record-answer-close-write-order "`
   (T1 reads the record folder through the real `git rev-parse --git-common-dir`). Its `selected` and `suite:`
   lines go to `proof/real-git.txt` and form a row of their own in `evidence.md` (AC-1, AC-2).
-- [ ] 2.3 Conductor: the one-file Mac run `docs/conventions.md` asks of a test that relies on file permissions,
+- [x] 2.3 Conductor: the one-file Mac run `docs/conventions.md` asks of a test that relies on file permissions,
   before the change boards: `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs`
   on the owner's Mac, on the pushed head. Check: exit 0, T1 ran (no root diagnostic), output saved as
   `proof/mac-real-git.txt` with the head and the machine named, a row of its own in `evidence.md` (AC-1, AC-3).
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after the last merge of `origin/main` (AC-1, AC-2, AC-3); its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-own-files.txt`, handed to the pr-verifier.
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green, after the last merge of `origin/main` (AC-1, AC-2, AC-3); its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-own-files.txt`, handed to the pr-verifier.
 
 ## Workflow follow-up
 
