@@ -1,0 +1,4 @@
+$ git diff --stat origin/main -- openspec/specs/ scripts/test-map.json plugins/core/skills/review-change/SKILL.md
+$ git diff --name-only origin/main -- plugins/
+plugins/core/skills/review-change/scripts/review-round.test.mjs
+plugins/core/skills/review-change/scripts/review-round.workflow.js

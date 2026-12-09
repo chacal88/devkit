@@ -1876,6 +1876,57 @@ test('review-writer-text AC-4 the writer prompt asks for the round\'s summary as
   assert.deepEqual(named.map((l) => l.split(':')[0]), ['line 1', 'line 2']);
 });
 
+const VERBATIM = 'then a blank line, then this text, verbatim:\n';
+const SUMMARY_HEAD = 'then a blank line, then the line: ### Summary';
+const nitPrompt = (reviewer, sections) => {
+  const s = validateStage1(reviewer, stage1Of(reviewer, [finding({ severity: 'nit' })], { sections }), SHA);
+  return writerPrompt(baseArgs(), outcomeOf(baseArgs(), s, {}));
+};
+
+// Invariant: a writer prompt carries the "this text, verbatim:" block only when sections hold text besides the round's summary; the rest of the prompt stays byte for byte.
+// Layer: writerPrompt of review-round.workflow.js. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-outcomes-empty-verbatim AC-1 a writer prompt drops the verbatim block when sections hold only the summary', () => {
+  const withText = nitPrompt(cq, 'Some section.');
+  for (const sections of ['### Summary\n- 2 findings; F1 is open', '## SUMMARY\n### Detail\nGone.\n', '']) {
+    const prompt = nitPrompt(cq, sections);
+    const lines = prompt.split('\n');
+    assert.ok(!prompt.includes('then this text, verbatim:'), JSON.stringify(sections));
+    const last = lines.indexOf('- [nit] a.mjs:1 — a thing is wrong');
+    assert.ok(last >= 0, JSON.stringify(sections));
+    assert.equal(lines[last + 1], SUMMARY_HEAD, JSON.stringify(sections));
+    assert.ok(lines.slice(0, -1).every((l) => l !== ''), JSON.stringify(sections));
+    assert.equal(prompt, withText.replace(VERBATIM + 'Some section.\n', ''), JSON.stringify(sections));
+  }
+});
+
+// Invariant: the verbatim block stays, with its text, when sections hold text besides the round's summary.
+// Layer: writerPrompt of review-round.workflow.js. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-outcomes-empty-verbatim AC-2 a writer prompt keeps the verbatim block when sections hold text besides the summary', () => {
+  const sections = '### Notes\nKept.\n\n### Summary\n- x';
+  const prompt = nitPrompt(cq, sections);
+  assert.ok(prompt.includes(VERBATIM + withoutSummary(sections) + '\n' + SUMMARY_HEAD + '\n'));
+});
+
+// Invariant: the Workflow path and the outcomes command build the writer prompt with the same rule for the block.
+// Layer: the Workflow script under the test harness and the outcomes CLI of review-round.mjs. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-outcomes-empty-verbatim AC-3 both paths drop the empty block and keep the block with text', async () => {
+  const stage1 = {
+    [cq]: stage1Of(cq, [finding({ severity: 'nit' })], { sections: '### Summary\n- 0 findings' }),
+    [tc]: stage1Of(tc, [finding({ severity: 'nit' })], { sections: '### Notes\nKept.\n\n### Summary\n- x' }),
+  };
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const h = harness({ respond: responder({ stage1 }) });
+  await h.run({ ...args, path: 'workflow' });
+  const writers = h.calls.filter((c) => c.phase === 'write');
+  const r = cli('outcomes', { args: { ...args, path: 'agents' }, stage1, votes: {} });
+  assert.equal(r.status, 0, r.stderr);
+  for (const [path, prompts] of [['workflow', writers.map((c) => c.prompt)], ['agents', r.json.jobs.map((j) => j.prompt)]]) {
+    assert.equal(prompts.length, 2, path);
+    assert.ok(!prompts[0].includes('then this text, verbatim:'), path + ' ' + cq);
+    assert.ok(prompts[1].includes(VERBATIM + '### Notes\nKept.\n'), path + ' ' + tc);
+  }
+});
+
 test('review-writer-text AC-5 a blocking finding refuted with long evidence is approved, under refuted, on both paths', async () => {
   const e1 = 'first ' + 'a'.repeat(500);
   const e2 = 'second ' + 'b'.repeat(500);
