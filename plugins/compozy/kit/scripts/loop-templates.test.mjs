@@ -522,7 +522,9 @@ test('compozy-driver-gaps AC-6 devkit-change: the triage route reads the helpers
   assert.equal(route.default, 'ask_grill_triaged');
 });
 
-test('compozy-driver-gaps AC-6 devkit-change: record_triage passes the triage source with --source, and every new runtime value is shellQuoted', () => {
+// The decision: one triage answer does not end the grill, so record_triage never passes --close
+// (openspec/changes/compozy-record-triage-close/requirements.md, Assumptions).
+test('compozy-driver-gaps AC-6 compozy-record-triage-close AC-2 devkit-change: record_triage passes the triage source with --source and never --close (one triage answer does not end the grill), and every new runtime value is shellQuoted', () => {
   const text = change();
   const rec = block(text, 'record_triage');
   assert.deepEqual(checksOf(rec), [`${KIT} change-loop record-answer --change {{ .inputs.change_id | shellQuote }} --gate grill --question {{ .nodes.run_role.output.question | shellQuote }} --answer {{ .nodes.run_triage.output.answer | shellQuote }} --source {{ .nodes.run_triage.output.source | shellQuote }} --lang {{ .inputs.lang | shellQuote }}`]);
@@ -531,6 +533,20 @@ test('compozy-driver-gaps AC-6 devkit-change: record_triage passes the triage so
     for (const check of checksOf(block(text, id))) {
       for (const m of check.matchAll(/\{\{([^}]*)\}\}/g)) assert.match(m[1], /\|\s*shellQuote\s*$/, `${id}: ${m[0]}`);
     }
+  }
+});
+
+// Invariant: no node of the kit's devkit-change loop records an answer with --close: one grill turn returns one
+// question, a record node sees only that question, and the change-coordinator seat sets the header of
+// requirements.md to passed itself when the owner answered the last one
+// (plugins/openspec/agents/change-coordinator.md:24). Layer: the kit's loop templates. Suite: loop-templates.
+test('compozy-record-triage-close AC-1 devkit-change: no record-answer check passes --close; the change-coordinator closes the grill itself', () => {
+  const text = change();
+  const records = nodeIds(text).filter((id) => checksOf(block(text, id)).some((check) => check.includes(' change-loop record-answer ')));
+  const grill = records.filter((id) => checksOf(block(text, id)).some((check) => check.includes('--gate grill')));
+  assert.deepEqual(grill, ['record_triage', 'record_grill', 'record_grill_triaged', 'record_grill_untriaged']);
+  for (const id of records) {
+    for (const check of checksOf(block(text, id))) assert.doesNotMatch(check, /(^|\s)--close(\s|$)/, id);
   }
 });
 
