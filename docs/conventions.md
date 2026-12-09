@@ -69,6 +69,7 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - A plan that adds a guard predicate reading a command lists the ways around the rule (chained segments, flags such as `-a`, pathspecs, quoting) and covers each with a test or names it as a declared limit.
 - When the mutated line of a scratch edit exists in more than one function, the mutation row names the function and the test that must go red.
 - The command cell of a gate row in `evidence.md` is the literal command between backticks in `tasks.md`; the `env` prefix and the flags the run used go in the result column, because `deliver-check` finds a gate's row by that literal command.
+- A devkit-lite plan names one selective gate, `node scripts/test-suite.mjs --own-files`; every gate row of `tasks.md` holds one literal command, never two joined by `&&`, and `python3 scripts/check.py` is its own task line.
 
 ## Tests
 
