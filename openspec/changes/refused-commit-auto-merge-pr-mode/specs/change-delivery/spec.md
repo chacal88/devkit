@@ -16,10 +16,10 @@ SHALL give that `blocked` step. While such a commit is held, the checker SHALL r
 the change's pull request in `pr` mode as it does in `merge` mode and in a project with a delivery
 train; with none held, it SHALL ask GitHub for no auto-merge of a `pr`-mode change's pull request
 without a train, as before, and in `plan` mode it SHALL ask for none either way. The JSON report of a
-`pr`-mode change SHALL carry no auto-merge field in either case. The heads judged are the checkout's
-`HEAD` and, in a `two-prs` change before its merge, the support branch `<id>-<test branch>`. A refusal
-marker is a file `<full sha>` in `<git common dir>/devkit-refused/` or in
-`<git toplevel>/.claude/devkit-refused/` of the checkout judged.
+`pr`-mode change SHALL carry no auto-merge field in either case. The heads judged are the checkout's `HEAD` and, in a `two-prs` change
+before its merge, the support branch `<id>-<test branch>`. A refusal marker is a file `<full sha>` in
+`<git common dir>/devkit-refused/` or in `<git toplevel>/.claude/devkit-refused/` of the checkout
+judged.
 
 #### Scenario: A refused commit on the change branch, ahead of the evidence and the review
 - **WHEN** branch `feat` holds, above `origin/feat`, a commit with a marker naming the line `Co-Authored-By: A <a@example.invalid>`, and without the marker the next step would be `verify`, or `review` for stale reviews

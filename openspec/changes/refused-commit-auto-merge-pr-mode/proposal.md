@@ -114,6 +114,9 @@ None.
 No ADR is written or edited (design, "The ADR scope sentence"; the Consequences example of ADR 0048 is
 named in design D-4).
 
+The Consequences example of ADR 0048 of a `pr`-mode pull request without a train, which the checker does
+not read for auto-merge, is superseded by this change; the ADR text is left as it is.
+
 ## Open decisions inherited
 
 None.
