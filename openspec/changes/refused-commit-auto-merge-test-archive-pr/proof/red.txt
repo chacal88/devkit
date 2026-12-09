@@ -1,0 +1,10 @@
+# red: the base's deliver-check.mjs (bfcb01ab), the tests of c0d3ff3c; env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-test-archive-pr Q-1 the test-branch archive pull request open with auto-merge on is turned off when the default branch's is merged, off or absent
+  AssertionError [ERR_ASSERTION]: default merged
+✖ refused-commit-auto-merge-test-archive-pr Q-2 both archive pull requests with auto-merge on: the default branch's is turned off first, then the test branch's, then the hold is blocked
+  AssertionError [ERR_ASSERTION]: the default branch's off: the test branch's next
+✖ refused-commit-auto-merge-test-archive-pr C-1 collected: a refused commit on the archive branch of a two-prs change turns off the test-branch archive pull request, then the default branch's first when both are on, then blocked, and the marker is left as it was
+  AssertionError [ERR_ASSERTION]: the test-branch archive pull request alone with auto-merge on
+# Q-1 and C-1 read next.step blocked (number undefined) where disable-auto-merge 14 is expected; Q-2 fails on its second case (number 14)
+suite: 1 files, 41 tests, 38 pass, 3 fail, 6.4s, concurrency 3
+# exit 1

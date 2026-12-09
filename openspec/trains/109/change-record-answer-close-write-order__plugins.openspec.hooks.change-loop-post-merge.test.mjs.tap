@@ -1,0 +1,250 @@
+TAP version 13
+# Subtest: post-merge-validate 1: baseMergeOf gives the newest merge on the branch that origin/<base> does not hold, else null
+ok 1 - post-merge-validate 1: baseMergeOf gives the newest merge on the branch that origin/<base> does not hold, else null
+  ---
+  duration_ms: 2239.07375
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 1: baseMergeOf sees a merge made in another clone and brought by git pull --ff-only
+ok 2 - post-merge-validate 1: baseMergeOf sees a merge made in another clone and brought by git pull --ff-only
+  ---
+  duration_ms: 2088.415666
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 1: mergeCheckFile is in the git common directory and readMergeCheck takes only a whole record of the change
+ok 3 - post-merge-validate 1: mergeCheckFile is in the git common directory and readMergeCheck takes only a whole record of the change
+  ---
+  duration_ms: 1038.238709
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 1: the command on a valid change after a merge answers green, records it and commits only its folder record
+ok 4 - post-merge-validate 1: the command on a valid change after a merge answers green, records it and commits only its folder record
+  ---
+  duration_ms: 2186.050792
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 1: a merge that brings a scenario the delta drops is red, counted by merge, and green once the delta carries it
+not ok 5 - post-merge-validate 1: a merge that brings a scenario the delta drops is red, counted by merge, and green once the delta carries it
+  ---
+  duration_ms: 1003352.121834
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/change-loop-post-merge.test.mjs:160:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    the same merge again: counted on
+    + actual - expected
+    
+      [
+    +   'cannot-run',
+    +   1
+    -   'red',
+    -   2
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'red'
+    1: 2
+  actual:
+    0: 'cannot-run'
+    1: 1
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/change-loop-post-merge.test.mjs:174:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: post-merge-validate 1: a change that shares its name with a canonical spec is checked as the change: green, or red on a bad delta, never cannot-run
+not ok 6 - post-merge-validate 1: a change that shares its name with a canonical spec is checked as the change: green, or red on a bad delta, never cannot-run
+  ---
+  duration_ms: 752903.958042
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/change-loop-post-merge.test.mjs:183:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'cannot-run',
+    +   'openspec validate timed out'
+    -   'red',
+    -   null
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'red'
+    1: ~
+  actual:
+    0: 'cannot-run'
+    1: 'openspec validate timed out'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/change-loop-post-merge.test.mjs:192:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: post-merge-validate 1: a red with more issues than fit is cut at 4000 characters of errors, ending in an ellipsis
+ok 7 - post-merge-validate 1: a red with more issues than fit is cut at 4000 characters of errors, ending in an ellipsis
+  ---
+  duration_ms: 2784.726375
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 1: a check that cannot run is cannot-run with its cause, never green, and keeps the count of reds
+ok 8 - post-merge-validate 1: a check that cannot run is cannot-run with its cause, never green, and keeps the count of reds
+  ---
+  duration_ms: 7480.672958
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 1: the command with no merge says none and writes nothing; an unknown change or a missing id exits 3
+ok 9 - post-merge-validate 1: the command with no merge says none and writes nothing; an unknown change or a missing id exits 3
+  ---
+  duration_ms: 1241.893417
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: with a merge and no record every step that pushes or waits on the pull request gets the merge-check step
+ok 10 - post-merge-validate 2: with a merge and no record every step that pushes or waits on the pull request gets the merge-check step
+  ---
+  duration_ms: 0.611334
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: a step outside the list, the archive branch, no merge and a flow without evidence get no merge-check step
+ok 11 - post-merge-validate 2: a step outside the list, the archive branch, no merge and a flow without evidence get no merge-check step
+  ---
+  duration_ms: 0.923875
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: a green record of the merge gives the action without the check; a green record of another merge does not
+ok 12 - post-merge-validate 2: a green record of the merge gives the action without the check; a green record of another merge does not
+  ---
+  duration_ms: 0.1365
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: a red record of the same files goes to the planner as a merge defect; other files offer the check again
+ok 13 - post-merge-validate 2: a red record of the same files goes to the planner as a merge defect; other files offer the check again
+  ---
+  duration_ms: 0.29625
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: three reds in a row on one merge end blocked, the ceiling is the flow default, the evidence stage is not read
+ok 14 - post-merge-validate 2: three reds in a row on one merge end blocked, the ceiling is the flow default, the evidence stage is not read
+  ---
+  duration_ms: 0.221166
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: a check that could not run ends blocked after its step, and is offered again on a fresh call
+ok 15 - post-merge-validate 2: a check that could not run ends blocked after its step, and is offered again on a fresh call
+  ---
+  duration_ms: 0.089625
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: next end to end offers the check, hands the red to the planner, spends no header, and goes on once the delta is fixed
+ok 16 - post-merge-validate 2: next end to end offers the check, hands the red to the planner, spends no header, and goes on once the delta is fixed
+  ---
+  duration_ms: 33756.503625
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: next end to end, a check that cannot run ends blocked naming the CLI; with no CLI at all next exits 3
+ok 17 - post-merge-validate 2: next end to end, a check that cannot run ends blocked naming the CLI; with no CLI at all next exits 3
+  ---
+  duration_ms: 10512.85
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 2: a plan edit made as a merge-defect fix leaves the plan gate where an ordinary design edit does
+ok 18 - post-merge-validate 2: a plan edit made as a merge-defect fix leaves the plan gate where an ordinary design edit does
+  ---
+  duration_ms: 5074.008834
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: parseMergeCheck takes a whole green folder record of the change and readMergeCheck reads the per-clone file as before
+ok 19 - merge-check-record-per-clone: parseMergeCheck takes a whole green folder record of the change and readMergeCheck reads the per-clone file as before
+  ---
+  duration_ms: 0.91075
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: mergeCheckRecordOf reads green only from the folder record committed at HEAD for the merge the branch holds
+ok 20 - merge-check-record-per-clone: mergeCheckRecordOf reads green only from the folder record committed at HEAD for the merge the branch holds
+  ---
+  duration_ms: 1282.142084
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: a per-clone green is never green, a per-clone red or cannot-run still reaches the loop
+ok 21 - merge-check-record-per-clone: a per-clone green is never green, a per-clone red or cannot-run still reaches the loop
+  ---
+  duration_ms: 1486.360125
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: next skips the check for a committed folder record of the merge and asks it when only the per-clone file says green
+ok 22 - merge-check-record-per-clone: next skips the check for a committed folder record of the merge and asks it when only the per-clone file says green
+  ---
+  duration_ms: 17568.152334
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: a commit of the merge-check record alone leaves the evidence and every verdict current; a commit of a plan file does not
+ok 23 - merge-check-record-per-clone: a commit of the merge-check record alone leaves the evidence and every verdict current; a commit of a plan file does not
+  ---
+  duration_ms: 1606.123834
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: a green check commits merge-check.json alone and leaves the other changes of the worktree as they were
+ok 24 - merge-check-record-per-clone: a green check commits merge-check.json alone and leaves the other changes of the worktree as they were
+  ---
+  duration_ms: 1812.548167
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: a red check, a check that cannot run and a branch with no merge commit nothing
+ok 25 - merge-check-record-per-clone: a red check, a check that cannot run and a branch with no merge commit nothing
+  ---
+  duration_ms: 2100.136792
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: a record git refuses to commit is a check that cannot run, and next ends blocked naming git
+ok 26 - merge-check-record-per-clone: a record git refuses to commit is a check that cannot run, and next ends blocked naming git
+  ---
+  duration_ms: 16876.335167
+  type: 'test'
+  ...
+# Subtest: merge-check-record-per-clone: a second clone of the pushed branch is not asked at the same head and is asked after a new merge of the base
+ok 27 - merge-check-record-per-clone: a second clone of the pushed branch is not asked at the same head and is asked after a new merge of the base
+  ---
+  duration_ms: 15313.970209
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 3: the devkit skill names the merge-check step among the session steps, run whatever its exit code
+ok 28 - post-merge-validate 3: the devkit skill names the merge-check step among the session steps, run whatever its exit code
+  ---
+  duration_ms: 0.999834
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 3: the flow document names the merge-check step, its two Troubleshooting rows and no longer asks the session to run the check by hand
+ok 29 - post-merge-validate 3: the flow document names the merge-check step, its two Troubleshooting rows and no longer asks the session to run the check by hand
+  ---
+  duration_ms: 1.523625
+  type: 'test'
+  ...
+# Subtest: post-merge-validate 3: the roadmap line names the merge check and the sibling that counts evidence attempts
+ok 30 - post-merge-validate 3: the roadmap line names the merge check and the sibling that counts evidence attempts
+  ---
+  duration_ms: 0.698041
+  type: 'test'
+  ...
+# Subtest: blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it
+ok 31 - blocked-why-held AC-2 both tables hold blocked-why.held with no parameter, and the blocked reply renders it
+  ---
+  duration_ms: 0.098083
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 29
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1882847.515209

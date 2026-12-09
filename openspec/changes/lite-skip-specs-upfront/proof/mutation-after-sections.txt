@@ -1,0 +1,12 @@
+# mutation: sentence moved after Impact
+  AssertionError [ERR_ASSERTION]: plugins/openspec/schemas/devkit-lite/schema.yaml: the skip_specs sentence comes before the Sections list
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+✖ lite-skip-specs-upfront AC-1 AC-2 the devkit-lite proposal instruction names skip_specs before its Sections list (3.082976ms)
+exit 1
+# restore check
+cmp: identical
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.2s, concurrency 3
+exit 0

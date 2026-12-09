@@ -1,0 +1,239 @@
+TAP version 13
+# Subtest: delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push
+ok 1 - delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push
+  ---
+  duration_ms: 9300.503542
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base
+ok 2 - delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base
+  ---
+  duration_ms: 6920.338292
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-5 a red update records its failing tests and commits their TAP, keeping the leaver's details
+ok 3 - train-failure-record AC-5 a red update records its failing tests and commits their TAP, keeping the leaver's details
+  ---
+  duration_ms: 12603.83775
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-5 held: a red update of a record with a held row and a red leaver's details keeps both
+not ok 4 - train-failure-record AC-5 held: a red update of a record with a held row and a red leaver's details keeps both
+  ---
+  duration_ms: 1760881.550666
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-after.test.mjs:117:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        'alpha',
+    -   'beta'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'alpha'
+    1: 'beta'
+  actual:
+    0: 'alpha'
+  operator: 'deepStrictEqual'
+  stack: |-
+    openTrain (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-fixtures.mjs:324:10)
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-after.test.mjs:119:18)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: train-failure-record D-8 green: a green update keeps the record's failure details and adds no failure section
+ok 5 - train-failure-record D-8 green: a green update keeps the record's failure details and adds no failure section
+  ---
+  duration_ms: 16749.059459
+  type: 'test'
+  ...
+# Subtest: train-failure-record D-9 bound: a red update of a record whose kept failing-test text already reaches 40000 characters keeps it whole, names no new test and counts them all
+ok 6 - train-failure-record D-9 bound: a red update of a record whose kept failing-test text already reaches 40000 characters keeps it whole, names no new test and counts them all
+  ---
+  duration_ms: 10539.794458
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-5 long path: a red update commits a failing file's TAP under its 200-byte hashed name
+ok 7 - train-failure-record AC-5 long path: a red update commits a failing file's TAP under its 200-byte hashed name
+  ---
+  duration_ms: 9312.3215
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-8 copy error: a red update whose TAP folder path is held by a file names the failing file as not kept and commits the record
+ok 8 - train-failure-record AC-8 copy error: a red update whose TAP folder path is held by a file names the failing file as not kept and commits the record
+  ---
+  duration_ms: 5688.12
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-5 indented fence: a red update whose output holds an indented fence line writes a record the next update reads
+ok 9 - train-failure-record AC-5 indented fence: a red update whose output holds an indented fence line writes a record the next update reads
+  ---
+  duration_ms: 6202.798792
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-5 no report: a red update whose suite writes no report records the run's section with its output tail and commits no folder
+ok 10 - train-failure-record AC-5 no report: a red update whose suite writes no report records the run's section with its output tail and commits no folder
+  ---
+  duration_ms: 5197.844625
+  type: 'test'
+  ...
+# Subtest: train-failure-record AC-5 ignored: a red update in a project whose .gitignore holds *.tap commits its TAP files
+ok 11 - train-failure-record AC-5 ignored: a red update in a project whose .gitignore holds *.tap commits its TAP files
+  ---
+  duration_ms: 9127.632375
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 depart --update: with no open train there is nothing to update
+ok 12 - delivery-train P9 depart --update: with no open train there is nothing to update
+  ---
+  duration_ms: 928.493542
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error
+ok 13 - delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error
+  ---
+  duration_ms: 3265.219959
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 main: depart prints its result and the exit code of the departure
+ok 14 - delivery-train P9 main: depart prints its result and the exit code of the departure
+  ---
+  duration_ms: 3234.141417
+  type: 'test'
+  ...
+# Subtest: delivery-train P9 wait: polls next and prints the action once it differs from the first
+ok 15 - delivery-train P9 wait: polls next and prints the action once it differs from the first
+  ---
+  duration_ms: 3026.443833
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T22: each bad --leave request is exit 2 with its error and the train-refused reply, with no gh call and no lock
+ok 16 - delivery-train draft T22: each bad --leave request is exit 2 with its error and the train-refused reply, with no gh call and no lock
+  ---
+  duration_ms: 391.735
+  type: 'test'
+  ...
+# Subtest: delivery-train leave-checks T22a: a --why followed by an option of depart has no reason and is refused, the option not read as the reason, with no gh call and no lock
+ok 17 - delivery-train leave-checks T22a: a --why followed by an option of depart has no reason and is refused, the option not read as the reason, with no gh call and no lock
+  ---
+  duration_ms: 386.508
+  type: 'test'
+  ...
+# Subtest: delivery-train leave-checks T22b: depart() refuses a number given twice in leave with the command line's text, checked in leave order, with no gh call and no lock
+ok 18 - delivery-train leave-checks T22b: depart() refuses a number given twice in leave with the command line's text, checked in leave order, with no gh call and no lock
+  ---
+  duration_ms: 412.782167
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T23: depart --update --leave is refused and the open train is unchanged
+ok 19 - delivery-train draft T23: depart --update --leave is refused and the open train is unchanged
+  ---
+  duration_ms: 6118.2735
+  type: 'test'
+  ...
+# Subtest: delivery-train P12: a typed /devkit train keeps a roadmap run and a typed /devkit change after it still ends it
+ok 20 - delivery-train P12: a typed /devkit train keeps a roadmap run and a typed /devkit change after it still ends it
+  ---
+  duration_ms: 2.635458
+  type: 'test'
+  ...
+# Subtest: delivery-train P13: /devkit train starts the verb, with text after it is refused, and a refused train setting stops it
+ok 21 - delivery-train P13: /devkit train starts the verb, with text after it is refused, and a refused train setting stops it
+  ---
+  duration_ms: 3.804625
+  type: 'test'
+  ...
+# Subtest: delivery-train P13: the reply to an unknown verb names /devkit train, in order, in both languages
+ok 22 - delivery-train P13: the reply to an unknown verb names /devkit train, in order, in both languages
+  ---
+  duration_ms: 0.778875
+  type: 'test'
+  ...
+# Subtest: delivery-train loop: the new train replies exist in both languages, each with its own text
+ok 23 - delivery-train loop: the new train replies exist in both languages, each with its own text
+  ---
+  duration_ms: 0.087333
+  type: 'test'
+  ...
+# Subtest: train-failure-record D-12 the delivery train section names the report folder, the failing tests, the TAP folders, the limits and the base-red record
+ok 24 - train-failure-record D-12 the delivery train section names the report folder, the failing tests, the TAP folders, the limits and the base-red record
+  ---
+  duration_ms: 0.4785
+  type: 'test'
+  ...
+# Subtest: train-failure-record D-11 docs: the CI section names the train's folder after the record and what is not part of it
+ok 25 - train-failure-record D-11 docs: the CI section names the train's folder after the record and what is not part of it
+  ---
+  duration_ms: 0.244333
+  type: 'test'
+  ...
+# Subtest: delivery-train docs: the documents follow
+ok 26 - delivery-train docs: the documents follow
+  ---
+  duration_ms: 1.558125
+  type: 'test'
+  ...
+# Subtest: delivery-train docs: no script marks a pull request ready, and every document that names the command says never
+ok 27 - delivery-train docs: no script marks a pull request ready, and every document that names the command says never
+  ---
+  duration_ms: 33.966125
+  type: 'test'
+  ...
+# Subtest: delivery-train P11: a whole train passes with one result line per boarded entry, and the check makes no GitHub call
+ok 28 - delivery-train P11: a whole train passes with one result line per boarded entry, and the check makes no GitHub call
+  ---
+  duration_ms: 11228.708625
+  type: 'test'
+  ...
+# Subtest: delivery-train AC-6: devkit-reviews judges each boarded change at its own head, its containment, the train's own commits and the record
+ok 29 - delivery-train AC-6: devkit-reviews judges each boarded change at its own head, its containment, the train's own commits and the record
+  ---
+  duration_ms: 7825.823792
+  type: 'test'
+  ...
+# Subtest: delivery-train own-files AC-8: a boarded change is judged by the own-files rule of its own pull request, so its head that merged only unrelated base files stays current
+ok 30 - delivery-train own-files AC-8: a boarded change is judged by the own-files rule of its own pull request, so its head that merged only unrelated base files stays current
+  ---
+  duration_ms: 4170.282375
+  type: 'test'
+  ...
+# Subtest: delivery-train P11: a record that is unreadable, red or older than the head fails, and a release file after it does not hide behind failure 4
+ok 31 - delivery-train P11: a record that is unreadable, red or older than the head fails, and a release file after it does not hide behind failure 4
+  ---
+  duration_ms: 5045.417167
+  type: 'test'
+  ...
+# Subtest: delivery-train P11: the renumbering of the joins is the train's own work and passes failure 4
+ok 32 - delivery-train P11: the renumbering of the joins is the train's own work and passes failure 4
+  ---
+  duration_ms: 7360.858583
+  type: 'test'
+  ...
+# Subtest: delivery-train P11: a boarded archive is judged as an archive pull request, and an unanswered proposal fails naming its folder
+ok 33 - delivery-train P11: a boarded archive is judged as an archive pull request, and an unanswered proposal fails naming its folder
+  ---
+  duration_ms: 2845.398334
+  type: 'test'
+  ...
+# Subtest: delivery-train AC-9: two archives board together, no archive branch is updated, each folder is judged in the train's check
+ok 34 - delivery-train AC-9: two archives board together, no archive branch is updated, each folder is judged in the train's check
+  ---
+  duration_ms: 6135.516167
+  type: 'test'
+  ...
+1..34
+# tests 34
+# suites 0
+# pass 33
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1915029.217209

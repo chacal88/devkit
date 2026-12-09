@@ -1,0 +1,12 @@
+selected plugins/openspec/hooks/change-loop-declared-ends.test.mjs by plugins/openspec/schemas/devkit-lite/schema.yaml
+selected plugins/openspec/hooks/change-loop-declared-rounds.test.mjs by plugins/openspec/schemas/devkit-lite/schema.yaml
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/validate-type.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/validate-type.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/validate-type.test.mjs, plugins/openspec/schemas/devkit-lite/schema.yaml
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/validate-type.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/validate-type.test.mjs
+selected plugins/openspec/hooks/validate-type.test.mjs by plugins/openspec/hooks/validate-type.test.mjs, plugins/openspec/schemas/devkit-lite/schema.yaml
+suite: 8 files, 593 tests, 593 pass, 0 fail, 107.4s, concurrency 3
+exit 0
+all checks passed
+check exit 0

@@ -1,0 +1,6 @@
+$ env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^lite-skip-specs-upfront" plugins/openspec/hooks/validate-type.test.mjs
+  0 !== 1
+  AssertionError [ERR_ASSERTION]: plugins/openspec/schemas/devkit-lite/schema.yaml holds the skip_specs sentence exactly once
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+✖ lite-skip-specs-upfront AC-1 AC-2 the devkit-lite proposal instruction names skip_specs before its Sections list (2.865077ms)
+exit 1
