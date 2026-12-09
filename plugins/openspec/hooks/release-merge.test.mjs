@@ -1786,3 +1786,24 @@ test('train-join-passes-train-number R4 --train without --merge is a usage error
     assert.equal(sha(root), before, args.join(' '));
   }
 });
+
+// ---------------------------------------------------------------- join-number-item-nits: the give-back leaves another change's item (N1)
+// Invariant: the give-back in step 2 gives back only the item the join wrote for the joined change: a numbered record whose item names
+// another change, same number, is left as it is and numbered again with that item; layer: release-merge.mjs --merge, real git, the
+// fixture rejoinFixture; suite: this file.
+
+const OTHER_ITEM = '- Number: 0002, given by the delivery train at the join of change other\n';
+
+test('join-number-item-nits N1 join: a record whose join item names another change than the joined one is left as it is by the give-back', () => {
+  const { root, joined } = rejoinFixture();
+  git(root, 'checkout', '-q', '--detach', joined);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002')));
+  write(root, { 'docs/adr/0002-feat.md': joinedRecord(OTHER_ITEM) });
+  const side = commit(root, 'the record names another change in its item');
+  git(root, 'checkout', '-q', '--detach', 'main');
+  const r = joinRun(root, side);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0003-feat.md'), joinedRecord(OTHER_ITEM, '0003'));
+  assert.deepEqual(adrNames(root).filter((n) => /feat/.test(n)), ['0003-feat.md']);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});

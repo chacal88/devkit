@@ -2809,13 +2809,14 @@ function releaseContext(root, file = null, reader = repoReader(root), changes = 
 
 // The text of a numbered record at `after` with its `- Number:` item given back as the unnumbered form `was` held it (train-join-number-item),
 // when `ctx.numberItem` ({ train }) is set, the item is the join's one-line form for the record's own number (from `path`), a change of
-// `ctx.changes`, and no train or this one, and `was` held a `- Number: none` item; else `text` as it is.
+// `ctx.changes`, and no train or this one, and `was` held a `- Number: none` item; else `text` as it is. A train record whose file name
+// holds no digits gives `ctx.numberItem.train` null, and then an item that names a train is not this one's (join-number-item-nits).
 function itemGivenBack(ctx, text, was, path) {
   if (ctx.numberItem === null || typeof text !== 'string' || typeof was !== 'string') return text;
   const item = joinNumberItemOf(text);
   const number = /^(\d{4})-/.exec(path.slice(path.lastIndexOf('/') + 1))?.[1];
   if (item === null || item.number !== number || !ctx.changes.includes(item.id)) return text;
-  if (item.train !== null && Number(item.train) !== Number(ctx.numberItem.train)) return text;
+  if (item.train !== null && (ctx.numberItem.train === null || Number(item.train) !== Number(ctx.numberItem.train))) return text;
   return withNumberItemOf(text, was) ?? text;
 }
 
