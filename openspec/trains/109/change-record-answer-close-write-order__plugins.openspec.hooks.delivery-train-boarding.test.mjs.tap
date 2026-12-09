@@ -1,0 +1,616 @@
+TAP version 13
+# Subtest: delivery-train config: no key and an empty value are no train and no problem
+ok 1 - delivery-train config: no key and an empty value are no train and no problem
+  ---
+  duration_ms: 1.531667
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a value with trunk or trunk-auto is the whole-suite command
+ok 2 - delivery-train config: a value with trunk or trunk-auto is the whole-suite command
+  ---
+  duration_ms: 0.151708
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a value with two-prs is a train-model problem naming the model
+ok 3 - delivery-train config: a value with two-prs is a train-model problem naming the model
+  ---
+  duration_ms: 0.118083
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a value with no model, or an unknown one, is a train-model problem with no model
+ok 4 - delivery-train config: a value with no model, or an unknown one, is a train-model problem with no model
+  ---
+  duration_ms: 0.154875
+  type: 'test'
+  ...
+# Subtest: delivery-train config: an unclosed double or single quote is refused, never read as the rest of the line
+ok 5 - delivery-train config: an unclosed double or single quote is refused, never read as the rest of the line
+  ---
+  duration_ms: 0.127875
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a quoted command keeps its && and \#, an unquoted one ends at a \# comment
+ok 6 - delivery-train config: a quoted command keeps its && and \#, an unquoted one ends at a \# comment
+  ---
+  duration_ms: 0.115209
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a train key nested under another key is not the setting
+ok 7 - delivery-train config: a train key nested under another key is not the setting
+  ---
+  duration_ms: 3.542208
+  type: 'test'
+  ...
+# Subtest: delivery-train config: readTrainSetting reads the file, and no file is no train
+ok 8 - delivery-train config: readTrainSetting reads the file, and no file is no train
+  ---
+  duration_ms: 5.425375
+  type: 'test'
+  ...
+# Subtest: delivery-train config: deliverySettings keeps its shape with a train set
+ok 9 - delivery-train config: deliverySettings keeps its shape with a train set
+  ---
+  duration_ms: 0.174542
+  type: 'test'
+  ...
+# Subtest: delivery-train config: deliveryConfig adds the suite, null without the key
+ok 10 - delivery-train config: deliveryConfig adds the suite, null without the key
+  ---
+  duration_ms: 6.427625
+  type: 'test'
+  ...
+# Subtest: delivery-train config: deliveryConfig refuses the three train problems with their messages
+ok 11 - delivery-train config: deliveryConfig refuses the three train problems with their messages
+  ---
+  duration_ms: 8.180625
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a refused train setting stops change, roadmap, status and project in both languages
+ok 12 - delivery-train config: a refused train setting stops change, roadmap, status and project in both languages
+  ---
+  duration_ms: 8.156834
+  type: 'test'
+  ...
+# Subtest: delivery-train config: an unknown driver is reported before a refused train
+ok 13 - delivery-train config: an unknown driver is reported before a refused train
+  ---
+  duration_ms: 1.311375
+  type: 'test'
+  ...
+# Subtest: delivery-train config: a valid train does not stop the verbs
+ok 14 - delivery-train config: a valid train does not stop the verbs
+  ---
+  duration_ms: 1.198458
+  type: 'test'
+  ...
+# Subtest: delivery-train config: readDevkitSettings holds the train only when the key is set
+ok 15 - delivery-train config: readDevkitSettings holds the train only when the key is set
+  ---
+  duration_ms: 10.202791
+  type: 'test'
+  ...
+# Subtest: delivery-train join: a spawned release-merge makes its temporary folders in a folder of its own, never the shared one
+ok 16 - delivery-train join: a spawned release-merge makes its temporary folders in a folder of its own, never the shared one
+  ---
+  duration_ms: 0.213125
+  type: 'test'
+  ...
+# Subtest: delivery-train join: a change with no release file merges into the train as one commit with the train message
+ok 17 - delivery-train join: a change with no release file merges into the train as one commit with the train message
+  ---
+  duration_ms: 1351.70475
+  type: 'test'
+  ...
+# Subtest: delivery-train join: two identical minor bumps become 0.8.0 above 0.7.0, with the CHANGELOG in order
+ok 18 - delivery-train join: two identical minor bumps become 0.8.0 above 0.7.0, with the CHANGELOG in order
+  ---
+  duration_ms: 2059.202375
+  type: 'test'
+  ...
+# Subtest: delivery-train join: a patch of the change above a minor of the train is renumbered above it
+ok 19 - delivery-train join: a patch of the change above a minor of the train is renumbered above it
+  ---
+  duration_ms: 2053.1245
+  type: 'test'
+  ...
+# Subtest: release-merge-manifest-fields AC-1 AC-6 the join keeps the head's description in both manifests and regenerates the catalog from it
+ok 20 - release-merge-manifest-fields AC-1 AC-6 the join keeps the head's description in both manifests and regenerates the catalog from it
+  ---
+  duration_ms: 1927.478541
+  type: 'test'
+  ...
+# Subtest: release-merge-manifest-fields AC-2 the join keeps the train's description with the renumbered version
+ok 21 - release-merge-manifest-fields AC-2 the join keeps the train's description with the renumbered version
+  ---
+  duration_ms: 1536.356416
+  type: 'test'
+  ...
+# Subtest: release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was
+ok 22 - release-merge-manifest-fields AC-3 the join refuses a description both sides edited to the same value and leaves the train as it was
+  ---
+  duration_ms: 1623.679708
+  type: 'test'
+  ...
+# Subtest: release-merge-manifest-fields AC-4 the join keeps the head's description and the train's homepage in one plugin.json
+ok 23 - release-merge-manifest-fields AC-4 the join keeps the head's description and the train's homepage in one plugin.json
+  ---
+  duration_ms: 1501.989875
+  type: 'test'
+  ...
+# Subtest: release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added
+ok 24 - release-merge-manifest-fields whole entry: the join refuses a pack the head added and keeps a pack the train added
+  ---
+  duration_ms: 3957.343042
+  type: 'test'
+  ...
+# Subtest: delivery-train join: a product conflict exits 2 with the path and leaves the train as it was
+ok 25 - delivery-train join: a product conflict exits 2 with the path and leaves the train as it was
+  ---
+  duration_ms: 789.910125
+  type: 'test'
+  ...
+# Subtest: delivery-train join: the CI pin of both sides is merged and set to the renumbered devkit-openspec version
+ok 26 - delivery-train join: the CI pin of both sides is merged and set to the renumbered devkit-openspec version
+  ---
+  duration_ms: 1843.111125
+  type: 'test'
+  ...
+# Subtest: delivery-train join: a revision already in the train is nothing to do
+ok 27 - delivery-train join: a revision already in the train is nothing to do
+  ---
+  duration_ms: 1140.013625
+  type: 'test'
+  ...
+# Subtest: delivery-train join: a missing revision, both modes together and a lone --roadmap-ticks are setup errors
+ok 28 - delivery-train join: a missing revision, both modes together and a lone --roadmap-ticks are setup errors
+  ---
+  duration_ms: 646.516917
+  type: 'test'
+  ...
+# Subtest: release-note AC-3 join: two noted heads bumping the same pack join with no conflict, the first boarded takes the next version and the second the one after
+ok 29 - release-note AC-3 join: two noted heads bumping the same pack join with no conflict, the first boarded takes the next version and the second the one after
+  ---
+  duration_ms: 3677.23475
+  type: 'test'
+  ...
+# Subtest: release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and each change's own design.md is the only file of its folder that changes
+ok 30 - release-note AC-3 join: two unnumbered ADRs take the next numbers on the train in boarding order, their citations follow and each change's own design.md is the only file of its folder that changes
+  ---
+  duration_ms: 4583.795541
+  type: 'test'
+  ...
+# Subtest: release-note AC-3 join: a join rewrites the boarded change's own link to its record so it resolves, and changes no other change's folder
+ok 31 - release-note AC-3 join: a join rewrites the boarded change's own link to its record so it resolves, and changes no other change's folder
+  ---
+  duration_ms: 2393.337042
+  type: 'test'
+  ...
+# Subtest: release-note AC-3 join: a citation in openspec/config.yaml follows the number at the join (guard of today)
+ok 32 - release-note AC-3 join: a citation in openspec/config.yaml follows the number at the join (guard of today)
+  ---
+  duration_ms: 2075.393958
+  type: 'test'
+  ...
+# Subtest: release-note AC-10 join: a noted head and an old-rule head on one train, in both orders, are numbered from the note and by the kind of the old one's bump
+ok 33 - release-note AC-10 join: a noted head and an old-rule head on one train, in both orders, are numbered from the note and by the kind of the old one's bump
+  ---
+  duration_ms: 5464.195083
+  type: 'test'
+  ...
+# Subtest: release-note AC-9 join: with no devkit.release_tag a head carrying release.md joins by the old rule
+ok 34 - release-note AC-9 join: with no devkit.release_tag a head carrying release.md joins by the old rule
+  ---
+  duration_ms: 2584.026334
+  type: 'test'
+  ...
+# Subtest: release-note AC-7 join: a citation of an ADR neither the base nor an earlier join numbered exits 2 naming the slug and leaves the train as it was
+ok 35 - release-note AC-7 join: a citation of an ADR neither the base nor an earlier join numbered exits 2 naming the slug and leaves the train as it was
+  ---
+  duration_ms: 1201.898083
+  type: 'test'
+  ...
+# Subtest: release-note AC-7 join: a citation of an ADR an earlier join of the train numbered is rewritten to that number
+ok 36 - release-note AC-7 join: a citation of an ADR an earlier join of the train numbered is rewritten to that number
+  ---
+  duration_ms: 3458.777958
+  type: 'test'
+  ...
+# Subtest: release-note AC-7 join: a head numbered before the train is renumbered in its Markdown citations, and its test-file literals stay as written
+ok 37 - release-note AC-7 join: a head numbered before the train is renumbered in its Markdown citations, and its test-file literals stay as written
+  ---
+  duration_ms: 3700.20675
+  type: 'test'
+  ...
+# Subtest: release-note AC-7 join: a source file's citation of a head numbered before the train is given back and renumbered
+ok 38 - release-note AC-7 join: a source file's citation of a head numbered before the train is given back and renumbered
+  ---
+  duration_ms: 4201.394459
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: two neighbouring ticks of the change are written onto the base
+ok 39 - delivery-train roadmap: two neighbouring ticks of the change are written onto the base
+  ---
+  duration_ms: 0.260666
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: a tick of a line the base already ticked changes nothing
+ok 40 - delivery-train roadmap: a tick of a line the base already ticked changes nothing
+  ---
+  duration_ms: 0.068333
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: a reworded, added, removed, unticked or unknown line throws
+ok 41 - delivery-train roadmap: a reworded, added, removed, unticked or unknown line throws
+  ---
+  duration_ms: 0.302375
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: a missing final newline is kept as the base has it
+ok 42 - delivery-train roadmap: a missing final newline is kept as the base has it
+  ---
+  duration_ms: 0.042208
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: classifyConflict resolves a tick conflict only with the resolver, and returns roadmapMerged
+ok 43 - delivery-train roadmap: classifyConflict resolves a tick conflict only with the resolver, and returns roadmapMerged
+  ---
+  duration_ms: 0.207625
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: --merge resolves a tick conflict by rule and a reworded line is blocking
+ok 44 - delivery-train roadmap: --merge resolves a tick conflict by rule and a reworded line is blocking
+  ---
+  duration_ms: 1900.621459
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: --base resolves a tick conflict only under --roadmap-ticks, and exits 2 without it
+ok 45 - delivery-train roadmap: --base resolves a tick conflict only under --roadmap-ticks, and exits 2 without it
+  ---
+  duration_ms: 1784.578917
+  type: 'test'
+  ...
+# Subtest: delivery-train roadmap: --base keeps its resolved JSON keys as they are
+ok 46 - delivery-train roadmap: --base keeps its resolved JSON keys as they are
+  ---
+  duration_ms: 952.373959
+  type: 'test'
+  ...
+# Subtest: delivery-train config: both languages carry the same train keys
+ok 47 - delivery-train config: both languages carry the same train keys
+  ---
+  duration_ms: 0.090708
+  type: 'test'
+  ...
+# Subtest: delivery-train record: a full record parses into its facts, its tables and the failure of a red change
+ok 48 - delivery-train record: a full record parses into its facts, its tables and the failure of a red change
+  ---
+  duration_ms: 0.923125
+  type: 'test'
+  ...
+# Subtest: delivery-train record: a record with no left entries has an empty left list
+ok 49 - delivery-train record: a record with no left entries has an empty left list
+  ---
+  duration_ms: 0.14675
+  type: 'test'
+  ...
+# Subtest: delivery-train record: an empty file, a missing header and a wrong header are errors
+ok 50 - delivery-train record: an empty file, a missing header and a wrong header are errors
+  ---
+  duration_ms: 0.059667
+  type: 'test'
+  ...
+# Subtest: delivery-train record: a fence that opens and never closes is an error
+ok 51 - delivery-train record: a fence that opens and never closes is an error
+  ---
+  duration_ms: 0.059667
+  type: 'test'
+  ...
+# Subtest: delivery-train record: no Boarded table, or an empty one, is an error
+ok 52 - delivery-train record: no Boarded table, or an empty one, is an error
+  ---
+  duration_ms: 0.05425
+  type: 'test'
+  ...
+# Subtest: delivery-train record: a bad head, kind, order or why is an error naming it
+ok 53 - delivery-train record: a bad head, kind, order or why is an error naming it
+  ---
+  duration_ms: 0.436042
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T9: a change with all its items met boards, in trunk-auto and in trunk
+ok 54 - delivery-train P3 T9: a change with all its items met boards, in trunk-auto and in trunk
+  ---
+  duration_ms: 4485.624333
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T1: auto-merge found on a change of a train project is disabled first, in trunk-auto and in trunk
+ok 55 - delivery-train P3 T1: auto-merge found on a change of a train project is disabled first, in trunk-auto and in trunk
+  ---
+  duration_ms: 7543.625125
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T1: auto-merge on disables even before the contract is met
+ok 56 - delivery-train P3 T1: auto-merge on disables even before the contract is met
+  ---
+  duration_ms: 2446.079875
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T9: a change of a train project is never told to enable auto-merge, update its branch or wait for a merge
+ok 57 - delivery-train P3 T9: a change of a train project is never told to enable auto-merge, update its branch or wait for a merge
+  ---
+  duration_ms: 13656.784875
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T4: a change with no pull request opens one, as before the train
+ok 58 - delivery-train P3 T4: a change with no pull request opens one, as before the train
+  ---
+  duration_ms: 2074.472959
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T5: pending checks board
+ok 59 - delivery-train P3 T5: pending checks board
+  ---
+  duration_ms: 2828.071334
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T5: a failing check does not board, and the next step fixes it
+ok 60 - delivery-train P3 T5: a failing check does not board, and the next step fixes it
+  ---
+  duration_ms: 2675.714542
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T5: a pull request behind the base boards, and one in conflict with it boards too
+ok 61 - delivery-train P3 T5: a pull request behind the base boards, and one in conflict with it boards too
+  ---
+  duration_ms: 6484.168958
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T5: in trunk a conflict boards too and a project without the train still stops on it
+ok 62 - delivery-train P3 T5: in trunk a conflict boards too and a project without the train still stops on it
+  ---
+  duration_ms: 5499.830709
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T6: local commits not pushed, and uncommitted files of the change folder, push
+ok 63 - delivery-train P3 T6: local commits not pushed, and uncommitted files of the change folder, push
+  ---
+  duration_ms: 4658.202834
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T6: a closed pull request is blocked, as before the train
+ok 64 - delivery-train P3 T6: a closed pull request is blocked, as before the train
+  ---
+  duration_ms: 2698.074542
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T7: an incomplete body, a failing check and a conversation to answer come before boarding
+ok 65 - delivery-train P3 T7: an incomplete body, a failing check and a conversation to answer come before boarding
+  ---
+  duration_ms: 4115.02625
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T9: a push after boarding unboards, and the next step records the evidence again
+ok 66 - delivery-train P3 T9: a push after boarding unboards, and the next step records the evidence again
+  ---
+  duration_ms: 4692.218583
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T2: a change left by an open train waits on GitHub naming that pull request
+ok 67 - delivery-train P3 T2: a change left by an open train waits on GitHub naming that pull request
+  ---
+  duration_ms: 3466.170209
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T3: a change left by a train that merged or closed goes back to the implementer with the record's facts
+ok 68 - delivery-train P3 T3: a change left by a train that merged or closed goes back to the implementer with the record's facts
+  ---
+  duration_ms: 7294.331375
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T3: a red leaver carries the failure to the implementer
+ok 69 - delivery-train P3 T3: a red leaver carries the failure to the implementer
+  ---
+  duration_ms: 4111.992625
+  type: 'test'
+  ...
+# Subtest: delivery-train held T7: a change held at its head waits while that train is open
+ok 70 - delivery-train held T7: a change held at its head waits while that train is open
+  ---
+  duration_ms: 2948.320708
+  type: 'test'
+  ...
+# Subtest: delivery-train held T8: after its train merged or closed a held change rejoins with the owner's reason, no paths and no failure
+not ok 71 - delivery-train held T8: after its train merged or closed a held change rejoins with the owner's reason, no paths and no failure
+  ---
+  duration_ms: 1002716.65925
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-boarding.test.mjs:1087:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    {"merged":true}
+    + actual - expected
+    
+      [
+    +   'blocked',
+    +   undefined,
+    +   undefined,
+    +   undefined,
+    +   undefined
+    -   'rejoin-train',
+    -   12,
+    -   4,
+    -   'held',
+    -   'red on its own head'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'rejoin-train'
+    1: 12
+    2: 4
+    3: 'held'
+    4: 'red on its own head'
+  actual:
+    0: 'blocked'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-boarding.test.mjs:1092:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: delivery-train held T9: a held entry at an older head no longer applies, and the change boards
+not ok 72 - delivery-train held T9: a held entry at an older head no longer applies, and the change boards
+  ---
+  duration_ms: 754381.654916
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-boarding.test.mjs:1099:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'blocked'
+    - 'boarded'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'boarded'
+  actual: 'blocked'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/delivery-train-boarding.test.mjs:1102:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: delivery-train held T10: the record parser reads a held row and refuses an unknown why
+ok 73 - delivery-train held T10: the record parser reads a held row and refuses an unknown why
+  ---
+  duration_ms: 0.357667
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T8: a change on an open train ends on GitHub naming the train's pull request
+ok 74 - delivery-train P3 T8: a change on an open train ends on GitHub naming the train's pull request
+  ---
+  duration_ms: 4252.445125
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T9: a train that left the change at an older head does not apply, and it boards again
+ok 75 - delivery-train P3 T9: a train that left the change at an older head does not apply, and it boards again
+  ---
+  duration_ms: 3710.172083
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T9: a closed train that carried the change is not under way, so the change boards again
+ok 76 - delivery-train P3 T9: a closed train that carried the change is not under way, so the change boards again
+  ---
+  duration_ms: 3575.582084
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T1: a draft change with every item met gets draft-pr with its number, and no gh write
+ok 77 - delivery-train draft T1: a draft change with every item met gets draft-pr with its number, and no gh write
+  ---
+  duration_ms: 8075.984042
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T2: the same change, not a draft, boards
+ok 78 - delivery-train draft T2: the same change, not a draft, boards
+  ---
+  duration_ms: 2583.091792
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T3: a draft with a failing check gets fix-checks
+ok 79 - delivery-train draft T3: a draft with a failing check gets fix-checks
+  ---
+  duration_ms: 2426.666083
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T4: a draft carried by an open train at its head stays on-train
+ok 80 - delivery-train draft T4: a draft carried by an open train at its head stays on-train
+  ---
+  duration_ms: 3087.158083
+  type: 'test'
+  ...
+# Subtest: delivery-train draft T5: without the train key a draft gets the step of the same pull request not a draft
+ok 81 - delivery-train draft T5: without the train key a draft gets the step of the same pull request not a draft
+  ---
+  duration_ms: 3724.265125
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 T2: GitHub silent on a train record is a blocked read, never a boarding
+ok 82 - delivery-train P3 T2: GitHub silent on a train record is a blocked read, never a boarding
+  ---
+  duration_ms: 2698.986333
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today's
+ok 83 - delivery-train P3 fields: with the key a trunk project asks the merge fields and can see auto-merge on; without it, today's
+  ---
+  duration_ms: 8491.662833
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 fields: trunk-auto asks the merge fields with and without the key
+ok 84 - delivery-train P3 fields: trunk-auto asks the merge fields with and without the key
+  ---
+  duration_ms: 4506.019917
+  type: 'test'
+  ...
+# Subtest: delivery-train P3 fields: a trunk project without the key makes exactly the gh calls it made before the train
+ok 85 - delivery-train P3 fields: a trunk project without the key makes exactly the gh calls it made before the train
+  ---
+  duration_ms: 1959.647083
+  type: 'test'
+  ...
+# Subtest: delivery-train P4 trainFacts: on an open train, carried by a merged one, left on an open one and left on a closed one
+ok 86 - delivery-train P4 trainFacts: on an open train, carried by a merged one, left on an open one and left on a closed one
+  ---
+  duration_ms: 6165.332709
+  type: 'test'
+  ...
+# Subtest: delivery-train P4 trainFacts: a record at another head, another kind or another change lists nobody
+ok 87 - delivery-train P4 trainFacts: a record at another head, another kind or another change lists nobody
+  ---
+  duration_ms: 1745.878833
+  type: 'test'
+  ...
+# Subtest: delivery-train P4 trainFacts: the newest train wins, only train heads are read and only five of them
+ok 88 - delivery-train P4 trainFacts: the newest train wins, only train heads are read and only five of them
+  ---
+  duration_ms: 2987.2125
+  type: 'test'
+  ...
+# Subtest: delivery-train P4 trainFacts: a pull request that is not a train, and no pull request head, make no train reads
+ok 89 - delivery-train P4 trainFacts: a pull request that is not a train, and no pull request head, make no train reads
+  ---
+  duration_ms: 1125.122125
+  type: 'test'
+  ...
+# Subtest: delivery-train P4 trainFacts: GitHub silent is an error, and a train with no record or a bad one lists nobody
+ok 90 - delivery-train P4 trainFacts: GitHub silent is an error, and a train with no record or a bad one lists nobody
+  ---
+  duration_ms: 2388.274834
+  type: 'test'
+  ...
+# Subtest: delivery-train AC-2: a change approved at its head is boarded behind main, with pending checks, and waits for the owner
+ok 91 - delivery-train AC-2: a change approved at its head is boarded behind main, with pending checks, and waits for the owner
+  ---
+  duration_ms: 2366.021291
+  type: 'test'
+  ...
+# Subtest: delivery-train AC-3: a sibling's merge into main leaves the boarded change's evidence, reviews and action as they were
+ok 92 - delivery-train AC-3: a sibling's merge into main leaves the boarded change's evidence, reviews and action as they were
+  ---
+  duration_ms: 4016.75125
+  type: 'test'
+  ...
+1..92
+# tests 92
+# suites 0
+# pass 90
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1967248.348542

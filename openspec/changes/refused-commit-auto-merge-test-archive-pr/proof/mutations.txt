@@ -1,0 +1,59 @@
+# mutations of R0 in plugins/openspec/hooks/deliver-check.mjs (design M1-M5), each applied alone to the D-1 code, then the file restored from a saved copy and checked byte for byte with cmp
+
+## M1
+edit: const judged = state.archive ? [state.archive.pr] : [state.pr];
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-test-archive-pr Q-1 the test-branch archive pull request open with auto-merge on is turned off when the default branch's is merged, off or absent
+✖ refused-commit-auto-merge-test-archive-pr Q-2 both archive pull requests with auto-merge on: the default branch's is turned off first, then the test branch's, then the hold is blocked
+✖ refused-commit-auto-merge-test-archive-pr C-1 collected: a refused commit on the archive branch of a two-prs change turns off the test-branch archive pull request, then the default branch's first when both are on, then blocked, and the marker is left as it was
+suite: 1 files, 41 tests, 38 pass, 3 fail, 6.2s, concurrency 3
+# exit 1
+# planned red: Q-1, Q-2, C-1 (all red); also red: none
+# restore: cmp 0 (cmp against the saved D-1 copy)
+
+## M2
+edit: const judged = state.archive ? [state.archive.testPr, state.archive.pr] : [state.pr];
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-test-archive-pr Q-2 both archive pull requests with auto-merge on: the default branch's is turned off first, then the test branch's, then the hold is blocked
+✖ refused-commit-auto-merge-test-archive-pr C-1 collected: a refused commit on the archive branch of a two-prs change turns off the test-branch archive pull request, then the default branch's first when both are on, then blocked, and the marker is left as it was
+suite: 1 files, 41 tests, 39 pass, 2 fail, 7.4s, concurrency 3
+# exit 1
+# planned red: Q-2, C-1 (all red); also red: none
+# restore: cmp 0 (cmp against the saved D-1 copy)
+
+## M3
+edit: const open = judged.find((p) => p?.autoMerge === true);
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-on R-3 a pull request that is not open, or whose auto-merge was not read, gives no disable-auto-merge
+✖ refused-commit-auto-merge-test-archive-pr Q-1 the test-branch archive pull request open with auto-merge on is turned off when the default branch's is merged, off or absent
+✖ refused-commit-auto-merge-test-archive-pr Q-3 a test-branch archive pull request merged, closed, off, unread, null or absent gives no disable-auto-merge
+suite: 1 files, 41 tests, 38 pass, 3 fail, 8.0s, concurrency 3
+# exit 1
+# planned red: Q-3, refused-commit-auto-merge-on R-3 (all red); also red: Q-1 (its 'default merged' case: the default-branch archive PR is MERGED with autoMerge true, so dropping the OPEN term picks #13)
+# restore: cmp 0 (cmp against the saved D-1 copy)
+
+## M4
+edit: const open = judged.find((p) => p?.state === 'OPEN' && p.autoMerge !== false);
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs
+✖ push-after-refused-commit T8 two-prs: an unpushed support branch is not pushed while its commit is refused
+✖ refused-commit-auto-merge-on R-3 a pull request that is not open, or whose auto-merge was not read, gives no disable-auto-merge
+✖ refused-commit-auto-merge-test-archive-pr Q-3 a test-branch archive pull request merged, closed, off, unread, null or absent gives no disable-auto-merge
+✖ refused-commit-auto-merge-test-archive-pr Q-4 before the merge a two-prs change judges its own pull request alone, not its test pull request
+suite: 1 files, 41 tests, 37 pass, 4 fail, 7.8s, concurrency 3
+# exit 1
+# planned red: Q-3, refused-commit-auto-merge-on R-3 (all red); also red: Q-4 and push-after-refused-commit T8 (the change PR has no autoMerge key, which !== false reads as on)
+# restore: cmp 0 (cmp against the saved D-1 copy)
+
+## M5
+edit: const first = judged.find((p) => p?.state === 'OPEN'); const open = first?.autoMerge === true ? first : undefined;
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-test-archive-pr Q-1 the test-branch archive pull request open with auto-merge on is turned off when the default branch's is merged, off or absent
+✖ refused-commit-auto-merge-test-archive-pr Q-2 both archive pull requests with auto-merge on: the default branch's is turned off first, then the test branch's, then the hold is blocked
+✖ refused-commit-auto-merge-test-archive-pr C-1 collected: a refused commit on the archive branch of a two-prs change turns off the test-branch archive pull request, then the default branch's first when both are on, then blocked, and the marker is left as it was
+suite: 1 files, 41 tests, 38 pass, 3 fail, 6.6s, concurrency 3
+# exit 1
+# planned red: Q-1, Q-2 (all red); also red: C-1 (on the simulator the default-branch archive PR is open with auto-merge off, so it hides the test-branch one)
+# restore: cmp 0 (cmp against the saved D-1 copy)
+
+# after M5: git diff --stat plugins/openspec/hooks/deliver-check.mjs
+ plugins/openspec/hooks/deliver-check.mjs | 7 +++++--

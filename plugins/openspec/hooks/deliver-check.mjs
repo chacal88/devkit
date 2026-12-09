@@ -3473,8 +3473,11 @@ export function nextStep(state) {
   if (state.refused?.length) {
     const named = state.refused.map(({ sha, lines }) => `${sha.slice(0, 7)} (missing ${lines.length ? lines.join('; ') : 'no line recorded'})`).join(', ');
     const held = { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused };
-    const open = state.archive ? state.archive.pr : state.pr;
-    if (open?.state === 'OPEN' && open.autoMerge === true) {
+    // refused-commit-auto-merge-test-archive-pr D-1: after the merge the archive pull requests are judged in order, the one to the default
+    // branch first, then, in a two-prs archive, the one to the test branch (absent in a project without a test branch).
+    const judged = state.archive ? [state.archive.pr, state.archive.testPr] : [state.pr];
+    const open = judged.find((p) => p?.state === 'OPEN' && p.autoMerge === true);
+    if (open) {
       return step('disable-auto-merge', `auto-merge is on for PR #${open.number} while the commit agent's refused commit ${named} is held; turn it off so GitHub merges nothing until the owner settles that commit`, { number: open.number, ...held });
     }
     return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, held);
