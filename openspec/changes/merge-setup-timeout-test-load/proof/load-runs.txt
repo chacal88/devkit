@@ -1,0 +1,33 @@
+N=14 cores=14
+run1 before { 12.96 11.97 11.26 }
+run1 exit 0
+run1 after { 15.12 12.47 11.44 }
+U7 ok: board-read-fits-pane-limit U7: a read cut by its timeout is made again (0.313666ms)
+branch head 37047d5d
+run1 ℹ tests 51
+run1 ℹ pass 51
+run1 ℹ fail 0
+run2 before { 15.12 12.47 11.44 }
+run2 exit 0
+run2 after { 17.68 13.09 11.67 }
+U7 ok: board-read-fits-pane-limit U7: a read cut by its timeout is made again (0.316666ms)
+run2 ℹ tests 51
+run2 ℹ pass 51
+run2 ℹ fail 0
+run3 before { 17.68 13.09 11.67 }
+run3 exit 0
+run3 after { 18.42 13.32 11.76 }
+U7 ok: board-read-fits-pane-limit U7: a read cut by its timeout is made again (0.306375ms)
+run3 ℹ tests 51
+run3 ℹ pass 51
+run3 ℹ fail 0
+base sha 3784d582569954d48e7c49c1636459a78a2e5f19
+base before { 19.67 13.67 11.89 }
+base exit 0
+base after { 20.58 13.95 12.00 }
+U7 ok: board-read-fits-pane-limit U7: a read cut by its timeout is made again (631.621708ms)
+base ℹ tests 51
+base ℹ pass 51
+base ℹ fail 0
+base sha 3784d582569954d48e7c49c1636459a78a2e5f19
+yes left: 0

@@ -1,0 +1,6 @@
+schema: devkit-lite
+created: 2026-12-08
+skip_specs: true
+x-devkit-machine: MacBook-Pro-2
+x-devkit-version: 0.70.2
+x-devkit-flow: 3

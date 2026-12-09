@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.76.7 — the auto-merge step of a held refused commit runs at the token budget's cap too
+
+- **devkit-openspec** 0.70.5: with a token budget set and the spend at or above its cap, `/devkit change` no
+  longer turns the session step `disable-auto-merge` that a held refused commit asks for (`why`
+  `refused-commit`) into the budget's waiting end: the session still turns off the pull request's
+  auto-merge, so GitHub merges nothing while the run waits, and the next call ends the run blocked on
+  that commit as before. Every other hand-off and session step, a `disable-auto-merge` with no `why` or
+  another `why` included, still stops at the cap; below the cap nothing changes. The flow page's token
+  budget paragraph names the exception.
+- Repository: tests in `change-loop-next.test.mjs` and `refused-commit.test.mjs`.
+
+## 0.76.6 — The planner keeps a gate's extracted lines under proof
+
+- **devkit-core** 0.20.17: the `change-planner` agent tells each task that saves a gate's output under `proof/`
+  to keep the extracted lines only (the `selected` lines, the `suite:` line, the exit line), never the
+  raw log, since a raw log carries paths and names the repository should not publish. Before, a plan could save a run's raw output there, and the
+  files had to be cut to their extracted lines afterwards.
+- **devkit-compozy** 0.8.11: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: a test in `deliver-check-records.test.mjs` pins the sentence in the agent and its copies.
+
+## 0.76.5 — Test U7 of the read-once memo no longer races the clock under load
+
+- **devkit-openspec** 0.70.4: `makeGh` in `plugins/openspec/hooks/merge-setup.mjs` takes an optional fourth
+  argument, the spawner, which defaults to `spawnSync`; every caller keeps the default, so no `gh` call,
+  result or memo changes. Test `board-read-fits-pane-limit U7` hands it a fake spawner that reports the
+  timeout at once, so the test that a read cut by its timeout is made again no longer depends on a fake
+  `gh` starting within 300 ms, and passes on a loaded machine.
+
+## 0.76.4 — The guard looks at the sibling worktrees before the plan approval
+
+- **devkit-openspec** 0.70.3: a write to product code or to a test file in a checkout that holds no active
+  change, such as an app-made worktree beside the change's own worktree, is now refused while a sibling
+  worktree holds a single `devkit-lite` change on flow 3 whose `approval.md` does not say
+  `- Status: APPROVED`; the reason names the missing plan approval and the sibling. Before, such a write
+  exited 0. Writes under `openspec/` and `.claude/`, the ADR author's decision records, a sibling on
+  another schema or flow, a sibling with no change or several, and a repository with no other worktree
+  stay open.
+
+## 0.76.3 — The planner says ticks are the only edit of the plan after its approval
+
+- **devkit-core** 0.20.16: the `change-planner` agent writes, in the preamble of an OpenSpec change's
+  `tasks.md`, that the plan files, `tasks.md` included, are not edited after the plan approval but for
+  ticks: each task's box is ticked in `tasks.md` when the task is done, the loop reads the ticks there,
+  and a tick does not make the approval stale, while any other edit of a plan file does. Before, a plan
+  could say `tasks.md` is not edited at all after the approval, and the loop kept asking for a phase
+  whose tasks the implementation left unticked.
+- **devkit-compozy** 0.8.10: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: a test in `deliver-check-records.test.mjs` pins the sentence in the agent and its copies.
+
 ## 0.76.2 — the guard refuses a commit that would take a refusal marker
 
 - **devkit-openspec** 0.70.2: in a project opted in to the flow, the `bash` hook of `guard.mjs` refuses a

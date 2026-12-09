@@ -28,15 +28,16 @@ export const withoutSetupPointer = (m) => (m.endsWith(SETUP_POINTER) ? m.slice(0
 // The one `gh` runner of the three scripts: a function running `gh <args>` in `cwd`,
 // { status, stdout, stderr, missing, timedOut, overflowed, signal }. Every call is cut after
 // `timeoutMs` (default 60 s) so a stalled gh never hangs a check; `opts` may
-// carry `input`, or its own `timeout` for the long watch.
+// carry `input`, or its own `timeout` for the long watch. `spawn` (default `spawnSync`) is the tests'
+// seam: a test hands a function with spawnSync's signature and result shape.
 export const GH_TIMEOUT_MS = 60000;
 // spawnSync's default (1 MiB) cuts a long `gh` answer with ENOBUFS; 64 MiB is generous and still bounded.
 export const GH_MAX_BUFFER = 64 * 1024 * 1024;
-export function makeGh(cwd, env = process.env, timeoutMs = GH_TIMEOUT_MS) {
+export function makeGh(cwd, env = process.env, timeoutMs = GH_TIMEOUT_MS, spawn = spawnSync) {
   return (args, opts = {}) => {
     const key = readOnceKey(cwd, args, opts);
     if (key !== null && readOnce.has(key)) return { ...readOnce.get(key) };
-    const r = spawnSync('gh', args, { cwd, env, encoding: 'utf8', timeout: timeoutMs, maxBuffer: GH_MAX_BUFFER, ...opts });
+    const r = spawn('gh', args, { cwd, env, encoding: 'utf8', timeout: timeoutMs, maxBuffer: GH_MAX_BUFFER, ...opts });
     const result = {
       status: r.status,
       signal: r.signal,

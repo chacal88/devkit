@@ -1,0 +1,3 @@
+ M openspec/changes/label-table/.openspec.yaml
+?? openspec/changes/label-table/proposal.md
+?? openspec/changes/label-table/tasks.md

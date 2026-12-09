@@ -12,7 +12,9 @@
 - every released flow version of the openspec schemas stays: `flow.json` equals `flows/<its version>.json`, and each
   `flows/<n>.json` matches its digest in scripts/released-flows.json, so a flow change raises its version;
 - the ADRs of docs/adr and docs/decisions: no two records share a slug, an unnumbered record (`<slug>.md` titled
-  `# ADR [`) is listed by an active change's decisions.md, and none is on the base branch (release-at-merge D-12).
+  `# ADR [`) is listed by an active change's decisions.md, and none is on the base branch (release-at-merge D-12);
+- no home path that names a user (`/Users/<name>`, `/home/<name>`, `C:\\Users\\<name>`) in a file under
+  `openspec/changes/` outside `archive/`: write `$HOME`.
 
     python3 scripts/check.py [--root <dir>]
 """
@@ -34,6 +36,8 @@ SCOPE_SKIP_PREFIXES = (
     (".claude", "skills"),
     (".claude", "commands"),
 )
+# A home folder followed by a name (a letter or a digit): `$HOME`, `~`, `/Users/<name>/` and a bare `/home/` word do not match.
+HOME_PATH = re.compile(r"(?:/Users/|/home/|C:[\\/]Users[\\/])[A-Za-z0-9]")
 MIGRATION_DOC = ("docs", "migrate-to-project-scope.md")
 problems = []
 
@@ -433,6 +437,21 @@ def check_adrs():
             problems.append(f"{rel}: an unnumbered ADR on the base branch; the delivery numbers it with its change's release")
 
 
+def check_changes_home_path():
+    """Every file of any extension under openspec/changes/, but archive/, holds no home path that names a user (public repository)."""
+    changes = ROOT / "openspec" / "changes"
+    if not changes.is_dir():
+        return
+    for f in sorted(changes.rglob("*")):
+        parts = f.relative_to(changes).parts
+        if not f.is_file() or parts[0] == "archive" or SKIP_DIRS.intersection(f.relative_to(ROOT).parts):
+            continue
+        text = f.read_bytes().decode("utf-8", errors="replace")
+        for n, text_line in enumerate(text.split("\n"), 1):
+            if HOME_PATH.search(text_line):
+                problems.append(f"{f.relative_to(ROOT).as_posix()}:{n}: absolute home path (write $HOME)")
+
+
 def main():
     global ROOT
     ap = argparse.ArgumentParser(description="devkit repository checks")
@@ -449,6 +468,7 @@ def main():
     check_no_skipped_tests()
     check_flow_versions()
     check_adrs()
+    check_changes_home_path()
     print("\n".join(problems) or "all checks passed")
     sys.exit(1 if problems else 0)
 

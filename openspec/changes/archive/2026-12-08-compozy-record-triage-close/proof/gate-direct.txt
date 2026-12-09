@@ -1,0 +1,10 @@
+selected plugins/compozy/kit/scripts/loop-templates.test.mjs by plugins/compozy/kit/scripts/loop-templates.test.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/compozy/kit/scripts/loop-templates.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/compozy/kit/scripts/loop-templates.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/compozy/kit/scripts/loop-templates.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/compozy/kit/scripts/loop-templates.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/compozy/kit/scripts/loop-templates.test.mjs
+suite: 6 files, 536 tests, 532 pass, 0 fail, 75.5s, concurrency 3
+exit 0
+check exit 0
+gen exit 0

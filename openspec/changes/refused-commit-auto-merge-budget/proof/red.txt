@@ -1,0 +1,18 @@
+$ TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/change-loop-next.test.mjs plugins/openspec/hooks/refused-commit.test.mjs
+(red on the base, before the code of task 1.2; extracted lines of the run)
+test at plugins/openspec/hooks/refused-commit.test.mjs:629:1
+✖ refused-commit-auto-merge-budget B-8 the token budget paragraph of the flow page names disable-auto-merge of a refused commit as the step that passes the cap (1.937255ms)
+  AssertionError [ERR_ASSERTION]: **The token budget.** A run can carry a cap on the tokens it spends: `budget [...]
+test at plugins/openspec/hooks/change-loop-next.test.mjs:635:1
+✖ refused-commit-auto-merge-budget B-1 at or above the cap a disable-auto-merge row of a refused commit is handed to the session, alone or ahead of a unit-tests stage, as with no cap (2.183348ms)
+  AssertionError [ERR_ASSERTION]: build at 2000000
+test at plugins/openspec/hooks/change-loop-next.test.mjs:662:1
+✖ refused-commit-auto-merge-budget B-4 passesBudgetHold is true only for the session step disable-auto-merge with why refused-commit (0.451381ms)
+  TypeError: passesBudgetHold is not a function
+test at plugins/openspec/hooks/change-loop-next.test.mjs:691:1
+✖ refused-commit-auto-merge-budget B-7 collected above the cap: a held refused commit with auto-merge on hands disable-auto-merge for PR 12, then ends blocked once it is off (178.168768ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+FAIL 63.9s plugins/openspec/hooks/change-loop-next.test.mjs
+FAIL 4.6s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 2 files, 158 tests, 154 pass, 4 fail, 63.9s, concurrency 3
+exit 1
