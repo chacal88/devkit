@@ -82,8 +82,8 @@ one saying "the dated Note of" ADR 0032 "records this limit") are not touched.
 
 ## 2. Evidence
 
-- [ ] 2.1 `openspec validate compozy-record-triage-close --type change --strict` passes on the working tree. Check: exit 0, output saved as `proof/validate.txt`.
-- [ ] 2.2 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && openspec validate compozy-record-triage-close --type change --strict` green, after the last merge of `origin/main` (AC-1, AC-2, AC-3), with no `selected the whole suite` line. This is the evidence gate; its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-own-files.txt` with the load in `proof/gate-own-files.load`, handed to the pr-verifier.
+- [x] 2.1 `openspec validate compozy-record-triage-close --type change --strict` passes on the working tree. Check: exit 0, output saved as `proof/validate.txt`.
+- [x] 2.2 Gate: `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files && python3 scripts/check.py && node plugins/compozy/kit/scripts/gen-agents.mjs --check && openspec validate compozy-record-triage-close --type change --strict` green, after the last merge of `origin/main` (AC-1, AC-2, AC-3), with no `selected the whole suite` line. This is the evidence gate; its `selected` lines and `suite:` line are their own `pass` row in `evidence.md`, saved as `proof/gate-own-files.txt` with the load in `proof/gate-own-files.load`, handed to the pr-verifier.
 
 ## Workflow follow-up
 
