@@ -1,8 +1,8 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=becf59a16606cab0923ccfcc6c94fb55460a562d -->
-Commit: becf59a16606cab0923ccfcc6c94fb55460a562d (uncommitted changes)
+<!-- devkit-stage evidence result=passed attempt=2 commit=b59f8eea0b674cdc33c58403cafa77ceb124eea6 -->
+Commit: b59f8eea0b674cdc33c58403cafa77ceb124eea6
 # Evidence
 
-The verified code is `becf59a1` plus the uncommitted edit of `plugins/openspec/hooks/train-head.test.mjs`
+The verified code is `b59f8eea`, which holds the edit of `plugins/openspec/hooks/train-head.test.mjs`
 (two added lines, none removed). The test runs were made by the conducting session under the machine's slot;
 their extracted lines are under `proof/`, each with a `.load` file. This verifier ran no test: it read those
 files and ran the scope checks and `python3 scripts/check.py` itself.
@@ -12,7 +12,7 @@ files and ran the scope checks and `python3 scripts/check.py` itself.
 | Gate | Command | Result |
 |---|---|---|
 | 1 (evidence gate) | `node scripts/test-suite.mjs --own-files` | pass: ran with env TMPDIR=/var/tmp/ds; `proof/gate-1-own-files.txt` holds the `selected` lines: `selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/train-head.test.mjs`, `selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/train-head.test.mjs`, `selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/train-head.test.mjs`, `selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/train-head.test.mjs`, `selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.test.mjs`, `selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/train-head.test.mjs`; `suite: 6 files, 533 tests, 533 pass, 0 fail, 93.7s, concurrency 10`; exit 0; load `{ 3.00 4.32 4.45 }` |
-| 1 (evidence gate) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0 (run by the verifier at this commit) |
+| 1 (evidence gate) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0 (run by the verifier at `b59f8eea`) |
 
 ### Runs of the plan's tasks
 
