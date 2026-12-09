@@ -45,8 +45,8 @@ names, and `<answerDir>/inputs/consolidate.json` holding `{ args, outcomes, fail
 
 ### Requirement: The inputs command refuses a bad call and writes nothing
 `review-round.mjs inputs` SHALL exit 3 with `review input invalid:` and write no file when `stage` is not `verify`,
-`outcomes` or `finish`, when `answerDir` is missing, relative or empty, when a bench reviewer's answer file does not
-exist, or when `outcomes` would refuse the same `args` or `votes`.
+`outcomes` or `finish`, when `answerDir` is missing, relative or empty, or when `outcomes` would refuse the same
+`args` or `votes`.
 
 #### Scenario: An unknown stage
 - **WHEN** `review-round.mjs inputs` runs with `stage: "write"`
@@ -56,18 +56,28 @@ exist, or when `outcomes` would refuse the same `args` or `votes`.
 - **WHEN** `review-round.mjs inputs` runs with `answerDir: "round"`
 - **THEN** it exits 3, stderr starts with `review input invalid: answerDir must be an absolute folder`, and no folder `round` is created
 
+### Requirement: The inputs command mirrors a missing answer file with a warning
+When a bench reviewer's answer file does not exist, `review-round.mjs inputs` SHALL still write its files, keeping
+that reviewer's path in `stage1Files`, so that `verify` and `outcomes` count it as a failed review as they do on
+the hand-built input. It SHALL exit 0 and print one warning line on stderr naming that reviewer.
+
 #### Scenario: A missing answer file
-- **WHEN** `review-round.mjs inputs` runs for a bench of two reviewers and the answer folder holds one answer file
-- **THEN** it exits 3, stderr starts with `review input invalid: answer file missing:` and names the missing path, and no folder `inputs` is created
+- **WHEN** `review-round.mjs inputs` runs with `stage: "verify"` for a bench of two reviewers and the answer folder holds one answer file
+- **THEN** it exits 0, stderr holds one line starting `review inputs warning:` that names the other reviewer, `verify.json` maps both reviewers to their answer paths, and `review-round.mjs verify` run on it prints what it prints on the same input built by hand, that reviewer in `failed` as `review stage failed: <reviewer> review`
+
+#### Scenario: A missing answer file at the end of the round
+- **WHEN** `review-round.mjs inputs` runs with `stage: "finish"` and one bench reviewer's answer file absent
+- **THEN** it exits 0 with the one warning line, writes no `check-file` file for that reviewer, and `consolidate.json` equals the hand-built input, that reviewer in `failed`
 
 ### Requirement: The review skill passes the files the inputs command writes
 On the `agents` path the `review-change` skill SHALL run `review-round.mjs inputs` with `stage` `verify`, `outcomes`
 and `finish` and pass the files it writes to `verify`, `outcomes`, `check-file` and `consolidate`, building by hand
-only `args`, the `stage1` input and the verifiers' votes, except after a second `answer file missing:` refusal.
+only `args`, the `stage1` input and the verifiers' votes. On the missing-answer warning it SHALL tell the session
+to redo that reviewer's stage 1 once if it wants its verdict, else to run `inputs` as is.
 
 #### Scenario: The skill text
 - **WHEN** `plugins/core/skills/review-change/SKILL.md` is read
-- **THEN** its `agents` path names `review-round.mjs inputs`, the stages `verify`, `outcomes` and `finish`, and `answer file missing:`
+- **THEN** its `agents` path names `review-round.mjs inputs`, the stages `verify`, `outcomes` and `finish`, and `review inputs warning:`
 
 #### Scenario: The flow page
 - **WHEN** the line on the `agents` path in `docs/openspec-flow.md` is read

@@ -27,8 +27,10 @@ first.
     checking in this order, each before any file is read or written: `stage` in `INPUT_STAGES`, else
     `invalid('stage must be verify, outcomes or finish')`; `validateArgs(args)`; `answerDir === undefined` refused
     with `invalid('answerDir must be an absolute folder')`, then `checkAnswerDir(answerDir)`; `stage1Files` built
-    as `Object.fromEntries(a.bench.map((e) => [e.reviewer, answerFileOf(answerDir, e.reviewer)]))`; every path in
-    it that `existsSync` does not find is listed in ``invalid(`answer file missing: ${missing.join(', ')}`)``. For
+    as `Object.fromEntries(a.bench.map((e) => [e.reviewer, answerFileOf(answerDir, e.reviewer)]))`, every bench
+    reviewer kept whether or not its file exists (the mirror of AC-7: `verify` and `outcomes` read a missing file
+    as a failed review, so `inputs` neither refuses it nor drops it); the reviewers whose path `existsSync` does not
+    find are kept in a list `missing` for the warning below. For
     `outcomes` and `finish` it then calls `outcomesCommand({ args, stage1Files, votes })` with no `answerDir`, so
     the votes are refused as `outcomes` refuses them and no prompt file is written; an answer file that exists but
     does not parse stays a failed review, as `readStage1Files` reads it.
@@ -41,21 +43,26 @@ first.
     `${JSON.stringify(value, null, 2)}\n`)`` to ``join(answerDir, 'inputs', `${name}.json`)``, overwriting a file of
     the same name; it returns `{ files: { <name>: <path> } }`. A file of an earlier call that this call does not
     name is left as it is; the printed `files` is the list the session uses.
+  - When `missing` is not empty, after the writes, the command prints one line on stderr (stdout keeps the
+    `{ files }` JSON alone; the exit code stays 0): ``review inputs warning: no stage-1 answer file for
+    ${names} (${paths}); verify and outcomes count it as a failed review``, `names` and `paths` the missing
+    reviewers and their answer paths joined with `, `, so several missing reviewers still give one line.
   - `SUBCOMMANDS` gains `'inputs'` at its end and `COMMANDS` gains `inputs: inputsCommand`. The CLI's header
     comment gains: `inputs: { stage: verify|outcomes|finish, args, answerDir, votes? } -> { files: { <name>:
     <absolute path> } }`, the input files of `verify` (`verify.json`), `outcomes` (`outcomes.json`, with
     `answerDir`), `check-file` (`check-file-<reviewer>.json`, one per reviewer with an outcome) and `consolidate`
     (`consolidate.json`, `notes: []`), written under `<answerDir>/inputs/` from the answer files
-    `<answerDir>/<reviewer>.json`; refused (exit 3, nothing written) for another stage, a missing or relative
-    `answerDir`, a missing answer file.
+    `<answerDir>/<reviewer>.json`; refused (exit 3, nothing written) for another stage or a missing or relative
+    `answerDir`; a missing answer file keeps its reviewer (a failed review for `verify` and `outcomes`) and gives
+    one `review inputs warning:` line on stderr.
   - `review-round.workflow.js`, `writeJobs`, `writerPrompt`, `verifyCommand`, `outcomesCommand`,
     `checkFileCommand` and `consolidateCommand` stay byte for byte; `stage1Command` changes only by the helper call.
 - **H-2, the tests.** In `plugins/core/skills/review-change/scripts/review-round.test.mjs`, line 5 imports
   `existsSync` and `readdirSync` if the sibling has not already added them. A new section
-  `// ---- review-round-agents-path-input-helper: the agents path inputs written by the script (AC-1 to AC-6) ----`
+  `// ---- review-round-agents-path-input-helper: the agents path inputs written by the script (AC-1 to AC-7) ----`
   goes at the end of the file, after every section the base holds at task 1.1, with one helper
   `runOn(sub, file)` (the `cli` helper's spawn, `--input file` as given, returning `{ status, stdout, stderr, json }`)
-  and six tests, each with its `// Invariant: ... Layer: ... Suite: review-round.` comment, built with the file's
+  and seven tests, each with its `// Invariant: ... Layer: ... Suite: review-round.` comment, built with the file's
   helpers (`baseArgs`, `bench`, `cq`, `tc`, `stage1Of`, `finding`, `mixed`, `keep`, `refute`, `fenced`, `cli`,
   `answerFolder`, `answerFiles`, `readRoot`, `tmpFolder`). Each of T-A to T-D compares the written file, read and
   parsed, with the hand-built input the skill describes (`assert.deepEqual`), so a dropped write fails at the read:
@@ -85,18 +92,26 @@ first.
     `consolidate.json` equals `{ args, outcomes, failed, notes: [] }` from `cli('outcomes', hand-built)`, with `ar`
     in `failed` as `review stage failed: architecture-reviewer review` and no `check-file-architecture-reviewer`
     in `files`; `runOn('consolidate', file).json` equals `cli('consolidate', <that object>).json`, the `text` too.
-  - **T-E** `review-round-agents-path-input-helper AC-5 inputs refuses an unknown stage, a bad answerDir and a
-    missing answer file, and writes nothing`. Cases, each with `cwd` a fresh empty folder and a valid answer folder
-    unless the case breaks it: `stage` `'write'`, absent and `7` (`/^review input invalid: stage must be verify,
-    outcomes or finish/`); `answerDir` `'answers'`, `''`, absent (`/^review input invalid: answerDir must be an
-    absolute folder/`); a bench of `cq`, `tc` whose folder holds only `cq.json`, on each of the three stages
-    (`/^review input invalid: answer file missing: .*test-coverage-reviewer\.json/`); `stage: 'outcomes'` with
-    `votes: []` (`/^review input invalid: votes must be an object/`). Each exits 3; after each, `existsSync(join(
-    answerDir, 'inputs'))` is false and `readdirSync(cwd)` is empty.
+  - **T-E** `review-round-agents-path-input-helper AC-5 inputs refuses an unknown stage and a bad answerDir, and
+    writes nothing`. Cases, each with `cwd` a fresh empty folder and a valid answer folder unless the case breaks
+    it: `stage` `'write'`, absent and `7` (`/^review input invalid: stage must be verify, outcomes or finish/`);
+    `answerDir` `'answers'`, `''`, absent (`/^review input invalid: answerDir must be an absolute folder/`);
+    `stage: 'outcomes'` with `votes: []` (`/^review input invalid: votes must be an object/`). Each exits 3; after
+    each, `existsSync(join(answerDir, 'inputs'))` is false and `readdirSync(cwd)` is empty.
+  - **T-G** `review-round-agents-path-input-helper AC-7 inputs keeps a reviewer whose answer file is missing, as
+    verify and outcomes do, with one warning line`. Bench `cq`, `tc`; the folder holds only `cq.json`
+    (`stage1Of(cq, mixed())`); the T-B votes for `cq`. For each of the three stages: exit 0; stderr, split into
+    non-empty lines, is exactly one line matching
+    `/^review inputs warning: no stage-1 answer file for test-coverage-reviewer \(.*test-coverage-reviewer\.json\)/`;
+    each written file, parsed, equals the hand-built input with `stage1Files` naming both answer paths (for
+    `finish`, `consolidate.json` equals `{ args, outcomes, failed, notes: [] }` of `cli('outcomes', hand-built)`);
+    `runOn` of `verify`, `outcomes` and `consolidate` on the written file equals the same command on the hand-built
+    input, `tc` in `failed` as `review stage failed: test-coverage-reviewer review`; `files` of `finish` names no
+    `check-file-test-coverage-reviewer`. A refusal, a dropped reviewer or a dropped warning each fail it.
   - **T-F** `review-round-agents-path-input-helper AC-6 text the agents path names the inputs command and its three
     stages` (marks, not sentences, as `helper-conductor-nits AC-3` asks). `SKILL.md` includes
-    `review-round.mjs inputs --input <json>`, `stage: "verify"`, `stage: "outcomes"`, `stage: "finish"` and
-    `answer file missing:`; the line starting `` 2. `node <skill-dir>/scripts/review-round.mjs verify `` includes
+    `review-round.mjs inputs --input <json>`, `stage: "verify"`, `stage: "outcomes"`, `stage: "finish"`,
+    `review inputs warning:` and ``run `inputs` as is``, and not `answer file missing`; the line starting `` 2. `node <skill-dir>/scripts/review-round.mjs verify `` includes
     `verify.json`; the line starting `` 3. `node <skill-dir>/scripts/review-round.mjs outcomes `` includes
     `outcomes.json`; `docs/openspec-flow.md`'s line starting `` - the `agents` path runs `` includes
     `` `review-round.mjs inputs` ``.
@@ -105,10 +120,10 @@ first.
     ends with: "`node <skill-dir>/scripts/review-round.mjs inputs --input <json>` with
     `{ stage, args, answerDir, votes? }` writes the round's later inputs from that folder's answer files, under
     `<answerDir>/inputs/`, and prints `{ files: { <name>: <path> } }`: pass each file it names as `--input`, and
-    build by hand only `args`, the `stage1` input and the verifiers' votes. It refuses with
-    `review input invalid: answer file missing: <path>` when a bench reviewer left no answer file: re-run that
-    reviewer's stage 1 once and run `inputs` again; on a second refusal build the round's later inputs by hand, with
-    `stage1Files` naming every reviewer's `answerFile`, so that reviewer reaches `failed`."
+    build by hand only `args`, the `stage1` input and the verifiers' votes. When a bench reviewer left no answer
+    file, `inputs` still writes the files, keeping that reviewer so `verify` and `outcomes` count it as a failed
+    review, and prints one `review inputs warning:` line naming it: redo that reviewer's stage 1 once if you want
+    its verdict, else run `inputs` as is."
   - Step 2 (line 97): "with `{ args, stage1Files: { <reviewer>: <its answerFile> } }`" becomes "with the file
     `inputs` writes for `stage: "verify"` (`verify.json`, `{ args, stage1Files: { <reviewer>: <its answerFile> } }`)";
     the rest stays.
@@ -170,30 +185,32 @@ with home paths redacted before the first commit.
 | T-C (new) | one `check-file-<r>.json` per reviewer with an outcome, naming the writer prompt's path (`verdictDir` too); `check-file` on it accepts the asked-for file and refuses a flipped verdict | the `inputs` and `check-file` CLIs | same | AC-3 |
 | T-D (new) | `consolidate.json` equals the hand-built input, a failed reviewer included, and `consolidate` prints the same text | the `inputs` and `consolidate` CLIs | same | AC-4 |
 | T-E (new) | each refusal exits 3 and leaves no `inputs` folder and no file in the cwd | the `inputs` CLI | same | AC-5 |
-| T-F (new) | `SKILL.md` and the flow page name `inputs`, its three stages and the refusal | the skill's text, the flow page | same | AC-6 |
+| T-F (new) | `SKILL.md` and the flow page name `inputs`, its three stages and the warning, and no hand-built fallback | the skill's text, the flow page | same | AC-6 |
+| T-G (new) | a missing answer file keeps its reviewer in every written file, the existing commands print the same as on the hand-built input (the reviewer failed), exit 0, one stderr warning line | the `inputs`, `verify`, `outcomes` and `consolidate` CLIs | same | AC-7 |
 | The pins of H-4 (existing) | the pinned strings of `SKILL.md` and the flow page stay | the texts | `review-round.test.mjs`, `validate-type.test.mjs` | AC-6 |
 | The `stage1` tests `loop-place-and-evidence-followups AC-7 cli stage1 ...` (existing) | `answerFile` stays `<answerDir>/<reviewer>.json` after the `answerFileOf` refactor | the `stage1` CLI | `review-round.test.mjs` | AC-1 |
-| Run 1.3, the six tests on the base | all six fail (`inputs` is an unknown subcommand; the texts lack it) | the base | real run, `proof/red.txt` | AC-1 to AC-6 (red before the code) |
-| Run 1.8, the write dropped | T-A to T-D fail at the read of the written file; T-E and T-F pass | `inputsCommand`, scratch edit | real run, `proof/mutation-no-write.txt` | AC-1 to AC-4 (red when the write is dropped) |
-| Run 2.1, a scratch round on real agents | each written file, fed to its command, gives that command's normal result | all five CLIs, real agents | real run, `proof/real-run-inputs.txt` | AC-1 to AC-5 |
+| Run 1.3, the seven tests on the base | all seven fail (`inputs` is an unknown subcommand; the texts lack it) | the base | real run, `proof/red.txt` | AC-1 to AC-7 (red before the code) |
+| Run 1.8, the write dropped | T-A to T-D and T-G fail at the read of the written file; T-E and T-F pass | `inputsCommand`, scratch edit | real run, `proof/mutation-no-write.txt` | AC-1 to AC-4, AC-7 (red when the write is dropped) |
+| Run 1.8, the mirror dropped | T-G fails (exit 3 in place of 0); T-A to T-F pass | `inputsCommand`, scratch edit | real run, `proof/mutation-no-mirror.txt` | AC-7 (red when the mirror is dropped) |
+| Run 2.1, a scratch round on real agents | each written file, fed to its command, gives that command's normal result; a missing answer file is mirrored with one warning | all five CLIs, real agents | real run, `proof/real-run-inputs.txt` | AC-1 to AC-5, AC-7 |
 
 ## 1. The agents path inputs written by the script, under tests (phase 1)
 
-- [ ] 1.1 Conductor: merge `origin/main` once `review-writer-prompt-by-file` has landed (AC-1 to AC-6). Check before the merge: `git fetch origin main` and `git grep -c withPromptFiles origin/main -- plugins/core/skills/review-change/scripts/review-round.mjs` prints at least `1` (else stop and wait for the sibling); after `git merge origin/main`, `grep -c "checkAnswerDir\|withPromptFiles" plugins/core/skills/review-change/scripts/review-round.mjs` prints at least `2`. When the merged code or texts differ from what H-1 and H-3 say of the sibling (a helper's name, a step's words), the same commit edits `proposal.md` and `tasks.md` to match, and the greps of H-4 run again.
-- [ ] 1.2 Add `runOn` and T-A to T-F, as H-2 says (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6). Check: `grep -c "^test('review-round-agents-path-input-helper" plugins/core/skills/review-change/scripts/review-round.test.mjs` prints `6`.
-- [ ] 1.3 Red run of the six tests on the merged base, before 1.4 to 1.6 (AC-1 to AC-6). Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern="^review-round-agents-path-input-helper" plugins/core/skills/review-change/scripts/review-round.test.mjs` exits non-zero with all six failing; the extracted lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/red.txt`.
-- [ ] 1.4 Add `inputs` to `review-round.mjs` as H-1 says: the two helpers, `inputsCommand`, `SUBCOMMANDS`, `COMMANDS` and the header comment (AC-1, AC-2, AC-3, AC-4, AC-5). Check: `git diff --name-only origin/main -- plugins/core/skills/review-change/scripts/` lists `review-round.mjs` and `review-round.test.mjs` only; `grep -c "inputsCommand\|answerFileOf\|verdictFileOf" plugins/core/skills/review-change/scripts/review-round.mjs` prints at least `5`; `git diff --stat origin/main -- plugins/core/skills/review-change/scripts/review-round.workflow.js` prints nothing.
-- [ ] 1.5 Edit `plugins/core/skills/review-change/SKILL.md` as H-3 says: the `agents` path paragraph, steps 2 and 3, the sentence after them and the two Output bullets, replacing the hand-built JSON of steps 2 and 3 and of the check and the consolidation by the files `inputs` writes, keeping every string H-4 lists as pinned (AC-6). Check: `grep -c 'review-round.mjs inputs --input <json>' plugins/core/skills/review-change/SKILL.md` prints `1`; `grep -c 'answer file missing:' plugins/core/skills/review-change/SKILL.md` prints `1`; `grep -c "jobs: \[{ reviewer, agentType, prompt }\] }" plugins/core/skills/review-change/SKILL.md` prints `1`; ``grep -cF 'with `{ file, outcome }`' plugins/core/skills/review-change/SKILL.md`` and ``grep -cF 'with `{ args, outcomes, failed, notes }`' plugins/core/skills/review-change/SKILL.md`` each print `1`; `python3 scripts/gen-catalog.py --check` and `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exit 0.
+- [ ] 1.1 Conductor: merge `origin/main` once `review-writer-prompt-by-file` has landed (AC-1 to AC-7). Check before the merge: `git fetch origin main` and `git grep -c withPromptFiles origin/main -- plugins/core/skills/review-change/scripts/review-round.mjs` prints at least `1` (else stop and wait for the sibling); after `git merge origin/main`, `grep -c "checkAnswerDir\|withPromptFiles" plugins/core/skills/review-change/scripts/review-round.mjs` prints at least `2`. When the merged code or texts differ from what H-1 and H-3 say of the sibling (a helper's name, a step's words), the same commit edits `proposal.md` and `tasks.md` to match, and the greps of H-4 run again.
+- [ ] 1.2 Add `runOn` and T-A to T-G, as H-2 says (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7). Check: `grep -c "^test('review-round-agents-path-input-helper" plugins/core/skills/review-change/scripts/review-round.test.mjs` prints `7`.
+- [ ] 1.3 Red run of the seven tests on the merged base, before 1.4 to 1.6 (AC-1 to AC-7). Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern="^review-round-agents-path-input-helper" plugins/core/skills/review-change/scripts/review-round.test.mjs` exits non-zero with all seven failing; the extracted lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/red.txt`.
+- [ ] 1.4 Add `inputs` to `review-round.mjs` as H-1 says: the two helpers, `inputsCommand`, `SUBCOMMANDS`, `COMMANDS` and the header comment (AC-1, AC-2, AC-3, AC-4, AC-5, AC-7). Check: `git diff --name-only origin/main -- plugins/core/skills/review-change/scripts/` lists `review-round.mjs` and `review-round.test.mjs` only; `grep -c "inputsCommand\|answerFileOf\|verdictFileOf" plugins/core/skills/review-change/scripts/review-round.mjs` prints at least `5`; `git diff --stat origin/main -- plugins/core/skills/review-change/scripts/review-round.workflow.js` prints nothing.
+- [ ] 1.5 Edit `plugins/core/skills/review-change/SKILL.md` as H-3 says: the `agents` path paragraph, steps 2 and 3, the sentence after them and the two Output bullets, replacing the hand-built JSON of steps 2 and 3 and of the check and the consolidation by the files `inputs` writes, keeping every string H-4 lists as pinned (AC-6). Check: `grep -c 'review-round.mjs inputs --input <json>' plugins/core/skills/review-change/SKILL.md` prints `1`; `grep -c 'review inputs warning:' plugins/core/skills/review-change/SKILL.md` prints `1` and `grep -c 'answer file missing' plugins/core/skills/review-change/SKILL.md` prints `0`; `grep -c "jobs: \[{ reviewer, agentType, prompt }\] }" plugins/core/skills/review-change/SKILL.md` prints `1`; ``grep -cF 'with `{ file, outcome }`' plugins/core/skills/review-change/SKILL.md`` and ``grep -cF 'with `{ args, outcomes, failed, notes }`' plugins/core/skills/review-change/SKILL.md`` each print `1`; `python3 scripts/gen-catalog.py --check` and `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exit 0.
 - [ ] 1.6 Edit line 406 of `docs/openspec-flow.md` as H-3 says, after `git grep -n answerDir docs/` confirms it is still the one docs line on the `agents` path inputs (AC-6). Check: ``grep -c '`review-round.mjs inputs` writes the round' docs/openspec-flow.md`` prints `1`, and `grep -c "the stage-1 answers are files the round reads" docs/openspec-flow.md` prints `1`.
-- [ ] 1.7 Green run of the test files that pin the changed files' text and behaviour (AC-1 to AC-6). Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs plugins/openspec/hooks/validate-type.test.mjs` exits 0 with no failing test; the extracted lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/green.txt`.
-- [ ] 1.8 Conductor: the write-dropped mutation (AC-1, AC-2, AC-3, AC-4). Copy `review-round.mjs` to a folder outside the repository under `/var/tmp`; in `inputsCommand` delete the `writeFileSync(...)` call (the `files` paths are still printed); run the command of 1.3: it exits non-zero with T-A, T-B, T-C and T-D failing at the read of the written file (T-E and T-F pass); copy the saved file back. Check: the run's extracted lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/mutation-no-write.txt`; after the restore, `cmp` of the saved copy and the file prints nothing and the command of 1.3 exits 0, its lines appended to the same file as the restore check.
-- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green, run with `env TMPDIR=/var/tmp/devkit-suite`, its `tier:`, `selected` and `suite:` lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/phase-1-gate-direct.txt`; covers AC-1, AC-2, AC-3, AC-4, AC-5 and AC-6.
+- [ ] 1.7 Green run of the test files that pin the changed files' text and behaviour (AC-1 to AC-7). Check: `env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs plugins/openspec/hooks/validate-type.test.mjs` exits 0 with no failing test; the extracted lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/green.txt`.
+- [ ] 1.8 Conductor: two mutations, the write dropped and the mirror dropped (AC-1, AC-2, AC-3, AC-4, AC-7). Copy `review-round.mjs` to a folder outside the repository under `/var/tmp`. Write dropped: in `inputsCommand` delete the `writeFileSync(...)` call (the `files` paths are still printed); run the command of 1.3: it exits non-zero with T-A, T-B, T-C, T-D and T-G failing at the read of the written file (T-E and T-F pass); copy the saved file back. Mirror dropped: in its place, when `missing` is not empty, throw ``invalid(`answer file missing: ${paths}`)`` before any write; run the command of 1.3: it exits non-zero with T-G failing at its exit-code assertion (T-A to T-F pass); copy the saved file back. Check: the two runs' extracted lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/mutation-no-write.txt` and `openspec/changes/review-round-agents-path-input-helper/proof/mutation-no-mirror.txt`; after the last restore, `cmp` of the saved copy and the file prints nothing and the command of 1.3 exits 0, its lines appended to the same file as the restore check.
+- [ ] 1.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green, run with `env TMPDIR=/var/tmp/devkit-suite`, its `tier:`, `selected` and `suite:` lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/phase-1-gate-direct.txt`; covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 and AC-7.
 
 ## 2. Real-run proof and the evidence gate (phase 2)
 
-- [ ] 2.1 Conductor: a scratch round on real agents (AC-1 to AC-5). In a new folder `/var/tmp/devkit-rapih-<n>/` (outside the repository, removed after the run): copy this change's folder to `<folder>/openspec/changes/review-round-agents-path-input-helper/`; `args` from the worktree (`tree` for `head` and `dirty`), with `change` this change's id, `changeDir` that absolute scratch copy (so no verdict file lands in the repository), `round: 1`, `path: 'agents'`, `range: 'origin/main..HEAD'`, `structural: 'PASS'`, `preamble` the worktree preamble, `bench` `code-quality-reviewer` and `test-coverage-reviewer`; `answerDir` `<folder>/answers`. Run `stage1` with it and send the two reviewer agents their `promptFile`s, so the answer folder holds two answers written by real reviewers. Then, from the worktree: V `inputs` `stage: "verify"`, then `verify --input <files.verify>`, and the `finding-verifier` agents on its jobs (their replies are the `votes`, keyed `<reviewer>#<id>`, `{}` when there is no job); O `inputs` `stage: "outcomes"` with those votes, then `outcomes --input <files.outcomes>`, and the two writer agents on its jobs' `promptFile`s; F `inputs` `stage: "finish"` with the same votes, then `check-file --input` on each `check-file-<reviewer>.json` and `consolidate --input <files.consolidate>`; R a copy of the answer folder with `test-coverage-reviewer.json` removed, `inputs` `stage: "verify"` on it. Check: V, O and F exit 0 and each command fed a written file exits 0 (`check-file` 0 for both verdict files); the `verify` and `outcomes` outputs equal those of the same commands on inputs built by hand from the same answers and votes (`cmp` of the two outputs prints nothing); `consolidate`'s `text` starts with `# Review: review-round-agents-path-input-helper, round 1`; `ls -A <folder>/answers` before and after each `inputs` run shows only `inputs/` and its files added (no `*.prompt.md` from `inputs`); R exits 3 with `review input invalid: answer file missing:` and its copy holds no `inputs` folder. The inputs, exit codes, `cmp` results, `ls` lines and the `consolidate` text's first lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/real-run-inputs.txt`, home paths redacted.
+- [ ] 2.1 Conductor: a scratch round on real agents (AC-1 to AC-5, AC-7). In a new folder `/var/tmp/devkit-rapih-<n>/` (outside the repository, removed after the run): copy this change's folder to `<folder>/openspec/changes/review-round-agents-path-input-helper/`; `args` from the worktree (`tree` for `head` and `dirty`), with `change` this change's id, `changeDir` that absolute scratch copy (so no verdict file lands in the repository), `round: 1`, `path: 'agents'`, `range: 'origin/main..HEAD'`, `structural: 'PASS'`, `preamble` the worktree preamble, `bench` `code-quality-reviewer` and `test-coverage-reviewer`; `answerDir` `<folder>/answers`. Run `stage1` with it and send the two reviewer agents their `promptFile`s, so the answer folder holds two answers written by real reviewers. Then, from the worktree: V `inputs` `stage: "verify"`, then `verify --input <files.verify>`, and the `finding-verifier` agents on its jobs (their replies are the `votes`, keyed `<reviewer>#<id>`, `{}` when there is no job); O `inputs` `stage: "outcomes"` with those votes, then `outcomes --input <files.outcomes>`, and the two writer agents on its jobs' `promptFile`s; F `inputs` `stage: "finish"` with the same votes, then `check-file --input` on each `check-file-<reviewer>.json` and `consolidate --input <files.consolidate>`; R a copy of the answer folder with `test-coverage-reviewer.json` removed, `inputs` `stage: "verify"` on it. Check: V, O and F exit 0 and each command fed a written file exits 0 (`check-file` 0 for both verdict files); the `verify` and `outcomes` outputs equal those of the same commands on inputs built by hand from the same answers and votes (`cmp` of the two outputs prints nothing); `consolidate`'s `text` starts with `# Review: review-round-agents-path-input-helper, round 1`; `ls -A <folder>/answers` before and after each `inputs` run shows only `inputs/` and its files added (no `*.prompt.md` from `inputs`); R exits 0 with one stderr line starting `review inputs warning:` that names `test-coverage-reviewer`, and `verify --input` on R's `verify.json` prints `test-coverage-reviewer` in `failed` as `review stage failed: test-coverage-reviewer review`, the same output as on the hand-built input with both answer paths (`cmp` prints nothing). A refusal case: `inputs` with `stage: "write"` on the folder exits 3 and adds no file. The inputs, exit codes, `cmp` results, `ls` lines and the `consolidate` text's first lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/real-run-inputs.txt`, home paths redacted.
 - [ ] 2.2 Scope and plan check (AC-5, AC-6). Check: `git diff --name-only origin/main -- plugins/ docs/ scripts/ openspec/specs/` lists exactly `docs/openspec-flow.md`, `plugins/core/skills/review-change/SKILL.md`, `plugins/core/skills/review-change/scripts/review-round.mjs` and `plugins/core/skills/review-change/scripts/review-round.test.mjs`, and `openspec validate review-round-agents-path-input-helper --type change --strict` passes; output saved as `openspec/changes/review-round-agents-path-input-helper/proof/scope.txt`.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files` green, run with `env TMPDIR=/var/tmp/devkit-suite` after the last merge of the base, its `selected` and `suite:` lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/evidence-gate-own-files.txt`; covers AC-1, AC-2, AC-3, AC-4, AC-5 and AC-6.
+- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files` green, run with `env TMPDIR=/var/tmp/devkit-suite` after the last merge of the base, its `selected` and `suite:` lines saved as `openspec/changes/review-round-agents-path-input-helper/proof/evidence-gate-own-files.txt`; covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6 and AC-7.
 - [ ] 2.4 Gate: `python3 scripts/check.py` clean after the last merge of the base, its exit line saved as `openspec/changes/review-round-agents-path-input-helper/proof/evidence-check.txt`.
 
 ## Estimate and risks
@@ -204,7 +221,7 @@ scratch round's agents and both gates' runs included).
 | Deliverable | Hours | Type | Risk |
 | --- | --- | --- | --- |
 | Merge after the sibling (1.1) | 0.3 | Integration | MEDIUM |
-| T-A to T-F and the red run (1.2, 1.3) | 0.8 | Testing | LOW |
+| T-A to T-G and the red run (1.2, 1.3) | 0.9 | Testing | LOW |
 | `inputs`, the helpers and the header comment (1.4) | 0.4 | Core | LOW |
 | `SKILL.md` (1.5) | 0.3 | Documentation | MEDIUM |
 | The flow page (1.6) | 0.1 | Documentation | LOW |
@@ -218,7 +235,8 @@ scratch round's agents and both gates' runs included).
 | The sibling has not landed when this plan is approved | MEDIUM × MEDIUM | 1.1 stops until `withPromptFiles` is on `origin/main`; no code task runs on the unmerged base |
 | The `SKILL.md` edit breaks a pinned string (step 3's output regex, `{ file, outcome }`, the sibling's `promptFile` marks) | MEDIUM × LOW | H-3 keeps each string H-4 lists; 1.5's greps read them; 1.7 runs both pinning test files |
 | `verdictFileOf` drifts from the path `writerPrompt` names (the copy in `review-round.mjs`) | LOW × HIGH | T-C asserts each check-file path is the one the job's writer prompt names, with and without `verdictDir` |
-| The refusal of a missing answer file stops a round where a reviewer failed | MEDIUM × MEDIUM | `SKILL.md` re-runs that reviewer's stage 1 once, then falls back to the hand-built inputs, so the failed review still reaches `failed`; `verify` and `outcomes` keep reading a missing file as a failed review |
+| `inputs` and the existing commands read a missing answer file differently | LOW × MEDIUM | `inputs` keeps the reviewer's path and lets `verify` and `outcomes` decide, as they do on a hand-built input; T-G compares the outputs on both inputs and 1.8's mirror mutation turns it red |
+| A session misses the warning line and ships a round with a failed reviewer unnoticed | LOW × LOW | the reviewer is in `failed` and in the `review.md` table (`failed (review)`), as today; `SKILL.md` names the warning and the redo |
 | A refusal writes a file or a folder first | LOW × MEDIUM | every check runs before `mkdirSync`; T-E checks no `inputs` folder and an empty cwd |
 | The scratch round's writers cannot write under `/var/tmp` | LOW × MEDIUM | the writer prompt's route line covers a refused `Write`; the sibling's real run already wrote prompt files there |
 | The sibling `review-round-outcomes-empty-verbatim` conflicts in `review-round.test.mjs` | MEDIUM × LOW | this change appends its section at the file's end; whichever merges later re-runs 1.7 and the gates on the merged head |
@@ -233,7 +251,11 @@ Assumptions: the sibling lands as its approved `tasks.md` H-1 and H-3 state (sou
 
 - The pr-verifier writes `evidence.md`: each gate part (1.9, 2.3 and 2.4) is its own `pass` row with its `selected`
   and `suite:` lines; `proof/red.txt` and `proof/mutation-no-write.txt` are rows worded "pass: red ... as the plan
-  expects"; the scratch round of 2.1 is a row of its own, its cases V, O, F and R named.
+  expects"; the scratch round of 2.1 is a row of its own, its cases V, O, F and R and the refusal named.
 - The delivery reads `release.md` (`devkit-core: patch`): the version, the `CHANGELOG.md` entry and the pins are
   written at the merge; no task bumps them. The train runs the whole suite on real git.
+- The retro records the notes point as a follow-up under `## Round 100: follow-ups of
+  review-round-agents-path-input-helper`: `consolidate.json` holds `notes: []`, so a round's note (`verifiers
+  failed: N`, `Workflow result invalid: ...`, `Workflow lost: ...`) is still added to that file by hand; an
+  optional `notes` input of `inputs` would remove that edit.
 - After the archive, tick the line `review-round-agents-path-input-helper` in `openspec/roadmaps/train.md`.
