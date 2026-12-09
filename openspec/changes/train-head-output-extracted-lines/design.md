@@ -86,10 +86,13 @@ fields the `train head` row's tail reads.
 and 757 and `docs/openspec-flow.md` line 720; the other hits (`security-reviewer` and its two copies,
 `gen-agents.test.mjs` line 60) speak of something else. All four are edited (D-6). The `fix-train-head` text
 "the step's output is in openspec/changes/<id>/proof/train-head.txt" (`ship-change/SKILL.md` line 102,
-`change-loop.mjs` line 1148, pinned by `train-head-gate.test.mjs` lines 674 and 694) stays: the file is still
-the step's output, and its `FAIL` and `LEFT` lines are what "when the output shows" reads. Editing it would put
-`change-loop.mjs` among the own files (53 mapped test files) for no change of meaning. `pr-verifier`'s "the
-run's summary lines" is already what the file holds.
+`change-loop.mjs` line 1148, pinned by `train-head-gate.test.mjs` lines 674 and 694) was meant to stay, but
+the round-1 review (code-quality F1, three verifiers could not refute it) showed it would send the implementer
+to a file that no longer holds the assertion detail. It becomes "the step's summary lines and result fields are
+in openspec/changes/<id>/proof/train-head.txt (its failure detail is the `tail` of the step's JSON answer) and
+its `train head` row in ...", in the three copies and the two pins, in one commit. This puts `change-loop.mjs`
+among the own files, so the evidence gate selects its mapped test files (53); the cost is accepted.
+`pr-verifier`'s "the run's summary lines" is already what the file holds.
 
 **D-6. The exact texts.**
 

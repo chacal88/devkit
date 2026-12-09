@@ -1145,7 +1145,7 @@ const rejoinBrief = (detail) => {
 
 // The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
 const trainHeadBrief = (detail, id) => {
-  const record = `the step's output is in openspec/changes/${id}/proof/train-head.txt and its \`train head\` row in openspec/changes/${id}/evidence.md`;
+  const record = `the step's summary lines and result fields are in openspec/changes/${id}/proof/train-head.txt (its failure detail is the \`tail\` of the step's JSON answer) and its \`train head\` row in openspec/changes/${id}/evidence.md`;
   const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\``;
   return `${detail.why === 'red'
     ? `the declared command \`${detail.command}\` fails on the simulated train head (origin/${detail.base} with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); `

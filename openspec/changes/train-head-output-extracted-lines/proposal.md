@@ -60,9 +60,12 @@ None.
 - `plugins/openspec/hooks/train-head.test.mjs`: the H11 block comment and three H11 cases rewritten, seven
   new `O` cases.
 - `docs/openspec-flow.md`: one sentence of the simulated-train-head paragraph.
-- Not touched: `plugins/openspec/skills/ship-change/SKILL.md` and `plugins/openspec/hooks/change-loop.mjs`
-  (their "the step's output is in `proof/train-head.txt`" stays true, design.md D-5), `pr-verifier` and its
-  copies, `scripts/test-map.json`, `scripts/test-suite.mjs`.
+- The `fix-train-head` hand-off sentence "the step's output is in `proof/train-head.txt`" becomes "the step's summary
+  lines and result fields are in `proof/train-head.txt` (its failure detail is the `tail` of the step's JSON
+  answer)", in its three copies (`plugins/openspec/skills/ship-change/SKILL.md` line 102,
+  `plugins/openspec/hooks/change-loop.mjs` line 1148) and the two pins in
+  `plugins/openspec/hooks/train-head-gate.test.mjs` (design.md D-5; round-1 review finding).
+- Not touched: `pr-verifier` and its copies, `scripts/test-map.json`, `scripts/test-suite.mjs`.
 - Release: devkit-openspec patch, through [release.md](release.md).
 
 ## Dependencies
