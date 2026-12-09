@@ -65,6 +65,7 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - Body in English.
 - A study's recommendation marks each decision that rests on an open point as `(provisional until O-n)`, and any command output pasted into it is scrubbed of personal paths and e-mails when it is pasted.
 - A plan that quotes a count or a time measured on the base (a warning count, a suite's minutes) states the rule against the base's value at a named commit, never a bare number, and the evidence row names the commit and the value.
+- A devkit-lite plan names one selective gate, `node scripts/test-suite.mjs --own-files`; every gate row of `tasks.md` holds one literal command, never two joined by `&&`, and `python3 scripts/check.py` is its own task line.
 - A regex or predicate guard gets a test line that fails when its anchor or boundary is lost, proven once by removing the anchor on a scratch edit.
 - A plan that adds a guard predicate reading a command lists the ways around the rule (chained segments, flags such as `-a`, pathspecs, quoting) and covers each with a test or names it as a declared limit.
 - When the mutated line of a scratch edit exists in more than one function, the mutation row names the function and the test that must go red.
