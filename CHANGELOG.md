@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.76.15 — The planner recounts every figure it states about a file from the planned diff
+
+- **devkit-core** 0.20.20: the `change-planner` agent recomputes from the planned diff, before the plan goes to
+  readiness, every count the plan states about a file's lines or entries (lines added, links, keys,
+  entries) and writes the recomputed figure. Before, a plan could state a figure the diff did not match
+  (two links where the diff added three lines across two keys), and the review found it.
+- **devkit-compozy** 0.8.13: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: one test in `deliver-check-records.test.mjs` pins the sentence in the agent and its copies.
+
 ## 0.76.14 — a departure's join writes the number of its train in the ADR's Number item
 
 - **devkit-openspec** 0.70.10: `release-merge.mjs --merge <rev>` takes `--train <n>`: the `- Number:` item the join

@@ -905,6 +905,28 @@ test('planner-grep-checks-and-gate-rows AC-2 T2 change-planner and its copies sa
   );
 });
 
+// ---------------------------------------------------------------- planner-recounts-stated-counts: a stated count is recomputed from the planned diff (H-1)
+// Invariant: the planner recomputes from the planned diff every count the plan states about a file's
+// lines or entries before readiness and writes the recomputed figure, the sentence right after the gate-part
+// sentence on the tasks.md bullet; the generated copies carry the same text. Layer: the agent's text. Suite:
+// deliver-check.
+test('planner-recounts-stated-counts AC-1 T1 change-planner and its copies say a stated count is recomputed from the planned diff', () => {
+  const parts = [
+    ['the moment', 'Before the plan goes to readiness, the planner recomputes from the planned diff'],
+    ['the counts it governs', "every count the plan states about a file's lines or entries (lines added, links, keys, entries)"],
+    ['the figure written', 'and writes the recomputed figure'],
+  ];
+  for (const path of evntCopies('change-planner')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+  const raw = readFileSync(join(here, '..', '..', '..', 'plugins/core/agents/change-planner.md'), 'utf8').split('\n');
+  const bullet = raw.find((line) => line.startsWith('   - `tasks.md` — checkable'));
+  assert.ok(
+    bullet && bullet.includes('row for each literal part. Before the plan goes to readiness'),
+    'the recount rule follows the gate-part sentence in the tasks.md bullet of step 4',
+  );
+});
+
 // ---------------------------------------------------------------- selective-tests-by-map-2 AC-4, AC-5: the own paths of the branch (D-2)
 // Invariant: `branchOwnPaths` gives the paths the selective test run reads, from the same diff as the staleness rule
 // (`ownDiffPaths`): the committed paths off the base and the dirty ones, less the release files, sorted; and a reason when
