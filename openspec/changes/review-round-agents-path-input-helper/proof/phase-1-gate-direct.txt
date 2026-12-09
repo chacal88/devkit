@@ -1,0 +1,18 @@
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --direct --concurrency=3
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/core/skills/review-change/SKILL.md, plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/validate-type.test.mjs by plugins/core/skills/review-change/SKILL.md
+suite: 14 files, 1331 tests, 1331 pass, 0 fail, 92.4s, concurrency 3
+exit: 0
