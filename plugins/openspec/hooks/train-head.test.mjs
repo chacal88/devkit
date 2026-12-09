@@ -940,6 +940,18 @@ test('train-head-gate O4 summaryLines writes whole kept lines whatever the chunk
   assert.deepEqual(run(['pass 1.0s b\n']), ['pass 1.0s b\n']);
   assert.deepEqual(run(['pass 1.0s b\nnoise\n# pass 3\n']), ['pass 1.0s b\n']);
   assert.deepEqual(run(['noise\n', 'no newline, not kept']), []);
+  assert.deepEqual(run(['passport 1\nselectedX\nFAILED a\nLEFTOVER\n']), []);
+  assert.deepEqual(run(['FAIL 1.0s a\nLEFT 2.0s b left: x\nsuite: 2\n']), ['FAIL 1.0s a\n', 'LEFT 2.0s b left: x\n', 'suite: 2\n']);
+});
+
+test('train-head-gate O8 lines of stdout and stderr reach --output in the order they came', (t) => {
+  realGit(t);
+  const p = noted({ command: "echo 'selected a by b'; sleep 0.3; echo 'pass 1.0s b.test.mjs' >&2; sleep 0.3; echo 'suite: 1 files'" });
+  const file = outputFile();
+  const { code, out } = step(p, { args: ['--output', file] });
+  assert.deepEqual([code, out.result], [0, 'passed'], JSON.stringify(out));
+  assert.equal(readFileSync(file, 'utf8'), `selected a by b\npass 1.0s b.test.mjs\nsuite: 1 files\n${resultFields(out, 'passed', 0)}`);
+  nothingLeft(p);
 });
 
 test('train-head-gate O5 a command ended by a signal the step did not receive leaves its lines and result: error in --output', (t) => {

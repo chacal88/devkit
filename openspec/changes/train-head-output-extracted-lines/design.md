@@ -40,14 +40,14 @@ whose branch adds an ADR file, unnumbered or already numbered, runs that command
 before its pull request opens." This change sits inside that scope (what the step leaves in a file) and touches
 neither side of it: who runs the step, when, and what its row proves (decisions 4 and 5) are unchanged.
 Decision 6 ("when the output shows the failure comes from what the base brought") reads the output; the `FAIL`
-and `LEFT` lines that name the failing files stay in the file (D-1), so the decision still holds.
+and `LEFT` lines that name the failing files stay in the file (D-1), so the decision still holds; the text of a failure (an assertion's message) is no longer in the file, and its source is the `tail` (the last 80 lines) of the step's JSON answer.
 `CONTRIBUTING.md` line 23 is the rule the raw file broke: "A file under a change's `proof/` holds extracted lines
 only ... never a raw transcript."
 
 ## Decisions
 
 **D-1. The kept lines.** A line is kept when it starts with one of `selected`, `pass`, `suite:`, `FAIL`, `LEFT`
-(the regular expression `/^(?:selected|pass|suite:|FAIL|LEFT)/`, a module constant `KEPT_LINE` placed with the
+(the regular expression `/^(?:(?:selected|pass|FAIL|LEFT)\b|suite:)/`, a word at the start of the line, so `passport` is not `pass`, a module constant `KEPT_LINE` placed with the
 other constants at the top of `train-head.mjs`), exactly as `requirements.md` states. No other filter: the
 declared command may be any command, not only `test-suite.mjs`, so the rule does not ask for the seconds field
 that `train-loop.mjs`'s `PASS_LINE` reads. A kept line is written as it came, followed by `\n`.
@@ -197,7 +197,7 @@ reruns on real git).
 |---|---|---|---|
 | `KEPT_LINE`, `summaryLines`, `runDeclared` (D-1, D-2) | 1 | Core | LOW |
 | `keepResult` and `onHead` (D-3) | 0.5 | Core | LOW |
-| O1-O7 and H11a-c | 2.5 | Testing | MEDIUM |
+| O1-O8 and H11a-c (O8: the stdout and stderr lines arrive in the order they came, round-1 nit) | 2.5 | Testing | MEDIUM |
 | Header, `runDeclared` comment, flow page (D-6) | 0.5 | Documentation | LOW |
 | Mutations M1-M5 | 0.5 | Testing | LOW |
 | Phase gate, evidence gate, proof files | 1.5 | Testing | MEDIUM |

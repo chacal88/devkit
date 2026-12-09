@@ -27,7 +27,7 @@ const RELEASE_MERGE = join(dirname(SELF), 'release-merge.mjs');
 const MAX_BUFFER = 256 * 1024 * 1024;
 const TAIL_LINES = 80;
 // The lines of the command's output that `--output` keeps: what `scripts/test-suite.mjs` prints at column 0 for its selection, its files and its total.
-const KEPT_LINE = /^(?:selected|pass|suite:|FAIL|LEFT)/;
+const KEPT_LINE = /^(?:(?:selected|pass|FAIL|LEFT)\b|suite:)/;
 const SCRATCH_PREFIX = 'devkit-train-head-';
 const OWNER_FILE = 'owner.pid';
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];

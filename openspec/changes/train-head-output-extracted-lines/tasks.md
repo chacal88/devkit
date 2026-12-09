@@ -4,7 +4,7 @@
 Change: `train-head-output-extracted-lines` · Date: 2026-12-08 · Owner: the repository owner · PRD / tech spec: n/a
 ([proposal.md](proposal.md), [design.md](design.md), [requirements.md](requirements.md), [release.md](release.md),
 [specs/delivery-train/spec.md](specs/delivery-train/spec.md)). Plan base: the branch at `aa6d6b0b` (`main` at
-`3784d582`). Script: `devkit-lite`. D-n, H11a to H11c, O1 to O7, M1 to M5 and R-n are the ids of `design.md`.
+`3784d582`). Script: `devkit-lite`. D-n, H11a to H11c, O1 to O8, M1 to M5 and R-n are the ids of `design.md`.
 
 ## Working rules
 
