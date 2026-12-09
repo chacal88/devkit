@@ -153,9 +153,9 @@ Effort: optimistic 1 h, likely 2 h, pessimistic 4 h (the load runs dominate). Co
 
 ## 2. Evidence under load
 
-- [ ] 2.1 Conductor: record the scope (AC-3); check: `git diff --name-only origin/main` lists only `plugins/openspec/hooks/merge-setup.mjs`, `plugins/openspec/hooks/merge-setup.test.mjs` and files under `openspec/changes/merge-setup-timeout-test-load/` (so `scripts/test-map.json` is unchanged), its output in an `evidence.md` row.
-- [ ] 2.2 Conductor: make the load runs of H-6, three on the branch and one on the base commit, and stop the load by its ids (AC-1, AC-2); check: `proof/load-runs.txt` holds the four runs' extracted lines, each branch run with fail 0 and loads above 11, one `evidence.md` row per run, and `grep -nE '/Users/|/home/' openspec/changes/merge-setup-timeout-test-load/proof/*` prints nothing.
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate merge-setup-timeout-test-load --type change --strict` (AC-1, AC-2, AC-3); run with the load stopped; each part its own `pass` row in `evidence.md`, the selective one with its `selected` lines and `suite:` line saved as `proof/gate-own-files.txt`.
+- [x] 2.1 Conductor: record the scope (AC-3); check: `git diff --name-only origin/main` lists only `plugins/openspec/hooks/merge-setup.mjs`, `plugins/openspec/hooks/merge-setup.test.mjs` and files under `openspec/changes/merge-setup-timeout-test-load/` (so `scripts/test-map.json` is unchanged), its output in an `evidence.md` row.
+- [x] 2.2 Conductor: make the load runs of H-6, three on the branch and one on the base commit, and stop the load by its ids (AC-1, AC-2); check: `proof/load-runs.txt` holds the four runs' extracted lines, each branch run with fail 0 and loads above 11, one `evidence.md` row per run, and `grep -nE '/Users/|/home/' openspec/changes/merge-setup-timeout-test-load/proof/*` prints nothing.
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate merge-setup-timeout-test-load --type change --strict` (AC-1, AC-2, AC-3); run with the load stopped; each part its own `pass` row in `evidence.md`, the selective one with its `selected` lines and `suite:` line saved as `proof/gate-own-files.txt`.
 
 ## Workflow follow-up
 

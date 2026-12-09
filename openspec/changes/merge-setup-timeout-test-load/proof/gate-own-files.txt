@@ -65,5 +65,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/merge-setup.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/merge-setup.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/merge-setup.mjs
-suite: 67 files, 4291 tests, 4291 pass, 0 fail, 562.5s, concurrency 10
+suite: 67 files, 4292 tests, 4292 pass, 0 fail, 456.4s, concurrency 10
 exit 0
