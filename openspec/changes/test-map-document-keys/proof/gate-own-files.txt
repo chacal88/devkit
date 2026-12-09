@@ -1,0 +1,9 @@
+# command: node scripts/test-suite.mjs --own-files (with env TMPDIR=/var/tmp/devkit-suite); exit 0; after the T-10 fix and the merge of origin/main 83efbc0d
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-map-documents.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-map-documents.test.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/test-map-documents.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-map-documents.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-map-documents.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/test-map-documents.test.mjs
+suite: 7 files, 499 tests, 499 pass, 0 fail, 74.8s, concurrency 10

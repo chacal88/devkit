@@ -1,0 +1,19 @@
+# Red run (task 1.2), before any code, on the fake git, uid 1000 (non-root: T1 ran, no diagnostic)
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^record-answer-close-write-order " --concurrency=3
+head: d8eb9f8518e1348e29bfbeec49ab3b02d6b59358 (tests appended in the working tree, change-loop.mjs unedited)
+load: 1.55 2.31 2.87 2/2432 3927040
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✖ record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill (3299.717271ms)
+✔ record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer (1779.460583ms)
+✔ record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back (3314.61575ms)
+✖ record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header (1693.385778ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: requirements.md byte for byte
+    actual: false,
+    expected: true,
+  AssertionError [ERR_ASSERTION]: the header write and the write-back
+    actual: 0,
+    expected: 2,
+FAIL 10.3s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 4 tests, 2 pass, 2 fail, 10.3s, concurrency 3
+exit: 1

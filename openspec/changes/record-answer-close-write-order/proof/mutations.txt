@@ -1,0 +1,49 @@
+# Mutation runs (task 1.3): one scratch edit per seam of H-1 in change-loop.mjs#recordAnswer, each run, then restored
+command (each): env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^record-answer-close-write-order " --concurrency=3
+head: d8eb9f8518e1348e29bfbeec49ab3b02d6b59358 (tests and H-1 in the working tree); green code sha256 2646ba842b22c8beb4c57cd854d9455920c3b7539f9d028422ad4f2bbc497194
+
+## no-rollback: the write-back line removed (the catch only rethrows)
+load: 2.18 2.12 2.67 2/2417 3997855
+✖ record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill (3398.304578ms)
+✔ record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer (1562.804958ms)
+✔ record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back (3179.212922ms)
+✖ record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header (1748.020845ms)
+  AssertionError [ERR_ASSERTION]: requirements.md byte for byte
+    actual: false,
+    expected: true,
+  AssertionError [ERR_ASSERTION]: the header write and the write-back
+    actual: 1,
+    expected: 2,
+FAIL 10.1s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 4 tests, 2 pass, 2 fail, 10.1s, concurrency 3
+exit: 1
+
+## no-original-rethrow: the write-back without its own try/catch, so the write-back error escapes instead of the record's
+load: 1.87 2.05 2.63 3/2441 4006921
+✔ record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill (5069.449544ms)
+✔ record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer (1582.393196ms)
+✔ record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back (3435.877731ms)
+✖ record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header (1859.355275ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" not to be reference-equal to "expected":
+    actual: {},
+    expected: {},
+FAIL 12.2s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 4 tests, 3 pass, 1 fail, 12.2s, concurrency 3
+exit: 1
+restored: sha256 2646ba842b22c8beb4c57cd854d9455920c3b7539f9d028422ad4f2bbc497194 matches the green code
+
+## unconditional-rollback: 'if (done?.closed)' made 'if (true)'
+load: 1.67 1.99 2.60 4/2473 4010500
+✔ record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill (4858.406737ms)
+✔ record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer (1623.050946ms)
+✖ record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back (3397.841622ms)
+✔ record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header (1693.82301ms)
+  AssertionError [ERR_ASSERTION]: nothing written back
+    actual: 1,
+    expected: 0,
+FAIL 11.8s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 4 tests, 3 pass, 1 fail, 11.8s, concurrency 3
+exit: 1
+restored: sha256 2646ba842b22c8beb4c57cd854d9455920c3b7539f9d028422ad4f2bbc497194 matches the green code
+
+## no-rollback restore: put back by hand (its scripted reverse refused an empty match); git diff of change-loop.mjs after it is the green diff, sha256 2646ba842b22c8beb4c57cd854d9455920c3b7539f9d028422ad4f2bbc497194

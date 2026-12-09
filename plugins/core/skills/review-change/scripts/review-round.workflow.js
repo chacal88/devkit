@@ -376,6 +376,7 @@ function routeLine(file) {
 
 function writerPrompt(args, outcome) {
   const file = args.changeDir + '/' + (args.verdictDir || 'reviews') + '/' + outcome.reviewer + '.md';
+  const rest = withoutSummary(outcome.sections);
   return lead(args)
     + 'This is stage 3 of a staged review round for change ' + args.change + ' (round ' + args.round + ' of ' + roundLimit(args) + '). Do not review again.\n'
     + 'Write your verdict file ' + file + ', overwriting it, and write nothing else.\n'
@@ -388,8 +389,7 @@ function writerPrompt(args, outcome) {
     + 'a blank line, then the line: ### Findings\n'
     + 'then these lines, verbatim:\n'
     + outcome.lines.join('\n') + '\n'
-    + 'then a blank line, then this text, verbatim:\n'
-    + withoutSummary(outcome.sections) + '\n'
+    + (rest.trim() === '' ? '' : 'then a blank line, then this text, verbatim:\n' + rest + '\n')
     + 'then a blank line, then the line: ### Summary\n'
     + 'then this line, verbatim, as the last line of the file:\n'
     + summaryLine(outcome) + '\n'

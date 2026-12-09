@@ -1,0 +1,383 @@
+TAP version 13
+# Subtest: upfront AC-14 staleWaits: a wait of a change that is not open is stale
+ok 1 - upfront AC-14 staleWaits: a wait of a change that is not open is stale
+  ---
+  duration_ms: 0.950083
+  type: 'test'
+  ...
+# Subtest: upfront AC-14 staleWaits: a wait of an archived change is stale, though its line is open
+ok 2 - upfront AC-14 staleWaits: a wait of an archived change is stale, though its line is open
+  ---
+  duration_ms: 0.134666
+  type: 'test'
+  ...
+# Subtest: upfront AC-14 staleWaits: of one kind of one change every wait older than the newest is stale, and another kind is not a duplicate
+ok 3 - upfront AC-14 staleWaits: of one kind of one change every wait older than the newest is stale, and another kind is not a duplicate
+  ---
+  duration_ms: 0.180792
+  type: 'test'
+  ...
+# Subtest: upfront AC-9 next: start anyway records the changes held by the load now, and a change held later is held again
+ok 4 - upfront AC-9 next: start anyway records the changes held by the load now, and a change held later is held again
+  ---
+  duration_ms: 2111.001083
+  type: 'test'
+  ...
+# Subtest: upfront AC-4 lock agent: the coordinating session may hand requirements-triage with a brief naming an open change, and it is marked under way as any role of the script
+not ok 5 - upfront AC-4 lock agent: the coordinating session may hand requirements-triage with a brief naming an open change, and it is marked under way as any role of the script
+  ---
+  duration_ms: 1008320.219042
+  type: 'test'
+  location: '/private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:73:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    a role the script does not list is refused
+    
+    'allow' !== 'refuse'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'refuse'
+  actual: 'allow'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/tmp/devkit-suite/devkit-train-HoCuMD/train-109-run-1/plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:85:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: upfront AC-4 lock agent: a helper of the requirements stage is read from the flow the change is pinned to
+ok 6 - upfront AC-4 lock agent: a helper of the requirements stage is read from the flow the change is pinned to
+  ---
+  duration_ms: 3447.817792
+  type: 'test'
+  ...
+# Subtest: upfront partOfStage: the part of a stage is read from the flow the change is pinned to
+ok 7 - upfront partOfStage: the part of a stage is read from the flow the change is pinned to
+  ---
+  duration_ms: 749896.736458
+  type: 'test'
+  ...
+# Subtest: upfront AC-4 lock agent: the triage for a change not open is refused not-open
+ok 8 - upfront AC-4 lock agent: the triage for a change not open is refused not-open
+  ---
+  duration_ms: 1479.740667
+  type: 'test'
+  ...
+# Subtest: remote AC-5 status: a line open only on another machine is listed under way with its machine, never in the queue
+ok 9 - remote AC-5 status: a line open only on another machine is listed under way with its machine, never in the queue
+  ---
+  duration_ms: 5718.415375
+  type: 'test'
+  ...
+# Subtest: remote AC-5 status: GitHub unreadable prints the board with its line
+ok 10 - remote AC-5 status: GitHub unreadable prints the board with its line
+  ---
+  duration_ms: 3336.856
+  type: 'test'
+  ...
+# Subtest: remote AC-5 status: the machines block and the machine of each row
+ok 11 - remote AC-5 status: the machines block and the machine of each row
+  ---
+  duration_ms: 0.912375
+  type: 'test'
+  ...
+# Subtest: remote AC-6 next: a line claimed on origin is never started, and its dependent waits
+ok 12 - remote AC-6 next: a line claimed on origin is never started, and its dependent waits
+  ---
+  duration_ms: 6243.99375
+  type: 'test'
+  ...
+# Subtest: remote AC-6 next: a declared cannot-open of a line claimed elsewhere is dropped
+ok 13 - remote AC-6 next: a declared cannot-open of a line claimed elsewhere is dropped
+  ---
+  duration_ms: 3294.595542
+  type: 'test'
+  ...
+# Subtest: remote AC-7 machines: unset, empty, [] and a placeholder read as unset
+ok 14 - remote AC-7 machines: unset, empty, [] and a placeholder read as unset
+  ---
+  duration_ms: 0.266458
+  type: 'test'
+  ...
+# Subtest: remote AC-7 machines: an entry without a field is refused naming it, and nothing is written
+ok 15 - remote AC-7 machines: an entry without a field is refused naming it, and nothing is written
+  ---
+  duration_ms: 825.447625
+  type: 'test'
+  ...
+# Subtest: remote AC-7 next: with machines unset the decision is today's
+ok 16 - remote AC-7 next: with machines unset the decision is today's
+  ---
+  duration_ms: 4496.504667
+  type: 'test'
+  ...
+# Subtest: remote AC-12 status: a silent machine and its changes read no answer
+ok 17 - remote AC-12 status: a silent machine and its changes read no answer
+  ---
+  duration_ms: 4284.894792
+  type: 'test'
+  ...
+# Subtest: remote AC-12 probe: state through the injected ssh returns the other clone's changes, and a failing ssh is no answer
+ok 18 - remote AC-12 probe: state through the injected ssh returns the other clone's changes, and a failing ssh is no answer
+  ---
+  duration_ms: 9333.680209
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 status --json carries the state of a change this machine claims on origin, the entry state --change prints with root null
+ok 19 - change-state-other-machine AC-1 status --json carries the state of a change this machine claims on origin, the entry state --change prints with root null
+  ---
+  duration_ms: 8830.77175
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 status --json carries the state of a change placed here, though its claim names another machine
+ok 20 - change-state-other-machine AC-1 status --json carries the state of a change placed here, though its claim names another machine
+  ---
+  duration_ms: 9285.624292
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 a change no claim names and no run holds prints state null and its other keys as before
+ok 21 - change-state-other-machine AC-1 a change no claim names and no run holds prints state null and its other keys as before
+  ---
+  duration_ms: 5084.155708
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 a change another machine claims prints state null
+ok 22 - change-state-other-machine AC-1 a change another machine claims prints state null
+  ---
+  duration_ms: 5211.766125
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 one selected change whose state cannot be read makes every state null, and status --json still exits 0 with its other keys unchanged
+ok 23 - change-state-other-machine AC-1 one selected change whose state cannot be read makes every state null, and status --json still exits 0 with its other keys unchanged
+  ---
+  duration_ms: 18344.323792
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 the probe through the injected ssh carries the state of a change the other clone claims, root null
+ok 24 - change-state-other-machine AC-1 the probe through the injected ssh carries the state of a change the other clone claims, root null
+  ---
+  duration_ms: 3706.648208
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 a claim read with no machine name that no run holds prints state null
+ok 25 - change-state-other-machine AC-1 a claim read with no machine name that no run holds prints state null
+  ---
+  duration_ms: 5090.637792
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-1 when the run files cannot be read no change counts as placed here: every state is null and status --json still exits 0 with its other keys
+ok 26 - change-state-other-machine AC-1 when the run files cannot be read no change counts as placed here: every state is null and status --json still exits 0 with its other keys
+  ---
+  duration_ms: 17096.256208
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and the machine is asked once
+ok 27 - change-state-other-machine AC-2 AC-4 status --board with a machine that answered: the remote row carries its state less stageResults, root null, and the machine is asked once
+  ---
+  duration_ms: 10581.002375
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-3 status --board with a machine that does not answer: the remote row's state is null
+ok 28 - change-state-other-machine AC-3 status --board with a machine that does not answer: the remote row's state is null
+  ---
+  duration_ms: 2016.364458
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before
+ok 29 - change-state-other-machine AC-3 an older probe with no state: the remote row's state is null and the text board reads its where as before
+  ---
+  duration_ms: 2477.452959
+  type: 'test'
+  ...
+# Subtest: change-state-other-machine AC-2 AC-3 an outside change open only on another machine carries that machine's answer for it, and null when it is silent
+ok 30 - change-state-other-machine AC-2 AC-3 an outside change open only on another machine carries that machine's answer for it, and null when it is silent
+  ---
+  duration_ms: 5600.024458
+  type: 'test'
+  ...
+# Subtest: remote AC-12 probe: the installation is the project-scoped one at or above the folder, else the user-scoped one
+ok 31 - remote AC-12 probe: the installation is the project-scoped one at or above the folder, else the user-scoped one
+  ---
+  duration_ms: 292.771042
+  type: 'test'
+  ...
+# Subtest: remote AC-12 probe: the probe itself answers with an error and exit 3 when the pack is missing, the file unreadable or the status fails
+ok 32 - remote AC-12 probe: the probe itself answers with an error and exit 3 when the pack is missing, the file unreadable or the status fails
+  ---
+  duration_ms: 150.370583
+  type: 'test'
+  ...
+# Subtest: remote AC-8 next: this machine is skipped while loaded, and a start is held only when nothing can take it
+ok 33 - remote AC-8 next: this machine is skipped while loaded, and a start is held only when nothing can take it
+  ---
+  duration_ms: 0.577875
+  type: 'test'
+  ...
+# Subtest: remote AC-9 next: the run file keeps placed, which another session keeps and --fresh clears
+ok 34 - remote AC-9 next: the run file keeps placed, which another session keeps and --fresh clears
+  ---
+  duration_ms: 5101.288291
+  type: 'test'
+  ...
+# Subtest: remote AC-9 checkout: the worktree is made on the other clone from its branch
+ok 35 - remote AC-9 checkout: the worktree is made on the other clone from its branch
+  ---
+  duration_ms: 2509.460417
+  type: 'test'
+  ...
+# Subtest: remote AC-12 next: a silent machine gets no change, and its placed change no session
+ok 36 - remote AC-12 next: a silent machine gets no change, and its placed change no session
+  ---
+  duration_ms: 0.319792
+  type: 'test'
+  ...
+# Subtest: remote locks stop: no ssh from the stop hook, and a start only another machine could take does not refuse the stop
+ok 37 - remote locks stop: no ssh from the stop hook, and a start only another machine could take does not refuse the stop
+  ---
+  duration_ms: 1732.845958
+  type: 'test'
+  ...
+# Subtest: change-state AC-6 board: each state's row sits in its block
+    # Subtest: waiting for the owner
+    ok 1 - waiting for the owner
+      ---
+      duration_ms: 0.438459
+      type: 'test'
+      ...
+    # Subtest: running
+    ok 2 - running
+      ---
+      duration_ms: 0.077333
+      type: 'test'
+      ...
+    # Subtest: waiting on the checks
+    ok 3 - waiting on the checks
+      ---
+      duration_ms: 0.0595
+      type: 'test'
+      ...
+    # Subtest: GitHub did not answer
+    ok 4 - GitHub did not answer
+      ---
+      duration_ms: 0.058083
+      type: 'test'
+      ...
+    # Subtest: blocked
+    ok 5 - blocked
+      ---
+      duration_ms: 0.088125
+      type: 'test'
+      ...
+    # Subtest: a declared blocked end with no folder
+    ok 6 - a declared blocked end with no folder
+      ---
+      duration_ms: 0.097833
+      type: 'test'
+      ...
+    # Subtest: a declared wait for the owner
+    ok 7 - a declared wait for the owner
+      ---
+      duration_ms: 0.053584
+      type: 'test'
+      ...
+    # Subtest: a stage in flight
+    ok 8 - a stage in flight
+      ---
+      duration_ms: 0.069958
+      type: 'test'
+      ...
+    1..8
+ok 38 - change-state AC-6 board: each state's row sits in its block
+  ---
+  duration_ms: 1.6275
+  type: 'test'
+  ...
+# Subtest: change-state AC-6 board parity: every entry kind of entriesOf keeps its block and its words
+    # Subtest: agent
+    ok 1 - agent
+      ---
+      duration_ms: 0.236083
+      type: 'test'
+      ...
+    # Subtest: agent with a phase
+    ok 2 - agent with a phase
+      ---
+      duration_ms: 0.059583
+      type: 'test'
+      ...
+    # Subtest: session step
+    ok 3 - session step
+      ---
+      duration_ms: 0.050084
+      type: 'test'
+      ...
+    # Subtest: wait
+    ok 4 - wait
+      ---
+      duration_ms: 0.049458
+      type: 'test'
+      ...
+    # Subtest: grill
+    ok 5 - grill
+      ---
+      duration_ms: 0.048292
+      type: 'test'
+      ...
+    # Subtest: owner wait
+    ok 6 - owner wait
+      ---
+      duration_ms: 0.053083
+      type: 'test'
+      ...
+    # Subtest: blocked
+    ok 7 - blocked
+      ---
+      duration_ms: 0.06675
+      type: 'test'
+      ...
+    # Subtest: stage in flight
+    ok 8 - stage in flight
+      ---
+      duration_ms: 0.057792
+      type: 'test'
+      ...
+    # Subtest: wait in flight
+    ok 9 - wait in flight
+      ---
+      duration_ms: 0.054208
+      type: 'test'
+      ...
+    # Subtest: declared blocked
+    ok 10 - declared blocked
+      ---
+      duration_ms: 0.052916
+      type: 'test'
+      ...
+    # Subtest: archived
+    ok 11 - archived
+      ---
+      duration_ms: 0.064459
+      type: 'test'
+      ...
+    1..11
+ok 39 - change-state AC-6 board parity: every entry kind of entriesOf keeps its block and its words
+  ---
+  duration_ms: 1.136833
+  type: 'test'
+  ...
+# Subtest: change-state AC-6 status and state agree: each open roadmap change's block is its state's
+ok 40 - change-state AC-6 status and state agree: each open roadmap change's block is its state's
+  ---
+  duration_ms: 12408.057125
+  type: 'test'
+  ...
+1..40
+# tests 59
+# suites 0
+# pass 58
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1918419.769041
