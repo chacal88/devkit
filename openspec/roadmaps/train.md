@@ -191,7 +191,7 @@ No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no
 
 ## Round 97: follow-ups of refused-commit-auto-merge-on
 - [ ] refused-commit-auto-merge-budget (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): the token-budget hold turns the refused disable-auto-merge step into a waiting end, so auto-merge stays on while the run waits; the step comes ahead of the waiting end.
-- [ ] refused-commit-auto-merge-test-archive-pr (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): the test-branch archive pull request of a two-prs archive is read by the rule too.
+- [x] refused-commit-auto-merge-test-archive-pr (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): the test-branch archive pull request of a two-prs archive is read by the rule too.
 - [ ] refused-commit-auto-merge-pr-mode (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): a change pull request in `pr` mode without a train is read for auto-merge.
 
 ## Round 98: follow-ups of grill-answer-closes-requirements-header
