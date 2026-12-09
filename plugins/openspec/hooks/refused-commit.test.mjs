@@ -10,8 +10,8 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import * as D from './deliver-check.mjs';
-import { git, gitRepo, put, commitAll, roundRepo, scenario, runCli } from './test-fixtures.mjs';
-import { here, head, s7, devkitRepo, state, open, mergeReady, prJson, PR_BODY } from './deliver-check-fixtures.mjs';
+import { git, gitRepo, put, commitAll, roundRepo, scenario, runCli, shipRepo, archiving } from './test-fixtures.mjs';
+import { here, head, s7, devkitRepo, state, open, mergeReady, prJson, PR_BODY, driveToReady, PR_FIELDS, MERGE_FIELDS } from './deliver-check-fixtures.mjs';
 import { onArchiveBranch } from './deliver-check-archive-fixtures.mjs';
 import { twoState, SUPPORT } from './delivery-models-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
@@ -546,7 +546,7 @@ test('refused-commit-auto-merge-on R-3 a pull request that is not open, or whose
   for (const prState of ['MERGED', 'CLOSED']) {
     isHeld(D.nextStep(state({ ship: 'merge', pr: { number: 12, url: 'u', state: prState, autoMerge: true }, refused: REFUSED })), prState);
   }
-  isHeld(D.nextStep(state({ ship: 'pr', pr: { number: 12, url: 'u', state: 'OPEN' }, refused: REFUSED })), 'no autoMerge key (pr mode)');
+  isHeld(D.nextStep(state({ ship: 'pr', pr: { number: 12, url: 'u', state: 'OPEN' }, refused: REFUSED })), 'no autoMerge key (an auto-merge not read)');
 });
 
 test('refused-commit-auto-merge-on R-4 in a train project the refused rule answers before T1, with the refused reason', () => {
@@ -622,4 +622,129 @@ test('refused-commit-auto-merge-on R-8 the ship-change disable-auto-merge row, t
   const flow = repoFile('docs/openspec-flow.md');
   assert.ok(flow.includes('- **Steps** (`next.step`, merge mode only): `disable-auto-merge` (auto-merge is on and an item is no longer met, or a refused commit is held (`why` `refused-commit`); ahead of every stop and of `push`);'), 'the Steps bullet');
   assert.ok(flow.split('\n## Troubleshooting')[1]?.includes('\n| `/devkit change` turned auto-merge off on a pull request, then ended blocked on a refused commit | The commit agent refused a commit that no remote holds, and the pull request had auto-merge on (ADR 0048) | Rewrite the commit, push it by hand or delete its marker; in `merge` mode the loop enables auto-merge again at 8/8, otherwise enable it again yourself, except a delivery train\'s change pull request, whose auto-merge stays off |\n'), 'the Troubleshooting row');
+});
+
+// refused-commit-auto-merge-pr-mode (design D-1, D-2): while a refused commit is held, a pr-mode change pull request is read with the merge
+// fields and its auto-merge decides R0; with none held, and in plan mode, the read is today's. Suite: this file.
+const ON = { enabledAt: '2026-12-09T00:00:00Z' };
+const viewFields = (t, from) => t.gh.calls().slice(from).filter((c) => c[0] === 'pr' && c[1] === 'view').map((c) => c[c.indexOf('--json') + 1]);
+const changeReads = (log) => log.filter((c) => c[0] === 'pr' && c[1] === 'list' && c[c.indexOf('--head') + 1] === 'feat' && c[c.indexOf('--base') + 1] === 'main').map((c) => c[c.indexOf('--json') + 1]);
+// A change at 8/8 whose pull request #12 is at the pushed head, then a commit above it, marked unless `marked` is false; `ship: 'plan'`
+// rewrites the config to plan mode first, as the "plan and pr modes" test of deliver-check-merge-mode.test.mjs does.
+function prModeChange({ marked = true, ship = 'pr' } = {}) {
+  const t = shipRepo();
+  driveToReady(t);
+  if (ship === 'plan') writeFileSync(join(t.root, 'openspec/config.yaml'), 'schema: devkit-lite\nship:\n  devkit-lite: plan\n');
+  const pushedHead = head(t.root);
+  pushed(t.root, 'ship/feat');
+  const sha = commit(t.root, 'work');
+  if (marked) mark(t.root, sha);
+  const collect = (pr = {}) => {
+    t.gh.set('pr-view', { stdout: prJson({ headRefOid: pushedHead, body: PR_BODY, ...pr }) });
+    const from = t.gh.calls().length;
+    const state = D.collectState(t.root, 'feat', { env: t.env });
+    return { state, next: D.nextStep(state), fields: viewFields(t, from) };
+  };
+  return { t, sha, collect };
+}
+
+test('refused-commit-auto-merge-pr-mode P-1 a held refused commit and a pr-mode change pull request open with auto-merge on: the pull request is read with the merge fields, the step is disable-auto-merge for PR 12, and the JSON report keeps its keys', () => {
+  const { t, sha, collect } = prModeChange();
+  const { state, next, fields } = collect({ autoMergeRequest: ON });
+  assert.deepEqual(state.refused, [{ sha, lines: LINES }]);
+  assert.equal(state.pr.autoMerge, true);
+  assert.ok(fields.length > 0 && fields.every((f) => f === MERGE_FIELDS), `the fields asked: ${fields.join(' | ')}`);
+  assert.deepEqual([next.step, next.number, next.why, next.sha], ['disable-auto-merge', 12, 'refused-commit', sha]);
+  const report = JSON.parse(runCli(t, ['feat', '--json']).out);
+  assert.deepEqual([report.next.step, report.next.number], ['disable-auto-merge', 12], 'the CLI\'s step');
+  assert.deepEqual(Object.keys(report), ['version', 'change', 'schema', 'ship', 'host', 'head', 'pr', 'phases', 'items', 'met', 'summary', 'next'], 'the CLI\'s report keys');
+  assert.deepEqual(Object.keys(report.pr), ['number', 'url'], 'the CLI\'s pr keys');
+});
+
+test('refused-commit-auto-merge-pr-mode P-2 a held refused commit and a pr-mode change pull request with auto-merge off, or closed with auto-merge recorded, stays blocked, read with the merge fields', () => {
+  const { sha, collect } = prModeChange();
+  const off = collect({ autoMergeRequest: null });
+  const closed = collect({ state: 'CLOSED', autoMergeRequest: ON });
+  for (const [label, c] of [['auto-merge off', off], ['closed with auto-merge recorded', closed]]) {
+    assert.deepEqual([c.next.step, c.next.why, c.next.sha], ['blocked', 'refused-commit', sha], label);
+    assert.equal(c.next.number, undefined, label);
+    assert.ok(c.fields.length > 0 && c.fields.every((f) => f === MERGE_FIELDS), `${label}: the fields asked: ${c.fields.join(' | ')}`);
+  }
+  assert.equal(off.state.pr.autoMerge, false, 'auto-merge off');
+  assert.deepEqual([closed.state.pr.autoMerge, closed.state.pr.state], [true, 'CLOSED'], 'closed with auto-merge recorded');
+});
+
+test('refused-commit-auto-merge-pr-mode P-3 with no refused commit held a pr-mode change pull request is read with today\'s fields, its state has no auto-merge, and its answer and report do not depend on auto-merge', () => {
+  const { t, collect } = prModeChange({ marked: false });
+  const on = collect({ autoMergeRequest: ON });
+  const off = collect({ autoMergeRequest: null });
+  assert.equal(on.state.refused, undefined);
+  assert.equal(Object.hasOwn(on.state.pr, 'autoMerge'), false, 'no autoMerge key');
+  assert.equal(Object.hasOwn(on.state.pr, 'mergeStateStatus'), false, 'no mergeStateStatus key');
+  assert.ok(on.fields.length > 0 && on.fields.every((f) => f === PR_FIELDS), `the fields asked: ${on.fields.join(' | ')}`);
+  assert.deepEqual(on.next, off.next);
+  assert.notEqual(on.next.step, 'disable-auto-merge');
+  const report = D.buildReport(on.state, t.env);
+  assert.equal(Object.hasOwn(report, 'merge'), false, 'no merge object');
+  assert.deepEqual(Object.keys(report.pr), ['number', 'url']);
+});
+
+test('refused-commit-auto-merge-pr-mode P-4 two-prs before the merge: a refused commit held on the support branch alone and the change pull request to the base open with auto-merge on give disable-auto-merge with its number', (t) => {
+  realGit(t);
+  const s = scenario();
+  const { base } = s.openBoth();
+  s.sim.setAutoMerge(base, 'merge');
+  const support = s.addWt('feat-develop', { from: 'feat' });
+  const sha = commit(support, 'resolution');
+  mark(support, sha);
+  const from = s.sim.calls().length;
+  const st = s.state();
+  assert.deepEqual(st.refused, [{ sha, lines: LINES }]);
+  assert.deepEqual([st.pr.number, st.pr.autoMerge], [base, true]);
+  const reads = changeReads(s.sim.calls().slice(from));
+  assert.ok(reads.length > 0 && reads.every((f) => f === MERGE_FIELDS), `the fields asked: ${reads.join(' | ')}`);
+  const n = D.nextStep(st);
+  assert.deepEqual([n.step, n.number, n.why, n.sha], ['disable-auto-merge', base, 'refused-commit', sha]);
+});
+
+test('refused-commit-auto-merge-pr-mode P-5 two-prs after the merge: a refused commit held on the support branch alone holds nothing and adds no auto-merge to the state', (t) => {
+  realGit(t);
+  const s = archiving();
+  const before = s.next();
+  const support = s.addWt('feat-develop', { from: 'feat' });
+  const sha = commit(support, 'resolution');
+  mark(support, sha);
+  const after = s.state();
+  assert.equal(after.refused, undefined);
+  assert.equal(Object.hasOwn(after.pr ?? {}, 'autoMerge'), false, 'no autoMerge key');
+  assert.deepEqual(D.nextStep(after), before);
+});
+
+test('refused-commit-auto-merge-pr-mode P-6 plan mode with a refused commit held keeps today\'s read: today\'s fields, no auto-merge in the state, and blocked', () => {
+  const { sha, collect } = prModeChange({ ship: 'plan' });
+  const { state, next, fields } = collect({ autoMergeRequest: ON });
+  assert.equal(state.ship, 'plan');
+  assert.deepEqual(state.refused, [{ sha, lines: LINES }]);
+  assert.equal(Object.hasOwn(state.pr, 'autoMerge'), false, 'no autoMerge key');
+  assert.ok(fields.length > 0 && fields.every((f) => f === PR_FIELDS), `the fields asked: ${fields.join(' | ')}`);
+  assert.deepEqual([next.step, next.why, next.sha], ['blocked', 'refused-commit', sha]);
+});
+
+test('refused-commit-auto-merge-pr-mode P-7 merge mode asks the merge fields and gives the same pull request keys with and without a refused commit held', () => {
+  const t = mergeReady();
+  const from = t.gh.calls().length;
+  const a = D.collectState(t.root, 'feat', { env: t.env });
+  const fieldsA = viewFields(t, from);
+  pushed(t.root, 'feat');
+  const sha = commit(t.root, 'work');
+  mark(t.root, sha);
+  const from2 = t.gh.calls().length;
+  const b = D.collectState(t.root, 'feat', { env: t.env });
+  const fieldsB = viewFields(t, from2);
+  for (const [label, fields] of [['without a refused commit', fieldsA], ['with a refused commit held', fieldsB]]) {
+    assert.ok(fields.length > 0 && fields.every((f) => f === MERGE_FIELDS), `${label}: the fields asked: ${fields.join(' | ')}`);
+  }
+  assert.deepEqual(Object.keys(b.pr), Object.keys(a.pr));
+  assert.equal(a.refused, undefined);
+  assert.deepEqual(b.refused, [{ sha, lines: LINES }]);
 });

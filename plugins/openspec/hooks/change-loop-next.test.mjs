@@ -616,6 +616,33 @@ test('refused-commit-auto-merge-on L-3 collected: a held refused commit with aut
   heldBy(pass(null), 'auto-merge off');
 });
 
+// refused-commit-auto-merge-pr-mode D-1, collected. Invariant: the same chain as refused-commit-auto-merge-on L-3 for a pr-mode change
+// without a train: while a refused commit is held the checker reads the change pull request's auto-merge, so the loop hands the session
+// disable-auto-merge for PR 12 ahead of a pending unit-tests stage; once auto-merge is off, the run ends blocked on the commit. Layer:
+// collectState -> buildReport -> deliveryRow -> `decide`. Suite: this file.
+test('refused-commit-auto-merge-pr-mode L-4 collected in pr mode: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off', () => {
+  const t = shipRepo();
+  const pushedHead = git(t.root, 'rev-parse', 'HEAD');
+  git(t.root, 'update-ref', 'refs/remotes/origin/ship/feat', 'HEAD');
+  put(t.root, { 'src/work.ts': 'work\n' });
+  const sha = commitAll(t.root, 'work');
+  const markers = join(git(t.root, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'devkit-refused');
+  mkdirSync(markers, { recursive: true });
+  writeFileSync(join(markers, sha), 'Co-Authored-By: First <first@example.invalid>\n');
+  const pass = (autoMergeRequest) => {
+    t.gh.set('pr-view', { stdout: {
+      number: 12, url: 'https://github.com/o/r/pull/12', state: 'OPEN', headRefOid: pushedHead, baseRefName: 'main', mergeable: 'MERGEABLE',
+      body: '', autoMergeRequest, mergeStateStatus: 'CLEAN',
+    } });
+    const state = collectState(t.root, 'feat', { env: t.env });
+    const row = deliveryRow({ ref: 'origin/main', base: 'main' }, { id: 'feat', worktree: t.root }, { state, report: buildReport(state, t.env) });
+    return unitRun(row);
+  };
+  const on = pass({ enabledAt: '2026-12-07T00:00:00Z' });
+  assert.deepEqual([on.kind, on.step, on.stage, on.detail?.number, exitCodeOf(on)], ['session', 'disable-auto-merge', 'delivery', 12, 0]);
+  heldBy(pass(null), 'auto-merge off');
+});
+
 // merge-refused-commit-in-progress H-4. Invariant: a delivery row holding a commit for a merge in progress ends the run blocked with its own
 // reason in both languages, and nothing else of the build part reads differently. Layer: `decide`. Suite: this file.
 const MERGE_SHA = `a1b2c3d${'0'.repeat(33)}`;
