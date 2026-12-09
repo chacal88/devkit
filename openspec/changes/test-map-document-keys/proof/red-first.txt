@@ -1,0 +1,17 @@
+# command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs (scratch: documentReads and documentKeyProblems bodies replaced by empty returns; restored, sha256 equal)
+# uptime: 22:3x load about 6 (slot held)
+# exit 1; T-9 passes
+=== plugins/openspec/hooks/test-map-documents.test.mjs
+✖ test-map-document-keys AC-2 T-1 a read document with no key is reported, and passes once it has an exact key (1.877125ms)
+✖ test-map-document-keys AC-2 T-2 a read document whose key has an empty list is reported as an empty list (0.863542ms)
+✖ test-map-document-keys AC-2 T-3 a read document covered only by a folder key is reported as no key (1.260042ms)
+✖ test-map-document-keys AC-2 T-4 an unkeyed read document listed in excluded and read only by a slow test is neither unkeyed nor stale (1.17925ms)
+✖ test-map-document-keys AC-4 T-5 an excluded entry that has an exact key is stale as keyed, and is not unkeyed (1.289125ms)
+✖ test-map-document-keys AC-4 T-6 an excluded entry that no test reads, or that names no document on disk, is stale as unread (0.869041ms)
+✖ test-map-document-keys AC-4 T-7 an excluded entry read by a fast suite test is stale, and one read only outside the suite is not (0.845583ms)
+✖ test-map-document-keys AC-2 T-8 documentReads finds the literal form and the argument form, with and without a sub folder, in both quote styles (1.368792ms)
+✔ test-map-document-keys AC-2 T-9 documentReads finds no read of a path off disk, of a run-time path, in node_modules or in this test file (1.304167ms)
+✖ test-map-document-keys AC-1 AC-4 AC-5 T-10 every document a test reads in the repository is keyed or excluded, and no exclusion is stale (2.180375ms)
+=== plugins/openspec/hooks/test-map-documents.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/test-map-documents.test.mjs
+suite: 1 files, 10 tests, 1 pass, 9 fail, 0.1s, concurrency 10
