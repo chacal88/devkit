@@ -93,7 +93,7 @@ row green, and the restored run is green. Nothing of the mutation is committed: 
 
 ## 2. Validation
 
-- [ ] 2.1 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate fixture-scripts-stdout-forms-tidy --type change --strict` (AC-1, AC-2, AC-3); each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line.
+- [x] 2.1 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate fixture-scripts-stdout-forms-tidy --type change --strict` (AC-1, AC-2, AC-3); each selective part is its own `pass` row in `evidence.md` with its `selected` lines and `suite:` line.
 
 ## Workflow follow-up
 
