@@ -1,0 +1,5 @@
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+ℹ fail 0
+ℹ pass 1
+✔ planner-recounts-stated-counts AC-1 T1 change-planner and its copies say a stated count is recomputed from the planned diff (2.109167ms)
+exit 0
