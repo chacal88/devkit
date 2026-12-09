@@ -5,11 +5,12 @@
 // change's release is renumbered above the train's (delivery-train D-6). With --assign it is the delivery step of a change that
 // states its release in openspec/changes/<id>/release.md: it merges origin/<base> when the branch is behind it and writes the
 // release lines and the ADR numbers above it; a joined head with a note is numbered the same way above the train (release-at-merge
-// D-4, D-6, D-7). No dependencies.
+// D-4, D-6, D-7). No dependencies. `--train <n>` gives the join the train's number for the `- Number:` item it writes; without it the
+// join reads the checkout's own `train/<n>` branch.
 //
 //   node release-merge.mjs --base <base> [--roadmap-ticks] [--json]
 //   node release-merge.mjs --assign --base <base> [--json]
-//   node release-merge.mjs --merge <rev> [--json]
+//   node release-merge.mjs --merge <rev> [--train <n>] [--json]
 //
 // Exit 0 resolved (the merge or the release is committed) or nothing to do, 2 not resolvable (the merge is undone and
 // the branch is at its old head), 3 setup or usage error.
@@ -252,19 +253,25 @@ function rebaseInProgress(root) {
 }
 const listPaths = (root, args) => gitOut(root, args).split('\n').filter(Boolean);
 
-const USAGE = 'release-merge.mjs --base <base> [--roadmap-ticks] [--json] | --assign --base <base> [--json] | --merge <rev> [--json]';
+const USAGE = 'release-merge.mjs --base <base> [--roadmap-ticks] [--json] | --assign --base <base> [--json] | --merge <rev> [--train <n>] [--json]';
 
 function parseArgs(argv) {
-  const opts = { base: null, merge: null, assign: false, roadmapTicks: false, json: false };
+  const opts = { base: null, merge: null, train: null, assign: false, roadmapTicks: false, json: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--base' && argv[i + 1]) opts.base = argv[++i];
     else if (argv[i] === '--merge' && argv[i + 1]) opts.merge = argv[++i];
+    else if (argv[i] === '--train') {
+      const v = argv[++i];
+      if (v === undefined || !/^\d+$/.test(v)) throw new ReleaseError(`--train takes the train's number in digits, not ${v === undefined ? 'nothing' : JSON.stringify(v)} (usage: ${USAGE})`);
+      opts.train = v;
+    }
     else if (argv[i] === '--assign') opts.assign = true;
     else if (argv[i] === '--roadmap-ticks') opts.roadmapTicks = true;
     else if (argv[i] === '--json') opts.json = true;
     else throw new ReleaseError(`unknown option ${argv[i]} (usage: ${USAGE})`);
   }
   if (!opts.base === !opts.merge || (opts.assign && (!opts.base || opts.roadmapTicks))) throw new ReleaseError(`usage: ${USAGE}`);
+  if (opts.train !== null && !opts.merge) throw new ReleaseError(`--train goes with --merge only (usage: ${USAGE})`);
   return opts;
 }
 
@@ -467,7 +474,7 @@ export function givenBackBySpan({ recorded, working, base, path, numbers }) {
 // names back; then the lines `computeRelease` gives above `target` are written on the merged text, each ADR is renamed to its number and
 // every citation outside openspec/changes/ is rewritten. With no merge to make, what the step's own record wrote is given back first (D-20).
 // The step's commit ends with its record, the join's with none. Returns { code, out, text }; a refusal or a failure leaves the tree as it was.
-export function numberRelease(root, { side, target, id, file, merging = false, label }) {
+export function numberRelease(root, { side, target, id, file, merging = false, train: given = null, label }) {
   const oldHead = gitOut(root, ['rev-parse', 'HEAD']);
   const notePath = `openspec/changes/${id}/${RELEASE_NOTE}`;
   const noteText = merging ? show(root, side, notePath) : (existsSync(join(root, notePath)) ? readFileSync(join(root, notePath), 'utf8') : null);
@@ -595,10 +602,11 @@ export function numberRelease(root, { side, target, id, file, merging = false, l
       if (!sh(root, ['add', '--', CATALOG]).ok) throw new ReleaseError(`git add ${CATALOG} failed`);
       files.push(CATALOG);
     }
-    // The train the join runs on, for the item it writes (train-join-number-item): the digits of `train/<digits>`, the checkout's own branch
-    // only. The departure joins in a detached worktree, so it writes no suffix; no environment variable is read (CI and the suite set
-    // DEVKIT_BRANCH and GITHUB_HEAD_REF, which the join must not depend on).
-    const train = merging ? (/^train\/(\d+)$/.exec(sh(root, ['symbolic-ref', '--short', '-q', 'HEAD']).out)?.[1] ?? null) : null;
+    // The train the join runs on, for the item it writes (train-join-number-item, train-join-passes-train-number): the digits --train
+    // gave, which the departure passes since it joins in a detached worktree, else the digits of `train/<digits>`, the checkout's own
+    // branch only. The simulated train head passes none and is on no such branch, so it writes no suffix. No environment variable is
+    // read (CI and the suite set DEVKIT_BRANCH and GITHUB_HEAD_REF, which the join must not depend on).
+    const train = merging ? (given ?? (/^train\/(\d+)$/.exec(sh(root, ['symbolic-ref', '--short', '-q', 'HEAD']).out)?.[1] ?? null)) : null;
     for (const a of computed.adrs) {
       touched.push(a.from, a.to);
       gitOut(root, ['mv', a.from, a.to]);
@@ -732,7 +740,7 @@ export function main(argv, { cwd = process.cwd(), stdout = (s) => process.stdout
     const noted = notedChangeOf(root, mergeBase, ref);
     if (!noted.none) {
       if (noted.error) return report(2, { resolved: false, oldHead, conflicts: [], error: noted.error }, `not resolved: ${noted.error}`);
-      return numbered(numberRelease(root, { side: ref, target: oldHead, id: noted.id, file, merging: true, label: 'the train' }));
+      return numbered(numberRelease(root, { side: ref, target: oldHead, id: noted.id, file, merging: true, train: opts.train, label: 'the train' }));
     }
   }
   // The two sides of the release computation: `change`'s bumps are kept by kind and numbered above `base`'s numbers. --base

@@ -1,0 +1,3 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs --concurrency=3 at 896832e61ba0ce6e5da0dd5648d3b936de1deafd (working tree with the phase-2 code)
+suite: 2 files, 147 tests, 147 pass, 0 fail, 72.4s, concurrency 3
+# exit 0

@@ -1066,3 +1066,47 @@ test('train-head-gate S1 the owned-pin scratch case reads as approved with its p
   assert.equal(b.ok, false, JSON.stringify(b));
   assert.notEqual(b.recorded, b.readiness);
 });
+
+// ---------------------------------------------------------------- P1 to P3: the train's number reaches the join (train-join-passes-train-number)
+
+// Invariant: joinHead hands the train's number to each join it runs and hands none when it is given none, and the simulated head gives none;
+// layer: joinHead in process and the step as a process, on real git, with the noted() fixture; suite: this file.
+const NONE_ADR = { 'docs/adr/foo.md': '# ADR [foo]: foo\n\n- Status: proposed\n- Number: none\n' };
+const numberItemOf = (wt) => readFileSync(join(wt, 'docs/adr/0001-foo.md'), 'utf8').split('\n').find((l) => l.startsWith('- Number:'));
+const ITEM = '- Number: 0001, given by the delivery train at the join of change alpha';
+
+test('train-head-gate P1 joinHead with a train number joins with --train, so the item ends with (train 7)', (t) => {
+  realGit(t);
+  const p = noted({ files: NONE_ADR });
+  const wt = scratchHead();
+  const r = joinHead({ root: p.t.main, env: depEnv(p), base: 'main', wt, list: [entryOf(p, 'alpha')], train: 7 });
+  assert.deepEqual([r.joined.length, r.conflicted], [1, []]);
+  assert.equal(numberItemOf(wt), `${ITEM} (train 7)`);
+  assert.equal(dropHead(p.t.main, depEnv(p), wt) ?? null, null);
+});
+
+test('train-head-gate P2 joinHead with no train joins without --train, so the item has no suffix', (t) => {
+  realGit(t);
+  const p = noted({ files: NONE_ADR });
+  const wt = scratchHead();
+  const r = joinHead({ root: p.t.main, env: depEnv(p), base: 'main', wt, list: [entryOf(p, 'alpha')] });
+  assert.deepEqual([r.joined.length, r.conflicted], [1, []]);
+  assert.equal(numberItemOf(wt), ITEM);
+  assert.equal(dropHead(p.t.main, depEnv(p), wt) ?? null, null);
+  const wt2 = scratchHead();
+  const r2 = joinHead({ root: p.t.main, env: depEnv(p), base: 'main', wt: wt2, list: [entryOf(p, 'alpha')], train: null });
+  assert.deepEqual([r2.joined.length, r2.conflicted], [1, []]);
+  assert.equal(numberItemOf(wt2), ITEM);
+  assert.equal(dropHead(p.t.main, depEnv(p), wt2) ?? null, null);
+});
+
+test('train-head-gate P3 the simulated head passes no train number: its item has no suffix', (t) => {
+  realGit(t);
+  const p = noted({ command: 'cat docs/adr/0001-foo.md', files: NONE_ADR });
+  const { code, out } = step(p);
+  assert.deepEqual([code, out.result], [0, 'passed']);
+  const lines = String(out.tail).split('\n');
+  assert.ok(lines.includes(ITEM), out.tail);
+  assert.ok(!lines.some((l) => l.includes(' (train ')), out.tail);
+  nothingLeft(p);
+});
