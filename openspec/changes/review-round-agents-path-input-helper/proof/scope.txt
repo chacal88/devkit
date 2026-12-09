@@ -1,0 +1,7 @@
+$ git diff --name-only origin/main -- plugins/ docs/ scripts/ openspec/specs/
+docs/openspec-flow.md
+plugins/core/skills/review-change/SKILL.md
+plugins/core/skills/review-change/scripts/review-round.mjs
+plugins/core/skills/review-change/scripts/review-round.test.mjs
+$ openspec validate review-round-agents-path-input-helper --type change --strict
+Change 'review-round-agents-path-input-helper' is valid

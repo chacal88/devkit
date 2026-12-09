@@ -1,0 +1,11 @@
+mutation: writeFileSync of the inputs dropped in inputsCommand
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^review-round-agents-path-input-helper plugins/core/skills/review-change/scripts/review-round.test.mjs
+exit 1
+suite: 1 files, 7 tests, 2 pass, 5 fail, 1.1s, concurrency 3
+✔ review-round-agents-path-input-helper AC-5 inputs refuses an unknown stage and a bad answerDir, and writes nothing
+✔ review-round-agents-path-input-helper AC-6 text the agents path names the inputs command and its three stages
+✖ review-round-agents-path-input-helper AC-1 inputs verify writes verify.json, the input verify takes by hand
+✖ review-round-agents-path-input-helper AC-2 inputs outcomes writes outcomes.json with the votes given or {}
+✖ review-round-agents-path-input-helper AC-3 inputs finish writes one check-file input per reviewer that accepts the verdict the writer prompt asks for
+✖ review-round-agents-path-input-helper AC-4 inputs finish writes consolidate.json, the input consolidate takes by hand
+✖ review-round-agents-path-input-helper AC-7 inputs keeps a reviewer whose answer file is missing, as verify and outcomes do, with one warning line

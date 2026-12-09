@@ -53,10 +53,15 @@ export const {
 // owner: { changeDir, scope, round } -> { owner }, the owner's words recorded in <changeDir>/declared.json for a round above 2
 // of the scope (`review`, or `resolution` in a resolution call): { owner: { round, scope, words } }, or { owner: null } for a
 // round 1 or 2; refused (exit 3) when the record holds no words for that round and scope. Its `owner` is `args.owner` unchanged.
+// inputs: { stage: verify|outcomes|finish, args, answerDir, votes? } -> { files: { <name>: <absolute path> } }, the input files of
+// `verify` (verify.json), `outcomes` (outcomes.json, with answerDir), `check-file` (check-file-<reviewer>.json, one per reviewer with an
+// outcome) and `consolidate` (consolidate.json, notes: []), written under <answerDir>/inputs/ from the answer files
+// <answerDir>/<reviewer>.json; refused (exit 3, nothing written) for another stage or a missing or relative answerDir; a missing answer
+// file keeps its reviewer (a failed review for verify and outcomes) and gives one `review inputs warning:` line on stderr.
 // Every subcommand passes `args` through the rules' validateArgs unchanged: an optional `args.limit` (the loop's round limit,
 // 2 when absent) reaches the prompts and the consolidated text as it does on the workflow path.
 
-const SUBCOMMANDS = ['stage1', 'verify', 'outcomes', 'consolidate', 'check-file', 'tree', 'owner'];
+const SUBCOMMANDS = ['stage1', 'verify', 'outcomes', 'consolidate', 'check-file', 'tree', 'owner', 'inputs'];
 const VERIFIER = 'devkit-core:finding-verifier';
 
 const usage = (what) => new Error(`review usage: ${what}`);
@@ -98,6 +103,9 @@ function readStage1(args, stage1) {
   return { passed, failed };
 }
 
+// The file a reviewer's stage-1 answer is written to: the one rule of `stage1` and `inputs`.
+const answerFileOf = (answerDir, reviewer) => join(answerDir, `${reviewer}.json`);
+
 const answerLine = (file) => `On this path the round reads your stage-1 object from a file: before you reply, write the same object, as JSON alone, to ${file} with the Write tool; it is the one file you write in this stage.`;
 
 function checkAnswerDir(answerDir) {
@@ -124,7 +132,7 @@ function stage1Command({ args, answerDir }) {
   const jobs = a.bench.map((entry) => {
     const job = { reviewer: entry.reviewer, agentType: `devkit-core:${entry.reviewer}`, prompt: reviewerPrompt(a, entry) };
     if (answerDir === undefined) return job;
-    const answerFile = join(answerDir, `${entry.reviewer}.json`);
+    const answerFile = answerFileOf(answerDir, entry.reviewer);
     return { ...job, answerFile, prompt: `${job.prompt}\n${answerLine(answerFile)}` };
   });
   return { jobs: withPromptFiles(jobs, answerDir, 'stage1') };
@@ -177,6 +185,44 @@ function outcomesCommand({ args, stage1, stage1Files, votes, answerDir }) {
     return outcomeOf(a, p.stage1, byId);
   });
   return { outcomes, failed, verifiersFailed: outcomes.reduce((sum, o) => sum + o.voteFailures, 0), jobs: withPromptFiles(writeJobs(a, outcomes), answerDir, 'stage3') };
+}
+
+// The verdict file of a reviewer, as writerPrompt names it (review-round.workflow.js; T-C holds the two equal).
+const verdictFileOf = (args, reviewer) => `${args.changeDir}/${args.verdictDir || 'reviews'}/${reviewer}.md`;
+
+const INPUT_STAGES = ['verify', 'outcomes', 'finish'];
+
+// The later inputs of an `agents` round, written from the answer files under <answerDir>/inputs/ so the session never builds them by hand.
+function inputsCommand({ stage, args, answerDir, votes }) {
+  if (!INPUT_STAGES.includes(stage)) throw invalid('stage must be verify, outcomes or finish');
+  const a = validateArgs(args);
+  if (answerDir === undefined) throw invalid('answerDir must be an absolute folder');
+  checkAnswerDir(answerDir);
+  const stage1Files = Object.fromEntries(a.bench.map((e) => [e.reviewer, answerFileOf(answerDir, e.reviewer)]));
+  const missing = Object.entries(stage1Files).filter(([, path]) => !existsSync(path));
+  let values;
+  if (stage === 'verify') {
+    values = { verify: { args, stage1Files } };
+  } else {
+    const { outcomes, failed } = outcomesCommand({ args, stage1Files, votes });
+    if (stage === 'outcomes') {
+      values = { outcomes: { args, stage1Files, votes: votes ?? {}, answerDir } };
+    } else {
+      values = Object.fromEntries(outcomes.map((o) => [`check-file-${o.reviewer}`, { file: verdictFileOf(a, o.reviewer), outcome: o }]));
+      values.consolidate = { args, outcomes, failed, notes: [] };
+    }
+  }
+  const inputsDir = join(answerDir, 'inputs');
+  mkdirSync(inputsDir, { recursive: true });
+  const files = {};
+  for (const [name, value] of Object.entries(values)) {
+    files[name] = join(inputsDir, `${name}.json`);
+    writeFileSync(files[name], `${JSON.stringify(value, null, 2)}\n`);
+  }
+  if (missing.length) {
+    process.stderr.write(`review inputs warning: no stage-1 answer file for ${missing.map(([r]) => r).join(', ')} (${missing.map(([, p]) => p).join(', ')}); verify and outcomes count it as a failed review\n`);
+  }
+  return { files };
 }
 
 function consolidateCommand({ args, outcomes, failed, notes }) {
@@ -274,7 +320,7 @@ export function recordedOwner({ changeDir, scope, round }) {
 
 const COMMANDS = {
   stage1: stage1Command, verify: verifyCommand, outcomes: outcomesCommand,
-  consolidate: consolidateCommand, 'check-file': checkFileCommand, tree: treeCommand, owner: recordedOwner,
+  consolidate: consolidateCommand, 'check-file': checkFileCommand, tree: treeCommand, owner: recordedOwner, inputs: inputsCommand,
 };
 
 function readInput(file) {

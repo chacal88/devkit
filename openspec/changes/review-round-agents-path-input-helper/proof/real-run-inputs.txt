@@ -1,0 +1,43 @@
+scratch round on real agents: two real stage-1 reviewers and two real stage-3 writers, each handed its promptFile; folder /var/tmp/devkit-rapih-<n>/ (removed after the run); changeDir is the scratch copy of the change folder
+code-quality-reviewer.json
+code-quality-reviewer.stage1.prompt.md
+test-coverage-reviewer.json
+test-coverage-reviewer.stage1.prompt.md
+--- inputs verify
+before: code-quality-reviewer.json code-quality-reviewer.stage1.prompt.md test-coverage-reviewer.json test-coverage-reviewer.stage1.prompt.md 
+inputs verify exit 0
+after: code-quality-reviewer.json code-quality-reviewer.stage1.prompt.md inputs test-coverage-reviewer.json test-coverage-reviewer.stage1.prompt.md  | inputs/: verify.json 
+--- inputs outcomes
+before: code-quality-reviewer.json code-quality-reviewer.stage1.prompt.md inputs test-coverage-reviewer.json test-coverage-reviewer.stage1.prompt.md 
+inputs outcomes exit 0
+after: code-quality-reviewer.json code-quality-reviewer.stage1.prompt.md inputs test-coverage-reviewer.json test-coverage-reviewer.stage1.prompt.md  | inputs/: outcomes.json verify.json 
+--- inputs finish
+before: code-quality-reviewer.json code-quality-reviewer.stage1.prompt.md inputs test-coverage-reviewer.json test-coverage-reviewer.stage1.prompt.md 
+inputs finish exit 0
+after: code-quality-reviewer.json code-quality-reviewer.stage1.prompt.md inputs test-coverage-reviewer.json test-coverage-reviewer.stage1.prompt.md  | inputs/: check-file-code-quality-reviewer.json check-file-test-coverage-reviewer.json consolidate.json outcomes.json verify.json 
+verify (written) exit 0
+cmp verify written vs hand: identical
+verify jobs: 0 failed: []
+outcomes (written) exit 0
+cmp outcomes written vs hand: identical
+--- F: inputs finish again after the writers
+inputs finish exit 0
+{"ok":true}
+check-file code-quality-reviewer exit 0
+{"ok":true}
+check-file test-coverage-reviewer exit 0
+consolidate exit 0
+consensus: PASS
+# Review: review-round-agents-path-input-helper, round 1
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+--- R: test-coverage-reviewer.json removed from a copy
+R inputs exit 0
+R stderr: review inputs warning: no stage-1 answer file for test-coverage-reviewer (<folder>/answersR/test-coverage-reviewer.json); verify and outcomes count it as a failed review
+cmp R verify written vs hand: identical
+R verify failed: [{"reviewer":"test-coverage-reviewer","stage":"review","error":"review stage failed: test-coverage-reviewer review"}]
+--- refusal: stage write
+write exit 3 stderr: review input invalid: stage must be verify, outcomes or finish
+inputs/ unchanged by the refusal
