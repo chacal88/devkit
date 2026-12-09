@@ -1,0 +1,6 @@
+mutation c
+ℹ tests 19
+ℹ pass 17
+ℹ fail 2
+✖ guard-no-active-change-sibling-worktree AC-3 allowed: planning paths
+✖ guard-no-active-change-sibling-worktree AC-4 siblingApprovalViolation returns null for a path outside code

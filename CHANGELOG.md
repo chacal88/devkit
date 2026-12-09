@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.76.4 — The guard looks at the sibling worktrees before the plan approval
+
+- **devkit-openspec** 0.70.3: a write to product code or to a test file in a checkout that holds no active
+  change, such as an app-made worktree beside the change's own worktree, is now refused while a sibling
+  worktree holds a single `devkit-lite` change on flow 3 whose `approval.md` does not say
+  `- Status: APPROVED`; the reason names the missing plan approval and the sibling. Before, such a write
+  exited 0. Writes under `openspec/` and `.claude/`, the ADR author's decision records, a sibling on
+  another schema or flow, a sibling with no change or several, and a repository with no other worktree
+  stay open.
+
+## 0.76.3 — The planner says ticks are the only edit of the plan after its approval
+
+- **devkit-core** 0.20.16: the `change-planner` agent writes, in the preamble of an OpenSpec change's
+  `tasks.md`, that the plan files, `tasks.md` included, are not edited after the plan approval but for
+  ticks: each task's box is ticked in `tasks.md` when the task is done, the loop reads the ticks there,
+  and a tick does not make the approval stale, while any other edit of a plan file does. Before, a plan
+  could say `tasks.md` is not edited at all after the approval, and the loop kept asking for a phase
+  whose tasks the implementation left unticked.
+- **devkit-compozy** 0.8.10: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: a test in `deliver-check-records.test.mjs` pins the sentence in the agent and its copies.
+
 ## 0.76.2 — the guard refuses a commit that would take a refusal marker
 
 - **devkit-openspec** 0.70.2: in a project opted in to the flow, the `bash` hook of `guard.mjs` refuses a

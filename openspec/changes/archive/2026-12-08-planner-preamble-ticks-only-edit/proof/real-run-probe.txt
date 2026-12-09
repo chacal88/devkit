@@ -1,0 +1,3 @@
+plugin: {"name": "devkit-core", "path": "<worktree>/plugins/core", "source": "devkit-core@inline", "version": "0.20.15"}
+agent listed: True
+probe result: ok is_error=False
