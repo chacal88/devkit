@@ -1,0 +1,25 @@
+real run of review-round.mjs from the worktree; folder /var/tmp/devkit-rwpf-<n>/ (removed after the run); head = the worktree HEAD at the run; bench code-quality-reviewer and test-coverage-reviewer; stage-1 answers: one blocking + one nit, one important; votes {}
+before S1: answers dir: ls: cannot access '/var/tmp/devkit-rwpf-<n>/answers': No such file or directory 
+S1 exit 0
+after S1: code-quality-reviewer.stage1.prompt.md test-coverage-reviewer.stage1.prompt.md 
+S0 exit 0
+after S0: answers ls: cannot access '/var/tmp/devkit-rwpf-<n>/answers': No such file or directory 
+O1 exit 0
+after O1: code-quality-reviewer.stage3.prompt.md test-coverage-reviewer.stage3.prompt.md 
+O0 exit 0
+after O0: answers ls: cannot access '/var/tmp/devkit-rwpf-<n>/answers': No such file or directory 
+empty cwd before OR: []
+OR exit 3
+empty cwd after OR: []
+OR stderr: review input invalid: answerDir must be an absolute folder
+code-quality-reviewer <folder>/answers/code-quality-reviewer.stage1.prompt.md
+test-coverage-reviewer <folder>/answers/test-coverage-reviewer.stage1.prompt.md
+code-quality-reviewer <folder>/answers/code-quality-reviewer.stage3.prompt.md
+test-coverage-reviewer <folder>/answers/test-coverage-reviewer.stage3.prompt.md
+
+cmp S1 job0: identical
+cmp S1 job1: identical
+cmp O1 job0: identical
+cmp O1 job1: identical
+S0 promptFile keys: 0
+O0 promptFile keys: 0
