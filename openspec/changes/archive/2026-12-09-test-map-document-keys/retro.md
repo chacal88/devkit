@@ -22,4 +22,6 @@ A change that adds a test file under the suite's folders checks, after its last 
 Add `plugins/openspec/hooks/test-map-documents.test.mjs` to the map's `scanners`, so adding or moving a test file runs the check that every document a test reads is keyed or listed as left out (the plan names this as the follow-up).
 - before: `scanners` lists the existing scanner tests and not `plugins/openspec/hooks/test-map-documents.test.mjs`
 + after: `scanners` also lists `plugins/openspec/hooks/test-map-documents.test.mjs`
-- Answer: rejected: a scanners entry changes what the gate selects and needs its own red and green, so it goes to the roadmap line test-map-documents-scanner and not to an archive commit
+- Answer: approved
+- Scope: roadmap follow-up line
+- Applied: yes

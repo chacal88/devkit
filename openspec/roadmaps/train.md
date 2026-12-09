@@ -214,3 +214,6 @@ No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no
 
 ## Round 101: follow-ups of refused-commit-auto-merge-budget
 - [ ] refused-commit-auto-merge-one-predicate (after: refused-commit-auto-merge-budget) — declared by the retro of refused-commit-auto-merge-budget (2026-12-09): `buildPart`'s `refusedOff` and `passesBudgetHold` read "the row is a refused-commit `disable-auto-merge`" from `row.next` and from `action.detail`; one exported predicate over the row's step and `why` serves both, with a test that pins both call sites to it.
+
+## Round 100: follow-ups of test-map-document-keys
+- [ ] test-map-documents-scanner (after: test-map-document-keys) — declared by the retro of test-map-document-keys (2026-12-09): adding or moving a test file does not run the document-key check; `scripts/test-map.json` lists `plugins/openspec/hooks/test-map-documents.test.mjs` under `scanners`. Test: the map's scanner list names it, red when dropped.
