@@ -1,0 +1,20 @@
+mutation: the writeFileSync(promptFile, job.prompt) line of withPromptFiles deleted
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^review-writer-prompt-by-file" plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt-by-file AC-3 cli outcomes exits 3 for a relative, empty or non-text answerDir and creates nothing
+✔ review-writer-prompt-by-file AC-3 without answerDir neither stage1 nor outcomes writes a file or gives a promptFile
+✔ review-writer-prompt-by-file AC-4 text the agents path hands each reviewer and writer its promptFile
+✖ review-writer-prompt-by-file AC-1 cli stage1 with answerDir writes each job's prompt to its promptFile, byte for byte
+✖ review-writer-prompt-by-file AC-2 cli outcomes with answerDir writes each writer job's prompt to its promptFile, byte for byte
+  Error: ENOENT: no such file or directory, open '.../answers-1/code-quality-reviewer.stage1.prompt.md'
+  Error: ENOENT: no such file or directory, open '.../answers-3/code-quality-reviewer.stage3.prompt.md'
+suite: 1 files, 5 tests, 3 pass, 2 fail, 1.2s, concurrency 3
+exit 1
+restore: cmp of the saved copy and review-round.mjs printed nothing
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^review-writer-prompt-by-file" plugins/core/skills/review-change/scripts/review-round.test.mjs
+✔ review-writer-prompt-by-file AC-1 cli stage1 with answerDir writes each job's prompt to its promptFile, byte for byte
+✔ review-writer-prompt-by-file AC-2 cli outcomes with answerDir writes each writer job's prompt to its promptFile, byte for byte
+✔ review-writer-prompt-by-file AC-3 without answerDir neither stage1 nor outcomes writes a file or gives a promptFile
+✔ review-writer-prompt-by-file AC-3 cli outcomes exits 3 for a relative, empty or non-text answerDir and creates nothing
+✔ review-writer-prompt-by-file AC-4 text the agents path hands each reviewer and writer its promptFile
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.8s, concurrency 3
+exit 0

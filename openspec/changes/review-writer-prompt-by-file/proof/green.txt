@@ -1,0 +1,5 @@
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/core/skills/review-change/scripts/review-round.test.mjs plugins/openspec/hooks/validate-type.test.mjs
+=== plugins/openspec/hooks/validate-type.test.mjs: pass 7.4s
+=== plugins/core/skills/review-change/scripts/review-round.test.mjs: pass 12.1s
+suite: 2 files, 156 tests, 156 pass, 0 fail, 12.1s, concurrency 3
+exit 0
