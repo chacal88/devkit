@@ -51,8 +51,8 @@ are the ids of `design.md`.
 
 ## 2. Validation and evidence (phase 2)
 
-- [ ] 2.1 Run `openspec validate refused-commit-auto-merge-budget --type change --strict`, `claude plugin validate .` and `python3 scripts/gen-catalog.py --check`. Check: all three exit 0, their output saved as `proof/validate.txt`.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-4). This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
+- [x] 2.1 Run `openspec validate refused-commit-auto-merge-budget --type change --strict`, `claude plugin validate .` and `python3 scripts/gen-catalog.py --check`. Check: all three exit 0, their output saved as `proof/validate.txt`.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files && python3 scripts/check.py` green (AC-1 to AC-4). This is the evidence gate, run after the loop's merge of the base if one is due; output saved as `proof/gate-2.txt`.
 
 ## Workflow follow-up
 
