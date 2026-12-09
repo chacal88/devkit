@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.76.9 — the short script's proposal instruction names skip_specs before its sections
+
+- **devkit-openspec** 0.70.7: the `proposal` instruction of the `devkit-lite` schema now says, right after its
+  opening line and before its Sections list, that the planner decides whether the requirements settle any
+  new spec requirement before writing Capabilities; when none does, the change writes no capability and
+  sets `skip_specs: true` in its `.openspec.yaml` at once, because `openspec validate --strict` refuses a
+  zero-delta change without it. The later mentions of `skip_specs` stay. The `devkit` schema, the flow
+  files and the flow version are unchanged.
+- Repository: `plugins/openspec/hooks/validate-type.test.mjs` pins the sentence and its place before the
+  Sections list.
+
 ## 0.76.8 — a refused commit held after the merge turns off the auto-merge of the test-branch archive pull request too
 
 - **devkit-openspec** 0.70.6: in a `two-prs` project, while a commit the `commit-and-pr` agent refused is
