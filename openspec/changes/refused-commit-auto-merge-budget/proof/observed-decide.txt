@@ -1,0 +1,6 @@
+# decide() on facts at the cap, called through build() of change-loop-fixtures.mjs (no suite run; extracted lines)
+cap 2000000 spent 2000000, disable-auto-merge why refused-commit: kind=session step=disable-auto-merge why=refused-commit exit=0 shape=["session","disable-auto-merge",null,0]
+cap 2000000 spent 2000000, disable-auto-merge no why: kind=end step=undefined why=- exit=1 shape=["end","waiting-for-owner","waiting-budget",1]
+cap 2000000 spent 2000000, enable-auto-merge why refused-commit: kind=end step=undefined why=- exit=1 shape=["end","waiting-for-owner","waiting-budget",1]
+cap 2000000 spent 2100000, blocked why refused-commit: kind=end step=undefined why=- exit=2 shape=["end","blocked","refused-commit",2]
+no cap, disable-auto-merge why refused-commit: kind=session step=disable-auto-merge why=refused-commit exit=0 shape=["session","disable-auto-merge",null,0]

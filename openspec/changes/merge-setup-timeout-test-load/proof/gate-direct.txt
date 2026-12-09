@@ -1,0 +1,9 @@
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/openspec/hooks/merge-setup.mjs, plugins/openspec/hooks/merge-setup.test.mjs
+selected plugins/openspec/hooks/roadmap-board-gh-once.test.mjs by plugins/openspec/hooks/merge-setup.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/merge-setup.test.mjs
+suite: 7 files, 543 tests, 543 pass, 0 fail, 73.1s, concurrency 10
+exit 0
