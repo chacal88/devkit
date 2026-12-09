@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { put } from './test-fixtures.mjs';
 import { git, project, addChange, headOf, depEnv, departIn, noScratch, train, CL, entry } from './delivery-train-fixtures.mjs';
-import { joinHead, joinPaths, dropHead, JoinError, runTrainHead, sweepHeads } from './train-head.mjs';
+import { joinHead, joinPaths, dropHead, JoinError, runTrainHead, summaryLines, sweepHeads } from './train-head.mjs';
 import { approvalState } from './deliver-check.mjs';
 import { addOwnedPinChange } from './train-head-scratch-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
@@ -394,24 +394,24 @@ test('train-head-gate H10 the step writes owner.pid naming itself, the file the 
   nothingLeft(p);
 });
 
-test('train-head-gate H11 --output holds the whole output of the command, and tail its last 80 lines', (t) => {
+test('train-head-gate H11 --output holds no line of a log with no summary line, only the result fields, and tail its last 80 lines', (t) => {
   realGit(t);
   const p = noted({ command: 'seq 1 100; exit 3' });
   const file = 'openspec/changes/alpha/proof/train-head.txt';
   const { code, out } = step(p, { args: ['--output', file] });
   const lines = Array.from({ length: 100 }, (_, i) => String(i + 1));
   assert.deepEqual([code, out.result, out.exit, out.output], [1, 'failed', 3, file], JSON.stringify(out));
-  assert.equal(readFileSync(join(wtOf(p), file), 'utf8'), `${lines.join('\n')}\n`);
+  assert.equal(readFileSync(join(wtOf(p), file), 'utf8'), resultFields(out, 'failed', 3));
   assert.equal(out.tail, lines.slice(20).join('\n'));
   nothingLeft(p);
 });
 
-test('train-head-gate H11 stderr reaches --output and the tail, and a file that cannot be written is an error that leaves nothing', (t) => {
+test('train-head-gate H11 stderr\'s summary lines reach --output, every line reaches the tail, and a file that cannot be written is an error that leaves nothing', (t) => {
   realGit(t);
-  const p = noted({ command: 'echo oops >&2' });
+  const p = noted({ command: "echo 'suite: 0 files' >&2; echo oops >&2" });
   const file = join(tmpFolder('devkit-train-output-test-'), 'deep', 'out.txt');
   const r = step(p, { args: ['--output', file] });
-  assert.deepEqual([r.code, r.out.tail, readFileSync(file, 'utf8')], [0, 'oops', 'oops\n'], JSON.stringify(r.out));
+  assert.deepEqual([r.code, r.out.tail, readFileSync(file, 'utf8')], [0, 'suite: 0 files\noops', `suite: 0 files\n${resultFields(r.out, 'passed', 0)}`], JSON.stringify(r.out));
 
   const folder = tmpFolder('devkit-train-output-test-');
   const refused = step(p, { args: ['--output', folder] });
@@ -754,8 +754,8 @@ test('train-head-gate H19 a command ended by a signal the step did not receive i
 
 // ---------------------------------------------------------------- H11, the file of a run whose command never started (D-15)
 
-// Invariant: the file of --output holds the command's whole output, or, when the command never started and the answer is a conflict
-// or an error, the answer's JSON; no other answer writes it.
+// Invariant: the file of --output holds the extracted lines of the command's output then the run's result fields, or, when the command
+// never started and the answer is a conflict or an error, the answer's JSON; no other answer writes it.
 const outputFile = () => join(tmpFolder('devkit-train-output-test-'), 'deep', 'out.txt');
 const kept = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
@@ -803,15 +803,17 @@ test('train-head-gate H11 --output is not written by a usage error, an answer th
   assert.deepEqual([stopped.code, stopped.out.result, existsSync(file)], [143, 'interrupted', false], JSON.stringify(stopped.out));
 });
 
-test('train-head-gate H11 an error after the command ran leaves the command\'s output in --output', (t) => {
+test('train-head-gate H11 an error after the command ran leaves the command\'s extracted lines and the run\'s result in --output', (t) => {
   realGit(t);
   // A folder the command leaves read-only makes the removal of the worktree fail once the run is over.
-  const p = noted({ command: 'pwd; mkdir locked && touch locked/held && chmod 500 locked' });
+  const p = noted({ command: "echo 'selected locked by pwd'; pwd; mkdir locked && touch locked/held && chmod 500 locked" });
   const file = outputFile();
   try {
     const { code, out } = step(p, { args: ['--output', file] });
     assert.deepEqual([code, out.result], [3, 'error'], JSON.stringify(out));
-    assert.match(readFileSync(file, 'utf8'), /\/devkit-train-head-[^/\n]+\/head\n$/);
+    const text = readFileSync(file, 'utf8');
+    assert.ok(text.startsWith('selected locked by pwd\nresult: passed\nexit: 0\n'), text);
+    assert.doesNotMatch(text, /\/head$/m);
   } finally {
     // Before the removal of the temporary folders, which the folder left read-only would stop.
     for (const folder of readdirSync(p.scratch)) {
@@ -829,6 +831,164 @@ test('train-head-gate H11 a conflict stays the answer when --output cannot take 
   const { code, out, err } = step(p, { args: ['--output', folder] });
   assert.deepEqual([code, out.result, out.conflicts], [2, 'conflict', ['shared.txt']], JSON.stringify(out));
   assert.ok(err.includes(`train-head: cannot write the answer to ${folder}: `), err);
+  nothingLeft(p);
+});
+
+// ---------------------------------------------------------------- O1 to O7: what --output keeps of a run (train-head-output-extracted-lines)
+
+// Invariant: the file of --output holds the lines of the command's output that start selected, pass, suite:, FAIL or LEFT, whole and in
+// order, then the run's result fields; the JSON and its tail are unchanged.
+
+// The seven lines the step appends after the extracted lines: the run's result and exit, then the fields the JSON states.
+function resultFields(out, result, exit) {
+  return [`result: ${result}`, `exit: ${exit}`, `command: ${out.command}`, `base: ${out.base}`, `baseSha: ${out.baseSha}`, `branchHead: ${out.branchHead}`, `head: ${out.head}`].join('\n') + '\n';
+}
+
+// 6,500 noise lines; a kept line after every thousandth, a decoy after every thousandth and a half. `fail` swaps the kept lines for a failed run's.
+const LOG = [
+  "const fail = process.argv[2] === 'fail';",
+  "const kept = fail",
+  "  ? ['FAIL 0.5s plugins/b.test.mjs', 'LEFT 0.3s plugins/c.test.mjs left: devkit-x', 'pass 1.2s plugins/a.test.mjs', 'suite: 3 files, 3 tests, 1 pass, 1 fail, 1 left, 2.0s, concurrency 1']",
+  "  : ['selected plugins/a.test.mjs by plugins/a.mjs', 'pass 1.2s plugins/a.test.mjs', 'suite: 1 files, 3 tests, 3 pass, 0 fail, 1.2s, concurrency 1'];",
+  "const decoys = ['  pass 1.0s indented', '# pass 3', '=== plugins/a.test.mjs: pass 1.2s', 'not selected'];",
+  "const lines = [];",
+  "for (let i = 1; i <= 6500; i += 1) {",
+  "  lines.push('ok ' + i + ' - noise');",
+  "  const k = i / 1000 - 1;",
+  "  if (Number.isInteger(k) && kept[k]) lines.push(kept[k]);",
+  "  const d = (i - 500) / 1000 - 1;",
+  "  if (Number.isInteger(d) && decoys[d]) lines.push(decoys[d]);",
+  "}",
+  "process.stdout.write(lines.join('\\n') + '\\n');",
+  "process.exitCode = fail ? 1 : 0;",
+  '',
+].join('\n');
+const LOG_TAIL = Array.from({ length: 80 }, (_, i) => `ok ${6421 + i} - noise`).join('\n');
+
+// Lines cut across chunks, 100 ms apart: stdout's `selected` and `pass` lines in pieces, a `selected` line whose two-byte character is cut
+// between its bytes, and stderr's `suite:` line in two pieces with no newline at its end.
+const CHUNKS = [
+  "const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });",
+  "const bytes = Buffer.from('selected \\u00ef\\n');",
+  "const cut = bytes.indexOf(0xc3) + 1;",
+  "process.stdout.write('sel');",
+  "process.stderr.write('su');",
+  "await wait(100);",
+  "process.stdout.write('ected a by b\\npa');",
+  "await wait(100);",
+  "process.stdout.write('ss 1.0s b.test.mjs\\n');",
+  "await wait(100);",
+  "process.stdout.write(bytes.subarray(0, cut));",
+  "await wait(100);",
+  "process.stdout.write(bytes.subarray(cut));",
+  "await wait(100);",
+  "process.stderr.write('ite: 2 files');",
+  '',
+].join('\n');
+
+test('train-head-gate O1 a long log leaves in --output only its selected, pass and suite: lines, then the result fields', (t) => {
+  realGit(t);
+  const p = noted({ command: 'node log.mjs', files: { 'log.mjs': LOG } });
+  const file = outputFile();
+  const { code, out } = step(p, { args: ['--output', file] });
+  assert.deepEqual([code, out.result, out.exit], [0, 'passed', 0], JSON.stringify(out));
+  const kept = 'selected plugins/a.test.mjs by plugins/a.mjs\npass 1.2s plugins/a.test.mjs\nsuite: 1 files, 3 tests, 3 pass, 0 fail, 1.2s, concurrency 1\n';
+  assert.equal(readFileSync(file, 'utf8'), kept + resultFields(out, 'passed', 0));
+  assert.equal(out.tail, LOG_TAIL);
+  nothingLeft(p);
+});
+
+test('train-head-gate O2 a failed run keeps its FAIL and LEFT lines, and the fields say failed with the exit code', (t) => {
+  realGit(t);
+  const p = noted({ command: 'node log.mjs fail', files: { 'log.mjs': LOG } });
+  const file = outputFile();
+  const { code, out } = step(p, { args: ['--output', file] });
+  assert.deepEqual([code, out.result, out.exit], [1, 'failed', 1], JSON.stringify(out));
+  const kept = 'FAIL 0.5s plugins/b.test.mjs\nLEFT 0.3s plugins/c.test.mjs left: devkit-x\npass 1.2s plugins/a.test.mjs\nsuite: 3 files, 3 tests, 1 pass, 1 fail, 1 left, 2.0s, concurrency 1\n';
+  assert.equal(readFileSync(file, 'utf8'), kept + resultFields(out, 'failed', 1));
+  nothingLeft(p);
+});
+
+test('train-head-gate O3 lines cut across chunks reach --output whole, stdout and stderr each', (t) => {
+  realGit(t);
+  const p = noted({ command: 'node chunks.mjs', files: { 'chunks.mjs': CHUNKS } });
+  const file = outputFile();
+  const { code, out } = step(p, { args: ['--output', file] });
+  assert.deepEqual([code, out.result], [0, 'passed'], JSON.stringify(out));
+  const kept = 'selected a by b\npass 1.0s b.test.mjs\nselected ï\nsuite: 2 files\n';
+  assert.equal(readFileSync(file, 'utf8'), kept + resultFields(out, 'passed', 0));
+  nothingLeft(p);
+});
+
+test('train-head-gate O4 summaryLines writes whole kept lines whatever the chunks, and flushes the last line at end', () => {
+  const run = (chunks) => {
+    const written = [];
+    const lines = summaryLines((text) => { written.push(text); });
+    for (const chunk of chunks) lines.push(Buffer.from(chunk));
+    lines.end();
+    return written;
+  };
+  assert.deepEqual(run(['sel', 'ected a\npa', 'ss 1.0s b\n# pass 3\nsu', 'ite: 1']), ['selected a\n', 'pass 1.0s b\n', 'suite: 1\n']);
+  const bytes = Buffer.from('selected \u00e7\n');
+  const split = bytes.indexOf(0xc3) + 1;
+  const cut = [];
+  const lines = summaryLines((text) => { cut.push(text); });
+  lines.push(bytes.subarray(0, split));
+  lines.push(bytes.subarray(split));
+  lines.end();
+  assert.deepEqual(cut, ['selected \u00e7\n']);
+  assert.deepEqual(run(['pass 1.0s b\n']), ['pass 1.0s b\n']);
+  assert.deepEqual(run(['pass 1.0s b\nnoise\n# pass 3\n']), ['pass 1.0s b\n']);
+  assert.deepEqual(run(['noise\n', 'no newline, not kept']), []);
+});
+
+test('train-head-gate O5 a command ended by a signal the step did not receive leaves its lines and result: error in --output', (t) => {
+  realGit(t);
+  const p = noted({ command: "echo 'selected a by b'; kill -KILL $$" });
+  const file = outputFile();
+  const { code, out } = step(p, { args: ['--output', file] });
+  assert.deepEqual([code, out.result], [3, 'error'], JSON.stringify(out));
+  assert.equal(readFileSync(file, 'utf8'), `selected a by b\n${resultFields(out, 'error', null)}`);
+  nothingLeft(p);
+});
+
+test('train-head-gate O6 a run interrupted while the command runs leaves its lines and result: interrupted in --output', async (t) => {
+  realGit(t);
+  const p = noted({ command: "echo 'selected a by b'; node wait.mjs; true" });
+  const pidFile = join(tmpFolder('devkit-train-pid-test-'), 'pid');
+  const file = outputFile();
+  const child = spawnNode(process.execPath, [STEP, '--output', file], { cwd: wtOf(p), env: stepEnv(p, { PIDFILE: pidFile }), stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '';
+  let stderr = '';
+  let code;
+  let pid = null;
+  child.stdout.on('data', (d) => { stdout += d; });
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.on('close', (c) => { code = c; });
+  t.after(() => {
+    child.kill('SIGKILL');
+    if (pid !== null && alive(pid)) process.kill(pid, 'SIGKILL');
+  });
+  await until(() => existsSync(pidFile) || code !== undefined, 'the command to start');
+  assert.ok(existsSync(pidFile), stdout + stderr);
+  pid = Number(readFileSync(pidFile, 'utf8'));
+  child.kill('SIGTERM');
+  await until(() => code !== undefined, 'the step to end on SIGTERM', 30_000);
+  const out = JSON.parse(stdout);
+  assert.deepEqual([code, out.result], [143, 'interrupted'], stdout + stderr);
+  assert.equal(readFileSync(file, 'utf8'), `selected a by b\n${resultFields(out, 'interrupted', null)}`);
+  await until(() => !alive(pid), 'the command to be gone', 10_000);
+  nothingLeft(p);
+});
+
+test('train-head-gate O7 a result that cannot be appended leaves the answer as it is, and stderr names the file', (t) => {
+  realGit(t);
+  // `$OUT` is the absolute path of --output: the command swaps the file for a folder, which no append can take (a `chmod` would not stop root).
+  const p = noted({ command: "echo 'selected a by b'; rm $OUT && mkdir $OUT" });
+  const file = outputFile();
+  const { code, out, err } = step(p, { args: ['--output', file], env: { OUT: file } });
+  assert.deepEqual([code, out.result], [0, 'passed'], JSON.stringify(out) + err);
+  assert.ok(err.includes(`train-head: cannot write the result to ${file}: `), err);
   nothingLeft(p);
 });
 
