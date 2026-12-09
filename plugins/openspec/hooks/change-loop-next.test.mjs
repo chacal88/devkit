@@ -593,7 +593,9 @@ test('refused-commit-auto-merge-on L-2 a disable-auto-merge row with no why keep
 // whose refused commit is held and whose open pull request has auto-merge on carries the step's `why`, so the loop hands the session
 // disable-auto-merge ahead of a pending unit-tests stage; once auto-merge is off, the run ends blocked on the commit. Layer: collectState ->
 // buildReport -> deliveryRow -> `decide`. Suite: this file.
-test('refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off', () => {
+// The collected setup of L-3 (and of refused-commit-auto-merge-budget B-7): a merge-mode change whose commit above the pushed head is
+// refused; the returned pass sets the open pull request's auto-merge, collects the state and hands the row to a unit-tests run.
+const refusedShip = () => {
   const t = shipRepo({ ship: 'merge' });
   const pushedHead = git(t.root, 'rev-parse', 'HEAD');
   git(t.root, 'update-ref', 'refs/remotes/origin/ship/feat', 'HEAD');
@@ -602,18 +604,94 @@ test('refused-commit-auto-merge-on L-3 collected: a held refused commit with aut
   const markers = join(git(t.root, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'devkit-refused');
   mkdirSync(markers, { recursive: true });
   writeFileSync(join(markers, sha), 'Co-Authored-By: First <first@example.invalid>\n');
-  const pass = (autoMergeRequest) => {
+  return (autoMergeRequest, facts = {}) => {
     t.gh.set('pr-view', { stdout: {
       number: 12, url: 'https://github.com/o/r/pull/12', state: 'OPEN', headRefOid: pushedHead, baseRefName: 'main', mergeable: 'MERGEABLE',
       body: '', autoMergeRequest, mergeStateStatus: 'CLEAN',
     } });
     const state = collectState(t.root, 'feat', { env: t.env });
     const row = deliveryRow({ ref: 'origin/main', base: 'main' }, { id: 'feat', worktree: t.root }, { state, report: buildReport(state, t.env) });
-    return unitRun(row);
+    return unitRun(row, facts);
   };
+};
+
+test('refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off', () => {
+  const pass = refusedShip();
   const on = pass({ enabledAt: '2026-12-07T00:00:00Z' });
   assert.deepEqual([on.kind, on.step, on.stage, on.detail?.number, exitCodeOf(on)], ['session', 'disable-auto-merge', 'delivery', 12, 0]);
   heldBy(pass(null), 'auto-merge off');
+});
+
+// refused-commit-auto-merge-budget D-1 and D-2. Invariant: at or above the token budget's cap, the session step disable-auto-merge of a held
+// refused commit is still handed (the same action as with no cap), so GitHub merges nothing while the run waits; every other hand-off and
+// session step ends the run at the budget as before, the refused blocked end is unchanged, and below the cap or with no cap nothing changes.
+// Layer: `decide` (and `passesBudgetHold`). Suite: this file.
+const CAP_FILE = '/w/feat/openspec/changes/feat/.openspec.yaml';
+const budgetAt = (spent, cap = 2000000) => ({ budget: { cap, file: CAP_FILE, spent } });
+const offRow = (extra = {}) => rowOf('disable-auto-merge', { number: 12, why: 'refused-commit', sha: REFUSED_SHA, ...extra });
+const atBudget = (a, label) => assert.deepEqual(shape(a), ['end', 'waiting-for-owner', 'waiting-budget', 1], label);
+const handed = (a) => [a.kind, a.step, a.stage, a.detail?.number, exitCodeOf(a)];
+
+test('refused-commit-auto-merge-budget B-1 at or above the cap a disable-auto-merge row of a refused commit is handed to the session, alone or ahead of a unit-tests stage, as with no cap', () => {
+  for (const spent of [2000000, 2100000]) {
+    assert.deepEqual(handed(build(offRow(), budgetAt(spent))), ['session', 'disable-auto-merge', 'delivery', 12, 0], `build at ${spent}`);
+    assert.deepEqual(handed(unitRun(offRow(), budgetAt(spent))), ['session', 'disable-auto-merge', 'delivery', 12, 0], `unit-tests at ${spent}`);
+    assert.deepEqual(build(offRow(), budgetAt(spent)), build(offRow()), `the same action as with no cap at ${spent}`);
+  }
+});
+
+test('refused-commit-auto-merge-budget B-2 at the cap a disable-auto-merge row with no why or another why still ends at the budget', () => {
+  const held = { kind: 'session', stage: 'delivery', step: 'disable-auto-merge', agent: null };
+  const cases = { 'no why': rowOf('disable-auto-merge', { number: 12 }), 'why contract': offRow({ why: 'contract' }) };
+  for (const [label, row] of Object.entries(cases)) {
+    const a = build(row, budgetAt(2000000));
+    atBudget(a, label);
+    assert.deepEqual(a.detail.held, held, label);
+  }
+  const unit = unitRun(rowOf('disable-auto-merge', { number: 12 }), budgetAt(2000000));
+  atBudget(unit, 'no why, behind a unit-tests stage');
+  assert.equal(unit.detail.held.kind, 'agent');
+});
+
+test('refused-commit-auto-merge-budget B-3 at the cap an enable-auto-merge row carrying why refused-commit still ends at the budget', () => {
+  const a = build(rowOf('enable-auto-merge', { number: 12, why: 'refused-commit', sha: REFUSED_SHA }), budgetAt(2000000));
+  atBudget(a, 'enable-auto-merge');
+  assert.equal(a.detail.held.step, 'enable-auto-merge');
+});
+
+test('refused-commit-auto-merge-budget B-4 passesBudgetHold is true only for the session step disable-auto-merge with why refused-commit', () => {
+  const { passesBudgetHold } = changeLoopModule;
+  const step = { kind: 'session', step: 'disable-auto-merge', detail: { why: 'refused-commit' } };
+  assert.equal(passesBudgetHold(step), true, 'the session step');
+  assert.equal(passesBudgetHold({ ...step, kind: 'agent' }), false, 'an agent action');
+  assert.equal(passesBudgetHold({ kind: 'session', step: 'disable-auto-merge' }), false, 'no detail');
+  assert.equal(passesBudgetHold({ ...step, detail: { why: 'contract' } }), false, 'another why');
+  assert.equal(passesBudgetHold({ ...step, step: 'enable-auto-merge' }), false, 'another step');
+});
+
+test('refused-commit-auto-merge-budget B-5 above the cap the refused blocked row still ends blocked on the commit', () => {
+  heldBy(build(refusedRow(), budgetAt(2100000)), 'build');
+  heldBy(unitRun(refusedRow(), budgetAt(2100000)), 'unit-tests');
+});
+
+test('refused-commit-auto-merge-budget B-6 below the cap, with a spend of null or with no budget every row gives the action of no cap', () => {
+  const rows = {
+    'disable-auto-merge refused-commit': offRow(),
+    'disable-auto-merge no why': rowOf('disable-auto-merge', { number: 12 }),
+    'disable-auto-merge why contract': offRow({ why: 'contract' }),
+    'enable-auto-merge refused-commit': rowOf('enable-auto-merge', { number: 12, why: 'refused-commit', sha: REFUSED_SHA }),
+    'blocked refused-commit': refusedRow(),
+  };
+  const facts = { 'below the cap': budgetAt(1999999), 'spend null': budgetAt(null), 'no budget': { budget: null } };
+  for (const [rowLabel, row] of Object.entries(rows)) {
+    for (const [factLabel, f] of Object.entries(facts)) assert.deepEqual(build(row, f), build(row), `${rowLabel}, ${factLabel}`);
+  }
+});
+
+test('refused-commit-auto-merge-budget B-7 collected above the cap: a held refused commit with auto-merge on hands disable-auto-merge for PR 12, then ends blocked once it is off', () => {
+  const pass = refusedShip();
+  assert.deepEqual(handed(pass({ enabledAt: '2026-12-07T00:00:00Z' }, budgetAt(2100000))), ['session', 'disable-auto-merge', 'delivery', 12, 0]);
+  heldBy(pass(null, budgetAt(2100000)), 'auto-merge off');
 });
 
 // merge-refused-commit-in-progress H-4. Invariant: a delivery row holding a commit for a merge in progress ends the run blocked with its own
