@@ -1,5 +1,56 @@
 # Changelog
 
+## 0.76.14 — a departure's join writes the number of its train in the ADR's Number item
+
+- **devkit-openspec** 0.70.10: `release-merge.mjs --merge <rev>` takes `--train <n>`: the `- Number:` item the join
+  writes in a record it numbers ends ` (train <n>)` from it, whatever the checkout's branch; with no `--train`
+  the join reads the checkout's own `train/<n>` branch as before. A `--train` that is not digits, or given
+  without `--merge`, is a usage error (exit 3, nothing written). The departure (`train-loop.mjs`, through
+  `joinHead` of `train-head.mjs`) passes the number of the train it builds, so a real departure, which joins
+  in a detached worktree, now writes the suffix the train's pull request check accepts; the simulated train
+  head passes none and writes no suffix, as before.
+- Repository: the flow page states the option; tests in `release-merge.test.mjs`, `train-head.test.mjs` and
+  `delivery-train-after-citations.test.mjs`.
+
+## 0.76.13 — The review writer prompt drops its empty verbatim block
+
+- **devkit-core** 0.20.19: the stage-3 writer prompt of `review-change` (built by `writerPrompt`, printed in the `jobs`
+  of `review-round.mjs outcomes` and sent by the Workflow script's write stage) no longer asks for "then a
+  blank line, then this text, verbatim:" when a reviewer's own sections hold only its summary, so the writer
+  is never told to copy an empty text. A reviewer whose sections hold anything else gets the block as before.
+- Repository: `review-round.test.mjs` adds three tests: the empty block dropped, the block with text kept, and
+  both paths of the round following the two rules.
+
+## 0.76.12 — the simulated train head's --output file keeps the summary lines and the result, not the raw log
+
+- **devkit-openspec** 0.70.9: `train-head.mjs --output <file>`, the step the delivery checker runs with
+  `--output openspec/changes/<id>/proof/train-head.txt`, no longer writes the command's whole output there. For
+  a run whose command started, the file holds the lines of the output that start `selected`, `pass`, `suite:`,
+  `FAIL` or `LEFT` (stdout and stderr each read by whole lines, in the order they came), then one `key: value`
+  line each for `result`, `exit`, `command`, `base`, `baseSha`, `branchHead` and `head`, so it fits the
+  extracted-lines rule of `proof/` without cutting by hand. The JSON on stdout and its `tail`, the exit codes,
+  the JSON a run whose command never started leaves in the file, and the cases that write no file are
+  unchanged.
+- Repository: the flow page states the file's content; tests in `train-head.test.mjs`.
+
+## 0.76.11 — The planner accounts for its own new tests in a grep check and splits a gate's parts
+
+- **devkit-core** 0.20.18: the `change-planner` agent tells each plan that a check which greps for a text names,
+  or excludes, the change's own new test names among its expected hits, since those names may match the
+  same text, and that a gate names each `&&` part of its command as its own literal command line, never
+  two parts joined with `&&`, so that `deliver-check` finds an `evidence.md` row for each literal part.
+  Before, a plan's grep check could miss the change's own new tests among its hits, and a gate joined
+  with `&&` found no row until the verifier split it.
+- **devkit-compozy** 0.8.12: the generated `change-planner` seat carries the agent's two new sentences.
+- Repository: two tests in `deliver-check-records.test.mjs` pin the sentences in the agent and its copies.
+
+## 0.76.10 — a failed grill record leaves the requirements header as it was
+
+- **devkit-openspec** 0.70.8: `change-loop.mjs record-answer --gate grill --close` no longer leaves `requirements.md` at
+  `result=passed` when the run record cannot be written: the header it closed is written back to what it was, and
+  the command fails with the record's error, so the loop still asks for the grill and the answer can be given
+  again. The success path, the refusals and the output are unchanged.
+
 ## 0.76.9 — the short script's proposal instruction names skip_specs before its sections
 
 - **devkit-openspec** 0.70.7: the `proposal` instruction of the `devkit-lite` schema now says, right after its

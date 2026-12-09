@@ -1,0 +1,3 @@
+Change 'train-head-output-extracted-lines' is valid
+openspec exit 0
+claude plugin validate: Validation passed, exit 0

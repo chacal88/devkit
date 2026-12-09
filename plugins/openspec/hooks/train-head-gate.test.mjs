@@ -671,7 +671,7 @@ const ROW_END = 'When you merge the base, commit that merge once its conflicts a
 const handed = (why, paths) => decideRow('fix-train-head', { why, command: HEAD, paths, base: 'main' });
 
 test('train-head-gate T12 the loop hands fix-train-head to the implementer with the brief of a red run and of a conflict', () => {
-  const record = 'the step\'s output is in openspec/changes/feat/proof/train-head.txt and its `train head` row in openspec/changes/feat/evidence.md';
+  const record = 'the step\'s summary lines and result fields are in openspec/changes/feat/proof/train-head.txt (its failure detail is the `tail` of the step\'s JSON answer) and its `train head` row in openspec/changes/feat/evidence.md';
   const merge = 'merge origin/main into the branch with `node release-merge.mjs --base main` when only release files conflict, else with `git merge origin/main`';
   const briefs = {
     red: `the declared command \`${HEAD}\` fails on the simulated train head (origin/main with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); `
@@ -691,7 +691,7 @@ test('train-head-gate T12 the loop hands fix-train-head to the implementer with 
 
 const SHIP = fileURLToPath(new URL('../skills/ship-change/SKILL.md', import.meta.url));
 const shipRow = (step) => readFileSync(SHIP, 'utf8').split('\n').find((l) => l.startsWith(`| \`${step}\` |`)) ?? '';
-const FIX_ROW = '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s output is in openspec/changes/<id>/proof/train-head.txt and its `train head` row in openspec/changes/<id>/evidence.md. '
+const FIX_ROW = '| `fix-train-head` | Dispatch `devkit-core:tdd-implementer`: "The simulated train head holds change <id> back (<next.why>); the step\'s summary lines and result fields are in openspec/changes/<id>/proof/train-head.txt (its failure detail is the `tail` of the step\'s JSON answer) and its `train head` row in openspec/changes/<id>/evidence.md. '
   + 'When `red`: <next.command> fails on origin/<next.base> with the branch joined as the train joins it (the join numbers the change\'s ADR and rewrites its citations). The usual cause is a test that reads text the join rewrites: fix it test first so it holds on both heads, within the approved tasks. '
   + 'When the output shows the failure comes from what origin/<next.base> brought, merge origin/<next.base> into the branch instead, with `node <skill-dir>/../../hooks/release-merge.mjs --base <next.base>` when only release files conflict, else with `git merge origin/<next.base>`, and keep every test green. '
   + 'When `conflict`: merge origin/<next.base> into the branch with `node <skill-dir>/../../hooks/release-merge.mjs --base <next.base>` when only release files conflict, else with `git merge origin/<next.base>`, resolve <next.paths> and keep every test green. ' + ROW_END + '" '

@@ -1,0 +1,7 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/release-merge.test.mjs --concurrency=3 at cbadae14c04a52934e495558341da09888067671
+✖ train-join-passes-train-number R1 join: --train 12 on a detached HEAD ends the item with (train 12)
+✖ train-join-passes-train-number R2 join: --train 12 on the branch train/7 wins over the branch
+✖ train-join-passes-train-number R3 join: --train that is not digits is a usage error that writes nothing
+✖ train-join-passes-train-number R4 --train without --merge is a usage error
+suite: 1 files, 105 tests, 101 pass, 4 fail, 46.7s, concurrency 3
+# exit 1

@@ -1,0 +1,6 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/train-head.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs --concurrency=3 at 896832e61ba0ce6e5da0dd5648d3b936de1deafd
+✖ train-head-gate P1 joinHead with a train number joins with --train, so the item ends with (train 7)
+✖ train-join-number-item T30: the real departure writes the item for its number with the suffix of its train, and devkit-reviews passes
+✖ train-join-passes-train-number D1: a departure numbered 5 writes (train 5), and devkit-reviews on train/5 accepts it
+suite: 2 files, 147 tests, 144 pass, 3 fail, 71.5s, concurrency 3
+# exit 1

@@ -865,6 +865,46 @@ test('plan-proof-files-extracted-lines AC-1 T1 change-planner and its copies say
   );
 });
 
+// ---------------------------------------------------------------- planner-grep-checks-and-gate-rows: grep checks and gate parts (H-1)
+// Invariant: the planner tells a grep check to name or exclude the change's own new test names, and a
+// gate to name each && part as its own literal command line, rule two right after rule one on the tasks.md
+// bullet; the generated copies carry the same text. Layer: the agent's text. Suite: deliver-check.
+const gcgrBullet = () => {
+  const raw = readFileSync(join(here, '..', '..', '..', 'plugins/core/agents/change-planner.md'), 'utf8').split('\n');
+  return raw.find((line) => line.startsWith('   - `tasks.md` — checkable'));
+};
+
+test('planner-grep-checks-and-gate-rows AC-1 T1 change-planner and its copies say a grep check names or excludes the change\'s own new test names', () => {
+  const parts = [
+    ['the check it governs', "A check that greps for a text names, or excludes, the change's own new test names among its expected hits"],
+    ['the reason', 'since those names may match the same text'],
+  ];
+  for (const path of evntCopies('change-planner')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+  const bullet = gcgrBullet();
+  assert.ok(
+    bullet && bullet.includes('the repository should not publish. A check that greps for a text'),
+    'rule one follows the proof-file sentence in the tasks.md bullet of step 4',
+  );
+});
+
+test('planner-grep-checks-and-gate-rows AC-2 T2 change-planner and its copies say a gate names each part as its own literal command line', () => {
+  const parts = [
+    ['the gate it governs', 'A gate names each `&&` part of its command as its own literal command line'],
+    ['the joined parts refused', 'never two parts joined with `&&`, so that'],
+    ['the row deliver-check finds', 'so that `deliver-check` finds an `evidence.md` row for each literal part'],
+  ];
+  for (const path of evntCopies('change-planner')) {
+    for (const [what, part] of parts) assert.ok(evntText(path).includes(part), `${path} names ${what}`);
+  }
+  const bullet = gcgrBullet();
+  assert.ok(
+    bullet && bullet.includes('since those names may match the same text. A gate names each `&&` part'),
+    'rule two follows rule one in the tasks.md bullet of step 4',
+  );
+});
+
 // ---------------------------------------------------------------- selective-tests-by-map-2 AC-4, AC-5: the own paths of the branch (D-2)
 // Invariant: `branchOwnPaths` gives the paths the selective test run reads, from the same diff as the staleness rule
 // (`ownDiffPaths`): the committed paths off the base and the dirty ones, less the release files, sorted; and a reason when
