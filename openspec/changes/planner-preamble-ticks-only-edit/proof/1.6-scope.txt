@@ -1,0 +1,7 @@
+.compozy/agents/change-planner/AGENT.md
+.compozy/kit-manifest.json
+openspec/changes/planner-preamble-ticks-only-edit/.openspec.yaml
+openspec/changes/planner-preamble-ticks-only-edit/requirements.md
+plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+plugins/core/agents/change-planner.md
+plugins/openspec/hooks/deliver-check-records.test.mjs
