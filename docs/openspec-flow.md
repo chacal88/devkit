@@ -200,6 +200,7 @@ OpenSpec lists changes flat. To keep rounds, the order between them and "where a
 ```
 
 - Each `## ` heading is a round; each `- [ ] <change-id>` line is a change, optionally with `(after: a, b)` and a description after it (`- [ ] add-csv-export (after: auth-scopes) - export the table as CSV`). Indented lines under a change are its notes. The description and the notes are what a reader of the roadmap (the panel, for one) shows for a change; the session report ignores them. Anything else in the file is ignored.
+- A line that quotes an instruction text says whether the text already exists and where the gap is: its position, its wording or its absence.
 - The current round is the first one with an unticked line.
 - At session start, after the active change, the hook prints the current round, `done/total`, and the state of each unticked change, read from disk:
 
