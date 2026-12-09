@@ -1,0 +1,2 @@
+git diff origin/main -- scripts/test-suite.mjs: prints nothing
+git diff origin/main --name-status (outside the change folder): M scripts/test-map.json; A plugins/openspec/hooks/test-map-documents.test.mjs (untracked until commit); no other *.test.mjs file
