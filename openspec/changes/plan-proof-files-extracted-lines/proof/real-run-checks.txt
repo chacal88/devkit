@@ -1,0 +1,6 @@
+probe passed (devkit-core path under <worktree>/plugins/core, agent listed): True
+reply starts "Outcome: planned": True -> Outcome: planned
+proof lines not empty: True
+a proof/ mention has extract and raw within 300 characters each side: True
+status lists only paths under openspec/changes/label-table/: True
+note: the fixture is a no-behaviour refactor so that skip_specs applies; the planner ran in the background and its reply is the last result event; no permission denial, no bypassPermissions.
