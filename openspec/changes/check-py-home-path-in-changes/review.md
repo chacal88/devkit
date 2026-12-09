@@ -43,3 +43,25 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: check-py-home-path-in-changes, round 2
+
+Path: agents · range `c535683d716a25c3376c13f3a5d54040ce7d433a..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | e6450af |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Only code-quality-reviewer ran in round 2; test-coverage-reviewer's approval at 35d3ec5 stays current, since only openspec/ files changed after it.
+
+## Next
+Ready to ship.
