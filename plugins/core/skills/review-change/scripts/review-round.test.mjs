@@ -1887,7 +1887,7 @@ const nitPrompt = (reviewer, sections) => {
 // Layer: writerPrompt of review-round.workflow.js. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
 test('review-round-outcomes-empty-verbatim AC-1 a writer prompt drops the verbatim block when sections hold only the summary', () => {
   const withText = nitPrompt(cq, 'Some section.');
-  for (const sections of ['### Summary\n- 2 findings; F1 is open', '## SUMMARY\n### Detail\nGone.\n', '']) {
+  for (const sections of ['### Summary\n- 2 findings; F1 is open', '## SUMMARY\n### Detail\nGone.\n', '', '\n\n### Summary\n- x', '  \n### Summary\n- x']) {
     const prompt = nitPrompt(cq, sections);
     const lines = prompt.split('\n');
     assert.ok(!prompt.includes('then this text, verbatim:'), JSON.stringify(sections));
