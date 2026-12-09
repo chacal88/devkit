@@ -37,22 +37,6 @@ const EXCLUDED = {
   'docs/coordination-design.md': 'read only by slow tests: change-loop-compozy, change-loop-declared-ends, change-loop-remote-state-budget, delivery-models-archive, project-loop-documents, roadmap-loop-followups, stage-models-spend',
 };
 
-// The documents the check reported on main before any map edit (measured at 110482ee; a test never reads git history).
-const REPORTED_AT_BASE = [
-  'docs/adr/0011-the-change-coordinator-is-the-owners-session.md',
-  'docs/adr/0012-the-reviews-check-follows-the-change-script.md',
-  'docs/adr/0013-the-roadmap-coordinator-is-the-owners-session.md',
-  'docs/adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md',
-  'docs/adr/0015-a-project-slice-is-a-change-delivered-in-one-pull-request.md',
-  'docs/adr/0016-stage-roles-write-their-own-files.md',
-  'docs/adr/0019-the-delivery-loop-tags-the-release-it-merged.md',
-  'docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md',
-  'docs/adr/0027-the-archive-check-lets-the-release-pin-lines-pass-unnamed.md',
-  'docs/adr/0046-train-head-gate.md',
-  'docs/compozy-kit.md',
-  'docs/coordination-design.md',
-];
-
 const ARGUMENT_FORM = /(['"])docs\1\s*,\s*(?:(['"])[^'"\n]+\2\s*,\s*)*(['"])[^'"\n]+\.md\3/g;
 const QUOTED = /(['"])([^'"\n]+)\1/g;
 
@@ -244,17 +228,6 @@ test('test-map-document-keys AC-1 AC-4 AC-5 T-10 every document a test reads in 
     { unkeyed, stale }, { unkeyed: [], stale: [] },
     `unkeyed: ${describe(unkeyed)}; stale: ${describe(stale)}: add an exact key to scripts/test-map.json listing the fast tests that read the document, else an EXCLUDED entry with its reason in ${THIS_FILE}`,
   );
-  assert.equal(REPORTED_AT_BASE.length, 12);
-  for (const path of REPORTED_AT_BASE) {
-    assert.ok(reads.has(path), `${path} is read by a test`);
-    assert.ok(Object.hasOwn(map.files, path) || Object.hasOwn(EXCLUDED, path), `${path} is an exact key or an EXCLUDED entry`);
-  }
-  const trainHeadGate = 'plugins/openspec/hooks/train-head-gate.test.mjs';
-  for (const path of ['docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md', 'docs/adr/0046-train-head-gate.md']) {
-    assert.deepEqual(map.files[path], [trainHeadGate], `${path} lists its one fast reader`);
-    assert.ok(reads.get(path)?.includes(trainHeadGate), `${trainHeadGate} reads ${path}`);
-  }
-  assert.deepEqual(Object.keys(EXCLUDED).sort(), REPORTED_AT_BASE.filter((path) => !path.includes('0022-') && !path.includes('0046-')).sort());
   for (const [path, reason] of Object.entries(EXCLUDED)) {
     assert.ok(typeof reason === 'string' && reason.length > 0, `${path} has a reason`);
   }

@@ -85,8 +85,8 @@ line or a CI pin, or writes an ADR: `release.md` carries the release (`packs: []
     neither fast nor slow and leaves the entry valid.
 - H-5 The exclusion constant `EXCLUDED`, an object from document path to reason, holding exactly the ten
   documents H-1 resolves by exclusion; each reason names the slow readers, for example
-  `'read only by slow tests: project-loop-documents'`. A second constant, `REPORTED_AT_BASE`, holds the
-  12 paths of H-1 (the measure at `110482ee`, held as a constant: a test never reads git history).
+  `'read only by slow tests: project-loop-documents'`. No constant holds the 12 paths of H-1: the
+  measure at `110482ee` is in `proof/red-base.txt`, and the permanent test checks the rule, not a snapshot.
 - H-6 The test file. First line `// node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs`;
   header comments naming the invariant (every document under `docs/` a test reads has an exact `files`
   key listing a test, or an entry of `EXCLUDED` with its reason, and no entry of `EXCLUDED` is stale),
@@ -120,17 +120,15 @@ line or a CI pin, or writes an ADR: `release.md` carries the release (`packs: []
   - T-10 (AC-1, AC-4, AC-5) the real repository: with `readTestMap(REPO_ROOT)` (no error), `suiteFiles(REPO_ROOT)`
     and `documentReads(REPO_ROOT)`, `documentKeyProblems` returns `{ unkeyed: [], stale: [] }`, its
     message naming each path with its reason and what to do (add an exact key listing the fast readers,
-    else an `EXCLUDED` entry with its reason); every path of `REPORTED_AT_BASE` is read and is either an
-    exact key or an `EXCLUDED` entry; the keys of ADR 0022 and ADR 0046 each deep-equal
-    `['plugins/openspec/hooks/train-head-gate.test.mjs']` and that test is among the document's readers;
-    `Object.keys(EXCLUDED)` deep-equals the ten paths of H-1, each reason a non-empty string; and
+    else an `EXCLUDED` entry with its reason); each reason of `EXCLUDED` is a non-empty string (no pin of the
+    exact entries or of the lists of the two keys, so a later exclusion or a second reader needs no edit here); and
     `docs/coordination-design.md` (read only in the argument form) is among the reads, so that form
     works on the real tree.
 - H-7 Red runs, by scratch edits under the slot, each restored after its run and each edited file's
   sha256 compared with the one taken before the edit (both in the proof file). T-10 asserts the
   `{ unkeyed: [], stale: [] }` step first. (a) Red first, the checker absent: the bodies of
   `documentReads` and `documentKeyProblems` replaced by returns of an empty map and of empty lists, the
-  file run alone: T-1 to T-8 and T-10 (its `REPORTED_AT_BASE` step) fail; T-9, all negatives, passes. (b) AC-3, the rule removed: in `documentKeyProblems` only (not in
+  file run alone: T-1 to T-8 and T-10 fail; T-9, all negatives, passes. (b) AC-3, the rule removed: in `documentKeyProblems` only (not in
   `documentReads`), the loop over the read documents that fills `unkeyed` skips every document (a
   `continue` as its first statement): T-1, T-2 and T-3 fail, every other case passes. (c) AC-5, the
   base: `EXCLUDED` emptied in the test file and the two keys of H-2 step 1 removed from
@@ -211,13 +209,13 @@ Optimistic 2 h, likely 3 h, pessimistic 5 h (the test file 1.5 h, the map 0.25 h
 | AC-4 | no entry is stale on the real tree | T-10 |
 | AC-5 | the 12 reported at the base are listed in the plan | H-1 table and `proposal.md` |
 | AC-5 | the 12 are what the test reports before the map edit | run 1.5 (c), `proof/red-base.txt` |
-| AC-5 | each ends keyed or excluded | T-10 (`REPORTED_AT_BASE` step, the two keys, the ten entries) |
+| AC-5 | each ends keyed or excluded | T-10 (the generic step; the 12 paths of the base are in `proof/red-base.txt`) |
 | AC-6 | `scripts/test-suite.mjs` and every other test untouched | task 1.6 (`proof/diff-check.txt`) |
 | AC-6 | the hub-links pin still passes | gate 1.9 (`test-suite.test.mjs` selected); run 1.3 runs only the new file |
 
 ## 1. The check and the map
 
-- [x] 1.1 Write `plugins/openspec/hooks/test-map-documents.test.mjs` as H-3 to H-6 state: `documentReads`, `documentKeyProblems`, the constants `THIS_FILE`, `NO_KEY`, `EMPTY_LIST`, `STALE_KEYED`, `STALE_UNREAD`, `STALE_FAST`, `EXCLUDED` (the ten documents of H-1) and `REPORTED_AT_BASE` (the 12), and the cases T-1 to T-10; check: `node --check plugins/openspec/hooks/test-map-documents.test.mjs` exits 0 and `git status --short` shows the file untracked (AC-1, AC-2, AC-4, AC-5).
+- [x] 1.1 Write `plugins/openspec/hooks/test-map-documents.test.mjs` as H-3 to H-6 state: `documentReads`, `documentKeyProblems`, the constants `THIS_FILE`, `NO_KEY`, `EMPTY_LIST`, `STALE_KEYED`, `STALE_UNREAD`, `STALE_FAST`, `EXCLUDED` (the ten documents of H-1), and the cases T-1 to T-10; check: `node --check plugins/openspec/hooks/test-map-documents.test.mjs` exits 0 and `git status --short` shows the file untracked (AC-1, AC-2, AC-4, AC-5).
 - [x] 1.2 Edit `scripts/test-map.json` as H-2 states (two document keys, the new test in two lists, nothing else); check: `python3 -c "import json;json.load(open('scripts/test-map.json'))"` exits 0 and `git diff --numstat origin/main -- scripts/test-map.json` shows 0 deleted lines (AC-1, AC-5).
 - [x] 1.3 Conductor: right after 1.2, run the new file alone under H-8, `node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs`: every case passes, saved as `proof/green-alone.txt` (conventions: a new test runs alone right after the map edit) (AC-1, AC-2, AC-4).
 - [x] 1.4 Conductor: red runs (a) and (b) of H-7, each with `node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs` under H-8, the file restored after each and its sha256 equal to the one before: (a) fails on the cases H-7 names, saved as `proof/red-first.txt`; (b) fails on T-1, T-2 and T-3 only, saved as `proof/mutation.txt` (AC-2, AC-3).
