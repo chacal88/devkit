@@ -1,9 +1,9 @@
-<!-- devkit-stage evidence result=passed attempt=3 commit=8fbd44eaa5af20d27fcec96fd8b1c6efd63c7d12 -->
-Commit: 8fbd44eaa5af20d27fcec96fd8b1c6efd63c7d12
+<!-- devkit-stage evidence result=passed attempt=4 commit=2f78b8e80c8c3f593f44ee3b1521ccbca0b37362 -->
+Commit: 2f78b8e80c8c3f593f44ee3b1521ccbca0b37362
 
 # Evidence
 
-Change: `train-head-output-extracted-lines`. The test runs of the gates were made earlier on this branch, with the machine's suite slot held by the coordinator; this verification ran no suite and no test file. It read the files under `proof/` (every number below is counted in them) and ran `python3 scripts/check.py` once (exit 0, `all checks passed`). `grep -rn /home/` over `proof/` prints nothing. The hand-off named no `trainHead`, so there is no `train head` row. Since attempt 2 the review fix was reverted and the base merged; the evidence gate row below is the run on that code (`proof/gate-4-own-files-after-revert-and-merge.txt`, which supersedes `proof/gate-2-own-files.txt` and `proof/gate-3-own-files-after-review-fix.txt`).
+Change: `train-head-output-extracted-lines`. The test runs of the gates were made earlier on this branch, with the machine's suite slot held by the coordinator; this verification ran no suite and no test file (the run after the second base merge is `proof/gate-5-own-files-after-base-merge-2.txt`, read file by file here: 62 `pass` lines, 4315 tests). It read the files under `proof/` (every number below is counted in them) and ran `python3 scripts/check.py` once (exit 0, `all checks passed`). `grep -rn /home/` over `proof/` prints nothing. The hand-off named no `trainHead`, so there is no `train head` row. Since attempt 2 the review fix was reverted and the base merged; the evidence gate row below is the run on that code (`proof/gate-4-own-files-after-revert-and-merge.txt`, which supersedes `proof/gate-2-own-files.txt` and `proof/gate-3-own-files-after-review-fix.txt`).
 
 ### Gates
 
@@ -11,6 +11,7 @@ Change: `train-head-output-extracted-lines`. The test runs of the gates were mad
 |---|---|---|
 | 1.9 | `node scripts/test-suite.mjs --own-files --direct` | pass: the phase gate, run before the review fix; 10 selected files (`review-round`, `git-seam`, `guard`, `refused-commit`, `status-line`, `test-suite`, `test-tmp`, `train-head-gate`, `train-head`, `unnumbered-adr-citations`), every file `pass`; `suite: 10 files, 979 tests, 979 pass, 0 fail, 85.8s, concurrency 3`, exit 0; the `selected` lines are in `proof/gate-1-own-files-direct.txt` |
 | 2.9 | `node scripts/test-suite.mjs --own-files` | pass: the evidence gate on the current code, after the revert and the base merge; 62 `selected` lines, none `FAIL` or `LEFT`; `suite: 62 files, 4307 tests, 4307 pass, 0 fail, 1177.8s, concurrency 3`, exit 0; the `selected` lines are in `proof/gate-4-own-files-after-revert-and-merge.txt` |
+| 2.9 | `node scripts/test-suite.mjs --own-files` | pass: the evidence gate run again after the second merge of `origin/main` (9b2e752c); 62 `selected` lines, 62 `pass` lines, none `FAIL` or `LEFT`; `suite: 62 files, 4315 tests, 4315 pass, 0 fail, 1158.5s, concurrency 3`, exit 0 as the run's caller reported; the `selected` lines are in `proof/gate-5-own-files-after-base-merge-2.txt`, which supersedes the row above and `proof/gate-4-own-files-after-revert-and-merge.txt`; `python3 scripts/check.py` ran again at this commit: exit 0, `all checks passed`; `grep -c /home/` over the file prints 0 |
 | 2.9 | `python3 scripts/check.py` | train: proven by the train record (the train command of `openspec/config.yaml` on `origin/main` has this part; this change does not edit the key; `proof/gate-4-own-files-after-revert-and-merge.txt` holds `all checks passed` and `check exit 0`, and this verification ran it again: exit 0, `all checks passed`) |
 | 2.9 | `openspec validate train-head-output-extracted-lines --type change --strict` | pass: `Change 'train-head-output-extracted-lines' is valid`, exit 0, in `proof/validate.txt`; `validate exit 0` in `proof/gate-4-own-files-after-revert-and-merge.txt` |
 | 2.1 | `claude plugin validate .` | pass: `Validation passed`, exit 0, in `proof/validate.txt` |
