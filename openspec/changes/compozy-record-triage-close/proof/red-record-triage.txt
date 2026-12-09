@@ -1,0 +1,14 @@
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="compozy-record-triage-close AC-" plugins/compozy/kit/scripts/loop-templates.test.mjs
+loadavg before: 1.80 1.87 1.80 3/2446 104690
+✖ compozy-driver-gaps AC-6 compozy-record-triage-close AC-2 devkit-change: record_triage passes the triage source with --source and never --close (one triage answer does not end the grill), and every new runtime value is shellQuoted (4.757462ms)
+✖ compozy-record-triage-close AC-1 devkit-change: no record-answer check passes --close; the change-coordinator closes the grill itself (3.74046ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ compozy-driver-gaps AC-6 compozy-record-triage-close AC-2 devkit-change: record_triage passes the triage source with --source and never --close (one triage answer does not end the grill), and every new runtime value is shellQuoted (4.757462ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ compozy-record-triage-close AC-1 devkit-change: no record-answer check passes --close; the change-coordinator closes the grill itself (3.74046ms)
+  AssertionError [ERR_ASSERTION]: record_triage
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.2s, concurrency 3
+exit 1

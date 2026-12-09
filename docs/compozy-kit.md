@@ -72,6 +72,14 @@ what is written is recorded with its source (`record-answer --source`), and one 
 whose triage failed, is asked to the owner. A node whose shape has no `outcome` field, the triage, takes
 the agent's report in the shape it names.
 
+The loop never passes `--close` to `record-answer`, in any of its record nodes. A grill turn returns one
+question, and a record node sees that one question and its verdict, not whether the grill has another
+one, so `--close` on the triage node would pass the requirements stage after the first answered question.
+The grill's role, the `change-coordinator` seat, ends the grill itself: when the owner answered the last
+question it sets the stage header of `requirements.md` to `passed` and returns an empty question.
+`--close` is the Claude Code session's call (`requirements-grill`, step 2b; the "Answering a grill"
+paragraph of [the OpenSpec flow](openspec-flow.md)).
+
 The default agent of the workspace is `change-coordinator`, the hands of the loops: it opens a change,
 runs one turn of the requirements grill, carries out the delivery and retro steps of the
 `ship-change` skill, and writes the review loop's files.
