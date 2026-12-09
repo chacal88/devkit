@@ -1,0 +1,8 @@
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^review-writer-prompt-by-file" plugins/core/skills/review-change/scripts/review-round.test.mjs
+✖ review-writer-prompt-by-file AC-1 cli stage1 with answerDir writes each job's prompt to its promptFile, byte for byte
+✖ review-writer-prompt-by-file AC-2 cli outcomes with answerDir writes each writer job's prompt to its promptFile, byte for byte
+✔ review-writer-prompt-by-file AC-3 without answerDir neither stage1 nor outcomes writes a file or gives a promptFile
+✖ review-writer-prompt-by-file AC-3 cli outcomes exits 3 for a relative, empty or non-text answerDir and creates nothing
+✖ review-writer-prompt-by-file AC-4 text the agents path hands each reviewer and writer its promptFile
+suite: 1 files, 5 tests, 1 pass, 4 fail, 0.6s, concurrency 3
+exit 1
