@@ -6,10 +6,12 @@
 //
 // From the change's checkout: the project's `devkit.delivery.train_head` command, run in a worktree at origin/<base> with the branch's
 // committed head joined. One JSON on stdout; the worktree is removed however the run ends. Exit 0 passed or not needed, 1 the command
-// failed, 2 the head conflicts, 3 error or usage, 128 + n interrupted. `--output` gets the command's whole output; when the command
-// never started and the answer is a conflict or an error (a usage error apart), it gets the JSON.
+// failed, 2 the head conflicts, 3 error or usage, 128 + n interrupted. `--output` gets the lines of the command's output that start
+// `selected`, `pass`, `suite:`, `FAIL` or `LEFT` (stdout and stderr each by whole lines, in the order they came), then one `key: value`
+// line each for result, exit, command, base, baseSha, branchHead and head; when the command never started and the answer is a conflict
+// or an error (a usage error apart), it gets the JSON.
 
-import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { constants, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,6 +26,8 @@ const SELF = fileURLToPath(import.meta.url);
 const RELEASE_MERGE = join(dirname(SELF), 'release-merge.mjs');
 const MAX_BUFFER = 256 * 1024 * 1024;
 const TAIL_LINES = 80;
+// The lines of the command's output that `--output` keeps: what `scripts/test-suite.mjs` prints at column 0 for its selection, its files and its total.
+const KEPT_LINE = /^(?:selected|pass|suite:|FAIL|LEFT)/;
 const SCRATCH_PREFIX = 'devkit-train-head-';
 const OWNER_FILE = 'owner.pid';
 const SIGNALS = ['SIGINT', 'SIGTERM', 'SIGHUP'];
@@ -164,10 +168,41 @@ function killGroup(pgid, signal) {
   try { process.kill(-pgid, signal); } catch (e) { if (e.code !== 'ESRCH') throw e; }
 }
 
+// The lines of one stream that `KEPT_LINE` matches, whole: `push` takes the stream's chunks, `end` its last line when no newline closed it.
+// Each kept line goes to `write` with its newline. The chunks may cut a line, or a character, anywhere.
+export function summaryLines(write) {
+  const decoder = new StringDecoder('utf8');
+  let carry = '';
+  const keep = (line) => { if (KEPT_LINE.test(line)) write(`${line}\n`); };
+  return {
+    push(chunk) {
+      const pieces = (carry + decoder.write(chunk)).split('\n');
+      carry = pieces.pop();
+      for (const line of pieces) keep(line);
+    },
+    end() {
+      const last = carry + decoder.end();
+      carry = '';
+      if (last !== '') keep(last);
+    },
+  };
+}
+
+// The result fields after the extracted lines of `output`: one `key: value` line each. A file that cannot be written leaves the answer as it is.
+function keepResult(output, report) {
+  const text = ['result', 'exit', 'command', 'base', 'baseSha', 'branchHead', 'head'].map((key) => `${key}: ${String(report[key])}\n`).join('');
+  try {
+    appendFileSync(output, text);
+  } catch (e) {
+    process.stderr.write(`train-head: cannot write the result to ${output}: ${e.message}\n`);
+  }
+}
+
 // `command` through the shell in `cwd`, in a process group of its own that `signals.stop` ends (SIGTERM, then SIGKILL once the grace
 // is over): { exit, signal, tail }, `exit` its code (null when a signal ended it), `signal` the signal that ended it (else null) and
-// `tail` the last lines of stdout and stderr as they came; `output`, when given, gets all of both. `progress.started` is set once
-// the shell is running.
+// `tail` the last lines of stdout and stderr as they came; `output`, when given,
+// gets the lines of both that `KEPT_LINE` matches, each stream by whole lines (`summaryLines`). `progress.started` is set once the
+// shell is running.
 async function runDeclared({ cwd, command, env, output, signals, progress }) {
   if (output) mkdirSync(dirname(output), { recursive: true });
   const file = output ? openSync(output, 'w') : null;
@@ -175,10 +210,13 @@ async function runDeclared({ cwd, command, env, output, signals, progress }) {
     return await new Promise((resolve, reject) => {
       const child = spawn('sh', ['-c', command], { cwd, env: cleanOf(env), detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
       let kept = '';
+      const summaries = [];
       for (const stream of [child.stdout, child.stderr]) {
         const decoder = new StringDecoder('utf8');
+        const summary = file === null ? null : summaryLines((text) => writeFileSync(file, text));
+        if (summary) summaries.push(summary);
         stream.on('data', (chunk) => {
-          if (file !== null) writeFileSync(file, chunk);
+          if (summary) summary.push(chunk);
           kept = lastLines(kept + decoder.write(chunk), TAIL_LINES + 1);
         });
       }
@@ -191,6 +229,13 @@ async function runDeclared({ cwd, command, env, output, signals, progress }) {
       child.on('error', reject);
       child.on('close', (exit, signal) => {
         clearTimeout(killer);
+        // Both streams ended before `close`: no chunk follows, so a last line with no newline is flushed now.
+        try {
+          for (const summary of summaries) summary.end();
+        } catch (e) {
+          reject(e);
+          return;
+        }
         resolve({ exit, signal, tail: lastLines(kept.replace(/\n+$/, ''), TAIL_LINES) });
       });
     });
@@ -250,10 +295,12 @@ async function onHead({ root, env, id, output, signals, progress, report }) {
   process.stderr.write(`train-head: running ${report.command} in ${report.worktree}\n`);
   const run = await runDeclared({ cwd: report.worktree, command: report.command, env, output, signals, progress });
   report.tail = run.tail;
-  if (signals.received) return interrupted();
+  // The command started: the file holds its extracted lines, and the fields of the run follow every end, before the worktree is removed.
+  const kept = (code) => { if (output) keepResult(output, report); return code; };
+  if (signals.received) return kept(interrupted());
   report.exit = run.exit;
-  if (run.signal) return end(3, 'error', { error: `the command was ended by ${run.signal}, a signal the step did not receive` });
-  return run.exit === 0 ? end(0, 'passed') : end(1, 'failed');
+  if (run.signal) return kept(end(3, 'error', { error: `the command was ended by ${run.signal}, a signal the step did not receive` }));
+  return kept(run.exit === 0 ? end(0, 'passed') : end(1, 'failed'));
 }
 
 // The step in the change's checkout `root`: { code, out }. `signals.received` is the signal that stops it, as its handler records it;
