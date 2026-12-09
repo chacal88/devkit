@@ -1,0 +1,6 @@
+✖ planner-preamble-ticks-only-edit AC-1 T1 change-planner and its copies say the plan files are not edited after the approval but for ticks (1.233083ms)
+ℹ pass 0
+ℹ fail 1
+✖ planner-preamble-ticks-only-edit AC-1 T1 change-planner and its copies say the plan files are not edited after the approval but for ticks (1.233083ms)
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 10
+exit 1

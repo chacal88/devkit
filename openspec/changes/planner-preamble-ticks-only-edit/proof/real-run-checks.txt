@@ -1,0 +1,7 @@
+probe passed (devkit-core path under <worktree>/plugins/core, agent listed): True
+reply starts "Outcome: planned": True -> Outcome: planned
+preamble not empty: True
+approv/tick window match (240 chars): True
+window also matches not edited|no edit|only|but for|except|other than: True
+status lists only paths under openspec/changes/label-kinds/: True
+note: the first fixture request added behaviour and the planner escalated (devkit-lite wants a new capability for it); the fixture request became a no-behaviour refactor (skip_specs) and the run was repeated; the planner ran in the background and its reply is the last result event; no permission denial, no bypassPermissions.
