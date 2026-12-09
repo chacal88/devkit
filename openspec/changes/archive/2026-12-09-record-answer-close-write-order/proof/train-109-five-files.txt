@@ -1,0 +1,4 @@
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs <the five files of train 109's red run: change-loop-post-merge, delivery-train-after, delivery-train-boarding, delivery-train-next, roadmap-loop-upfront-check> --concurrency=3 (head c3225748, fake git)
+load before: 1.72 3.29 3.23; after: 2.03 3.25 3.28
+suite: 5 files, 268 tests, 268 pass, 0 fail, 198.7s, concurrency 3
+exit 0
