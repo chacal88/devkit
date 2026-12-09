@@ -709,10 +709,6 @@ record. The verdict SHALL NOT depend on the folder the command runs in.
 - **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` does not read as a train record (its first line is not the train's header)
 - **THEN** the hook refuses it with a message saying that the file cannot be read and giving the reader's reason
 
-#### Scenario: The record reader cannot be loaded
-- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while the branch `train/3` holds `openspec/trains/3.md`, and `deliver-check.mjs` cannot be loaded beside `guard.mjs`
-- **THEN** the hook refuses it with a message saying that `deliver-check.mjs`, which reads the record, could not be loaded beside `guard.mjs`, and giving the load error, and the message does not name several active OpenSpec changes
-
 #### Scenario: A head that is no train
 - **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --head feat` or `gh pr create --head train/x` while two change folders are active on `main`
 - **THEN** the hook refuses it naming the several active OpenSpec changes, as before
