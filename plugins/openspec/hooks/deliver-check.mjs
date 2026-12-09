@@ -3791,7 +3791,12 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const branch = currentBranch(root, env);
   const selected = resolveChange(root, env, branch);
   const merge = ship === 'merge';
-  const delivery = deliveryOf(gh, root, id, { ship, branch, env, located, number: prNumber, mergeFields: merge || trainOn, ...(trainOn ? { trainSuite } : {}), ...(two ? { base: configuredBase } : {}) });
+  // refused-commit-auto-merge-pr-mode D-1: the refused commits are read before the change pull request, on every head the change phase judges,
+  // so that while one is held a pr-mode pull request is read with its auto-merge (`readAutoMerge`); after the merge a two-prs change judges its
+  // HEAD alone, so the read is narrowed below.
+  const refusedEarly = refusedCommits(root, ['HEAD', ...(two ? [`refs/heads/${id}-${testBranch}`] : [])]);
+  const readAutoMerge = (held) => merge || trainOn || (ship === 'pr' && held.length > 0);
+  const delivery = deliveryOf(gh, root, id, { ship, branch, env, located, number: prNumber, mergeFields: readAutoMerge(refusedEarly), ...(trainOn ? { trainSuite } : {}), ...(two ? { base: configuredBase } : {}) });
   const fetched = delivery.fetched;
   // The post-merge phase: the change is delivered, its own PR merged with every task ticked on the default
   // branch, or its folder already moved (design D4, field-fixes D-4).
@@ -3804,7 +3809,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     : null;
   // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
   // `two-prs` change before its merge the support branch too.
-  const refused = refusedCommits(root, ['HEAD', ...(two && !postMerge ? [`refs/heads/${id}-${testBranch}`] : [])]);
+  const refused = two && postMerge && refusedEarly.length ? refusedCommits(root, ['HEAD']) : refusedEarly;
   // The merge in progress in the checkout judged (merge-refused-commit-in-progress): a field of the state only while there is one.
   const merging = mergeInProgress(root);
   const common = {
@@ -3838,7 +3843,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     };
   };
   const prFacts = (f) => (f.pr
-    ? { number: f.pr.number, url: f.pr.url, state: f.pr.state, headRefOid: f.pr.headRefOid, mergeable: f.pr.mergeable ?? null, ...(merge || trainOn ? { autoMerge: f.pr.autoMergeRequest != null, mergeStateStatus: f.pr.mergeStateStatus ?? null, ...(trainOn ? { isDraft: f.pr.isDraft === true } : {}) } : {}) }
+    ? { number: f.pr.number, url: f.pr.url, state: f.pr.state, headRefOid: f.pr.headRefOid, mergeable: f.pr.mergeable ?? null, ...(readAutoMerge(refused) ? { autoMerge: f.pr.autoMergeRequest != null, mergeStateStatus: f.pr.mergeStateStatus ?? null, ...(trainOn ? { isDraft: f.pr.isDraft === true } : {}) } : {}) }
     : null);
 
   if (postMerge) {
