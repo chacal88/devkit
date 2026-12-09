@@ -1,0 +1,6 @@
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 10
+ℹ fail 1
+ℹ pass 1
+✔ planner-grep-checks-and-gate-rows AC-1 T1 change-planner and its copies say a grep check names or excludes the change's own new test names (1.62825ms)
+✖ planner-grep-checks-and-gate-rows AC-2 T2 change-planner and its copies say a gate names each part as its own literal command line (0.465875ms)
+exit 1
