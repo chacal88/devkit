@@ -33,7 +33,7 @@ function drainSlowly(command, args, env) {
   });
 }
 
-// Invariant (AC-4): a stdout write outside the helper, with an exit in the same line or the next, is what cuts an answer on a Mac.
+// Invariant (AC-4): `stdoutWrites` flags a line holding `process.stdout.write`, does not flag `answer(x, 1);`, and finds no such line in test-fixtures.mjs.
 test('fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on stdout outside the whole-write helper', () => {
   assert.equal(stdoutWrites('process.stdout.write(x); process.exit(0);').length, 1);
   assert.equal(stdoutWrites('process.stdout.write(x);\nprocess.exit(1);').length, 1);
@@ -41,16 +41,14 @@ test('fake-gh-writes-whole AC-4 no fixture script of test-fixtures.mjs writes on
   assert.deepEqual(stdoutWrites(MODULE), []);
 });
 
-// Invariant (AC-1): a `console.log(` beside an exit cuts an answer on a Mac as `process.stdout.write` does, so the scan flags it too.
-test('fixture-scripts-answer-forms AC-1 stdoutWrites flags console.log(', () => {
-  assert.equal(stdoutWrites('console.log(x);\nprocess.exit(0);').length, 1);
+// Invariant (fixture-scripts-answer-forms AC-1, fixture-scripts-stdout-forms-tidy AC-2): `stdoutWrites` flags a line holding `console.log(` or `process.stdout.end(`, whatever the other lines hold, and does not flag `answer(x, 1);`.
+test('fixture-scripts-stdout-forms-tidy AC-2 stdoutWrites flags a line holding console.log( or process.stdout.end(', async (t) => {
   assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
-});
-
-// Invariant (AC-1): a `process.stdout.end(` beside an exit cuts an answer on a Mac as `process.stdout.write` does, so the scan flags it too.
-test('fixture-scripts-answer-forms AC-1 stdoutWrites flags process.stdout.end(', () => {
-  assert.equal(stdoutWrites('process.stdout.end(x);\nprocess.exit(0);').length, 1);
-  assert.deepEqual(stdoutWrites('answer(x, 1);'), []);
+  for (const form of ['console.log(', 'process.stdout.end(']) {
+    await t.test(form, () => {
+      assert.equal(stdoutWrites(`${form}x);\nprocess.exit(0);`).length, 1, form);
+    });
+  }
 });
 
 // Invariant (AC-3): the loop is written once and every fixture script carries it.

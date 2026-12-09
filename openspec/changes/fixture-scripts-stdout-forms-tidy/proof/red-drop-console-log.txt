@@ -1,0 +1,5 @@
+mutation: console.log( dropped from stdoutForms
+failing subtest: ✖ fixture-scripts-stdout-forms-tidy AC-2 stdoutWrites flags a line holding console.log( or process.stdout.end(
+failing subtest: ✖ console.log(
+suite: 1 files, 11 tests, 9 pass, 2 fail, 2.3s, concurrency 3
+exit: 1
