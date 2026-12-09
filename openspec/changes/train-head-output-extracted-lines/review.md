@@ -48,3 +48,28 @@ None.
 
 ## Next
 Consensus deadlock after round 2: the owner decides.
+
+# Review: train-head-output-extracted-lines, round 1
+
+Path: agents · range `origin/main..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 8240912 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 8240912 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 8240912 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 8240912 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
