@@ -1,6 +1,6 @@
 {
   "name": "devkit-core",
-  "version": "0.20.15",
+  "version": "0.20.16",
   "description": "Stack-agnostic dev workflow: research, plan, implement, review, ship, debug and test.",
   "author": {
     "name": "kaue rodrigues dos santos",

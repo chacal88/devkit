@@ -3717,6 +3717,122 @@ test('guard-test-write-before-approval AC-3 guard: before the approval the adr-a
   }
 });
 
+// ---------------------------------------------------------------- guard-no-active-change-sibling-worktree: a checkout with no change looks at its siblings
+// Invariant (AC-1 to AC-4): in an opted-in checkout with no active change, a write to product code, a test file included, is refused while a sibling worktree's single
+// `devkit-lite` flow 3 change has no APPROVED approval.md, and allowed after it; no sibling, a sibling with another schema or flow, with no change or with several, a planning path and
+// the adr-author's decision record stay allowed. Layer: the guard (`siblingApprovalViolation` through guardEdit, judgeTarget and the patch branch). Suite: guard.
+const SIB = 'guard-no-active-change-sibling-worktree';
+// `other` has no change folder (only the tracked archive folder); `wt` holds `changes` (name -> files); `extra` is files put in `other`.
+function siblingWorld({ changes = { feat: lite3 }, config = 'schema: devkit-lite\n', sibling = true, extra = {} } = {}) {
+  const main = gitRepo({ config, files: { 'openspec/changes/archive/.gitkeep': '' } });
+  const other = join(main, '.claude', 'worktrees', 'other');
+  gitIn(main, 'worktree', 'add', '-q', other, '-b', 'other');
+  const wt = join(main, '.claude', 'worktrees', 'feat');
+  if (sibling) gitIn(main, 'worktree', 'add', '-q', wt, '-b', 'feat');
+  if (sibling) for (const [name, files] of Object.entries(changes)) put(wt, Object.fromEntries(Object.entries(files).map(([f, b]) => [`openspec/changes/${name}/${f}`, b])));
+  put(other, extra);
+  return { main, wt, other };
+}
+const SIB_PATHS = ['src/a.ts', 'plugins/x/flow-check.test.mjs'];
+const SIB_STATES = [
+  ['no approval.md', 'missing', lite3],
+  ['NEEDS-REVISION', 'NEEDS-REVISION', { ...lite3, 'approval.md': '# Plan approval: feat\n\n- Status: NEEDS-REVISION\n' }],
+];
+const SIB_WRITERS = [['the main session', ''], ['tdd-implementer', 'tdd-implementer'], ['e2e-tester', 'e2e-tester']];
+const sibRefusal = (status) => new RegExp(`change "feat" has no recorded plan approval \\(Status: ${status}\\)\\. Product code stays closed until the owner's approval is recorded in openspec/changes/feat/approval\\.md\\. Run: openspec status --change feat[^\\n]* in the sibling worktree \\S*/feat\\b`);
+
+for (const [state, status, files] of SIB_STATES) {
+  for (const [who, a] of SIB_WRITERS) {
+    test(`${SIB} AC-1 refused: ${state}, written by ${who}`, () => {
+      const { other } = siblingWorld({ changes: { feat: files } });
+      for (const path of SIB_PATHS) {
+        const r = editAt(other, join(other, path), a);
+        assert.equal(r.code, 2, `${who}: ${path}`);
+        assert.match(r.err, sibRefusal(status), `${who}: ${path}`);
+      }
+    });
+  }
+}
+
+test(`${SIB} AC-1 refused: a shell redirect`, () => {
+  const { other } = siblingWorld();
+  for (const path of SIB_PATHS) {
+    const r = bashAt(other, `cat > ${join(other, path)} <<'EOF'\nx\nEOF`);
+    assert.equal(r.code, 2, path);
+    assert.match(r.err, sibRefusal('missing'), path);
+  }
+});
+
+test(`${SIB} AC-1 refused: an unreadable patch`, () => {
+  const { other } = siblingWorld();
+  const r = bashAt(other, 'patch -p1 < missing.diff');
+  assert.equal(r.code, 2);
+  assert.match(r.err, /patch: the guard cannot read the files this patch writes/);
+  assert.match(r.err, sibRefusal('missing'));
+});
+
+test(`${SIB} AC-2 allowed after approval`, () => {
+  const { wt, other } = siblingWorld();
+  put(wt, { 'openspec/changes/feat/approval.md': liteApproved['approval.md'] });
+  for (const [who, a] of SIB_WRITERS) {
+    for (const path of SIB_PATHS) assert.equal(editAt(other, join(other, path), a).code, 0, `${who}: ${path}`);
+  }
+  assert.equal(bashAt(other, `cat > ${join(other, 'src/a.ts')} <<'EOF'\nx\nEOF`).code, 0, 'a shell redirect');
+});
+
+test(`${SIB} AC-3 allowed: no sibling`, () => {
+  const { other } = siblingWorld({ sibling: false });
+  assert.equal(editAt(other, join(other, 'src/a.ts')).code, 0);
+});
+
+test(`${SIB} AC-3 allowed: a devkit sibling`, () => {
+  const { other } = siblingWorld({ changes: { feat: devkit } });
+  assert.equal(editAt(other, join(other, 'src/a.ts')).code, 0);
+});
+
+test(`${SIB} AC-3 allowed: a sibling with no change`, () => {
+  const { other } = siblingWorld({ changes: {} });
+  assert.equal(editAt(other, join(other, 'src/a.ts')).code, 0);
+});
+
+test(`${SIB} AC-3 allowed: a sibling on flow 2`, () => {
+  const { other } = siblingWorld({ changes: { feat: { '.openspec.yaml': 'schema: devkit-lite\nskip_specs: true\nx-devkit-flow: 2\n' } } });
+  assert.equal(editAt(other, join(other, 'src/a.ts')).code, 0);
+});
+
+test(`${SIB} AC-3 allowed: a sibling with two changes`, () => {
+  const { other } = siblingWorld({ changes: { alpha: lite3, beta: lite3 } });
+  assert.equal(editAt(other, join(other, 'src/a.ts')).code, 0);
+});
+
+test(`${SIB} AC-3 allowed: planning paths`, () => {
+  const { other } = siblingWorld();
+  assert.equal(editAt(other, join(other, 'openspec/changes/x/tasks.md')).code, 0);
+  assert.equal(editAt(other, join(other, '.claude/x.md')).code, 0);
+});
+
+test(`${SIB} AC-3 allowed: the adr-author's record`, () => {
+  const { other } = siblingWorld();
+  assert.equal(editAt(other, join(other, 'docs/adr/0001-x.md'), 'adr-author').code, 0);
+});
+
+test(`${SIB} AC-3 allowed: own change approved beside an unapproved sibling`, () => {
+  const { other } = siblingWorld({ extra: { 'openspec/changes/mine/.openspec.yaml': lite3['.openspec.yaml'], 'openspec/changes/mine/approval.md': liteApproved['approval.md'] } });
+  assert.equal(editAt(other, join(other, 'src/a.ts')).code, 0);
+});
+
+test(`${SIB} AC-4 siblingApprovalViolation is exported and refuses code`, () => {
+  assert.equal(typeof GUARD.siblingApprovalViolation, 'function');
+  const { other } = siblingWorld();
+  assert.match(GUARD.siblingApprovalViolation(other, { kind: 'code' }, '', 'src/a.ts'), sibRefusal('missing'));
+});
+
+test(`${SIB} AC-4 siblingApprovalViolation returns null for a path outside code`, () => {
+  assert.equal(typeof GUARD.siblingApprovalViolation, 'function');
+  const { other } = siblingWorld();
+  assert.equal(GUARD.siblingApprovalViolation(other, { kind: 'planning' }, '', 'openspec/x.md'), null);
+});
+
 // train-pr-typed-and-roadmap-line: the owner's roadmap-line pull request (a head that differs from the base only by roadmap files) is judged by that, not by the active changes' reviews.
 // Invariant: the head's changed files are all `isRoadmapFile`; an empty diff, any other file, an unreadable comparison or a head that does not exist keep today's judgement. Layer: guard hook, `gh pr create`.
 function roadmapBranchWith(root, name, files, { origin = true } = {}) {

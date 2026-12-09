@@ -1,0 +1,9 @@
+ok 43 - train-head-gate H11 an error after the command ran leaves the command's output in --output
+# H11 an error after the command ran does not hold as root: a folder of mode 0500 does not stop root
+# tests 47
+# pass 47
+# fail 0
+# skipped 0
+H25 diagnostic lines: 0
+SKIP lines: 0
+exit: 0
