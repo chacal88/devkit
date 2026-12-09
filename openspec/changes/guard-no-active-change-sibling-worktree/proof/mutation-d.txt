@@ -1,0 +1,16 @@
+mutation d
+ℹ tests 19
+ℹ pass 7
+ℹ fail 12
+✖ guard-no-active-change-sibling-worktree AC-1 refused: NEEDS-REVISION, written by e2e-tester
+✖ guard-no-active-change-sibling-worktree AC-1 refused: NEEDS-REVISION, written by tdd-implementer
+✖ guard-no-active-change-sibling-worktree AC-1 refused: NEEDS-REVISION, written by the main session
+✖ guard-no-active-change-sibling-worktree AC-1 refused: a shell redirect
+✖ guard-no-active-change-sibling-worktree AC-1 refused: an unreadable patch
+✖ guard-no-active-change-sibling-worktree AC-1 refused: no approval.md, written by e2e-tester
+✖ guard-no-active-change-sibling-worktree AC-1 refused: no approval.md, written by tdd-implementer
+✖ guard-no-active-change-sibling-worktree AC-1 refused: no approval.md, written by the main session
+✖ guard-no-active-change-sibling-worktree AC-2 allowed after approval
+✖ guard-no-active-change-sibling-worktree AC-3 allowed: a devkit sibling
+✖ guard-no-active-change-sibling-worktree AC-3 allowed: a sibling on flow 2
+✖ guard-no-active-change-sibling-worktree AC-4 siblingApprovalViolation is exported and refuses code
