@@ -861,15 +861,20 @@ test('suite-tmpdir-nested-root AC-1 T-1 the nested need equals what the file\'s 
   assert.equal(suiteScript.nestedTmpLimit(101), 11);
 });
 
-// Invariant: the nested limit is in bytes and inclusive: 12 bytes fit, 13 do not, a non-ASCII byte counts as its bytes.
+// Invariant: the nested limit is in bytes and inclusive: the limit's bytes fit, one more does not, a non-ASCII byte counts as its bytes;
+// one file gives the literal 12, any other count follows `nestedTmpLimit(fileCount)`, so the test does not pin the suite's own file count.
 // Layer: scripts/test-suite.mjs#nestedRunRootFits. Suite: test-suite.test.mjs.
-test('suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts', () => {
-  for (const fileCount of [1, suiteFiles(REPO_ROOT).length]) {
-    assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(11), fileCount), true, `11 characters, ${fileCount} files`);
-    assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(12), fileCount), false, `12 characters, ${fileCount} files`);
-    assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(9), fileCount), true, `12 bytes, ${fileCount} files`);
-    assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(10), fileCount), false, `13 bytes, ${fileCount} files`);
-  }
+test('suite-tmpdir-nested-root AC-1 T-2 the limit\'s bytes fit, one more does not, a non-ASCII byte counts', () => {
+  assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(11), 1), true, '12 bytes, 1 file');
+  assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(12), 1), false, '13 bytes, 1 file');
+  assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(9), 1), true, '12 bytes with a non-ASCII byte, 1 file');
+  assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(10), 1), false, '13 bytes with a non-ASCII byte, 1 file');
+  const fileCount = suiteFiles(REPO_ROOT).length;
+  const limit = suiteScript.nestedTmpLimit(fileCount);
+  assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(limit - 1), fileCount), true, `${limit} bytes, ${fileCount} files`);
+  assert.equal(suiteScript.nestedRunRootFits('/' + 'a'.repeat(limit), fileCount), false, `${limit + 1} bytes, ${fileCount} files`);
+  assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(limit - 3), fileCount), true, `${limit} bytes with a non-ASCII byte, ${fileCount} files`);
+  assert.equal(suiteScript.nestedRunRootFits('/é' + 'a'.repeat(limit - 2), fileCount), false, `${limit + 1} bytes with a non-ASCII byte, ${fileCount} files`);
 });
 
 // Invariant: the warning is one line naming the folder, its bytes, the limit and "shorten TMPDIR", printed only for a long folder
@@ -2512,7 +2517,7 @@ test('fast-suite AC-3 a spawned --own-files --direct run prints the tier and run
 // ---------------------------------------------------------------- fast-suite: the direct entries (D-15)
 // Invariant: the map's `direct` key gives each hook script the test files written for it (D-15's table, as
 // openspec/changes/fast-suite/proof/direct-entries.txt confirms it, less the exceptions it reports), each of the six hubs of D-8 has one,
-// and every hook script has a decision: a direct entry or a reason for none; and the devkit template's entry (test-map-named-roadmaps).
+// and every hook script has a decision: a direct entry or a reason for none; and the devkit template's entry (test-map-named-roadmaps) and scripts/check.py's (check-py-home-path-in-changes).
 // Layer: the data of scripts/test-map.json. Suite: test-suite.
 
 // The devkit template and the suite tests that read it from the checkout (test-map-named-roadmaps, H-1); T-0 below and T-1 read them.
@@ -2561,8 +2566,8 @@ const DIRECT_ENTRIES = {
 const NO_DIRECT = {
   'test-tmp.mjs': 'a shared helper (S3) with no files key',
 };
-// The direct entries of keys outside the hooks folder, each by its full path.
-const OTHER_DIRECT_ENTRIES = { [TEMPLATE]: TEMPLATE_READERS };
+// The direct entries of keys outside the hooks folder, each by its full path: the devkit template, and scripts/check.py (check-py-home-path-in-changes).
+const OTHER_DIRECT_ENTRIES = { [TEMPLATE]: TEMPLATE_READERS, 'scripts/check.py': [`${HOOKS}/check-home-path${TEST_EXT}`] };
 
 test('fast-suite AC-8 the repository\'s map gives each hook script its direct entry', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);

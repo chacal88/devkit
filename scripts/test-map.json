@@ -158,8 +158,14 @@
     "docs/adr/0021-a-roadmap-run-opens-every-change-at-its-start.md": [
       "plugins/openspec/hooks/guard.test.mjs"
     ],
+    "docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md": [
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
+    ],
     "docs/adr/0026-the-devkit-test-suite-runs-by-file-in-parallel.md": [
       "plugins/openspec/hooks/guard.test.mjs"
+    ],
+    "docs/adr/0046-train-head-gate.md": [
+      "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],
     "docs/adr/0048-push-after-refused-commit.md": [
       "plugins/openspec/hooks/refused-commit.test.mjs"
@@ -1898,6 +1904,7 @@
       "plugins/openspec/hooks/test-map-skills.test.mjs"
     ],
     "scripts/check.py": [
+      "plugins/openspec/hooks/check-home-path.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-items.test.mjs",
       "plugins/openspec/hooks/delivery-train-after-citations.test.mjs",
@@ -1983,6 +1990,7 @@
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "scripts/test-map.json": [
+      "plugins/openspec/hooks/test-map-documents.test.mjs",
       "plugins/openspec/hooks/test-map-skills.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
@@ -2007,6 +2015,7 @@
       "plugins/openspec/hooks/delivery-train-depart.test.mjs",
       "plugins/openspec/hooks/delivery-train-next.test.mjs",
       "plugins/openspec/hooks/git-fake.test.mjs",
+      "plugins/openspec/hooks/test-map-documents.test.mjs",
       "plugins/openspec/hooks/test-map-skills.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/test-tmp.test.mjs"
@@ -2151,6 +2160,9 @@
       "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/skills/devkit/scripts/github-setup.test.mjs",
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
+    ],
+    "scripts/check.py": [
+      "plugins/openspec/hooks/check-home-path.test.mjs"
     ]
   }
 }

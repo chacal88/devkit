@@ -1,0 +1,37 @@
+selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md, plugins/core/agents/change-planner.md
+selected plugins/compozy/kit/scripts/install-kit.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/compozy/kit/scripts/loop-templates.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/core/agents/change-planner.md
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/core/agents/change-planner.md
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/core/agents/change-planner.md
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/core/agents/change-planner.md, plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md, plugins/core/agents/change-planner.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md, plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md, plugins/core/agents/change-planner.md
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md, plugins/core/agents/change-planner.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md, plugins/core/agents/change-planner.md, plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/deliver-check-records.test.mjs
+selected plugins/openspec/hooks/validate-type.test.mjs by plugins/core/agents/change-planner.md
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+suite: 35 files, 2193 tests, 2189 pass, 0 fail, 177.7s, concurrency 10
+exit 0

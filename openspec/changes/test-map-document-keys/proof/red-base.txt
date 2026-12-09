@@ -1,0 +1,9 @@
+# command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs --test-name-pattern=T-10 plugins/openspec/hooks/test-map-documents.test.mjs (scratch: EXCLUDED emptied, two keys removed; restored, sha256 equal)
+# uptime: 22:3x load about 6 (slot held)
+# exit 1; T-10 names the 12 paths, each no exact key of files
+=== plugins/openspec/hooks/test-map-documents.test.mjs
+✖ test-map-document-keys AC-1 AC-4 AC-5 T-10 every document a test reads in the repository is keyed or excluded, and no exclusion is stale (58.71ms)
+=== plugins/openspec/hooks/test-map-documents.test.mjs: FAIL 0.1s
+FAIL 0.1s plugins/openspec/hooks/test-map-documents.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 10
+unkeyed: docs/adr/0011-the-change-coordinator-is-the-owners-session.md (no exact key of files); docs/adr/0012-the-reviews-check-follows-the-change-script.md (no exact key of files); docs/adr/0013-the-roadmap-coordinator-is-the-owners-session.md (no exact key of files); docs/adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md (no exact key of files); docs/adr/0015-a-project-slice-is-a-change-delivered-in-one-pull-request.md (no exact key of files); docs/adr/0016-stage-roles-write-their-own-files.md (no exact key of files); docs/adr/0019-the-delivery-loop-tags-the-release-it-merged.md (no exact key of files); docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md (no exact key of files); docs/adr/0027-the-archive-check-lets-the-release-pin-lines-pass-unnamed.md (no exact key of files); docs/adr/0046-train-head-gate.md (no exact key of files); docs/compozy-kit.md (no exact key of files); docs/coordination-design.md (no exact key of files); stale: : add an exact key to scripts/test-map.json listing the fast tests that read the document, else an EXCLUDED entry with its reason in plugins/openspec/hooks/test-map-documents.test.mjs

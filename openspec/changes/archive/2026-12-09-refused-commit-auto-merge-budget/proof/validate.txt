@@ -1,0 +1,9 @@
+$ openspec validate refused-commit-auto-merge-budget --type change --strict
+Change 'refused-commit-auto-merge-budget' is valid
+exit=0
+$ claude plugin validate .
+Validation passed
+exit=0
+$ python3 scripts/gen-catalog.py --check
+(no output)
+exit=0

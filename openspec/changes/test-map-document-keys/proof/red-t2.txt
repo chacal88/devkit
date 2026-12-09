@@ -1,0 +1,7 @@
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="^suite-tmpdir-nested-root"
+scratch: the T-2 edit of 97489d5e reverted in plugins/openspec/hooks/test-suite.test.mjs alone; exit 1
+✖ suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts
+✖ suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts
+  AssertionError [ERR_ASSERTION]: 11 characters, 101 files
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.4s, concurrency 10
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.4s, concurrency 10

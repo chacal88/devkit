@@ -1,0 +1,21 @@
+# node scripts/test-suite.mjs --own-files --direct --concurrency=3 at 896832e61ba0ce6e5da0dd5648d3b936de1deafd (working tree with the phase-2 changes)
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/release-merge.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/release-merge.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/release-merge.mjs, plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/release-merge.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/release-merge.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs, plugins/openspec/hooks/train-loop.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/delivery-train-after-citations.test.mjs, plugins/openspec/hooks/release-merge.test.mjs, plugins/openspec/hooks/train-head.test.mjs
+suite: 18 files, 1413 tests, 1413 pass, 0 fail, 279.7s, concurrency 3
+# exit 0

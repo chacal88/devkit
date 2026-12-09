@@ -1,0 +1,39 @@
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/train-head.mjs
+selected plugins/openspec/hooks/train-head.test.mjs by plugins/openspec/hooks/train-head.mjs, plugins/openspec/hooks/train-head.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/train-head.test.mjs
+pass 12.5s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 85.0s plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+pass 66.5s plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+pass 66.1s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 18.0s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 89.3s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+pass 71.3s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 89.7s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 1.0s plugins/openspec/hooks/git-seam.test.mjs
+pass 90.5s plugins/openspec/hooks/guard.test.mjs
+pass 5.6s plugins/openspec/hooks/refused-commit.test.mjs
+pass 16.0s plugins/openspec/hooks/status-line.test.mjs
+pass 45.8s plugins/openspec/hooks/test-suite.test.mjs
+pass 1.0s plugins/openspec/hooks/test-tmp.test.mjs
+pass 4.5s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 54.3s plugins/openspec/hooks/train-head.test.mjs
+pass 0.5s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+suite: 17 files, 1291 tests, 1291 pass, 0 fail, 248.1s, concurrency 3
+exit 0
+all checks passed
+check exit 0
+validate exit 0

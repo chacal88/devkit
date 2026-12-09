@@ -179,3 +179,32 @@ finding that names the rule.
 #### Scenario: A plan with no ordering rule
 - **WHEN** a plan states no rule about which of two outcomes wins
 - **THEN** this check raises no finding
+
+### Requirement: The plan's tasks preamble allows only ticks after the approval
+In OpenSpec mode the planner SHALL write in the preamble of `tasks.md` (the lines before its first
+section) that the plan files, `tasks.md` included, are not edited after the plan approval but for
+ticks: each task's box is ticked in `tasks.md` when the task is done, the loop reads the ticks there,
+and a tick does not make the approval stale, while any other edit of a plan file does. The planner's
+text and its generated CompozyOS copies SHALL say so.
+
+#### Scenario: A planner writes the tasks of an OpenSpec change
+- **WHEN** the planner writes `tasks.md` for a change under `openspec/changes/<id>/`
+- **THEN** the lines before the first section of that `tasks.md` say that after the plan approval the plan files are edited only by ticks, and that a tick does not make the approval stale
+
+#### Scenario: The generated copies carry the rule
+- **WHEN** the CompozyOS agents are generated from the planner's text
+- **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text
+
+### Requirement: The plan keeps a gate's extracted lines under proof
+The planner SHALL write, in each task of `tasks.md` that saves a gate's output under `proof/`, that the
+saved file keeps the extracted lines only (the `selected` lines, the `suite:` line, the exit line), never
+the raw log, since a raw log carries paths and names the repository should not publish. The planner's text and its generated CompozyOS copies SHALL
+say so.
+
+#### Scenario: A plan whose gate saves its output
+- **WHEN** the planner writes `tasks.md` for a change whose plan has a task that saves a gate's or a test run's output under `proof/`
+- **THEN** that `tasks.md` says, at that `proof/` mention, that the saved file keeps the extracted lines only and never the raw log
+
+#### Scenario: The generated copies carry the rule
+- **WHEN** the CompozyOS agents are generated from the planner's text
+- **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text

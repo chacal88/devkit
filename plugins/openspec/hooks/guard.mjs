@@ -823,6 +823,30 @@ function liteApprovalViolation(root, name) {
   return `change "${name}" has no recorded plan approval (Status: ${status || 'missing'}). Product code stays closed until the owner's approval is recorded in openspec/changes/${name}/approval.md. Run: openspec status --change ${name}`;
 }
 
+// A checkout with no active change (an app-made worktree beside the change's own) asks its sibling worktrees: product code stays closed there while a sibling's single
+// `devkit-lite` change on flow 3 has no approved approval.md. The approval is read by `liteApprovalViolation`, the reader above; `c` is the classification of the target
+// (`rel`: its path under `root`). A listing that fails, a sibling with no change or with several, and any path but `code` read null; the ADR author's records stay open as in a change.
+export function siblingApprovalViolation(root, c, actor, rel) {
+  if (c.kind !== 'code') return null;
+  if (actor === 'adr-author' && isDecisionRecord(rel)) return null;
+  const real = (p) => { try { return realpathSync(p); } catch { return p; } };
+  let listing;
+  try { listing = execGit(['-C', root, 'worktree', 'list', '--porcelain'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
+  for (const block of listing.split(/\n\s*\n/)) {
+    const lines = block.split('\n');
+    const path = lines.find((l) => l.startsWith('worktree '))?.slice('worktree '.length);
+    if (!path || lines.some((l) => l === 'bare' || l.startsWith('prunable'))) continue;
+    if (real(path) === real(root) || !existsSync(join(path, 'openspec', 'changes'))) continue;
+    try {
+      const ch = resolveChange(path, {}, gitBranch(path));
+      if (!ch || ch.ambiguous) continue;
+      const why = liteApprovalViolation(path, ch.name);
+      if (why) return `${why} The change is in the sibling worktree ${path}.`;
+    } catch { /* a sibling the guard cannot read is no sibling (ADR 0011) */ }
+  }
+  return null;
+}
+
 // Why `actor` may not write `file` now, or null.
 function writeViolation(root, ch, actor, file) {
   return violationFor(root, ch, actor, classify(root, ch.name, file), relative(root, resolve(root, file)));
@@ -1927,7 +1951,11 @@ function guardEdit(input) {
     if (why) block(why);
   }
   const ch = resolveChange(root);
-  if (!ch) return;
+  if (!ch) {
+    const sibling = siblingApprovalViolation(root, classify(root, null, file), role(input), relative(root, resolve(root, file)));
+    if (sibling) block(sibling);
+    return;
+  }
   if (ch.ambiguous) {
     const c = classify(root, null, file);
     if (c.kind === 'code') block(`several active OpenSpec changes (${ch.ambiguous.join(', ')}). Name the branch after the change you are implementing, or start Claude Code with DEVKIT_CHANGE=<name>.`);
@@ -1975,7 +2003,11 @@ function guardBash(input) {
       if (a) block(`${prefix}${a} ${SHELL}`);
     }
     const ch = root && optedIn(root) && changeAt(root);
-    if (!ch) return;
+    if (!ch) {
+      const sibling = root && optedIn(root) ? siblingApprovalViolation(root, classify(root, null, t), role(input), relative(root, resolve(root, t))) : null;
+      if (sibling) block(`${prefix}${sibling} ${SHELL}`);
+      return;
+    }
     if (ch.ambiguous) {
       // Only the approval record is judged without a single active change.
       const c = classify(root, null, t);
@@ -1997,7 +2029,11 @@ function guardBash(input) {
     inRun ??= mainInRun(input) ?? '';
     if (inRun) block(`${UNREADABLE} (${p.unreadable}). ${runCodeReason(inRun)}. ${SHELL}`);
     const ch = changeAt(root);
-    if (!ch) continue;
+    if (!ch) {
+      const sibling = siblingApprovalViolation(root, { kind: 'code' }, role(input), 'the files this patch writes');
+      if (sibling) block(`${UNREADABLE} (${p.unreadable}): ${sibling} ${SHELL}`);
+      continue;
+    }
     if (ch.ambiguous) block(`${UNREADABLE} (${p.unreadable}). several active OpenSpec changes (${ch.ambiguous.join(', ')}). Name the branch after the change you are implementing, or start Claude Code with DEVKIT_CHANGE=<name>. ${SHELL}`);
     const v = violationFor(root, ch, role(input), { kind: 'code' }, 'the files this patch writes');
     if (v) block(`${UNREADABLE} (${p.unreadable}): ${v} Write the diff to a file and pass it with -i, or edit with the Edit tool. ${SHELL}`);

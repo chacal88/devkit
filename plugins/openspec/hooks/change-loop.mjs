@@ -1145,7 +1145,7 @@ const rejoinBrief = (detail) => {
 
 // The brief of `fix-train-head` (train-head-gate D-7): the change fails on its simulated train head, by a red run of the declared command or by a conflict with the base.
 const trainHeadBrief = (detail, id) => {
-  const record = `the step's output is in openspec/changes/${id}/proof/train-head.txt and its \`train head\` row in openspec/changes/${id}/evidence.md`;
+  const record = `the step's summary lines and result fields are in openspec/changes/${id}/proof/train-head.txt (its failure detail is the \`tail\` of the step's JSON answer) and its \`train head\` row in openspec/changes/${id}/evidence.md`;
   const merge = `merge origin/${detail.base} into the branch with \`node release-merge.mjs --base ${detail.base}\` when only release files conflict, else with \`git merge origin/${detail.base}\``;
   return `${detail.why === 'red'
     ? `the declared command \`${detail.command}\` fails on the simulated train head (origin/${detail.base} with this branch joined as the train joins it; the join numbers the change's ADR and rewrites its citations); `
@@ -1161,6 +1161,10 @@ const detailOf = (next) => {
   const { actor, agent, askable, blockedState, ...rest } = next; // eslint-disable-line no-unused-vars
   return rest;
 };
+// refused-commit-auto-merge-budget D-1: the one action the token budget's hold lets through at the cap: the session step that turns
+// off the auto-merge of a pull request while a refused commit is held (refused-commit-auto-merge-on D-3), so GitHub merges nothing while
+// the run waits. Every other hand-off and session step is held as before.
+export const passesBudgetHold = (action) => action?.kind === 'session' && action.step === 'disable-auto-merge' && action.detail?.why === 'refused-commit';
 
 // helper-conductor D-37 (b): whether a task's text names a check that reads a commit or a range ending at HEAD, which the implementer
 // (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
@@ -1394,10 +1398,11 @@ export function decide(facts) {
     return action;
   };
   // The token budget (change-budget D-4): at or above the cap, a hand-off or a session step becomes an end waiting for the owner,
-  // after `guard`, so a no-progress or not-delivered end still comes first. A spend that could not be read holds nothing.
+  // after `guard`, so a no-progress or not-delivered end still comes first. The one exception is the session step `disable-auto-merge`
+  // of a held refused commit (`passesBudgetHold`, refused-commit-auto-merge-budget D-1). A spend that could not be read holds nothing.
   const hold = (action) => {
     const b = facts.budget;
-    if (!b || b.spent === null || b.spent < b.cap || (action.kind !== 'agent' && action.kind !== 'session')) return action;
+    if (!b || b.spent === null || b.spent < b.cap || (action.kind !== 'agent' && action.kind !== 'session') || passesBudgetHold(action)) return action;
     return waiting('waiting-for-owner', 'waiting-budget', action.stage, { spent: b.spent, cap: b.cap, file: b.file },
       { held: { kind: action.kind, stage: action.stage, step: action.step ?? null, agent: action.agent ?? null } });
   };
@@ -3443,21 +3448,30 @@ export function closeRequirementsHeader(text, commit) {
 }
 
 // With `close` (--gate grill only) the answer also closes the grill: the requirements.md header goes from pending to passed before the answer is recorded.
-export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh } = {}) {
+// When the run record cannot be written, the text requirements.md held is written back and the record's error is rethrown.
+export function recordAnswer(cwd, id, { gate, answer, question, source, close = false, lang, env, openspec, gh, write = writeFileSync } = {}) {
   if (!Object.hasOwn(GATE_VIEW, gate)) throw new LoopUsageError(`record-answer needs --gate ${Object.keys(GATE_VIEW).join(', ')}`);
   if (!String(answer ?? '').trim()) throw new LoopUsageError('record-answer needs --answer');
   if (String(source ?? '') !== '' && gate !== 'grill') throw new LoopUsageError('record-answer takes --source only with --gate grill');
   if (close && gate !== 'grill') throw new LoopUsageError('record-answer takes --close only with --gate grill');
   const st = stateFor(cwd, id, GATE_VIEW[gate], { env, lang, openspec, gh });
   let done = null;
+  let file;
+  let current;
   if (close) {
-    const file = join(changeFolder(st.action, id), 'requirements.md');
-    let current;
+    file = join(changeFolder(st.action, id), 'requirements.md');
     try { current = readFileSync(file, 'utf8'); } catch { throw refusal('requirements.md cannot be read'); }
     done = closeRequirementsHeader(current, headOf(st.action.root));
-    if (done.closed) writeFileSync(file, done.text);
+    if (done.closed) write(file, done.text);
   }
-  updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
+  try {
+    updateRunRecord(st.file, (record) => applyAnswer(record, gate, { answer: String(answer), question: String(question ?? ''), source: String(source ?? ''), at: now() }));
+  } catch (e) {
+    if (done?.closed) {
+      try { write(file, current); } catch { /* the record's error explains the failure: it is the one rethrown below */ }
+    }
+    throw e;
+  }
   return { version: 1, change: id, recorded: gate, ...(done ? { closed: done.closed } : {}) };
 }
 
