@@ -190,7 +190,7 @@ No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no
 - [x] train-head-chmod-tests-root-guard (after: train-head-h25-root-skip) — declared by the retro of train-head-h25-root-skip (2026-12-08): H11 of `train-head.test.mjs` and the locked-folder step test rely on `chmod 500` blocking deletion, which does not hold for root; each guards itself the way H25 does, with an early return as root and a `t.diagnostic` line (ADR 0026 refuses `skip`). Test: each runs its body as a normal user and prints the diagnostic and returns as root, checked on a scratch copy with the uid test forced.
 
 ## Round 97: follow-ups of refused-commit-auto-merge-on
-- [ ] refused-commit-auto-merge-budget (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): the token-budget hold turns the refused disable-auto-merge step into a waiting end, so auto-merge stays on while the run waits; the step comes ahead of the waiting end.
+- [x] refused-commit-auto-merge-budget (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): the token-budget hold turns the refused disable-auto-merge step into a waiting end, so auto-merge stays on while the run waits; the step comes ahead of the waiting end.
 - [ ] refused-commit-auto-merge-test-archive-pr (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): the test-branch archive pull request of a two-prs archive is read by the rule too.
 - [ ] refused-commit-auto-merge-pr-mode (after: refused-commit-auto-merge-on) — declared by the retro of refused-commit-auto-merge-on (2026-12-08): a change pull request in `pr` mode without a train is read for auto-merge.
 

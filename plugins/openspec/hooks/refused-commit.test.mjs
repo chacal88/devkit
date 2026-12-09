@@ -623,3 +623,12 @@ test('refused-commit-auto-merge-on R-8 the ship-change disable-auto-merge row, t
   assert.ok(flow.includes('- **Steps** (`next.step`, merge mode only): `disable-auto-merge` (auto-merge is on and an item is no longer met, or a refused commit is held (`why` `refused-commit`); ahead of every stop and of `push`);'), 'the Steps bullet');
   assert.ok(flow.split('\n## Troubleshooting')[1]?.includes('\n| `/devkit change` turned auto-merge off on a pull request, then ended blocked on a refused commit | The commit agent refused a commit that no remote holds, and the pull request had auto-merge on (ADR 0048) | Rewrite the commit, push it by hand or delete its marker; in `merge` mode the loop enables auto-merge again at 8/8, otherwise enable it again yourself, except a delivery train\'s change pull request, whose auto-merge stays off |\n'), 'the Troubleshooting row');
 });
+
+// refused-commit-auto-merge-budget D-3. Invariant: the flow page's token budget paragraph names the one session step that passes the cap.
+// Layer: the Markdown. Suite: this file.
+test('refused-commit-auto-merge-budget B-8 the token budget paragraph of the flow page names disable-auto-merge of a refused commit as the step that passes the cap', () => {
+  const flow = repoFile('docs/openspec-flow.md');
+  const paragraph = flow.slice(flow.indexOf('**The token budget.**')).split('\n\n')[0];
+  assert.ok(paragraph.startsWith('**The token budget.**'), 'the paragraph is found');
+  assert.ok(paragraph.includes('One session step passes the cap: `disable-auto-merge` with `why` `refused-commit`, which turns off the auto-merge of a pull request while a commit the commit agent refused is held, so that GitHub merges nothing while the run waits; the next call then ends the run blocked on that commit.'), paragraph);
+});
