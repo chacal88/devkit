@@ -1,0 +1,5 @@
+# openspec validate join-number-item-nits --type change --strict --no-interactive; claude plugin validate . at 6162e45b46809f31701ed52510f5c13787b56a02
+Change 'join-number-item-nits' is valid
+# exit 0
+✔ Validation passed
+# exit 0

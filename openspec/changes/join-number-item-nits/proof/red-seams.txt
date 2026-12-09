@@ -3,3 +3,16 @@
 ✖ join-number-item-nits N1 join: a record whose join item names another change than the joined one is left as it is by the give-back
 suite: 1 files, 106 tests, 105 pass, 1 fail, 49.2s, concurrency 3
 # exit 1
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs --concurrency=3 at 6162e45b46809f31701ed52510f5c13787b56a02
+# S2: in itemGivenBack of plugins/openspec/hooks/deliver-check.mjs, the train line restored to `if (item.train !== null && Number(item.train) !== Number(ctx.numberItem.train)) return text;` (restored after the run)
+✖ join-number-item-nits N2: over a train record whose file name has no digits, an item ending (train 0) is refused and an item with no train is accepted
+suite: 1 files, 98 tests, 97 pass, 1 fail, 76.3s, concurrency 3
+# exit 1
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs --concurrency=3 at 6162e45b46809f31701ed52510f5c13787b56a02
+# S3: in itemGivenBack of plugins/openspec/hooks/deliver-check.mjs, `item.train !== null && ` dropped from the D-2 line (restored after the run)
+✖ train-join-number-item T31: a hand join that writes the item for the record's number passes
+✖ train-join-number-item T33: the item beside a rewritten citation of the record passes
+✖ train-join-number-item T38: releaseOnlyEdit with its default context refuses the commit the train's release-edit item accepts
+✖ join-number-item-nits N2: over a train record whose file name has no digits, an item ending (train 0) is refused and an item with no train is accepted
+suite: 1 files, 98 tests, 94 pass, 4 fail, 73.8s, concurrency 3
+# exit 1
