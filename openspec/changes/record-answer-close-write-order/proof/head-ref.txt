@@ -1,0 +1,12 @@
+# The new tests with GITHUB_HEAD_REF=record-answer-close-write-order set, on the fake git, uid 1000
+command: env TMPDIR=/var/tmp/ds GITHUB_HEAD_REF=record-answer-close-write-order node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^record-answer-close-write-order " --concurrency=3
+head: d8eb9f8518e1348e29bfbeec49ab3b02d6b59358 (tests and H-1 in the working tree)
+load: 3.96 3.38 2.99 2/2445 12531
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✔ record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill (4983.264994ms)
+✔ record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer (1628.967543ms)
+✔ record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back (3310.836872ms)
+✔ record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header (1544.696676ms)
+pass 11.7s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 4 tests, 4 pass, 0 fail, 11.7s, concurrency 3
+exit: 0

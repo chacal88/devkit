@@ -1,0 +1,18 @@
+# Whole-file run (task 1.3), after H-1, on the fake git, uid 1000
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --concurrency=3
+head: d8eb9f8518e1348e29bfbeec49ab3b02d6b59358 (tests and H-1 in the working tree)
+load: 1.62 2.17 2.79 12/2468 3945868
+start plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+✔ grill-answer-closes-requirements-header T1: --close turns a pending requirements header to passed with the same attempt and HEAD, keeps the rest, records the answer and leaves the grill (6472.658591ms)
+✔ grill-answer-closes-requirements-header T2: without --close a grill answer leaves requirements.md byte for byte and the view at the grill (4903.81802ms)
+✔ grill-answer-closes-requirements-header T3: --close on a passed header keeps requirements.md byte for byte, prints closed false and records the answer (3203.165212ms)
+✔ grill-answer-closes-requirements-header T4: --close on a failed, not-applicable, missing or malformed header exits 3 and writes nothing (9718.013177ms)
+✔ grill-answer-closes-requirements-header T5: closeRequirementsHeader rewrites a pending header, keeps a passed one and refuses every other header (1.061239ms)
+✔ grill-answer-closes-requirements-header T6: --close with --gate approval or retro exits 3 naming the rule and writes nothing, and the usage line names --close (17.740791ms)
+✔ record-answer-close-write-order T1: a run record that cannot be written leaves requirements.md as it was, records nothing and keeps the grill (4838.017826ms)
+✔ record-answer-close-write-order T2: with a writable record folder --close closes the pending header and records the answer (1639.66861ms)
+✔ record-answer-close-write-order T3: a failing record write after a header already passed writes nothing back (3366.167664ms)
+✔ record-answer-close-write-order T4: a failing write-back rethrows the run record error and leaves the closed header (1692.622594ms)
+pass 148.1s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+suite: 1 files, 45 tests, 45 pass, 0 fail, 148.1s, concurrency 3
+exit: 0
