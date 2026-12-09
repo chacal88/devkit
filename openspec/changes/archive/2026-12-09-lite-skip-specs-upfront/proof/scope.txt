@@ -1,0 +1,6 @@
+$ git diff --name-only origin/main -- plugins/ openspec/schemas/ scripts/ CHANGELOG.md .claude-plugin/
+openspec/schemas/devkit-lite/schema.yaml
+plugins/openspec/hooks/validate-type.test.mjs
+plugins/openspec/schemas/devkit-lite/schema.yaml
+$ git diff --stat origin/main -- (map, specs, flow, versions, changelog)
+(empty)

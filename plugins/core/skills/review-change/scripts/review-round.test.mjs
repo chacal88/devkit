@@ -2,7 +2,7 @@
 // Run by `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/core/skills/review-change/scripts/review-round.test.mjs`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
@@ -1610,6 +1610,89 @@ test('loop-place-and-evidence-followups AC-7 text each of the six reviewer agent
   }
 });
 
+// ---- review-writer-prompt-by-file: each job's prompt is a file under answerDir (AC-1 to AC-4) ----
+
+// Invariant: with answerDir, each stage-1 job's promptFile holds the job's printed prompt (answer-file line included) byte for byte. Layer: the `stage1` CLI, real process. Suite: review-round.
+test('review-writer-prompt-by-file AC-1 cli stage1 with answerDir writes each job\'s prompt to its promptFile, byte for byte', () => {
+  const args = baseArgs({ preamble: 'PRE', bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  assert.equal(existsSync(answerDir), false);
+  const r = cli('stage1', { args, answerDir });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.json.jobs.map((j) => j.promptFile), [cq, tc].map((n) => join(answerDir, `${n}.stage1.prompt.md`)));
+  for (const j of r.json.jobs) {
+    assert.deepEqual(readFileSync(j.promptFile), Buffer.from(j.prompt, 'utf8'), j.reviewer);
+    assert.ok(j.prompt.endsWith(ANSWER_LINE(j.answerFile)), j.reviewer);
+  }
+});
+
+// Invariant: with answerDir, each stage-3 writer job's promptFile holds the job's printed prompt byte for byte, and nothing else of the output changes. Layer: the `outcomes` CLI, real process. Suite: review-round.
+test('review-writer-prompt-by-file AC-2 cli outcomes with answerDir writes each writer job\'s prompt to its promptFile, byte for byte', () => {
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]) });
+  const withDir = cli('outcomes', { args, stage1Files, votes: {}, answerDir });
+  const plainRun = cli('outcomes', { args, stage1Files, votes: {} });
+  assert.equal(withDir.status, 0, withDir.stderr);
+  assert.equal(plainRun.status, 0, plainRun.stderr);
+  assert.ok(withDir.json.jobs.length > 0);
+  for (const j of withDir.json.jobs) {
+    assert.equal(j.promptFile, join(answerDir, `${j.reviewer}.stage3.prompt.md`));
+    assert.deepEqual(readFileSync(j.promptFile), Buffer.from(j.prompt, 'utf8'), j.reviewer);
+  }
+  assert.deepEqual(withDir.json.jobs.map(({ promptFile, ...rest }) => rest), plainRun.json.jobs);
+  assert.deepEqual(withDir.json.outcomes, plainRun.json.outcomes);
+  assert.deepEqual(withDir.json.failed, plainRun.json.failed);
+  assert.equal(withDir.json.verifiersFailed, plainRun.json.verifiersFailed);
+});
+
+// Invariant: without answerDir neither command writes a file or gives a promptFile. Layer: both CLIs, real process. Suite: review-round.
+test('review-writer-prompt-by-file AC-3 without answerDir neither stage1 nor outcomes writes a file or gives a promptFile', () => {
+  const cwd = tmpFolder('devkit-review-round-nodir-');
+  const args = baseArgs({ bench: bench(cq) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()) });
+  const before = readdirSync(answerDir);
+  assert.deepEqual(readdirSync(cwd), []);
+  const s = cli('stage1', { args }, { cwd });
+  const o = cli('outcomes', { args, stage1Files, votes: {} }, { cwd });
+  for (const r of [s, o]) {
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(r.json.jobs.length > 0);
+    for (const j of r.json.jobs) assert.deepEqual(Object.keys(j), ['reviewer', 'agentType', 'prompt']);
+  }
+  assert.deepEqual(readdirSync(cwd), []);
+  assert.deepEqual(readdirSync(answerDir), before);
+});
+
+// Invariant: a relative, empty or non-text answerDir on outcomes is refused (exit 3) before any file is read or made. Layer: the `outcomes` CLI. Suite: review-round.
+test('review-writer-prompt-by-file AC-3 cli outcomes exits 3 for a relative, empty or non-text answerDir and creates nothing', () => {
+  const args = baseArgs({ bench: bench(cq) });
+  const stage1Files = answerFiles(answerFolder(), { [cq]: stage1Of(cq, mixed()) });
+  for (const answerDir of ['answers', '', '   ', 7, null]) {
+    const cwd = tmpFolder('devkit-review-round-refused-');
+    const r = cli('outcomes', { args, stage1Files, votes: {}, answerDir }, { cwd });
+    assert.equal(r.status, 3, JSON.stringify(answerDir));
+    assert.match(r.stderr, /^review input invalid: answerDir must be an absolute folder/, JSON.stringify(answerDir));
+    assert.equal(existsSync(join(cwd, 'answers')), false, JSON.stringify(answerDir));
+    assert.deepEqual(readdirSync(cwd), [], JSON.stringify(answerDir));
+  }
+});
+
+// Invariant: the agents path of SKILL.md and the flow page tell the session to hand each reviewer and writer its promptFile. Layer: the review-change skill's text and docs/openspec-flow.md. Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
+test('review-writer-prompt-by-file AC-4 text the agents path hands each reviewer and writer its promptFile', () => {
+  const lines = readRoot('plugins/core/skills/review-change/SKILL.md').split('\n');
+  const step1 = lines.find((l) => l.startsWith('1. `node <skill-dir>/scripts/review-round.mjs stage1'));
+  const step3 = lines.find((l) => l.startsWith('3. `node <skill-dir>/scripts/review-round.mjs outcomes'));
+  assert.ok(step1, 'step 1');
+  assert.ok(step3, 'step 3');
+  for (const m of ['promptFile', 'Read this file and follow it exactly']) assert.ok(step1.includes(m), `step 1: ${m}`);
+  for (const m of ['answerDir', 'promptFile', 'Read this file and follow it exactly']) assert.ok(step3.includes(m), `step 3: ${m}`);
+  const flow = readRoot('docs/openspec-flow.md').split('\n').find((l) => l.startsWith('- the `agents` path runs'));
+  assert.ok(flow, 'the flow page line');
+  assert.ok(flow.includes('`promptFile`'));
+});
+
 // ---- review-owner-rounds: the owner's words in the round (D-1 to D-3) ----
 // Invariant: a round above 2 passes only with the words the owner recorded for its round and scope (args.owner), the section
 // quotes them once, and rounds 1 and 2 stay as they are. Layer: the round's rules (validateArgs, consolidate), the CLI that
@@ -1874,6 +1957,57 @@ test('review-writer-text AC-4 the writer prompt asks for the round\'s summary as
   assert.ok(at(summaryLine(o)) < at('End your reply'));
   const named = prompt.split('\n').filter((l) => /Verdict:|Commit:/.test(l));
   assert.deepEqual(named.map((l) => l.split(':')[0]), ['line 1', 'line 2']);
+});
+
+const VERBATIM = 'then a blank line, then this text, verbatim:\n';
+const SUMMARY_HEAD = 'then a blank line, then the line: ### Summary';
+const nitPrompt = (reviewer, sections) => {
+  const s = validateStage1(reviewer, stage1Of(reviewer, [finding({ severity: 'nit' })], { sections }), SHA);
+  return writerPrompt(baseArgs(), outcomeOf(baseArgs(), s, {}));
+};
+
+// Invariant: a writer prompt carries the "this text, verbatim:" block only when sections hold text besides the round's summary; the rest of the prompt stays byte for byte.
+// Layer: writerPrompt of review-round.workflow.js. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-outcomes-empty-verbatim AC-1 a writer prompt drops the verbatim block when sections hold only the summary', () => {
+  const withText = nitPrompt(cq, 'Some section.');
+  for (const sections of ['### Summary\n- 2 findings; F1 is open', '## SUMMARY\n### Detail\nGone.\n', '', '\n\n### Summary\n- x', '  \n### Summary\n- x']) {
+    const prompt = nitPrompt(cq, sections);
+    const lines = prompt.split('\n');
+    assert.ok(!prompt.includes('then this text, verbatim:'), JSON.stringify(sections));
+    const last = lines.indexOf('- [nit] a.mjs:1 — a thing is wrong');
+    assert.ok(last >= 0, JSON.stringify(sections));
+    assert.equal(lines[last + 1], SUMMARY_HEAD, JSON.stringify(sections));
+    assert.ok(lines.slice(0, -1).every((l) => l !== ''), JSON.stringify(sections));
+    assert.equal(prompt, withText.replace(VERBATIM + 'Some section.\n', ''), JSON.stringify(sections));
+  }
+});
+
+// Invariant: the verbatim block stays, with its text, when sections hold text besides the round's summary.
+// Layer: writerPrompt of review-round.workflow.js. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-outcomes-empty-verbatim AC-2 a writer prompt keeps the verbatim block when sections hold text besides the summary', () => {
+  const sections = '### Notes\nKept.\n\n### Summary\n- x';
+  const prompt = nitPrompt(cq, sections);
+  assert.ok(prompt.includes(VERBATIM + withoutSummary(sections) + '\n' + SUMMARY_HEAD + '\n'));
+});
+
+// Invariant: the Workflow path and the outcomes command build the writer prompt with the same rule for the block.
+// Layer: the Workflow script under the test harness and the outcomes CLI of review-round.mjs. Suite: review-round.test.mjs, run by `node scripts/test-suite.mjs`.
+test('review-round-outcomes-empty-verbatim AC-3 both paths drop the empty block and keep the block with text', async () => {
+  const stage1 = {
+    [cq]: stage1Of(cq, [finding({ severity: 'nit' })], { sections: '### Summary\n- 0 findings' }),
+    [tc]: stage1Of(tc, [finding({ severity: 'nit' })], { sections: '### Notes\nKept.\n\n### Summary\n- x' }),
+  };
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const h = harness({ respond: responder({ stage1 }) });
+  await h.run({ ...args, path: 'workflow' });
+  const writers = h.calls.filter((c) => c.phase === 'write');
+  const r = cli('outcomes', { args: { ...args, path: 'agents' }, stage1, votes: {} });
+  assert.equal(r.status, 0, r.stderr);
+  for (const [path, prompts] of [['workflow', writers.map((c) => c.prompt)], ['agents', r.json.jobs.map((j) => j.prompt)]]) {
+    assert.equal(prompts.length, 2, path);
+    assert.ok(!prompts[0].includes('then this text, verbatim:'), path + ' ' + cq);
+    assert.ok(prompts[1].includes(VERBATIM + '### Notes\nKept.\n'), path + ' ' + tc);
+  }
 });
 
 test('review-writer-text AC-5 a blocking finding refuted with long evidence is approved, under refuted, on both paths', async () => {

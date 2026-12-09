@@ -1,0 +1,6 @@
+source: coordinator's Mac run (the owner's Mac, git real, one file), head 02e9f81bde05060d2c83e53f18fd570ce69fedbc
+command: env TMPDIR=/var/tmp/devkit-suite DEVKIT_SUITE_GIT=real node --test plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+load: 4.7
+result: tests 45, pass 45, fail 0, duration_ms 174617 (2:54 wall, 09:55:53Z-09:58:47Z)
+T1 ran (no root diagnostic): 5334 ms; T2 1806 ms; T3 3421 ms; T4 1885 ms (the four record-answer-close-write-order tests passed)
+exit 0

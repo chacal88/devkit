@@ -65,14 +65,20 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - Body in English.
 - A study's recommendation marks each decision that rests on an open point as `(provisional until O-n)`, and any command output pasted into it is scrubbed of personal paths and e-mails when it is pasted.
 - A plan that quotes a count or a time measured on the base (a warning count, a suite's minutes) states the rule against the base's value at a named commit, never a bare number, and the evidence row names the commit and the value.
+- A change that ticks a roadmap line of a block a sibling change also ticks resolves a join conflict by keeping every tick; no tick is ever dropped.
+- A devkit-lite plan names one selective gate, `node scripts/test-suite.mjs --own-files`; every gate row of `tasks.md` holds one literal command, never two joined by `&&`, and `python3 scripts/check.py` is its own task line.
 - A regex or predicate guard gets a test line that fails when its anchor or boundary is lost, proven once by removing the anchor on a scratch edit.
 - A plan that adds a guard predicate reading a command lists the ways around the rule (chained segments, flags such as `-a`, pathspecs, quoting) and covers each with a test or names it as a declared limit.
 - When the mutated line of a scratch edit exists in more than one function, the mutation row names the function and the test that must go red.
+- A plan's list of scratch mutations is a floor, not an exact set; the implementer may add one per guard it finds, and the evidence row lists the mutations actually run.
 - The command cell of a gate row in `evidence.md` is the literal command between backticks in `tasks.md`; the `env` prefix and the flags the run used go in the result column, because `deliver-check` finds a gate's row by that literal command.
+- A task that adds a test which is already green at the base says so in its line, so a reader does not look for a red run.
 
 ## Tests
 
 - A change that adds or alters a `nextStep` or `decide` step proves it by a real run of the scripts with the fake `gh`, its observed output is in `evidence.md`, and the plan carries that task before the first review round.
+- A change that adds a test file under the suite's folders checks, after its last merge of the base, the file-count thresholds the suite's tests pin (`nestedTmpLimit` is 12 up to 100 files and 11 from 101); a test that pins a number derived from that count calls the function, never a literal.
 - A new test is mapped in `scripts/test-map.json` under the key of the files it reads, never under a hub key whose kept readers `plugins/openspec/hooks/test-suite.test.mjs` pins (the `plugins/openspec/hooks/deliver-check.mjs` key is one). The change runs the new test file alone, under its slot, right after the map edit, so a pinned key is found before the gate.
 - A test under `plugins/` that cannot hold as root guards itself with an early return and `t.diagnostic`, never `skip` (ADR 0026): `scripts/check.py` refuses a skip option there.
 - A test that depends on the error code of a failed filesystem call (`chmod`, delete or rename) accepts the error code of every platform the trains run on, Linux and macOS, or asserts the effect of the call instead of its code: the file still there, the mode unchanged. The same failed delete of a folder that holds a read-only subfolder ends with `EACCES` or `EPERM` on Linux and with `ENOTEMPTY` on macOS, so a test that names one code passes on one platform and fails on the other. A test that relies on file permissions gets a one-file Mac run, `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <file>`, before the change boards.
+- A test of a timeout path injects the spawner and a fake timeout result; it never runs a real child process with a short timeout, and never counts what the child logs on its own.

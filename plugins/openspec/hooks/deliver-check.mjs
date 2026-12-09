@@ -2809,13 +2809,14 @@ function releaseContext(root, file = null, reader = repoReader(root), changes = 
 
 // The text of a numbered record at `after` with its `- Number:` item given back as the unnumbered form `was` held it (train-join-number-item),
 // when `ctx.numberItem` ({ train }) is set, the item is the join's one-line form for the record's own number (from `path`), a change of
-// `ctx.changes`, and no train or this one, and `was` held a `- Number: none` item; else `text` as it is.
+// `ctx.changes`, and no train or this one, and `was` held a `- Number: none` item; else `text` as it is. A train record whose file name
+// holds no digits gives `ctx.numberItem.train` null, and then an item that names a train is not this one's (join-number-item-nits).
 function itemGivenBack(ctx, text, was, path) {
   if (ctx.numberItem === null || typeof text !== 'string' || typeof was !== 'string') return text;
   const item = joinNumberItemOf(text);
   const number = /^(\d{4})-/.exec(path.slice(path.lastIndexOf('/') + 1))?.[1];
   if (item === null || item.number !== number || !ctx.changes.includes(item.id)) return text;
-  if (item.train !== null && Number(item.train) !== Number(ctx.numberItem.train)) return text;
+  if (item.train !== null && (ctx.numberItem.train === null || Number(item.train) !== Number(ctx.numberItem.train))) return text;
   return withNumberItemOf(text, was) ?? text;
 }
 
@@ -3473,8 +3474,11 @@ export function nextStep(state) {
   if (state.refused?.length) {
     const named = state.refused.map(({ sha, lines }) => `${sha.slice(0, 7)} (missing ${lines.length ? lines.join('; ') : 'no line recorded'})`).join(', ');
     const held = { why: 'refused-commit', sha: state.refused[0].sha, refused: state.refused };
-    const open = state.archive ? state.archive.pr : state.pr;
-    if (open?.state === 'OPEN' && open.autoMerge === true) {
+    // refused-commit-auto-merge-test-archive-pr D-1: after the merge the archive pull requests are judged in order, the one to the default
+    // branch first, then, in a two-prs archive, the one to the test branch (absent in a project without a test branch).
+    const judged = state.archive ? [state.archive.pr, state.archive.testPr] : [state.pr];
+    const open = judged.find((p) => p?.state === 'OPEN' && p.autoMerge === true);
+    if (open) {
       return step('disable-auto-merge', `auto-merge is on for PR #${open.number} while the commit agent's refused commit ${named} is held; turn it off so GitHub merges nothing until the owner settles that commit`, { number: open.number, ...held });
     }
     return step('blocked', `the commit agent refused commit ${named}, and no remote holds it; nothing is pushed`, held);
@@ -3791,7 +3795,12 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
   const branch = currentBranch(root, env);
   const selected = resolveChange(root, env, branch);
   const merge = ship === 'merge';
-  const delivery = deliveryOf(gh, root, id, { ship, branch, env, located, number: prNumber, mergeFields: merge || trainOn, ...(trainOn ? { trainSuite } : {}), ...(two ? { base: configuredBase } : {}) });
+  // refused-commit-auto-merge-pr-mode D-1: the refused commits are read before the change pull request, on every head the change phase judges,
+  // so that while one is held a pr-mode pull request is read with its auto-merge (`readAutoMerge`); after the merge a two-prs change judges its
+  // HEAD alone, so the read is narrowed below.
+  const refusedEarly = refusedCommits(root, ['HEAD', ...(two ? [`refs/heads/${id}-${testBranch}`] : [])]);
+  const readAutoMerge = (held) => merge || trainOn || (ship === 'pr' && held.length > 0);
+  const delivery = deliveryOf(gh, root, id, { ship, branch, env, located, number: prNumber, mergeFields: readAutoMerge(refusedEarly), ...(trainOn ? { trainSuite } : {}), ...(two ? { base: configuredBase } : {}) });
   const fetched = delivery.fetched;
   // The post-merge phase: the change is delivered, its own PR merged with every task ticked on the default
   // branch, or its folder already moved (design D4, field-fixes D-4).
@@ -3804,7 +3813,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     : null;
   // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
   // `two-prs` change before its merge the support branch too.
-  const refused = refusedCommits(root, ['HEAD', ...(two && !postMerge ? [`refs/heads/${id}-${testBranch}`] : [])]);
+  const refused = two && postMerge && refusedEarly.length ? refusedCommits(root, ['HEAD']) : refusedEarly;
   // The merge in progress in the checkout judged (merge-refused-commit-in-progress): a field of the state only while there is one.
   const merging = mergeInProgress(root);
   const common = {
@@ -3838,7 +3847,7 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     };
   };
   const prFacts = (f) => (f.pr
-    ? { number: f.pr.number, url: f.pr.url, state: f.pr.state, headRefOid: f.pr.headRefOid, mergeable: f.pr.mergeable ?? null, ...(merge || trainOn ? { autoMerge: f.pr.autoMergeRequest != null, mergeStateStatus: f.pr.mergeStateStatus ?? null, ...(trainOn ? { isDraft: f.pr.isDraft === true } : {}) } : {}) }
+    ? { number: f.pr.number, url: f.pr.url, state: f.pr.state, headRefOid: f.pr.headRefOid, mergeable: f.pr.mergeable ?? null, ...(readAutoMerge(refused) ? { autoMerge: f.pr.autoMergeRequest != null, mergeStateStatus: f.pr.mergeStateStatus ?? null, ...(trainOn ? { isDraft: f.pr.isDraft === true } : {}) } : {}) }
     : null);
 
   if (postMerge) {

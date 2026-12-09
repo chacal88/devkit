@@ -673,10 +673,10 @@ const pathsDetail = (out, stderr) => {
 };
 
 // A scratch worktree at origin/<base> with each head of `list` joined in order (`release-merge.mjs --merge`): { wt, joined,
-// left } where a join that conflicts takes its change off (`why: conflict`) and the build goes on.
-function build(ctx, scratch, name, list) {
+// left } where a join that conflicts takes its change off (`why: conflict`) and the build goes on, each join with `--train <train>` when `train` is given.
+function build(ctx, scratch, name, list, train = null) {
   try {
-    const { wt, joined, conflicted } = joinHead({ root: ctx.root, env: ctx.env, base: ctx.base, wt: join(scratch, name), list });
+    const { wt, joined, conflicted } = joinHead({ root: ctx.root, env: ctx.env, base: ctx.base, wt: join(scratch, name), list, train });
     return { wt, joined, left: conflicted.map(({ entry, out, stderr }) => ({ ...entry, why: 'conflict', detail: pathsDetail(out, stderr), failure: null })) };
   } catch (e) {
     if (e instanceof JoinError) throw new TrainError(e.message);
@@ -711,7 +711,7 @@ function departTrain(ctx) {
   const runs = [];
   const left = [...held];
   let built = 0;
-  const make = (list, label) => build(ctx, scratch, `train-${n}-${label}-${built += 1}`, list);
+  const make = (list, label) => build(ctx, scratch, `train-${n}-${label}-${built += 1}`, list, n);
   const drop = (b) => removeWorktree(root, env, b.wt);
   // The report folder of the run about to be pushed, numbered as its Runs row (train-failure-record D-7).
   const reportDir = () => {

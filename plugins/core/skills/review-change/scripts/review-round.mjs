@@ -1,7 +1,7 @@
 // The loader of the review round's rules, and the CLI of the `agents` path.
 // The rules live once, in review-round.workflow.js (between the rules markers);
 // this module reads that section and exports what it defines.
-import { readFileSync, existsSync, realpathSync } from 'node:fs';
+import { readFileSync, existsSync, realpathSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve, isAbsolute, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execGit } from './git-seam.mjs';
@@ -43,8 +43,12 @@ export const {
 // JSON on stdout; exit 0 ok, 2 check-file mismatch, 3 usage or input error.
 // tree: { root } -> { head, dirty }, the worktree's head sha and the uncommitted paths that mark a verdict's
 // Commit: line (args.head and args.dirty of a round).
-// stage1: { args, answerDir? } -> each job gains answerFile (<answerDir>/<reviewer>.json) and its prompt the line that asks
-// the reviewer to write its stage-1 object there. verify and outcomes take stage1Files ({ <reviewer>: <absolute path> })
+// stage1: { args, answerDir? } -> each job gains answerFile (<answerDir>/<reviewer>.json), the answer-file line in its prompt
+// (the line that asks the reviewer to write its stage-1 object there) and promptFile (<answerDir>/<reviewer>.stage1.prompt.md),
+// a file the command writes holding the job's prompt byte for byte.
+// outcomes: { args, stage1 | stage1Files, votes?, answerDir? } -> { outcomes, failed, verifiersFailed, jobs }; with answerDir each
+// job gains promptFile (<answerDir>/<reviewer>.stage3.prompt.md), written the same way. answerDir is an absolute folder, created
+// when missing; without it neither command writes a file. verify and outcomes take stage1Files ({ <reviewer>: <absolute path> })
 // in place of stage1: the script reads each answer file, so the session never retypes an answer.
 // owner: { changeDir, scope, round } -> { owner }, the owner's words recorded in <changeDir>/declared.json for a round above 2
 // of the scope (`review`, or `resolution` in a resolution call): { owner: { round, scope, words } }, or { owner: null } for a
@@ -96,19 +100,34 @@ function readStage1(args, stage1) {
 
 const answerLine = (file) => `On this path the round reads your stage-1 object from a file: before you reply, write the same object, as JSON alone, to ${file} with the Write tool; it is the one file you write in this stage.`;
 
-function stage1Command({ args, answerDir }) {
-  const a = validateArgs(args);
+function checkAnswerDir(answerDir) {
   if (answerDir !== undefined && (typeof answerDir !== 'string' || !answerDir.trim() || !isAbsolute(answerDir))) {
     throw invalid('answerDir must be an absolute folder');
   }
-  return {
-    jobs: a.bench.map((entry) => {
-      const job = { reviewer: entry.reviewer, agentType: `devkit-core:${entry.reviewer}`, prompt: reviewerPrompt(a, entry) };
-      if (answerDir === undefined) return job;
-      const answerFile = join(answerDir, `${entry.reviewer}.json`);
-      return { ...job, answerFile, prompt: `${job.prompt}\n${answerLine(answerFile)}` };
-    }),
-  };
+}
+
+// With an answerDir, each job's prompt is also written, as it is, to <answerDir>/<reviewer>.<stage>.prompt.md and the job names
+// that file as promptFile; the session hands the agent the path instead of pasting the prompt.
+function withPromptFiles(jobs, answerDir, stage) {
+  if (answerDir === undefined) return jobs;
+  mkdirSync(answerDir, { recursive: true });
+  return jobs.map((job) => {
+    const promptFile = join(answerDir, `${job.reviewer}.${stage}.prompt.md`);
+    writeFileSync(promptFile, job.prompt);
+    return { ...job, promptFile };
+  });
+}
+
+function stage1Command({ args, answerDir }) {
+  const a = validateArgs(args);
+  checkAnswerDir(answerDir);
+  const jobs = a.bench.map((entry) => {
+    const job = { reviewer: entry.reviewer, agentType: `devkit-core:${entry.reviewer}`, prompt: reviewerPrompt(a, entry) };
+    if (answerDir === undefined) return job;
+    const answerFile = join(answerDir, `${entry.reviewer}.json`);
+    return { ...job, answerFile, prompt: `${job.prompt}\n${answerLine(answerFile)}` };
+  });
+  return { jobs: withPromptFiles(jobs, answerDir, 'stage1') };
 }
 
 // The answer files of stage 1 as a `stage1` object: the whole text as JSON, else its last fenced json block, else null
@@ -142,8 +161,9 @@ function verifyCommand({ args, stage1, stage1Files }) {
   return { jobs, failed };
 }
 
-function outcomesCommand({ args, stage1, stage1Files, votes }) {
+function outcomesCommand({ args, stage1, stage1Files, votes, answerDir }) {
   const a = validateArgs(args);
+  checkAnswerDir(answerDir);
   const { passed, failed } = readStage1(a, stage1Of(stage1, stage1Files));
   if (votes !== undefined && !plain(votes)) throw invalid("votes must be an object keyed '<reviewer>#<id>'");
   const outcomes = passed.map((p) => {
@@ -156,7 +176,7 @@ function outcomesCommand({ args, stage1, stage1Files, votes }) {
     }
     return outcomeOf(a, p.stage1, byId);
   });
-  return { outcomes, failed, verifiersFailed: outcomes.reduce((sum, o) => sum + o.voteFailures, 0), jobs: writeJobs(a, outcomes) };
+  return { outcomes, failed, verifiersFailed: outcomes.reduce((sum, o) => sum + o.voteFailures, 0), jobs: withPromptFiles(writeJobs(a, outcomes), answerDir, 'stage3') };
 }
 
 function consolidateCommand({ args, outcomes, failed, notes }) {

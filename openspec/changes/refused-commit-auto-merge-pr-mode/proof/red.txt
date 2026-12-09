@@ -1,0 +1,10 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/refused-commit.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs at fec60ecaf6f0b3b0b9d24a1591ca4a2dbb8ab279
+# failing tests (each fails for the missing pr-mode auto-merge read: no autoMerge key, PR_FIELDS asked):
+✖ refused-commit-auto-merge-pr-mode P-1 a held refused commit and a pr-mode change pull request open with auto-merge on: the pull request is read with the merge fields, the step is disable-auto-merge for PR 12, and the JSON report keeps its keys
+✖ refused-commit-auto-merge-pr-mode P-2 a held refused commit and a pr-mode change pull request with auto-merge off, or closed with auto-merge recorded, stays blocked, read with the merge fields
+✖ refused-commit-auto-merge-pr-mode P-4 two-prs before the merge: a refused commit held on the support branch alone and the change pull request to the base open with auto-merge on give disable-auto-merge with its number
+✖ refused-commit-auto-merge-pr-mode L-4 collected in pr mode: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+FAIL 63.8s plugins/openspec/hooks/change-loop-next.test.mjs
+FAIL 9.0s plugins/openspec/hooks/refused-commit.test.mjs
+suite: 2 files, 158 tests, 154 pass, 4 fail, 63.8s, concurrency 3
+# exit 1

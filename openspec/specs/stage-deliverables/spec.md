@@ -194,3 +194,57 @@ text and its generated CompozyOS copies SHALL say so.
 #### Scenario: The generated copies carry the rule
 - **WHEN** the CompozyOS agents are generated from the planner's text
 - **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text
+
+### Requirement: The plan keeps a gate's extracted lines under proof
+The planner SHALL write, in each task of `tasks.md` that saves a gate's output under `proof/`, that the
+saved file keeps the extracted lines only (the `selected` lines, the `suite:` line, the exit line), never
+the raw log, since a raw log carries paths and names the repository should not publish. The planner's text and its generated CompozyOS copies SHALL
+say so.
+
+#### Scenario: A plan whose gate saves its output
+- **WHEN** the planner writes `tasks.md` for a change whose plan has a task that saves a gate's or a test run's output under `proof/`
+- **THEN** that `tasks.md` says, at that `proof/` mention, that the saved file keeps the extracted lines only and never the raw log
+
+#### Scenario: The generated copies carry the rule
+- **WHEN** the CompozyOS agents are generated from the planner's text
+- **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text
+
+### Requirement: The plan's grep checks account for the change's own new tests
+The planner's tasks guidance SHALL say that a check which greps for a text names, or excludes, the
+change's own new test names among its expected hits, since those names may match the same text. The
+planner's generated CompozyOS copies SHALL say the same.
+
+#### Scenario: The planner's text states the grep rule
+- **WHEN** the planner's tasks guidance is read
+- **THEN** it says that a check grepping for a text names, or excludes, the change's own new test names among its expected hits
+
+#### Scenario: The generated copies carry the grep rule
+- **WHEN** the CompozyOS agents are generated from the planner's text
+- **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text
+
+### Requirement: The plan's gate names each part as its own command line
+The planner's tasks guidance SHALL say that a gate names each `&&` part of its command as its own
+literal command line, never two parts joined with `&&`, so that `deliver-check` finds an `evidence.md`
+row for each literal part. The planner's generated CompozyOS copies SHALL say the same.
+
+#### Scenario: The planner's text states the gate rule
+- **WHEN** the planner's tasks guidance is read
+- **THEN** it says that a gate names each `&&` part as its own literal command line, never two parts joined with `&&`
+
+#### Scenario: The generated copies carry the gate rule
+- **WHEN** the CompozyOS agents are generated from the planner's text
+- **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text
+
+### Requirement: The plan's stated counts are recomputed from the planned diff
+The planner's tasks guidance SHALL say that, before the plan goes to readiness, the planner recomputes
+from the planned diff every count the plan states about a file's lines or entries (lines added, links,
+keys, entries) and writes the recomputed figure. The planner's generated CompozyOS copies SHALL say the
+same.
+
+#### Scenario: The planner's text states the recount rule
+- **WHEN** the planner's tasks guidance is read
+- **THEN** it says that every count the plan states about a file's lines or entries (lines added, links, keys, entries) is recomputed from the planned diff before readiness, and that the recomputed figure is the one written
+
+#### Scenario: The generated copies carry the recount rule
+- **WHEN** the CompozyOS agents are generated from the planner's text
+- **THEN** the generated `change-planner` seat and its installed copy hold the same sentence as the planner's text

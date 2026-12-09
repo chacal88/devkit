@@ -1,0 +1,11 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/release-merge.test.mjs --concurrency=3 at cbadae14c04a52934e495558341da09888067671
+suite: 1 files, 105 tests, 105 pass, 0 fail, 47.9s, concurrency 3
+✔ train-join-number-item T10 join: the three-line item of ADR 0051's shape becomes the join line on a detached HEAD, the rest unchanged
+✔ train-join-number-item T11 join: on the branch train/7 the item ends with (train 7)
+✔ train-join-number-item T12 join: a branch not named train/<digits> writes no suffix (train-7, feature/train/7, train/x)
+✔ train-join-number-item T13 join: a detached HEAD writes no suffix though DEVKIT_BRANCH and GITHUB_HEAD_REF name train/9
+✔ train-join-passes-train-number R1 join: --train 12 on a detached HEAD ends the item with (train 12)
+✔ train-join-passes-train-number R2 join: --train 12 on the branch train/7 wins over the branch
+✔ train-join-passes-train-number R3 join: --train that is not digits is a usage error that writes nothing
+✔ train-join-passes-train-number R4 --train without --merge is a usage error
+# exit 0

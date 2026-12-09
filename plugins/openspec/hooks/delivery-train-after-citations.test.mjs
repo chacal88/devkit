@@ -1043,18 +1043,38 @@ function itemTrain(item, { original = NUMBER_NONE_ITEM } = {}) {
 }
 
 // Invariant: the train's own-commit rule accepts the item the join wrote in a record it numbered; layer: trainCheck behind `--ci` after the
-// real numberRelease of the departure (the join runs on a detached HEAD, so no train suffix); suite: this file.
-test('train-join-number-item T30: the real departure writes the item for its number, without a suffix, and devkit-reviews passes', (t) => {
+// real numberRelease of the departure (the join runs on a detached HEAD and is given the train's number, so the item ends with it); suite: this file.
+test('train-join-number-item T30: the real departure writes the item for its number with the suffix of its train, and devkit-reviews passes', (t) => {
   realGit(t);
   const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
   addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', NUMBER_NONE_ITEM) } });
   const out = departIn(p);
   assert.equal(out.code, 0, JSON.stringify(out.out));
+  assert.equal(out.out.n, 1);
   const wt = out.out.worktree;
   const number = readdirSync(join(wt, 'docs/adr')).map((n) => /^(\d{4})-alpha\.md$/.exec(n)?.[1]).find(Boolean);
   assert.ok(number, 'the train numbers alpha');
-  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha')));
+  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha', ' (train 1)')));
   const r = ciIn(wt, { head: 'train/1' });
+  assert.equal(r.code, 0, r.out + r.err);
+});
+
+// Invariant: a departure numbered other than 1 writes its own number and the own-commit rule reads the same number from the record; layer: as
+// T30, behind a local train/4 branch with no record (nextNumber gives 5, underWay sees no train under way); suite: this file.
+test('train-join-passes-train-number D1: a departure numbered 5 writes (train 5), and devkit-reviews on train/5 accepts it', (t) => {
+  realGit(t);
+  const p = project({ train: 'true', config: NOTED_TRAIN, files: RELEASE_BASE });
+  addChange(p, 'alpha', { files: { ...notedFiles('alpha'), [UNNUMBERED]: itemRecord('# ADR [alpha]: alpha', NUMBER_NONE_ITEM) } });
+  git(p.t.main, 'branch', 'train/4', 'origin/main');
+  const out = departIn(p);
+  assert.equal(out.code, 0, JSON.stringify(out.out));
+  assert.equal(out.out.n, 5);
+  assert.equal(out.out.branch, 'train/5');
+  const wt = out.out.worktree;
+  const number = readdirSync(join(wt, 'docs/adr')).map((n) => /^(\d{4})-alpha\.md$/.exec(n)?.[1]).find(Boolean);
+  assert.ok(number, 'the train numbers alpha');
+  assert.equal(readFileSync(join(wt, `docs/adr/${number}-alpha.md`), 'utf8'), itemRecord(`# ADR ${number}: alpha`, JOIN_ITEM(number, 'alpha', ' (train 5)')));
+  const r = ciIn(wt, { head: 'train/5' });
   assert.equal(r.code, 0, r.out + r.err);
 });
 
@@ -1112,4 +1132,19 @@ test('train-join-number-item T38: releaseOnlyEdit with its default context refus
   const item = deliver.trainOwnAccepts(made.wt, { record: 'openspec/trains/1.md', releaseFile: 'plugins/a/.claude-plugin/plugin.json', changes: ['alpha'] }).find((i) => i.id === 'release-edit');
   assert.equal(item.accepts(FIRST, before, made.ranAt), true, 'the train accepts it');
   assert.equal(deliver.releaseOnlyEdit(made.wt, before, made.ranAt, FIRST), false, 'the branch\'s own check does not');
+});
+
+// ---- join-number-item-nits: a train record with no number has no train (N2)
+
+// Invariant: an item that names a train is the train's own only over a record whose file name gives that train's number: over a record
+// path with no digits (`ctx.numberItem.train` null) an item ending ` (train 0)` is accepted by no item of trainOwnAccepts, and an item
+// with no suffix is accepted as over a numbered record; layer: trainOwnAccepts in process on the train worktree of itemTrain, real git;
+// suite: this file.
+const NO_DIGITS_RECORD = 'openspec/trains/train.md';
+const acceptingItems = (made, record) => deliver.trainOwnAccepts(made.wt, { record, releaseFile: 'plugins/a/.claude-plugin/plugin.json', changes: ['alpha'] })
+  .filter((item) => item.accepts(FIRST, made.boarded[0].head, made.ranAt)).map((item) => item.id);
+test('join-number-item-nits N2: over a train record whose file name has no digits, an item ending (train 0) is refused and an item with no train is accepted', (t) => {
+  realGit(t);
+  assert.deepEqual(acceptingItems(itemTrain(JOIN_ITEM('0001', 'alpha', ' (train 0)')), NO_DIGITS_RECORD), [], 'an item that names a train');
+  assert.deepEqual(acceptingItems(itemTrain(JOIN_ITEM('0001', 'alpha')), NO_DIGITS_RECORD), ['release-edit', 'join-citations'], 'an item with no train');
 });

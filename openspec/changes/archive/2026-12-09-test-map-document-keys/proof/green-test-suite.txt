@@ -1,0 +1,2 @@
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs; exit 0
+suite: 1 files, 155 tests, 155 pass, 0 fail, 35.5s, concurrency 10

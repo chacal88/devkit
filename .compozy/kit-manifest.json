@@ -12,7 +12,7 @@
     "agents/adr-reviewer/AGENT.md": "sha256:5836e1a8b424f517da6c6324f5f2728b24fe5ac86db1b7e86b67758ddc6b9067",
     "agents/architecture-reviewer/AGENT.md": "sha256:ce025b4d12c731de1fcc63bedb18181548280f768030b0992104989336627970",
     "agents/change-coordinator/AGENT.md": "sha256:654601fb5fc33dfcb210ff44bb338ada1c29a8ff4016e6de778700d2708568c5",
-    "agents/change-planner/AGENT.md": "sha256:840f2fc501965895251f4d0988452880ea464cbc98337681ea6b23974e70eb85",
+    "agents/change-planner/AGENT.md": "sha256:b222e63ad9a196325eb24f4b6b36e94872b7a2b178a10e068715e2c1e758aea9",
     "agents/code-quality-reviewer/AGENT.md": "sha256:883c3fe0cca20bd05feabe01479c4b4d4362284e910508f172568f855b40d383",
     "agents/codebase-researcher/AGENT.md": "sha256:b01fcb0b696bbea9c00093edfd1983b40e6f269ea1fa7ba9f9fc71756ffbf89c",
     "agents/commit-and-pr/AGENT.md": "sha256:fcc20f20d95dc514bb0f45ef1a41a7f63d16e6a23fea178d5f61a90410399c51",

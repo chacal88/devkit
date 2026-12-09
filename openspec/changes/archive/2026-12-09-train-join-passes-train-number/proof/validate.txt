@@ -1,0 +1,4 @@
+# openspec validate + claude plugin validate at 39dfaf5af298f46bb85c3bdf3ae627b9dfb7cf3c
+Change 'train-join-passes-train-number' is valid
+validate exit 0
+✔ Validation passed

@@ -1,0 +1,60 @@
+# Phase 1 gate (task 1.5), on the fake git, uid 1000
+command: env TMPDIR=/var/tmp/ds sh -c 'node scripts/test-suite.mjs --own-files --direct --concurrency=3 && python3 scripts/check.py'
+head: d8eb9f8518e1348e29bfbeec49ab3b02d6b59358 (tests and H-1 in the working tree)
+load: 1.25 1.87 2.54 4/2441 4018850
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared-ends.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-jira.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-worker.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-listing.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-since.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
+pass 156.1s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+pass 86.9s plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+pass 104.2s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 84.9s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+pass 63.0s plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+pass 127.4s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+pass 66.8s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 55.1s plugins/openspec/hooks/change-loop-open.test.mjs
+pass 52.7s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 71.5s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 59.3s plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+pass 66.7s plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+pass 74.1s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+pass 74.9s plugins/openspec/hooks/change-loop-remote-worker.test.mjs
+pass 40.3s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 4.6s plugins/openspec/hooks/change-state-since.test.mjs
+pass 66.1s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 0.9s plugins/openspec/hooks/git-seam.test.mjs
+pass 86.9s plugins/openspec/hooks/guard.test.mjs
+pass 90.6s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 47.5s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 43.5s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.6s plugins/openspec/hooks/test-tmp.test.mjs
+pass 4.0s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 0.2s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+pass 68.7s plugins/openspec/hooks/version-pin.test.mjs
+suite: 26 files, 1746 tests, 1746 pass, 0 fail, 544.5s, concurrency 3
+all checks passed
+exit: 0

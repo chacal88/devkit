@@ -1,0 +1,6 @@
+command: env TMPDIR=/var/tmp/devkit-suite node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="^suite-tmpdir-nested-root"
+scratch: the two 11 of the CONTRIBUTING.md run-root paragraph put back to 12; exit 1
+✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line
+✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line
+  AssertionError [ERR_ASSERTION]: the nested limit in bytes
+suite: 1 files, 5 tests, 4 pass, 1 fail, 0.4s, concurrency 10

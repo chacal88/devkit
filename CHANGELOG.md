@@ -1,5 +1,123 @@
 # Changelog
 
+## 0.76.18 — The review round writes each agent's prompt to a file on the agents path
+
+- **devkit-core** 0.20.21: on the `agents` path of `review-change`, `review-round.mjs stage1` and `review-round.mjs
+  outcomes`, given the round's `answerDir`, write each job's prompt to `<answerDir>/<reviewer>.stage1.prompt.md` or
+  `<answerDir>/<reviewer>.stage3.prompt.md`, byte for byte, and print its path as the job's `promptFile`;
+  `outcomes` takes `answerDir` and refuses a relative one as `stage1` does. The skill now hands each reviewer and
+  each writer the line `Read this file and follow it exactly: <promptFile>` instead of a prompt copied by hand, so
+  no retyped word reaches a verdict file. Without `answerDir` both commands print and write what they did before.
+- Repository: `review-round.test.mjs` adds five tests (the stage-1 and stage-3 files equal the printed prompts, no
+  file without `answerDir`, the relative folder refused on `outcomes`, the skill's text); `docs/openspec-flow.md`
+  names the prompt files.
+
+## 0.76.17 — the train's own-commit rule refuses a train-numbered item over a record with no number
+
+- **devkit-openspec** 0.70.12: the train's own-commit rule (`deliver-check.mjs`) no longer reads a train record whose
+  file name holds no digits as train 0: over such a record, a join's `- Number:` item that names a train is
+  refused, where `Number(null)` accepted an item ending ` (train 0)`. An item with no train suffix is accepted
+  as before, and a train's pull request check, whose record is always `openspec/trains/<n>.md`, judges as
+  before.
+- Repository: a named test pins the join's give-back guard (a numbered record whose join item names another
+  change is left as it is) in `release-merge.test.mjs`, and one pins the null case in
+  `delivery-train-after-citations.test.mjs`.
+
+## 0.76.16 — a refused commit held in pr mode turns off the auto-merge of the change pull request too
+
+- **devkit-openspec** 0.70.11: in `pr` mode without a delivery train, while a commit the `commit-and-pr` agent
+  refused is held on the branch `deliver-check` judges, the checker reads the change pull request's
+  auto-merge, as it already did in `merge` mode and with a train: open with auto-merge on, it gives
+  `disable-auto-merge` with that pull request's number, naming the refused commit, and once it is off it
+  answers `blocked` with `why` `refused-commit` as before. With no refused commit held, a `pr`-mode
+  change asks GitHub for the same fields as before; `plan` mode, `merge` mode and a train project read
+  and answer as before, and the JSON report of a `pr`-mode change gains no field. No new step name, and
+  `deliver-check.mjs` imports no new file.
+- Repository: tests in `refused-commit.test.mjs` and `change-loop-next.test.mjs`.
+
+## 0.76.15 — The planner recounts every figure it states about a file from the planned diff
+
+- **devkit-core** 0.20.20: the `change-planner` agent recomputes from the planned diff, before the plan goes to
+  readiness, every count the plan states about a file's lines or entries (lines added, links, keys,
+  entries) and writes the recomputed figure. Before, a plan could state a figure the diff did not match
+  (two links where the diff added three lines across two keys), and the review found it.
+- **devkit-compozy** 0.8.13: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: one test in `deliver-check-records.test.mjs` pins the sentence in the agent and its copies.
+
+## 0.76.14 — a departure's join writes the number of its train in the ADR's Number item
+
+- **devkit-openspec** 0.70.10: `release-merge.mjs --merge <rev>` takes `--train <n>`: the `- Number:` item the join
+  writes in a record it numbers ends ` (train <n>)` from it, whatever the checkout's branch; with no `--train`
+  the join reads the checkout's own `train/<n>` branch as before. A `--train` that is not digits, or given
+  without `--merge`, is a usage error (exit 3, nothing written). The departure (`train-loop.mjs`, through
+  `joinHead` of `train-head.mjs`) passes the number of the train it builds, so a real departure, which joins
+  in a detached worktree, now writes the suffix the train's pull request check accepts; the simulated train
+  head passes none and writes no suffix, as before.
+- Repository: the flow page states the option; tests in `release-merge.test.mjs`, `train-head.test.mjs` and
+  `delivery-train-after-citations.test.mjs`.
+
+## 0.76.13 — The review writer prompt drops its empty verbatim block
+
+- **devkit-core** 0.20.19: the stage-3 writer prompt of `review-change` (built by `writerPrompt`, printed in the `jobs`
+  of `review-round.mjs outcomes` and sent by the Workflow script's write stage) no longer asks for "then a
+  blank line, then this text, verbatim:" when a reviewer's own sections hold only its summary, so the writer
+  is never told to copy an empty text. A reviewer whose sections hold anything else gets the block as before.
+- Repository: `review-round.test.mjs` adds three tests: the empty block dropped, the block with text kept, and
+  both paths of the round following the two rules.
+
+## 0.76.12 — the simulated train head's --output file keeps the summary lines and the result, not the raw log
+
+- **devkit-openspec** 0.70.9: `train-head.mjs --output <file>`, the step the delivery checker runs with
+  `--output openspec/changes/<id>/proof/train-head.txt`, no longer writes the command's whole output there. For
+  a run whose command started, the file holds the lines of the output that start `selected`, `pass`, `suite:`,
+  `FAIL` or `LEFT` (stdout and stderr each read by whole lines, in the order they came), then one `key: value`
+  line each for `result`, `exit`, `command`, `base`, `baseSha`, `branchHead` and `head`, so it fits the
+  extracted-lines rule of `proof/` without cutting by hand. The JSON on stdout and its `tail`, the exit codes,
+  the JSON a run whose command never started leaves in the file, and the cases that write no file are
+  unchanged.
+- Repository: the flow page states the file's content; tests in `train-head.test.mjs`.
+
+## 0.76.11 — The planner accounts for its own new tests in a grep check and splits a gate's parts
+
+- **devkit-core** 0.20.18: the `change-planner` agent tells each plan that a check which greps for a text names,
+  or excludes, the change's own new test names among its expected hits, since those names may match the
+  same text, and that a gate names each `&&` part of its command as its own literal command line, never
+  two parts joined with `&&`, so that `deliver-check` finds an `evidence.md` row for each literal part.
+  Before, a plan's grep check could miss the change's own new tests among its hits, and a gate joined
+  with `&&` found no row until the verifier split it.
+- **devkit-compozy** 0.8.12: the generated `change-planner` seat carries the agent's two new sentences.
+- Repository: two tests in `deliver-check-records.test.mjs` pin the sentences in the agent and its copies.
+
+## 0.76.10 — a failed grill record leaves the requirements header as it was
+
+- **devkit-openspec** 0.70.8: `change-loop.mjs record-answer --gate grill --close` no longer leaves `requirements.md` at
+  `result=passed` when the run record cannot be written: the header it closed is written back to what it was, and
+  the command fails with the record's error, so the loop still asks for the grill and the answer can be given
+  again. The success path, the refusals and the output are unchanged.
+
+## 0.76.9 — the short script's proposal instruction names skip_specs before its sections
+
+- **devkit-openspec** 0.70.7: the `proposal` instruction of the `devkit-lite` schema now says, right after its
+  opening line and before its Sections list, that the planner decides whether the requirements settle any
+  new spec requirement before writing Capabilities; when none does, the change writes no capability and
+  sets `skip_specs: true` in its `.openspec.yaml` at once, because `openspec validate --strict` refuses a
+  zero-delta change without it. The later mentions of `skip_specs` stay. The `devkit` schema, the flow
+  files and the flow version are unchanged.
+- Repository: `plugins/openspec/hooks/validate-type.test.mjs` pins the sentence and its place before the
+  Sections list.
+
+## 0.76.8 — a refused commit held after the merge turns off the auto-merge of the test-branch archive pull request too
+
+- **devkit-openspec** 0.70.6: in a `two-prs` project, while a commit the `commit-and-pr` agent refused is
+  held after the change's merge, `deliver-check` reads both archive pull requests for auto-merge, the
+  one to the default branch first and the one to the test branch second: the first of them open with
+  auto-merge on gives `disable-auto-merge` with its number, naming the refused commit, and once both
+  are off it answers `blocked` with `why` `refused-commit` as before. A test-branch archive pull
+  request that is not open, whose auto-merge is off or unread, or that does not exist still gives
+  `blocked`. Before the merge, and in a project without a test branch, nothing changes. No new step
+  name, and `deliver-check.mjs` imports no new file.
+- Repository: tests in `refused-commit.test.mjs`.
+
 ## 0.76.7 — the auto-merge step of a held refused commit runs at the token budget's cap too
 
 - **devkit-openspec** 0.70.5: with a token budget set and the spend at or above its cap, `/devkit change` no

@@ -1738,3 +1738,72 @@ test('train-join-number-item T21 join: the commit holding the unnumbered record 
   assert.equal(r.out.error, 'cannot give back the Number item of docs/adr/0002-feat.md');
   asItWas(root, before);
 });
+
+// ---------------------------------------------------------------- train-join-passes-train-number: the join's --train (R1 to R4)
+// Invariant: the join's item takes its suffix from `--train` when given, else from the checkout's `train/<n>` branch, and a `--train` that is
+// not digits or comes without `--merge` is a usage error that writes nothing; layer: release-merge.mjs as a process on real repositories,
+// the fixtures joinFixture, joinedRecord and joinItemLine; suite: this file.
+
+const trainRun = (root, ...args) => { const r = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', env: { ...ENV, ...BRANCH_VARS } }); let out = null; try { out = JSON.parse(r.stdout); } catch { /* human output */ } return { code: r.status, out, stdout: r.stdout, stderr: r.stderr }; };
+
+test('train-join-passes-train-number R1 join: --train 12 on a detached HEAD ends the item with (train 12)', () => {
+  const { root, head } = joinFixture();
+  const r = trainRun(root, '--merge', head, '--train', '12', '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002', ' (train 12)')));
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
+test('train-join-passes-train-number R2 join: --train 12 on the branch train/7 wins over the branch', () => {
+  const { root, head } = joinFixture({ branch: 'train/7' });
+  const r = trainRun(root, '--merge', head, '--train', '12', '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002', ' (train 12)')));
+});
+
+test('train-join-passes-train-number R3 join: --train that is not digits is a usage error that writes nothing', () => {
+  const values = [['abc'], ['7a'], ['-1'], ['1.5'], [''], ['--json'], []];
+  for (const value of values) {
+    const { root, head } = joinFixture();
+    const before = sha(root);
+    const r = trainRun(root, '--merge', head, '--train', ...value);
+    const label = JSON.stringify(value);
+    assert.equal(r.code, 3, `${label}: ${r.stderr}${r.stdout}`);
+    assert.equal(r.stdout, '', label);
+    assert.match(r.stderr, /^release-merge: --train takes the train's number in digits, not /, label);
+    asItWas(root, before);
+  }
+});
+
+test('train-join-passes-train-number R4 --train without --merge is a usage error', () => {
+  const { root } = notedRepo();
+  const before = sha(root);
+  for (const args of [['--base', 'main', '--train', '7'], ['--assign', '--base', 'main', '--train', '7']]) {
+    const r = trainRun(root, ...args);
+    assert.equal(r.code, 3, `${args.join(' ')}: ${r.stderr}${r.stdout}`);
+    assert.match(r.stderr, /--train goes with --merge only/, args.join(' '));
+    assert.equal(r.stdout, '', args.join(' '));
+    assert.equal(sha(root), before, args.join(' '));
+  }
+});
+
+// ---------------------------------------------------------------- join-number-item-nits: the give-back leaves another change's item (N1)
+// Invariant: the give-back in step 2 gives back only the item the join wrote for the joined change: a numbered record whose item names
+// another change, same number, is left as it is and numbered again with that item; layer: release-merge.mjs --merge, real git, the
+// fixture rejoinFixture; suite: this file.
+
+const OTHER_ITEM = '- Number: 0002, given by the delivery train at the join of change other\n';
+
+test('join-number-item-nits N1 join: a record whose join item names another change than the joined one is left as it is by the give-back', () => {
+  const { root, joined } = rejoinFixture();
+  git(root, 'checkout', '-q', '--detach', joined);
+  assert.equal(read(root, 'docs/adr/0002-feat.md'), joinedRecord(joinItemLine('0002')));
+  write(root, { 'docs/adr/0002-feat.md': joinedRecord(OTHER_ITEM) });
+  const side = commit(root, 'the record names another change in its item');
+  git(root, 'checkout', '-q', '--detach', 'main');
+  const r = joinRun(root, side);
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/adr/0003-feat.md'), joinedRecord(OTHER_ITEM, '0003'));
+  assert.deepEqual(adrNames(root).filter((n) => /feat/.test(n)), ['0003-feat.md']);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});

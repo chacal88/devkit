@@ -1,0 +1,9 @@
+command: TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^review-round-outcomes-empty-verbatim" plugins/core/skills/review-change/scripts/review-round.test.mjs
+FAIL 0.2s plugins/core/skills/review-change/scripts/review-round.test.mjs
+suite: 1 files, 3 tests, 1 pass, 2 fail, 0.2s, concurrency 3
+✔ review-round-outcomes-empty-verbatim AC-2 a writer prompt keeps the verbatim block when sections hold text besides the summary (1.03677ms)
+✖ review-round-outcomes-empty-verbatim AC-1 a writer prompt drops the verbatim block when sections hold only the summary (4.625057ms)
+✖ review-round-outcomes-empty-verbatim AC-3 both paths drop the empty block and keep the block with text (58.332179ms)
+  AssertionError [ERR_ASSERTION]: "### Summary\n- 2 findings; F1 is open"
+  AssertionError [ERR_ASSERTION]: workflow code-quality-reviewer
+exit: 1
