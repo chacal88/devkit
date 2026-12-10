@@ -2245,3 +2245,81 @@ test('review-round-agents-path-input-helper AC-6 text the agents path names the 
   const flow = readRoot('docs/openspec-flow.md').split('\n').find((l) => l.startsWith('- the `agents` path runs '));
   assert.ok(flow?.includes('`review-round.mjs inputs`'));
 });
+
+// ---- review-round-inputs-notes: a round's notes passed to inputs at the finish stage (AC-1 to AC-5) ----
+
+// Invariant: `inputs` with stage finish writes the notes given into `consolidate.json`, and `consolidate` on it prints each as a `- <note>` line, the output it gives on the hand-built input. Layer: the `inputs`, `outcomes` and `consolidate` CLIs, real process. Suite: review-round.
+test('review-round-inputs-notes AC-1 inputs finish writes the notes given into consolidate.json and consolidate prints them', () => {
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]) });
+  const votes = inputVotes();
+  const notes = ['Workflow result invalid: no reviewMd', 'Workflow lost: no completion notice before the re-run'];
+  const r = cli('inputs', { stage: 'finish', args, answerDir, votes, notes });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stderr, '');
+  const { outcomes, failed } = cli('outcomes', { args, stage1Files, votes }).json;
+  const byHand = { args, outcomes, failed, notes };
+  assert.deepEqual(readJson(r.json.files.consolidate), byHand);
+  const written = runOn('consolidate', r.json.files.consolidate);
+  assert.equal(written.status, 0, written.stderr);
+  assert.deepEqual(written.json, cli('consolidate', byHand).json);
+  assert.match(written.json.text, /^- Workflow result invalid: no reviewMd$/m);
+  assert.match(written.json.text, /^- Workflow lost: no completion notice before the re-run$/m);
+});
+
+// Invariant: `inputs` with stage finish and no `notes` key writes `notes: []` into `consolidate.json`. Layer: the `inputs` and `outcomes` CLIs, real process. Suite: review-round.
+test('review-round-inputs-notes AC-2 inputs finish without notes writes notes []', () => {
+  const args = baseArgs({ bench: bench(cq, tc) });
+  const answerDir = answerFolder();
+  const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]) });
+  const votes = inputVotes();
+  const r = cli('inputs', { stage: 'finish', args, answerDir, votes });
+  assert.equal(r.status, 0, r.stderr);
+  const written = readJson(r.json.files.consolidate);
+  assert.ok(Object.hasOwn(written, 'notes'));
+  assert.deepEqual(written.notes, []);
+  const { outcomes, failed } = cli('outcomes', { args, stage1Files, votes }).json;
+  assert.deepEqual(written, { args, outcomes, failed, notes: [] });
+});
+
+// A fresh empty cwd and a fresh answer folder holding a usable cq answer, as the AC-5 test of review-round-agents-path-input-helper sets up.
+function refusedInputs(over, pattern) {
+  const cwd = tmpFolder('devkit-review-round-notes-');
+  const answerDir = answerFolder();
+  answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()) });
+  const r = cli('inputs', { args: baseArgs({ bench: bench(cq) }), answerDir, ...over }, { cwd });
+  const label = JSON.stringify(over);
+  assert.equal(r.status, 3, label);
+  assert.match(r.stderr, pattern, label);
+  assert.equal(existsSync(join(answerDir, 'inputs')), false, label);
+  assert.deepEqual(readdirSync(cwd), [], label);
+}
+
+// Invariant: a `notes` key at stage verify or outcomes, whatever its value, is refused with exit 3 and the stage message before anything is written, the stage check running before the value check. Layer: the `inputs` CLI, real process. Suite: review-round.
+test('review-round-inputs-notes AC-3 inputs refuses notes at the verify and outcomes stages and writes nothing', () => {
+  const cqVotes = Object.fromEntries(Object.entries(inputVotes()).filter(([k]) => k.startsWith(`${cq}#`)));
+  const pattern = /^review input invalid: notes belong to stage finish/;
+  refusedInputs({ stage: 'verify', notes: ['a note'] }, pattern);
+  refusedInputs({ stage: 'outcomes', votes: cqVotes, notes: ['a note'] }, pattern);
+  refusedInputs({ stage: 'verify', notes: [] }, pattern);
+  refusedInputs({ stage: 'outcomes', notes: 7 }, pattern);
+});
+
+// Invariant: at stage finish, a `notes` value that is not a list of strings each holding a non-blank character is refused with exit 3 before anything is written. Layer: the `inputs` CLI, real process. Suite: review-round.
+test('review-round-inputs-notes AC-4 inputs refuses notes that are not a list of non-blank strings and writes nothing', () => {
+  const votes = inputVotes();
+  const pattern = /^review input invalid: notes must be a list of strings/;
+  for (const notes of ['a note', {}, null, [''], ['  '], ['\t'], [7], ['ok', null]]) {
+    refusedInputs({ stage: 'finish', votes, notes }, pattern);
+  }
+});
+
+// Invariant: the line of the skill that runs `inputs` with stage finish names the `notes` key, the same votes and `consolidate.json`, says no input is edited by hand, and no longer says a note goes into that file. Layer: the review-change skill's text. Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
+test('review-round-inputs-notes AC-5 text the finish call passes the round\'s notes in the notes key', () => {
+  const s = readRoot('plugins/core/skills/review-change/SKILL.md');
+  const line = s.split('\n').find((l) => l.startsWith('Then run `inputs` with `stage: "finish"`'));
+  assert.ok(line, 'the finish line');
+  for (const m of ['`notes` key', 'leave the key out', 'the same votes', 'consolidate.json', 'no input is edited by hand']) assert.ok(line.includes(m), m);
+  assert.ok(!s.includes('goes into that file'));
+});

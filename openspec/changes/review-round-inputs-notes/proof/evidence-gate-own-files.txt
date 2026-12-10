@@ -1,0 +1,13 @@
+selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by plugins/core/skills/review-change/SKILL.md, plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/core/skills/review-change/scripts/review-round.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/core/skills/review-change/scripts/review-round.test.mjs
+selected plugins/openspec/hooks/validate-type.test.mjs by plugins/core/skills/review-change/SKILL.md
+suite: 11 files, 1020 tests, 1020 pass, 0 fail, 102.4s, concurrency 10
+exit 0

@@ -1,0 +1,7 @@
+✔ review-round-inputs-notes AC-1 inputs finish writes the notes given into consolidate.json and consolidate prints them
+✔ review-round-inputs-notes AC-2 inputs finish without notes writes notes []
+✔ review-round-inputs-notes AC-3 inputs refuses notes at the verify and outcomes stages and writes nothing
+✔ review-round-inputs-notes AC-4 inputs refuses notes that are not a list of non-blank strings and writes nothing
+✔ review-round-inputs-notes AC-5 text the finish call passes the round's notes in the notes key
+suite: 2 files, 168 tests, 168 pass, 0 fail, 7.3s, concurrency 10
+exit 0
