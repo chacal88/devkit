@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.76.21 — The review round takes a round's notes in the inputs finish call
+
+- **devkit-core** 0.20.23: `review-round.mjs inputs` takes an optional `notes` key in its `--input` JSON, a list of
+  strings: with `stage: "finish"`, `consolidate.json` holds those notes, and `notes: []` when the call gives none,
+  as before. `notes` with `stage: "verify"` or `"outcomes"` is refused (`review input invalid: notes belong to stage
+  finish`), and so is a value that is not a list of non-blank strings (`review input invalid: notes must be a list
+  of strings`); a refused call exits 3 and writes nothing. On the `agents` path of `review-change` the session
+  passes a round's notes (`Workflow result invalid: ...`, `Workflow lost: ...`) in that key and no longer edits
+  `consolidate.json` by hand.
+- Repository: `review-round.test.mjs` adds five tests (the notes written and printed, the empty list without them,
+  the refusal at each other stage, the refusal of each bad value, the skill's text).
+
+## 0.76.20 — the refused-commit auto-merge rule has one home in the change loop
+
+- **devkit-openspec** 0.70.13: no behaviour changes. The rule "the row is the session step `disable-auto-merge`
+  with `why` `refused-commit`" is now one exported function of `change-loop.mjs`, `isRefusedCommitOff`,
+  which both of its readers call: the build part, where the step goes ahead of a test stage, and the token
+  budget's hold, which lets the step pass the cap. Before, each held its own copy of the rule.
+- Repository: tests in `change-loop-next.test.mjs` pin the function's answers and both of its callers to it.
+
 ## 0.76.19 — The review round writes the agents path's inputs from the stage-1 answer files
 
 - **devkit-core** 0.20.22: `review-round.mjs inputs --input <json>` with `{ stage, args, answerDir, votes? }` writes the
