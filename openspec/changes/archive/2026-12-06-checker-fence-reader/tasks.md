@@ -17,7 +17,7 @@ Every suite command runs as a background command of the tool (never with a shell
 prefixed `env TMPDIR=/var/tmp` on this machine (the gate tasks write the command without the prefix);
 no other suite runs on the machine meanwhile. "Run alone" means `node scripts/test-suite.mjs <file>` for
 one test file, never bare `node --test`. `openspec` runs with
-`/home/kaue/.local/share/fnm/node-versions/v26.13.1/installation/bin` first on the `PATH`. Gate output
+`$HOME/.local/share/fnm/node-versions/v26.13.1/installation/bin` first on the `PATH`. Gate output
 is saved under `openspec/changes/checker-fence-reader/proof/`; each gate part is its own `pass` row in
 `evidence.md` (the verifier's), copying the run's `selected` lines and its `suite:` line.
 

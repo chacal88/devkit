@@ -14,7 +14,7 @@
 - the ADRs of docs/adr and docs/decisions: no two records share a slug, an unnumbered record (`<slug>.md` titled
   `# ADR [`) is listed by an active change's decisions.md, and none is on the base branch (release-at-merge D-12);
 - no home path that names a user (`/Users/<name>`, `/home/<name>`, `C:\\Users\\<name>`, in any letter case, at a path start) in a file under
-  `openspec/changes/` outside `archive/`: write `$HOME`.
+  `openspec/changes/`, the archive included: write `$HOME`.
 
     python3 scripts/check.py [--root <dir>]
 """
@@ -440,13 +440,12 @@ def check_adrs():
 
 
 def check_changes_home_path():
-    """Every file of any extension under openspec/changes/, but archive/, holds no home path that names a user (public repository); a home folder is matched in any letter case and only at a path start (HOME_PATH)."""
+    """Every file of any extension under openspec/changes/, the archive included, holds no home path that names a user (public repository); a home folder is matched in any letter case and only at a path start (HOME_PATH)."""
     changes = ROOT / "openspec" / "changes"
     if not changes.is_dir():
         return
     for f in sorted(changes.rglob("*")):
-        parts = f.relative_to(changes).parts
-        if not f.is_file() or parts[0] == "archive" or SKIP_DIRS.intersection(f.relative_to(ROOT).parts):
+        if not f.is_file() or SKIP_DIRS.intersection(f.relative_to(ROOT).parts):
             continue
         text = f.read_bytes().decode("utf-8", errors="replace")
         for n, text_line in enumerate(text.split("\n"), 1):

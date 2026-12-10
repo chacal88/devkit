@@ -2486,7 +2486,10 @@ if (isMain()) {
   if (mode === 'ci') ci().then(() => process.exit(process.exitCode || 0));
   else if (process.env.DEVKIT_BYPASS === '1') process.exit(0);
   else if (mode === 'edit') guardEdit(readStdin());
-  else if (mode === 'bash') Promise.resolve(guardBash(readStdin())).then(() => process.exit(process.exitCode || 0));
+  else if (mode === 'bash') Promise.resolve()
+    .then(() => guardBash(readStdin()))
+    .then(() => process.exit(process.exitCode || 0))
+    .catch((err) => { process.stderr.write(`devkit guard: ${err?.message ?? err}\n`); process.exit(1); });
   else if (mode === 'session') session(readStdin());
   else if (mode === 'ask') ask(readStdin());
   else if (Object.hasOwn(LOCKS, mode)) lock(mode, readStdin());

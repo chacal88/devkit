@@ -1,0 +1,30 @@
+## M1
+edited: const refused = two && postMerge && refusedEarly.length ? refusedCommits(root, ['HEAD']) : refusedEarly;
+command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-one-scan O-1 two-prs after the merge with a refused commit held on HEAD: the run reads the remote-tracking refs once, and the commit still holds
+suite: 1 files, 53 tests, 52 pass, 1 fail, 50.4s, concurrency 10
+exit=1
+
+## M2
+edited: const refused = refusedEarly;
+command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-one-scan O-2 two-prs after the merge: the narrowing gives what refusedCommits on HEAD gives, a commit held on the support branch alone holds nothing, and the commits on HEAD hold oldest first
+✖ refused-commit-auto-merge-pr-mode P-5 two-prs after the merge: a refused commit held on the support branch alone holds nothing and adds no auto-merge to the state
+suite: 1 files, 53 tests, 51 pass, 2 fail, 45.2s, concurrency 10
+exit=1
+
+## M3
+edited: return false;
+command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-one-scan O-4 heldOnHead keeps, in their order, the commits the head reaches, holds nothing with no head or nothing held, and throws when git cannot answer
+suite: 1 files, 53 tests, 52 pass, 1 fail, 36.9s, concurrency 10
+exit=1
+
+## M4
+edited: (line deleted: if (!head) return [];)
+command: node scripts/test-suite.mjs plugins/openspec/hooks/refused-commit.test.mjs
+✖ refused-commit-auto-merge-one-scan O-4 heldOnHead keeps, in their order, the commits the head reaches, holds nothing with no head or nothing held, and throws when git cannot answer
+suite: 1 files, 53 tests, 52 pass, 1 fail, 42.8s, concurrency 10
+exit=1
+
+restored

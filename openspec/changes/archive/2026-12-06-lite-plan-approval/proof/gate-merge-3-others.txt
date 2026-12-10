@@ -24,6 +24,6 @@ exit 0
   "result": "cannot-run",
   "reds": 0,
   "errors": null,
-  "error": "the merge-check record was not committed: git commit failed: Command failed: git -C /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval commit -q -m chore(openspec): merge check of lite-plan-approval -- openspec/changes/lite-plan-approval/merge-check.json"
+  "error": "the merge-check record was not committed: git commit failed: Command failed: git -C $HOME/repos/devkit/.claude/worktrees/lite-plan-approval commit -q -m chore(openspec): merge check of lite-plan-approval -- openspec/changes/lite-plan-approval/merge-check.json"
 }
 exit 0

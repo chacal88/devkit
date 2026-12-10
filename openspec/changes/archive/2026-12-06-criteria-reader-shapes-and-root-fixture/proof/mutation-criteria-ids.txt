@@ -23,7 +23,7 @@ test at plugins/openspec/hooks/deliver-check-items.test.mjs:734:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:736:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:736:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -64,7 +64,7 @@ test at plugins/openspec/hooks/deliver-check-items.test.mjs:734:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:735:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:735:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -105,7 +105,7 @@ test at plugins/openspec/hooks/deliver-check-items.test.mjs:734:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:737:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/deliver-check-items.test.mjs:737:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {

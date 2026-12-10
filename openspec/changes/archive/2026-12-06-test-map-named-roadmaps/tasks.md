@@ -5,7 +5,7 @@ Change: `test-map-named-roadmaps` · Date: 2026-12-06 · Owner: Kaue (chacal88) 
 (`proposal.md`, `requirements.md`, `release.md`). Plan base: `20996c7b` on `main` `0c9f6b57` (train 64).
 Script: `devkit-lite` (no `design.md`: the how is below, H-1 to H-7).
 
-Work only in `/home/kaue/repos/devkit/.claude/worktrees/test-map-named-roadmaps`, on branch
+Work only in `$HOME/repos/devkit/.claude/worktrees/test-map-named-roadmaps`, on branch
 `test-map-named-roadmaps`. The edited files outside `openspec/changes/test-map-named-roadmaps/` are
 `scripts/test-map.json` and `plugins/openspec/hooks/test-suite.test.mjs`, and, only in the MOVE branch
 of H-5, line 2 of `plugins/openspec/hooks/roadmap-named.test.mjs` (a comment). No code of
@@ -144,7 +144,7 @@ rule; found by `grep -n "readTestMap\|test-map.json\|map.slow\|map.direct" plugi
 
 **H-7 The AC-4 probe (task 3.1).** A scratch clone holds the plan's map as its base and one commit that
 touches only the template, so `--own-files` sees one own path. In the session's scratchpad `P`:
-`git clone -q /home/kaue/repos/devkit/.claude/worktrees/test-map-named-roadmaps P/clone`; copy the
+`git clone -q $HOME/repos/devkit/.claude/worktrees/test-map-named-roadmaps P/clone`; copy the
 worktree's `scripts/test-map.json`, `plugins/openspec/hooks/test-suite.test.mjs` and (MOVE)
 `plugins/openspec/hooks/roadmap-named.test.mjs` over the clone's; in the clone `git commit -qam base`,
 `git update-ref refs/remotes/origin/probe-base HEAD`, `git switch -qc probe`,

@@ -11,7 +11,7 @@ Project with changes `alpha` and `beta`; the suite is `reportingSuite` of the fi
 Departure:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-2NkBpZ && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-2NkBpZ && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
 ~~~~~~~~
 
 ### Observed
@@ -168,7 +168,7 @@ The suite of (a), red while `src/beta.txt` exists or the base is broken. The tra
 Update:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-0xiccX && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-0xiccX && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -327,7 +327,7 @@ The report names two failing tests and two TAP files, `plugins/x/a.b.test.mjs` a
 Departure:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-IhnFfX && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-IhnFfX && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
 ~~~~~~~~
 
 ### Observed
@@ -503,7 +503,7 @@ The base commits a regular file at `openspec/trains/1`; changes `alpha` and `bet
 Departure:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-D5lPHj && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-D5lPHj && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
 ~~~~~~~~
 
 ### Observed
@@ -658,7 +658,7 @@ A train of `alpha` alone departs green, is pushed and gets its pull request; the
 Update:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-tMzrih && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-tMzrih && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -785,7 +785,7 @@ The suite prints `actual:`, a line of three blanks and three backticks, and `sui
 First update (red):
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-fKMc8M && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-fKMc8M && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -816,7 +816,7 @@ M .claude/worktrees/train-1
 Second update (base fixed):
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-fKMc8M && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-fKMc8M && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -964,7 +964,7 @@ The suite is `if test -e src/base-broke.txt; then echo base-broke-it; exit 1; fi
 Update:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-3r9NR7 && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-3r9NR7 && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -1072,7 +1072,7 @@ The base commits `.gitignore` with `*.tap`; changes `alpha` and `beta` (`beta` l
 Update:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-5XbXr1 && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-5XbXr1 && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -1236,7 +1236,7 @@ The report of the red run names 1,500 failing tests, one per file (`plugins/pack
 Departure:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-AAONFT && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-AAONFT && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
 ~~~~~~~~
 
 ### Observed
@@ -1535,7 +1535,7 @@ The report names one test whose `####` heading and block take exactly 40,000 cha
 First update (writes the 40,000-character section):
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-DMy7kV && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-DMy7kV && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -1566,7 +1566,7 @@ M .claude/worktrees/train-1
 Second update (the run under test):
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-DMy7kV && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-DMy7kV && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en --update
 ~~~~~~~~
 
 ### Observed
@@ -1716,7 +1716,7 @@ Change `alpha` and the archive pull request of `gamma` (`chore/archive-gamma`) a
 Departure:
 
 ~~~~~~~~sh
-cd /var/tmp/devkit-real-6/tmp/devkit-deliver-n1XaD8 && node /home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
+cd /var/tmp/devkit-real-6/tmp/devkit-deliver-n1XaD8 && node $HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/train-loop.mjs depart --lang en
 ~~~~~~~~
 
 ### Observed

@@ -66,11 +66,12 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - A study's recommendation marks each decision that rests on an open point as `(provisional until O-n)`, and any command output pasted into it is scrubbed of personal paths and e-mails when it is pasted.
 - A plan that quotes a count or a time measured on the base (a warning count, a suite's minutes) states the rule against the base's value at a named commit, never a bare number, and the evidence row names the commit and the value.
 - A change that ticks a roadmap line of a block a sibling change also ticks resolves a join conflict by keeping every tick; no tick is ever dropped.
-- A devkit-lite plan names one selective gate, `node scripts/test-suite.mjs --own-files`; every gate row of `tasks.md` holds one literal command, never two joined by `&&`, and `python3 scripts/check.py` is its own task line.
+- A devkit-lite plan names one selective gate, `node scripts/test-suite.mjs --own-files`; every gate row of `tasks.md` holds one literal command, never two joined by `&&`, and `python3 scripts/check.py` is its own task line; the `--own-files --direct` phase gate belongs to the full `devkit` script, and a devkit-lite plan has the one `--own-files` gate row.
 - A regex or predicate guard gets a test line that fails when its anchor or boundary is lost, proven once by removing the anchor on a scratch edit.
 - A plan that adds a guard predicate reading a command lists the ways around the rule (chained segments, flags such as `-a`, pathspecs, quoting) and covers each with a test or names it as a declared limit.
 - When the mutated line of a scratch edit exists in more than one function, the mutation row names the function and the test that must go red.
 - A plan's list of scratch mutations is a floor, not an exact set; the implementer may add one per guard it finds, and the evidence row lists the mutations actually run.
+- A mutation row of a plan names the literal replacement text of the scratch edit, and states its expected result only in what the extracted proof lines carry (test names and the `suite:` line), never the case inside an assertion.
 - The command cell of a gate row in `evidence.md` is the literal command between backticks in `tasks.md`; the `env` prefix and the flags the run used go in the result column, because `deliver-check` finds a gate's row by that literal command.
 - A task that adds a test which is already green at the base says so in its line, so a reader does not look for a red run.
 

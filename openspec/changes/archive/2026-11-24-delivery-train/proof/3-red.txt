@@ -155,7 +155,7 @@
 test at plugins/openspec/hooks/delivery-train.test.mjs:1449:1
 ✖ delivery-train record: the record the departure writes parses back to what was written, with a fence of four backticks in a failure (0.888526ms)
   TypeError [Error]: train.writeTrainRecord is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1458:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1458:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -163,7 +163,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1449:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1470:1
 ✖ delivery-train P8 bisect: the culprit last of three is found with one probe, in the order the design gives (0.364971ms)
   TypeError [Error]: train.findCulprit is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1472:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1472:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -171,7 +171,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1470:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1477:1
 ✖ delivery-train P8 bisect: the culprit in the middle of four is found with two probes and its smallest red prefix is the failure (0.378794ms)
   TypeError [Error]: train.findCulprit is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1479:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1479:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -179,7 +179,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1477:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1484:1
 ✖ delivery-train P8 bisect: the culprit first is the one prefix of one change, and a single change needs no probe (0.3685ms)
   TypeError [Error]: train.findCulprit is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1486:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1486:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -187,8 +187,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1484:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1505:1
 ✖ delivery-train AC-4: one departure cuts train/<n>, joins in order, renumbers on the train only, opens one pull request; a second request starts none (858.921471ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1515:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1515:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -196,7 +196,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1505:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1559:1
 ✖ delivery-train AC-4: the boarding order is the time of the newest review commit, ties by pull request number, an archive by its head (933.639817ms)
   TypeError [Error]: train.boardedSet is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1565:21)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1565:21)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -204,7 +204,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1559:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1573:1
 ✖ delivery-train P9 boarded set: a change that is not boarded, a train head and a branch of two change names are left out (625.706012ms)
   TypeError [Error]: train.boardedSet is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1582:21)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1582:21)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -212,7 +212,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1573:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1587:1
 ✖ delivery-train P9 boarded set: a branch whose name holds two active change ids and equals neither is skipped and listed; the id equal to the last segment wins (583.688357ms)
   TypeError [Error]: train.boardedSet is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1593:21)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1593:21)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -220,8 +220,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1587:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1605:1
 ✖ delivery-train AC-5: the suite runs once at the train's head, into the record committed on the train branch (421.143354ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1611:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1611:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -229,8 +229,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1605:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1632:1
 ✖ delivery-train AC-7: two changes that pass alone and fail together: the later leaves with the failure, the rest departs after one more run (443.91099ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1636:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1636:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -238,8 +238,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1632:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1653:1
 ✖ delivery-train P8: a culprit first with a green base leaves red and the others depart (403.432586ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1657:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1657:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -247,8 +247,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1653:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1664:1
 ✖ delivery-train P8: a culprit first with a red base blocks, nobody leaves and nothing is created (391.27281ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1668:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1668:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -256,8 +256,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1664:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1677:1
 ✖ delivery-train P8: a train that empties leaves every change with its failure and creates nothing (454.008726ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1681:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1681:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -265,8 +265,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1677:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1691:1
 ✖ delivery-train AC-8: a release-only conflict is resolved by rule; a product conflict takes the change off with its path (600.931113ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1696:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1696:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -274,8 +274,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1691:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1709:1
 ✖ delivery-train AC-8: a conflict between two boarded changes names the one that came later, and the train still runs the suite once (517.254489ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1714:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1714:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -283,8 +283,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1709:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1719:1
 ✖ delivery-train AC-4: nothing boarded creates nothing; a project without the key is blocked; a closed train is not under way (130.198641ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1721:16)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1721:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -292,8 +292,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1719:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1730:1
 ✖ delivery-train P9 depart: the train after a merged one takes the next number, counting branches and records (289.466285ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1735:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1735:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -301,8 +301,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1730:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1751:1
 ✖ delivery-train P9 depart: a lock younger than six hours stops the departure and names the file; one older is taken over and released (241.38907ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1755:16)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1755:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -313,17 +313,17 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1766:1
   
   'TypeError: train.depart is not a function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1770:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1770:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: TypeError: train.depart is not a function
-        at file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1770:29
+        at file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1770:29
         at getActual (node:assert:580:5)
         at strict.throws (node:assert:728:24)
-        at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1770:10)
+        at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1770:10)
         at Test.runInAsyncScope (node:async_hooks:226:14)
         at Test.run (node:internal/test_runner/test:1402:25)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
@@ -335,8 +335,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1766:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1799:1
 ✖ delivery-train P9 N0: a project with no train, or a refused one, ends blocked with the setting's reply, in both languages (116.369434ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1801:17)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1801:17)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -344,8 +344,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1799:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1814:1
 ✖ delivery-train P9 N1: a departure under way ends waiting for the owner with the lock file, a lock older than six hours is not under way (285.90593ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1818:16)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1818:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -353,8 +353,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1814:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1826:1
 ✖ delivery-train P9 N2: a train branch with its record that is not on origin is pushed from its worktree (324.41616ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1830:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1830:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -362,8 +362,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1826:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1838:1
 ✖ delivery-train P9 N2: a local train that moved ahead of its open pull request is pushed too (424.476062ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1842:19)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1842:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -371,8 +371,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1838:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1849:1
 ✖ delivery-train P9 N3: a train on origin with no pull request opens one from the branch with the record as its body (450.152384ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1855:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1855:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -380,8 +380,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1849:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1860:1
 ✖ delivery-train P9 N3: a train on origin with no checkout to read the record from ends blocked (381.358487ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1866:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1866:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -389,8 +389,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1860:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1871:1
 ✖ delivery-train P9 N4: an open train behind the base is brought up to date by the departure, run in the background (367.82495ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1876:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1876:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -398,8 +398,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1871:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1883:1
 ✖ delivery-train P9 N5: a failing check of the open train ends blocked naming the check and its link (395.57359ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1888:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1888:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -407,8 +407,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1883:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1895:1
 ✖ delivery-train P9 N6: a record that did not pass, is not current at the head or cannot be read ends blocked naming it (433.292444ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1899:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1899:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -416,8 +416,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1895:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1927:1
 ✖ delivery-train P9 N7: a project whose repository does not allow merge commits ends blocked naming the setup, only in trunk-auto (374.703388ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1936:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1936:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -425,8 +425,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1927:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1946:1
 ✖ delivery-train P9 N8: trunk-auto with auto-merge off enables it with --merge, pinned to the train head (405.12205ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1950:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1950:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -434,8 +434,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1946:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1958:1
 ✖ delivery-train P9 N9: trunk-auto with auto-merge on waits on GitHub for the merge (416.469586ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1963:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1963:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -443,8 +443,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1958:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1969:1
 ✖ delivery-train P9 N10 and N11: trunk waits on GitHub while checks run, then for the owner, and never enables auto-merge (387.609521ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1974:19)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1974:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -452,8 +452,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1969:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:1984:1
 ✖ delivery-train P9 N12: a merged train with a boarded pull request still open at the listed head closes it with the comment (755.590038ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1991:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1991:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -461,8 +461,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1984:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2001:1
 ✖ delivery-train P9 N12: a pull request that moved after the record is not the boarded one and is left alone (469.791535ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2005:19)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2005:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -470,8 +470,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2001:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2008:1
 ✖ delivery-train P9 N13: a merged train's worktree is removed, then its local branch deleted, and nothing else (563.423956ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2016:17)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2016:17)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -479,8 +479,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2008:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2027:1
 ✖ delivery-train P9 N14: with nothing boarded the run ends waiting for the owner and creates nothing (107.082294ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2029:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2029:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -488,8 +488,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2027:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2036:1
 ✖ delivery-train P9 N15: boarded changes and archives give the departure as a session step, run in the background (669.429638ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2040:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2040:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -497,8 +497,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2036:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2049:1
 ✖ delivery-train P9 N15: a closed train is not under way, so its boarded changes depart again (449.22062ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2053:13)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2053:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -506,8 +506,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2049:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2058:1
 ✖ delivery-train P9 next: the same session step twice in a row ends blocked, and a different one goes on (244.328543ms)
   TypeError [Error]: train.next is not a function
-      at nextIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2061:17)
+      at nextIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1401:40)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2061:17)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -515,8 +515,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2058:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2071:1
 ✖ delivery-train P9 depart --update: the base merged into the train, the suite once more, the record rewritten, one commit; then the push (308.214151ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2075:15)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2075:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -524,8 +524,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2071:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2102:1
 ✖ delivery-train P9 depart --update: a suite that fails after the base merged is recorded as failed and ends blocked naming the base (263.921858ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2105:16)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2105:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -533,8 +533,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2102:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2120:1
 ✖ delivery-train P9 depart --update: with no open train there is nothing to update (259.570914ms)
   TypeError [Error]: train.depart is not a function
-      at departIn (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2123:13)
+      at departIn (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:1400:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2123:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -542,7 +542,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2120:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2130:1
 ✖ delivery-train P9 main: next prints the action as JSON with its exit code, and an unknown subcommand is a usage error (271.556875ms)
   TypeError [Error]: train.main is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2133:19)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2133:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -550,7 +550,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2130:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2147:1
 ✖ delivery-train P9 main: depart prints its result and the exit code of the departure (293.832227ms)
   TypeError [Error]: train.main is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2150:19)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2150:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -558,7 +558,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2147:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2160:1
 ✖ delivery-train P9 wait: polls next and prints the action once it differs from the first (411.268623ms)
   TypeError [Error]: train.runCommand is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2167:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2167:25)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -571,7 +571,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2187:1
   + undefined
   - 'roadmap 2'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2189:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2189:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -597,7 +597,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2197:1
   -   undefined
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2201:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2201:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -615,7 +615,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2214:1
   
   'So far /devkit change, /devkit roadmap, /devkit status and /devkit project exist: type /devkit change and what you want done, /devkit roadmap to run the roadmap, /devkit status to see where everything is, or /devkit project and a name to plan a new project or slice.'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2215:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2215:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -630,7 +630,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2214:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:2223:1
 ✖ delivery-train loop: the new train replies exist in both languages, each with its own text (0.510347ms)
   AssertionError [ERR_ASSERTION]: train-off
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2225:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2225:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

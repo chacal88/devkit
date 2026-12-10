@@ -27,7 +27,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:337:1
   + 'ab86546 is behind 0e9a30a, which touches src/a.ts'
   - null
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:340:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:340:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -46,7 +46,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:374:1
   
   '8b236f6 is behind 6e26393, which touches src/a.ts'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:385:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:385:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -69,7 +69,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:398:1
   + 'b123466 is behind 57ded2c, which touches src/a.ts'
   - 'b123466 is behind 69a2f71, which touches src/x.ts'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:410:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:410:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -92,7 +92,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:413:1
   + '5275a1a is behind 1e3163d, which touches src/a.ts'
   - null
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:415:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/deliver-check.test.mjs:415:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -113,7 +113,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:940:1
   
   'stale' !== 'passed'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/flow-check.test.mjs:942:51)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-staleness-first-parent/plugins/openspec/hooks/flow-check.test.mjs:942:51)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {

@@ -42,7 +42,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:62:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:65:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:65:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -61,7 +61,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:82:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:84:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:84:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -82,7 +82,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:96:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:98:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:98:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -103,7 +103,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:109:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:111:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:111:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -124,7 +124,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:126:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:128:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:128:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -145,7 +145,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:138:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:140:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:140:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -184,7 +184,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:151:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:154:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:154:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -202,7 +202,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:151:1
 test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:163:1
 ✖ field-fixes 8 grill: the loop template and the tech-lead shell say not to answer the grill and to return its questions in open_questions (0.358583ms)
   AssertionError [ERR_ASSERTION]: loop.yaml must say never to answer the grill
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:167:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:167:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -425,7 +425,7 @@ test at plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:177:1
     '          Change `{{ .inputs.change_id }}` declares these screens:\n' +
     '          {{ toJson .nodes.'... 18521 more characters
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:179:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/compozy/skills/compozy-setup/scripts/install-kit.test.mjs:179:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

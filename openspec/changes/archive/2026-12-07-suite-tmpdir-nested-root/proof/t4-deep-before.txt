@@ -23,7 +23,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:898:1
   + '/tmp'
   - '/var/tmp/ds/aaaaaaaaaaaaaaaaaaaa/devkit-suite-9okcxz/80/devkit-b-mf8fhc'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:903:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:903:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {

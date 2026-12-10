@@ -1,0 +1,6 @@
+## validate-type.test.mjs
+suite: 1 files, 13 tests, 13 pass, 0 fail, 5.8s, concurrency 3
+exit: 0
+## flow-check copy test
+suite: 1 files, 1 tests, 1 pass, 0 fail, 11.7s, concurrency 3
+exit: 0

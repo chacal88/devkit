@@ -25,7 +25,7 @@ start plugins/openspec/hooks/refused-commit.test.mjs
 test at plugins/openspec/hooks/refused-commit.test.mjs:46:1
 ✖ push-after-refused-commit T1 refusedCommits gives the marked unpushed commits with their lines, an empty or unreadable marker still holds, and a folder that cannot be listed throws (88.309549ms)
   TypeError [Error]: D.refusedCommits is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:50:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:50:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
@@ -33,7 +33,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:46:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:70:1
 ✖ push-after-refused-commit T2 a marker of a commit a remote-tracking ref holds is ignored (39.192847ms)
   TypeError [Error]: D.refusedCommits is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:74:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:74:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -41,7 +41,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:70:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:77:1
 ✖ push-after-refused-commit T3 a marker of a commit rewritten away is ignored (51.99952ms)
   TypeError [Error]: D.refusedCommits is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:81:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:81:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -49,7 +49,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:77:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:84:1
 ✖ push-after-refused-commit T4 a marker of a commit on another branch is ignored (35.451641ms)
   TypeError [Error]: D.refusedCommits is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:89:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:89:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -57,7 +57,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:84:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:92:1
 ✖ push-after-refused-commit T5 a linked worktree reads the common directory, a named ref is judged too, and two refused commits come oldest first (71.208487ms)
   TypeError [Error]: D.refusedCommits is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:97:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:97:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -76,7 +76,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:111:1
   -   'a1b2c3d000000000000000000000000000000000'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:120:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:120:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -100,7 +100,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:126:1
   -   'refused-commit'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:131:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:131:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -124,7 +124,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:141:1
   -   'refused-commit'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:145:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:145:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -150,7 +150,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:156:1
   -   'bbcd6079e9856f8f5412c08dede040dc48ac7c3d'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:163:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:163:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -170,7 +170,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:171:1
   + undefined
   - 'refused-commit'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:178:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:178:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

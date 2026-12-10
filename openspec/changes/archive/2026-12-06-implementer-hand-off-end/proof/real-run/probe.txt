@@ -5,12 +5,12 @@
  "plugins": [
   {
    "name": "devkit-core",
-   "path": "/home/kaue/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
+   "path": "$HOME/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
    "source": "devkit-core@inline"
   },
   {
    "name": "devkit-panel",
-   "path": "/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
+   "path": "$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
    "source": "devkit-panel@devkit"
   }
  ],
@@ -24,12 +24,12 @@ result: ok
  "plugins": [
   {
    "name": "devkit-core",
-   "path": "/home/kaue/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
+   "path": "$HOME/repos/devkit/.claude/worktrees/implementer-hand-off-end-66e8e0/plugins/core",
    "source": "devkit-core@inline"
   },
   {
    "name": "devkit-panel",
-   "path": "/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
+   "path": "$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
    "source": "devkit-panel@devkit"
   }
  ],
@@ -38,6 +38,6 @@ result: ok
  ]
 }
 entries under ~/.claude/plugins/cache/ named devkit-core: 0
-## installed agent: /home/kaue/.claude/plugins/cache/devkit/devkit-core/0.20.0/agents/tdd-implementer.md
+## installed agent: $HOME/.claude/plugins/cache/devkit/devkit-core/0.20.0/agents/tdd-implementer.md
 grep -c 'the merge is not committed' installed: 0
 grep -c 'the merge is not committed' this worktree: 1

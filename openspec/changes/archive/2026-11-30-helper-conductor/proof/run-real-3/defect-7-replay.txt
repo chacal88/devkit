@@ -4,11 +4,11 @@ Command (one line per payload, `guard.mjs stop` of the installed pack, DEVKIT_HO
   echo '{"session_id":"5103f390-235f-4d09-b73b-5dee7ac2cda6","transcript_path":"<that session's transcript>","cwd":"<cwd>","hook_event_name":"Stop","stop_hook_active":false}' \
     | DEVKIT_HOOK_LOG=/tmp/x.jsonl DEVKIT_STATE_DIR=$HOME/hc-run/state CLAUDE_PLUGIN_ROOT=<pack> node <pack>/hooks/guard.mjs stop
 
-== cwd = /Users/kauesantos/hc-run/hc-scratch            (the main checkout: the tick's own root)
+== cwd = $HOME/hc-run/hc-scratch            (the main checkout: the tick's own root)
 devkit guard: the drive of item-d has not recorded a wait: go on with it through node .../roadmap-loop.mjs helper-next --change item-d --session 5103f390-..., which records its wait or its end and releases your claim; if it cannot go on, give the claim back with node .../roadmap-loop.mjs helper-release --change item-d
 {"at":"2026-11-29T14:56:42.452Z","mode":"stop","session":"5103f390-235f-4d09-b73b-5dee7ac2cda6","agentType":null,"change":"item-d","decision":"refuse","why":"claim-open"}
 
-== cwd = /Users/kauesantos/hc-run/hc-scratch/.claude/worktrees/item-d   (where every drive stands after `cd <worktree> && ...`)
+== cwd = $HOME/hc-run/hc-scratch/.claude/worktrees/item-d   (where every drive stands after `cd <worktree> && ...`)
 {"at":"2026-11-29T14:56:42.499Z","mode":"stop","session":"5103f390-235f-4d09-b73b-5dee7ac2cda6","agentType":null,"change":null,"decision":"allow","why":"no-run"}
 
 Cause (read in the code): guard.mjs `roadmapRunOf`, line ~1485:

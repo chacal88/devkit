@@ -69,7 +69,7 @@
 test at plugins/openspec/hooks/change-loop.test.mjs:2819:1
 ✖ stage-roles loop: the mock-up and the decisions are handed to their own roles, each naming its instructions (9.653933ms)
   AssertionError [ERR_ASSERTION]: Change feat (devkit script), stage mockup: write the plan files the script still lacks, from mockup on, each from `openspec instructions <artifact> --change feat`. Work only in /w/feat on branch feat; every file path is absolute under it; start every Bash command with cd /w/feat && ; do not fetch. Write the change's files in English.
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2823:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2823:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -97,7 +97,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2844:1
   -   1
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2846:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2846:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -115,7 +115,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2844:1
 test at plugins/openspec/hooks/change-loop.test.mjs:2853:1
 ✖ stage-roles loop: waiting-mockup is said in both languages without an internal term (0.234699ms)
   AssertionError [ERR_ASSERTION]: en has waiting-mockup
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2856:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2856:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -145,7 +145,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2869:1
   -   0
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2871:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2871:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -177,7 +177,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2877:1
   -   'test-runner'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2881:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2881:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -209,7 +209,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2893:1
   -   'e2e-tester'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2895:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2895:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -242,7 +242,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2900:1
       0
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2903:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2903:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -264,7 +264,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2966:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2969:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2969:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -285,7 +285,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2976:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2981:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2981:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -307,7 +307,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2988:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2992:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2992:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -329,7 +329,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3000:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3004:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3004:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -347,12 +347,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3000:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3009:1
 ✖ stage-roles loop: accept-decisions refuses while the approval is missing, naming it, and changes nothing (23.66262ms)
   Error [LoopUsageError]: unknown reply key blocked-why.cannot-accept
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
       at String.replace (<anonymous>)
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
-      at refused (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3011:16)
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
+      at refused (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3011:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -361,12 +361,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3009:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3015:1
 ✖ stage-roles loop: accept-decisions refuses an approval of an earlier readiness (23.683239ms)
   Error [LoopUsageError]: unknown reply key blocked-why.cannot-accept
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
       at String.replace (<anonymous>)
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
-      at refused (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3017:16)
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
+      at refused (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3017:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -375,12 +375,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3015:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3020:1
 ✖ stage-roles loop: accept-decisions refuses a path outside the repository, an absolute one and a file that does not exist (23.503606ms)
   Error [LoopUsageError]: unknown reply key blocked-why.cannot-accept
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
       at String.replace (<anonymous>)
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
-      at refused (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3022:16)
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
+      at refused (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3022:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -389,12 +389,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3020:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3027:1
 ✖ stage-roles loop: accept-decisions refuses a file that is not Markdown and a folder that is not an ADR folder (23.710969ms)
   Error [LoopUsageError]: unknown reply key blocked-why.cannot-accept
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
       at String.replace (<anonymous>)
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
-      at refused (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3028:16)
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
+      at refused (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3028:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -403,12 +403,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3027:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3036:1
 ✖ stage-roles loop: accept-decisions refuses a record with no status line or a status that is neither proposed nor accepted (23.614737ms)
   Error [LoopUsageError]: unknown reply key blocked-why.cannot-accept
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
       at String.replace (<anonymous>)
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
-      at refused (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3037:16)
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
+      at refused (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3037:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -417,12 +417,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3036:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3041:1
 ✖ stage-roles loop: accept-decisions with a good record and a bad one changes neither (every check runs before a write) (23.707548ms)
   Error [LoopUsageError]: unknown reply key blocked-why.cannot-accept
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:343:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:352:32
       at String.replace (<anonymous>)
-      at render (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
-      at refused (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3043:3)
+      at render (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.mjs:348:19)
+      at refused (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2961:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3043:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -434,7 +434,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3047:1
   
   'usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... | start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> --lang <l> (the request on standard input) | script <id> <devkit|devkit-lite> --why <code> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>]'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3050:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3050:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -464,7 +464,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3058:1
       0
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3060:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3060:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -487,7 +487,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3066:1
   + 'implement'
   - 'accept-decisions'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3068:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3068:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -527,7 +527,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3084:1
   + undefined
   - 'accept-decisions'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3088:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3088:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -555,7 +555,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3094:1
   -   ]
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3098:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3098:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -576,7 +576,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3113:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3123:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3123:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -594,8 +594,8 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3113:1
 test at plugins/openspec/hooks/roadmap-loop.test.mjs:1937:1
 ✖ stage-roles loop: gateOf names the mock-up approval as its own gate, said in both languages (0.623769ms)
   Error [LoopUsageError]: no gate for the action end waiting-mockup
-      at gateOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/roadmap-loop.mjs:84:20)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/roadmap-loop.test.mjs:1939:16)
+      at gateOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/roadmap-loop.mjs:84:20)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/roadmap-loop.test.mjs:1939:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -603,7 +603,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:1937:1
 test at plugins/openspec/hooks/guard.test.mjs:1351:1
 ✖ stage-roles guard: isDecisionRecord holds for a Markdown file in an adr, adrs or decisions folder in any letter case (0.64942ms)
   TypeError [Error]: GUARD.isDecisionRecord is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1352:151)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1352:151)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -611,7 +611,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1351:1
 test at plugins/openspec/hooks/guard.test.mjs:1356:1
 ✖ stage-roles guard: isTestFile holds for a test folder or a test file name (0.124593ms)
   TypeError [Error]: GUARD.isTestFile is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1358:176)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1358:176)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -625,7 +625,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1362:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1365:105)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1365:105)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -646,7 +646,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1369:1
   
   'devkit guard: change "feat" has no approved readiness (Status: missing). Product code stays closed until the plan-readiness-reviewer agent writes "- Status: APPROVED" in openspec/changes/feat/readiness.md. Run: openspec status --change feat\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1373:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1373:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -667,7 +667,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1391:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1393:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1393:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -688,7 +688,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1397:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1401:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1401:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -709,7 +709,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1405:1
   
   'devkit guard: in schema devkit, product code is written by the tdd-implementer agent, one phase at a time. Dispatch it with the Agent tool (subagent_type devkit-core:tdd-implementer).\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1409:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1409:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -730,7 +730,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1428:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1430:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1430:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -748,7 +748,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1428:1
 test at plugins/openspec/hooks/guard.test.mjs:1468:1
 ✖ stage-roles setup: step 5 fills the four test keys from the repository and asks the owner to confirm each (0.394443ms)
   AssertionError [ERR_ASSERTION]: tests:
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1470:102)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1470:102)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -780,7 +780,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1476:1
     '   - The schema is also what turns the devkit hooks on (ADR 0004): `devkit-lite` or `devkit`. If the owner keeps another schema, say that the hooks will stay silent.\n' +
     '\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1478:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1478:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -798,7 +798,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1476:1
 test at plugins/openspec/hooks/guard.test.mjs:1482:1
 ✖ stage-roles setup: the starting config shows the four test keys as a commented block with its heading (0.333182ms)
   AssertionError [ERR_ASSERTION]: the block comes after the ship comment
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1486:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1486:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -816,7 +816,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1482:1
 test at plugins/openspec/hooks/guard.test.mjs:1498:1
 ✖ stage-roles gates: the stop-mockup-approval row comes after stop-plan-approval and is written only from the owner's own message (0.224771ms)
   AssertionError [ERR_ASSERTION]: the row follows stop-plan-approval
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1502:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1502:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -837,7 +837,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1508:1
   
   ''
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1510:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1510:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -858,7 +858,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1515:1
   
   ''
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1517:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1517:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -879,7 +879,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1523:1
   
   ''
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1525:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1525:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -900,7 +900,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1529:1
   
   ''
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1531:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1531:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -921,7 +921,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1535:1
   
   '| `stop-plan-approval` | Stop. Summarize the plan (the proposal\'s What Changes, the design decisions, the tasks\' phases) and ask the owner to approve it. Only when the owner\'s own message approves, write `openspec/changes/<id>/approval.md` in exactly this form, with `next.readiness` as the hash, then run the loop again: line 1 the stage header `<!-- devkit-stage approval result=passed attempt=<n> commit=<git rev-parse HEAD> -->` (`<n>` one more than the attempt of the header of the file it replaces, 1 for a new file), then `# Plan approval: <id>`, then the lines `- Status: APPROVED`, `- Readiness: <next.readiness>`, `- Date: <YYYY-MM-DD>` and `- Owner\'s words: "<the owner\'s message, up to 200 characters>"`. Never write it from your own reading, from a subagent\'s report or from a cron-started run without the owner\'s message. Report `waiting for the owner\'s plan approval`. |'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1537:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1537:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -942,7 +942,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1542:1
   
   '| `verify` | Dispatch `devkit-core:pr-verifier`: "Verify change <id> on branch <branch>; write evidence.md with its Commit line, Gates table and one row per acceptance criterion; no PR comment" (a PR comment is allowed once a PR exists). |'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1546:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1546:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -963,7 +963,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1550:1
   
   "Runs one change from the owner's request to its archive in this session: /devkit change <what to do> opens the change in its own worktree and carries it, stage by stage, asking the owner only at the owner's gates (the grill, the plan approval, the retro answers) and waiting on GitHub with no time limit; /devkit change alone continues the unfinished change. /devkit roadmap [<n>] runs the roadmap's ready changes, several at once, and /devkit status shows where everything is. Every decision comes from the change-loop and roadmap-loop scripts, never from this text. Use when the owner types /devkit, /devkit change <what to do>, /devkit change to continue, /devkit roadmap [<n> | stop] or /devkit status."
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1553:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/guard.test.mjs:1553:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

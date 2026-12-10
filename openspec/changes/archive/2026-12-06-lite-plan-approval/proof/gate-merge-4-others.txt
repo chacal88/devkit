@@ -9,7 +9,7 @@ exit 0
 .compozy/: 28 files match kit-manifest.json and 21 agents match their templates
 exit 0
 === claude plugin validate .
-Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/panel/hooks/hooks.json
+Validating hooks: $HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/panel/hooks/hooks.json
 
   ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
   ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}

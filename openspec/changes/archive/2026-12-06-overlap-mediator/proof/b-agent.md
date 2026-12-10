@@ -10,7 +10,7 @@ Login probe first (one short run): `env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/
 
 ## The group and the brief
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80 > /private/tmp/ovl-redo-out/group-b.json   (exit 0)
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80 > /private/tmp/ovl-redo-out/group-b.json   (exit 0)
 
 Group key a+b, members [a, b], shared functions [plugins/x/f.mjs#go], mediate true, why "new", moved [], prior null (the same output as proof (a)).
 
@@ -57,13 +57,13 @@ Change a (devkit script), stage overlap: mediate group a+b.
 
 ## Attempt 1 (not the proof): the harness's turn cap
 
-$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-b.txt)" --plugin-dir /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 8 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-b1.jsonl   (exit 1)
+$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-b.txt)" --plugin-dir $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 8 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-b1.jsonl   (exit 1)
 
 The result event: `"subtype":"error_max_turns","errors":["Reached maximum number of turns (8)"],"num_turns":9,"terminal_reason":"max_turns"`, session 2fc9bf16-b486-46cb-b278-f572affc721f; 14 tool calls (Read, Glob), no reply. Haiku looked for files that do not exist (readiness.md, plan.md, spec folders) until the cap of the flag `--max-turns 8` stopped it. The cap is a flag of this proof (the earlier proof ran under the same cap and finished in 12 turns), not the product's: the next run raised it to 20 and changed nothing else.
 
 ## The real run (attempt 2, the proof)
 
-$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-b.txt)" --plugin-dir /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 20 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-b.jsonl   (exit 0; session 2356d282-10ac-4c88-bbdc-3da9a0413aca)
+$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-b.txt)" --plugin-dir $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 20 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-b.jsonl   (exit 0; session 2356d282-10ac-4c88-bbdc-3da9a0413aca)
 
 $ node check-reply.mjs /private/tmp/ovl-redo-out/reply-b.md /private/tmp/ovl-redo-out/run-b.jsonl   (/private/tmp/ovl-redo-tools/check-reply.mjs)
 starts with "## Overlap map" (offset 0): true
@@ -100,7 +100,7 @@ Outcome: mediated
 
 ## overlap-record
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-b.md --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-b.md --lang en --load-limit 80
 {
   "version": 1,
   "change": "a",

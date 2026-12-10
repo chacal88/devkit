@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.76.25 — The review round computes the verdict path in one place
+
+- **devkit-core** 0.20.24: no behaviour changes. The verdict path a stage-3 writer is told to write
+  (`<changeDir>/reviews/<reviewer>.md`, or `<changeDir>/<verdictDir>/<reviewer>.md` in a resolution call) and the
+  `file` of each `check-file-<reviewer>.json` that `review-round.mjs inputs` writes at `finish` now come from one
+  function, `verdictFileOf`, in the rules section of `review-round.workflow.js`, which `review-round.mjs` exports;
+  the copy `review-round.mjs` kept is gone. Every prompt and every input file stays as it was.
+- Repository: `review-round.test.mjs` adds three tests: the exported rule, and one mutation test per reader (the
+  writer prompt and the `inputs` CLI, each run on a scratch copy of the workflow file whose rule returns a marker).
+
+## 0.76.24 — the delivery checker reads the refused commits once per run
+
+- **devkit-openspec** 0.70.16: no behaviour changes. After its merge, a `two-prs` change used to read git for the
+  commits the `commit-and-pr` agent refused twice in one run of `deliver-check`: once on its HEAD and its
+  support branch, then again on HEAD alone. The second read is now a filter of the first: the checker keeps
+  the refused commits HEAD reaches, with the same answer, and reads the markers, the remote-tracking refs
+  and the unpushed range once.
+- Repository: tests in `refused-commit.test.mjs` count that read per run and pin the narrowed result to
+  the old one.
+
+## 0.76.23 — the full script's proposal instruction names skip_specs before its sections
+
+- **devkit-openspec** 0.70.15: the `proposal` instruction of the `devkit` schema now says, right after its opening
+  line and before its Sections list, that the planner decides whether the requirements settle any new spec
+  requirement before writing Capabilities; when none does, the change writes no capability and sets
+  `skip_specs: true` in its `.openspec.yaml` at once, because `openspec validate --strict` refuses a
+  zero-delta change without it. It is the sentence the `devkit-lite` schema already carries; the later
+  mention of `skip_specs` stays. The `devkit-lite` schema, the flow files and the flow version are unchanged.
+- Repository: `plugins/openspec/hooks/validate-type.test.mjs` pins the sentence and its place before the
+  Sections list in both copies of the `devkit` schema, the pack's and `openspec/schemas/`.
+
+## 0.76.22 — The guard's bash hook reports its own failure in one line
+
+- **devkit-openspec** 0.70.14: when the `bash` hook of `guard.mjs` fails on its own (a synchronous error while
+  judging the command, or a rejection while judging a train's pull request), it now writes one line,
+  `devkit guard: <error message>`, to stderr and exits 1, instead of Node's default exit with a stack
+  trace. A command the guard refuses keeps its message and exit 2, and an allowed command still exits 0.
+
 ## 0.76.21 — The review round takes a round's notes in the inputs finish call
 
 - **devkit-core** 0.20.23: `review-round.mjs inputs` takes an optional `notes` key in its `--input` JSON, a list of

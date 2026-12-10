@@ -3188,6 +3188,47 @@ test("conductor train pr: a rejection while judging the train's record does not 
   assert.match(r.stderr, /record reader exploded/);
 });
 
+// Invariant: a synchronous error while judging a bash command exits 1 with one `devkit guard:` line, never Node's crash stack.
+// Layer: the bash dispatch of guard.mjs. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a synchronous error while judging exits 1 with one guard line and no stack', () => {
+  const r = run('bash', { cwd: 5, tool_input: { command: 'ls' } });
+  assert.equal(r.code, 1, r.err);
+  assert.ok(r.err.startsWith('devkit guard: '), r.err);
+  assert.match(r.err, /must be of type string/);
+  assert.doesNotMatch(r.err, /^\s+at /m);
+  const lines = r.err.split('\n');
+  assert.equal(lines.length, 2, r.err);
+  assert.equal(lines[1], '');
+});
+
+// Invariant: a rejection while judging a train's record exits 1 with one `devkit guard:` line, never Node's crash stack.
+// Layer: the bash dispatch of guard.mjs. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test("guard bash dispatch: a rejection while judging a train's record exits 1 with one guard line and no stack", () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  const beside = tmpFolder('devkit-reject-');
+  const copy = join(beside, 'guard.mjs');
+  cpSync(guard, copy);
+  writeFileSync(join(beside, 'deliver-check.mjs'), "export function parseTrainRecord() { throw new Error('stub reader failed'); }\n");
+  const input = { cwd: root, tool_name: 'Bash', tool_input: { command: TRAIN_PR }, session_id: 'S-w' };
+  const r = spawnSync('node', [copy, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
+  assert.equal(r.status, 1, r.stderr);
+  assert.equal(r.stderr, 'devkit guard: stub reader failed\n');
+  assert.doesNotMatch(r.stderr, /^\s+at /m);
+});
+
+// Invariant: a normal refusal keeps its own message and exit 2 (the dispatch's catch never touches a block).
+// Layer: the bash dispatch of guard.mjs, synchronous and awaited paths. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a normal refusal keeps its own message and exit 2, on the synchronous and the awaited path', () => {
+  const root = projectOf(activeSets.two);
+  const sync = bash(root, 'git push --force');
+  assert.equal(sync.code, 2, sync.err);
+  assert.equal(sync.err, 'devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.\n');
+  const awaited = prAs(root, TRAIN_PR);
+  assert.equal(awaited.code, 2, awaited.err);
+  assert.equal(awaited.err, 'devkit guard: the pull request of train/3 needs its train record: the branch train/3 holds no openspec/trains/3.md\n');
+});
+
 test('conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal', () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);

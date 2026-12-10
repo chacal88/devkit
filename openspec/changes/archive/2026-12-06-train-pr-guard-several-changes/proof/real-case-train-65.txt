@@ -1,13 +1,13 @@
 # origin/main guard.mjs (before)
-## cwd /Users/kauesantos/Documents/devkit
+## cwd $HOME/Documents/devkit
 devkit guard: several active OpenSpec changes (request-file-write-race, roadmap-named-nits); name the branch after the change before opening the PR.
 # exit 2
-## cwd /Users/kauesantos/Documents/devkit/.claude/worktrees/train-65
+## cwd $HOME/Documents/devkit/.claude/worktrees/train-65
 devkit guard: several active OpenSpec changes (merge-setup-at-base, roadmap-named-nits); name the branch after the change before opening the PR.
 # exit 2
 
 # edited guard.mjs (after)
-## cwd /Users/kauesantos/Documents/devkit
+## cwd $HOME/Documents/devkit
 # exit 0
-## cwd /Users/kauesantos/Documents/devkit/.claude/worktrees/train-65
+## cwd $HOME/Documents/devkit/.claude/worktrees/train-65
 # exit 0

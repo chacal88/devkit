@@ -83,7 +83,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1500:1
       'tasks.md'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/conduct-check.test.mjs:1505:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/conduct-check.test.mjs:1505:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -99,13 +99,13 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1500:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1426:1
 ✖ stage-roles flow declaration: appliesWhen holds exactly one of a flag or a setting, each a non-empty string (1.317441ms)
   Error [FlowUsageError]: flow.json of devkit is malformed: stage b has an unknown key appliesWhen
-      at bad (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:49:24)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:60:72
+      at bad (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:49:24)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:60:72
       at Array.forEach (<anonymous>)
-      at readFlowFile (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:56:15)
-      at readFlow (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:44:10)
-      at withStage (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1424:30)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1427:20)
+      at readFlowFile (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:56:15)
+      at readFlow (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:44:10)
+      at withStage (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1424:30)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1427:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -113,13 +113,13 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1426:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1438:1
 ✖ stage-roles flow declaration: notAfter names an artifact stage after this one (0.5541ms)
   Error [FlowUsageError]: flow.json of devkit is malformed: stage b has an unknown key notAfter
-      at bad (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:49:24)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:60:72
+      at bad (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:49:24)
+      at file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:60:72
       at Array.forEach (<anonymous>)
-      at readFlowFile (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:56:15)
-      at readFlow (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:44:10)
-      at withStage (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1424:30)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1439:16)
+      at readFlowFile (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:56:15)
+      at readFlow (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.mjs:44:10)
+      at withStage (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1424:30)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1439:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -127,7 +127,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1438:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1446:1
 ✖ stage-roles flow declaration: ceiling is a whole number from 1 or the string owner (1.839294ms)
   AssertionError [ERR_ASSERTION]: Missing expected exception: 0
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1449:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1449:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -147,7 +147,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1453:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1457:36)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1457:36)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -177,7 +177,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1472:1
       'unit-tests',
       'e2e-tests',
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1475:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1475:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -202,7 +202,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1472:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1479:1
 ✖ stage-roles flow declaration: every schema instruction states the stage condition, not the old not-shipped sentence (0.704488ms)
   AssertionError [ERR_ASSERTION]: devkit: no stage waits for its role
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1483:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1483:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -232,7 +232,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1514:1
       }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1517:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1517:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -255,7 +255,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1526:1
   + 'not-applicable'
   - 'pending'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1528:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1528:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -285,7 +285,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1538:1
       }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1541:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1541:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -308,7 +308,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1550:1
   + 'role-not-shipped'
   - 'flag-absent'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1554:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1554:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -338,7 +338,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1557:1
       }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1561:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1561:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -361,7 +361,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1576:1
   + 'role-not-shipped'
   - 'flag-absent'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1581:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1581:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -384,7 +384,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1609:1
   + 'proposal'
   - 'decisions'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1611:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1611:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -407,7 +407,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1614:1
   + 'header-failed'
   - 'changes-asked'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1617:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1617:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -440,7 +440,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1623:1
   + }
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1626:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1626:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -458,7 +458,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1623:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1634:1
 ✖ stage-roles flow owner: the no-progress rule still ends a mock-up that came back with nothing changed (0.216779ms)
   TypeError [Error]: Cannot read properties of null (reading 'progressKey')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1637:52)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1637:52)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -478,7 +478,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1642:1
   -   'owner-pending'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1645:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1645:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -499,7 +499,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1648:1
   
   ' 3  Screen mock-up          failed at attempt 2 of 3'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1651:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1651:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -520,7 +520,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1659:1
   
   ' 3  Screen mock-up          does not apply: nobody runs this stage yet (no screen-designer role in this version)'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1663:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1663:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -541,7 +541,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1672:1
   
   'passed' !== 'stale'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1675:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1675:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -559,7 +559,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1672:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1693:1
 ✖ stage-roles flow facts: the flags are read from the classification line, lower-cased (0.310563ms)
   TypeError [Error]: FC.classificationFlags is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1694:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1694:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -570,7 +570,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1693:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1699:1
 ✖ stage-roles flow facts: no flag comes from a missing file, a missing line or a skipped grill (0.148517ms)
   TypeError [Error]: FC.classificationFlags is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1700:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1700:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -581,7 +581,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1699:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1705:1
 ✖ stage-roles flow facts: only the classification line changes the flags (0.286796ms)
   TypeError [Error]: FC.classificationFlags is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1707:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1707:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -592,7 +592,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1705:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1716:1
 ✖ stage-roles flow settings: the nested tests block is read, quoted or not, with comments dropped (0.404422ms)
   TypeError [Error]: FC.readTestSettings is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1717:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1717:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -603,7 +603,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1716:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1730:1
 ✖ stage-roles flow settings: a key after the tests block closes it, and keys outside the devkit block are not read (0.360346ms)
   TypeError [Error]: FC.readTestSettings is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1731:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1731:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -614,7 +614,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1730:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1737:1
 ✖ stage-roles flow settings: no file, no block or no tests key gives null values and no path (0.201658ms)
   TypeError [Error]: FC.readTestSettings is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1739:18)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1739:18)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -625,8 +625,8 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1737:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1745:1
 ✖ stage-roles flow settings: a target is a whole number from 0 to 100, else null and named in unknown (0.393296ms)
   TypeError [Error]: FC.readTestSettings is not a function
-      at target (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1746:31)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1747:16)
+      at target (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1746:31)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1747:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -637,7 +637,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1745:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1761:1
 ✖ stage-roles flow settings: an empty value is not declared (0.250882ms)
   TypeError [Error]: FC.readTestSettings is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1762:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1762:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -648,7 +648,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1761:1
 test at plugins/openspec/hooks/flow-check.test.mjs:1769:1
 ✖ stage-roles flow settings: plainValue is the rule of the devkit block, moved to the checker (0.096709ms)
   TypeError [Error]: FC.plainValue is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1770:19)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1770:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -667,7 +667,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1776:1
   -   'contract'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1784:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1784:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -688,7 +688,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1794:1
   
   undefined !== []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1797:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/flow-check.test.mjs:1797:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -705,27 +705,27 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1794:1
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
 ✖ stage-roles roles agent screen-designer: frontmatter names its model, tools and skills (1.095957ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
 ✖ stage-roles roles agent screen-designer: it returns its Outcome line and starts from the stage header rule (0.275786ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -735,16 +735,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
 ✖ stage-roles roles agent screen-designer: its Never list holds its limits (0.194189ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -754,16 +754,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/screen-designer.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
 ✖ stage-roles roles agent adr-author: frontmatter names its model, tools and skills (0.099849ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -773,16 +773,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
 ✖ stage-roles roles agent adr-author: it returns its Outcome line and starts from the stage header rule (0.11892ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -792,16 +792,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
 ✖ stage-roles roles agent adr-author: its Never list holds its limits (0.178054ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -811,16 +811,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
 ✖ stage-roles roles agent test-runner: frontmatter names its model, tools and skills (0.149058ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -830,16 +830,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
 ✖ stage-roles roles agent test-runner: it returns its Outcome line and starts from the stage header rule (0.107283ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -849,16 +849,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
 ✖ stage-roles roles agent test-runner: its Never list holds its limits (0.143747ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -868,16 +868,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
 ✖ stage-roles roles agent e2e-tester: frontmatter names its model, tools and skills (0.087157ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2703:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -887,16 +887,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2702:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
 ✖ stage-roles roles agent e2e-tester: it returns its Outcome line and starts from the stage header rule (0.072364ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2712:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -906,16 +906,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2711:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
 ✖ stage-roles roles agent e2e-tester: its Never list holds its limits (0.077647ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2720:27)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -925,16 +925,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2719:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/e2e-tester.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2726:1
 ✖ stage-roles roles agent: the test runner and the screen designer reserve failure for a job they could not do (0.142568ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2727:66)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2727:66)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -944,16 +944,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2726:1
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/test-runner.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2731:1
 ✖ stage-roles roles agent: the ADR author says what it does when the project's folder is not one it may write (0.131481ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2733:18)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2733:18)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -963,16 +963,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2731:1
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/agents/adr-author.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2746:3
 ✖ stage-roles roles skill screen-mockup: its description says when to use it and its body holds the method (0.128369ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/screen-mockup/SKILL.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/screen-mockup/SKILL.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2747:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2747:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -982,16 +982,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2746:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/screen-mockup/SKILL.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/screen-mockup/SKILL.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2746:3
 ✖ stage-roles roles skill adr-authoring: its description says when to use it and its body holds the method (0.078906ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/adr-authoring/SKILL.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/adr-authoring/SKILL.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2747:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2747:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1001,16 +1001,16 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2746:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/adr-authoring/SKILL.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/adr-authoring/SKILL.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2746:3
 ✖ stage-roles roles skill e2e-testing: its description says when to use it and its body holds the method (0.09312ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/e2e-testing/SKILL.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/e2e-testing/SKILL.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
-      at assetOf (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2747:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2177:28)
+      at assetOf (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2683:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2747:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1020,13 +1020,13 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2746:3
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/e2e-testing/SKILL.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/core/skills/e2e-testing/SKILL.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2754:1
 ✖ stage-roles roles verifier: pr-verifier records text, takes no screenshot and posts no pull-request comment (0.613529ms)
   AssertionError [ERR_ASSERTION]: only the Never line names it
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2756:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2756:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1047,7 +1047,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2765:1
   
   '| `verify` | Dispatch `devkit-core:pr-verifier`: "Verify change <id> on branch <branch>; write evidence.md with its Commit line, Gates table and one row per acceptance criterion; no PR comment" (a PR comment is allowed once a PR exists). |'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2768:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2768:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1068,7 +1068,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2771:1
   
     assert.ok(assetOf('plugins/core/agents/change-planner.md').text.includes('On a script with a `decisions` stage, the records are the adr-author\'s: cite `decisions.md`; a decision found while planning that needs a record `decisions.md` lacks is an escalation, not a draft.'))
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2772:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2772:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1219,7 +1219,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2775:1
     '- Open `important` without a fix or evidence-backed contest → `rejected`.\n' +
     '- Only `nit`/`praise` → `approved`.\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2777:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2777:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1242,7 +1242,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2795:1
   + 'Nobody yet: no role of this name is shipped, so the checker reports the stage as not applying until a person writes `mockup.md` by hand.'
   - 'The agent `devkit-core:screen-designer`.'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2796:54)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2796:54)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1263,7 +1263,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2799:1
   
   'Draws the screen a change adds or changes, with real data, and records the mock-up the owner approved.'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2801:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2801:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1284,7 +1284,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2806:1
   
   'Runs the unit tests and the coverage of the surfaces the change touched and records the result.'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2807:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2807:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1305,7 +1305,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2811:1
   
   '`evidence.md`, with the commit it verified on line 2 and a stage header on line 1.'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2812:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2812:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

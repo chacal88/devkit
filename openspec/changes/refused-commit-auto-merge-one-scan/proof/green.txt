@@ -1,0 +1,6 @@
+# fake git
+suite: 1 files, 53 tests, 53 pass, 0 fail, 34.2s, concurrency 10
+exit=0
+# real git (DEVKIT_SUITE_GIT=real)
+suite: 1 files, 53 tests, 53 pass, 0 fail, 82.1s, concurrency 10
+exit=0

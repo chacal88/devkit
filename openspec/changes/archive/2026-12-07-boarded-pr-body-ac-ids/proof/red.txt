@@ -81,7 +81,7 @@ test at plugins/openspec/hooks/delivery-train-next.test.mjs:654:1
   -   }
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/boarded-pr-body-ac-ids/plugins/openspec/hooks/delivery-train-next.test.mjs:670:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/boarded-pr-body-ac-ids/plugins/openspec/hooks/delivery-train-next.test.mjs:670:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -107,7 +107,7 @@ test at plugins/openspec/hooks/delivery-train-next.test.mjs:680:1
   -   }
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/boarded-pr-body-ac-ids/plugins/openspec/hooks/delivery-train-next.test.mjs:688:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/boarded-pr-body-ac-ids/plugins/openspec/hooks/delivery-train-next.test.mjs:688:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

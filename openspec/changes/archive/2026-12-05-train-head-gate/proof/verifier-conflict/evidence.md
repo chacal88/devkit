@@ -23,4 +23,4 @@ Commit: e7e2387e5ca0d659f37c39d9348d17f908426f9f
 
 The simulated train head does not merge. Joining the branch onto base `main` (ec82076) conflicts on `shared.txt`, so the change cannot join the train as it stands. The train-head step returned `result: conflict` with exit 2 and no head.
 
-To reproduce, run `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt` from the change's checkout. The change goes back to implementation to reconcile `shared.txt` with the base.
+To reproduce, run `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt` from the change's checkout. The change goes back to implementation to reconcile `shared.txt` with the base.

@@ -26,7 +26,7 @@
 test at plugins/openspec/hooks/deliver-check.test.mjs:1142:1
 ✖ gh-version 5: an unknown --json flag on gh 2.46.0 is blocked with its own reason (AC-1) (127.092401ms)
   AssertionError [ERR_ASSERTION]: cannot read the checks: unknown flag: --json
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1148:64)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1148:64)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:1154:1
   -   minimum: '2.50.0'
   - }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1160:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1160:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -68,7 +68,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:1154:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:1165:1
 ✖ gh-version 7: an unreadable version still names the old gh, as an unknown version (AC-5) (129.255588ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'installed')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1173:38)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1173:38)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -79,7 +79,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:1165:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:1142:1
 ✖ gh-version 5: an unknown --json flag on gh 2.46.0 is blocked with its own reason (AC-1) (128.013487ms)
   AssertionError [ERR_ASSERTION]: cannot read the checks: unknown flag: --json
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1148:64)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1148:64)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -103,7 +103,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:1154:1
   -   minimum: '2.50.0'
   - }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1160:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1160:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -121,7 +121,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:1154:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:1165:1
 ✖ gh-version 7: an unreadable version still names the old gh, as an unknown version (AC-5) (151.178639ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'installed')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1173:38)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/deliver-check.test.mjs:1173:38)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -132,7 +132,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:1165:1
 test at plugins/openspec/hooks/merge-setup.test.mjs:212:1
 ✖ gh-version 1: parseGhVersion reads only the first line (1.364209ms)
   TypeError [Error]: M.parseGhVersion is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:213:18)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:213:18)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -140,7 +140,7 @@ test at plugins/openspec/hooks/merge-setup.test.mjs:212:1
 test at plugins/openspec/hooks/merge-setup.test.mjs:219:1
 ✖ gh-version 2: parseGhVersion gives null for odd input (0.242074ms)
   TypeError [Error]: M.parseGhVersion is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:221:20)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:221:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -156,7 +156,7 @@ test at plugins/openspec/hooks/merge-setup.test.mjs:225:1
   + undefined
   - '2.50.0'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:226:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:226:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -174,8 +174,8 @@ test at plugins/openspec/hooks/merge-setup.test.mjs:225:1
 test at plugins/openspec/hooks/merge-setup.test.mjs:234:1
 ✖ gh-version 4: ghVersion runs gh --version once and sorts the answer (0.298808ms)
   TypeError [Error]: M.ghVersion is not a function
-      at run (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:238:19)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:240:11)
+      at run (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:238:19)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/merge-setup.test.mjs:240:11)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

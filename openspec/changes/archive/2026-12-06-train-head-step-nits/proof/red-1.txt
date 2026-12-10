@@ -66,7 +66,7 @@ test at plugins/openspec/hooks/train-head.test.mjs:270:1
       }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:275:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:275:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -92,7 +92,7 @@ test at plugins/openspec/hooks/train-head.test.mjs:470:1
   -   ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:476:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:476:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
@@ -119,8 +119,8 @@ test at plugins/openspec/hooks/train-head.test.mjs:491:1
   -   'SIGTERM'
     ]
   
-      at signalled (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:497:12)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:502:3)
+      at signalled (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:497:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:502:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
@@ -137,7 +137,7 @@ test at plugins/openspec/hooks/train-head.test.mjs:507:1
 ✖ train-head-gate H17 the cleanup keeps another run's registered worktree whose folder is gone (1024.019281ms)
   AssertionError [ERR_ASSERTION]: /var/tmp/ds/devkit-suite-nU6nGx/80/devkit-deliver-tNa9WB
   /var/tmp/ds/devkit-suite-nU6nGx/80/devkit-deliver-tNa9WB/.claude/worktrees/alpha
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:517:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:517:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
@@ -153,8 +153,8 @@ test at plugins/openspec/hooks/train-head.test.mjs:507:1
 test at plugins/openspec/hooks/train-head.test.mjs:524:1
 ✖ train-head-gate H18 a command that traps SIGTERM is killed after the grace period (31086.922703ms)
   AssertionError [ERR_ASSERTION]: waited too long for the step to end on SIGTERM
-      at until (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:295:12)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:544:3)
+      at until (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:295:12)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:544:3)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
     generatedMessage: false,
@@ -178,7 +178,7 @@ test at plugins/openspec/hooks/train-head.test.mjs:551:1
       null
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:556:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-head-step-nits/plugins/openspec/hooks/train-head.test.mjs:556:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

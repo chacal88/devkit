@@ -1,7 +1,7 @@
-// node --test --test-name-pattern="^check-py-home-path" plugins/openspec/hooks/check-home-path.test.mjs
-// check-py-home-path: `scripts/check.py` refuses a home path that names a user in a file of an active change. Run by
+// node --test --test-name-pattern="^(check-py-home-path|archive-home-path-scrub)" plugins/openspec/hooks/check-home-path.test.mjs
+// check-py-home-path: `scripts/check.py` refuses a home path that names a user in a file under openspec/changes/, the archive included. Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs`.
-// Invariant: a file of an active change that names a home folder at a path start, in any letter case, fails scripts/check.py, with its path and line; a home folder in the middle of a longer path, the archive, other folders and the written forms $HOME, ~ and <name> pass.
+// Invariant: a file under openspec/changes/, the archive included, that names a home folder at a path start, in any letter case, fails scripts/check.py, with its path and line; a home folder in the middle of a longer path, other folders and the written forms $HOME, ~ and <name> pass.
 // Layer: scripts/check.py, run as a process on a scratch root. Suite: check-home-path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,12 +39,20 @@ const refused = (out) => out.split('\n').filter((l) => l.endsWith(SUFFIX)).sort(
 const line = (path, n) => `${path}:${n}${SUFFIX}`;
 
 const TASKS = 'openspec/changes/demo/tasks.md';
+const ARCHIVED = 'openspec/changes/archive/2026-01-01-old/tasks.md';
 
 // One form on line 2 of a change's tasks.md: exit 1 and exactly that line reported.
 function assertRefusedForm(text) {
   const r = lint({ [TASKS]: `# Tasks\nsee ${text}\n` });
   assert.equal(r.code, 1, r.out);
   assert.deepEqual(refused(r.out), [line(TASKS, 2)]);
+}
+
+// One form on line 2 of an archived change's tasks.md: exit 1 and exactly that line reported.
+function assertRefusedArchived(text) {
+  const r = lint({ [ARCHIVED]: `# Tasks\nsee ${text}\n` });
+  assert.equal(r.code, 1, r.out);
+  assert.deepEqual(refused(r.out), [line(ARCHIVED, 2)]);
 }
 
 // One whole line 2 of a change's tasks.md: exit 1 and exactly that line reported.
@@ -118,9 +126,8 @@ test('check-py-home-path AC-2 the written forms and other text pass', () => {
   }
 });
 
-test('check-py-home-path AC-3 the archive and places outside the changes are not refused', () => {
+test('check-py-home-path AC-3 places outside the changes and node_modules are not refused', () => {
   const cases = {
-    I1: 'openspec/changes/archive/2026-01-01-old/tasks.md',
     I2: 'docs/notes.md',
     I3: 'plugins/demo/notes.txt',
     I4: 'openspec/changes/demo/node_modules/x.js',
@@ -209,4 +216,34 @@ test('check-py-home-path-boundary N-5 a home folder right after a word character
 
 test('check-py-home-path-boundary N-6 a drive right after a word character passes the check', () => {
   assertPassedLine(`xC:\\Users\\${NAME}\\y`);
+});
+
+// The archive: every file under openspec/changes/archive/ is read like an active change's.
+test('archive-home-path-scrub P-1 a Users path in an archived change fails the check', () => {
+  assertRefusedArchived(FORMS.mac);
+});
+
+test('archive-home-path-scrub P-2 a home path in an archived change fails the check', () => {
+  assertRefusedArchived(FORMS.linux);
+});
+
+test('archive-home-path-scrub P-3 a drive path with backslashes in an archived change fails the check', () => {
+  assertRefusedArchived(FORMS.winBack);
+});
+
+test('archive-home-path-scrub P-4 a drive path with slashes in an archived change fails the check', () => {
+  assertRefusedArchived(FORMS.winSlash);
+});
+
+test('archive-home-path-scrub P-5 a proof file of an archived change is read whatever its extension', () => {
+  const file = 'openspec/changes/archive/2026-01-01-old/proof/run.jsonl';
+  const r = lint({ [file]: `{"a":1}\nat file://${FORMS.mac}.mjs:1:2\n` });
+  assert.equal(r.code, 1, r.out);
+  assert.deepEqual(refused(r.out), [line(file, 2)]);
+});
+
+test('archive-home-path-scrub P-6 the written form $HOME in an archived change passes the check', () => {
+  const r = lint({ [ARCHIVED]: '# Tasks\nsee $HOME/x\nat file://$HOME/x.mjs:1:2\n' });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.out.trim(), PASSED);
 });

@@ -64,7 +64,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:421:1
   -   12
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:423:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:423:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -79,7 +79,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:421:1
 test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:430:1
 ✖ merge-setup-at-base T7 no open PR keeps stop-merge-setup and its reason names the base merge (AC-2, AC-4) (0.141583ms)
   AssertionError [ERR_ASSERTION]: no PR: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:439:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:439:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -94,7 +94,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:430:1
 test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:447:1
 ✖ merge-setup-at-base T8 a train project keeps the stop with the base-merge reason (AC-4, D-2) (0.082625ms)
   AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:450:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:450:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -109,7 +109,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:447:1
 test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:454:1
 ✖ merge-setup-at-base T9 a change with a release note keeps the stop with the base-merge reason (AC-4, D-3) (0.104584ms)
   AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:457:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:457:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -124,7 +124,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:454:1
 test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:462:1
 ✖ merge-setup-at-base T10 a local head ahead, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (0.095041ms)
   AssertionError [ERR_ASSERTION]: ahead: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:471:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:471:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -148,7 +148,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:492:1
   -   12
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:497:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:497:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -168,7 +168,7 @@ test at plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:518:1
   + 'stop-merge-setup'
   - 'update-branch'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:522:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-merge-mode.test.mjs:522:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

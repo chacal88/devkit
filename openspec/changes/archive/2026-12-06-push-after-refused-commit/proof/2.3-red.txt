@@ -18,7 +18,7 @@ start plugins/openspec/hooks/refused-commit.test.mjs
 test at plugins/openspec/hooks/refused-commit.test.mjs:216:1
 ✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (2.64593ms)
   AssertionError [ERR_ASSERTION]: the bullet and its command, exactly
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:219:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:219:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -33,7 +33,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:216:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:226:1
 ✖ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.729708ms)
   AssertionError [ERR_ASSERTION]: plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:227:52)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:227:52)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -51,7 +51,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:232:1
   
     assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/`: only the owner lifts the hold;\n"))
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:234:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:234:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -71,7 +71,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:239:1
   + undefined
   - 'devkit-refused'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:241:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/refused-commit.test.mjs:241:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

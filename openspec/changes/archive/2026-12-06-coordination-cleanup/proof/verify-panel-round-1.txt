@@ -1,4 +1,4 @@
-Testing the mod in /Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-cleanup/plugins/panel
+Testing the mod in $HOME/Documents/devkit/.claude/worktrees/coordination-cleanup/plugins/panel
 
 hooks/model.test.tsx:
 (pass) parseBoard reads version 1: six roadmaps, default first, with their counts, places, rounds and groups [1.42ms]

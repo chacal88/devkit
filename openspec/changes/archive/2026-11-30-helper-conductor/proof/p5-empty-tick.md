@@ -7,7 +7,7 @@ repository's settings is ruled out, so the measurement on a real scheduled firin
 
 ## Setup
 
-`node openspec/changes/helper-conductor/proof/probe-3-setup.mjs /home/kaue/repos/devkit block` built
+`node openspec/changes/helper-conductor/proof/probe-3-setup.mjs $HOME/repos/devkit block` built
 `/var/tmp/devkit-hc-tick/project`: a clone of branch `helper-conductor`, the raw payload logger then
 this branch's `plugins/openspec/hooks/tick-gate.mjs` as the project's `UserPromptSubmit` hooks, and a
 run file with a task and one item under a live claim. In that folder,

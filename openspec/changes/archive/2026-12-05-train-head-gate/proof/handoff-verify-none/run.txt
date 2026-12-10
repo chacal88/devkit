@@ -1,5 +1,5 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git status --short && git rev-parse HEAD && ls openspec/changes/scratch-no-adr && cat openspec/changes/scratch-no-adr/proposal.md openspec/changes/scratch-no-adr/tasks.md && cat openspec/changes/scratch-no-adr/evidence.md 2>/dev/null | head -5; git diff origin/HEAD --stat 2>&1 | tail -5; git show or
 tool Bash: cat shared.txt; grep -n "branch line scratch-no-adr" shared.txt; ls; git log --oneline | head -3
 tool Write: /private/tmp/thg-h-no-adr/scratch-no-adr/openspec/changes/scratch-no-adr/evidence.md

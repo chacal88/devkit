@@ -26,4 +26,4 @@ Re-review of previous findings: the only round-1 finding is the nit above, still
 
 Out-of-round: none.
 
-Files read: /Users/kauesantos/Documents/devkit/.claude/worktrees/panel-conduct-view-404c57/openspec/changes/change-coordinator/reviews/security-reviewer.md; the diff 551ee63..HEAD of plugins/openspec/hooks/change-loop.mjs and plugins/openspec/hooks/guard.mjs; plugins/openspec/hooks/change-loop.mjs lines 725-775 (`nameTaken`, `openChange`).
+Files read: $HOME/Documents/devkit/.claude/worktrees/panel-conduct-view-404c57/openspec/changes/change-coordinator/reviews/security-reviewer.md; the diff 551ee63..HEAD of plugins/openspec/hooks/change-loop.mjs and plugins/openspec/hooks/guard.mjs; plugins/openspec/hooks/change-loop.mjs lines 725-775 (`nameTaken`, `openChange`).

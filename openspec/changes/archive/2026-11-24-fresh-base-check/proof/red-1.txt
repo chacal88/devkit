@@ -35,7 +35,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5735:1
   -   'resolve-release-conflict'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5744:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5744:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5735:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5750:1
 ✖ fresh-base-check 2: a fetch that fails decides from the local copy, records it and says it in one line, in both languages (6191.425589ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'ok')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5758:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5758:33)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -58,7 +58,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5750:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5768:1
 ✖ fresh-base-check 3: a fetch that outlives its timeout fails with a plain line and writes nothing (276.410321ms)
   TypeError [Error]: changeLoopModule.baseFetches is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5773:125)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5773:125)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -66,7 +66,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5768:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5779:1
 ✖ fresh-base-check 4: a ref that is locked fails the fetch, and the action is the local copy's (6268.93165ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'ok')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5786:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5786:35)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -74,7 +74,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5779:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5793:1
 ✖ fresh-base-check 5: the fetch writes the one ref and nothing else (3180.043952ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'ok')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5809:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5809:42)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -85,7 +85,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5821:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5832:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5832:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -99,7 +99,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5821:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5849:1
 ✖ fresh-base-check 8: a record of fetched bases lets one call fetch a base once, and each next call fetches again (268.62988ms)
   TypeError [Error]: changeLoopModule.baseFetches is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5853:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5853:33)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -107,7 +107,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5849:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5863:1
 ✖ fresh-base-check 9: the two checkers never fetch, and their headers say so (1991.698416ms)
   AssertionError [ERR_ASSERTION]: deliver-check.mjs says it does not fetch
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5872:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5872:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -141,7 +141,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5878:1
   -   step: 'update-branch'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5885:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5885:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -155,7 +155,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5878:1
 test at plugins/openspec/hooks/change-loop.test.mjs:5889:1
 ✖ fresh-base-check 16: a repository with no remote fetches nothing and decides as it did (5483.652248ms)
   TypeError [Error]: changeLoopModule.baseFetches is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5900:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5900:33)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -166,7 +166,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:5906:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5924:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5924:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Real run of release-merge-manifest-fields (design D-10). Writes the transcript to $OUT.
 set -u
-export PATH=/home/kaue/.local/share/fnm/node-versions/v26.13.1/installation/bin:$PATH TMPDIR=/var/tmp
-WT=/home/kaue/repos/devkit/.claude/worktrees/jolly-noyce-971704
+export PATH=$HOME/.local/share/fnm/node-versions/v26.13.1/installation/bin:$PATH TMPDIR=/var/tmp
+WT=$HOME/repos/devkit/.claude/worktrees/jolly-noyce-971704
 OUT=$1
 R=/var/tmp/devkit-rmmf
 CL=$R/clone

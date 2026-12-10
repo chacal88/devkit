@@ -1,0 +1,4 @@
+$ cmp plugins/openspec/schemas/devkit/schema.yaml openspec/schemas/devkit/schema.yaml
+exit: 0
+$ diff plugins/openspec/schemas/devkit/schema.yaml openspec/schemas/devkit/schema.yaml
+exit: 0

@@ -28,10 +28,10 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:546:1
       2
     ]
   
-      at heldBy (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:549:5
+      at heldBy (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
+      at file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:549:5
       at Array.map (<anonymous>)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:547:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:547:35)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -59,8 +59,8 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:557:1
   -   2
     ]
   
-      at heldBy (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:559:3)
+      at heldBy (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:559:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -88,8 +88,8 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:568:1
   -   2
     ]
   
-      at heldBy (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:569:3)
+      at heldBy (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:544:37)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-next.test.mjs:569:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -141,10 +141,10 @@ test at plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:937:13
   + 'pr-problem'
   - 'refused-commit'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:938:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:938:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:937:5)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:937:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
     generatedMessage: false,

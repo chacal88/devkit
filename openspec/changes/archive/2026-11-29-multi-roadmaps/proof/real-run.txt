@@ -1019,7 +1019,7 @@ $ cat /var/tmp/devkit-real-run/guard-in/alpha.stop.json   # the Stop hook input
 {"session_id":"session-roadmap-0001","transcript_path":"/var/tmp/devkit-real-run/guard-in/alpha.jsonl","cwd":"/var/tmp/devkit-real-run/c-guard","permission_mode":"bypassPermissions","hook_event_name":"Stop","stop_hook_active":false,"last_assistant_message":"Launched.","background_tasks":[{"id":"agent-0001","type":"subagent","status":"running","description":"Change a stage proposal","agent_type":"devkit-core:change-planner"}],"session_crons":[]}
 
 $ cd /var/tmp/devkit-real-run/c-guard && time RL-wt guard.mjs stop < /var/tmp/devkit-real-run/guard-in/alpha.stop.json     # alpha session: expected a refusal naming --roadmap alpha
-devkit guard: the change a1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80 --roadmap alpha
+devkit guard: the change a1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node $HOME/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80 --roadmap alpha
 
 real	0m2.523s
 user	0m0.642s
@@ -1056,7 +1056,7 @@ base-default real 0.78
 base-default real 0.70
 
 $ default session with work ready (default roadmap unticked, d1 an open change): refused, the reason carries no --roadmap
-devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node /Users/kauesantos/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
+devkit guard: the change d1 has the stage proposal ready (devkit-core:change-planner); run it, or end the run as blocked and say why. The next actions come from: node $HOME/Documents/devkit/.claude/worktrees/multi-roadmaps/plugins/openspec/hooks/roadmap-loop.mjs next --lang en --load-limit 80
 [exit 2]
 --- timing of the default session's refusal (same shape as alpha's), 5 calls each, worktree then base ---
 default-refusal-wt real 2.38

@@ -1271,7 +1271,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1545:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kind-booth-431957/plugins/openspec/hooks/flow-check.test.mjs:1557:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kind-booth-431957/plugins/openspec/hooks/flow-check.test.mjs:1557:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

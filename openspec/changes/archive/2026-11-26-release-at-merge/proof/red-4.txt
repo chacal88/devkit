@@ -35,7 +35,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1644:1
   AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
   
   'resolve-release-conflict'
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1656:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1656:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1644:1
 test at plugins/openspec/hooks/conduct-check.test.mjs:1660:1
 ✖ release-note AC-4 conduct: a noted change whose ADR the step numbered 0016, a number the base then took, gets no renumber-adr (638.766041ms)
   AssertionError [ERR_ASSERTION]: the number of an ADR listed without one is the release step's
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1671:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1671:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -87,7 +87,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2074:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2078:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2078:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -105,7 +105,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2089:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2093:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2093:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -138,7 +138,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2113:1
   -   unreadable: []
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2117:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2117:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -162,7 +162,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2129:1
   -   'sha256:0123456789ab'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2133:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2133:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -188,7 +188,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2148:1
       '- Date: 2026-11-24\n' +
       '- Owner\'s words: "`go`"\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2151:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2151:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

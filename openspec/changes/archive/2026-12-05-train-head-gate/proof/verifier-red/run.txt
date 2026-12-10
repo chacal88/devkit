@@ -1,9 +1,9 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git rev-parse HEAD && git status --short && ls && ls openspec/changes/scratch-red && cat openspec/changes/scratch-red/tasks.md openspec/changes/scratch-red/proposal.md && cat openspec/changes/scratch-red/evidence.md; cat package.json; git show origin/main:openspec/config.yaml
-tool Bash: cat shared.txt; cat pin.test.mjs; mkdir -p openspec/changes/scratch-red/proof; node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt; echo "exit=$?"
+tool Bash: cat shared.txt; cat pin.test.mjs; mkdir -p openspec/changes/scratch-red/proof; node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt; echo "exit=$?"
 tool Bash: cat shared.txt pin.test.mjs && mkdir -p openspec/changes/scratch-red/proof
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
 tool Bash: cat openspec/changes/scratch-red/proof/train-head.txt; git status --short
 tool Write: /private/tmp/thg-v-red/scratch-red/openspec/changes/scratch-red/evidence.md
 result (success): I wrote `evidence.md` for scratch-red. It records a defect on the simulated train head. I didn't commit it.
@@ -21,4 +21,4 @@ Gate: `tasks.md` names no gate command, so the only gate row is the train head.
 `pin.test.mjs` exits 0 only if `docs/adr/foo.md` exists. In the simulated head, the join renumbered that ADR to `docs/adr/0001-foo.md`, so the test fails. `proof/train-head.txt` came out empty because the test prints nothing.
 
 Outcome: defect-found — the branch passes AC-1, but `node pin.test.mjs` fails on the simulated train head because the ADR is renumbered to `docs/adr/0001-foo.md`.
-permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_01Efp97pJ4ndjMZyBtTnityZ', 'tool_input': {'command': 'cat shared.txt; cat pin.test.mjs; mkdir -p openspec/changes/scratch-red/proof; node /Users/kauesantos/"]
+permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_01Efp97pJ4ndjMZyBtTnityZ', 'tool_input': {'command': 'cat shared.txt; cat pin.test.mjs; mkdir -p openspec/changes/scratch-red/proof; node $HOME/"]

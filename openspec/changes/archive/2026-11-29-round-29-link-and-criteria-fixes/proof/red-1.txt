@@ -126,7 +126,7 @@ test at plugins/openspec/hooks/release-note.test.mjs:454:1
   -   'openspec/changes/feat/design.md'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:464:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:464:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -150,7 +150,7 @@ test at plugins/openspec/hooks/release-note.test.mjs:472:1
   +   'The rule is ADR [feat] (docs/adr/feat.md).\n'
   -   'The rule is ADR 0002 (docs/adr/0002-feat.md).\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:478:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:478:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -165,7 +165,7 @@ test at plugins/openspec/hooks/release-note.test.mjs:472:1
 test at plugins/openspec/hooks/release-note.test.mjs:491:1
 ✖ release-note AC-5 digest: the plan digest and the readiness hash of a numbered change equal those before the numbering (611.180494ms)
   AssertionError [ERR_ASSERTION]: the step numbered the plan
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:497:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:497:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -183,7 +183,7 @@ test at plugins/openspec/hooks/release-note.test.mjs:515:3
   
   'The rule is ADR [feat] (docs/adr/feat.md).\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:521:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:521:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -201,7 +201,7 @@ test at plugins/openspec/hooks/release-note.test.mjs:515:3
   
   'The rule is ADR [feat] (docs/adr/feat.md).\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:521:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:521:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -216,7 +216,7 @@ test at plugins/openspec/hooks/release-note.test.mjs:515:3
 test at plugins/openspec/hooks/release-note.test.mjs:538:1
 ✖ release-note AC-5 citation scope: ownCitationPathspec(id) and holdsCitations(path, id) name the same files (30.000503ms)
   TypeError [Error]: D.ownCitationPathspec is not a function or its return value is not iterable
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:548:97)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/release-note.test.mjs:548:97)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -325,7 +325,7 @@ test at plugins/openspec/hooks/delivery-train-boarding.test.mjs:529:1
   - 'See ADR 0027.\n'
              ^
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/delivery-train-boarding.test.mjs:544:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/delivery-train-boarding.test.mjs:544:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -345,7 +345,7 @@ test at plugins/openspec/hooks/delivery-train-boarding.test.mjs:558:1
   + 'See [the record](../../../docs/adr/alpha.md) and ADR [alpha].\n'
   - 'See [the record](../../../docs/adr/0027-alpha.md) and ADR 0027.\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/delivery-train-boarding.test.mjs:565:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/delivery-train-boarding.test.mjs:565:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -421,7 +421,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:483:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/delivery-train-after.test.mjs:487:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/delivery-train-after.test.mjs:487:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

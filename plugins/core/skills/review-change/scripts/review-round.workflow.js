@@ -369,13 +369,18 @@ function summaryLine(outcome) {
     + '; refuted: ' + ids((f) => f.status === 'refuted' || /^refuted:/i.test(f.disposition || ''));
 }
 
+// The verdict file of a reviewer: the file writerPrompt names, and the file of each check-file input that review-round.mjs inputs writes.
+function verdictFileOf(args, reviewer) {
+  return args.changeDir + '/' + (args.verdictDir || 'reviews') + '/' + reviewer + '.md';
+}
+
 // The route line of a writer prompt: how to write the verdict file when the Write tool refuses its path.
 function routeLine(file) {
   return "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one heredoc whose delimiter is quoted and whose redirection target is that same path, unquoted, cat > " + file + " <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder.";
 }
 
 function writerPrompt(args, outcome) {
-  const file = args.changeDir + '/' + (args.verdictDir || 'reviews') + '/' + outcome.reviewer + '.md';
+  const file = verdictFileOf(args, outcome.reviewer);
   const rest = withoutSummary(outcome.sections);
   return lead(args)
     + 'This is stage 3 of a staged review round for change ' + args.change + ' (round ' + args.round + ' of ' + roundLimit(args) + '). Do not review again.\n'

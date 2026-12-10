@@ -30,7 +30,7 @@
 test at plugins/openspec/hooks/change-loop.test.mjs:5929:1
 ✖ fresh-base-check 11: the docs and the skills state the rule of the fetch (8.33753ms)
   AssertionError [ERR_ASSERTION]: docs/openspec-flow.md: Before it asks the delivery checker, `next` fetches the defa
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5938:36)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/change-loop.test.mjs:5938:36)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -48,7 +48,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3316:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3321:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3321:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -66,7 +66,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3325:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3335:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3335:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -83,7 +83,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3351:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3356:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3356:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -98,7 +98,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3351:1
 test at plugins/openspec/hooks/roadmap-loop.test.mjs:3359:1
 ✖ fresh-base-check 18: a remote that cannot be reached leaves every change decided from the local copy, and the failure is read once (30808.969324ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'ok')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3368:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/fresh-base-check/plugins/openspec/hooks/roadmap-loop.test.mjs:3368:35)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

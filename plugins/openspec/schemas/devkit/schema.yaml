@@ -106,6 +106,8 @@ artifacts:
 
       Create the proposal document that establishes WHY this change is needed.
 
+      Before writing Capabilities, decide whether the requirements settle any new spec requirement; if none does, write no capability and set `skip_specs: true` in the change's .openspec.yaml now, because `openspec validate --strict` refuses a zero-delta change without it.
+
       When code merged since the grill contradicts what a requirement says, write no plan file: add
       the question under `## Reopened` in `requirements.md`, set its header to `result=pending` with
       the attempt one more, and return. Resolve every other drift (an ADR number, a release version,

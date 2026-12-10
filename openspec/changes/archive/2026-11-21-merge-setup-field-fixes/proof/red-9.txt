@@ -31,7 +31,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:2768:1
   -   ]
   - ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:2775:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:2775:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -60,7 +60,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:2789:1
     '7/8 met: blocked: merge setup\n' +
     'next: stop-merge-setup: merge mode needs the repository prepared: no active rule requires the devkit-reviews check on main; run the openspec-setup skill (GitHub step) to configure it\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:2796:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:2796:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

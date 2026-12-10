@@ -28,7 +28,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p1/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p1/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p1/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p1/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p1/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p1 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p1 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && openspec new change feat --schema devkit
@@ -57,7 +57,7 @@ f8f7ce6 take 3 failed
 b28f432 take 1 passed
 a14bf53 change files
 db57a2e initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -411,7 +411,7 @@ Expected (D-8) [flow-check --json: next stage, reason, failures, end, exit]: ["i
 Observed: ["implementation","fix-after-failure",1,null,null,null] exit 0
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang en
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang en
 Change feat (devkit script)
 
  1  Open the change         passed
@@ -444,7 +444,7 @@ Expected (D-8) [readout --lang en, the stage line]: contains "Demonstration     
 Observed: contains "Demonstration           failed at attempt 3; failures in a row: 1 of 3"
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang pt-BR
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p1 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang pt-BR
 Change feat (roteiro devkit)
 
  1  Abrir a change          passou
@@ -493,7 +493,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p2/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p2/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p2/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p2/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p2/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p2 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p2 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && openspec new change feat --schema devkit
@@ -524,7 +524,7 @@ b57f8f2 take 2 failed
 6af7da3 initial
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p2 branch --show-current
 main
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -872,7 +872,7 @@ Expected (D-8) [flow-check --json: next stage, reason, failures, end state, end 
 Observed: [null,null,null,"blocked","ceiling-reached",3] exit 2
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang en
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang en
 Change feat (devkit script)
 
  1  Open the change         passed
@@ -899,7 +899,7 @@ Expected (D-8) [readout --lang en]: contains "its failures in a row (3) reached 
 Observed: contains "its failures in a row (3) reached its ceiling of 3"
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang pt-BR
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --lang pt-BR
 Change feat (roteiro devkit)
 
  1  Abrir a change          passou
@@ -926,7 +926,7 @@ Expected (D-8) [readout --lang pt-BR]: contains "as falhas seguidas (3) chegaram
 Observed: contains "as falhas seguidas (3) chegaram ao limite de 3"
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs next --change feat --lang en
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs next --change feat --lang en
 devkit-run: feat
 devkit-end: feat blocked
 {
@@ -979,7 +979,7 @@ Expected (D-8) [change-loop next en: the reply]: contains "reached its limit of 
 Observed: contains "reached its limit of failures in a row (3)"
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs next --change feat --lang pt-BR
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs next --change feat --lang pt-BR
 devkit-run: feat
 devkit-end: feat blocked
 {
@@ -1052,7 +1052,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p3/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p3/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p3/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p3/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p3/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p3 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p3 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p3 && openspec new change feat --schema devkit
@@ -1079,7 +1079,7 @@ $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p3 log --oneline
 a38fb9d take 1 failed
 25950e9 change files
 dbff9c5 initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p3 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p3 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -1452,7 +1452,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p4a/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p4a/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p4a/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p4a/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p4a/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p4a add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p4a commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p4a && openspec new change feat --schema devkit
@@ -1481,7 +1481,7 @@ a5a8a42 take 3 failed
 cca1c3e take 1 failed
 0518cf7 change files
 7c9478b initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p4a && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p4a && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -1851,7 +1851,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p4b/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p4b/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p4b/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p4b/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p4b/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p4b add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p4b commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p4b && openspec new change feat --schema devkit
@@ -1880,7 +1880,7 @@ $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p4b log --oneline
 7ec4911 take 1 failed
 9aca1e8 change files
 1a5e6f2 initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p4b && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p4b && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -2237,7 +2237,7 @@ $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p4b log --oneline
 7ec4911 take 1 failed
 9aca1e8 change files
 1a5e6f2 initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p4b && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p4b && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -2611,7 +2611,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p5/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p5/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p5/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p5/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p5/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p5 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p5 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p5 && openspec new change feat --schema devkit
@@ -2672,7 +2672,7 @@ $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p5 log --oneline --graph
 * 6cee0c2 initial
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p5 branch --show-current
 feat
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p5 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p5 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -3035,7 +3035,7 @@ $ git clone -q --depth 2 file:///var/tmp/devkit-stage-ceiling-consecutive/p1 /va
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p6 log --oneline
 f8f7ce6 take 3 failed
 92ba714 take 2 passed
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p6 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p6 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -3409,7 +3409,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p7/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p7/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p7/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p7/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p7/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p7 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p7 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p7 && openspec new change feat --schema devkit
@@ -3441,7 +3441,7 @@ c669b85 take 1 passed
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p7 cat-file -t 1111111111111111111111111111111111111111
 fatal: git cat-file: could not get object info
 [exit 128]
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p7 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p7 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -3815,7 +3815,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p8/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p8/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p8/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p8/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p8/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p8 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p8 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p8 && openspec new change feat --schema devkit
@@ -3844,7 +3844,7 @@ f161c8e take 3 failed
 bf0a6dc take 1 passed
 276f60f change files
 baf2116 initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p8 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p8 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -4218,7 +4218,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p9/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p9/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p9/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p9/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p9/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p9 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p9 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p9 && openspec new change feat --schema devkit
@@ -4248,7 +4248,7 @@ $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p9 log --oneline
 fe8a3ba take 1 passed
 eb458b6 change files
 0a34d89 initial
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p9 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p9 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -4608,7 +4608,7 @@ P-10  F-3: git clone --depth 1 of the P-1 repository
 $ git clone -q --depth 1 file:///var/tmp/devkit-stage-ceiling-consecutive/p1 /var/tmp/devkit-stage-ceiling-consecutive/p10
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p10 log --oneline
 f8f7ce6 take 3 failed
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p10 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p10 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -4976,7 +4976,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p11/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p11/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p11/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p11/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p11/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p11 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p11 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p11 && openspec new change feat --schema devkit
@@ -4999,7 +4999,7 @@ $ mkdir -p $(dirname /var/tmp/devkit-stage-ceiling-consecutive/p11/openspec/chan
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p11 status --short
 ?? openspec/changes/feat/evidence.md
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p11 log --oneline -- openspec/changes/feat/evidence.md
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p11 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p11 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -5352,7 +5352,7 @@ Matched D-8: yes
 P-12  the conducting session's part: the loop's state on the P-2 repository
 ==============================================================================
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs state --lang en
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs state --lang en
 {
   "version": 1,
   "changes": [
@@ -5380,7 +5380,7 @@ Expected (D-8) [state --lang en: the reason]: "the demonstration reached its lim
 Observed: "the demonstration reached its limit of failures in a row (3)" exit 0
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs state --lang pt-BR
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p2 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs state --lang pt-BR
 {
   "version": 1,
   "changes": [
@@ -5428,7 +5428,7 @@ Getting started:
 Learn more: https://github.com/Fission-AI/OpenSpec
 Feedback:   https://github.com/Fission-AI/OpenSpec/issues
 
-$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p13/openspec/schemas && cp -r /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p13/openspec/schemas/devkit
+$ mkdir -p /var/tmp/devkit-stage-ceiling-consecutive/p13/openspec/schemas && cp -r $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/schemas/devkit /var/tmp/devkit-stage-ceiling-consecutive/p13/openspec/schemas/devkit
 $ printf 'schema: devkit\n' > /var/tmp/devkit-stage-ceiling-consecutive/p13/openspec/config.yaml
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p13 add -A && git -C /var/tmp/devkit-stage-ceiling-consecutive/p13 commit -q --allow-empty -m 'initial'
 $ cd /var/tmp/devkit-stage-ceiling-consecutive/p13 && openspec new change feat --schema devkit
@@ -5457,7 +5457,7 @@ b193503 take 3 failed
 fde8ec6 initial
 $ git -C /var/tmp/devkit-stage-ceiling-consecutive/p13 branch --show-current
 main
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p13 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p13 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.mjs feat --json
 {
   "version": 1,
   "change": "feat",
@@ -5807,7 +5807,7 @@ Expected (D-8) [flow-check --json: next stage, reason, failures, end, exit]: ["p
 Observed: ["proposal","fix-after-failure",1,null,null,null] exit 0
 Matched D-8: yes
 
-$ cd /var/tmp/devkit-stage-ceiling-consecutive/p13 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node /home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs next --change feat --lang en
+$ cd /var/tmp/devkit-stage-ceiling-consecutive/p13 && env DEVKIT_BYPASS= DEVKIT_BRANCH= DEVKIT_CHANGE= GITHUB_HEAD_REF= GITHUB_BASE_REF= GITHUB_EVENT_PATH= CLAUDE_CODE_SESSION_ID= TMPDIR=/var/tmp/devkit-stage-ceiling-consecutive node $HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/change-loop.mjs next --change feat --lang en
 devkit-run: feat
 {
   "version": 1,

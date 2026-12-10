@@ -1,6 +1,6 @@
 Change 'roadmap-named-nits' is valid
 exit 0
-Validating marketplace manifest: /Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/.claude-plugin/marketplace.json
+Validating marketplace manifest: $HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/.claude-plugin/marketplace.json
 
 ⚠ Found 1 warning:
 

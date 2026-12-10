@@ -195,7 +195,7 @@ test at plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:737:1
   -   '/var/tmp/devkit-suite/devkit-deliver-94eY8F/openspec/changes/feat/.openspec.yaml'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/suite-tmpdir-symlink/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:745:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/suite-tmpdir-symlink/plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:745:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

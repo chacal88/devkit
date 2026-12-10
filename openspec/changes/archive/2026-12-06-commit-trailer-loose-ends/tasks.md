@@ -103,7 +103,7 @@ sentence keeps it.
 - `node plugins/compozy/kit/scripts/gen-agents.mjs` writes
   `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md` with the source's body unchanged (its
   header comment).
-- `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends`
+- `node plugins/compozy/kit/scripts/install-kit.mjs $HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends`
   writes the installed copy and its digest:
   - it updates `.compozy/agents/commit-and-pr/AGENT.md`, a file equal to its recorded digest;
   - it rewrites that file's `sha256:` line in `.compozy/kit-manifest.json`, the form
@@ -201,7 +201,7 @@ link.
 **H-6 The real run** (task 2.1; AC-1, AC-2). Run by the conducting session on this worktree's
 `plugins/core` as edited by phase 1.
 
-Set-up. Let `W` be `/home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends` and
+Set-up. Let `W` be `$HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends` and
 `P=$W/openspec/changes/commit-trailer-loose-ends/proof`.
 
 1. Create the scratch project outside the repository:
@@ -356,7 +356,7 @@ Assumptions:
 - [x] 1.3 Edit the skill bullet as H-2 says. Check: the command of 1.1 passes L1, and
   `python3 scripts/check.py` exits 0. (AC-1)
 - [x] 1.4 Edit `## Returns` as H-1 says. Then run `node plugins/compozy/kit/scripts/gen-agents.mjs`, and
-  after it `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends`,
+  after it `node plugins/compozy/kit/scripts/install-kit.mjs $HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends`,
   with its output saved as `proof/1.4-install-kit.txt` (H-3). Check, all of:
   - the command of 1.1 passes L1 to L5;
   - the installer's output has `update .compozy/agents/commit-and-pr/AGENT.md` and `same` for every

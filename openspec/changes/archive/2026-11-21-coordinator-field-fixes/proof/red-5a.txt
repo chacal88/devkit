@@ -37,7 +37,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:358
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:361:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:361:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -63,7 +63,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:367
     '  gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true\n' +
     'ruleset        deferred  devkit-reviews has not reported yet; merge the workflow first (a required check that never reports blocks every PR)\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:371:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:371:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -81,8 +81,8 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:367
 test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:375:1
 ✖ field-fixes 5 actions: Actions enabled is ok (693.400375ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'find')
-      at repoCheck (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:356:51)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:377:16)
+      at repoCheck (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:356:51)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:377:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -104,7 +104,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:381
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:384:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:384:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -122,8 +122,8 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:381
 test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:389:1
 ✖ field-fixes 5 runs: a failed run whose job started a step is ok, and so is a run that succeeded (709.096875ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'find')
-      at repoCheck (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:356:51)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:391:16)
+      at repoCheck (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:356:51)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:391:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -144,7 +144,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:398
     '  gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true\n' +
     'ruleset        deferred  devkit-reviews has not reported yet; merge the workflow first (a required check that never reports blocks every PR)\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:402:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:402:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -172,7 +172,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:410
     '  gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true\n' +
     'ruleset        error     cannot read the rulesets: gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:415:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:415:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -190,7 +190,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:410
 test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:420:1
 ✖ field-fixes 5 rulesets: a read failure that is not about the plan stays an error (645.360875ms)
   AssertionError [ERR_ASSERTION]: the repository checks are part of the result
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:424:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:424:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -216,7 +216,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:430
       'delete-branch'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:436:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:436:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -242,7 +242,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:444
   -   'lint'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:448:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:448:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -267,7 +267,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:458
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:460:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:460:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -285,7 +285,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:458
 test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:466:1
 ✖ field-fixes 5 checks: --checks still replaces the proposed list and reads no pull request (835.246833ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'map')
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:469:71)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:469:71)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -306,7 +306,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:473
     '  gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true\n' +
     'ruleset        error     cannot read the rulesets: gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:478:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:478:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -342,7 +342,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:485
     '- Install a pack at user scope, run `claude plugin install` without `--scope project`, or edit `~/.claude/` or `.claude/settings.local.json`.\n' +
     "- Change GitHub settings without the owner's confirmation of that item, or apply an item that was not confirmed.\n"
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:488:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/github-setup.test.mjs:488:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

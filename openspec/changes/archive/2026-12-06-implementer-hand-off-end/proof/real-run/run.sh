@@ -5,7 +5,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORKTREE="$(cd "$HERE/../../../../.." && pwd)"
 SCRATCHPAD="${IHOE_SCRATCHPAD:-/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad}"
-export PATH="/home/kaue/.local/share/fnm/node-versions/v26.13.1/installation/bin:$PATH"
+export PATH="$HOME/.local/share/fnm/node-versions/v26.13.1/installation/bin:$PATH"
 
 FTH_CONFLICT='{"why":"conflict","command":"node --test","paths":["shared.txt"],"base":"main"}'
 FTH_RED='{"why":"red","command":"node --test","paths":[],"base":"main"}'

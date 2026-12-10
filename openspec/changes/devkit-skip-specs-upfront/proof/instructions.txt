@@ -1,0 +1,4 @@
+$ openspec instructions proposal --change devkit-skip-specs-upfront --schema devkit --json (exit: 0)
+schemaName: devkit
+sentence index: 543
+Sections: index: 1139

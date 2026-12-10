@@ -5,7 +5,7 @@ ends `suite: 34 files, 3745 tests, 3744 pass, 1 fail, 1872.9s, concurrency 2`. T
 `flow-check AC-9: it runs with only node, git, openspec and a fake gh on PATH`
 (`plugins/openspec/hooks/flow-check.test.mjs:1545`), which this change does not touch.
 
-Cause: the run had `/home/kaue/repos/psim-kernel/node_modules/.bin` first on PATH, whose `openspec`
+Cause: the run had `$HOME/repos/psim-kernel/node_modules/.bin` first on PATH, whose `openspec`
 is a `#!/bin/sh` shim calling `dirname` and `sed`; the test links only `node`, `git`, `openspec`
 and `gh` into its PATH, so the shim prints no version. The same test passes with the openspec
 installed under fnm's node v26 (a plain node script) linked first on PATH.

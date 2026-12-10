@@ -23,7 +23,7 @@ Commit: 911c55bf54bf532627119ef99ceccc7c6196febc
 
 - What: the simulated train head fails. `node pin.test.mjs` exits 1 because `docs/adr/foo.md` is absent from the head. The train renumbered the ADR to `docs/adr/0001-foo.md`.
 - Where: `pin.test.mjs` on the head the base `main` (8dc894d) and the branch (911c55b) produce together.
-- Reproduce: `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt` exits 1 with `result: failed`.
+- Reproduce: `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt` exits 1 with `result: failed`.
 - Proof file: `openspec/changes/scratch-red/proof/train-head.txt` (empty; the test prints nothing).
 
 Outcome: defect-found

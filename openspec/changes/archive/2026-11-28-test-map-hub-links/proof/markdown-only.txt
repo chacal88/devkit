@@ -1,7 +1,7 @@
 task: 2.5
 head: ad182dd2643deaa070e7c3a0d85fd60ee9d7f7bf
 commands:
-  git clone --quiet /Users/kauesantos/Documents/devkit/.claude/worktrees/test-map-hub-links /var/tmp/devkit-tmhl/clone
+  git clone --quiet $HOME/Documents/devkit/.claude/worktrees/test-map-hub-links /var/tmp/devkit-tmhl/clone
   (in the clone) git update-ref refs/remotes/origin/main ad182dd2643deaa070e7c3a0d85fd60ee9d7f7bf
   (in the clone) git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main
   (in the clone) add one blank line at the end of openspec/roadmap.md (no heading renamed), commit it

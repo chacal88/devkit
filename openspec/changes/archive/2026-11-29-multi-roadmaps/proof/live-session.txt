@@ -15,8 +15,8 @@ Setup. Scratch project /var/tmp/devkit-live-8-2/proj (outside every repository):
 committed and pushed. Environment: PATH starts with a gh stub that exits 1 ("offline"), TMPDIR=/var/tmp/devkit-live-8-2/tmp,
 DEVKIT_BYPASS, DEVKIT_BRANCH, DEVKIT_CHANGE, CLAUDE_CODE_SESSION_ID unset. The session loads only the
 worktree's packs (--setting-sources project,local keeps the installed devkit packs out):
-  claude -p --setting-sources project,local --plugin-dir /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/core \
-    --plugin-dir /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec --permission-mode bypassPermissions --max-turns <n> "<command>"
+  claude -p --setting-sources project,local --plugin-dir $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/core \
+    --plugin-dir $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec --permission-mode bypassPermissions --max-turns <n> "<command>"
 
 ==================================================================
 1. /devkit roadmap alpha (session 2ab0914d-f612-43d1-bac3-fcb20861a112, --max-turns 40)
@@ -103,8 +103,8 @@ Key lines of both transcripts (roadmap-loop.mjs and change-loop.mjs calls, hered
 first lines of their outputs)
 ==================================================================
 ### transcript 916d6cbf-a4a9-4df9-a50f-3a3ca0d2ca90.jsonl
-$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/change-loop.mjs start --lang en
-$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs status --lang en --load-limit 80 --machines '[]'
+$ node $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/change-loop.mjs start --lang en
+$ node $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs status --lang en --load-limit 80 --machines '[]'
 Roadmaps in this project
   default   0 of 2 done
   alpha     0 of 3 done
@@ -118,7 +118,7 @@ Outside the roadmap (the roadmap does not touch them)
   a1   not on the roadmap: waiting for you at the requirements (grill)
 ...
 ### transcript 2ab0914d-f612-43d1-bac3-fcb20861a112.jsonl
-$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs run --cron --lang pt-BR --load-limit 80 --machines '[]' --session 2ab0914d-f612-43d1-bac3-fcb20861a112
+$ node $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs run --cron --lang pt-BR --load-limit 80 --machines '[]' --session 2ab0914d-f612-43d1-bac3-fcb20861a112
 devkit-roadmap: alpha 1
 {
   "version": 1,
@@ -134,8 +134,8 @@ devkit-roadmap: alpha 1
       "progressKey": "start"
     },
 ...
-$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/change-loop.mjs open a1 --script devkit --why doubt --lang pt-BR
-$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs next --lang pt-BR --load-limit 80 --roadmap alpha --machines '[]' --check-id aef50228 --after a1=start
+$ node $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/change-loop.mjs open a1 --script devkit --why doubt --lang pt-BR
+$ node $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs next --lang pt-BR --load-limit 80 --roadmap alpha --machines '[]' --check-id aef50228 --after a1=start
 devkit-roadmap: alpha 1
 {
   "version": 1,
@@ -151,7 +151,7 @@ devkit-roadmap: alpha 1
   "actions": [
     {
 ...
-$ node /home/kaue/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs next --lang pt-BR --load-limit 80 --roadmap alpha --machines '[]' --turn typed --check-deleted
+$ node $HOME/repos/devkit/.claude/worktrees/multi-roadmaps-live-proof/plugins/openspec/skills/devkit/../../hooks/roadmap-loop.mjs next --lang pt-BR --load-limit 80 --roadmap alpha --machines '[]' --turn typed --check-deleted
 devkit-roadmap: alpha 1
 {
   "version": 1,

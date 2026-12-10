@@ -1,4 +1,4 @@
-== cwd=/Users/kauesantos/hc-run/hc-scratch
+== cwd=$HOME/hc-run/hc-scratch
 {"at":"2026-11-29T17:24:51.289Z","mode":"stop","session":"298420d8-8ac5-4292-aca5-57778e86ffcb","agentType":null,"change":"item-j","decision":"refuse","why":"claim-open"}
-== cwd=/Users/kauesantos/hc-run/hc-scratch/.claude/worktrees/item-j
+== cwd=$HOME/hc-run/hc-scratch/.claude/worktrees/item-j
 {"at":"2026-11-29T17:24:51.354Z","mode":"stop","session":"298420d8-8ac5-4292-aca5-57778e86ffcb","agentType":null,"change":"item-j","decision":"allow","why":"same-state"}

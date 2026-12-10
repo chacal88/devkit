@@ -27,7 +27,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:185:1
   + 'a8f0145fad8c56fafbdd54d610acea2b839fe09b'
   - '60716385f1a4fc34461fa638dcef9362384b0e06'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/delivery-models.test.mjs:191:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/delivery-models.test.mjs:191:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

@@ -17,7 +17,7 @@ start plugins/openspec/hooks/deliver-check-records.test.mjs
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:1006:1
 ✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow 3 lite change reads by plan, a full-script change by readiness, a flow 1 or 2 lite change never by plan (63.912136ms)
   TypeError: DC.changeApproval is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends/plugins/openspec/hooks/deliver-check-records.test.mjs:1010:21)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends/plugins/openspec/hooks/deliver-check-records.test.mjs:1010:21)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
@@ -25,7 +25,7 @@ test at plugins/openspec/hooks/deliver-check-records.test.mjs:1006:1
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:1033:1
 ✖ lite-plan-approval-loose-ends AC-3 changeApproval: a flow the caller passes decides over the pin; readsByPlan of null is false (51.414187ms)
   TypeError: DC.changeApproval is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends/plugins/openspec/hooks/deliver-check-records.test.mjs:1037:34)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval-loose-ends/plugins/openspec/hooks/deliver-check-records.test.mjs:1037:34)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

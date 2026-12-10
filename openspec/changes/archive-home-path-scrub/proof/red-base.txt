@@ -1,0 +1,8 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs at 67a1e5a70deb5fadd68d38d3f5ba79731230d695
+✖ archive-home-path-scrub P-1 a Users path in an archived change fails the check
+✖ archive-home-path-scrub P-2 a home path in an archived change fails the check
+✖ archive-home-path-scrub P-3 a drive path with backslashes in an archived change fails the check
+✖ archive-home-path-scrub P-4 a drive path with slashes in an archived change fails the check
+✖ archive-home-path-scrub P-5 a proof file of an archived change is read whatever its extension
+suite: 1 files, 34 tests, 29 pass, 5 fail, 2.2s, concurrency 10
+# exit 1

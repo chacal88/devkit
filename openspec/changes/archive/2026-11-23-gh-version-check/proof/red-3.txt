@@ -29,7 +29,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:328:1
       2
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/change-loop.test.mjs:330:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/change-loop.test.mjs:330:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:346:1
   + 'github-unreadable'
   - 'gh-too-old'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/change-loop.test.mjs:353:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/change-loop.test.mjs:353:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -76,7 +76,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:874:1
   -   reasonCode: 'gh-too-old'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/flow-check.test.mjs:876:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/flow-check.test.mjs:876:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -100,7 +100,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:886:1
   -   reasonCode: 'gh-too-old'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/flow-check.test.mjs:888:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/flow-check.test.mjs:888:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -123,7 +123,7 @@ test at plugins/openspec/hooks/project-loop.test.mjs:1143:1
   + 'github-unreadable'
   - 'gh-too-old'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/project-loop.test.mjs:1149:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/hooks/project-loop.test.mjs:1149:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)

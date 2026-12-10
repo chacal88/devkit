@@ -23,4 +23,4 @@ Commit: 8fd9c12d1b50208b0d46447b8e59670afd53dd36
 
 - What: the train head gate fails. `node pin.test.mjs` exits 1 on the base joined with the branch.
 - Where: `pin.test.mjs` checks `existsSync('docs/adr/foo.md')`. The train head run numbers the ADR `docs/adr/foo.md` to `docs/adr/0001-foo.md`, so the check no longer finds it.
-- Reproduce: run `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt` from the change's checkout. It prints `"result": "failed"` and exits 1.
+- Reproduce: run `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt` from the change's checkout. It prints `"result": "failed"` and exits 1.

@@ -27,7 +27,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:810:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:817:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:817:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -47,7 +47,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:820:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:824:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:824:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -68,7 +68,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:828:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:831:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:831:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -90,7 +90,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:838:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:842:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:842:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -112,7 +112,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:846:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:850:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:850:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -134,7 +134,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:854:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:860:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:860:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -156,7 +156,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:865:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:871:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:871:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -178,7 +178,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:875:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:880:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:880:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -200,7 +200,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:885:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:890:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:890:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -222,7 +222,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:895:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:899:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:899:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -244,7 +244,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:903:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:907:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/change-version-pin/plugins/openspec/hooks/version-pin.test.mjs:907:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

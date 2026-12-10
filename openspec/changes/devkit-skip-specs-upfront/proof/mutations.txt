@@ -1,0 +1,39 @@
+## case A
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (3.129545ms)
+✖ failing tests:
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (3.129545ms)
+  AssertionError [ERR_ASSERTION]: plugins/openspec/schemas/devkit/schema.yaml holds the skip_specs sentence exactly once
+    actual: 0,
+    expected: 1,
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+exit: 1
+## case B
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (2.872061ms)
+✖ failing tests:
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (2.872061ms)
+  AssertionError [ERR_ASSERTION]: openspec/schemas/devkit/schema.yaml holds the skip_specs sentence exactly once
+    actual: 0,
+    expected: 1,
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+exit: 1
+## case C
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (2.510873ms)
+✖ failing tests:
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (2.510873ms)
+  AssertionError [ERR_ASSERTION]: plugins/openspec/schemas/devkit/schema.yaml: the skip_specs sentence comes before the Sections list
+    actual: false,
+    expected: true,
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+exit: 1
+## case D
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (2.460223ms)
+✖ failing tests:
+✖ devkit-skip-specs-upfront AC-1 AC-2 the devkit proposal instruction names skip_specs before its Sections list, in both copies (2.460223ms)
+  AssertionError [ERR_ASSERTION]: openspec/schemas/devkit/schema.yaml: the skip_specs sentence comes before the Sections list
+    actual: false,
+    expected: true,
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+exit: 1
+## restore
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.2s, concurrency 3
+exit: 0

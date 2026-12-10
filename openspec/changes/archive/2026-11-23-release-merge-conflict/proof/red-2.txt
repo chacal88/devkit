@@ -37,7 +37,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:789:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/conduct-check.test.mjs:797:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/conduct-check.test.mjs:797:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
@@ -56,7 +56,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:827:1
     devkit-lite: pr
     devkit: pr
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/conduct-check.test.mjs:836:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/conduct-check.test.mjs:836:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -83,7 +83,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:852:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/conduct-check.test.mjs:855:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/conduct-check.test.mjs:855:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -101,7 +101,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:852:1
 test at plugins/openspec/hooks/change-loop.test.mjs:2458:1
 ✖ release-merge-conflict 16: the flow doc and the skill describe the release step as a merge and a plain push (0.255667ms)
   AssertionError [ERR_ASSERTION]: **Release-file conflicts: `release-merge.mjs`.**
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/change-loop.test.mjs:2460:158)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/change-loop.test.mjs:2460:158)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

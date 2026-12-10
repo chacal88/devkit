@@ -1,7 +1,7 @@
 # probe
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir /home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -15,13 +15,13 @@ END AGENT PROMPT
   "plugins": [
     {
       "name": "devkit-core",
-      "path": "/home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core",
+      "path": "$HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core",
       "source": "devkit-core@inline",
       "version": "0.20.1"
     },
     {
       "name": "devkit-panel",
-      "path": "/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
+      "path": "$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0",
       "source": "devkit-panel@devkit",
       "version": "0.4.0"
     }
@@ -102,4 +102,4 @@ index 0000000..ce01362
 
 ## installed agent (H-7 (b))
 grep -c 'Commit body (from the caller):' ~/.claude/plugins/cache/devkit/devkit-core/0.20.0/agents/commit-and-pr.md -> 0
-        "installPath": "/home/kaue/.claude/plugins/cache/devkit/devkit-core/0.20.0",
+        "installPath": "$HOME/.claude/plugins/cache/devkit/devkit-core/0.20.0",

@@ -90,7 +90,7 @@ and needs a later real run is a line of `openspec/roadmaps/coordinator.md`, "Rou
 - [x] 1.3 Coordinator's session: probe 2 on the owner's Mac (done 2026-11-28:
   `openspec/changes/helper-conductor/proof/p2-result.md`, run `local_b35eeb53-…`, status
   `succeeded`). A one-time task
-  `devkit-helper-conductor-probe-2`, working folder `/Users/kauesantos/Documents/devkit`, with the
+  `devkit-helper-conductor-probe-2`, working folder `$HOME/Documents/devkit`, with the
   prompt of `openspec/changes/helper-conductor/proof/probe-2-prompt.md` verbatim (the envelope, the
   slash command, the nested agent, the Workflow, the hooks, the overlap). Write
   `openspec/changes/helper-conductor/proof/p2-result.md` with the result file's lines verbatim and,

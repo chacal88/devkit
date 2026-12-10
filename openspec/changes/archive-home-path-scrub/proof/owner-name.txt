@@ -1,0 +1,22 @@
+# N0: grep -rIi -- '<owner>' openspec/changes/archive | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+960
+# exit 0
+# N1: grep -rIiE -- '-(users|home)-<user>-' openspec/changes/archive | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+431
+# exit 0
+# N2: grep -rIiE -- 'ssh .*<user>|<user>@' openspec/changes/archive | grep -viE -- '-(users|home)-<user>-' | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+0
+# exit 0
+# N3: grep -rIw -- '<Owner>' openspec/changes/archive | grep -viE -- '-(users|home)-<user>-|ssh .*<user>|<user>@' | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+445
+# exit 0
+# N3-owner-line: grep -rI -- 'Owner: <Owner> (' openspec/changes/archive | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+438
+# exit 0
+# N4: grep -rIi -- '<owner>' openspec/changes/archive | grep -viE -- '-(users|home)-<user>-|ssh .*<user>|<user>@' | grep -vw -- '<Owner>' | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+84
+# exit 0
+# N5: grep -rIE -- '/(Users|home)/[A-Za-z0-9]' openspec/changes/archive | wc -l at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+0
+# exit 0
+# N1+N2+N3+N4 = 960, N0 = 960

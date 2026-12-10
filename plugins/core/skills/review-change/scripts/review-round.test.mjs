@@ -2323,3 +2323,81 @@ test('review-round-inputs-notes AC-5 text the finish call passes the round\'s no
   for (const m of ['`notes` key', 'leave the key out', 'the same votes', 'consolidate.json', 'no input is edited by hand']) assert.ok(line.includes(m), m);
   assert.ok(!s.includes('goes into that file'));
 });
+
+// ---- review-round-verdict-path-one-source: one verdict path rule for the writer prompt and the inputs (AC-1 to AC-4) ----
+
+const VERDICT_RULE = /^function verdictFileOf\(args, reviewer\) \{\n[^\n]*\n\}$/m;
+const MARKED_RULE = "function verdictFileOf(args, reviewer) {\n  return args.changeDir + '/marker-verdicts/' + reviewer + '.md';\n}";
+const markerOf = (args, reviewer) => `${args.changeDir}/marker-verdicts/${reviewer}.md`;
+// A copy of the workflow file in `dir` whose verdict path rule returns the marker path; returns the copy's path.
+function markedWorkflow(dir) {
+  const text = readFileSync(SCRIPT, 'utf8');
+  const marked = text.replace(VERDICT_RULE, () => MARKED_RULE);
+  assert.notEqual(marked, text, 'the rules section holds function verdictFileOf(args, reviewer) in its three-line form');
+  const file = join(dir, 'review-round.workflow.js');
+  writeFileSync(file, marked);
+  return file;
+}
+
+// Invariant: the verdict path rule is defined once, in the rules section, and exported by the script: `<changeDir>/reviews/<reviewer>.md`, or under `verdictDir` when given; the script holds no copy. Layer: the module's exports and the text of the two files. Suite: review-round.
+test('review-round-verdict-path-one-source AC-1 verdictFileOf is exported from the rules section, with and without verdictDir, and review-round.mjs holds no copy', async () => {
+  const mod = await import('./review-round.mjs');
+  assert.equal(typeof mod.verdictFileOf, 'function', 'verdictFileOf is exported');
+  assert.equal(mod.verdictFileOf(baseArgs(), cq), 'openspec/changes/demo/reviews/code-quality-reviewer.md');
+  assert.equal(
+    mod.verdictFileOf(baseArgs({ verdictDir: 'reviews/resolution' }), cq),
+    'openspec/changes/demo/reviews/resolution/code-quality-reviewer.md',
+  );
+  assert.equal(loadRules().verdictFileOf(baseArgs(), tc), mod.verdictFileOf(baseArgs(), tc));
+  const text = readFileSync(SCRIPT, 'utf8');
+  const section = text.slice(text.indexOf('rules: begin'), text.indexOf('rules: end'));
+  assert.match(section, VERDICT_RULE, 'the rules section holds the rule');
+  assert.equal(text.match(/^function verdictFileOf\(/gm)?.length, 1, 'the workflow file defines it once');
+  assert.doesNotMatch(readFileSync(CLI, 'utf8'), /\b(?:const|let|var|function)\s+verdictFileOf\b/, 'review-round.mjs holds no copy');
+});
+
+// Invariant: the writer prompt names the verdict file the rule returns, not a path of its own: with the rule returning a marker, the path line and the route line name the marker. Layer: `loadRules` on a scratch copy of the workflow file, `writerPrompt`. Suite: review-round.
+test('review-round-verdict-path-one-source AC-2 the writer prompt names the path the rule returns, a marker in a scratch copy, with and without verdictDir', () => {
+  const rules = loadRules(markedWorkflow(tmpFolder('devkit-review-round-verdict-')));
+  for (const over of [{}, { verdictDir: 'reviews/resolution' }]) {
+    const message = JSON.stringify(over);
+    const args = baseArgs(over);
+    const outcome = rules.outcomeOf(args, rules.validateStage1(cq, stage1Of(cq, [finding({ severity: 'nit', text: 'a nit' })]), SHA), {});
+    assert.equal(rules.verdictFileOf(args, cq), markerOf(args, cq), message);
+    const prompt = rules.writerPrompt(args, outcome);
+    assert.ok(prompt.includes(`Write your verdict file ${markerOf(args, cq)}, overwriting it`), message);
+    assert.ok(prompt.includes(`cat > ${markerOf(args, cq)} <<'DEVKIT_VERDICT_EOF'`), message);
+    assert.ok(!prompt.includes('openspec/changes/demo/reviews/'), message);
+  }
+});
+
+// Invariant: `inputs` with stage finish writes, as the `file` of each check-file input, the path the rule returns: from a scratch copy beside a workflow file whose rule returns a marker it writes the marker, while the real CLI writes the rule's real path. Layer: the `inputs` and `outcomes` CLIs, real process, scratch copy. Suite: review-round.
+test('review-round-verdict-path-one-source AC-3 inputs finish writes the path the rule returns as each check-file file, a marker in a scratch copy, with and without verdictDir', () => {
+  const dir = tmpFolder('devkit-review-round-verdict-');
+  markedWorkflow(dir);
+  for (const name of ['review-round.mjs', 'git-seam.mjs']) writeFileSync(join(dir, name), readFileSync(join(here, name)));
+  const changeDir = tmpFolder('devkit-review-round-verdict-');
+  const votes = inputVotes();
+  const rules = loadRules();
+  for (const over of [{}, { verdictDir: 'reviews/resolution' }]) {
+    const args = baseArgs({ changeDir, bench: bench(cq, tc), ...over });
+    const answerDir = answerFolder();
+    const stage1Files = answerFiles(answerDir, { [cq]: stage1Of(cq, mixed()), [tc]: stage1Of(tc, [finding()]) });
+    const input = join(dir, `in-${seq += 1}.json`);
+    writeFileSync(input, JSON.stringify({ stage: 'finish', args, answerDir, votes }));
+    const scratchRun = spawnNodeSync(process.execPath, [join(dir, 'review-round.mjs'), 'inputs', '--input', input], { encoding: 'utf8' });
+    assert.equal(scratchRun.status, 0, `${JSON.stringify(over)}: ${scratchRun.stderr}`);
+    assert.equal(scratchRun.stderr, '', JSON.stringify(over));
+    const marked = Object.fromEntries([cq, tc].map((reviewer) => [reviewer, readJson(JSON.parse(scratchRun.stdout).files[`check-file-${reviewer}`])]));
+    const byHand = cli('outcomes', { args, stage1Files, votes }).json;
+    const real = cli('inputs', { stage: 'finish', args, answerDir, votes });
+    assert.equal(real.status, 0, real.stderr);
+    for (const reviewer of [cq, tc]) {
+      const message = `${JSON.stringify(over)} ${reviewer}`;
+      const outcome = byHand.outcomes.find((o) => o.reviewer === reviewer);
+      assert.deepEqual(marked[reviewer], { file: markerOf(args, reviewer), outcome }, message);
+      assert.deepEqual(readJson(real.json.files[`check-file-${reviewer}`]), { file: rules.verdictFileOf(args, reviewer), outcome }, message);
+      assert.notEqual(rules.verdictFileOf(args, reviewer), markerOf(args, reviewer), message);
+    }
+  }
+});

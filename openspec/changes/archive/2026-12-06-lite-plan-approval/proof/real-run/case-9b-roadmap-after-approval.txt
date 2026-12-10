@@ -6,12 +6,12 @@
 - Plan: sha256:aa5bab840424
 - Date: 2026-12-06
 - Owner's words: "`delegated to Kaue in openspec/standing-answers.md:2: "approve plans"`"
-$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 80
+$ timeout 60 node $HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 80
 {"kind":"end","stage":"implementation","icon":"⏳"}
 --- run file occupied:
 {}
 # first call was held by the machine load (reply: lite-h waits: the processor is at 367% (limit 80%)) -- same call with a load limit above the busy host's load:
-$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 1000
+$ timeout 60 node $HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 1000
 {"kind":"agent","agent":"devkit-core:tdd-implementer","stage":"implementation","step":"implement","icon":"🛠️"}
 --- run file occupied:
 {"lite-h":{"at":"2026-12-06T11:19:49.128Z"}}

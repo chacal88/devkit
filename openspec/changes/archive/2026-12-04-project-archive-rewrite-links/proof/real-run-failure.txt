@@ -1,7 +1,7 @@
 scratch folders: /var/tmp/devkit-loop-MFpsdY /var/tmp/devkit-loop-origin-WmTVeb
 record-review exit: 0
 openspec: 2.0.0   git: git version 2.53.0
-$ node /home/kaue/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/openspec/hooks/project-loop.mjs archive billing --lang en   (cwd /var/tmp/devkit-loop-MFpsdY/.claude/worktrees/billing)
+$ node $HOME/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/openspec/hooks/project-loop.mjs archive billing --lang en   (cwd /var/tmp/devkit-loop-MFpsdY/.claude/worktrees/billing)
 exit code: 3
 --- stdout ---
 {"version":1,"error":"the slice folder billing was already moved by openspec archive, and its link rewrite failed: more than one archived folder of billing under openspec/changes/archive/: 2020-01-01-billing, 2026-12-04-billing","reply":"I could not read that request. Type /devkit project and the name of the slice to plan, or /devkit project alone to continue."}

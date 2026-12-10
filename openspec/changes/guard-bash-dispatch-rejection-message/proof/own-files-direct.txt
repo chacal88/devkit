@@ -1,0 +1,9 @@
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.mjs, plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.mjs, plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/hooks/guard.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/guard.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/guard.test.mjs
+suite: 7 files, 613 tests, 613 pass, 0 fail, 70.7s, concurrency 3
+exit 0

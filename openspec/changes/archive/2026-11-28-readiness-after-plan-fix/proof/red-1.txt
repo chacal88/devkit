@@ -27,7 +27,7 @@ test at plugins/openspec/hooks/change-loop-declared.test.mjs:717:1
   -   'readiness'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/change-loop-declared.test.mjs:726:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/change-loop-declared.test.mjs:726:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -68,7 +68,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2695:1
   -   reasonCode: 'rerun-after-fix'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2703:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2703:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -92,7 +92,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2724:1
   -   reasonCode: 'rerun-after-fix'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2729:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2729:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -107,8 +107,8 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2724:1
 test at plugins/openspec/hooks/flow-check.test.mjs:2781:1
 ✖ readiness-after-plan-fix AC-1 planDigestAt and planRevisedSince read the plan as committed (118.747123ms)
   TypeError [Error]: DC.planDigestAt is not a function
-      at at (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2783:26)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2784:16)
+      at at (file://$HOME/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2783:26)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/objective-mayer-193147/plugins/openspec/hooks/flow-check.test.mjs:2784:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

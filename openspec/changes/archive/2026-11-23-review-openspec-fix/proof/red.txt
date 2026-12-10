@@ -39,7 +39,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5252:1
   -   'code-quality-reviewer'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5257:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5257:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -62,7 +62,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5288:1
   -   'code-quality-reviewer'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5293:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5293:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -87,7 +87,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5297:1
   -   'code-quality-reviewer'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5308:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5308:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -113,7 +113,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5313:1
       'test-coverage-reviewer'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5320:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5320:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -138,7 +138,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5323:1
   -   'code-quality-reviewer'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5330:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5330:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -163,7 +163,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5334:1
   -   'perf-reviewer'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5337:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5337:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -188,7 +188,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5361:1
   -   'code-quality-reviewer'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5373:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5373:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -218,7 +218,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5385:1
       ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5395:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5395:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -248,7 +248,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5423:1
       ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5430:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5430:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -274,7 +274,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5433:1
     '  4 met      acceptance criteria proven: 1 criteria proven\n' +
     'fail: item 2\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5447:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/deliver-check.test.mjs:5447:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -297,7 +297,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1545:1
   + 'implementation'
   - 'review'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/flow-check.test.mjs:1553:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-openspec-fix/plugins/openspec/hooks/flow-check.test.mjs:1553:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

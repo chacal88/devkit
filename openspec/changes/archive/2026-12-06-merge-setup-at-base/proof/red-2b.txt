@@ -77,7 +77,7 @@ test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:317:1
   -   13
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:321:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:321:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -92,7 +92,7 @@ test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:317:1
 test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:327:1
 ✖ merge-setup-at-base T15 no archive PR keeps stop-merge-setup with the base-merge reason, exit 2 (AC-4, AC-6) (179.360333ms)
   AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:332:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:332:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -107,7 +107,7 @@ test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:327:1
 test at plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:338:1
 ✖ merge-setup-at-base T16 a local head ahead of the PR, an uncommitted file or a conflict keeps the stop (AC-1, D-4) (183.544083ms)
   AssertionError [ERR_ASSERTION]: local ahead: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:349:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/deliver-check-archive-phase.test.mjs:349:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -198,7 +198,7 @@ start plugins/openspec/hooks/delivery-train-archives.test.mjs
 test at plugins/openspec/hooks/delivery-train-archives.test.mjs:203:1
 ✖ merge-setup-at-base T17 a train archive keeps stop-merge-setup with the base-merge reason; without a train it updates the branch (AC-4, AC-6, D-2) (0.281625ms)
   AssertionError [ERR_ASSERTION]: merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/delivery-train-archives.test.mjs:206:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/merge-setup-at-base/plugins/openspec/hooks/delivery-train-archives.test.mjs:206:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
