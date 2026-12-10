@@ -1,0 +1,29 @@
+## M1
+edited: export const isRefusedCommitOff = (step, why) => step === 'disable-auto-merge' && why === 'refused-commit' && false;
+command: node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-budget B-1 at or above the cap a disable-auto-merge row of a refused commit is handed to the session, alone or ahead of a unit-tests stage, as with no cap
+✖ refused-commit-auto-merge-budget B-4 passesBudgetHold is true only for the session step disable-auto-merge with why refused-commit
+✖ refused-commit-auto-merge-budget B-7 collected above the cap: a held refused commit with auto-merge on hands disable-auto-merge for PR 12, then ends blocked once it is off
+✖ refused-commit-auto-merge-on L-1 a disable-auto-merge row held by a refused commit goes to the session ahead of a unit-tests stage, a place and the check of a merge
+✖ refused-commit-auto-merge-on L-3 collected: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+✖ refused-commit-auto-merge-one-predicate P-1 isRefusedCommitOff is true only for step disable-auto-merge with why refused-commit
+✖ refused-commit-auto-merge-one-predicate P-2 passesBudgetHold and refusedOff answer through isRefusedCommitOff and keep no literal of their own
+✖ refused-commit-auto-merge-pr-mode L-4 collected in pr mode: a held refused commit with auto-merge on hands disable-auto-merge for PR 12 ahead of a unit-tests stage, then ends blocked once it is off
+suite: 1 files, 124 tests, 116 pass, 8 fail, 50.8s, concurrency 10
+exit=1
+
+## M2
+edited: action.step === 'disable-auto-merge' && action.detail?.why === 'refused-commit';
+command: node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-one-predicate P-2 passesBudgetHold and refusedOff answer through isRefusedCommitOff and keep no literal of their own
+suite: 1 files, 124 tests, 123 pass, 1 fail, 50.5s, concurrency 10
+exit=1
+
+## M3
+edited: facts.row?.next?.step === 'disable-auto-merge' && facts.row.next.why === 'refused-commit';
+command: node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+✖ refused-commit-auto-merge-one-predicate P-2 passesBudgetHold and refusedOff answer through isRefusedCommitOff and keep no literal of their own
+suite: 1 files, 124 tests, 123 pass, 1 fail, 51.3s, concurrency 10
+exit=1
+
+restored

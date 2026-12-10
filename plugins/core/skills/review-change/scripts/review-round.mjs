@@ -53,10 +53,10 @@ export const {
 // owner: { changeDir, scope, round } -> { owner }, the owner's words recorded in <changeDir>/declared.json for a round above 2
 // of the scope (`review`, or `resolution` in a resolution call): { owner: { round, scope, words } }, or { owner: null } for a
 // round 1 or 2; refused (exit 3) when the record holds no words for that round and scope. Its `owner` is `args.owner` unchanged.
-// inputs: { stage: verify|outcomes|finish, args, answerDir, votes? } -> { files: { <name>: <absolute path> } }, the input files of
+// inputs: { stage: verify|outcomes|finish, args, answerDir, votes?, notes? } -> { files: { <name>: <absolute path> } }, the input files of
 // `verify` (verify.json), `outcomes` (outcomes.json, with answerDir), `check-file` (check-file-<reviewer>.json, one per reviewer with an
-// outcome) and `consolidate` (consolidate.json, notes: []), written under <answerDir>/inputs/ from the answer files
-// <answerDir>/<reviewer>.json; refused (exit 3, nothing written) for another stage or a missing or relative answerDir; a missing answer
+// outcome) and `consolidate` (consolidate.json, notes as given, [] when absent), written under <answerDir>/inputs/ from the answer files
+// <answerDir>/<reviewer>.json; refused (exit 3, nothing written) for another stage, a missing or relative answerDir, notes with another stage than finish, or notes not a list of non-blank strings; a missing answer
 // file keeps its reviewer (a failed review for verify and outcomes) and gives one `review inputs warning:` line on stderr.
 // Every subcommand passes `args` through the rules' validateArgs unchanged: an optional `args.limit` (the loop's round limit,
 // 2 when absent) reaches the prompts and the consolidated text as it does on the workflow path.
@@ -191,10 +191,13 @@ function outcomesCommand({ args, stage1, stage1Files, votes, answerDir }) {
 const verdictFileOf = (args, reviewer) => `${args.changeDir}/${args.verdictDir || 'reviews'}/${reviewer}.md`;
 
 const INPUT_STAGES = ['verify', 'outcomes', 'finish'];
+const goodNotes = (notes) => Array.isArray(notes) && notes.every((n) => typeof n === 'string' && n.trim() !== '');
 
 // The later inputs of an `agents` round, written from the answer files under <answerDir>/inputs/ so the session never builds them by hand.
-function inputsCommand({ stage, args, answerDir, votes }) {
+function inputsCommand({ stage, args, answerDir, votes, notes }) {
   if (!INPUT_STAGES.includes(stage)) throw invalid('stage must be verify, outcomes or finish');
+  if (notes !== undefined && stage !== 'finish') throw invalid('notes belong to stage finish');
+  if (notes !== undefined && !goodNotes(notes)) throw invalid('notes must be a list of strings');
   const a = validateArgs(args);
   if (answerDir === undefined) throw invalid('answerDir must be an absolute folder');
   checkAnswerDir(answerDir);
@@ -209,7 +212,7 @@ function inputsCommand({ stage, args, answerDir, votes }) {
       values = { outcomes: { args, stage1Files, votes: votes ?? {}, answerDir } };
     } else {
       values = Object.fromEntries(outcomes.map((o) => [`check-file-${o.reviewer}`, { file: verdictFileOf(a, o.reviewer), outcome: o }]));
-      values.consolidate = { args, outcomes, failed, notes: [] };
+      values.consolidate = { args, outcomes, failed, notes: notes ?? [] };
     }
   }
   const inputsDir = join(answerDir, 'inputs');

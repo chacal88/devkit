@@ -1,0 +1,5 @@
+# green run, entry added (1.4)
+uptime: load average: 0.44, 0.61, 0.39
+command: TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fast-suite AC-8 the repository.s map lists the scanners" plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.2s, concurrency 3
+exit 0

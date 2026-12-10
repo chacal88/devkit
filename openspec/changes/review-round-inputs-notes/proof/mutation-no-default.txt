@@ -1,0 +1,5 @@
+✖ review-round-agents-path-input-helper AC-4 inputs finish writes consolidate.json, the input consolidate takes by hand
+✖ review-round-agents-path-input-helper AC-7 inputs keeps a reviewer whose answer file is missing, as verify and outcomes do, with one warning line
+✖ review-round-inputs-notes AC-2 inputs finish without notes writes notes []
+suite: 1 files, 12 tests, 9 pass, 3 fail, 2.4s, concurrency 10
+exit 1

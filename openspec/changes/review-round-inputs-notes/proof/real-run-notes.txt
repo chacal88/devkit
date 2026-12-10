@@ -1,0 +1,18 @@
+tree exit 0: {"head":"a6e45625ffa8db6cf0ffba4df0222ab3c4c378d8","dirty":["plugins/core/skills/review-change/SKILL.md","plugins/core/skills/review-change/scripts/review-round.mjs","plugins/core/skills/review-change
+stage1 exit 0
+F1: inputs stage=finish extra={"notes": ["Workflow result invalid: no reviewMd", "Workflow lost: no completion notice"]} -> exit 0; stderr: 
+F1: ls -A before ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md'] after ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md', 'inputs']
+F1: consolidate.json notes = ["Workflow result invalid: no reviewMd", "Workflow lost: no completion notice"]
+F1: consolidate exit 0; note lines: ['- Workflow result invalid: no reviewMd', '- Workflow lost: no completion notice']
+F0: inputs stage=finish extra={} -> exit 0; stderr: 
+F0: ls -A before ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md'] after ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md', 'inputs']
+F0: consolidate.json notes = []
+F0: consolidate exit 0; note lines: []
+V: inputs stage=verify extra={"notes": ["a note"]} -> exit 3; stderr: review input invalid: notes belong to stage finish
+V: ls -A before ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md'] after ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md']
+O: inputs stage=outcomes extra={"notes": ["a note"]} -> exit 3; stderr: review input invalid: notes belong to stage finish
+O: ls -A before ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md'] after ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md']
+B: inputs stage=finish extra={"notes": ["  "]} -> exit 3; stderr: review input invalid: notes must be a list of strings
+B: ls -A before ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md'] after ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md']
+S: inputs stage=finish extra={"notes": "a note"} -> exit 3; stderr: review input invalid: notes must be a list of strings
+S: ls -A before ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md'] after ['code-quality-reviewer.json', 'code-quality-reviewer.stage1.prompt.md']

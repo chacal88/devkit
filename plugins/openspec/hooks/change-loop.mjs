@@ -1161,10 +1161,14 @@ const detailOf = (next) => {
   const { actor, agent, askable, blockedState, ...rest } = next; // eslint-disable-line no-unused-vars
   return rest;
 };
+// refused-commit-auto-merge-one-predicate D-1: whether a delivery step is the session step that turns off the auto-merge of a pull request
+// while a refused commit is held (refused-commit-auto-merge-on D-3). The one home of that rule, read by both of its callers: `buildPart`'s
+// `refusedOff` (the step goes ahead of a test stage) and `passesBudgetHold` (the step passes the token budget's cap).
+export const isRefusedCommitOff = (step, why) => step === 'disable-auto-merge' && why === 'refused-commit';
 // refused-commit-auto-merge-budget D-1: the one action the token budget's hold lets through at the cap: the session step that turns
 // off the auto-merge of a pull request while a refused commit is held (refused-commit-auto-merge-on D-3), so GitHub merges nothing while
 // the run waits. Every other hand-off and session step is held as before.
-export const passesBudgetHold = (action) => action?.kind === 'session' && action.step === 'disable-auto-merge' && action.detail?.why === 'refused-commit';
+export const passesBudgetHold = (action) => action?.kind === 'session' && isRefusedCommitOff(action.step, action.detail?.why);
 
 // helper-conductor D-37 (b): whether a task's text names a check that reads a commit or a range ending at HEAD, which the implementer
 // (who never commits) cannot pass: `...HEAD`, `HEAD~`, `HEAD^`, or `origin/<name>..` with nothing after the dots. `git diff origin/main`,
@@ -1543,7 +1547,7 @@ export function decide(facts) {
     const refusedStep = [facts.row?.next, facts.row?.delivered?.next].find((n) => n?.step === 'blocked' && n.why === 'refused-commit');
     if (refusedStep) return blocked('refused-commit', { sha: String(refusedStep.sha).slice(0, 7) }, currentId);
     // refused-commit-auto-merge-on D-3: auto-merge on while a refused commit is held is turned off by the session before a test stage.
-    const refusedOff = facts.row?.next?.step === 'disable-auto-merge' && facts.row.next.why === 'refused-commit';
+    const refusedOff = isRefusedCommitOff(facts.row?.next?.step, facts.row?.next?.why);
     const testStage = facts.row?.next?.forced || refusedOff ? null : testStageStep();
     if (testStage) return testStage;
     const row = facts.row;
