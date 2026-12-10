@@ -224,7 +224,7 @@ outside the repository.
 
 ## 1. The tests, red on the base (phase 1)
 
-- [ ] 1.1 The tests (AC-3, AC-4): the H-2 edit of `plugins/openspec/hooks/check-home-path.test.mjs`.
+- [x] 1.1 The tests (AC-3, AC-4): the H-2 edit of `plugins/openspec/hooks/check-home-path.test.mjs`.
   Check: `node --check plugins/openspec/hooks/check-home-path.test.mjs` exits 0;
   `grep -c "^test(" plugins/openspec/hooks/check-home-path.test.mjs` prints 34;
   `grep -c "^test('archive-home-path-scrub" plugins/openspec/hooks/check-home-path.test.mjs` prints 6
@@ -234,17 +234,17 @@ outside the repository.
   `grep -niE "(/users/|/home/)[a-z0-9]" plugins/openspec/hooks/check-home-path.test.mjs` prints nothing
   (no line, the new test names included, writes a name after a home folder);
   `git diff origin/main -- scripts/check.py` prints nothing.
-- [ ] 1.2 Conductor: the red run on the base (AC-3, M0), `scripts/check.py` unchanged. Run
+- [x] 1.2 Conductor: the red run on the base (AC-3, M0), `scripts/check.py` unchanged. Run
   `node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs` (H-10). Check: exit 1,
   and the failing tests are exactly P-1 to P-5 (H-8); the other 29 pass. The command, the failing
   names and the exit code saved as `openspec/changes/archive-home-path-scrub/proof/red-base.txt`
   (H-10); its `evidence.md` row reads `pass: red on the base as the plan expects`, with its counts,
   never `fail`.
-- [ ] 1.3 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (the phase's suite run is the red run 1.2, which is no gate).
+- [x] 1.3 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (the phase's suite run is the red run 1.2, which is no gate).
 
 ## 2. The scrub (phase 2)
 
-- [ ] 2.1 Conductor: the scrub (AC-1), H-3, with no other edit in the working tree. Run
+- [x] 2.1 Conductor: the scrub (AC-1), H-3, with no other edit in the working tree. Run
   `python3 <scratchpad>/scrub.py --dry-run`, then `python3 <scratchpad>/scrub.py`, then
   `python3 <scratchpad>/scrub.py --dry-run` again. Check: the first two print the same
   `files=<n> lines=<n> replacements=<n>` line (537, 3164 and 3971 on the plan base; a base merge
@@ -253,40 +253,40 @@ outside the repository.
   `git diff --shortstat -- openspec/changes/archive/` prints the dry run's `files` as files changed and
   its `lines` as both insertions and deletions;
   `grep -rlE -- '/(Users|home)/[A-Za-z0-9]' openspec/changes/archive` prints nothing.
-- [ ] 2.2 Conductor: the AC-2 check, H-4, before the scrub is staged. Run
+- [x] 2.2 Conductor: the AC-2 check, H-4, before the scrub is staged. Run
   `python3 <scratchpad>/scrub-check.py`. Check: exit 0, and its line reads `mismatches=0` with
   `whole-file` equal to `files` and `line-match` equal to `lines`. The three outputs of 2.1, the
   `--shortstat` line and this line, each under its `# <command> at <git rev-parse HEAD>` line and
   followed by `# exit <code>`, saved as `openspec/changes/archive-home-path-scrub/proof/scrub.txt`
   (H-10), written after the scrub commit C2 is made (H-11) so the commit holds archive files only.
-- [ ] 2.3 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (links and language of the scrubbed Markdown files).
+- [x] 2.3 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (links and language of the scrubbed Markdown files).
 
 ## 3. The check reads the archive (phase 3)
 
-- [ ] 3.1 The check (AC-1, AC-3, AC-4): the H-1 edit of `scripts/check.py`. Check:
+- [x] 3.1 The check (AC-1, AC-3, AC-4): the H-1 edit of `scripts/check.py`. Check:
   `grep -c 'parts\[0\] == "archive"' scripts/check.py` prints 0;
   `grep -c 'folder.name != "archive"' scripts/check.py` prints 1;
   `grep -c "the archive included" scripts/check.py` prints 2 (the bullet's line 17 and the docstring);
   `git diff origin/main -- scripts/check.py` shows only line 17 of the module docstring, the removed
   `parts` line, the condition and the docstring of `check_changes_home_path()`;
   `python3 scripts/check.py` prints `all checks passed` and exits 0.
-- [ ] 3.2 The document: the H-5 sentence in `CONTRIBUTING.md`. Check:
+- [x] 3.2 The document: the H-5 sentence in `CONTRIBUTING.md`. Check:
   `grep -c "the archive included" CONTRIBUTING.md` prints 1, on line 23;
   ``grep -c 'outside `archive/`' CONTRIBUTING.md`` prints 0; `python3 scripts/check.py` exits 0
   (links and language).
-- [ ] 3.3 Gate: `node scripts/test-suite.mjs --own-files --direct` green (AC-3, AC-4); output saved as `openspec/changes/archive-home-path-scrub/proof/gate-direct.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md` (H-7, H-10).
-- [ ] 3.4 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-1, the archive read); its own `pass` row in `evidence.md` (H-10).
+- [x] 3.3 Gate: `node scripts/test-suite.mjs --own-files --direct` green (AC-3, AC-4); output saved as `openspec/changes/archive-home-path-scrub/proof/gate-direct.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md` (H-7, H-10).
+- [x] 3.4 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-1, the archive read); its own `pass` row in `evidence.md` (H-10).
 
 ## 4. The red run, the real run, the name count and the evidence gate (phase 4)
 
-- [ ] 4.1 Conductor: the red run with the exclusion back (AC-3, M1). Copy `scripts/check.py` to the
+- [x] 4.1 Conductor: the red run with the exclusion back (AC-3, M1). Copy `scripts/check.py` to the
   scratchpad, make the H-8 M1 edit, run
   `node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs` (H-10), then copy the
   saved file back. Check: exit 1 and the failing tests are exactly P-1 to P-5; after the restore `cmp`
   of `scripts/check.py` against the saved copy exits 0. The command, failing names and exit code
   saved as `openspec/changes/archive-home-path-scrub/proof/red.txt` (H-10); its `evidence.md` row reads
   `pass: red as the plan expects`, with its counts, never `fail`.
-- [ ] 4.2 Conductor: the real run, no suite (AC-1, AC-3, AC-4). Make one scratch tree under the
+- [x] 4.2 Conductor: the real run, no suite (AC-1, AC-3, AC-4). Make one scratch tree under the
   scratchpad, every line built with the name `alice`: R1 to R4,
   `openspec/changes/archive/2026-01-01-old/proof/r<n>.txt`, one line each, the mac, linux,
   backslash-drive and slash-drive forms after `see `; R5 the same folder's `r5.md` holding
@@ -296,7 +296,7 @@ outside the repository.
   `<path>:1: absolute home path (write $HOME)` lines of R1 to R4 and R6, none for R5; R7 prints
   `all checks passed` and exits 0. Both commands, their exit codes and output saved as
   `openspec/changes/archive-home-path-scrub/proof/real-run.txt` (H-10, no fixture line).
-- [ ] 4.3 Conductor: the name count (AC-5, and N5 for AC-1). Run the H-9 commands with the
+- [x] 4.3 Conductor: the name count (AC-5, and N5 for AC-1). Run the H-9 commands with the
   placeholders substituted. Check: N5 prints 0; N1 + N2 + N3 + N4 equals N0. Each command, written
   with its placeholders, and its count saved as
   `openspec/changes/archive-home-path-scrub/proof/owner-name.txt` (H-10); `grep -ci -- '<owner>'` on that
