@@ -1,0 +1,8 @@
+# scenario identity (tasks.md 3.9: the extractor of that task, once with 88c6e65b and once with WT, each piped to sort; then comm -23 and comm -13) at 1e7571178f7154b7db4a7623972e8d85bbd50110
+count main (88c6e65b): 2322
+count branch: 2324
+comm -23 main branch, line count: 0
+comm -13 main branch, line count: 2
+change-coordination	#### Scenario: A conflict only in the lines the masked merge
+coordination-locks	#### Scenario: A run whose file records its task, its item se
+# exit 0
