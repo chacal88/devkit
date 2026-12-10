@@ -1,0 +1,4 @@
+✖ guard bash dispatch: a rejection while judging a train's record exits 1 with one guard line and no stack
+✖ guard bash dispatch: a synchronous error while judging exits 1 with one guard line and no stack
+suite: 1 files, 3 tests, 1 pass, 2 fail, 0.5s, concurrency 3
+exit 1
