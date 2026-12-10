@@ -1,0 +1,32 @@
+base outcomes: exit 0
+plain base prompt 0: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/code-quality-reviewer.md, overwriting it, and write nothing else.
+plain base prompt 1: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/test-coverage-reviewer.md, overwriting it, and write nothing else.
+base inputs: exit 0
+plain base check-file code-quality-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/code-quality-reviewer.md
+plain base check-file test-coverage-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/test-coverage-reviewer.md
+branch outcomes: exit 0
+plain branch prompt 0: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/code-quality-reviewer.md, overwriting it, and write nothing else.
+plain branch prompt 1: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/test-coverage-reviewer.md, overwriting it, and write nothing else.
+branch inputs: exit 0
+plain branch check-file code-quality-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/code-quality-reviewer.md
+plain branch check-file test-coverage-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/test-coverage-reviewer.md
+cmp plain prompt 0: identical
+cmp plain prompt 1: identical
+cmp plain check-file code-quality-reviewer: identical
+cmp plain check-file test-coverage-reviewer: identical
+base outcomes: exit 0
+resolution base prompt 0: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/resolution/code-quality-reviewer.md, overwriting it, and write nothing else.
+resolution base prompt 1: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/resolution/test-coverage-reviewer.md, overwriting it, and write nothing else.
+base inputs: exit 0
+resolution base check-file code-quality-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/resolution/code-quality-reviewer.md
+resolution base check-file test-coverage-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/resolution/test-coverage-reviewer.md
+branch outcomes: exit 0
+resolution branch prompt 0: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/resolution/code-quality-reviewer.md, overwriting it, and write nothing else.
+resolution branch prompt 1: Write your verdict file /var/tmp/devkit-rrvp-run-1/change/reviews/resolution/test-coverage-reviewer.md, overwriting it, and write nothing else.
+branch inputs: exit 0
+resolution branch check-file code-quality-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/resolution/code-quality-reviewer.md
+resolution branch check-file test-coverage-reviewer: file=/var/tmp/devkit-rrvp-run-1/change/reviews/resolution/test-coverage-reviewer.md
+cmp resolution prompt 0: identical
+cmp resolution prompt 1: identical
+cmp resolution check-file code-quality-reviewer: identical
+cmp resolution check-file test-coverage-reviewer: identical

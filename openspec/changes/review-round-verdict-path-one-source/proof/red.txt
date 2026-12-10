@@ -1,0 +1,19 @@
+✔ delivery-models P15 review round: the writer is told reviews/resolution/<reviewer>.md with a verdictDir, and reviews/<reviewer>.md without one
+✔ delivery-models P15 review round: verdictDir must be a string when it is given
+✔ review-round-agents-path-input-helper AC-1 inputs verify writes verify.json, the input verify takes by hand
+✔ review-round-agents-path-input-helper AC-2 inputs outcomes writes outcomes.json with the votes given or {}
+✔ review-round-agents-path-input-helper AC-3 inputs finish writes one check-file input per reviewer that accepts the verdict the writer prompt asks for
+✔ review-round-agents-path-input-helper AC-4 inputs finish writes consolidate.json, the input consolidate takes by hand
+✔ review-round-agents-path-input-helper AC-5 inputs refuses an unknown stage and a bad answerDir, and writes nothing
+✔ review-round-agents-path-input-helper AC-7 inputs keeps a reviewer whose answer file is missing, as verify and outcomes do, with one warning line
+✔ review-round-agents-path-input-helper AC-6 text the agents path names the inputs command and its three stages
+✔ review-round-inputs-notes AC-1 inputs finish writes the notes given into consolidate.json and consolidate prints them
+✔ review-round-inputs-notes AC-2 inputs finish without notes writes notes []
+✔ review-round-inputs-notes AC-3 inputs refuses notes at the verify and outcomes stages and writes nothing
+✔ review-round-inputs-notes AC-4 inputs refuses notes that are not a list of non-blank strings and writes nothing
+✔ review-round-inputs-notes AC-5 text the finish call passes the round's notes in the notes key
+✖ review-round-verdict-path-one-source AC-1 verdictFileOf is exported from the rules section, with and without verdictDir, and review-round.mjs holds no copy
+✖ review-round-verdict-path-one-source AC-2 the writer prompt names the path the rule returns, a marker in a scratch copy, with and without verdictDir
+✖ review-round-verdict-path-one-source AC-3 inputs finish writes the path the rule returns as each check-file file, a marker in a scratch copy, with and without verdictDir
+suite: 1 files, 17 tests, 14 pass, 3 fail, 2.0s, concurrency 10
+exit 1

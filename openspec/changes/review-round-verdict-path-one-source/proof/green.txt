@@ -1,0 +1,5 @@
+✔ review-round-verdict-path-one-source AC-1 verdictFileOf is exported from the rules section, with and without verdictDir, and review-round.mjs holds no copy
+✔ review-round-verdict-path-one-source AC-2 the writer prompt names the path the rule returns, a marker in a scratch copy, with and without verdictDir
+✔ review-round-verdict-path-one-source AC-3 inputs finish writes the path the rule returns as each check-file file, a marker in a scratch copy, with and without verdictDir
+suite: 1 files, 159 tests, 159 pass, 0 fail, 6.9s, concurrency 10
+exit 0
