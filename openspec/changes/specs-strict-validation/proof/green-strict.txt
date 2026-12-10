@@ -1,0 +1,4 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/specs-strict.test.mjs at e43496de6c85855e620758b51d6ff28f92594c74
+passing test: specs-strict-validation AC-3 the canonical specs pass openspec validate --specs --strict
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.9s, concurrency 3
+# exit 0
