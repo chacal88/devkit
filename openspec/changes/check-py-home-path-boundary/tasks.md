@@ -196,8 +196,8 @@ passes both the check of the plan base and the check this change writes.
   `openspec/changes/demo/r<n>.md:1: absolute home path (write $HOME)` lines of R1 to R5, none for R6 to
   R8; R9 prints `all checks passed` and exits 0. Both commands, their exit codes and output saved as
   `openspec/changes/check-py-home-path-boundary/proof/real-run.txt` (H-6, no fixture line).
-- [ ] 3.3 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-4); output saved as `openspec/changes/check-py-home-path-boundary/proof/gate-evidence.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-6, H-7).
-- [ ] 3.4 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-5); its output and exit line saved as `openspec/changes/check-py-home-path-boundary/proof/gate-check.txt`; its own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-6).
+- [x] 3.3 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-4); output saved as `openspec/changes/check-py-home-path-boundary/proof/gate-evidence.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-6, H-7).
+- [x] 3.4 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-5); its output and exit line saved as `openspec/changes/check-py-home-path-boundary/proof/gate-check.txt`; its own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-6).
 
 ## Workflow follow-up
 
