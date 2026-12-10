@@ -1,7 +1,7 @@
 // node --test --test-name-pattern="^check-py-home-path" plugins/openspec/hooks/check-home-path.test.mjs
 // check-py-home-path: `scripts/check.py` refuses a home path that names a user in a file of an active change. Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs`.
-// Invariant: a file of an active change that names a home folder fails scripts/check.py, with its path and line; the archive, other folders and the written forms $HOME, ~ and <name> pass.
+// Invariant: a file of an active change that names a home folder at a path start, in any letter case, fails scripts/check.py, with its path and line; a home folder in the middle of a longer path, the archive, other folders and the written forms $HOME, ~ and <name> pass.
 // Layer: scripts/check.py, run as a process on a scratch root. Suite: check-home-path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -45,6 +45,20 @@ function assertRefusedForm(text) {
   const r = lint({ [TASKS]: `# Tasks\nsee ${text}\n` });
   assert.equal(r.code, 1, r.out);
   assert.deepEqual(refused(r.out), [line(TASKS, 2)]);
+}
+
+// One whole line 2 of a change's tasks.md: exit 1 and exactly that line reported.
+function assertRefusedLine(text) {
+  const r = lint({ [TASKS]: `# Tasks\n${text}\n` });
+  assert.equal(r.code, 1, r.out);
+  assert.deepEqual(refused(r.out), [line(TASKS, 2)]);
+}
+
+// One whole line 2 of a change's tasks.md: exit 0 and nothing reported.
+function assertPassedLine(text) {
+  const r = lint({ [TASKS]: `# Tasks\n${text}\n` });
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.out.trim(), PASSED);
 }
 
 test('check-py-home-path AC-1 V1 a Users path with a name in a change file fails the check', () => {
@@ -116,4 +130,83 @@ test('check-py-home-path AC-3 the archive and places outside the changes are not
     assert.equal(r.code, 0, `${id}: exit code\n${r.out}`);
     assert.equal(r.out.trim(), PASSED, `${id}: output`);
   }
+});
+
+// The spellings: the form after `see `, on line 2, in a letter case the base's pattern does not match.
+test('check-py-home-path-boundary S-1 a lower-case users folder fails the check', () => {
+  assertRefusedForm(`/users/${NAME}/x`);
+});
+
+test('check-py-home-path-boundary S-2 an upper-case home folder fails the check', () => {
+  assertRefusedForm(`/HOME/${NAME}/x`);
+});
+
+test('check-py-home-path-boundary S-3 a lower-case drive with backslashes fails the check', () => {
+  assertRefusedForm(`c:\\users\\${NAME}\\x`);
+});
+
+// The anchors: the character (or `file://`) right before the home folder.
+test('check-py-home-path-boundary A-1 a home folder at the line start fails the check', () => {
+  assertRefusedLine(FORMS.mac);
+});
+
+test('check-py-home-path-boundary A-2 a home folder after a space fails the check', () => {
+  assertRefusedLine(`see ${FORMS.mac}`);
+});
+
+test('check-py-home-path-boundary A-3 a home folder after a tab fails the check', () => {
+  assertRefusedLine(`see\t${FORMS.mac}`);
+});
+
+test('check-py-home-path-boundary A-4 a home folder after a double quote fails the check', () => {
+  assertRefusedLine(`cd "${FORMS.mac}"`);
+});
+
+test('check-py-home-path-boundary A-5 a home folder after a single quote fails the check', () => {
+  assertRefusedLine(`cd '${FORMS.mac}'`);
+});
+
+test('check-py-home-path-boundary A-6 a home folder after a backtick fails the check', () => {
+  assertRefusedLine('see `' + FORMS.mac + '`');
+});
+
+test('check-py-home-path-boundary A-7 a home folder after an equals sign fails the check', () => {
+  assertRefusedLine(`HOME=${FORMS.mac}`);
+});
+
+test('check-py-home-path-boundary A-8 a home folder after a colon fails the check', () => {
+  assertRefusedLine(`host:${FORMS.linux}`);
+});
+
+test('check-py-home-path-boundary A-9 a home folder after file:// in a stack-trace URL fails the check', () => {
+  assertRefusedLine(`at file://${FORMS.mac}.mjs:1:2`);
+});
+
+test('check-py-home-path-boundary A-10 a drive path after a space fails the check', () => {
+  assertRefusedLine(`see ${FORMS.winBack}`);
+});
+
+// The mid-path negatives: a home folder after a character that is not a path start.
+test('check-py-home-path-boundary N-1 a users folder after /opt passes the check', () => {
+  assertPassedLine(`/opt/users/${NAME}/x`);
+});
+
+test('check-py-home-path-boundary N-2 a home folder after a word and a slash passes the check', () => {
+  assertPassedLine(`a/home/${NAME}/x`);
+});
+
+test('check-py-home-path-boundary N-3 a Users folder after /var passes the check', () => {
+  assertPassedLine(`/var/Users/${NAME}`);
+});
+
+test('check-py-home-path-boundary N-4 a file URL with a home folder in the middle of its path passes the check', () => {
+  assertPassedLine(`file:///x/Users/${NAME}/y`);
+});
+
+test('check-py-home-path-boundary N-5 a home folder right after a word character passes the check', () => {
+  assertPassedLine(`x/Users/${NAME}/y`);
+});
+
+test('check-py-home-path-boundary N-6 a drive right after a word character passes the check', () => {
+  assertPassedLine(`xC:\\Users\\${NAME}\\y`);
 });

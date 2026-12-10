@@ -1,0 +1,10 @@
+command: python3 scripts/check.py --root <scratch tree of r1..r8>
+openspec/changes/demo/r1.md:1: absolute home path (write $HOME)
+openspec/changes/demo/r2.md:1: absolute home path (write $HOME)
+openspec/changes/demo/r3.md:1: absolute home path (write $HOME)
+openspec/changes/demo/r4.md:1: absolute home path (write $HOME)
+openspec/changes/demo/r5.md:1: absolute home path (write $HOME)
+exit: 1
+command: python3 scripts/check.py
+all checks passed
+exit: 0
