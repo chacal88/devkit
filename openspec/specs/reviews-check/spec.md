@@ -350,13 +350,11 @@ ancestor of the pull request's head.
 - **WHEN** the record lists `alpha` at `1111111` and the train's history holds `alpha`'s earlier head `0000000` only
 - **THEN** the check fails naming `alpha` and `1111111`
 
-### Requirement: The train's own commits change only releases, the roadmap and its record
+### Requirement: The train's own commits change only releases, the roadmap and its record, or number an ADR
 Every train commit not reachable from a boarded head or from the base branch SHALL change, beyond
-what Git merges by itself, only release files, the CI pin, `openspec/roadmap.md`, a named roadmap file
-`openspec/roadmaps/<name>.md`, the train's own record, and the numbering of a boarded change's
-unnumbered ADR: the file renamed and citations that differ only by that number, outside
-`openspec/changes/` or in a boarded change's folder, and outside `openspec/changes/` also by the number
-of a record numbered before the commit; any other path SHALL fail, naming commit and path.
+what Git merges by itself, only release files, the CI pin, `openspec/roadmap.md`, a named roadmap
+file `openspec/roadmaps/<name>.md`, the train's own record, and the numbering of a boarded change's
+unnumbered ADR; any other path SHALL fail, naming commit and path.
 
 #### Scenario: A commit pushed onto the train
 - **WHEN** a commit on `train/4` that no boarded head holds edits `plugins/x/hooks/a.mjs`
@@ -365,6 +363,16 @@ of a record numbered before the commit; any other path SHALL fail, naming commit
 #### Scenario: The joins and the record
 - **WHEN** the train's own commits are its join merges, whose resolutions edit only release files, and the record's commit
 - **THEN** this rule passes
+
+#### Scenario: A join that resolves a named roadmap file
+- **WHEN** a join's resolution edits `openspec/roadmaps/alpha.md`
+- **THEN** this rule passes, and a resolution that edits `openspec/roadmaps/Beta.md` fails naming that path
+
+### Requirement: The numbering of an ADR a train commit may hold
+The numbering of a boarded change's unnumbered ADR that a train commit may hold SHALL be the file
+renamed and citations that differ only by that number, outside `openspec/changes/` or in a boarded
+change's folder, and outside `openspec/changes/` also by the number of a record numbered before the
+commit.
 
 #### Scenario: A join that numbers an ADR
 - **WHEN** a join renames `docs/adr/alpha.md` to `docs/adr/0027-alpha.md` and rewrites `ADR [alpha]` to `ADR 0027` in `docs/openspec-flow.md`
@@ -385,10 +393,6 @@ of a record numbered before the commit; any other path SHALL fail, naming commit
 #### Scenario: A join that rewrites a folder of a change it does not board
 - **WHEN** a join rewrites `ADR [alpha]` to `ADR 0027` in `openspec/changes/other/notes.md`, `other` not being boarded
 - **THEN** the check fails naming the join commit and `openspec/changes/other/notes.md`
-
-#### Scenario: A join that resolves a named roadmap file
-- **WHEN** a join's resolution edits `openspec/roadmaps/alpha.md`
-- **THEN** this rule passes, and a resolution that edits `openspec/roadmaps/Beta.md` fails naming that path
 
 ### Requirement: A train passes only with a green, current record
 The check SHALL fail when the train record is missing or unreadable, says the suite did not pass, or

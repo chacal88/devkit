@@ -7,18 +7,12 @@ plain reply in the person's language, and resumes from the files alone.
 
 ## Requirements
 
-### Requirement: The devkit command reads its verb
+### Requirement: The devkit command reads its verb and runs only its own verbs
 `/devkit` SHALL read the first word of its arguments as the verb and the rest as the request. Only
-the verbs `change`, `roadmap`, `status`, `setup`, `project` and `train` SHALL run anything (`roadmap`
-and `status` as the roadmap-coordination capability says, `project` as the project-definition
-capability says, `train` as the delivery-train capability says, `setup` as the project-setup
-capability says); every other verb SHALL answer in one plain sentence and create or run nothing.
-`setup` outside a git repository SHALL answer in one plain sentence that it runs inside one, and run
-nothing.
-
-#### Scenario: A verb of a later round
-- **WHEN** the person types `/devkit help`
-- **THEN** the reply says in one sentence that the verb is not built yet and names round 23, and no file, branch or worktree is created
+the verbs `change`, `roadmap`, `status`, `setup`, `project` and `train` SHALL run anything
+(`roadmap` and `status` as the roadmap-coordination capability says, `project` as the
+project-definition capability says, `train` as the delivery-train capability says, `setup` as the
+project-setup capability says).
 
 #### Scenario: The roadmap and status verbs
 - **WHEN** the person types `/devkit roadmap`, `/devkit roadmap 3`, `/devkit roadmap stop` or `/devkit status` in a project set up for devkit with the `claude` driver
@@ -40,17 +34,29 @@ nothing.
 - **WHEN** the person types `/devkit setup` in any folder of a git repository, set up for devkit or not, whatever its driver (`compozy` included) and the values of its settings, with an `openspec/config.yaml` that is absent or can be read
 - **THEN** the command's script answers the `setup` mode, creates nothing itself, and the session carries on as the project-setup capability says, on every driver
 
-#### Scenario: The setup verb outside a git repository
-- **WHEN** the person types `/devkit setup` in a folder that is in no git repository
-- **THEN** the command's script answers the `setup-no-repo` mode, whose reply says in one sentence that `/devkit setup` runs inside a git repository, and nothing is created or run
+#### Scenario: A usage error
+- **WHEN** the command's script meets an unknown option, a missing argument or an unreadable `openspec/config.yaml`
+- **THEN** it exits 3, its reply says in plain words that the request could not be read and to type `/devkit change` with what the person wants done, the reply holds no script name, no option, no file name and no placeholder for a missing change, the raw message is only in the separate error field, which the session does not show, and nothing is created or run
+
+### Requirement: Another verb of the devkit command runs nothing
+Every `/devkit` verb other than `change`, `roadmap`, `status`, `setup`, `project` and `train` SHALL
+answer in one plain sentence and create or run nothing.
+
+#### Scenario: A verb of a later round
+- **WHEN** the person types `/devkit help`
+- **THEN** the reply says in one sentence that the verb is not built yet and names round 23, and no file, branch or worktree is created
 
 #### Scenario: No verb or an unknown verb
 - **WHEN** the person types `/devkit` alone or `/devkit` with a word that is not a verb, `/devkit setups` included
 - **THEN** the reply says in one sentence that `/devkit change`, `/devkit roadmap`, `/devkit status`, `/devkit setup`, `/devkit project` and `/devkit train` exist and what each is for, and nothing is created or run
 
-#### Scenario: A usage error
-- **WHEN** the command's script meets an unknown option, a missing argument or an unreadable `openspec/config.yaml`
-- **THEN** it exits 3, its reply says in plain words that the request could not be read and to type `/devkit change` with what the person wants done, the reply holds no script name, no option, no file name and no placeholder for a missing change, the raw message is only in the separate error field, which the session does not show, and nothing is created or run
+### Requirement: The setup verb outside a git repository runs nothing
+`setup` outside a git repository SHALL answer in one plain sentence that it runs inside one, and run
+nothing.
+
+#### Scenario: The setup verb outside a git repository
+- **WHEN** the person types `/devkit setup` in a folder that is in no git repository
+- **THEN** the command's script answers the `setup-no-repo` mode, whose reply says in one sentence that `/devkit setup` runs inside a git repository, and nothing is created or run
 
 ### Requirement: The command runs only in a project set up for devkit
 `/devkit change` SHALL run nothing in a folder without `openspec/`, or whose project schema is not
@@ -210,20 +216,11 @@ role the script's stage declaration names; it SHALL NOT choose the order itself.
 - **WHEN** the change folder has no OpenSpec metadata file
 - **THEN** the run ends blocked, saying the folder is incomplete
 
-### Requirement: From the implementation on, the step inside the stage goes to its role
+### Requirement: From the implementation on, each step goes to the role of its stage
 From the implementation to the archive, the loop SHALL take the stage from the stage checker and the
-step inside it from the delivery checker, with the override the retired `/conduct` applied and `/devkit change` keeps (a conflict with the
-base, in the release files or outside them), and hand each step to the role declared for its stage; the stage
-checker's blocked ends SHALL win. The unit tests and the E2E tests, which the delivery checker does
-not know, SHALL be taken from the stage checker alone. For a change with a release note in a project
-that names `devkit.release_tag` and sets no delivery train, a pull request behind its base or in
-conflict with it, when every conflict of its merge with that base is one the release step's masked
-merge resolves (none, or only in the release files, the CI pins, the file `devkit.release_tag`
-names, and a text holding the change's own numbers whose merge with those numbers masked is clean),
-SHALL go to the session step `assign-release` instead of `resolve-release-conflict` or
-`update-branch`; any other conflict, a pull request behind a base whose merge would conflict
-elsewhere included, SHALL go to `resolve-base-conflict` as for a change with no release note, its merge taking the base's side of
-every release line in conflict and writing no number, and `assign-release` SHALL follow it.
+step inside it from the delivery checker, with the override the retired `/conduct` applied and
+`/devkit change` keeps (a conflict with the base, in the release files or outside them), and hand
+each step to the role declared for its stage; the stage checker's blocked ends SHALL win.
 
 #### Scenario: Implementation and fixes
 - **WHEN** the delivery checker's step is `implement`, `fix-review`, `fix-defect`, `fix-checks` or `apply-proposals`
@@ -265,14 +262,6 @@ every release line in conflict and writing no number, and `assign-release` SHALL
 - **WHEN** GitHub reports a conflict, the base merges cleanly with the local head, the local head is the pull request's head, the project merges automatically, and the change carries no release note
 - **THEN** the next action is the session step `update-branch`
 
-#### Scenario: A change with a release note in conflict only in its release lines
-- **WHEN** a change with a release note, in a project that names `devkit.release_tag` and sets no delivery train, has its pull request in conflict with its base only where the release step's masked merge resolves the conflict, or GitHub reports a conflict the base merges cleanly with the local head
-- **THEN** the next action is the session step `assign-release`, not `resolve-release-conflict` and not `update-branch`
-
-#### Scenario: A change with a release note in conflict outside its release lines
-- **WHEN** such a change's pull request conflicts with its base in `src/a.ts`, with or without release files among the conflicting paths, or its branch is behind a base whose merge would conflict there
-- **THEN** the next action hands `resolve-base-conflict` to the implementer's agent with the base, every conflicting path, the ones outside the release lines and `noted`; its merge takes the base's side of every release line in conflict and writes no number, and once that merge is pushed the next step is `assign-release`
-
 #### Scenario: The demonstration
 - **WHEN** the step is `verify`
 - **THEN** the next action hands it to the verifier's agent
@@ -313,6 +302,10 @@ every release line in conflict and writing no number, and `assign-release` SHALL
 - **WHEN** the delivery checker fails with a usage or settings error
 - **THEN** the run ends blocked, saying the change cannot be read, and the command exits 3
 
+### Requirement: From the implementation on, the test stages come from the stage checker alone
+The unit tests and the E2E tests, which the delivery checker does not know, SHALL be taken from the
+stage checker alone.
+
 #### Scenario: The unit tests are next
 - **WHEN** the stage checker's next stage is the unit tests, missing, stale or offered again after a fix
 - **THEN** the next action hands the stage to `devkit-core:test-runner`, its detail carrying the declared unit command, coverage command and coverage target, whatever step the delivery checker would give
@@ -324,6 +317,37 @@ every release line in conflict and writing no number, and `assign-release` SHALL
 #### Scenario: A red test stage goes back to the implementer
 - **WHEN** the stage checker's next stage is the implementation because the unit tests or the E2E tests failed below their ceiling and nothing changed since
 - **THEN** the next action hands the step `fix-tests` to the implementer's agent, its detail naming the failed stage and its file
+
+### Requirement: A release-note change whose conflicts the masked merge resolves goes to the release step
+For a change with a release note in a project that names `devkit.release_tag` and sets no delivery
+train, a pull request behind its base or in conflict with it, when every conflict of its merge with
+that base is one the release step's masked merge resolves, SHALL go to the session step
+`assign-release` instead of `resolve-release-conflict` or `update-branch`.
+
+#### Scenario: A change with a release note in conflict only in its release lines
+- **WHEN** a change with a release note, in a project that names `devkit.release_tag` and sets no delivery train, has its pull request in conflict with its base only where the release step's masked merge resolves the conflict, or GitHub reports a conflict the base merges cleanly with the local head
+- **THEN** the next action is the session step `assign-release`, not `resolve-release-conflict` and not `update-branch`
+
+### Requirement: The conflicts the release step's masked merge resolves
+For a change with a release note in a project that names `devkit.release_tag` and sets no delivery
+train, the conflicts of its merge with the base that the release step's masked merge resolves SHALL
+be none, or only conflicts in the release files, the CI pins, the file `devkit.release_tag` names,
+and a text holding the change's own numbers whose merge with those numbers masked is clean.
+
+#### Scenario: A conflict only in the lines the masked merge resolves
+- **WHEN** a change with a release note, in a project that names `devkit.release_tag` and sets no delivery train, has its merge with the base in conflict only in the release files, the CI pins, the file `devkit.release_tag` names, or a text holding its own numbers whose merge with those numbers masked is clean
+- **THEN** that conflict counts as one the release step's masked merge resolves
+
+### Requirement: A release-note change with any other conflict goes to the base-conflict step
+For a change with a release note in a project that names `devkit.release_tag` and sets no delivery
+train, any other conflict, a pull request behind a base whose merge would conflict elsewhere
+included, SHALL go to `resolve-base-conflict` as for a change with no release note, its merge taking
+the base's side of every release line in conflict and writing no number, and `assign-release` SHALL
+follow it.
+
+#### Scenario: A change with a release note in conflict outside its release lines
+- **WHEN** such a change's pull request conflicts with its base in `src/a.ts`, with or without release files among the conflicting paths, or its branch is behind a base whose merge would conflict there
+- **THEN** the next action hands `resolve-base-conflict` to the implementer's agent with the base, every conflicting path, the ones outside the release lines and `noted`; its merge takes the base's side of every release line in conflict and writes no number, and once that merge is pushed the next step is `assign-release`
 
 ### Requirement: A run ends in one of four states with a plain reason
 Every call of the loop SHALL give either one action or one end among archived, waiting for the
@@ -404,16 +428,10 @@ hold it.
 - **WHEN** the next action hands a stage to an agent, is a session step or is the grill
 - **THEN** the output holds no `devkit-end:` line
 
-### Requirement: The loop does not repeat a stage that made no progress
+### Requirement: The loop does not repeat a stage that came back unchanged or undelivered
 Given the progress key of the previous action, the loop SHALL end the run blocked when the same
-action comes back with nothing changed, and when a stage handed to its agent comes back with its file
-still missing or pending. When the action that comes back unchanged hands a phase's tasks to the
-implementer and none of the tasks it hands is plain work, the loop SHALL read those tasks first: a
-task whose text starts with the word `gate`, in any case, but not with `Gate:` SHALL end the run
-blocked naming that task as a mis-written gate; when every handed task's text reads a commit (a range
-or an ancestor of `HEAD`) and the change has uncommitted paths outside `openspec/`, the loop SHALL
-hand the commit of those paths instead of ending the run; otherwise it SHALL end the run blocked for
-no progress.
+action comes back with nothing changed, and when a stage handed to its agent comes back with its
+file still missing or pending.
 
 #### Scenario: Nothing changed
 - **WHEN** the loop is called with the previous action's progress key and the new action has the same key
@@ -423,13 +441,15 @@ no progress.
 - **WHEN** the previous action handed a stage to its agent and that stage's file is still missing or still says it is pending
 - **THEN** the run ends blocked, saying the stage ended without delivering its result
 
-#### Scenario: The only open task reads a commit
-- **WHEN** phase 1 is handed to the implementer again with nothing changed, its one open task's check reads `git diff --name-only origin/main...HEAD`, and `docs/x.txt` is untracked
-- **THEN** the loop hands the commit of `docs/x.txt`, naming phase 1 and that task, and the next hand-off of phase 1 has a new progress key
-
-#### Scenario: Nothing to commit
-- **WHEN** the same re-hand comes back with every handed task reading a commit and no uncommitted path outside `openspec/`
+#### Scenario: An implementer task left
+- **WHEN** the same re-hand comes back and one of its handed tasks is plain work
 - **THEN** the run ends blocked, saying that stage came back with nothing changed
+
+### Requirement: An unchanged re-hand with no plain work names a mis-written gate
+When the action that comes back unchanged hands a phase's tasks to the implementer and none of the
+tasks it hands is plain work, the loop SHALL read those tasks first: a task whose text starts with
+the word `gate`, in any case, but not with `Gate:` SHALL end the run blocked naming that task as a
+mis-written gate.
 
 #### Scenario: A gate written in another form
 - **WHEN** the same re-hand comes back and its one open task reads `1.9 Gate (no test command is declared): ...`
@@ -447,8 +467,19 @@ no progress.
 - **WHEN** phase 1's tasks are `1.7 gate: run the checks`, `1.8 Gate : run the checks` and `` 1.9 Gate: `node -e 0` green ``
 - **THEN** the phase's gate is task 1.9, and tasks 1.7 and 1.8 are open tasks of the phase
 
-#### Scenario: An implementer task left
-- **WHEN** the same re-hand comes back and one of its handed tasks is plain work
+### Requirement: An unchanged re-hand whose tasks read a commit hands the commit
+When the action that comes back unchanged hands a phase's tasks to the implementer, none of them
+plain work and none a mis-written gate, and every handed task's text reads a commit (a range or an
+ancestor of `HEAD`) while the change has uncommitted paths outside `openspec/`, the loop SHALL hand
+the commit of those paths instead of ending the run; otherwise it SHALL end the run blocked for no
+progress.
+
+#### Scenario: The only open task reads a commit
+- **WHEN** phase 1 is handed to the implementer again with nothing changed, its one open task's check reads `git diff --name-only origin/main...HEAD`, and `docs/x.txt` is untracked
+- **THEN** the loop hands the commit of `docs/x.txt`, naming phase 1 and that task, and the next hand-off of phase 1 has a new progress key
+
+#### Scenario: Nothing to commit
+- **WHEN** the same re-hand comes back with every handed task reading a commit and no uncommitted path outside `openspec/`
 - **THEN** the run ends blocked, saying that stage came back with nothing changed
 
 ### Requirement: The hand-off names the role, the change and the stage
@@ -460,21 +491,14 @@ the text of the role's skills.
 - **WHEN** a stage is handed to its agent
 - **THEN** the brief names the change, the stage, the worktree and branch and the files' language, and holds no line of any skill the stage lists
 
-### Requirement: The session waits on GitHub with no time limit
+### Requirement: The session waits on GitHub in the background with no time limit
 When a run ends waiting on GitHub, the session SHALL start a background wait that holds no state but
 the first decision, has no limit of its own, and ends with the new action as soon as the decision
-changes; the reply SHALL say the session is waiting and that calling the command again is safe. When
-the host's own instructions give the session a pull-request monitor and tell it not to poll, the
-session SHALL start no wait and SHALL end the turn; the turn the host's event or the owner's next
-message starts SHALL run the loop again.
+changes; the reply SHALL say the session is waiting and that calling the command again is safe.
 
 #### Scenario: The reply that starts the wait
 - **WHEN** a run ends waiting on GitHub
 - **THEN** its reply says the session keeps waiting with no time limit and that calling `/devkit change` again is safe
-
-#### Scenario: A host with its own pull-request monitor
-- **WHEN** a run ends waiting on GitHub and the host's instructions give the session a pull-request monitor and tell it not to poll the checks
-- **THEN** the session starts no background wait, says the reply and that the host's monitor holds the wait, and ends the turn; the turn the host's event starts runs the loop's next action and goes on
 
 #### Scenario: A host with no monitor of its own
 - **WHEN** a run ends waiting on GitHub and the host gives the session no pull-request monitor
@@ -520,6 +544,15 @@ message starts SHALL run the loop again.
 - **WHEN** the run ended waiting because GitHub did not answer, and at a later poll GitHub answers with the checks still pending
 - **THEN** the wait ends with the wait on the checks, and the session starts a new wait for it
 
+### Requirement: A host's own pull-request monitor holds the wait on GitHub
+When a run ends waiting on GitHub and the host's own instructions give the session a pull-request
+monitor and tell it not to poll, the session SHALL start no wait and SHALL end the turn; the turn
+the host's event or the owner's next message starts SHALL run the loop again.
+
+#### Scenario: A host with its own pull-request monitor
+- **WHEN** a run ends waiting on GitHub and the host's instructions give the session a pull-request monitor and tell it not to poll the checks
+- **THEN** the session starts no background wait, says the reply and that the host's monitor holds the wait, and ends the turn; the turn the host's event starts runs the loop's next action and goes on
+
 ### Requirement: Replies use no internal term
 Every reply of the command SHALL come from one message table with the same keys in English and in
 Brazilian Portuguese, and SHALL hold no stage id or role id with a dash, no step name of a checker,
@@ -534,14 +567,32 @@ budget stop's reply, which names the change's `.openspec.yaml` and the key `budg
 - **WHEN** the command's script exits 3 on an unknown option, in English and in Brazilian Portuguese
 - **THEN** the reply is the usage error's message of the table in that language, and the raw error, with the script's name and options, is only in the error field
 
-### Requirement: A change archived on the default branch is not unfinished
+### Requirement: A change on its archive branch is unfinished until its archive is on the default branch
+The command SHALL still list a change on its archive branch whose archive is not on the default
+branch yet.
+
+#### Scenario: An archive pull request not merged yet
+- **WHEN** a worktree sits on `chore/archive-baz` and the default branch has no archived folder of `baz`
+- **THEN** `change-loop.mjs start` lists `baz` as being archived
+
+### Requirement: Whether a change is archived on the default branch is read from every source
+Whether a change's archived folder is on the default branch SHALL be read as the union of every
+source that can be read (GitHub's default branch, the remote-tracking default branch, the local
+default branch and the main checkout's working tree; a source that cannot be read adds nothing).
+
+#### Scenario: The main checkout's default branch is behind
+- **WHEN** the main checkout's local default branch is eight commits behind the remote one, which archived `foo`
+- **THEN** `change-loop.mjs start` does not list `foo`
+
+#### Scenario: GitHub cannot be read
+- **WHEN** `gh` fails and the remote-tracking default branch holds the archived folder of `foo`
+- **THEN** `change-loop.mjs start` does not list `foo`
+
+### Requirement: A change archived on the default branch is not unfinished, whatever old checkout holds it
 The command SHALL NOT list as unfinished a change whose archived folder
-(`openspec/changes/archive/<date>-<id>/`) is on the default branch, read as the union of every source
-that can be read (GitHub's default branch, the remote-tracking default branch, the local default
-branch and the main checkout's working tree; a source that cannot be read adds nothing), whatever old
-checkout still holds its active folder, sits on its branch or its archive branch, except a new change
-reusing the id (next requirement). It SHALL still list a change on its archive branch whose archive is
-not on the default branch yet.
+(`openspec/changes/archive/<date>-<id>/`) is on the default branch, whatever old checkout still
+holds its active folder, sits on its branch or its archive branch, except a new change reusing the
+id (next requirement).
 
 #### Scenario: An old worktree holds the active folder
 - **WHEN** `foo` is archived on the default branch and a worktree on another branch still holds the old copy of `openspec/changes/foo/`
@@ -553,18 +604,6 @@ not on the default branch yet.
 
 #### Scenario: An archive branch whose pull request merged
 - **WHEN** `foo` is archived on the default branch and a worktree still sits on `chore/archive-foo`
-- **THEN** `change-loop.mjs start` does not list `foo`
-
-#### Scenario: An archive pull request not merged yet
-- **WHEN** a worktree sits on `chore/archive-baz` and the default branch has no archived folder of `baz`
-- **THEN** `change-loop.mjs start` lists `baz` as being archived
-
-#### Scenario: The main checkout's default branch is behind
-- **WHEN** the main checkout's local default branch is eight commits behind the remote one, which archived `foo`
-- **THEN** `change-loop.mjs start` does not list `foo`
-
-#### Scenario: GitHub cannot be read
-- **WHEN** `gh` fails and the remote-tracking default branch holds the archived folder of `foo`
 - **THEN** `change-loop.mjs start` does not list `foo`
 
 #### Scenario: Resuming an archived change by its id
@@ -780,13 +819,12 @@ SHALL NOT count, and a message recorded on several lines SHALL count once.
 - **WHEN** the change is resumed in another session, or on another machine
 - **THEN** the count starts again from zero in that session
 
-### Requirement: The loop stops at the budget between hand-offs
+### Requirement: At the budget cap the loop ends the run in place of a hand-off
 When a cap applies and the run's spend is at or above it, the loop's next action SHALL be an end
 waiting for the owner, with the reason budget reached, in place of a stage hand-off or a session
 step, except the session step `disable-auto-merge` of a held refused commit (`why`
-`refused-commit`), which SHALL be given as with no cap (see "The auto-merge step of a held refused
-commit runs before the build part"). Below the cap, or when the spend cannot be read, the action
-SHALL be the one given with no cap. The grill and every end SHALL be unchanged.
+`refused-commit`), which SHALL be given as with no cap (see "At the budget cap the auto-merge step
+of a held refused commit is still handed").
 
 #### Scenario: At the cap
 - **WHEN** the cap is 2000000, the spend is 2000000, and the next action would hand a stage to its agent
@@ -804,6 +842,13 @@ SHALL be the one given with no cap. The grill and every end SHALL be unchanged.
 - **WHEN** the loop ended the run at the budget and the session then tries to end its turn
 - **THEN** the stop is allowed at the first attempt
 
+#### Scenario: A hand-off that crosses the cap
+- **WHEN** a stage agent's own work takes the spend past the cap
+- **THEN** nothing stops that agent, and the loop's next call ends the run at the budget
+
+### Requirement: Below the budget cap the loop gives the action it gives with no cap
+Below the cap, or when the spend cannot be read, the action SHALL be the one given with no cap.
+
 #### Scenario: Under the cap
 - **WHEN** the spend is below the cap
 - **THEN** the next action is the one the loop gives with no cap
@@ -812,6 +857,13 @@ SHALL be the one given with no cap. The grill and every end SHALL be unchanged.
 - **WHEN** a cap is set and the session's transcript cannot be found or read
 - **THEN** the next action is the one the loop gives with no cap
 
+#### Scenario: The roadmap coordinator's own reading
+- **WHEN** the roadmap coordinator reads a change's next action for its run or its board
+- **THEN** no budget applies to that reading
+
+### Requirement: The budget cap leaves the grill and every end unchanged
+When a cap applies, the grill and every end SHALL be unchanged.
+
 #### Scenario: The grill and the ends
 - **WHEN** the spend is above the cap and the next action is the grill or an end
 - **THEN** that action is given unchanged
@@ -819,14 +871,6 @@ SHALL be the one given with no cap. The grill and every end SHALL be unchanged.
 #### Scenario: A stage that made no progress
 - **WHEN** the loop is called with the previous action's progress key, the same action comes back, and the spend is above the cap
 - **THEN** the run ends blocked, saying that stage came back with nothing changed
-
-#### Scenario: A hand-off that crosses the cap
-- **WHEN** a stage agent's own work takes the spend past the cap
-- **THEN** nothing stops that agent, and the loop's next call ends the run at the budget
-
-#### Scenario: The roadmap coordinator's own reading
-- **WHEN** the roadmap coordinator reads a change's next action for its run or its board
-- **THEN** no budget applies to that reading
 
 ### Requirement: The budget stop says how to go on
 The reply of a budget stop SHALL state, in the person's language, the tokens spent, the cap, the
@@ -1198,17 +1242,19 @@ change is archived on the default branch or its branch leaves `origin`.
 - **WHEN** change `b`, holding `avel`'s only place, is archived on the default branch
 - **THEN** a change of `avel` waiting for a place finds the place free at its next action
 
-### Requirement: Every grill asks the triage agent first
+### Requirement: Every grill asks the triage agent before anyone else
 In every grill whose flow lists the triage agent, of a lone `/devkit change` or of a roadmap run,
 the questions SHALL first go to the triage agent, which reads the project's files and answers each
-one they settle, naming its source. In a lone change only the questions nothing written settles SHALL
-be asked of the owner; in a roadmap run they SHALL go to the owner's standing answers, then to a line
-for the owner, as the roadmap conductor says. Each triage answer SHALL be recorded in
-`requirements.md` under its own heading, apart from the owner's answers.
+one they settle, naming its source.
 
 #### Scenario: A question an ADR answers
 - **WHEN** a grill question asks whether the change may use a cron, and an ADR of the project decides it
 - **THEN** the owner is not asked, and `requirements.md` records the answer as answered by triage with the ADR's path as its source
+
+### Requirement: A grill question nothing written settles goes to the owner
+In a lone change only the questions nothing written settles SHALL be asked of the owner; in a
+roadmap run they SHALL go to the owner's standing answers, then to a line for the owner, as the
+roadmap conductor says.
 
 #### Scenario: A question nothing written settles
 - **WHEN** in a lone `/devkit change` a grill question asks what the owner wants to see when a change is done, and no file says it
@@ -1217,6 +1263,10 @@ for the owner, as the roadmap conductor says. Each triage answer SHALL be record
 #### Scenario: A question nothing written settles in a roadmap run
 - **WHEN** in a roadmap run the same question is settled by no file and by no standing answer
 - **THEN** no box is opened, and the question is written in the change's line for the owner in the run file
+
+### Requirement: Each triage answer is recorded apart from the owner's answers
+Each triage answer SHALL be recorded in `requirements.md` under its own heading, apart from the
+owner's answers.
 
 #### Scenario: The summary
 - **WHEN** the grill ends
@@ -1535,36 +1585,19 @@ loop SHALL add no exception to the plan gate for it.
 - **WHEN** a change with a ticked task, an approved readiness and a current owner approval has its spec delta edited as a merge-defect fix, and the same change has its design edited instead
 - **THEN** the stage checker gives the same states for readiness and approval in both cases: with an approval that records no plan digest neither asks again, and with one both make the readiness stale and ask the owner again
 
-### Requirement: The loop fetches the base branch before it judges a delivery step
+### Requirement: The loop fetches the base branch before it judges any delivery step
 When the change command's `next` decides a step of a change in its delivery part, it SHALL first
 fetch the default branch from the `origin` remote into that remote's tracking ref, so that every
 delivery step, the release-conflict step and the archive steps among them, is judged from the
-remote's current base. The fetch SHALL write that one tracking ref and nothing else. For a change
-that carries a release note, in a project that names `devkit.release_tag` and sets no delivery
-train, the step judged from the fetched base SHALL be `assign-release` wherever the delivery checker
-answers it, in place of the release-conflict step and of the update of the branch, unless the merge
-of the fetched base conflicts where the release step's masked merge does not resolve it, which goes
-to `resolve-base-conflict`.
+remote's current base.
 
 #### Scenario: A base that moved on the remote
 - **WHEN** the remote's `main` holds a commit that conflicts with the change in a release file, the local tracking ref of `main` is one commit behind, `next` runs for the change in delivery, and the change carries no release note
 - **THEN** the tracking ref moves to the remote's commit and the action hands the release-conflict step, not the update of the branch saying the base merges cleanly
 
-#### Scenario: A base that moved on the remote, for a change with a release note
-- **WHEN** the same remote commit and stale tracking ref meet a change with a release note, in a project that names `devkit.release_tag` and sets no delivery train
-- **THEN** the tracking ref moves to the remote's commit and the action is the session step `assign-release`, not the release-conflict step and not the update of the branch
-
-#### Scenario: A base that moved on the remote with a conflict outside the release lines, for a change with a release note
-- **WHEN** the remote's `main` holds a commit that conflicts with such a change in `README.md`, the local tracking ref of `main` is one commit behind, and `next` runs for the change in delivery
-- **THEN** the tracking ref moves to the remote's commit and the action hands `resolve-base-conflict` to the implementer's agent, not the session step `assign-release`
-
 #### Scenario: The same base without the fetch
 - **WHEN** the loop decides the same change from the stale tracking ref without fetching
 - **THEN** the action is the update of the branch, which is the step the fetch corrects
-
-#### Scenario: Only the base's tracking ref changes
-- **WHEN** the fetch succeeds while the remote also holds a new tag and a moved branch other than the base
-- **THEN** only the base's tracking ref differs afterwards: no tag is created, no other remote branch moves, and the working tree and the index are as they were
 
 #### Scenario: A successful fetch is recorded without a line
 - **WHEN** the fetch succeeds
@@ -1577,6 +1610,29 @@ to `resolve-base-conflict`.
 #### Scenario: A repository without a remote
 - **WHEN** the repository has no `origin` remote
 - **THEN** nothing is fetched, the action records no fetch and its reply is the one of today
+
+### Requirement: The fetch before a delivery step writes only the base's tracking ref
+The fetch of the default branch that `next` makes before it judges a delivery step SHALL write that
+one tracking ref and nothing else.
+
+#### Scenario: Only the base's tracking ref changes
+- **WHEN** the fetch succeeds while the remote also holds a new tag and a moved branch other than the base
+- **THEN** only the base's tracking ref differs afterwards: no tag is created, no other remote branch moves, and the working tree and the index are as they were
+
+### Requirement: From the fetched base a release-note change's step is the release step
+For a change that carries a release note, in a project that names `devkit.release_tag` and sets no
+delivery train, the step judged from the fetched base SHALL be `assign-release` wherever the
+delivery checker answers it, in place of the release-conflict step and of the update of the branch,
+unless the merge of the fetched base conflicts where the release step's masked merge does not
+resolve it, which goes to `resolve-base-conflict`.
+
+#### Scenario: A base that moved on the remote, for a change with a release note
+- **WHEN** the same remote commit and stale tracking ref meet a change with a release note, in a project that names `devkit.release_tag` and sets no delivery train
+- **THEN** the tracking ref moves to the remote's commit and the action is the session step `assign-release`, not the release-conflict step and not the update of the branch
+
+#### Scenario: A base that moved on the remote with a conflict outside the release lines, for a change with a release note
+- **WHEN** the remote's `main` holds a commit that conflicts with such a change in `README.md`, the local tracking ref of `main` is one commit behind, and `next` runs for the change in delivery
+- **THEN** the tracking ref moves to the remote's commit and the action hands `resolve-base-conflict` to the implementer's agent, not the session step `assign-release`
 
 ### Requirement: A base that cannot be fetched does not stop the loop
 When the fetch of the base fails or runs past 15 seconds, the loop SHALL decide the action from the
@@ -1965,17 +2021,11 @@ person's language saying that a merge is in progress and not committed, naming t
 - **WHEN** the delivery row's next step is `blocked` with `why` `refused-commit`, or `blocked` with no `why`
 - **THEN** the run ends blocked with `refused-commit`, or with `pr-problem`, as before this change
 
-### Requirement: The auto-merge step of a held refused commit runs before the build part
-When the delivery row's next step is `disable-auto-merge` with `why` `refused-commit`, the loop SHALL
-hand it to the session as it hands every `disable-auto-merge` step (a session step of the delivery
-stage carrying the row's `number`), ahead of a test stage the stage checker names, and SHALL take no
-place and run no check of the plan after a merge of the base for it. A `disable-auto-merge` row with
-no `why` SHALL keep its place behind a test stage, as before this change. When a token budget's cap
-applies and the run's spend is at or above it, the loop SHALL still hand that step to the session,
-not end the run waiting for the owner at the budget; every other stage hand-off and session step,
-a `disable-auto-merge` row with no `why` or another `why` and a row of another step carrying `why`
-`refused-commit` included, SHALL end the run at the budget as before this change. Below the cap,
-with no cap, or when the spend cannot be read, the action SHALL be the one given before this change.
+### Requirement: The auto-merge step of a held refused commit goes ahead of a test stage
+When the delivery row's next step is `disable-auto-merge` with `why` `refused-commit`, the loop
+SHALL hand it to the session as it hands every `disable-auto-merge` step (a session step of the
+delivery stage carrying the row's `number`), ahead of a test stage the stage checker names, and
+SHALL take no place and run no check of the plan after a merge of the base for it.
 
 #### Scenario: Ahead of a test stage
 - **WHEN** the stage checker's next stage is `unit-tests` and the delivery row is `disable-auto-merge` with `number` 12, `why` `refused-commit` and a `sha`
@@ -1985,25 +2035,44 @@ with no cap, or when the spend cannot be read, the action SHALL be the one given
 - **WHEN** the change records its places and has not taken one, or the branch holds a merge of the base whose check is not recorded, and the delivery row is that step
 - **THEN** the loop's action is the session step `disable-auto-merge`, not `take-place` nor `merge-check`
 
+#### Scenario: The next pass once auto-merge is off
+- **WHEN** the session turned the auto-merge off and the delivery row's next step is `blocked` with `why` `refused-commit`
+- **THEN** the run ends blocked with the reason code `refused-commit` and exit 2, as before this change
+
+### Requirement: A disable-auto-merge row with no why keeps its place behind a test stage
+A `disable-auto-merge` row with no `why` SHALL keep its place behind a test stage, as before this
+change.
+
 #### Scenario: Another disable-auto-merge row
 - **WHEN** the stage checker's next stage is `unit-tests` and the delivery row is `disable-auto-merge` with no `why`
 - **THEN** the loop hands the unit tests, as before this change
 
-#### Scenario: The next pass once auto-merge is off
-- **WHEN** the session turned the auto-merge off and the delivery row's next step is `blocked` with `why` `refused-commit`
-- **THEN** the run ends blocked with the reason code `refused-commit` and exit 2, as before this change
+### Requirement: At the budget cap the auto-merge step of a held refused commit is still handed
+When a token budget's cap applies and the run's spend is at or above it, the loop SHALL still hand
+the `disable-auto-merge` step with `why` `refused-commit` to the session, not end the run waiting
+for the owner at the budget.
 
 #### Scenario: At the budget cap the step is still handed
 - **WHEN** the cap is 2000000, the spend is 2000000 or 2100000, and the delivery row is `disable-auto-merge` with `number` 12, `why` `refused-commit` and a `sha`, with or without a pending `unit-tests` stage
 - **THEN** the loop's action is the session step `disable-auto-merge` of the delivery stage, its detail holding `number` 12, with exit code 0, not the end waiting for the owner at the budget
 
+#### Scenario: At the budget cap once auto-merge is off
+- **WHEN** the spend is at or above the cap and the delivery row's next step is `blocked` with `why` `refused-commit`
+- **THEN** the run ends blocked with the reason code `refused-commit` and exit 2, as before this change
+
+### Requirement: At the budget cap every other row of a held refused commit ends the run
+When a token budget's cap applies and the run's spend is at or above it, every other stage hand-off
+and session step, a `disable-auto-merge` row with no `why` or another `why` and a row of another
+step carrying `why` `refused-commit` included, SHALL end the run at the budget as before this
+change.
+
 #### Scenario: At the budget cap every other row stays held
 - **WHEN** the spend is at or above the cap and the delivery row is `disable-auto-merge` with no `why`, `disable-auto-merge` with another `why`, or `enable-auto-merge` with `why` `refused-commit`
 - **THEN** the run ends waiting for the owner with the reason budget reached and exit code 1
 
-#### Scenario: At the budget cap once auto-merge is off
-- **WHEN** the spend is at or above the cap and the delivery row's next step is `blocked` with `why` `refused-commit`
-- **THEN** the run ends blocked with the reason code `refused-commit` and exit 2, as before this change
+### Requirement: Below the budget cap the rows of a held refused commit are as before
+Below the cap, with no cap, or when the spend cannot be read, the action for these rows SHALL be the
+one given before this change.
 
 #### Scenario: Below the budget cap or with no cap
 - **WHEN** the spend is below the cap, no cap applies, or the spend cannot be read, and the delivery row is any of the rows above
