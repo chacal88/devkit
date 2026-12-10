@@ -1,0 +1,7 @@
+$ git diff --name-only origin/main -- plugins/ openspec/schemas/ scripts/ CHANGELOG.md .claude-plugin/
+openspec/schemas/devkit/schema.yaml
+plugins/openspec/hooks/validate-type.test.mjs
+plugins/openspec/schemas/devkit/schema.yaml
+$ git diff --stat origin/main -- <map, specs, flow, lite, released-flows, plugin.json, marketplace, CHANGELOG> (empty below)
+packs patch lines: 1
+## titles: 1
