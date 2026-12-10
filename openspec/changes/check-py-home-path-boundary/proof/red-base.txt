@@ -1,4 +1,4 @@
-command: node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs
+# node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs at 51c9529e83b3512d971e6211a146649cad49bac9
 ✖ check-py-home-path-boundary S-1 a lower-case users folder fails the check
 ✖ check-py-home-path-boundary S-2 an upper-case home folder fails the check
 ✖ check-py-home-path-boundary S-3 a lower-case drive with backslashes fails the check
@@ -8,4 +8,4 @@ command: node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test
 ✖ check-py-home-path-boundary N-5 a home folder right after a word character passes the check
 ✖ check-py-home-path-boundary N-6 a drive right after a word character passes the check
 suite: 1 files, 28 tests, 20 pass, 8 fail, 1.6s, concurrency 10
-exit: 1
+# exit 1

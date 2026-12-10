@@ -1,4 +1,4 @@
-command: node scripts/test-suite.mjs --own-files --direct
+# node scripts/test-suite.mjs --own-files --direct at 268ebd246e23c86db4f2407a20b3fecc29b9507c
 selected plugins/openspec/hooks/check-home-path.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
 selected plugins/openspec/hooks/forced-failure-recipe.test.mjs by CONTRIBUTING.md
 selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
@@ -7,4 +7,4 @@ selected plugins/openspec/hooks/test-suite.test.mjs by CONTRIBUTING.md, plugins/
 selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
 selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
 suite: 7 files, 536 tests, 536 pass, 0 fail, 81.2s, concurrency 10
-exit: 0
+# exit 0
