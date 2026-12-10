@@ -11,7 +11,7 @@ export const SCRIPT_FILE = join(here, 'review-round.workflow.js');
 
 const NAMES = [
   'VERIFIERS', 'verifyJobs', 'groupVotes', 'writeMismatch', 'STAGE1_SCHEMA', 'VOTE_SCHEMA', 'WRITE_SCHEMA', 'validateArgs', 'validateStage1', 'needsVerification', 'isRefutation',
-  'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine', 'writeJobs', 'ownerLine',
+  'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine', 'writeJobs', 'ownerLine', 'verdictFileOf',
 ];
 const BEGIN = /^\/\/ ---- rules: begin.*$/m;
 const END = /^\/\/ ---- rules: end.*$/m;
@@ -35,7 +35,7 @@ export function loadRules(file = SCRIPT_FILE) {
 
 export const {
   VERIFIERS, verifyJobs, groupVotes, writeMismatch, STAGE1_SCHEMA, VOTE_SCHEMA, WRITE_SCHEMA, validateArgs, validateStage1, needsVerification, isRefutation,
-  decide, oneLine, findingLine, outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, routeLine, consolidate, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine, writeJobs, ownerLine,
+  decide, oneLine, findingLine, outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, routeLine, consolidate, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine, writeJobs, ownerLine, verdictFileOf,
 } = loadRules();
 
 // ---- the CLI --------------------------------------------------------------
@@ -186,9 +186,6 @@ function outcomesCommand({ args, stage1, stage1Files, votes, answerDir }) {
   });
   return { outcomes, failed, verifiersFailed: outcomes.reduce((sum, o) => sum + o.voteFailures, 0), jobs: withPromptFiles(writeJobs(a, outcomes), answerDir, 'stage3') };
 }
-
-// The verdict file of a reviewer, as writerPrompt names it (review-round.workflow.js; T-C holds the two equal).
-const verdictFileOf = (args, reviewer) => `${args.changeDir}/${args.verdictDir || 'reviews'}/${reviewer}.md`;
 
 const INPUT_STAGES = ['verify', 'outcomes', 'finish'];
 const goodNotes = (notes) => Array.isArray(notes) && notes.every((n) => typeof n === 'string' && n.trim() !== '');
