@@ -394,6 +394,16 @@ export function refusedCommits(root, refs = ['HEAD']) {
   return unpushed.filter((sha) => markers.has(sha)).reverse().map((sha) => ({ sha, lines: linesOf(sha) }));
 }
 
+// refused-commit-auto-merge-one-scan D-1: the commits of `held`, a list `refusedCommits` gave, that `head` reaches, in their order. After the
+// merge a two-prs change judges its HEAD alone, and this narrows the run's one scan to it with no second scan. No head holds nothing; a commit
+// git says `head` does not reach (exit 1) is dropped; any other git failure throws, as the scan's own git reads do.
+export function heldOnHead(root, held, head) {
+  if (!head) return [];
+  return held.filter(({ sha }) => {
+    try { git(root, ['merge-base', '--is-ancestor', sha, head]); return true; } catch (error) { if (error.status === 1) return false; throw error; }
+  });
+}
+
 // The paths that differ between the merge base of `tip` and `head` and the head, both sides of a move included, less the release
 // files (stale-only-on-own-files D-2). Throws as git does when there is no merge base. The one command both the staleness rule
 // (`ownFiles`) and the selective test run (`branchOwnPaths`) read.
@@ -3813,7 +3823,8 @@ export function collectState(root, id, { env = process.env, gh = makeGh(root, en
     : null;
   // The refused commits on the branch judged and on no remote (push-after-refused-commit D-3): the checkout's HEAD, and in a
   // `two-prs` change before its merge the support branch too.
-  const refused = two && postMerge && refusedEarly.length ? refusedCommits(root, ['HEAD']) : refusedEarly;
+  // refused-commit-auto-merge-one-scan D-2: after the merge the early read is narrowed to HEAD (`heldOnHead`) instead of scanning git again.
+  const refused = two && postMerge && refusedEarly.length ? heldOnHead(root, refusedEarly, facts.head) : refusedEarly;
   // The merge in progress in the checkout judged (merge-refused-commit-in-progress): a field of the state only while there is one.
   const merging = mergeInProgress(root);
   const common = {

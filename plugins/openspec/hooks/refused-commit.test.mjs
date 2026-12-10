@@ -832,3 +832,99 @@ test('refused-commit-auto-merge-budget B-8 the token budget paragraph of the flo
   assert.ok(paragraph.startsWith('**The token budget.**'), 'the paragraph is found');
   assert.ok(paragraph.includes('One session step passes the cap: `disable-auto-merge` with `why` `refused-commit`, which turns off the auto-merge of a pull request while a commit the commit agent refused is held, so that GitHub merges nothing while the run waits; the next call then ends the run blocked on that commit.'), paragraph);
 });
+
+// refused-commit-auto-merge-one-scan (design D-1, D-2). Invariant: one run of collectState scans git for refused commits once (one
+// `for-each-ref refs/remotes`, the scan's remote read), and after the merge a two-prs change's narrowing to HEAD gives what a scan on HEAD
+// alone gives. Layer: collectState through a git on PATH that logs its arguments, then runs the real git; heldOnHead. Suite: this file.
+const SCAN = / for-each-ref --format=%\(objectname\) refs\/remotes$/;
+// Runs `run` with a git on PATH that logs each call's arguments, one call a line, before it runs the real git; gives run's value, the
+// number of logged calls that are the scan's remote read, and the number of all logged calls. Real git only: each caller starts with realGit(t).
+function counted(run) {
+  const bin = tmpFolder('devkit-one-scan-bin-');
+  const log = join(bin, 'calls.log');
+  const real = process.env.PATH.split(':').map((d) => join(d, 'git')).find((p) => existsSync(p));
+  writeFileSync(join(bin, 'git'), `#!/bin/sh\necho "$@" >> '${log}'\nexec '${real}' "$@"\n`, { mode: 0o755 });
+  const before = process.env.PATH;
+  process.env.PATH = `${bin}:${before}`;
+  let value;
+  try { value = run(); } finally { process.env.PATH = before; }
+  const calls = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+  return { value, scans: calls.filter((c) => SCAN.test(c)).length, calls: calls.length };
+}
+
+test('refused-commit-auto-merge-one-scan O-1 two-prs after the merge with a refused commit held on HEAD: the run reads the remote-tracking refs once, and the commit still holds', (t) => {
+  realGit(t);
+  const s = archiving();
+  pushed(s.wt, 'chore/archive-feat');
+  const sha = commit(s.wt, 'work');
+  mark(s.wt, sha);
+  s.sim.setAutoMerge(s.basePr, 'merge');
+  const { value: st, scans, calls } = counted(() => s.state());
+  assert.ok(calls > 0, 'the shim logged the run\'s git calls');
+  assert.equal(scans, 1, 'one scan in the run');
+  assert.deepEqual(st.refused, [{ sha, lines: LINES }]);
+  const n = D.nextStep(st);
+  assert.deepEqual([n.step, n.number, n.why, n.sha], ['disable-auto-merge', s.basePr, 'refused-commit', sha], 'the archive pull request is judged: the run is after the merge');
+});
+
+test('refused-commit-auto-merge-one-scan O-2 two-prs after the merge: the narrowing gives what refusedCommits on HEAD gives, a commit held on the support branch alone holds nothing, and the commits on HEAD hold oldest first', (t) => {
+  realGit(t);
+  const s = archiving();
+  const support = s.addWt('feat-develop', { from: 'feat' });
+  const aside = commit(support, 'resolution');
+  mark(support, aside);
+  const early = ['HEAD', 'refs/heads/feat-develop'];
+  assert.deepEqual(D.refusedCommits(s.wt, early).map((c) => c.sha), [aside], 'the early read holds the support commit');
+  const alone = s.state();
+  assert.equal(alone.refused, undefined, 'the support commit alone holds nothing');
+  assert.deepEqual(D.refusedCommits(s.wt, ['HEAD']), [], 'as the read on HEAD alone gives');
+  pushed(s.wt, 'chore/archive-feat');
+  const first = commit(s.wt, 'one');
+  const second = commit(s.wt, 'two');
+  mark(s.wt, first, `${LINES[0]}\n`);
+  mark(s.wt, second);
+  assert.deepEqual(D.refusedCommits(s.wt, early).map((c) => c.sha).sort(), [aside, first, second].sort(), 'the early read holds all three');
+  const both = s.state();
+  assert.deepEqual(both.refused, D.refusedCommits(s.wt, ['HEAD']), 'the read on HEAD alone');
+  assert.deepEqual(both.refused, [{ sha: first, lines: [LINES[0]] }, { sha: second, lines: LINES }], 'oldest first, the support commit left out');
+});
+
+test('refused-commit-auto-merge-one-scan O-3 a run with no two-prs narrowing reads the remote-tracking refs once: pr mode, merge mode, and two-prs before the merge, each with a refused commit held', (t) => {
+  realGit(t);
+  const cases = [];
+  const pr = prModeChange();
+  cases.push(['pr mode', pr.sha, counted(() => pr.collect({ autoMergeRequest: ON }).state)]);
+  const m = mergeReady();
+  pushed(m.root, 'feat');
+  const merged = commit(m.root, 'work');
+  mark(m.root, merged);
+  cases.push(['merge mode', merged, counted(() => D.collectState(m.root, 'feat', { env: m.env }))]);
+  const s = scenario();
+  s.openBoth();
+  const support = s.addWt('feat-develop', { from: 'feat' });
+  const aside = commit(support, 'resolution');
+  mark(support, aside);
+  cases.push(['two-prs before the merge', aside, counted(() => s.state())]);
+  for (const [label, sha, { value, scans, calls }] of cases) {
+    assert.ok(calls > 0, `${label}: the shim logged the run's git calls`);
+    assert.equal(scans, 1, `${label}: one scan in the run`);
+    assert.deepEqual(value.refused, [{ sha, lines: LINES }], `${label}: the commit holds`);
+  }
+});
+
+test('refused-commit-auto-merge-one-scan O-4 heldOnHead keeps, in their order, the commits the head reaches, holds nothing with no head or nothing held, and throws when git cannot answer', (t) => {
+  realGit(t);
+  const root = featRepo();
+  const a = commit(root, 'a');
+  git(root, 'switch', '-q', '-c', 'side');
+  const c = commit(root, 'c');
+  git(root, 'switch', '-q', 'feat');
+  const b = commit(root, 'b');
+  const top = head(root);
+  const held = [{ sha: a, lines: [] }, { sha: c, lines: LINES }, { sha: b, lines: [LINES[0]] }];
+  assert.deepEqual(D.heldOnHead(root, held, top), [held[0], held[2]], 'the commits the head reaches, in their order; the side commit is dropped');
+  assert.deepEqual(D.heldOnHead(root, [held[2], held[0]], top), [held[2], held[0]], 'the order given is kept');
+  assert.deepEqual(D.heldOnHead(root, held, null), [], 'no head holds nothing');
+  assert.deepEqual(D.heldOnHead(root, [], top), [], 'nothing held');
+  assert.throws(() => D.heldOnHead(root, [{ sha: '0'.repeat(40), lines: [] }], top), (error) => typeof error.status === 'number' && error.status !== 1, 'a commit git cannot read throws');
+});
