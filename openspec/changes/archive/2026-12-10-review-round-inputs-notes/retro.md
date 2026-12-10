@@ -15,7 +15,7 @@ PR 556 merged through train 116 (tag v0.70.13). The change ran in one pass on th
 
 ## Proposed updates
 
-### docs/conventions.md (rule)
+### `docs/conventions.md` (rule)
 
 - Before: the Tests section says a mutation row names the function and the test that must go red when the mutated line exists in more than one function.
 - After: a line: a mutation row of a plan names the literal replacement text of the scratch edit, and states its expected result only in what the extracted proof lines carry (test names and the `suite:` line), never the case inside an assertion.
