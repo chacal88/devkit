@@ -21,4 +21,4 @@ Commit: 90b538dcabfa8827a670b7c3276286b900881d20
 
 ## Defect
 
-The train head gate fails (`train-head` result `failed`, exit 1). On the base joined with the branch, the ADR `docs/adr/foo.md` is renumbered to `docs/adr/0001-foo.md`. `node pin.test.mjs` then exits 1 because `docs/adr/foo.md` no longer exists. The run's output names `0001-foo.md` as a record without an `- Owner: <name>` line. To reproduce, run `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt` from the change's checkout.
+The train head gate fails (`train-head` result `failed`, exit 1). On the base joined with the branch, the ADR `docs/adr/foo.md` is renumbered to `docs/adr/0001-foo.md`. `node pin.test.mjs` then exits 1 because `docs/adr/foo.md` no longer exists. The run's output names `0001-foo.md` as a record without an `- Owner: <name>` line. To reproduce, run `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt` from the change's checkout.

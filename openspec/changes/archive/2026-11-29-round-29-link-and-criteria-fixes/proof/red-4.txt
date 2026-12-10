@@ -313,7 +313,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1309:1
     a1      not on the roadmap: next is the requirements (grill)
     loose   not on the roadmap: next is the requirements (grill)
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-named.test.mjs:1311:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-named.test.mjs:1311:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -339,7 +339,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1319:1
     a1      fora do roadmap: a próxima é a etapa Requisitos (grill)
     loose   fora do roadmap: a próxima é a etapa Requisitos (grill)
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-named.test.mjs:1321:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-named.test.mjs:1321:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -491,7 +491,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:699:1
     a-own   not on the roadmap: x
     a-run   not on the roadmap: x
     a-blk   not on the roadmap: x
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-loop.test.mjs:708:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-loop.test.mjs:708:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -509,7 +509,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:715:1
   
   Fora do roadmap (o roadmap não toca)
     a1   fora do roadmap: x
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-loop.test.mjs:719:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/roadmap-loop.test.mjs:719:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

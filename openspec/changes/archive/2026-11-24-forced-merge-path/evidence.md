@@ -28,7 +28,7 @@ Output: empty (exit 0). So no file outside `openspec/` and outside the `*.test.m
 The attempt-6 evidence (`0934b63`) was stale: `03ce440` is the merge of `origin/main` `d6d7f6a` (train 12) into the branch. `git diff --stat 0934b63 HEAD` lists 155 files,
 10698 insertions, 164 deletions, 19 of them under `plugins/`; the release is now `devkit-openspec 0.46.0`, marketplace `0.51.0`, CI pin `v0.46.0`. The ten replays, the five real `claude -p`
 retro runs, the archive run, the live routes, the quick gates, the 27 proof-harness tests, gate 1.9 as one command and the `merge-check` step were run again at this head. The retro runs used
-`CLAUDE_CONFIG_DIR=$HOME/.claude-ultra` exported for every `claude -p` call, binary `/Users/kauesantos/.nvm/versions/node/v22.22.0/bin/claude`, one run at a time. A probe first
+`CLAUDE_CONFIG_DIR=$HOME/.claude-ultra` exported for every `claude -p` call, binary `$HOME/.nvm/versions/node/v22.22.0/bin/claude`, one run at a time. A probe first
 (`claude -p "reply with the single word ok"`) answered `ok`, exit 0 (`out9/probe.txt`).
 
 **Open-item counts of the four live cases did not change** from attempt 6: PR 88 at 9, PR 91 at 5, PR 93 (`delivery-train`) at 5, PR 94 (`compozy-driver`) at 8. The shim counted 246, 177, 149 and 149
@@ -45,7 +45,7 @@ calls (attempt 6: 246, 177, 149, 149), 0 refused each.
 | 3.6 | `env TMPDIR=/private/tmp/devkit-fmp GITHUB_HEAD_REF=probe-branch GITHUB_BASE_REF=main node scripts/test-suite.mjs` | pass: not run by the verifier (the train runs it once on the joined heads). Cited, the implementer's whole-suite run at the earlier merge `eb0477c`, re-read: `/private/tmp/devkit-fmp-suite.log` (written 14:31): 13 files, `suite: 13 files, 1931 tests, 1931 pass, 0 fail, 1351.8s, concurrency 2`, `exit 0`. It predates `0934b63`, `03ce440` and `ca5b3b3`, so it does **not** cover the code at this head; at this head the covered parts are the four files of 2.5 (cited) and the four files of 1.9 (run here). The whole suite at `ca5b3b3` is owed to the train |
 | 3.6 | `python3 scripts/check.py` | pass: printed `all checks passed`, exit 0 (`out10/check.log`) |
 | 3.6 | `python3 scripts/gen-catalog.py --check` | pass: printed nothing, exit 0 (`out10/catalog.log`, 0 bytes) |
-| 3.6 | `command claude plugin validate .` | pass: `Validation passed with warnings`, exit 0 (`out10/validate.log`, run with `/Users/kauesantos/.nvm/versions/node/v22.22.0/bin/claude` and `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra`); one warning: `plugins[5] plugin.json -> types: Unknown field 'types'. Claude Code ignores it at load time.` (main's, not this change's) |
+| 3.6 | `command claude plugin validate .` | pass: `Validation passed with warnings`, exit 0 (`out10/validate.log`, run with `$HOME/.nvm/versions/node/v22.22.0/bin/claude` and `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra`); one warning: `plugins[5] plugin.json -> types: Unknown field 'types'. Claude Code ignores it at load time.` (main's, not this change's) |
 | 3.6 | `openspec validate forced-merge-path --strict` | pass: `Change 'forced-merge-path' is valid`, exit 0 (`out10/ovalidate.log`) |
 
 Other checks the verifier ran outside the gate tasks (at `03ce440`, carried over by the byte-identity proof; not re-run at `ca5b3b3`):

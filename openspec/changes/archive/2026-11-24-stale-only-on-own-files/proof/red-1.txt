@@ -34,7 +34,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5675:1
   + 'f390bda is behind d680cc9, which touches src/other.ts'
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5678:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5678:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -54,7 +54,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5687:1
   + 'f3a90a6 is behind d5cbd2b, which touches src/other.ts'
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5696:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5696:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -69,7 +69,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5687:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:5710:1
 ✖ own-files AC-1 next: collectState hands neither verify nor review after an unrelated merge (643.701222ms)
   AssertionError [ERR_ASSERTION]: unrelated merge
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5720:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5720:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -89,7 +89,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5743:1
   + '8ff8754 is behind dfb9e63, which touches docs/unrelated.md'
   - '8ff8754 is behind dfb9e63, which touches src/a.ts'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5746:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5746:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -109,7 +109,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5750:1
   + '8ff8754 is behind 4e8eb87, which touches .claude-plugin/marketplace.json'
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5765:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5765:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -129,7 +129,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5769:1
   + '8ff8754 is behind ee448d3, which touches src/other.ts'
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5771:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5771:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -159,7 +159,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5779:1
   -   'test-coverage-reviewer': null
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5783:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5783:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -179,7 +179,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5786:1
   + '9aec674 is behind 2124d38, which touches src/other.ts'
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5791:38)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5791:38)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -199,7 +199,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5819:1
   + 'db8ac33 is behind 4ab678c, which touches src/b.ts'
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5830:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5830:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -214,7 +214,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5819:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:5834:1
 ✖ own-files AC-7 base: stalenessBase reads GITHUB_BASE_REF, then the configured base, then origin/HEAD, then main or master, else null (59.047323ms)
   TypeError [Error]: DC.stalenessBase is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5841:19)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5841:19)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -222,7 +222,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5834:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:5851:1
 ✖ own-files AC-7 own: ownFiles leaves out release files, keeps the change folder and both sides of a move (300.75793ms)
   TypeError [Error]: DC.ownFiles is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5856:18)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5856:18)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -239,7 +239,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5867:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5878:55)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stale-only-on-own-files/plugins/openspec/hooks/deliver-check.test.mjs:5878:55)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

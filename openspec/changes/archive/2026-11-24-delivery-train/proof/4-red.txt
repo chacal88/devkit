@@ -42,7 +42,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2304:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2312:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2312:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -72,7 +72,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2324:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2330:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2330:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -95,7 +95,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2368:1
     '  4 open     acceptance criteria proven: evidence.md is stale (b1c9f3a is behind 0a55ca5, which touches src/alpha.txt)\n' +
     'fail: item 1, item 2, item 4\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2376:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2376:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -125,7 +125,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2399:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2406:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2406:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -146,7 +146,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2409:1
     '  files no approved proposal names: openspec/trains/1.md\n' +
     'fail: unanswered proposals: 1; files no approved proposal names: openspec/trains/1.md\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2415:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2415:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -167,7 +167,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2419:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2429:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2429:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -187,7 +187,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2440:1
   + undefined
   - 'docs/openspec-flow.md'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2441:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2441:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -211,7 +211,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2445:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2452:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2452:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -230,7 +230,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2459:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2463:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2463:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -253,7 +253,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2477:1
     '  4 met      acceptance criteria proven: 1 criteria proven\n' +
     'fail: item 1\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2483:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2483:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -272,7 +272,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2486:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2494:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2494:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -296,7 +296,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2498:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2502:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2502:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

@@ -53,7 +53,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3077:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3082:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3082:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -69,7 +69,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3077:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3097:1
 ✖ remote AC-10 next: a change held by no approval, or by another machine, takes no place (6247.825942ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'slice')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3103:54)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3103:54)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -91,7 +91,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3106:1
       '🛠️'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3111:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3111:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -114,7 +114,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3128:1
   + undefined
   - 'no-place'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3132:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3132:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -137,7 +137,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3140:1
   + undefined
   - 'no-place'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3144:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3144:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -158,7 +158,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3151:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3155:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3155:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -179,7 +179,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3163:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3165:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3165:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -209,7 +209,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3180:1
   -   2
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3184:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3184:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -229,7 +229,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3193:1
   
   3 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3197:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3197:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -247,12 +247,12 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3193:1
 
 test at plugins/openspec/hooks/change-loop.test.mjs:3206:1
 ✖ remote AC-10 stop: the blocked end no-place lets a /devkit change run stop (5146.857267ms)
-  AssertionError [ERR_ASSERTION]: devkit guard: the change mine has the stage implementation ready (devkit-core:tdd-implementer); run it, or end the run as blocked and say why. The next action comes from: node /home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.mjs next --change mine --lang pt-BR
+  AssertionError [ERR_ASSERTION]: devkit guard: the change mine has the stage implementation ready (devkit-core:tdd-implementer); run it, or end the run as blocked and say why. The next action comes from: node $HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.mjs next --change mine --lang pt-BR
   
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3212:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/remote-worker/plugins/openspec/hooks/change-loop.test.mjs:3212:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

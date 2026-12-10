@@ -21,7 +21,7 @@ hashes:
 
 ## overlaps (reads, writes nothing here: no stale entry)
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80
 {
   "version": 1,
   "change": "a",
@@ -68,10 +68,10 @@ $ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claud
 }
 exit code: 0
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change b --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change b --lang en --load-limit 80
 (saved as /private/tmp/ovl-redo-out/a-overlaps-b.json; exit code 0) groups: [{"key":"a+b","mediate":true,"why":"new","moved":[],"prior":null}] (the same group, same key a+b, with the same shared and edits as for a)
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change c --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change c --lang en --load-limit 80
 {
   "version": 1,
   "change": "c",
@@ -88,7 +88,7 @@ reply-cut.md:
 
 Outcome: failure — unreadable
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-cut.md --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-cut.md --lang en --load-limit 80
 {"version":1,"error":"overlap-record: the last line of the file must be exactly Outcome: mediated","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
 roadmap-loop: overlap-record: the last line of the file must be exactly Outcome: mediated
 exit code: 3
@@ -106,7 +106,7 @@ a first
 
 Outcome: mediated
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-ok.md --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-ok.md --lang en --load-limit 80
 {
   "version": 1,
   "change": "a",
@@ -152,7 +152,7 @@ Claims: the folder lists `roadmap-overlaps.json` beside `roadmap-run.json`; the 
 
 ## overlaps --change b after a recorded (same key, mediate false, prior from the overlaps file)
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change b --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change b --lang en --load-limit 80
 (groups, other fields as before) [{"key":"a+b","members":["a","b"],"mediate":false,"why":null,"moved":[],"prior":"## Overlap map\n- plugins/x/f.mjs#go: a, b\n\n## Landing order\na first"}], "removed": []
 
 ## overlap-record with a cut-short reply, both files existing: exit 3, both byte-equal
@@ -161,7 +161,7 @@ $ node show.mjs /private/tmp/ovl-redo-abc digest   (before)
 run file      /private/tmp/ovl-redo-abc/.git/devkit/roadmap-run.json: 489 bytes, sha256 4991daf2edc081e3bbae869f819fc3844f6273e48cd7e86d42ef694178549dbf
 overlaps file /private/tmp/ovl-redo-abc/.git/devkit/roadmap-overlaps.json: 380 bytes, sha256 3f2caf3658e240e86ac96d449bc809263bfef75daca62e6a6b76f361cd7bf01f
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-cut.md --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-cut.md --lang en --load-limit 80
 {"version":1,"error":"overlap-record: the last line of the file must be exactly Outcome: mediated","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
 roadmap-loop: overlap-record: the last line of the file must be exactly Outcome: mediated
 exit code: 3

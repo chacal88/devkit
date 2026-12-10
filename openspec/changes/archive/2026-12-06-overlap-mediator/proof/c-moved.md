@@ -24,7 +24,7 @@ The shared entry is still `#go`; `#stop` is a function of b alone: the fingerpri
 
 ## overlaps with the recorded map as prior
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80 > /private/tmp/ovl-redo-out/group-c.json   (exit 0)
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80 > /private/tmp/ovl-redo-out/group-c.json   (exit 0)
 
 {
   "version": 1,
@@ -80,7 +80,7 @@ Claims: `why` is `moved`, `moved` is ["b"], `mediate` is true, and `prior` is th
 
 Brief (brief-c.txt, 915 characters): the first line `Change a (devkit script), stage overlap: mediate group a+b.` and `groups[0]` of the output above.
 
-$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-c.txt)" --plugin-dir /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 20 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-c.jsonl   (exit 0; session 8d705590-c3d0-4fcc-b577-b9fbacbf01e1)
+$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-c.txt)" --plugin-dir $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 20 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-c.jsonl   (exit 0; session 8d705590-c3d0-4fcc-b577-b9fbacbf01e1)
 
 $ node check-reply.mjs /private/tmp/ovl-redo-out/reply-c.md /private/tmp/ovl-redo-out/run-c.jsonl
 starts with "## Overlap map" (offset 0): true
@@ -117,7 +117,7 @@ Claims: the reply starts with `## Overlap map`, has the four headings in order, 
 
 ## overlap-record
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-c.md --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b --file /private/tmp/ovl-redo-out/reply-c.md --lang en --load-limit 80
 {
   "version": 1,
   "change": "a",
@@ -165,7 +165,7 @@ A third change, c, now also edits `plugins/x/f.mjs#go`, so the group's key chang
 
 $ printf -- '- [ ] 1.2 edit `plugins/x/f.mjs#go`\n' >> /private/tmp/ovl-redo-abc/openspec/changes/c/tasks.md
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80 > /private/tmp/ovl-redo-out/group-f2.json   (exit 0)
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80 > /private/tmp/ovl-redo-out/group-f2.json   (exit 0)
 the one group, fields other than shared and edits: {"key":"a+b+c","members":["a","b","c"],"mediate":true,"why":"moved","moved":["c"],"prior":<the map recorded for a+b above>}, "removed": [] (prior equal to the a+b map as strings: true). The entry a+b is not deleted: no current group has that key, but the group a+b+c has no entry of its own and holds both members of it.
 
 Digest of both files after that call (no write happened):
@@ -197,11 +197,11 @@ Change a (devkit script), stage overlap: mediate group a+b+c.
         "
 ```
 
-$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-f2-cut.txt)" --plugin-dir /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 8 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-f2.jsonl   (exit 0; session 1892152a-73c1-4015-8d41-3444dbc529ee; success, 1 turn)
+$ cd /private/tmp/ovl-redo-abc && env CLAUDE_CONFIG_DIR=$HOME/.claude-ultra ~/.nvm/versions/node/v22.22.0/bin/claude -p "$(cat /private/tmp/ovl-redo-out/brief-f2-cut.txt)" --plugin-dir $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec --agent devkit-openspec:overlap-mediator --model haiku --max-turns 8 --output-format stream-json --verbose > /private/tmp/ovl-redo-out/run-f2.jsonl   (exit 0; session 1892152a-73c1-4015-8d41-3444dbc529ee; success, 1 turn)
 
 Reply (reply-f2.md): Outcome: failure — JSON input is incomplete; edits for member a cut short
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b+c --file /private/tmp/ovl-redo-out/reply-f2.md --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlap-record --change a --group a+b+c --file /private/tmp/ovl-redo-out/reply-f2.md --lang en --load-limit 80
 {"version":1,"error":"overlap-record: the last line of the file must be exactly Outcome: mediated","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
 roadmap-loop: overlap-record: the last line of the file must be exactly Outcome: mediated
 exit code: 3
@@ -212,7 +212,7 @@ overlaps file /private/tmp/ovl-redo-abc/.git/devkit/roadmap-overlaps.json: 641 b
 
 Both files byte-equal. The NEXT `overlaps` call:
 
-$ cd /private/tmp/ovl-redo-abc && node /Users/kauesantos/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80
+$ cd /private/tmp/ovl-redo-abc && node $HOME/Documents/devkit/.claude/worktrees/overlap-mediator/plugins/openspec/hooks/roadmap-loop.mjs overlaps --change a --lang en --load-limit 80
 {"key":"a+b+c","members":["a","b","c"],"mediate":true,"why":"moved","moved":["c"],"prior":"## Overlap map\n\n`plugins/x/f.mjs#go`: members a, b\n\n## Landing order\n\na first: single-purpose focus on the go function.\nb second: extends scope to include stop and documentation; depends on a's intent for go.\n\n## Shared helper\n\nnone\n\n## What moved\n\nb: added `plugins/x/f.mjs#stop` to its scope beyond the shared `go`."}, "removed": []
 
 The superseded map of a+b is still the `prior` of a+b+c, nothing was removed, and the digests of both files after it are the same as above (489 bytes, 4991daf2...; 641 bytes, 51ef6aeb...). (The two outputs above were printed through a one-line node filter of the call's JSON; the complete JSON of the first call is /private/tmp/ovl-redo-out/group-f2.json.)

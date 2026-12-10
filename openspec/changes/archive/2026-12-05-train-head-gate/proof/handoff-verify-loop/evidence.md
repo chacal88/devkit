@@ -23,4 +23,4 @@ Commit: 8ef34901195fce5af7861428bbf05d85ca715606
 
 The train head step answered `conflict` (exit 2). Joining the branch to base `main` conflicts on `shared.txt`. The JSON listed `docs/adr/foo.md` under `adrs`, an empty `numbered`, `head` null and `exit` null. The tests never ran. The step's output file is `proof/train-head.txt`.
 
-To reproduce, run `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt` from the change's checkout. The change goes back to implementation to resolve the conflict with `main` in `shared.txt`.
+To reproduce, run `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt` from the change's checkout. The change goes back to implementation to resolve the conflict with `main` in `shared.txt`.

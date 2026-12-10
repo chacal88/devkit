@@ -36,7 +36,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5630:1
   -   []
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5632:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5632:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -54,7 +54,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5676:1
   
   'review' !== 'commit'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5678:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5678:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -76,7 +76,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5684:1
   -   'openspec/changes/feat/evidence.md'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5687:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5687:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -100,7 +100,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5695:1
   -   []
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5701:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5701:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -124,7 +124,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5704:1
   -   []
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5714:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5714:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -142,7 +142,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5720:1
   
   'review' !== 'commit'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5726:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5726:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -166,7 +166,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5736:1
   -   []
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5746:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5746:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -184,7 +184,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5752:1
   
   undefined !== []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5757:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5757:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -209,7 +209,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5774:1
   -   'openspec/changes/feat/tasks.md'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5784:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/loop-place-and-evidence/plugins/openspec/hooks/deliver-check.test.mjs:5784:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

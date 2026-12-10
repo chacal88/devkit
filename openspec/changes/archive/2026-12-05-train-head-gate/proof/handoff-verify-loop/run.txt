@@ -1,10 +1,10 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git rev-parse HEAD && git status --short && ls -R openspec/changes/scratch-conflict | head -50 && cat openspec/changes/scratch-conflict/tasks.md openspec/changes/scratch-conflict/proposal.md && cat openspec/changes/scratch-conflict/evidence.md 2>/dev/null | head -5; git show origin/main:openspec/con
-tool Bash: mkdir -p openspec/changes/scratch-conflict/proof && node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt; echo "exit=$?"; cat shared.txt; git diff origin/main --stat | tail -5
+tool Bash: mkdir -p openspec/changes/scratch-conflict/proof && node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt; echo "exit=$?"; cat shared.txt; git diff origin/main --stat | tail -5
 tool Bash: mkdir -p openspec/changes/scratch-conflict/proof
 tool Bash: cat shared.txt
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt
 tool Read: /private/tmp/claude-501/-private-tmp-thg-h-conflict-scratch-conflict/70512bc8-ff61-4306-a5c8-9f56cc02bee6/tasks/b289djtqp.output
 tool Write: /private/tmp/thg-h-conflict/scratch-conflict/openspec/changes/scratch-conflict/evidence.md
 tool Bash: ls openspec/changes/scratch-conflict/proof
@@ -20,4 +20,4 @@ The Gates table has one row, the train head: `` `node pin.test.mjs` ``, conflict
 I wrote `evidence.md` in `openspec/changes/scratch-conflict/`. The step's output file is `proof/train-head.txt` in the same folder. I did not commit anything.
 
 The change goes back to implementation to resolve the conflict with `main` in `shared.txt`.
-permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_01GaAqdBSzGh7NPoGukkXGKQ', 'tool_input': {'command': 'mkdir -p openspec/changes/scratch-conflict/proof && node /Users/kauesantos/Documents/devkit/.claude/wo"]
+permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_01GaAqdBSzGh7NPoGukkXGKQ', 'tool_input': {'command': 'mkdir -p openspec/changes/scratch-conflict/proof && node $HOME/Documents/devkit/.claude/wo"]

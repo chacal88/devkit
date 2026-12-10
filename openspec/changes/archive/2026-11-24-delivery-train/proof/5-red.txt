@@ -24,7 +24,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2560:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2562:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2562:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -81,7 +81,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2569:1
   +   }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2576:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2576:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -105,7 +105,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2579:1
   -   number: 13
   - }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2584:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2584:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -129,7 +129,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2591:1
   -   number: 13
   - }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2597:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2597:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -153,7 +153,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:2652:1
   -   'Delivered by train 1 in #13 (merge commit c212313).'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2682:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:2682:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

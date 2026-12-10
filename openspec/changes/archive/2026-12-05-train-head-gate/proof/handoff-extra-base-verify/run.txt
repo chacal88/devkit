@@ -1,7 +1,7 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git rev-parse HEAD && git status --short && ls openspec/changes/scratch-red && cat openspec/changes/scratch-red/tasks.md openspec/changes/scratch-red/proposal.md && cat openspec/changes/scratch-red/evidence.md; ls
-tool Bash: mkdir -p openspec/changes/scratch-red/proof && node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
+tool Bash: mkdir -p openspec/changes/scratch-red/proof && node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
 tool Bash: cat shared.txt; cat pin.test.mjs
 tool Bash: sleep 5; cat /private/tmp/claude-501/-private-tmp-thg-x-base-scratch-red/ea349643-ca87-45a4-801f-f9fa3c36c868/tasks/bujifbop5.output; ls openspec/changes/scratch-red/proof; cat openspec/changes/scratch-red/proof/train-head.txt
 tool Write: /private/tmp/thg-x-base/scratch-red/openspec/changes/scratch-red/evidence.md

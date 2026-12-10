@@ -100,7 +100,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:461:1
   -   "the base branch main is not the repository's default branch develop"
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:463:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:463:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -127,7 +127,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:466:1
   -   'cannot read the default branch on GitHub: HTTP 502'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:468:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:468:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -158,7 +158,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:471:1
   -   'develop'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:473:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:473:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -184,7 +184,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:476:1
   -   'main'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:478:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:478:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -213,7 +213,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:481:1
   -   'develop'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:483:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:483:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -240,7 +240,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:486:1
   -   'pull request #13 to develop was closed without merging'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:488:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:488:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -267,7 +267,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:491:1
   -   'cannot read the pull requests to develop: HTTP 502'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:493:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:493:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -298,7 +298,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:496:1
   -   ]
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:498:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:498:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -332,7 +332,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:501:1
   -   ]
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:504:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:504:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -359,7 +359,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:507:1
   -   'item 6 blocked'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:509:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:509:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -390,7 +390,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:512:1
   -   ]
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:514:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:514:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -423,7 +423,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:517:1
   -   12
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:519:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:519:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -454,7 +454,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:522:1
   -   ]
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:526:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:526:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -483,7 +483,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:536:1
   -   'main'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:538:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:538:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -501,7 +501,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:536:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:548:1
 ✖ delivery-models P7: ready and the merge rows are never returned in two-prs (0.074166ms)
   AssertionError [ERR_ASSERTION]: ready
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:553:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:553:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -522,7 +522,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:565:1
   
   12 !== 11
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:570:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:570:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -543,7 +543,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:577:1
   
   12 !== 11
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:583:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:583:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -569,7 +569,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:599:1
       false
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:606:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:606:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -600,7 +600,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:616:1
   -   'develop'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:619:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:619:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -629,7 +629,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:630:1
   -   'develop'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:634:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:634:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -655,7 +655,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:641:1
   -   12
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:646:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:646:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -688,7 +688,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:650:1
   -   11
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:656:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:656:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -712,7 +712,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:700:1
   - 'ready-test-branch'
           ^
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:712:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:712:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -739,7 +739,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:725:1
   -   "the base branch main is not the repository's default branch develop"
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:729:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:729:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -766,7 +766,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:733:1
   -   'pull request #12 to develop was closed without merging'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:739:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:739:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -784,8 +784,8 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:733:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:743:1
 ✖ delivery-models P7: a test-branch pull request from the task branch is found, an open one before a merged one (623.895083ms)
   TypeError [Error]: deliver.findTestPr is not a function
-      at found (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:746:40)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:747:16)
+      at found (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:746:40)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:747:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -796,7 +796,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:743:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:757:1
 ✖ delivery-models P7: findTestPr answers none, and an error when GitHub cannot be read (476.319833ms)
   TypeError [Error]: deliver.findTestPr is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:759:28)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:759:28)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -823,7 +823,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:766:1
       }
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:771:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:771:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -856,7 +856,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:786:1
       }
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:793:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:793:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -874,10 +874,10 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:786:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:796:1
 ✖ delivery-models P12: the three new codes read in both languages (0.1365ms)
   TypeError [Error]: (TEXT[lang] ?? TEXT.en)[code] is not a function
-      at reasonText (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/flow-check.mjs:377:97)
-      at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:799:48
+      at reasonText (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/flow-check.mjs:377:97)
+      at file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:799:48
       at Array.map (<anonymous>)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:799:34)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:799:34)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -898,7 +898,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:826:1
   -   'devkit-core:commit-and-pr'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:829:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:829:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -926,7 +926,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:838:1
   -   'checkout-support'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:841:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:841:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -956,7 +956,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:847:1
   -   1
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:849:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:849:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -974,8 +974,8 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:847:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:864:1
 ✖ delivery-models decide: the owner ends read in both languages with their parameters (0.043958ms)
   Error [LoopUsageError]: unknown reply key waiting-merge-test-branch
-      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/change-loop.mjs:377:37)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:867:20)
+      at render (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/change-loop.mjs:377:37)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:867:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -986,7 +986,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:864:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:873:1
 ✖ delivery-models decide: the brief of a support-branch hand-off names the support worktree, the others the task worktree (0.075917ms)
   AssertionError [ERR_ASSERTION]: the roadmap lock reads the first words
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:877:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:877:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1004,7 +1004,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:873:1
 test at plugins/openspec/hooks/delivery-models.test.mjs:888:1
 ✖ delivery-models decide: every new step has a row, so none stops the change as unknown (0.051667ms)
   AssertionError [ERR_ASSERTION]: open-prs
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:891:36)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:891:36)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1033,7 +1033,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:894:1
   -   'ready to run: open-prs'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:908:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:908:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

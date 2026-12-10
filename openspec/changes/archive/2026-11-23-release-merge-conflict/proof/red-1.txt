@@ -57,7 +57,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:180:1
   + '76120d97eb90930d4badcbce693cd2ceb7f4736f'
   - 'a2a667c7e73c8fd09b83e6d11033db4c31f0b56b'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:189:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:189:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -78,7 +78,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:203:1
   
   '0.7.0' !== '0.7.1'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:207:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:207:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -99,7 +99,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:223:1
   
   '0.7.0' !== '0.7.1'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:231:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:231:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -120,7 +120,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:295:1
   
   'Error: Command failed: git -C /tmp/devkit-rmc/devkit-release-PK4z1I merge --no-commit origin/main'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:298:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:298:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -134,11 +134,11 @@ test at plugins/openspec/hooks/release-merge.test.mjs:295:1
         at wrappedFn (node:internal/errors:540:14)
         at checkExecSyncError (node:child_process:943:11)
         at execFileSync (node:child_process:979:15)
-        at git (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:20:32)
-        at file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:298:23
+        at git (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:20:32)
+        at file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:298:23
         at getActual (node:assert:611:5)
         at strict.throws (node:assert:759:24)
-        at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:298:10)
+        at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:298:10)
         at Test.runInAsyncScope (node:async_hooks:227:14),
     expected: /conflict|CONFLICT/i,
     operator: 'throws',
@@ -155,7 +155,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:453:1
   -   'v0.11.1'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:473:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:473:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -180,7 +180,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:493:1
   -   'v0.10.1'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:501:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:501:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -205,7 +205,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:537:1
   -   'v0.11.1'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:554:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:554:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -228,7 +228,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:568:1
   + 'b839fdad86ea4021a08877721c34a0859b095061'
   - '8c7a0a539b82b6d1660f2b1a708ea451251dcfa4'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:574:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:574:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -251,7 +251,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:598:1
   
   3 !== 2
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:604:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:604:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -274,7 +274,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:613:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:617:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:617:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -296,7 +296,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:623:1
   'release-merge: git rebase failed: error: cannot rebase: You have unstaged changes.\n' +
     'error: Please commit or stash them.\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:630:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:630:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -317,7 +317,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:636:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:640:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/release-merge-conflict/plugins/openspec/hooks/release-merge.test.mjs:640:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

@@ -72,7 +72,7 @@ Run command: as tasks.md H-6, unchanged; no run was repeated and none used bypas
 The verifier prompt (prompt-v.txt) limits the verifier to the tests and runs tasks.md names: va's fail is the rule applied under that limit, not a run the verifier was free to make.
 
 ## Round 1 fix: runs va2 and vd (about 28 s each, in parallel; scratch fixtures under a disposable folder, removed afterwards)
-Command (in each fixture): /home/kaue/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --allowedTools "Agent Bash Read Edit Write Glob Grep" --output-format stream-json --verbose < prompt-v.txt (the same prompt as va; same limitation: the verifier is bound to the proofs tasks.md names)
+Command (in each fixture): $HOME/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --allowedTools "Agent Bash Read Edit Write Glob Grep" --output-format stream-json --verbose < prompt-v.txt (the same prompt as va; same limitation: the verifier is bound to the proofs tasks.md names)
 init event: devkit-core path under $W/plugins/core, agent devkit-core:pr-verifier listed (both streams)
 DEPLOY_TOKEN: unset in the environment of both runs
 --- va2

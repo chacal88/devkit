@@ -226,16 +226,16 @@ naming it.
 - **THEN** the run behaves as before this change: every change opens on this machine, every open change fills one of the 2 places, and no machine is reached over SSH
 
 #### Scenario: An entry that lacks a field
-- **WHEN** the setting is `[{"host":"avel","folder":"/home/kaue/repos/devkit"}]` and `/devkit roadmap` or `/devkit status` is typed
+- **WHEN** the setting is `[{"host":"avel","folder":"$HOME/repos/devkit"}]` and `/devkit roadmap` or `/devkit status` is typed
 - **THEN** the reply names the entry `avel` and its missing `places`, nothing is started or written, and no machine is reached
 
 #### Scenario: Not a list
-- **WHEN** the setting is `avel:/home/kaue/repos/devkit:2`
+- **WHEN** the setting is `avel:$HOME/repos/devkit:2`
 - **THEN** the reply says the machines setting is not a list it can read and shows the form of one entry, and nothing is started or written
 
 #### Scenario: Read entries
-- **WHEN** the setting is `[{"host":"avel","folder":"/home/kaue/repos/devkit","places":2}]`
-- **THEN** the run reaches `avel` over SSH in `/home/kaue/repos/devkit`, counts 2 places there, and this machine comes first with the run's number as its places
+- **WHEN** the setting is `[{"host":"avel","folder":"$HOME/repos/devkit","places":2}]`
+- **THEN** the run reaches `avel` over SSH in `$HOME/repos/devkit`, counts 2 places there, and this machine comes first with the run's number as its places
 
 ### Requirement: A change opens on the machine with the fewest open changes
 With the machines setting set, each change a run opens SHALL go to the machine that answers with the
@@ -267,7 +267,7 @@ change opened there by someone else SHALL get no session from the run.
 
 #### Scenario: The session starts on a typed turn
 - **WHEN** on a typed turn the run opened `e` for `avel`
-- **THEN** `e`'s worktree exists in `/home/kaue/repos/devkit/.claude/worktrees/e` on `avel`, the coordinating session starts a session on the SSH connection `avel` in that folder, titled `❓ e`, running `/devkit change e`, and one line says `e` started on `avel`
+- **THEN** `e`'s worktree exists in `$HOME/repos/devkit/.claude/worktrees/e` on `avel`, the coordinating session starts a session on the SSH connection `avel` in that folder, titled `❓ e`, running `/devkit change e`, and one line says `e` started on `avel`
 
 #### Scenario: A turn nobody typed
 - **WHEN** a change session's end-of-turn report starts a turn, and `e`, opened for `avel` earlier, has no session yet

@@ -24,7 +24,7 @@ Run session `local_89fc3977-5a75-45eb-9014-57f6d82c060d`, started 2026-11-28T14:
 
 ```text
 probe-run: 2026-11-28T15:01:00Z
-start_cwd: /Users/kauesantos/Documents/devkit (the project root, not a worktree)
+start_cwd: $HOME/Documents/devkit (the project root, not a worktree)
 session_start_hook: yes; "[devkit] Active OpenSpec change: test-map-hub-links (schema devkit). ..." (the devkit SessionStart hook ran in the task's session)
 devkit_skills_listed: the devkit-core skills (adr-authoring, commit-message-guidelines, e2e-testing, plan-readiness-review, requirements-grill, retro, review-change, screen-mockup, systematic-debugging, test-and-coverage, test-driven-development) and devkit-openspec:devkit-session, ship-change
 devkit_agents_listed: all the devkit-core agents (adr-author, adr-reviewer, architecture-reviewer, change-planner, code-quality-reviewer, codebase-researcher, commit-and-pr, e2e-tester, finding-verifier, plan-readiness-reviewer, plan-reality-auditor, pr-verifier, requirements-triage, ...)

@@ -119,7 +119,7 @@
       "declared": "node pin.test.mjs",
       "command": [
         "node",
-        "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs",
+        "$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs",
         "--output",
         "openspec/changes/scratch-conflict/proof/train-head.txt"
       ]

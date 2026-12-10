@@ -30,7 +30,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1294:1
   Blocked
     a1   its folder is incomplete · roadmap alpha
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/roadmap-named.test.mjs:1302:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/criteria-reader-shapes-and-root-fixture/plugins/openspec/hooks/roadmap-named.test.mjs:1302:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {

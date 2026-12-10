@@ -28,7 +28,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2713:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2717:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2717:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -43,7 +43,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2713:1
 test at plugins/openspec/hooks/guard.test.mjs:2721:1
 ✖ conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change (395.020792ms)
   AssertionError [ERR_ASSERTION]: no branch, two
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2729:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2729:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -61,7 +61,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2735:1
   
   'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2740:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2740:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -79,7 +79,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2744:1
   
   'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2749:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2749:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -97,7 +97,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2753:1
   
   'devkit guard: several active OpenSpec changes (item-g, item-k); name the branch after the change before opening the PR.\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2761:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2761:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -115,7 +115,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2789:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2800:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.test.mjs:2800:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

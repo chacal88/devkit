@@ -31,7 +31,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1282:1
   
   'flow-check: openspec status --change gave no artifacts list: stub\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:1286:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:1286:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1295:1
   
   'flow-check: openspec status --change gave no artifacts list: stub\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:1300:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:1300:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -71,7 +71,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:1306:1
   
   'path status --change feat --json\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:1309:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:1309:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -92,7 +92,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2387:1
   
   'openspec status --change gave no artifacts list: stub'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/change-loop.test.mjs:2392:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/change-loop.test.mjs:2392:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
@@ -110,7 +110,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2398:1
   
   'path status --change feat --json\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/change-loop.test.mjs:2401:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/change-loop.test.mjs:2401:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -135,7 +135,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:113:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:113:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
@@ -153,7 +153,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:
   
   'path schema validate devkit\npath schema validate devkit-lite\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:126:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:126:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -174,7 +174,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:134:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:134:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -192,7 +192,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/install-schemas.test.mjs:
 test at plugins/openspec/hooks/guard.test.mjs:1239:1
 ✖ field-fixes 6 cli: a checkout's node_modules/.bin/openspec wins over the one on PATH (21.043459ms)
   TypeError [Error]: GUARD.openspecCli is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1242:26)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1242:26)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -200,7 +200,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1239:1
 test at plugins/openspec/hooks/guard.test.mjs:1245:1
 ✖ field-fixes 6 cli: a worktree with none finds the main checkout's (101.252125ms)
   TypeError [Error]: GUARD.openspecCli is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1249:22)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1249:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -211,7 +211,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1245:1
 test at plugins/openspec/hooks/guard.test.mjs:1255:1
 ✖ field-fixes 6 cli: a package.json declaring the pin with nothing installed is an error naming the file, the range and the install (20.354ms)
   TypeError [Error]: GUARD.openspecCli is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1258:19)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1258:19)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -222,7 +222,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1255:1
 test at plugins/openspec/hooks/guard.test.mjs:1264:1
 ✖ field-fixes 6 cli: no pin gives the openspec on PATH (21.092542ms)
   TypeError [Error]: GUARD.openspecCli is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1267:26)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1267:26)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -236,7 +236,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1270:1
   
   'path status --change x\n'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1275:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1275:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -256,9 +256,9 @@ test at plugins/openspec/hooks/guard.test.mjs:1279:1
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\[devkit\] [^\n]*\n$/. Input:
   
   '[devkit] Active OpenSpec change: x (schema devkit-lite).\n' +
-    "Follow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node /Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n"
+    "Follow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node $HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n"
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1284:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1284:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -267,7 +267,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1279:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: "[devkit] Active OpenSpec change: x (schema devkit-lite).\nFollow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node /Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n",
+    actual: "[devkit] Active OpenSpec change: x (schema devkit-lite).\nFollow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node $HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n",
     expected: /^\[devkit\] [^\n]*\n$/,
     operator: 'match',
     diff: 'simple'
@@ -278,9 +278,9 @@ test at plugins/openspec/hooks/guard.test.mjs:1291:1
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\[devkit\] [^\n]*\n$/. Input:
   
   '[devkit] Active OpenSpec change: x (schema devkit-lite).\n' +
-    "Follow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node /Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n"
+    "Follow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node $HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n"
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1296:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/guard.test.mjs:1296:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -289,7 +289,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1291:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: "[devkit] Active OpenSpec change: x (schema devkit-lite).\nFollow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node /Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n",
+    actual: "[devkit] Active OpenSpec change: x (schema devkit-lite).\nFollow the schema: `/devkit change` runs a change from your request to its archive (`ship-change` still finishes a change begun under the previous script), and `flow-check` is the read-only readout of the stages (`node $HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.mjs x` says which passed and which is next); `openspec instructions <artifact> --change <name>` says how each stage is written. A stage's instruction names its role; in Claude Code a role is the devkit-core agent of the same name, dispatched with the Agent tool (`owner` is you asking the owner, `change-coordinator` is this session, `review-bench` is the review-change skill). Gate files have one writer each (readiness.md: plan-readiness-reviewer; reviews/<reviewer>.md: that reviewer; evidence.md: pr-verifier); in the devkit schema, product code is written by tdd-implementer after readiness is APPROVED. Dispatch those agents with the Agent tool.\n",
     expected: /^\[devkit\] [^\n]*\n$/,
     operator: 'match',
     diff: 'simple'

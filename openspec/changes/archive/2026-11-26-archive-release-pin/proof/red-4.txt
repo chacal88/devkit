@@ -23,7 +23,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:651:1
   +   'plugins/openspec/hooks/change-loop-compozy.test.mjs'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/release-merge.test.mjs:658:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/release-merge.test.mjs:658:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -68,7 +68,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1115:1
   +   'plugins/openspec/hooks/change-loop-compozy.test.mjs'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1118:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1118:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -86,7 +86,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1149:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1158:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1158:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -108,7 +108,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1168:1
   -   'plugins/openspec/hooks/change-loop-compozy.test.mjs'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1171:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1171:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -134,7 +134,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1202:1
   -   'files no approved proposal names: plugins/openspec/hooks/change-loop-compozy.test.mjs'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1210:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1210:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -153,7 +153,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1218:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1228:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1228:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -168,7 +168,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1218:1
 test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1249:1
 ✖ archive-release-pin 11: the flow page, ADR 0003 and the config state the pin-line rule (1.778917ms)
   AssertionError [ERR_ASSERTION]: the P13 row no longer names the pin test
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1256:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1256:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -183,7 +183,7 @@ test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1249:1
 test at plugins/openspec/hooks/deliver-check-archive.test.mjs:1282:1
 ✖ archive-release-pin 12: the pin test reads the manifest and holds no release version literal and no change name outside the v0.20.0 floor (2.505432ms)
   AssertionError [ERR_ASSERTION]: a version literal: // Invariant: the CI snippet pins the current release (docs, change-loop.test.mjs); archive-release-pin moves it to 0.40.0 (release 0.44.0), above stale-only-on-own-files' 0.39.0 (release 0.43.0), which moved it above suite-speed's 0.38.0 (release 0.42.0), which moved it above compozy-driver's 0.36.0 (release 0.40.0), which moved it above stage-models' 0.35.0 (release 0.39.0), which moved it above delivery-train's 0.34.0 (release 0.38.0), which moved it above roadmap-sessions-upfront's 0.33.0 (release 0.37.0); 0.37.0 was this change's number until suite-speed took the release above compozy-driver, and no release has it; 0.33.0 went to roadmap-sessions-upfront, 0.32.0 to remote-worker (release 0.36.0); 0.31.0 went to change-version-pin (release 0.35.0), 0.30.1 went to the retro of release-tags (release 0.34.1), 0.30.0 to release-tags (release 0.34.0), 0.29.0 went to release-merge-conflict (release 0.33.0), 0.28.2 to change-state-retro-fixes (release 0.32.2), 0.28.1 to the retro of change-budget, 0.28.0 to delivery-models, 0.27.1 to the earlier retro fixes, 0.27.0 to gh-version-check, 0.26.1 to review-openspec-fix, 0.26.0 to jira-entry, 0.25.0 to change-budget, 0.24.0 to change-state, 0.23.0 to commit-attribution, 0.22.1 to test-fixture-cleanup and 0.22.0 to stage-roles.
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1292:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check-archive.test.mjs:1292:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

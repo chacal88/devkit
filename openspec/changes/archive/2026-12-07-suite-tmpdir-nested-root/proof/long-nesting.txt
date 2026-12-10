@@ -174,7 +174,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:898:1
   + '/tmp'
   - '/var/tmp/devkit-suite/devkit-suite-T9bIBq/80/devkit-b-ks55xA'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:903:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:903:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
@@ -224,7 +224,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1850:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:1854:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:1854:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -266,7 +266,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2093:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2096:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2096:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -337,7 +337,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2104:1
     'FAIL 0.2s plugins/openspec/hooks/b.test.mjs no test ran under --test-name-pattern=alpha\n' +
     'suite: 2 files, ? tests, ? pass, ? fail, 0.2s, concurrency 6\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2109:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2109:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -385,7 +385,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2139:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2142:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2142:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -428,7 +428,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2147:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2154:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2154:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -470,7 +470,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2157:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2168:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2168:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -504,7 +504,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2700:1
   +   ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2711:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2711:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -545,7 +545,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2725:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2729:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2729:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -581,7 +581,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2737:1
   +   'Node.js v22.23.5'
   - 'left in its TMPDIR: left-behind'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2750:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2750:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -622,7 +622,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2766:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2769:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2769:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -663,7 +663,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2795:1
   
   1 !== 143
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2810:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2810:10)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
     generatedMessage: false,
@@ -703,7 +703,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2815:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2821:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2821:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -731,7 +731,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2832:1
       ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2841:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2841:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -772,7 +772,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2845:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2848:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2848:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -813,7 +813,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2853:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2865:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:2865:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

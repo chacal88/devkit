@@ -19,8 +19,8 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:607:1
 ✖ commit-trailer-block AC-9 T11 the commit skill and the flow page state the separation (3.091354ms)
   AssertionError [ERR_ASSERTION]: the skill: the message's last paragraph, after a blank line
-      at includesAll (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:610:3)
+      at includesAll (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:610:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

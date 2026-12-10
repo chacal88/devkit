@@ -101,7 +101,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:438:3
   -   reason: 'devkit roadmap: this scheduled task runs in /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-TeJRRi/Other Project/src, not in the project its prompt names (/private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-TeJRRi/Main Repo); delete it in the app and type /devkit roadmap in a session of /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-TeJRRi/Main Repo'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:444:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:444:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -124,7 +124,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:451:3
   -   reason: 'devkit roadmap: this scheduled task runs in /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-pGZ5N1, not in the project its prompt names (/private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-pGZ5N1/Main Repo); delete it in the app and type /devkit roadmap in a session of /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-pGZ5N1/Main Repo'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:455:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:455:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -139,7 +139,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:451:3
 test at plugins/openspec/hooks/tick-gate.test.mjs:482:3
 ✖ tick-gate folder-mismatch AC-5 hook (envelope): DEVKIT_HOOK_LOG gets one block line with why folder-mismatch per refused firing and none for a silent one (142.367625ms)
   AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: null
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:488:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:488:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -162,7 +162,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:438:3
   -   reason: 'devkit roadmap: this scheduled task runs in /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-wzlgoe/Other Project/src, not in the project its prompt names (/private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-wzlgoe/Main Repo); delete it in the app and type /devkit roadmap in a session of /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-wzlgoe/Main Repo'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:444:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:444:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -185,7 +185,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:451:3
   -   reason: 'devkit roadmap: this scheduled task runs in /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-zu8gwz, not in the project its prompt names (/private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-zu8gwz/Main Repo); delete it in the app and type /devkit roadmap in a session of /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-zu8gwz/Main Repo'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:455:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:455:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -200,7 +200,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:451:3
 test at plugins/openspec/hooks/tick-gate.test.mjs:482:3
 ✖ tick-gate folder-mismatch AC-5 hook (real firing): DEVKIT_HOOK_LOG gets one block line with why folder-mismatch per refused firing and none for a silent one (155.044209ms)
   AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: null
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:488:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:488:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -223,7 +223,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:438:3
   -   reason: 'devkit roadmap: this scheduled task runs in /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-qSSl7v/Other Project/src, not in the project its prompt names (/private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-qSSl7v/Main Repo); delete it in the app and type /devkit roadmap in a session of /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-qSSl7v/Main Repo'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:444:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:444:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -246,7 +246,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:451:3
   -   reason: 'devkit roadmap: this scheduled task runs in /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-1NApi3, not in the project its prompt names (/private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-1NApi3/Main Repo); delete it in the app and type /devkit roadmap in a session of /private/var/tmp/devkit-suite/devkit-suite-aqME5C/74/devkit-tickgate-1NApi3/Main Repo'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:455:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:455:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -261,7 +261,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:451:3
 test at plugins/openspec/hooks/tick-gate.test.mjs:482:3
 ✖ tick-gate folder-mismatch AC-5 hook (stored prompt): DEVKIT_HOOK_LOG gets one block line with why folder-mismatch per refused firing and none for a silent one (150.051875ms)
   AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: null
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:488:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:488:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -296,7 +296,7 @@ test at plugins/openspec/hooks/tick-gate.test.mjs:501:1
   -   }
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:507:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/tick-firing-in-another-folder/plugins/openspec/hooks/tick-gate.test.mjs:507:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

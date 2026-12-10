@@ -19,8 +19,8 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:575:1
 ✖ commit-trailer-block AC-7 T8 the message file is checked with interpret-trailers before git commit -F, and a miss is fixed in the message (3.057129ms)
   AssertionError [ERR_ASSERTION]: step 3: Run `git interpret-trailers --parse --no-divider <file>`.
-      at includesAll (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:577:3)
+      at includesAll (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-block/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:577:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

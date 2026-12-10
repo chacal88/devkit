@@ -33,7 +33,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3325:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3328:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3328:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -53,7 +53,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3345:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3348:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3348:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -74,7 +74,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3358:1
   
   ''
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3362:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3362:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -96,7 +96,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3371:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3374:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3374:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -117,7 +117,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3402:1
   
   ''
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3406:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3406:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -139,7 +139,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3411:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3414:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3414:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -164,7 +164,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3423:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3426:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3426:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -186,7 +186,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3440:1
     files no approved proposal names: src/a.ts
   fail: openspec/changes/archive/2026-11-09-x/retro.md is missing or has no "## Proposed updates"; files no approved proposal names: src/a.ts
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3444:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:3444:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

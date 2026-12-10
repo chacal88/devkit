@@ -1011,7 +1011,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1572:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1576:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1576:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1053,7 +1053,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1815:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1818:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1818:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1125,7 +1125,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1826:1
     'FAIL 0.5s plugins/openspec/hooks/b.test.mjs no test ran under --test-name-pattern=alpha\n' +
     'suite: 2 files, ? tests, ? pass, ? fail, 1.0s, concurrency 6\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1831:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1831:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1173,7 +1173,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1861:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1864:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1864:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1216,7 +1216,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1869:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1876:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1876:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1258,7 +1258,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1879:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1890:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:1890:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1292,7 +1292,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2342:1
   +   ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2353:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2353:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1335,7 +1335,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2367:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2371:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2371:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1373,7 +1373,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2379:1
   +   'Node.js v26.13.1'
   - 'left in its TMPDIR: left-behind'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2392:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2392:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1416,7 +1416,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2408:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2411:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2411:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1459,7 +1459,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2437:1
   
   1 !== 143
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2452:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2452:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -1501,7 +1501,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2457:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2463:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/test-suite.test.mjs:2463:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -3180,7 +3180,7 @@ test at plugins/openspec/hooks/delivery-train-depart.test.mjs:871:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/delivery-train-depart.test.mjs:875:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/delivery-train-depart.test.mjs:875:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

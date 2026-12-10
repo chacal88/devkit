@@ -86,7 +86,7 @@ if (d) { try { fs.appendFileSync(d + '/node.log', (process.argv[1] || '-') + '\n
 #!/bin/bash
 # run-one.sh <test file>: runs one suite file alone with the counting shims.
 f="$1"; n=$(basename "$f" .test.mjs); out=/var/tmp/devkit-fast-suite/profile/$n; rm -rf "$out"; mkdir -p "$out/tmp"; : > "$out/git.log"; : > "$out/node.log"
-cd /Users/kauesantos/Documents/devkit/.claude/worktrees/fast-suite
+cd $HOME/Documents/devkit/.claude/worktrees/fast-suite
 up=$(uptime)
 DEVKIT_PROFILE_DIR="$out" PATH="/var/tmp/devkit-fast-suite/profile/shim:$PATH" NODE_OPTIONS="--require /var/tmp/devkit-fast-suite/profile/count.cjs" TMPDIR="$out/tmp" \
   node scripts/test-suite.mjs "$f" --concurrency=1 > "$out/run.txt" 2>&1

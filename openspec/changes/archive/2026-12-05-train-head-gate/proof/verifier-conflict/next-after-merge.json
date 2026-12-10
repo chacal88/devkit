@@ -16,7 +16,7 @@ devkit-run: scratch-conflict
   "detail": {
     "command": [
       "node",
-      "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/change-loop.mjs",
+      "$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/change-loop.mjs",
       "merge-check",
       "scratch-conflict",
       "--lang",

@@ -22,7 +22,7 @@ Commit: 2c03a57d0ca76a52ce2f3def8cc55afeb24e9747
 
 The simulated train head step did not complete, so the table has no `train head` row.
 
-- Command: `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-fetch/proof/train-head.txt`, run from the change's checkout.
+- Command: `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-fetch/proof/train-head.txt`, run from the change's checkout.
 - Result: `error`, exit 3.
 - Error: `git fetch origin main failed: fatal: '/private/tmp/thg-v-fetch/missing.git' does not appear to be a git repository`.
 - Cause: the `origin` remote points to a repository that doesn't exist, so the step can't fetch the base.

@@ -24,7 +24,7 @@ start plugins/openspec/hooks/release-note.test.mjs
 test at plugins/openspec/hooks/release-note.test.mjs:1088:1
 ✖ guard-adrs-line-pin-order AC-2 AC-3: the AC-14 pin finds the linked pair by name, with a record between them and one at the end, and a broken link stays red (7.331171ms)
   AssertionError [ERR_ASSERTION]: a record between the pair and one at the end
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/release-note.test.mjs:1096:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/release-note.test.mjs:1096:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

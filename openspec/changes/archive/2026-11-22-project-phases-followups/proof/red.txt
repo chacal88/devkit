@@ -28,8 +28,8 @@ test at plugins/openspec/hooks/project-loop.test.mjs:448:1
   
   0 !== 1
   
-      at failsWith (file:///home/kaue/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:301:12)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:451:3)
+      at failsWith (file://$HOME/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:301:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:451:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/project-loop.test.mjs:457:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:461:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:461:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -80,7 +80,7 @@ test at plugins/openspec/hooks/project-loop.test.mjs:1094:1
   -   'review'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:1100:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:1100:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -103,7 +103,7 @@ test at plugins/openspec/hooks/project-loop.test.mjs:1403:1
   
   0 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:1409:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-phases-followups/plugins/openspec/hooks/project-loop.test.mjs:1409:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

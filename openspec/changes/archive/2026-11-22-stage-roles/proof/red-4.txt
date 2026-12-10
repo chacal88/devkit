@@ -17,7 +17,7 @@
 test at plugins/openspec/hooks/change-loop.test.mjs:3148:1
 ✖ stage-roles docs: the design page marks stages 3, 4, 9, 10 and 11 of its table built in round 16 (12.382011ms)
   AssertionError [ERR_ASSERTION]: row 3 says built, round 16
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3153:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3153:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -40,7 +40,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3159:1
     'and 20.\n' +
     '\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3164:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3164:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -57,10 +57,10 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3159:1
 
 test at plugins/openspec/hooks/change-loop.test.mjs:3170:1
 ✖ stage-roles docs: ADR 0014 has its headings, its status and the owner's approval of the plan (0.266057ms)
-  Error: ENOENT: no such file or directory, open '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/docs/adr/0014-stage-roles-write-their-own-files.md'
+  Error: ENOENT: no such file or directory, open '$HOME/repos/devkit/.claude/worktrees/stage-roles/docs/adr/0014-stage-roles-write-their-own-files.md'
       at readFileSync (node:fs:624:20)
-      at readRepo (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2179:28)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3171:15)
+      at readRepo (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:2179:28)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3171:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -70,13 +70,13 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3170:1
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/stage-roles/docs/adr/0014-stage-roles-write-their-own-files.md'
+    path: '$HOME/repos/devkit/.claude/worktrees/stage-roles/docs/adr/0014-stage-roles-write-their-own-files.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:3186:1
 ✖ stage-roles docs: ADR 0010 and ADR 0011 name ADR 0014 in a header line and a dated Note (0.304976ms)
   AssertionError [ERR_ASSERTION]: 0010-openspec-as-the-harness.md has the Amended by line in its header
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3190:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3190:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -94,7 +94,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3186:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3201:1
 ✖ stage-roles docs: the roadmap line of stage-roles keeps its text, and every carried item moved to coordinator-loop-fixes (5.419174ms)
   AssertionError [ERR_ASSERTION]: both lines exist
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3209:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-roles/plugins/openspec/hooks/change-loop.test.mjs:3209:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

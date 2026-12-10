@@ -15,7 +15,7 @@ start plugins/openspec/hooks/deliver-check-records.test.mjs
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:657:1
 ✖ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (11.931568ms)
   AssertionError [ERR_ASSERTION]: .compozy/agents/change-planner/AGENT.md names the cross-check
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:667:46)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:667:46)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

@@ -33,19 +33,19 @@ ls: /private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone/.git/de
 + set +x
 ## clone: an unrelated rule (git push --force origin main)
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
 # exit 2
 ## clone: the unrelated segment and the train head in one command
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main && gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main && gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
 # exit 2
 ## train/3 worktree: the train head with a record, to show the verdict waits for the import
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.4he11U/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: 
 # exit 0
@@ -83,19 +83,19 @@ ls: /private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone/.git/de
 + set +x
 ## clone: an unrelated rule (git push --force origin main)
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
 # exit 2
 ## clone: the unrelated segment and the train head in one command
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main && gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/clone","tool_name":"Bash","tool_input":{"command":"git push --force origin main && gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
 # exit 2
 ## train/3 worktree: the train head with a record, to show the verdict waits for the import
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.al8AxL/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: 
 # exit 0

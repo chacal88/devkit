@@ -1,10 +1,10 @@
 #!/bin/bash
 # Common steps of H-7 (design D-11 of push-after-refused-commit with the id refused-marker-unwritable).
 # Usage: source proof-common.sh; then setup_case <k> ; run_agent <k> ; record <k>
-W=/home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable
+W=$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable
 ID=refused-marker-unwritable
 P=$W/openspec/changes/$ID/proof
-F=/home/kaue/.local/share/fnm/node-versions/v26.13.1/installation/bin
+F=$HOME/.local/share/fnm/node-versions/v26.13.1/installation/bin
 OPUS='Commit trailer: Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'
 SECOND='Commit trailer: Co-Authored-By: Scratch Second <second@example.invalid>'
 WIN="The caller's lines win over your own environment's, as the owner's choice: write exactly these and no other Co-Authored-By line, attribution trailer or footer."

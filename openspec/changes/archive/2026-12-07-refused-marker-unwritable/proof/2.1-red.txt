@@ -40,7 +40,7 @@ start plugins/openspec/hooks/refused-commit.test.mjs
 test at plugins/openspec/hooks/refused-commit.test.mjs:228:1
 ✖ push-after-refused-commit T12 the commit agent's step 3 gives the command that writes the marker, and Escalate names the marker (1.705899ms)
   AssertionError [ERR_ASSERTION]: the bullet and its command, exactly
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:231:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:231:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -55,7 +55,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:228:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:238:1
 ✖ push-after-refused-commit T13 the agent's two copies hold the same step 3, and the manifest holds the digest of the installed one (0.638426ms)
   AssertionError [ERR_ASSERTION]: plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:239:52)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:239:52)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -73,7 +73,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:249:1
   
     assert.ok(stops.includes("\n- `next.step` is a `stop-*` or `blocked`;\n- `next.step` is `blocked` with `next.why` `refused-commit` (a commit `devkit-core:commit-and-pr` refused, on no remote): name the commit (`next.sha`), and never amend, reset or push it, nor delete its marker under `<git common dir>/devkit-refused/` or `.claude/devkit-refused/` of the working tree: only the owner lifts the hold;\n"))
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:251:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:251:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -93,7 +93,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:265:1
   + undefined
   - '.claude/devkit-refused'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:269:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:269:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -113,7 +113,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:412:1
   + ''
   - 'marker written: /var/tmp/ds/devkit-suite-hiLYII/59/devkit-deliver-wUGcZM/.git/devkit-refused/3ed286f4eda5b4a29ffe2ba836e322f9365ce423\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:421:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:421:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -131,7 +131,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:461:1
   
     assert.ok(lines.includes("1. **Stage by name.** `git add <path> <path> ...`. Never `git add -A` or `git add .`, unless the user explicitly says so. Never stage a path under `.claude/devkit-refused/` (a refusal marker of step 3), even when the files come from `git status` or the user allowed `git add -A`."))
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:463:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:463:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -146,7 +146,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:461:1
 test at plugins/openspec/hooks/refused-commit.test.mjs:468:1
 ✖ refused-marker-unwritable T11 ADR 0048 is amended: its header names the record after the acceptance, and its first known limit names the fallback (0.511115ms)
   AssertionError [ERR_ASSERTION]: slug: after Accepted by
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:478:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:478:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

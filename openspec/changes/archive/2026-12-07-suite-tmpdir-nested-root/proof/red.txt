@@ -23,7 +23,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:855:1
   
   undefined !== 16
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:856:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:856:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -38,7 +38,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:855:1
 test at plugins/openspec/hooks/test-suite.test.mjs:868:1
 ✖ suite-tmpdir-nested-root AC-1 T-2 12 bytes fit, 13 do not, a non-ASCII byte counts (4.214604ms)
   TypeError: suiteScript.nestedRunRootFits is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:870:30)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:870:30)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -46,7 +46,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:868:1
 test at plugins/openspec/hooks/test-suite.test.mjs:879:1
 ✖ suite-tmpdir-nested-root AC-2 T-3 the line is one line naming the folder, its bytes, the limit and shorten TMPDIR, only for a long folder with a nesting file (0.672651ms)
   TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:880:21)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:880:21)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -84,7 +84,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:898:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:907:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:907:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -99,7 +99,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:898:1
 test at plugins/openspec/hooks/test-suite.test.mjs:918:1
 ✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line (2.447861ms)
   TypeError: suiteScript.nestedTmpLimit is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:922:47)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/suite-tmpdir-nested-root/plugins/openspec/hooks/test-suite.test.mjs:922:47)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)

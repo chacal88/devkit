@@ -32,7 +32,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1190:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1191:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1191:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1194:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1195:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1195:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -68,7 +68,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1202:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1203:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1203:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -86,7 +86,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1226:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1228:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1228:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -104,7 +104,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1238:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1240:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1240:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -119,9 +119,9 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1238:1
 test at plugins/openspec/hooks/delivery-train-after.test.mjs:1252:1
 ✖ delivery-train citations either-rewrite T11: landed is a function read at most once and only where a line needs it (1.083901ms)
   TypeError [Error]: landed is not iterable
-      at Module.citationLinesNumbered (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/deliver-check.mjs:2617:50)
-      at notCalled (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1256:13)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1263:3)
+      at Module.citationLinesNumbered (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/deliver-check.mjs:2617:50)
+      at notCalled (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1256:13)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1263:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -132,7 +132,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1289:1
   
   10 !== 7
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1295:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1295:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -154,7 +154,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:1303:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1322:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/openspec/hooks/delivery-train-after.test.mjs:1322:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

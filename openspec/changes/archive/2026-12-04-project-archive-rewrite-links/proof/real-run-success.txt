@@ -1,7 +1,7 @@
 scratch folders: /var/tmp/devkit-loop-004IrJ /var/tmp/devkit-loop-origin-CI04sz
 record-review exit: 0
 openspec: 2.0.0   git: git version 2.53.0
-$ node /home/kaue/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/openspec/hooks/project-loop.mjs archive billing --lang en   (cwd /var/tmp/devkit-loop-004IrJ/.claude/worktrees/billing)
+$ node $HOME/repos/devkit/.claude/worktrees/project-archive-rewrite-links/plugins/openspec/hooks/project-loop.mjs archive billing --lang en   (cwd /var/tmp/devkit-loop-004IrJ/.claude/worktrees/billing)
 exit code: 0
 --- stdout ---
 {

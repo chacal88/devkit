@@ -135,7 +135,7 @@ test at plugins/openspec/hooks/deliver-check-cli.test.mjs:1228:1
   + 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)'
   - 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1232:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1232:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -155,7 +155,7 @@ test at plugins/openspec/hooks/deliver-check-cli.test.mjs:1236:1
   + 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)'
   - 'fail: this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1240:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1240:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -175,7 +175,7 @@ test at plugins/openspec/hooks/deliver-check-cli.test.mjs:1268:1
   + 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md)'
   - 'this PR delivers no change: later, next hold only a plan (no ticked task in tasks.md); these plan-only changes are open lines of a roadmap (roadmap seeds); a pull request of seeds alone is refused: add them to the pull request of a change that delivers'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1276:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/setup-pr-plan-only-seeds/plugins/openspec/hooks/deliver-check-cli.test.mjs:1276:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

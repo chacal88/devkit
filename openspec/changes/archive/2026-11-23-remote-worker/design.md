@@ -43,7 +43,7 @@ the owner; the design of `roadmap-coordinator-followups`, Context, for the tool 
 - The session-start tool `mcp__ccd_session__start_session` takes `target: "ssh"` and `host` (the app's
   SSH connection name), besides the fields ADR 0014's run uses. A session it starts this way runs on
   that machine, nested under the starting session. The Mac's coordinating session started this
-  planning session that way, on the connection `avel`, folder `/home/kaue/repos/devkit`.
+  planning session that way, on the connection `avel`, folder `$HOME/repos/devkit`.
 - `SendMessage` with `to` set to a session's `local_…` id reaches a started session, a remote one
   included: the Mac's coordinating session reached this session by message.
 - `mcp__ccd_session_mgmt__list_sessions` with `{ "linked": true }` lists the sessions this session
@@ -495,7 +495,7 @@ the table checks both languages carry the same keys):
 | `waiting-place` | `{id} waits for a free place on {machine} ({taken} of {places} taken): it goes on when one frees, and the roadmap session tells it.` | `{id} espera um lugar livre em {machine} ({taken} de {places} ocupados): segue quando um liberar, e a sessão do roadmap avisa.` |
 | `blocked-why.no-place` | `it waits for a free place on {machine} ({taken} of {places} taken)` | `espera um lugar livre em {machine} ({taken} de {places} ocupados)` |
 | `blocked-why.cannot-check-out` | `its folder could not be made on {machine} ({error})` | `a pasta dela não pôde ser criada em {machine} ({error})` |
-| `machines-unreadable` | `The machines setting is not a list I can read. Write it as [{"host": "avel", "folder": "/home/me/repo", "places": 2}]. Nothing was started.` | `A configuração de máquinas não é uma lista que eu consiga ler. Escreva assim: [{"host": "avel", "folder": "/home/eu/repo", "places": 2}]. Nada foi iniciado.` |
+| `machines-unreadable` | `The machines setting is not a list I can read. Write it as [{"host": "avel", "folder": "$HOME/repo", "places": 2}]. Nothing was started.` | `A configuração de máquinas não é uma lista que eu consiga ler. Escreva assim: [{"host": "avel", "folder": "$HOME/repo", "places": 2}]. Nada foi iniciado.` |
 | `machine-incomplete` | `The machine {entry} in the machines setting has no valid {field}. Nothing was started.` | `A máquina {entry} na configuração de máquinas não tem {field} válido. Nada foi iniciado.` |
 | `machine-duplicate` | `The machine {entry} appears twice in the machines setting. Nothing was started.` | `A máquina {entry} aparece duas vezes na configuração de máquinas. Nada foi iniciado.` |
 | `checkout-failed` | `I could not make the folder of {id} on {machine}: {error}.` | `Não consegui criar a pasta de {id} em {machine}: {error}.` |

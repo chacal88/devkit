@@ -3,7 +3,7 @@
     result: is_error=False result='ok'
 [PASS] probe: init lists devkit-core under W/plugins/core
     command: python3 json parse of init event plugins
-    result: [{'name': 'devkit-core', 'path': '/home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/core', 'source': 'devkit-core@inline', 'version': '0.20.3'}]
+    result: [{'name': 'devkit-core', 'path': '$HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/core', 'source': 'devkit-core@inline', 'version': '0.20.3'}]
 [PASS] probe: init lists agent devkit-core:commit-and-pr
     command: python3 json parse of init event agents
     result: True

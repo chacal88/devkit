@@ -27,7 +27,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:361:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:368:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:368:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -46,7 +46,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:376:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:382:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:382:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -65,7 +65,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:388:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:397:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:397:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -84,7 +84,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:403:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:407:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:407:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -103,7 +103,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:412:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:418:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:418:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -122,7 +122,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:423:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:428:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:428:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -140,7 +140,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:453:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:459:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:459:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -158,7 +158,7 @@ test at plugins/compozy/kit/scripts/gen-agents.test.mjs:477:1
   
   '21 CompozyOS agents are up to date\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:480:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest/plugins/compozy/kit/scripts/gen-agents.test.mjs:480:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

@@ -6,7 +6,7 @@ Both clones run on this one host, so both claim as that machine name; the git id
 Every project is a throwaway under /var/tmp/devkit-project-slice-claim/proof-*-r2: a bare origin.git, a main checkout (clone alpha) and clone-bravo.
 
 =================== CASE 1: open of a slice with an origin leaves the claim on origin (AC-1, AC-2) ===================
-$ (A, in proof-claim-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
+$ (A, in proof-claim-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
 {
   "version": 1,
   "slice": "billing",
@@ -55,7 +55,7 @@ billing
 [exit 0]
 
 =================== CASE 6a: status <slice> prints the Machine line under the title (AC-6) ===================
-$ (A, in proof-claim-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang en
+$ (A, in proof-claim-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang en
 Slice billing
 Machine: avell
 Business: ready (business.md does not exist yet)
@@ -64,7 +64,7 @@ Architecture: blocked
 Implementation plan: blocked
 Roadmap: blocked
 [exit 0]
-$ (A, in proof-claim-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang pt-BR
+$ (A, in proof-claim-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang pt-BR
 Fatia billing
 Máquina: avell
 Negócio: pronta (business.md ainda não existe)
@@ -84,11 +84,11 @@ worktrees: proof-claim-r2/clone-bravo
 worktree folder: []
 change folders: [archive ]
 status: []
-$ (Bv, in proof-claim-r2/clone-bravo) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
+$ (Bv, in proof-claim-r2/clone-bravo) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
 {"version":1,"error":"claimed","reply":"billing is already open on avell: I opened nothing here. Continue it there, or choose another name."}
 project-loop: claimed
 [exit 3]
-$ (Bv, in proof-claim-r2/clone-bravo) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang pt-BR
+$ (Bv, in proof-claim-r2/clone-bravo) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang pt-BR
 {"version":1,"error":"claimed","reply":"billing já está aberta em avell: não abri nada aqui. Continue lá, ou escolha outro nome."}
 project-loop: claimed
 [exit 3]
@@ -118,15 +118,15 @@ worktrees: proof-claim-r2/main proof-claim-r2/main/.claude/worktrees/billing
 worktree folder: [billing ]
 change folders: [archive ]
 status: []
-$ (A, in proof-claim-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open hand --lang en
+$ (A, in proof-claim-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open hand --lang en
 {"version":1,"error":"claimed","reply":"hand is already open on avel: I opened nothing here. Continue it there, or choose another name."}
 project-loop: claimed
 [exit 3]
-$ (A, in proof-claim-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open nomach --lang en
+$ (A, in proof-claim-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open nomach --lang en
 {"version":1,"error":"claimed-elsewhere","reply":"nomach is already open on another machine: I opened nothing here. Continue it there, or choose another name."}
 project-loop: claimed-elsewhere
 [exit 3]
-$ (A, in proof-claim-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open invoices --lang en
+$ (A, in proof-claim-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open invoices --lang en
 {"version":1,"error":"name-taken","reply":"A change named invoices already exists; I will choose another name."}
 project-loop: name-taken
 [exit 3]
@@ -188,7 +188,7 @@ worktrees: proof-reject-r2/main
 worktree folder: []
 change folders: [archive ]
 status: []
-$ (A, in proof-reject-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
+$ (A, in proof-reject-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
 {"version":1,"error":"git push failed: remote: pre-receive: creating refs/heads/billing is not allowed on this remote        \nTo /var/tmp/devkit-project-slice-claim/proof-reject-r2/origin.git\n ! [remote rejected] billing -> billing (pre-receive hook declined)\nerror: failed to push some refs to '/var/tmp/devkit-project-slice-claim/proof-reject-r2/origin.git'","reply":"I could not read that request. Type /devkit project and the name of the slice to plan, or /devkit project alone to continue."}
 project-loop: git push failed: remote: pre-receive: creating refs/heads/billing is not allowed on this remote        
 To /var/tmp/devkit-project-slice-claim/proof-reject-r2/origin.git
@@ -212,7 +212,7 @@ local refs/heads/billing:
 $ (A, in proof-noorigin-r2/main) git remote remove origin && git remote -v | wc -l
 0
 [exit 0]
-$ (A, in proof-noorigin-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
+$ (A, in proof-noorigin-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open billing --lang en
 {
   "version": 1,
   "slice": "billing",
@@ -240,7 +240,7 @@ none
 [exit 0]
 
 =================== CASE 6b: status of a slice with no machine key prints no Machine line (AC-6) ===================
-$ (A, in proof-noorigin-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang en
+$ (A, in proof-noorigin-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang en
 Slice billing
 Business: ready (business.md does not exist yet)
 Domain model: blocked
@@ -248,7 +248,7 @@ Architecture: blocked
 Implementation plan: blocked
 Roadmap: blocked
 [exit 0]
-$ (A, in proof-noorigin-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang pt-BR
+$ (A, in proof-noorigin-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs status billing --lang pt-BR
 Fatia billing
 Negócio: pronta (business.md ainda não existe)
 Modelo de domínio: bloqueada
@@ -258,7 +258,7 @@ Roadmap: bloqueada
 [exit 0]
 
 =================== CASE 7: roadmap-loop status lists no slice, claimed here or on another clone (AC-7) ===================
-$ (A, in proof-board-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open alpha --lang en
+$ (A, in proof-board-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open alpha --lang en
 {
   "version": 1,
   "slice": "alpha",
@@ -268,7 +268,7 @@ $ (A, in proof-board-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/pro
   "reply": "I opened the slice alpha in its own worktree. We start with the business: I ask one question at a time, and each phase ends with your approval."
 }
 [exit 0]
-$ (Bv, in proof-board-r2/clone-bravo) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open beta --lang en
+$ (Bv, in proof-board-r2/clone-bravo) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/project-loop.mjs open beta --lang en
 {
   "version": 1,
   "slice": "beta",
@@ -282,7 +282,7 @@ $ (A, in proof-board-r2/main) git fetch -q origin && git ls-remote origin refs/h
 7aef455eacd2aad85e2bcc5b830b413c87be6322	refs/heads/alpha
 d9b3b6f9a54f5bb6acd5be4b3fc8fc2c45d19aaa	refs/heads/beta
 [exit 0]
-$ (A, in proof-board-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 80
+$ (A, in proof-board-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 80
 Roadmap: 0 open of 1 · 1 in the queue · 0 archived
 Starts held: processor at 93% (limit 80%)
 
@@ -291,7 +291,7 @@ In the queue
 [exit 0]
 -- do the board lines name alpha or beta?
 no: neither is named
-$ (A, in proof-board-r2/main) node /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en --load-limit 80
+$ (A, in proof-board-r2/main) node $HOME/repos/devkit/.claude/worktrees/project-slice-claim/plugins/openspec/hooks/roadmap-loop.mjs status --json --lang en --load-limit 80
 {
   "version": 1,
   "machine": "avell",

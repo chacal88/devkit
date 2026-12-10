@@ -24,7 +24,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2323:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/plugins/openspec/hooks/guard.test.mjs:2332:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/split-parts-loose-ends/plugins/openspec/hooks/guard.test.mjs:2332:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {

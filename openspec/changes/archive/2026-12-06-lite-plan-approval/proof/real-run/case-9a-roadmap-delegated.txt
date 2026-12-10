@@ -1,4 +1,4 @@
-$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 80
+$ timeout 60 node $HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs helper-next --change lite-h --session T1 --lang en --load-limit 80
 {
  "kind": "end",
  "end": {
@@ -13,7 +13,7 @@ $ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/p
  },
  "icon": "📝"
 }
-$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs request --change lite-h --gate approval --file /var/tmp/lpa/draft.md --lang en --load-limit 80
+$ timeout 60 node $HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs request --change lite-h --gate approval --file /var/tmp/lpa/draft.md --lang en --load-limit 80
 {
   "version": 1,
   "change": "lite-h",
@@ -22,7 +22,7 @@ $ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/p
   "delegated": true
 }
 exit 0
-$ timeout 60 node /home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs record-delegated --change lite-h --gate approval --lang en --load-limit 80
+$ timeout 60 node $HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/roadmap-loop.mjs record-delegated --change lite-h --gate approval --lang en --load-limit 80
 exit 0
 {
   "version": 1,

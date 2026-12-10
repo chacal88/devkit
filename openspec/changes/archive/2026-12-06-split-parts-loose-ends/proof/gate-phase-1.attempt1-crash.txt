@@ -15,8 +15,8 @@ Error: ENOTEMPTY: directory not empty, rmdir '/var/tmp/devkit-suite-zofQfJ/46'
     at _rmdirSync (node:internal/fs/rimraf:261:21)
     at rimrafSync (node:internal/fs/rimraf:194:7)
     at rmSync (node:fs:1239:10)
-    at removeTree (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/scripts/test-suite.mjs:384:3)
-    at ChildProcess.finish (file:///home/kaue/repos/devkit/.claude/worktrees/split-parts-loose-ends/scripts/test-suite.mjs:546:24)
+    at removeTree (file://$HOME/repos/devkit/.claude/worktrees/split-parts-loose-ends/scripts/test-suite.mjs:384:3)
+    at ChildProcess.finish (file://$HOME/repos/devkit/.claude/worktrees/split-parts-loose-ends/scripts/test-suite.mjs:546:24)
     at ChildProcess.emit (node:events:519:28)
     at maybeClose (node:internal/child_process:1101:16)
     at ChildProcess._handle.onexit (node:internal/child_process:304:5) {

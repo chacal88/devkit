@@ -2,7 +2,7 @@
 # started 2026-11-30T03:44:55Z
 # uptime before:  0:44  up 3 days,  3:14, 1 user, load averages: 5.27 8.59 11.88
 # cmd: node scripts/test-suite.mjs --own-files
-# leaked env: CLAUDE_PLUGIN_OPTION_LOAD_LIMIT=400 DEVKIT_HOOK_LOG=/Users/kauesantos/hc-run/log/hook.jsonl CLAUDE_PLUGIN_OPTION_MACHINES=[] DEVKIT_STATE_DIR=/Users/kauesantos/hc-run/state5 DEVKIT_CLAIM_STALE_MS=120000 CLAUDE_PLUGIN_OPTION_LANGUAGE=pt-BR 
+# leaked env: CLAUDE_PLUGIN_OPTION_LOAD_LIMIT=400 DEVKIT_HOOK_LOG=$HOME/hc-run/log/hook.jsonl CLAUDE_PLUGIN_OPTION_MACHINES=[] DEVKIT_STATE_DIR=$HOME/hc-run/state5 DEVKIT_CLAIM_STALE_MS=120000 CLAUDE_PLUGIN_OPTION_LANGUAGE=pt-BR 
 selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/skills/devkit-session/SKILL.md
 start plugins/openspec/hooks/change-loop-compozy.test.mjs
 start plugins/openspec/hooks/flow-check.test.mjs

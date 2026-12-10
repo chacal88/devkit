@@ -20,4 +20,4 @@ d31bf8bff472d072955b9ee731d984dd7ca22674
 ## git status --short
 ?? openspec/changes/release-merge-conflict/proof/live-merge-main.txt
 ## merge in progress
-ls: /Users/kauesantos/Documents/devkit/.git/worktrees/release-merge-conflict/MERGE_HEAD: No such file or directory
+ls: $HOME/Documents/devkit/.git/worktrees/release-merge-conflict/MERGE_HEAD: No such file or directory

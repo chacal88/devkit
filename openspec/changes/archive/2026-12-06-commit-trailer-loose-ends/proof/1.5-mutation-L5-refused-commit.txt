@@ -32,7 +32,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:216:1
   
     assert.ok(section(text, 'Escalate').includes(ESCALATE))
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/refused-commit.test.mjs:223:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/refused-commit.test.mjs:223:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

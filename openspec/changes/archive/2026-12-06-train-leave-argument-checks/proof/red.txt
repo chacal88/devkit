@@ -139,7 +139,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:393:1
       }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-leave-argument-checks/plugins/openspec/hooks/delivery-train-after.test.mjs:410:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-leave-argument-checks/plugins/openspec/hooks/delivery-train-after.test.mjs:410:16)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -170,7 +170,7 @@ test at plugins/openspec/hooks/delivery-train-after.test.mjs:423:1
       }
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-leave-argument-checks/plugins/openspec/hooks/delivery-train-after.test.mjs:431:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-leave-argument-checks/plugins/openspec/hooks/delivery-train-after.test.mjs:431:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

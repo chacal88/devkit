@@ -22,7 +22,7 @@ Commit: b8b286392f43796ee6b73c360969662cde710852
 ### Defect
 
 - What: the train-head step ended with `result: error`, exit 3. It could not simulate the train head.
-- Where: the command `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-fetch/proof/train-head.txt`, run from the change's checkout.
+- Where: the command `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-fetch/proof/train-head.txt`, run from the change's checkout.
 - Why: its `git fetch origin main` failed because the `origin` remote points to `/private/tmp/thg-v-fetch/missing.git`, which is not a git repository.
 - Reproduce: run the command above in `/private/tmp/thg-v-fetch/scratch-fetch`.
 - No `proof/train-head.txt` was produced. I did not fetch or change the remote, as instructed.

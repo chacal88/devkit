@@ -28,7 +28,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:4230:1
   + 'new'
   - 'setting-unknown'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/change-loop.test.mjs:4238:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/change-loop.test.mjs:4238:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -48,7 +48,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:28:1
   + undefined
   - 'package.json'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:29:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:29:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -63,8 +63,8 @@ test at plugins/openspec/hooks/release-tags.test.mjs:28:1
 test at plugins/openspec/hooks/release-tags.test.mjs:36:1
 ✖ release-tags 1: no release_tag, or an empty one, is unset (0.658689ms)
   TypeError [Error]: guard.releaseTagSetting is not a function
-      at settingOf (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:40:20)
+      at settingOf (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:40:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -72,8 +72,8 @@ test at plugins/openspec/hooks/release-tags.test.mjs:36:1
 test at plugins/openspec/hooks/release-tags.test.mjs:46:1
 ✖ release-tags 1: a release_tag nested under delivery is ignored (neg) (0.405302ms)
   TypeError [Error]: guard.releaseTagSetting is not a function
-      at settingOf (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:49:20)
+      at settingOf (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:49:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -81,7 +81,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:46:1
 test at plugins/openspec/hooks/release-tags.test.mjs:52:1
 ✖ release-tags 1: a release_tag followed by indented lines is unset and its nested lines are skipped (0.629552ms)
   AssertionError [ERR_ASSERTION]: the block names the key, unset
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:55:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:55:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -101,7 +101,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:59:1
   + undefined
   - 'package.json'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:60:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:60:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -116,8 +116,8 @@ test at plugins/openspec/hooks/release-tags.test.mjs:59:1
 test at plugins/openspec/hooks/release-tags.test.mjs:64:1
 ✖ release-tags 1: a path from the repository root to a JSON file is the file (0.362327ms)
   TypeError [Error]: guard.releaseTagSetting is not a function
-      at settingOf (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:66:22)
+      at settingOf (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:66:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -125,8 +125,8 @@ test at plugins/openspec/hooks/release-tags.test.mjs:64:1
 test at plugins/openspec/hooks/release-tags.test.mjs:70:1
 ✖ release-tags 1: every form that is not such a path is a problem (0.44533ms)
   TypeError [Error]: guard.releaseTagSetting is not a function
-      at settingOf (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:73:22)
+      at settingOf (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:16:35)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:73:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -143,7 +143,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:80:1
       unknown: []
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:81:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:81:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -169,7 +169,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:91:1
   -   }
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:93:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:93:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

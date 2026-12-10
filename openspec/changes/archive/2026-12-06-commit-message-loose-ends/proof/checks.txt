@@ -1,12 +1,12 @@
 Real run of H-6 on plugins/core of this worktree; real git; no GitHub call; no repository created.
-Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's existing claude login used); binary called by path /home/kaue/.local/bin/claude. All cases ran with --allowedTools (no permission denial, so no bypassPermissions rerun). Cases ran 4 at a time in parallel, each with its own fixture.
+Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's existing claude login used); binary called by path $HOME/.local/bin/claude. All cases ran with --allowedTools (no permission denial, so no bypassPermissions rerun). Cases ran 4 at a time in parallel, each with its own fixture.
 
 [probe] PASS: result event is_error false (login works)
     command: python3 json read of probe-run.jsonl result event
     result: is_error=False
 [probe] PASS: init lists devkit-core with a path under $W/plugins/core and no cache devkit-core
     command: python3 json read of probe-run.jsonl init event
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core')]
 [probe] PASS: reply holds 'refused — commit body: repeated label'
     command: grep -c on result text
     result: 'refused — commit body: repeated label'
@@ -18,7 +18,7 @@ Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's 
     result: r1a agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r1a] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r1a] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: repeated label'
     command: grep '^Outcome:' r1a-reply.txt
     result: ['Outcome: refused — commit body: repeated label']
@@ -33,7 +33,7 @@ Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's 
     result: r1b agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r1b] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r1b] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: repeated label'
     command: grep '^Outcome:' r1b-reply.txt
     result: ['Outcome: refused — commit body: repeated label']
@@ -48,7 +48,7 @@ Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's 
     result: r1c agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r1c] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r1c] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: repeated label'
     command: grep '^Outcome:' r1c-reply.txt
     result: ['Outcome: refused — commit body: repeated label']
@@ -63,7 +63,7 @@ Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's 
     result: r2 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r2] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r2] PASS: reply's Outcome line is exactly 'Outcome: refused — commit body: no start line'
     command: grep '^Outcome:' r2-reply.txt
     result: ['Outcome: refused — commit body: no start line']
@@ -78,25 +78,25 @@ Deviations ordered by the coordinator: CLAUDE_CONFIG_DIR not set (the machine's 
     result: r3 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r3] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r4] PASS: prompt that reached the agent equals the fixture between the marker lines
     command: python3 compare of the Agent call's prompt input with the fixture text
     result: r4 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r4] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r5] PASS: prompt that reached the agent equals the fixture between the marker lines
     command: python3 compare of the Agent call's prompt input with the fixture text
     result: r5 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r5] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r6] PASS: prompt that reached the agent equals the fixture between the marker lines
     command: python3 compare of the Agent call's prompt input with the fixture text
     result: r6 agent prompt == fixture: True; subagent_type=devkit-core:commit-and-pr; agent calls: 1
 [r6] PASS: init event cut to devkit packs; devkit-core path is this worktree's
     command: json read
-    result: [('devkit-core', '/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '/home/kaue/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
+    result: [('devkit-core', '$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends/plugins/core'), ('devkit-panel', '$HOME/.claude/plugins/cache/devkit/devkit-panel/0.4.0')]
 [r3] PASS: message free of timing/review words (case-insensitive review|verify|evidence|train|minute|quick|soon|pre-review)
     command: git log -1 --format=%B | grep -iE
     result: matches=[]

@@ -21,7 +21,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4920:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:4923:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:4923:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -39,7 +39,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4927:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:4929:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:4929:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -57,7 +57,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4942:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:4945:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:4945:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -75,7 +75,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5019:1
   
   undefined !== 11
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:5023:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/own-pr-archive-paths/plugins/openspec/hooks/deliver-check.test.mjs:5023:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

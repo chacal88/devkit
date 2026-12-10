@@ -407,7 +407,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1571:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1575:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1575:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -449,7 +449,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1814:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1817:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1817:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -521,7 +521,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1825:1
     'FAIL 1.1s plugins/openspec/hooks/b.test.mjs no test ran under --test-name-pattern=alpha\n' +
     'suite: 2 files, ? tests, ? pass, ? fail, 1.7s, concurrency 6\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1830:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1830:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -569,7 +569,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1860:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1863:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1863:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -612,7 +612,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1868:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1875:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1875:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -654,7 +654,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1878:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1889:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:1889:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -688,7 +688,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2341:1
   +   ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2352:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2352:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -731,7 +731,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2366:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2370:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2370:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -769,7 +769,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2378:1
   +   'Node.js v22.23.5'
   - 'left in its TMPDIR: left-behind'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2391:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2391:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -812,7 +812,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2407:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2410:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2410:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -855,7 +855,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2436:1
   
   1 !== 143
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2451:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2451:10)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
     generatedMessage: false,
@@ -897,7 +897,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2456:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2462:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/guard-adrs-line-pin-order/plugins/openspec/hooks/test-suite.test.mjs:2462:12)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

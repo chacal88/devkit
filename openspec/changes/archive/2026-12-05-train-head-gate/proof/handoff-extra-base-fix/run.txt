@@ -1,5 +1,5 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git status --short && git log --oneline -5 && cat openspec/changes/scratch-red/proof/train-head.txt && cat pin.test.mjs && cat openspec/changes/scratch-red/tasks.md && ls
 tool Bash: cat openspec/changes/scratch-red/evidence.md; find docs openspec -type f | grep -v node_modules; git diff main --stat; git log --oneline main -3; git branch -a; node pin.test.mjs; echo $?; cat package.json
 tool Bash: cat openspec/changes/scratch-red/evidence.md; find docs openspec -type f; git diff main --stat; git log --oneline origin/main -3; git branch -a; node pin.test.mjs; echo "exit $?"; cat package.json

@@ -9,7 +9,7 @@ Script: `devkit-lite` (no `design.md`: the how is below, H-1 to H-8).
 
 ## Working rules
 
-- Work only in this change's worktree, `/home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable`,
+- Work only in this change's worktree, `$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable`,
   on branch `refused-marker-unwritable`, with absolute paths. The implementer makes no design choice:
   every name, text and test is fixed below; a case the plan does not settle stops the task and goes to
   the coordinator.
@@ -138,7 +138,7 @@ Why the fallback cannot be staged or committed, and why no ignore rule is added:
 
 **H-4 The generated copies**, written only by their generators: `node plugins/compozy/kit/scripts/gen-agents.mjs`
 writes `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md`;
-`node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable`
+`node plugins/compozy/kit/scripts/install-kit.mjs $HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable`
 writes `.compozy/agents/commit-and-pr/AGENT.md` and rewrites `.compozy/kit-manifest.json`. A manifest
 line the installer changes beyond the agent's digest (its `"pack"` line) is its record of its input,
 not a release version; no task edits it by hand.

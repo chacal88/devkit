@@ -1,8 +1,8 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git rev-parse HEAD && git status --short && ls openspec/changes/scratch-conflict && cat openspec/changes/scratch-conflict/tasks.md openspec/changes/scratch-conflict/proposal.md && cat openspec/changes/scratch-conflict/evidence.md 2>/dev/null | head -5; git show origin/main:openspec/config.yaml 2>&1 
-tool Bash: mkdir -p openspec/changes/scratch-conflict/proof && node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt; echo "exit=$?"; grep -n "branch line" shared.txt; cat shared.txt
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt
+tool Bash: mkdir -p openspec/changes/scratch-conflict/proof && node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt; echo "exit=$?"; grep -n "branch line" shared.txt; cat shared.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt
 tool Bash: cat shared.txt
 tool Read: /private/tmp/claude-501/-private-tmp-thg-x-conflict-ship-scratch-conflict/0ca477f1-ffcb-4c4f-ae0d-626afb473b58/tasks/b1y5ixe32.output
 tool Write: /private/tmp/thg-x-conflict-ship/scratch-conflict/openspec/changes/scratch-conflict/evidence.md
@@ -17,4 +17,4 @@ Gates: `tasks.md` names no gate command. The only gate row is `train head`, `nod
 Outcome: defect-found — the branch conflicts with `main` on `shared.txt`. It needs a rebase and a reconciliation of that file.
 
 I didn't commit `evidence.md` and I didn't post a PR comment.
-permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_013Bi4V3cfw2y12pnb5jPBjU', 'tool_input': {'command': 'mkdir -p openspec/changes/scratch-conflict/proof && node /Users/kauesantos/Documents/devkit/.claude/wo"]
+permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_013Bi4V3cfw2y12pnb5jPBjU', 'tool_input': {'command': 'mkdir -p openspec/changes/scratch-conflict/proof && node $HOME/Documents/devkit/.claude/wo"]

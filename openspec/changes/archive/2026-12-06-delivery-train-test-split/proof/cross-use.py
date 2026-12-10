@@ -1,5 +1,5 @@
 import re
-D='/home/kaue/repos/devkit/.claude/worktrees/delivery-train-test-split/plugins/openspec/hooks/'
+D='$HOME/repos/devkit/.claude/worktrees/delivery-train-test-split/plugins/openspec/hooks/'
 groups=[['delivery-train-after','delivery-train-after-citations','delivery-train-after-real-run'],['delivery-train-depart','delivery-train-depart-failures']]
 def code(t):
     t=re.sub(r'(?m)^\s*//.*$','',t)

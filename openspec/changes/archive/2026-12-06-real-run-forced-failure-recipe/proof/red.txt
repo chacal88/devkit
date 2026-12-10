@@ -20,7 +20,7 @@ test at plugins/openspec/hooks/forced-failure-recipe.test.mjs:46:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/real-run-forced-failure-recipe/plugins/openspec/hooks/forced-failure-recipe.test.mjs:48:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/real-run-forced-failure-recipe/plugins/openspec/hooks/forced-failure-recipe.test.mjs:48:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -39,7 +39,7 @@ test at plugins/openspec/hooks/forced-failure-recipe.test.mjs:52:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/real-run-forced-failure-recipe/plugins/openspec/hooks/forced-failure-recipe.test.mjs:56:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/real-run-forced-failure-recipe/plugins/openspec/hooks/forced-failure-recipe.test.mjs:56:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

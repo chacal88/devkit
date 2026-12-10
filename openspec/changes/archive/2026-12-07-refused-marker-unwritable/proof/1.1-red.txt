@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:261:1
   -   }
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:265:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:265:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -82,7 +82,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:301:1
   -   }
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:310:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:310:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -109,7 +109,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:317:1
   -   }
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:322:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:322:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -135,7 +135,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:331:1
   -   'f17dccdd91c9990420fdd0f8b368e96ee7b614b1'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:338:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:338:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -163,7 +163,7 @@ test at plugins/openspec/hooks/refused-commit.test.mjs:346:1
   -   }
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:352:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/refused-marker-unwritable/plugins/openspec/hooks/refused-commit.test.mjs:352:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

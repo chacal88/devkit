@@ -286,9 +286,9 @@ output of `compozy workspace list` after it.
 compozy workspace remove devkit-probe -o json   # {"id": "ws_154d8ca4c64906ab", ..., "name": "devkit-probe", ...}
 compozy workspace list
 ID                   Name               Root                                            Add Dirs  Default Agent  Updated
-ws_0c346c94199c8e00  devkit             /Users/kauesantos/Documents/devkit              0         tech-lead      2026-11-14T13:54:30Z
-ws_d66fb5f988665f6c  psim-kernel        /Users/kauesantos/Documents/winker/psim-kernel  0         --             2026-11-18T22:05:53Z
-ws_ddcca7ab340c2219  whatsapp-platform  /Users/kauesantos/Documents/whatsapp-plataform  0         implementer    2026-11-13T18:19:16Z
+ws_0c346c94199c8e00  devkit             $HOME/Documents/devkit              0         tech-lead      2026-11-14T13:54:30Z
+ws_d66fb5f988665f6c  psim-kernel        $HOME/Documents/winker/psim-kernel  0         --             2026-11-18T22:05:53Z
+ws_ddcca7ab340c2219  whatsapp-platform  $HOME/Documents/whatsapp-plataform  0         implementer    2026-11-13T18:19:16Z
 ```
 
 `devkit-probe` is no longer listed. Also seen there: the `devkit` workspace names `tech-lead` as its

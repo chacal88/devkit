@@ -1,5 +1,5 @@
 # Refusals of design D-4 from the real command line, at 87fe94231c40361932a3b2e23d218dcc5bdb17c3
-# lock file of a departure: /home/kaue/repos/devkit/.git/devkit/train.lock
+# lock file of a departure: $HOME/repos/devkit/.git/devkit/train.lock
 
 ## not a number
 $ node plugins/openspec/hooks/train-loop.mjs depart --lang en --leave abc --why reason

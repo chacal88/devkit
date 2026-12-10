@@ -387,7 +387,7 @@ Two steps, both needing the owner's hand (a mod loads only where the app asks th
    question in that session, step 1 is recorded as `not offered` and step 2 carries the whole check.
 2. In a session on the devkit root: `CLAUDE_CODE_PLUGIN_DIRS=<worktree>/plugins/panel` in the
    `env` block of `~/.claude/settings.json` (the owner's file; asked first), then a session started
-   on `/Users/kauesantos/Documents/devkit`; its `mcp__devkit-panel__status` tool output, pasted
+   on `$HOME/Documents/devkit`; its `mcp__devkit-panel__status` tool output, pasted
    into `evidence.md`, shows round 5, the archived changes and the linked sessions. The env entry
    is removed afterwards.
 

@@ -164,7 +164,7 @@ test at plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:894:1
   -   gates: []
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:895:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:895:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

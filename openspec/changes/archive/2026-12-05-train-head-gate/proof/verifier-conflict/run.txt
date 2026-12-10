@@ -1,8 +1,8 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git rev-parse HEAD && git status --short && ls openspec/changes/scratch-conflict && cat openspec/changes/scratch-conflict/tasks.md openspec/changes/scratch-conflict/proposal.md && cat openspec/changes/scratch-conflict/evidence.md 2>/dev/null | head -5; git show origin/main:openspec/config.yaml 2>&1 
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt; echo "exit=$?"; cat shared.txt
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt; echo "exit=$?"; cat shared.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-conflict/proof/train-head.txt
 tool Bash: cat shared.txt
 tool Read: /private/tmp/claude-501/-private-tmp-thg-v-conflict-scratch-conflict/88e64593-57d3-41cb-bc0b-724edc8056ab/tasks/bp6wnkd22.output
 tool Write: /private/tmp/thg-v-conflict/scratch-conflict/openspec/changes/scratch-conflict/evidence.md
@@ -15,4 +15,4 @@ result (success): I wrote `evidence.md` and I'm giving you the result now.
 The train-head step (`node pin.test.mjs`) returned `conflict` with exit 2. Joining the branch onto `main` (ec82076) conflicts on `shared.txt`, so there is no simulated head. I recorded it as a `train head` row with the `(base ec82076, branch e7e2387)` tail. The step's JSON is in `openspec/changes/scratch-conflict/proof/train-head.txt`. `tasks.md` names no gate command, so there are no other gate rows. I did not commit `evidence.md`.
 
 Outcome: defect-found — the branch conflicts with `main` on `shared.txt` when joined as the train joins it. The change goes back to implementation to reconcile that file.
-permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_017dM3CJcHaMqUNxwDmHF2kE', 'tool_input': {'command': 'node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train"]
+permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_017dM3CJcHaMqUNxwDmHF2kE', 'tool_input': {'command': 'node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train"]
