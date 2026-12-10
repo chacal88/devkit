@@ -1,0 +1,34 @@
+# M1: node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs at 268ebd246e23c86db4f2407a20b3fecc29b9507c
+✖ check-py-home-path-boundary S-1 a lower-case users folder fails the check
+✖ check-py-home-path-boundary S-2 an upper-case home folder fails the check
+✖ check-py-home-path-boundary S-3 a lower-case drive with backslashes fails the check
+suite: 1 files, 28 tests, 25 pass, 3 fail, 2.1s, concurrency 10
+# exit 1
+# M2: node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs at 268ebd246e23c86db4f2407a20b3fecc29b9507c
+✖ check-py-home-path-boundary N-1 a users folder after /opt passes the check
+✖ check-py-home-path-boundary N-2 a home folder after a word and a slash passes the check
+✖ check-py-home-path-boundary N-3 a Users folder after /var passes the check
+✖ check-py-home-path-boundary N-4 a file URL with a home folder in the middle of its path passes the check
+✖ check-py-home-path-boundary N-5 a home folder right after a word character passes the check
+✖ check-py-home-path-boundary N-6 a drive right after a word character passes the check
+suite: 1 files, 28 tests, 22 pass, 6 fail, 1.9s, concurrency 10
+# exit 1
+# M3: node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs at 268ebd246e23c86db4f2407a20b3fecc29b9507c
+✖ check-py-home-path AC-1 V1 a Users path with a name in a change file fails the check
+✖ check-py-home-path AC-1 V2 a home path with a name in a change file fails the check
+✖ check-py-home-path AC-1 V3 a drive path with backslashes in a change file fails the check
+✖ check-py-home-path AC-1 V4 a drive path with slashes in a change file fails the check
+✖ check-py-home-path-boundary S-1 a lower-case users folder fails the check
+✖ check-py-home-path-boundary S-2 an upper-case home folder fails the check
+✖ check-py-home-path-boundary S-3 a lower-case drive with backslashes fails the check
+✖ check-py-home-path-boundary A-2 a home folder after a space fails the check
+✖ check-py-home-path-boundary A-3 a home folder after a tab fails the check
+✖ check-py-home-path-boundary A-4 a home folder after a double quote fails the check
+✖ check-py-home-path-boundary A-5 a home folder after a single quote fails the check
+✖ check-py-home-path-boundary A-6 a home folder after a backtick fails the check
+✖ check-py-home-path-boundary A-7 a home folder after an equals sign fails the check
+✖ check-py-home-path-boundary A-8 a home folder after a colon fails the check
+✖ check-py-home-path-boundary A-9 a home folder after file:// in a stack-trace URL fails the check
+✖ check-py-home-path-boundary A-10 a drive path after a space fails the check
+suite: 1 files, 28 tests, 12 pass, 16 fail, 1.8s, concurrency 10
+# exit 1
