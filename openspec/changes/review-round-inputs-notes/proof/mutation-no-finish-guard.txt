@@ -1,0 +1,3 @@
+✖ review-round-inputs-notes AC-3 inputs refuses notes at the verify and outcomes stages and writes nothing
+suite: 1 files, 12 tests, 11 pass, 1 fail, 1.8s, concurrency 10
+exit 1
