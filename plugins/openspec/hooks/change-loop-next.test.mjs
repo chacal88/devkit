@@ -721,6 +721,51 @@ test('refused-commit-auto-merge-budget B-7 collected above the cap: a held refus
   heldBy(pass(null, budgetAt(2100000)), 'auto-merge off');
 });
 
+// refused-commit-auto-merge-one-predicate D-1 to D-3. Invariant: the rule "the row is a refused-commit disable-auto-merge" has one home,
+// `isRefusedCommitOff(step, why)`, and both of its readers, `passesBudgetHold` and `buildPart`'s `refusedOff`, answer through it and keep
+// no literal of their own. Layer: `isRefusedCommitOff`, `passesBudgetHold`, `decide`, and the source text of change-loop.mjs. Suite: this file.
+const OFF_CASES = [
+  ['the refused-commit disable-auto-merge step', 'disable-auto-merge', 'refused-commit', true],
+  ['another step', 'enable-auto-merge', 'refused-commit', false],
+  ['another why', 'disable-auto-merge', 'contract', false],
+  ['a missing why', 'disable-auto-merge', undefined, false],
+  ['a missing step', undefined, 'refused-commit', false],
+];
+
+test('refused-commit-auto-merge-one-predicate P-1 isRefusedCommitOff is true only for step disable-auto-merge with why refused-commit', () => {
+  const { isRefusedCommitOff } = changeLoopModule;
+  for (const [label, step, why, expected] of OFF_CASES) assert.equal(isRefusedCommitOff(step, why), expected, label);
+  assert.equal(isRefusedCommitOff(), false, 'no argument');
+});
+
+test('refused-commit-auto-merge-one-predicate P-2 passesBudgetHold and refusedOff answer through isRefusedCommitOff and keep no literal of their own', () => {
+  const { passesBudgetHold } = changeLoopModule;
+  // The source half. A line holds the rule when it holds both quoted literals; message keys and comments do not quote them alone.
+  const lines = readFileSync(LOOP, 'utf8').split('\n');
+  const only = (re, label) => {
+    const found = lines.filter((l) => re.test(l));
+    assert.equal(found.length, 1, `one line of change-loop.mjs is ${label}`);
+    return found[0];
+  };
+  const quotesRule = (l) => l.includes("'disable-auto-merge'") && l.includes("'refused-commit'");
+  const definition = only(/^export const isRefusedCommitOff = /, 'the predicate');
+  assert.deepEqual(lines.filter(quotesRule), [definition], 'the predicate is the one line that holds both literals');
+  for (const [label, re] of [['passesBudgetHold', /^export const passesBudgetHold = /], ['refusedOff', /^\s+const refusedOff = /]]) {
+    const site = only(re, label);
+    assert.ok(site.includes('isRefusedCommitOff('), `${label} calls the predicate`);
+    assert.ok(!site.includes("'disable-auto-merge'") && !site.includes("'refused-commit'"), `${label} keeps no literal of its own`);
+  }
+  // The behaviour half. On the same inputs, each site answers as the predicate's table says.
+  for (const [label, step, why, expected] of OFF_CASES) {
+    const action = { kind: 'session', ...(step ? { step } : {}), detail: why ? { why } : {} };
+    assert.equal(passesBudgetHold(action), expected, `passesBudgetHold: ${label}`);
+    if (!step) continue; // a delivery row always names its step
+    const a = unitRun(rowOf(step, { number: 12, sha: REFUSED_SHA, ...(why ? { why } : {}) }));
+    const ahead = [a.kind, a.step, a.stage];
+    assert.deepEqual(ahead, expected ? ['session', step, 'delivery'] : ['agent', 'unit-tests', 'unit-tests'], `refusedOff: ${label}`);
+  }
+});
+
 // merge-refused-commit-in-progress H-4. Invariant: a delivery row holding a commit for a merge in progress ends the run blocked with its own
 // reason in both languages, and nothing else of the build part reads differently. Layer: `decide`. Suite: this file.
 const MERGE_SHA = `a1b2c3d${'0'.repeat(33)}`;
