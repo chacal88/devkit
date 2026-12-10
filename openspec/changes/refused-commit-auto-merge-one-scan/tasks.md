@@ -61,10 +61,10 @@ or `proof/`, never onto a task line.
 
 ## 2. Validation and the evidence gate (phase 2)
 
-- [ ] 2.1 Run `openspec validate refused-commit-auto-merge-one-scan --type change --strict`, `claude plugin validate .` and `python3 scripts/gen-catalog.py --check`. Check: all three exit 0; each command and its result line saved as `proof/validate.txt`.
-- [ ] 2.2 Run `python3 scripts/check.py`. Check: it prints `all checks passed` and exits 0; its own row in `evidence.md`.
-- [ ] 2.3 Conductor: right before the evidence gate, merge `origin/main` when it moved since the plan base, correcting `proposal.md`, `design.md` and `tasks.md` in the same commit when the merge supersedes a claim they make (a moved line, a renamed helper); when the merge brought a change to `deliver-check.mjs` or `refused-commit.test.mjs`, run the checks of 1.3 and 1.4 again. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 2.9 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2, AC-3, AC-4). This is the evidence gate, run after 2.3; its `selected` lines, `suite:` line and exit line saved as `proof/gate-2-own-files.txt`, its own `pass` row in `evidence.md`; `grep -rlF "$HOME" openspec/changes/refused-commit-auto-merge-one-scan/proof/` prints nothing.
+- [x] 2.1 Run `openspec validate refused-commit-auto-merge-one-scan --type change --strict`, `claude plugin validate .` and `python3 scripts/gen-catalog.py --check`. Check: all three exit 0; each command and its result line saved as `proof/validate.txt`.
+- [x] 2.2 Run `python3 scripts/check.py`. Check: it prints `all checks passed` and exits 0; its own row in `evidence.md`.
+- [x] 2.3 Conductor: right before the evidence gate, merge `origin/main` when it moved since the plan base, correcting `proposal.md`, `design.md` and `tasks.md` in the same commit when the merge supersedes a claim they make (a moved line, a renamed helper); when the merge brought a change to `deliver-check.mjs` or `refused-commit.test.mjs`, run the checks of 1.3 and 1.4 again. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2, AC-3, AC-4). This is the evidence gate, run after 2.3; its `selected` lines, `suite:` line and exit line saved as `proof/gate-2-own-files.txt`, its own `pass` row in `evidence.md`; `grep -rlF "$HOME" openspec/changes/refused-commit-auto-merge-one-scan/proof/` prints nothing.
 
 ## Workflow follow-up
 
