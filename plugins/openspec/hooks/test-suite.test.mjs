@@ -2368,7 +2368,7 @@ test('fast-suite AC-8 a branch that adds a test file prints the scanners\' selec
 });
 
 // ---------------------------------------------------------------- fast-suite: the live files and the agent files (D-12, D-13)
-// Invariant: the repository's map lists the three scanners, every test that reads openspec/roadmap.md or openspec/config.yaml from the
+// Invariant: the repository's map lists the six scanners, every test that reads openspec/roadmap.md or openspec/config.yaml from the
 // checkout under that file's key, and every agent file of plugins/core/agents/ selects tests, by its exact key or by the folder key, never
 // the whole suite. Layer: the data of scripts/test-map.json. Suite: test-suite.
 
@@ -2384,7 +2384,7 @@ test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\'
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
   const listed = suiteFiles(REPO_ROOT);
-  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`, `${HOOKS}/unnumbered-adr-citations${TEST_EXT}`]);
+  assert.deepEqual(map.scanners, [`${HOOKS}/git-seam${TEST_EXT}`, `${HOOKS}/guard${TEST_EXT}`, `${HOOKS}/test-map-documents${TEST_EXT}`, `${HOOKS}/test-suite${TEST_EXT}`, `${HOOKS}/test-tmp${TEST_EXT}`, `${HOOKS}/unnumbered-adr-citations${TEST_EXT}`]);
   for (const name of ['change-loop-remote-state-budget', 'guard']) {
     assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
   }

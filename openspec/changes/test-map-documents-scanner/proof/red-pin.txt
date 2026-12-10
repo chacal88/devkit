@@ -1,0 +1,10 @@
+# red run, base map (1.2)
+uptime: load average: 0.47, 0.63, 0.39
+command: TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fast-suite AC-8 the repository.s map lists the scanners" plugins/openspec/hooks/test-suite.test.mjs
+✖ fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file (8.819763ms)
+✖ fast-suite AC-8 the repository's map lists the scanners, the live files' readers and every agent file (8.819763ms)
+  + actual - expected
+  -   'plugins/openspec/hooks/test-map-documents.test.mjs',
+      at TestContext.<anonymous> (plugins/openspec/hooks/test-suite.test.mjs:2387:10)
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+exit 1

@@ -1,0 +1,17 @@
+# no behaviour change (1.6)
+$ git diff origin/main -- scripts/test-suite.mjs
+bytes: 0
+$ git diff --name-status origin/main
+  M openspec/changes/test-map-documents-scanner/.openspec.yaml
+  M openspec/changes/test-map-documents-scanner/requirements.md
+  M plugins/openspec/hooks/test-suite.test.mjs
+  M scripts/test-map.json
+ ?? openspec/changes/test-map-documents-scanner/approval.md
+ ?? openspec/changes/test-map-documents-scanner/proof/
+ ?? openspec/changes/test-map-documents-scanner/proposal.md
+ ?? openspec/changes/test-map-documents-scanner/release.md
+ ?? openspec/changes/test-map-documents-scanner/tasks.md
+A	openspec/changes/test-map-documents-scanner/.openspec.yaml
+A	openspec/changes/test-map-documents-scanner/requirements.md
+M	plugins/openspec/hooks/test-suite.test.mjs
+M	scripts/test-map.json
