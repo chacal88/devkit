@@ -301,8 +301,8 @@ outside the repository.
   with its placeholders, and its count saved as
   `openspec/changes/archive-home-path-scrub/proof/owner-name.txt` (H-10); `grep -ci -- '<owner>'` on that
   file, substituted, prints 0.
-- [ ] 4.4 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-4); output saved as `openspec/changes/archive-home-path-scrub/proof/gate-evidence.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-7, H-10).
-- [ ] 4.5 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-1); its output and exit line saved as `openspec/changes/archive-home-path-scrub/proof/gate-check.txt`; its own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-10).
+- [x] 4.4 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-4); output saved as `openspec/changes/archive-home-path-scrub/proof/gate-evidence.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-7, H-10).
+- [x] 4.5 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-1); its output and exit line saved as `openspec/changes/archive-home-path-scrub/proof/gate-check.txt`; its own `pass` row in `evidence.md`, made again after every base merge that stales the evidence (H-10).
 
 ## Workflow follow-up
 
