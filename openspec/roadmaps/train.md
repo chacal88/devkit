@@ -199,7 +199,7 @@ No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no
 - [x] check-py-home-path-boundary (after: check-py-home-path-in-changes) — declared by the retro of check-py-home-path-in-changes (2026-12-08): the review's nit on `HOME_PATH` in `scripts/check.py`: it is case-sensitive (a lowercase users folder, as macOS allows, is missed) and unanchored (a path segment in the middle of a longer path is refused); make it case-insensitive and anchor it at a path start, each with its test, red when the change is removed
 
 ## Round 100: follow-ups of train-pr-guard-loose-ends
-- [ ] guard-bash-dispatch-rejection-message (after: train-pr-guard-loose-ends) — declared by the retro of train-pr-guard-loose-ends (2026-12-08): a rejection from the awaited `guardBash` dispatch of `guard.mjs` leaves Node's default unhandled-rejection exit (1) with a stack trace; a catch prints `devkit guard: <err>` and exits 1.
+- [x] guard-bash-dispatch-rejection-message (after: train-pr-guard-loose-ends) — declared by the retro of train-pr-guard-loose-ends (2026-12-08): a rejection from the awaited `guardBash` dispatch of `guard.mjs` leaves Node's default unhandled-rejection exit (1) with a stack trace; a catch prints `devkit guard: <err>` and exits 1.
 
 ## Round 100: follow-ups of lite-skip-specs-upfront
 - [x] devkit-skip-specs-upfront (after: lite-skip-specs-upfront) — declared by the retro of lite-skip-specs-upfront (2026-12-09): the `proposal` instruction of the `devkit` schema names `skip_specs: true` only inside the Capabilities bullet and after its Sections list, the placement `devkit-lite` had; add the same sentence before its Sections list in `plugins/openspec/schemas/devkit/schema.yaml` and its `openspec/schemas` copy, pinned by a test beside T-1 in `plugins/openspec/hooks/validate-type.test.mjs`, with a devkit-openspec patch release.
@@ -227,3 +227,6 @@ No follow-up: the reviews left nothing open in round 1; their nits (F4 covers no
 
 ## Round 103: follow-ups of archive-home-path-scrub
 - [ ] archive-project-slug-scrub (after: archive-home-path-scrub) — declared by the retro of archive-home-path-scrub (2026-12-10): 431 archive lines hold the owner's login in a dashed Claude project-folder name (`-home-<user>-repos-...`, `-Users-<owner>-...`), which the home-path check does not flag and the scrub left; rewrite them to a neutral slug and extend the check to flag the dashed form; its test: an archive file holding a dashed slug fails the check, red when the extension is removed; the 84 bare lines are reviewed in the same change and rewritten only where they name the owner
+
+## Round 104: follow-ups of guard-bash-dispatch-rejection-message
+- [ ] guard-failure-blocks-or-opens (after: guard-bash-dispatch-rejection-message) — declared by the retro of guard-bash-dispatch-rejection-message (2026-12-10): a crash of `guardBash` now prints `devkit guard: <err>` and exits 1, which a PreToolUse hook treats as non-blocking, so the command that hit the crash runs unguarded; decide in an ADR whether the guard fails open (exit 1) or closed (exit 2) for the `bash` mode, and pin it with a test.
