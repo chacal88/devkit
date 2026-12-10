@@ -1,0 +1,4 @@
+✖ refused-commit-auto-merge-one-scan O-1 two-prs after the merge with a refused commit held on HEAD: the run reads the remote-tracking refs once, and the commit still holds
+✖ refused-commit-auto-merge-one-scan O-4 heldOnHead keeps, in their order, the commits the head reaches, holds nothing with no head or nothing held, and throws when git cannot answer
+suite: 1 files, 53 tests, 51 pass, 2 fail, 36.7s, concurrency 10
+exit=1
