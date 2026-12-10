@@ -1,0 +1,4 @@
+plugins/core/skills/review-change/SKILL.md
+plugins/core/skills/review-change/scripts/review-round.mjs
+plugins/core/skills/review-change/scripts/review-round.test.mjs
+Change 'review-round-inputs-notes' is valid

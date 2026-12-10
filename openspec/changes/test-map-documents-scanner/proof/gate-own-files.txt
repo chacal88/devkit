@@ -1,0 +1,12 @@
+# gate-own-files
+uptime: load average: 0.98, 0.73, 0.45
+command: TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --own-files
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/test-suite.test.mjs
+suite: 7 files, 518 tests, 518 pass, 0 fail, 70.0s, concurrency 3
+exit 0

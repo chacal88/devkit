@@ -1,0 +1,6 @@
+=== plugins/openspec/hooks/change-loop-next.test.mjs
+=== plugins/openspec/hooks/change-loop-next.test.mjs: FAIL 51.7s
+suite: 1 files, 124 tests, 122 pass, 2 fail, 51.7s, concurrency 10
+✖ refused-commit-auto-merge-one-predicate P-1 isRefusedCommitOff is true only for step disable-auto-merge with why refused-commit
+✖ refused-commit-auto-merge-one-predicate P-2 passesBudgetHold and refusedOff answer through isRefusedCommitOff and keep no literal of their own
+exit=1
