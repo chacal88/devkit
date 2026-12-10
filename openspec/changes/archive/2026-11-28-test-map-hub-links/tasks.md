@@ -107,7 +107,7 @@ macOS; D-2, D-4): a longer one breaks the Unix socket tests, and a symlinked one
   and its own files are the one rename commit alone (`stalenessBase` in
   `plugins/openspec/hooks/deliver-check.mjs` reads `GITHUB_BASE_REF`, then `refs/remotes/origin/HEAD`,
   then `main`): with `<head>` the output of `git rev-parse HEAD` in this worktree after 2.1, run
-  `git clone --quiet /Users/kauesantos/Documents/devkit/.claude/worktrees/test-map-hub-links /var/tmp/devkit-tmhl/clone`,
+  `git clone --quiet $HOME/Documents/devkit/.claude/worktrees/test-map-hub-links /var/tmp/devkit-tmhl/clone`,
   then in the clone `git update-ref refs/remotes/origin/main <head>` and
   `git symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/main`. In the clone, rename the
   heading `Round 17b: field fixes of 0.16.0` of `openspec/roadmap.md`, commit it, check that

@@ -454,7 +454,7 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2276:1
 ✖ multi-roadmaps D-14 config: the ADRs line ends with the multi-roadmaps entry (1.444136ms)
   AssertionError [ERR_ASSERTION]: ng one pool, amends 0003, 0010 and 0013; ADR [compozy-driver-gaps] the CompozyOS driver carries the delivery train, the stage model with its one retry up, and the grill's triage, amends 0023 and 0024)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/kind-booth-431957/plugins/openspec/hooks/guard.test.mjs:2279:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/kind-booth-431957/plugins/openspec/hooks/guard.test.mjs:2279:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

@@ -70,7 +70,7 @@ test at plugins/openspec/hooks/delivery-train-next.test.mjs:107:1
   -   '/var/tmp/ds/devkit-suite-hIEKXm/43/devkit-deliver-LGFDB3/.git/worktrees/train-4/devkit-train-body.md'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-next.test.mjs:136:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-next.test.mjs:136:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

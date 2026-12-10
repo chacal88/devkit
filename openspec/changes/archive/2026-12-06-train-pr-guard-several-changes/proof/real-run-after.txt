@@ -30,25 +30,25 @@ ls: /private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/clone/.git/de
 + set +x
 ## clone, train/3
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: 
 # exit 0
 ## train/3 worktree, train/3
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/wt3","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: 
 # exit 0
 ## clone, train/4
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: the pull request of train/4 needs its train record: the branch train/4 holds no openspec/trains/4.md
 # exit 2
 ## train/4 worktree, train/4
 
-$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/wt4","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"/private/tmp/claude-501/s/267114980587/scratchpad/proof.f7X81x/wt4","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: the pull request of train/4 needs its train record: the branch train/4 holds no openspec/trains/4.md
 # exit 2

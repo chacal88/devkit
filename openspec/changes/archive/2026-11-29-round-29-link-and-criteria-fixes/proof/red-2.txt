@@ -5,7 +5,7 @@ node:internal/modules/esm/resolve:241
     throw new ERR_MODULE_NOT_FOUND(
           ^
 
-Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs' imported from /home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.test.mjs
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs' imported from $HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.test.mjs
     at finalizeResolution (node:internal/modules/esm/resolve:241:11)
     at moduleResolve (node:internal/modules/esm/resolve:846:10)
     at defaultResolve (node:internal/modules/esm/resolve:973:11)
@@ -17,7 +17,7 @@ Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kaue/repos/devkit/.claud
     at ModuleJob.syncLink (node:internal/modules/esm/module_job:277:33)
     at ModuleJob.link (node:internal/modules/esm/module_job:389:17) {
   code: 'ERR_MODULE_NOT_FOUND',
-  url: 'file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs'
+  url: 'file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs'
 }
 
 Node.js v26.13.1
@@ -141,20 +141,20 @@ test at plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:188:1
   + undefined
   - [
   -   'node',
-  -   '/home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs',
+  -   '$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs',
   -   '--change',
   -   'feat',
   -   '--json'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:205:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:205:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: undefined,
-    expected: [ 'node', '/home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs', '--change', 'feat', '--json' ],
+    expected: [ 'node', '$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/archive-links.mjs', '--change', 'feat', '--json' ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }
@@ -165,7 +165,7 @@ test at plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:208:1
   
   "| `archive` | `git fetch origin <next.base>`; `git switch -c <next.branch> origin/<next.base>` (`git switch <next.branch>` when `next.create` is false); `openspec archive <id> --yes`. A non-zero exit stops as `blocked: archive (archive): <stderr's first line>`. |"
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:210:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/round-29-link-and-criteria-fixes/plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:210:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

@@ -141,7 +141,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:1259:3
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/test-suite.test.mjs:1262:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/test-suite.test.mjs:1262:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
@@ -174,7 +174,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2197:1
       ],
       'plugins/openspec/hooks/flow-check.mjs': [
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/test-suite.test.mjs:2202:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/openspec/hooks/test-suite.test.mjs:2202:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

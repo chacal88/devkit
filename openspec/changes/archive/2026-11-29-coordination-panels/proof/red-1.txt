@@ -67,8 +67,8 @@ start plugins/openspec/hooks/roadmap-board.test.mjs
 test at plugins/openspec/hooks/roadmap-board.test.mjs:87:1
 ✖ T-1 a line under way is in groups.inProgress with no machine and its phases (1.307625ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:88:13)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:88:13)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
@@ -76,8 +76,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:87:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:92:1
 ✖ T-2 a held-place and a held-load change are in groups.ready, with the ready line (0.198959ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:93:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:93:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -85,8 +85,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:92:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:96:1
 ✖ T-3 a held-after change is in groups.waiting with the change it waits for (0.132875ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:97:19)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:97:19)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -94,8 +94,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:96:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:101:1
 ✖ T-4 a ready line is in groups.ready (0.188459ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:102:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:102:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -103,8 +103,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:101:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:105:1
 ✖ T-5 a waiting line names the id it waits for, and a <roadmap>/<id> token as written (0.124958ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:106:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:106:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -112,8 +112,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:105:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:109:1
 ✖ T-6 a blocked change and an unresolved line are in groups.stuck with their reasons in the person's language (0.116375ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:110:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:110:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -121,8 +121,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:109:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:123:1
 ✖ T-7 archived and archived-unticked ids are in groups.archived, newest first, ties in reverse file order (0.107625ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:124:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:124:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -130,8 +130,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:123:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:127:1
 ✖ T-7 the top-level archived is the count of archived lines (a number) and total every line (0.50125ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:128:13)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:128:13)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -139,8 +139,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:127:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:134:1
 ✖ T-7 a roadmap object holds exactly name, file, archived, total, places, rounds and groups, and groups the five groups (0.086834ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:135:13)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:135:13)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -148,8 +148,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:134:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:141:1
 ✖ T-8 a ticked line, a line on the previous script and a change off the roadmap are in no group (0.138375ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:142:13)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:142:13)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -157,8 +157,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:141:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
 ✖ T-9 plain: every id of a JSON group is in the text block the spec gives that group (0.273292ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -166,8 +166,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
 ✖ T-9 plain: every id of the text's open blocks is in the JSON group of its block (0.097291ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -175,7 +175,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
 ✖ T-9 plain: boardPlaces gives each placed line the block the text board files it in (0.156417ms)
   TypeError [Error]: RL.boardPlaces is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -183,8 +183,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
 ✖ T-9 session: every id of a JSON group is in the text block the spec gives that group (0.082541ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -192,8 +192,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
 ✖ T-9 session: every id of the text's open blocks is in the JSON group of its block (0.058458ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -201,7 +201,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
 ✖ T-9 session: boardPlaces gives each placed line the block the text board files it in (0.069125ms)
   TypeError [Error]: RL.boardPlaces is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -209,8 +209,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
 ✖ T-9 machines: every id of a JSON group is in the text block the spec gives that group (0.085333ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:173:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -218,8 +218,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:170:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
 ✖ T-9 machines: every id of the text's open blocks is in the JSON group of its block (0.055875ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:183:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -227,7 +227,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:181:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
 ✖ T-9 machines: boardPlaces gives each placed line the block the text board files it in (0.073875ms)
   TypeError [Error]: RL.boardPlaces is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:194:23)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -235,8 +235,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:191:3
 test at plugins/openspec/hooks/roadmap-board.test.mjs:200:1
 ✖ T-9 the waiting line a session-per-change run left for the next message is in groups.waiting, and its text row reads as before (0.07025ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:202:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:202:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -244,8 +244,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:200:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:206:1
 ✖ T-12 a line open on another machine is in groups.inProgress with that machine (pure) (0.053917ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:207:20)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:207:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -253,7 +253,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:206:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:221:1
 ✖ T-11 every heading of the rounds argument is listed in file order, a heading with no line with total 0 and delivered 0 (0.069042ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:223:23)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:223:23)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -261,7 +261,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:221:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:230:1
 ✖ T-11 a duplicate id counts only in its first round (0.04925ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:232:21)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:232:21)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -269,8 +269,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:230:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:236:1
 ✖ T-10 places is null when the roadmap has no run file (pure) (0.064541ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:237:16)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:237:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -283,8 +283,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:281:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:284:15)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:284:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -304,8 +304,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:290:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:292:32)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:292:32)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -325,8 +325,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:299:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:307:25)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:307:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -346,8 +346,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:312:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:323:32)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:323:32)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -367,8 +367,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:326:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:328:15)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:328:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -388,8 +388,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:281:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:284:15)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:284:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -409,8 +409,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:290:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:292:32)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:292:32)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -430,8 +430,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:299:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:307:25)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:307:25)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -451,8 +451,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:312:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:323:32)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:323:32)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -472,8 +472,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:326:3
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:328:15)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:328:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -493,8 +493,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:334:1
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:336:20)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:336:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -514,8 +514,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:339:1
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:341:20)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:341:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -530,7 +530,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:339:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:344:1
 ✖ T-16 status --board --json is the usage error, exit 3, and prints no board (86.745459ms)
   AssertionError [ERR_ASSERTION]: --board is an option status knows; it is refused only with --json
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:351:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:351:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -548,7 +548,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:354:1
   
   "unknown option --nope; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--change-sessions] [--cron] (the owner's arguments on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--turn typed|event] [--start-anyway] [--check-id <job>] [--check-refused] [--check-deleted] [--check-gone] [--roadmap <name>] [--round <k>] | status --lang <l> --load-limit <p> [--machines <json>] [--json] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] | hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | session-next --change <id> --lang <l> --load-limit <p> [--after <progress key>] | session-wait --change <id> --lang <l> --load-limit <p> [--interval <seconds>] [--session <id>] | merge-base --change <id> --lang <l> | push --change <id> --what grill|plan --lang <l> | check --lang <l> --load-limit <p> [--machines <json>] [--check-gone] [--roadmap <name>] [--round <k>] | compozy-start --lang <l> --load-limit <p> (the owner's arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>"
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:356:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:356:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -568,8 +568,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:359:1
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:363:3)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:363:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -589,8 +589,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:368:1
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:370:16)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:370:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -610,8 +610,8 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:373:1
   
   3 !== 0
   
-      at board (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:375:13)
+      at board (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:274:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:375:13)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -633,7 +633,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:392:1
   -   d1: '2026-11-20'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:396:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:396:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -648,9 +648,9 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:392:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:432:1
 ✖ T-20 the printed board has every key path the contract names (0.219416ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at printedBoard (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:433:29)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at printedBoard (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:433:29)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -658,9 +658,9 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:432:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:443:1
 ✖ T-20 every key path of fixtures/board.ts is one boardJsonOf prints, with a type it prints there (0.105917ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at printedBoard (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:444:27)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at printedBoard (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:444:27)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -668,9 +668,9 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:443:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:451:1
 ✖ T-20 every object of fixtures/board.ts has exactly the keys boardJsonOf prints at its path (0.074292ms)
   TypeError [Error]: RL.boardJsonOf is not a function
-      at jsonOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
-      at printedBoard (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:452:27)
+      at jsonOf (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:81:39)
+      at printedBoard (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:423:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:452:27)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -678,7 +678,7 @@ test at plugins/openspec/hooks/roadmap-board.test.mjs:451:1
 test at plugins/openspec/hooks/roadmap-board.test.mjs:460:1
 ✖ T-20 fixtures/board.ts holds no home path (0.123916ms)
   AssertionError [ERR_ASSERTION]: the fixture exists
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:461:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordination-panels/plugins/openspec/hooks/roadmap-board.test.mjs:461:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

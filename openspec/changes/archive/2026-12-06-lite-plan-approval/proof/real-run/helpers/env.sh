@@ -1,6 +1,6 @@
 export PATH=$HOME/.local/share/fnm/node-versions/v26.13.1/installation/bin:$PATH
 export TMPDIR=/var/tmp/lpa
-export W=/home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval
+export W=$HOME/repos/devkit/.claude/worktrees/lite-plan-approval
 export H=$W/plugins/openspec/hooks
 export R=/var/tmp/devkit-lite-plan-approval/real-run
 export P=$R/project

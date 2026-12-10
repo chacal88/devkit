@@ -3417,10 +3417,10 @@ hold: load 15.9 at or above 8, 5 running
 test at plugins/openspec/hooks/status-line.test.mjs:427:13
 ✖ the coordinator (419.090675ms)
   AssertionError [ERR_ASSERTION]: the fixture script ran
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/status-line.test.mjs:433:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/status-line.test.mjs:433:14)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/status-line.test.mjs:427:5)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/openspec/hooks/status-line.test.mjs:427:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
     generatedMessage: false,
@@ -5291,9 +5291,9 @@ suite: 63 files, 4348 tests, 4346 pass, 2 fail, 4319.9s, concurrency 6
 own-files exit 1
 all checks passed
 21 CompozyOS agents are up to date
-Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/branch-numbering-line-rule/.claude-plugin/marketplace.json
+Validating marketplace manifest: $HOME/repos/devkit/.claude/worktrees/branch-numbering-line-rule/.claude-plugin/marketplace.json
 
-Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/panel/hooks/hooks.json
+Validating hooks: $HOME/repos/devkit/.claude/worktrees/branch-numbering-line-rule/plugins/panel/hooks/hooks.json
 
   ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
   ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}

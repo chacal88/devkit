@@ -31,7 +31,7 @@
 test at plugins/openspec/hooks/flow-check.test.mjs:2048:1
 ✖ stage-ceiling-consecutive AC-1: a failure after two passed takes is offered its fix (421.213098ms)
   TypeError [Error]: FC.stageHistory is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2050:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2050:23)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
@@ -48,7 +48,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2059:1
       stage: 'evidence'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2064:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2064:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -78,7 +78,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2074:1
   + }
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2076:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2076:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -93,20 +93,20 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2074:1
 test at plugins/openspec/hooks/flow-check.test.mjs:2089:11
 ✖ stage-ceiling-consecutive AC-4 F-1: a folder that is not a repository reads as no history (1.238783ms)
   TypeError [Error]: FC.stageHistory is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2090:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2090:25)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2089:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2089:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at plugins/openspec/hooks/flow-check.test.mjs:2092:11
 ✖ stage-ceiling-consecutive AC-4 F-2: no git on PATH reads as no history (413.135444ms)
   TypeError [Error]: FC.stageHistory is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2094:21)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2094:21)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2092:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2092:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
@@ -116,10 +116,10 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2097:11
   
   undefined !== 3
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2100:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2100:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2097:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2097:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -136,10 +136,10 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2102:11
   
   undefined !== 3
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2105:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2105:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2102:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2102:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -156,10 +156,10 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2107:11
   
   undefined !== 1
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2115:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2115:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2107:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2107:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -188,10 +188,10 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2122:11
   + }
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2124:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2124:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2122:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2122:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -220,10 +220,10 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2127:11
   + }
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2129:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2129:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2127:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2127:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -252,10 +252,10 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2132:11
   + }
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2134:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2134:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2132:3)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2132:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -269,7 +269,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2132:11
 test at plugins/openspec/hooks/flow-check.test.mjs:2139:1
 ✖ stage-ceiling-consecutive AC-7: takes retaken after merges of main do not count (1018.11739ms)
   TypeError [Error]: Cannot read properties of null (reading 'params')
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2141:25)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2141:25)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -277,7 +277,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2139:1
 test at plugins/openspec/hooks/flow-check.test.mjs:2148:1
 ✖ stage-ceiling-consecutive: failuresInARow counts the distinct failed headers since the last pass (3.758139ms)
   TypeError [Error]: count is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2153:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2153:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -292,7 +292,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2167:1
   -   'evidence.md'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2177:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2177:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -331,7 +331,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2180:1
     '\n' +
     'End: blocked. The demonstration failed at attempt 3 and its ceiling is 3.\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2185:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/stage-ceiling-consecutive/plugins/openspec/hooks/flow-check.test.mjs:2185:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

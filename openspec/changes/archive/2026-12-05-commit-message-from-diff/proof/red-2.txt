@@ -21,8 +21,8 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:652:1
 ✖ commit-message-from-diff AC-4 AC-1 M1 Method step 3 reads the whole staged list and content before the title (3.097523ms)
   AssertionError [ERR_ASSERTION]: A log file under a `proof/` folder may be named; its content is not described.
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:654:3)
+      at cmHolds (file://$HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:654:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -37,8 +37,8 @@ test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:652:1
 test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:693:1
 ✖ commit-message-from-diff AC-4 AC-3 M5 a caller's body with a missing label line or no line is refused (0.500734ms)
   AssertionError [ERR_ASSERTION]: 5. **A caller's body is whole** (Receives)
-      at cmHolds (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:696:3)
+      at cmHolds (file://$HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:650:73)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:696:3)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

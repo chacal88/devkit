@@ -23,4 +23,4 @@ Commit: 2bfde0ea865474ed9bc20daab6f5bfe4800b9192
 
 - What: the simulated head (base `main` joined with the branch) fails `node pin.test.mjs`.
 - Where: the train-head run's `head` is 420b8f26a72909b9fcdd1c97e0dae6c6d2940348. The base brings an ADR `docs/adr/foo.md`, and the join renumbered it to `docs/adr/0001-foo.md`. `pin.test.mjs` still looks for the unnumbered path.
-- Reproduce: from the change's checkout, run `node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt`. It exits 1 with `result: failed`.
+- Reproduce: from the change's checkout, run `node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt`. It exits 1 with `result: failed`.

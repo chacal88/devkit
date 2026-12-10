@@ -1,14 +1,14 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git status --short && git log --oneline -5 && cat openspec/changes/scratch-red/proof/train-head.txt && cat pin.test.mjs && ls && cat openspec/changes/scratch-red/tasks.md
 tool Bash: ls -la openspec/changes/scratch-red/proof/; cat openspec/changes/scratch-red/evidence.md; ls docs docs/adr; git fetch -q 2>&1|tail -1; git log --oneline origin/main -3; git diff HEAD origin/main --stat; grep -rn "adr" openspec/changes/scratch-red --include=*.md | head; node pin.test.mjs; echo $?
 tool Bash: ls -la openspec/changes/scratch-red/proof/ && cat openspec/changes/scratch-red/evidence.md && ls -R docs && git log --oneline origin/main -3 && git diff HEAD origin/main --stat && node pin.test.mjs; echo "exit $?"
 tool Bash: grep -rn "adr" openspec/changes/scratch-red --include=*.md | head
 tool Bash: ls -la openspec/changes/scratch-red/proof/ && cat openspec/changes/scratch-red/evidence.md && ls -R docs && git log --oneline origin/main -3 && git diff HEAD origin/main --stat
 tool Bash: node pin.test.mjs
-tool Bash: cat docs/adr/foo.md; cat package.json; node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --help 2>&1 | head -20
+tool Bash: cat docs/adr/foo.md; cat package.json; node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --help 2>&1 | head -20
 tool Write: /private/tmp/thg-h-red-ship/scratch-red/pin.test.mjs
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output /private/tmp/claude-501/-private-tmp-thg-h-red-ship-scratch-red/01536ead-0ced-44b1-b1c9-d5342794cf40/scratchpad/th.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output /private/tmp/claude-501/-private-tmp-thg-h-red-ship-scratch-red/01536ead-0ced-44b1-b1c9-d5342794cf40/scratchpad/th.txt
 tool Bash: node pin.test.mjs && echo branch-ok; d=$(mktemp -d /private/tmp/claude-501/-private-tmp-thg-h-red-ship-scratch-red/01536ead-0ced-44b1-b1c9-d5342794cf40/scratchpad/hXXXX) && mkdir -p $d/docs/adr && touch $d/docs/adr/0001-foo.md && cp pin.test.mjs $d/../pin-copy.mjs && (cd $d && node ../pin-copy.mjs &
 tool Bash: node pin.test.mjs && echo branch-ok
 tool Bash: S=/private/tmp/claude-501/-private-tmp-thg-h-red-ship-scratch-red/01536ead-0ced-44b1-b1c9-d5342794cf40/scratchpad; mkdir -p $S/h/docs/adr && touch $S/h/docs/adr/0001-foo.md && cp /private/tmp/thg-h-red-ship/scratch-red/pin.test.mjs $S/pin-copy.mjs && cd $S/h && node ../pin-copy.mjs && echo head-ok

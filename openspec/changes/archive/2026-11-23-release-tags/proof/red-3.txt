@@ -30,7 +30,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:458:1
       2
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:461:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:461:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -45,7 +45,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:458:1
 test at plugins/openspec/hooks/release-tags.test.mjs:477:1
 ✖ release-tags 3: ship-change has the tag-release row, its report line and its never line (0.74642ms)
   AssertionError [ERR_ASSERTION]: the Report sentence
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:484:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:484:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -60,7 +60,7 @@ test at plugins/openspec/hooks/release-tags.test.mjs:477:1
 test at plugins/openspec/hooks/release-tags.test.mjs:489:1
 ✖ release-tags 3: the devkit skill declares a stopped tag-release as an archive-failed end (0.351142ms)
   AssertionError [ERR_ASSERTION]: it names tag-release
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:493:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/release-tags.test.mjs:493:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -112,10 +112,10 @@ test at plugins/openspec/hooks/change-loop.test.mjs:4519:13
   + 'archive-failed'
   - 'tag-elsewhere'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/change-loop.test.mjs:4520:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/change-loop.test.mjs:4520:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
-      at async TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/change-loop.test.mjs:4519:5)
+      at async TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-tags-07d953/plugins/openspec/hooks/change-loop.test.mjs:4519:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,

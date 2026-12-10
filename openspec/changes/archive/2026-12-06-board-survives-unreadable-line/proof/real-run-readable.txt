@@ -1,4 +1,4 @@
-$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
+$ node $HOME/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
 {
   "version": 1,
   "roadmaps": [
@@ -59,7 +59,7 @@ $ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unrea
 }
 exit: 0
 
-$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 100
+$ node $HOME/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 100
 Roadmaps in this project
   default   0 of 3 done
   alpha     0 of 1 done
@@ -73,7 +73,7 @@ Outside the roadmap (the roadmap does not touch them)
   x   began under the previous script
 exit: 0
 
-$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR --load-limit 100
+$ node $HOME/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR --load-limit 100
 {
   "version": 1,
   "roadmaps": [
@@ -134,7 +134,7 @@ $ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unrea
 }
 exit: 0
 
-$ node /Users/kauesantos/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 100
+$ node $HOME/Documents/devkit/.claude/worktrees/board-survives-unreadable-line/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 100
 Roadmaps deste projeto
   default   0 de 3 prontas
   alpha     0 de 1 prontas
@@ -148,7 +148,7 @@ Fora do roadmap (o roadmap não toca)
   x   começada no roteiro anterior
 exit: 0
 
-$ node /Users/kauesantos/Documents/devkit/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
+$ node $HOME/Documents/devkit/plugins/openspec/hooks/roadmap-loop.mjs status --board --lang en --load-limit 100
 {
   "version": 1,
   "roadmaps": [

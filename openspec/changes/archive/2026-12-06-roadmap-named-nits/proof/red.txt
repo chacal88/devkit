@@ -33,7 +33,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1438:1
   -   'a b'
   - ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1441:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1441:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -58,7 +58,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1457:1
   -   why: 'after-malformed'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1459:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1459:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -84,7 +84,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1466:1
   -   why: 'after-malformed'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1470:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1470:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -99,10 +99,10 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1466:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:1472:1
 ✖ roadmap-named-nits AC-1 N7 a run blocks a line with a malformed token, says so once and never starts it (24.151ms)
   Error [LoopUsageError]: unknown reply key line.after-malformed
-      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
-      at say (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:549:30)
-      at LINE_TEXT (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:907:36)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1475:16)
+      at render (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
+      at say (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:549:30)
+      at LINE_TEXT (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:907:36)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1475:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -110,10 +110,10 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1472:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:1482:1
 ✖ roadmap-named-nits AC-1 N8 a run of a line with only well-formed tokens says no after-malformed line (16.471417ms)
   Error [LoopUsageError]: unknown reply key line.after-malformed
-      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
-      at say (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:549:30)
-      at LINE_TEXT (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:907:36)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1485:16)
+      at render (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
+      at say (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:549:30)
+      at LINE_TEXT (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:907:36)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1485:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -121,8 +121,8 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1482:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:1489:1
 ✖ roadmap-named-nits AC-1 N9 line.after-malformed names the line and the token in both languages (0.095125ms)
   Error [LoopUsageError]: unknown reply key line.after-malformed
-      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1490:14)
+      at render (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/change-loop.mjs:867:37)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1490:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -139,7 +139,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1500:1
   -   '/private/var/tmp/devkit-suite/devkit-suite-mIF9bl/64/devkit-deliver-7EHhiy/.git/devkit/roadmap-run.json': 1
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1513:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1513:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -154,7 +154,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1500:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:1518:1
 ✖ roadmap-named-nits AC-2 R2 runFileOfChange reads no run file with an index and reads them as before without one (12.423334ms)
   TypeError [Error]: RUN.runIndexOf is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1524:21)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1524:21)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

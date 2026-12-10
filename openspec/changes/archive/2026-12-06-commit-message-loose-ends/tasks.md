@@ -7,7 +7,7 @@ Script: `devkit-lite` (no `design.md`: the how is below, H-1 to H-6).
 
 ## Working rules
 
-- Work only in this change's worktree, `/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends`,
+- Work only in this change's worktree, `$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends`,
   on branch `commit-message-loose-ends`, with absolute paths. The implementer makes no design choice:
   every edit is fixed below.
 - Not edited:
@@ -168,7 +168,7 @@ no link.
 
 - `node plugins/compozy/kit/scripts/gen-agents.mjs` writes
   `plugins/compozy/kit/templates/agents/commit-and-pr/AGENT.md`, with the source's body unchanged.
-- `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends`
+- `node plugins/compozy/kit/scripts/install-kit.mjs $HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends`
   writes `.compozy/agents/commit-and-pr/AGENT.md`, a file equal to its recorded digest, and rewrites the
   manifest. requirements.md lets the manifest be edited only when a gate refuses it otherwise:
   `gen-agents.mjs --check` and `refused-commit.test.mjs` T13 refuse an installed copy whose digest the
@@ -203,9 +203,9 @@ compared with its fixture, the state before and after is saved, the commands the
 the refusal runs start from state a refusal could damage, and the init event is cut to the devkit packs
 before it is saved.
 
-Let `W=/home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends`
+Let `W=$HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends`
 and `P=$W/openspec/changes/commit-message-loose-ends/proof`. Every call runs the binary by its path,
-`/home/kaue/.local/bin/claude`, with `CLAUDE_CONFIG_DIR="$HOME/.claude-ultra"`.
+`$HOME/.local/bin/claude`, with `CLAUDE_CONFIG_DIR="$HOME/.claude-ultra"`.
 
 Set-up:
 
@@ -226,7 +226,7 @@ Probe, first and alone: its prompt asks for one Agent call with `subagent_type`
 Run in `$S`:
 
 ```
-CLAUDE_CONFIG_DIR="$HOME/.claude-ultra" /home/kaue/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --settings $S/settings.json --allowedTools "Agent,Read,Bash" --output-format stream-json --verbose < "$P/probe-prompt.txt" > "$P/probe-run.jsonl"
+CLAUDE_CONFIG_DIR="$HOME/.claude-ultra" $HOME/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --settings $S/settings.json --allowedTools "Agent,Read,Bash" --output-format stream-json --verbose < "$P/probe-prompt.txt" > "$P/probe-run.jsonl"
 ```
 
 Go on only when all three hold:
@@ -242,7 +242,7 @@ On an authentication error, stop and ask the owner to log in; no case runs. Befo
 Each case `<n>` writes its fixture prompt to `$P/<n>-prompt.txt` and runs, in `$S/<n>/demo`:
 
 ```
-CLAUDE_CONFIG_DIR="$HOME/.claude-ultra" /home/kaue/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --settings $S/settings.json --allowedTools "Agent,Read,Bash" --disallowedTools "Bash(gh repo:*)" "Bash(gh auth:*)" --output-format stream-json --verbose < "$P/<n>-prompt.txt" > "$P/<n>-run.jsonl"
+CLAUDE_CONFIG_DIR="$HOME/.claude-ultra" $HOME/.local/bin/claude -p --model sonnet --plugin-dir $W/plugins/core --settings $S/settings.json --allowedTools "Agent,Read,Bash" --disallowedTools "Bash(gh repo:*)" "Bash(gh auth:*)" --output-format stream-json --verbose < "$P/<n>-prompt.txt" > "$P/<n>-run.jsonl"
 ```
 
 On a permission denial, run the case once more with `--permission-mode bypassPermissions` instead of
@@ -401,7 +401,7 @@ Assumptions:
   `python3 scripts/check.py` exits 0. Files: `plugins/core/skills/commit-message-guidelines/SKILL.md`.
   (AC-4, AC-6)
 - [x] 1.5 Regenerate the copies (H-4): `node plugins/compozy/kit/scripts/gen-agents.mjs`, then
-  `node plugins/compozy/kit/scripts/install-kit.mjs /home/kaue/repos/devkit/.claude/worktrees/commit-message-loose-ends`,
+  `node plugins/compozy/kit/scripts/install-kit.mjs $HOME/repos/devkit/.claude/worktrees/commit-message-loose-ends`,
   its output saved as `proof/install-kit.txt`. Check, all of:
   - the installer's output has `update .compozy/agents/commit-and-pr/AGENT.md` and `same` for every
     other file;

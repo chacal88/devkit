@@ -38,7 +38,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2208:1
   -   ]
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/test-map-named-roadmaps/plugins/openspec/hooks/test-suite.test.mjs:2216:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/test-map-named-roadmaps/plugins/openspec/hooks/test-suite.test.mjs:2216:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -87,7 +87,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2242:1
   -   kind: 'files'
     }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/test-map-named-roadmaps/plugins/openspec/hooks/test-suite.test.mjs:2249:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/test-map-named-roadmaps/plugins/openspec/hooks/test-suite.test.mjs:2249:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

@@ -15,7 +15,7 @@ start plugins/openspec/hooks/deliver-check-records.test.mjs
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:689:1
 ✖ evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record each variant in one row with the worst result (10.448715ms)
   AssertionError [ERR_ASSERTION]: plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md names the pass result and the order
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:698:46)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/evidence-variant-needs-test/plugins/openspec/hooks/deliver-check-records.test.mjs:698:46)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

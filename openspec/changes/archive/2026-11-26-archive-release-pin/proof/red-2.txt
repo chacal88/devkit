@@ -13,7 +13,7 @@
 test at plugins/openspec/hooks/deliver-check.test.mjs:5092:1
 ✖ archive-release-pin 11: the flow page, ADR 0003 and the config state the pin-line rule (7.372088ms)
   AssertionError [ERR_ASSERTION]: the P13 row names the flow page
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5097:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5097:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

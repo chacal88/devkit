@@ -4,7 +4,7 @@ not ok 1 - blocked-why-held AC-1 reply blocked why=held prints the end line firs
   ---
   duration_ms: 5.184874
   type: 'test'
-  location: '/home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1322:1'
+  location: '$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1322:1'
   failureType: 'testCodeFailure'
   error: |-
     en: {"version":1,"error":"unknown reply key blocked-why.held","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
@@ -18,7 +18,7 @@ not ok 1 - blocked-why-held AC-1 reply blocked why=held prints the end line firs
   actual: 3
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1326:12)
+    TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1326:12)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
@@ -28,7 +28,7 @@ not ok 2 - blocked-why-held AC-3 the stop is allowed after the session declared 
   ---
   duration_ms: 0.738858
   type: 'test'
-  location: '/home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1336:1'
+  location: '$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1336:1'
   failureType: 'testCodeFailure'
   error: |-
     {"version":1,"error":"unknown reply key blocked-why.held","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
@@ -42,7 +42,7 @@ not ok 2 - blocked-why-held AC-3 the stop is allowed after the session declared 
   actual: 3
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1338:10)
+    TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1338:10)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -52,7 +52,7 @@ not ok 3 - blocked-why-held AC-4 roadmap-loop reply blocked why=held records the
   ---
   duration_ms: 41.393617
   type: 'test'
-  location: '/home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1344:1'
+  location: '$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1344:1'
   failureType: 'testCodeFailure'
   error: |-
     {"version":1,"error":"unknown reply key blocked-why.held","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
@@ -66,7 +66,7 @@ not ok 3 - blocked-why-held AC-4 roadmap-loop reply blocked why=held records the
   actual: 3
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1347:10)
+    TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1347:10)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -76,7 +76,7 @@ not ok 4 - blocked-why-held AC-6 the devkit and devkit-session skills declare a 
   ---
   duration_ms: 1.09024
   type: 'test'
-  location: '/home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1366:1'
+  location: '$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1366:1'
   failureType: 'testCodeFailure'
   error: 'the Loop of the devkit skill holds the command'
   code: 'ERR_ASSERTION'
@@ -84,7 +84,7 @@ not ok 4 - blocked-why-held AC-6 the devkit and devkit-session skills declare a 
   expected: true
   operator: '=='
   stack: |-
-    TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1370:10)
+    TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop-declared.test.mjs:1370:10)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -104,7 +104,7 @@ not ok 1 - blocked-why-held AC-2 both tables hold blocked-why.held with no param
   ---
   duration_ms: 3.771574
   type: 'test'
-  location: '/home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.test.mjs:3302:1'
+  location: '$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.test.mjs:3302:1'
   failureType: 'testCodeFailure'
   error: |-
     Expected values to be strictly equal:
@@ -118,7 +118,7 @@ not ok 1 - blocked-why-held AC-2 both tables hold blocked-why.held with no param
   expected: "it waits for the coordinator's word before it opens or merges its pull request"
   operator: 'strictEqual'
   stack: |-
-    TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.test.mjs:3303:10)
+    TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.test.mjs:3303:10)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
@@ -138,19 +138,19 @@ not ok 1 - blocked-why-held AC-5 a freed place wakes no change whose hold the ru
   ---
   duration_ms: 5.905602
   type: 'test'
-  location: '/home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:1759:1'
+  location: '$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:1759:1'
   failureType: 'testCodeFailure'
   error: 'unknown reply key blocked-why.held'
   code: 'ERR_TEST_FAILURE'
   name: 'LoopUsageError'
   stack: |-
-    render (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs:831:37)
-    file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs:841:32
+    render (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs:831:37)
+    file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs:841:32
     String.replace (<anonymous>)
-    render (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs:836:19)
-    say (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop.mjs:321:32)
-    decideRoadmap (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop.mjs:512:51)
-    TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:1767:16)
+    render (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs:836:19)
+    say (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop.mjs:321:32)
+    decideRoadmap (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop.mjs:512:51)
+    TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/roadmap-loop-upfront.test.mjs:1767:16)
     Test.runInAsyncScope (node:async_hooks:214:14)
     Test.run (node:internal/test_runner/test:1047:25)
     async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)

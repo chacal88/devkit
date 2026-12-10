@@ -14,7 +14,7 @@
 
 test at plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:27:1
 ✖ gh-version 17: ghVersionLine gives the four lines of H-6 exactly (4.584095ms)
-  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.mjs' imported from /home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.mjs' imported from $HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs
       at finalizeResolution (node:internal/modules/esm/resolve:241:11)
       at moduleResolve (node:internal/modules/esm/resolve:846:10)
       at defaultResolve (node:internal/modules/esm/resolve:973:11)
@@ -26,7 +26,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:27:1
       at node:internal/modules/esm/loader:639:32
       at TracingChannel.tracePromise (node:diagnostics_channel:582:22) {
     code: 'ERR_MODULE_NOT_FOUND',
-    url: 'file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.mjs'
+    url: 'file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.mjs'
   }
 
 test at plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:45:1
@@ -35,7 +35,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:45:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:47:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:47:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -60,7 +60,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:74:1
     '   - No pin: `openspec --version` on `PATH`. If missing, tell the user to install it (`npm i -g @fission-ai/openspec@2`, a 2.x release: the flow checker refuses another major) and stop. If the installed major is not 2, say so and ask whether to install a 2.x release.\n' +
     '\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:78:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/gh-version-check/plugins/openspec/skills/openspec-setup/scripts/gh-version.test.mjs:78:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

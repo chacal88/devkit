@@ -1,11 +1,11 @@
-$ cd /home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && node plugins/compozy/kit/scripts/gen-agents.mjs --check
+$ cd $HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && node plugins/compozy/kit/scripts/gen-agents.mjs --check
 21 CompozyOS agents are up to date
 .compozy/: 28 files match kit-manifest.json and 21 agents match their templates
 exit 0
 
 $ S=$(mktemp -d)  # /var/tmp/tmp.muv7SRQmbt
 
-$ cd /home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && cp -r plugins .compozy /var/tmp/tmp.muv7SRQmbt/
+$ cd $HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && cp -r plugins .compozy /var/tmp/tmp.muv7SRQmbt/
 exit 0
 
 $ node -e 'const fs=require("fs");const p=process.argv[1];const m=JSON.parse(fs.readFileSync(p));m.files["agents/commit-and-pr/AGENT.md"]="sha256:8f543499"+"0".repeat(56);fs.writeFileSync(p,JSON.stringify(m,null,2)+"\n")' /var/tmp/tmp.muv7SRQmbt/.compozy/kit-manifest.json
@@ -15,7 +15,7 @@ $ cd /var/tmp/tmp.muv7SRQmbt && find .compozy -type f | sort | xargs sha256sum >
 29
 exit 0
 
-$ cd /home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && node plugins/compozy/kit/scripts/gen-agents.mjs --check --root /var/tmp/tmp.muv7SRQmbt
+$ cd $HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && node plugins/compozy/kit/scripts/gen-agents.mjs --check --root /var/tmp/tmp.muv7SRQmbt
 run: node plugins/compozy/kit/scripts/install-kit.mjs .
 .compozy/agents/commit-and-pr/AGENT.md: kit-manifest.json records sha256:8f54349900000000000000000000000000000000000000000000000000000000, the file is sha256:5e60521afde85dc013892cc332521855d8610c49cee5301fcc9176ae2931f057
 exit 1
@@ -55,7 +55,7 @@ same      .compozy/loops/devkit-train/loop.yaml
 same      .compozy/bin/devkit-kit
 exit 0
 
-$ cd /home/kaue/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && node plugins/compozy/kit/scripts/gen-agents.mjs --check --root /var/tmp/tmp.muv7SRQmbt
+$ cd $HOME/repos/devkit/.claude/worktrees/kit-manifest-stale-digest && node plugins/compozy/kit/scripts/gen-agents.mjs --check --root /var/tmp/tmp.muv7SRQmbt
 21 CompozyOS agents are up to date
 .compozy/: 28 files match kit-manifest.json and 21 agents match their templates
 exit 0

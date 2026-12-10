@@ -20,7 +20,7 @@ b59874b are cited as history and marked so: 5d7d35d changed no decision of the s
 | 1.5 | `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` | pass: live, `suite: 1 files, 30 tests, 30 pass, 0 fail, 4.2s`, exit 0, one `run root:` line (default TMPDIR) |
 | 2.3 | `python3 scripts/check.py` | train: proven by the train record (live at this head it also printed `all checks passed`, exit 0) |
 | 2.3 | `python3 scripts/gen-catalog.py --check` | pass: live, exit 0 |
-| 2.3 | `claude plugin validate .` | pass: live (with `/Users/kauesantos/.nvm/versions/node/v22.22.0/bin/claude`), `Validation passed with warnings`, exit 0; the one warning is `plugins[5] plugin.json -> types: Unknown field 'types'`, a plugin this change does not touch |
+| 2.3 | `claude plugin validate .` | pass: live (with `$HOME/.nvm/versions/node/v22.22.0/bin/claude`), `Validation passed with warnings`, exit 0; the one warning is `plugins[5] plugin.json -> types: Unknown field 'types'`, a plugin this change does not touch |
 | 2.3 | `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/change-loop-compozy.test.mjs` | pass: live, `suite: 2 files, 230 tests, 230 pass, 0 fail, 265.9s`, exit 0, one `run root:` line (default TMPDIR) |
 | 3.5 | `node scripts/test-suite.mjs` | train: proven by the train record. Not run by the verifier; the conducting session's whole run at this head is in AC-1 (3166/3166, exit 0) |
 | 3.5 | `python3 scripts/check.py` | train: proven by the train record |

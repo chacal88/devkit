@@ -5675,9 +5675,9 @@ pass 12.3s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
 suite: 74 files, 4637 tests, 4633 pass, 0 fail, 739.3s, concurrency 6
 all checks passed
 21 CompozyOS agents are up to date
-Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/.claude-plugin/marketplace.json
+Validating marketplace manifest: $HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/.claude-plugin/marketplace.json
 
-Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/panel/hooks/hooks.json
+Validating hooks: $HOME/repos/devkit/.claude/worktrees/push-after-refused-commit/plugins/panel/hooks/hooks.json
 
   ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
   ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}

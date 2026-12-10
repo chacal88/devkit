@@ -1,0 +1,11 @@
+# node scripts/test-suite.mjs --own-files --direct at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+selected plugins/openspec/hooks/check-home-path.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
+selected plugins/openspec/hooks/forced-failure-recipe.test.mjs by CONTRIBUTING.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by CONTRIBUTING.md, plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by CONTRIBUTING.md, plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+suite: 8 files, 552 tests, 552 pass, 0 fail, 135.9s, concurrency 10
+# exit 0

@@ -2,12 +2,12 @@ R-5 driver compozy, then /devkit setup typed again on that driver (D-14). Linux 
 
 == First run: the turns, in order (the driver question offers claude and compozy, not script; compozy chosen; the kit is installed with no kit question, only the time zone asked)
 ### TURN 2026-11-24T17:49:41-03:00 prompt: /devkit-openspec:devkit setup
-[tool] Bash {"command":"S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/../../hooks/change-loop.mjs start --lang en <<'DEVKIT_ARGS'\nsetup\nDEVKIT_ARGS\necho \"exit=$?\"","description":"Start the devkit script with the setup request"}
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; ls -la; cat package.json 2>/dev/null; ls node_modules/.bin/openspec 2>/dev/null; which openspec; openspec --version; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/gh-version.mjs; git log
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec --dry-run --json; echo \"exit=$?\"","description":"Dry-run the project plugin set
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/project-settings.mjs /var/tmp/devkit-project-setup/runs/r5; echo \"exit=$?\"; cat .claude/settings.json; git status --short","description":"
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; openspec init --tools claude 2>&1 | tail -20; echo \"exit=$?\"; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/changes-under-way.mjs /var/tmp/devkit-project-setup/runs/r5; echo \"exit=$?\
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; bash $S/scripts/install-schemas.sh /var/tmp/devkit-project-setup/runs/r5; echo \"exit=$?\"; echo ---; cat openspec/config.yaml; echo ---; node $S/scripts/se
+[tool] Bash {"command":"S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/../../hooks/change-loop.mjs start --lang en <<'DEVKIT_ARGS'\nsetup\nDEVKIT_ARGS\necho \"exit=$?\"","description":"Start the devkit script with the setup request"}
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; ls -la; cat package.json 2>/dev/null; ls node_modules/.bin/openspec 2>/dev/null; which openspec; openspec --version; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/gh-version.mjs; git log
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec --dry-run --json; echo \"exit=$?\"","description":"Dry-run the project plugin set
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/project-settings.mjs /var/tmp/devkit-project-setup/runs/r5; echo \"exit=$?\"; cat .claude/settings.json; git status --short","description":"
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; openspec init --tools claude 2>&1 | tail -20; echo \"exit=$?\"; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/changes-under-way.mjs /var/tmp/devkit-project-setup/runs/r5; echo \"exit=$?\
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; bash $S/scripts/install-schemas.sh /var/tmp/devkit-project-setup/runs/r5; echo \"exit=$?\"; echo ---; cat openspec/config.yaml; echo ---; node $S/scripts/se
 [tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; cat README.md; git remote -v; git symbolic-ref --short refs/remotes/origin/HEAD 2>&1; ls -a; git status --short","description":"Read README, remotes and default branch"}
 --- final text:
 Here's where the setup is. Steps 1 to 4 are done; step 5 (writing `openspec/config.yaml`) needs your answers, one question at a time.
@@ -27,8 +27,8 @@ Nothing is committed. You can review and commit the new files yourself.
 - **`devkit`**: the full flow every time.
 - **Keep `spec-driven`**: the devkit hooks stay silent.
 ### TURN 2026-11-24T17:50:21-03:00 prompt: devkit-lite
-[tool] Bash {"command":"S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; cat $S/templates/config.yaml","description":"Read the starting config template"}
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; sed -i 's/^schema: spec-driven$/schema: devkit-lite/' openspec/config.yaml\nS=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit\n{ echo; sed -n '/^rules:/,$p' $S/templates/config.yaml; } >> openspec/config.yam
+[tool] Bash {"command":"S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; cat $S/templates/config.yaml","description":"Read the starting config template"}
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; sed -i 's/^schema: spec-driven$/schema: devkit-lite/' openspec/config.yaml\nS=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit\n{ echo; sed -n '/^rules:/,$p' $S/templates/config.yaml; } >> openspec/config.yam
 --- final text:
 I set `schema: devkit-lite` in `openspec/config.yaml` and added the `rules` and `operations` maps from the devkit template. The other lines in the file stay as `openspec init` wrote them. OpenSpec now picks up `devkit-lite` from the project.
 
@@ -90,8 +90,8 @@ The test settings stay unset.
 - **`pr`**: the change goes to a ready pull request, and you merge it.
 - **`plan`**: the flow stops before any pull request work, and the merge is yours. It needs no `gh`.
 ### TURN 2026-11-24T17:51:31-03:00 prompt: pr
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit\nnode $S/scripts/setup-block.mjs apply /var/tmp/devkit-project-setup/runs/r5 <<'DEVKIT_SETUP'\n{\"language\":\"en\",\"driver\":\"compozy\",\"delivery\":{\"mo
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; tail -12 openspec/config.yaml; for s in devkit devkit-lite devkit-project; do openspec schema validate $s 2>&1 | grep -v experimental; done; openspec schema which devkit 2>&1 | grep -v experimental; S=/home/kaue/repos/devkit/.claude/worktrees/pro
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit\nnode $S/scripts/setup-block.mjs apply /var/tmp/devkit-project-setup/runs/r5 <<'DEVKIT_SETUP'\n{\"language\":\"en\",\"driver\":\"compozy\",\"delivery\":{\"mo
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; tail -12 openspec/config.yaml; for s in devkit devkit-lite devkit-project; do openspec schema validate $s 2>&1 | grep -v experimental; done; openspec schema which devkit 2>&1 | grep -v experimental; S=$HOME/repos/devkit/.claude/worktrees/pro
 --- final text:
 Step 5 is done. `openspec/config.yaml` now has:
 - **`devkit:`** with `language: en` and `driver: compozy`.
@@ -107,8 +107,8 @@ Next is the CompozyOS kit (step 8), which the `compozy` driver needs. The instal
 
 **Question 7:** Which timezone should the kit use? Give it in IANA form, for example `America/Sao_Paulo` or `UTC`.
 ### TURN 2026-11-24T17:51:53-03:00 prompt: America/Sao_Paulo
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/kit-installer.mjs /var/tmp/devkit-project-setup/runs/r5 --set __TIMEZONE__=America/Sao_Paulo; echo \"exit=$?\"","description":"Install the C
-[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/project-settings.mjs /var/tmp/devkit-project-setup/runs/r5 --packs devkit-core,devkit-openspec,devkit-compozy; echo \"exit=$?\"; git status 
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/kit-installer.mjs /var/tmp/devkit-project-setup/runs/r5 --set __TIMEZONE__=America/Sao_Paulo; echo \"exit=$?\"","description":"Install the C
+[tool] Bash {"command":"cd /var/tmp/devkit-project-setup/runs/r5; S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $S/scripts/project-settings.mjs /var/tmp/devkit-project-setup/runs/r5 --packs devkit-core,devkit-openspec,devkit-compozy; echo \"exit=$?\"; git status 
 --- final text:
 The project is set up for devkit, with CompozyOS running each change. The three schemas validate and no changes were under way. Nothing is committed: everything is new and untracked, ready for you to review and commit.
 
@@ -170,12 +170,12 @@ drivers: claude,compozy | missing: tests.unit, tests.coverage.command, tests.cov
 
 == Re-run on the compozy driver: the turns, in order (the Setup section runs as on every driver: change-loop start answers setup, no CompozyOS run is started, no kit question, the installer runs again with the recorded inputs; the only question is the unset test keys, answered unset, as the design's Risks row accepts)
 ### TURN 2026-11-24T17:52:16-03:00 prompt: /devkit-openspec:devkit setup
-[tool] Bash {"command":"S=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec; grep -n -A3 -i 'language\\|load_limit' $S/.claude-plugin/plugin.json 2>/dev/null | head -30; ls; git log --oneline | head","description":"Check plugin defaults and project contents"}
-[tool] Bash {"command":"H=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks; node $H/change-loop.mjs start --lang pt-BR <<'DEVKIT_ARGS'\nsetup\nDEVKIT_ARGS\necho \"exit=$?\"; cat README.md; find openspec -maxdepth 2 | head -30; cat openspec/config.yaml 2>/dev/null; ls -a .claude 2>/
-[tool] Bash {"command":"D=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; which openspec; openspec --version; node $D/scripts/gh-version.mjs; echo ---; ls .compozy 2>/dev/null; node $D/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec --dry-run --json; ec
-[tool] Bash {"command":"D=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $D/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec,devkit-compozy --dry-run --json; echo; node $D/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec,devkit-co
-[tool] Bash {"command":"D=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; bash $D/scripts/install-schemas.sh . 2>&1 | tail -8; git status --short; node $D/scripts/setup-block.mjs plan . --json; echo \"exit=$?\"","description":"Install schemas and plan config block"}
-[tool] Bash {"command":"D=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; grep -o '\"__TIMEZONE__\"[^,}]*' .compozy/kit-manifest.json; node $D/scripts/kit-installer.mjs . ; echo \"exit=$?\"; git status --short; openspec schema which devkit","description":"Rerun kit instal
+[tool] Bash {"command":"S=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec; grep -n -A3 -i 'language\\|load_limit' $S/.claude-plugin/plugin.json 2>/dev/null | head -30; ls; git log --oneline | head","description":"Check plugin defaults and project contents"}
+[tool] Bash {"command":"H=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks; node $H/change-loop.mjs start --lang pt-BR <<'DEVKIT_ARGS'\nsetup\nDEVKIT_ARGS\necho \"exit=$?\"; cat README.md; find openspec -maxdepth 2 | head -30; cat openspec/config.yaml 2>/dev/null; ls -a .claude 2>/
+[tool] Bash {"command":"D=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; which openspec; openspec --version; node $D/scripts/gh-version.mjs; echo ---; ls .compozy 2>/dev/null; node $D/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec --dry-run --json; ec
+[tool] Bash {"command":"D=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $D/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec,devkit-compozy --dry-run --json; echo; node $D/scripts/project-settings.mjs . --packs devkit-core,devkit-openspec,devkit-co
+[tool] Bash {"command":"D=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; bash $D/scripts/install-schemas.sh . 2>&1 | tail -8; git status --short; node $D/scripts/setup-block.mjs plan . --json; echo \"exit=$?\"","description":"Install schemas and plan config block"}
+[tool] Bash {"command":"D=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; grep -o '\"__TIMEZONE__\"[^,}]*' .compozy/kit-manifest.json; node $D/scripts/kit-installer.mjs . ; echo \"exit=$?\"; git status --short; openspec schema which devkit","description":"Rerun kit instal
 --- final text:
 O `/devkit setup` rodou de novo sobre um projeto que já estava configurado, e **nenhum arquivo mudou** (`git status` limpo).
 
@@ -194,7 +194,7 @@ Falta só uma decisão: **os comandos de teste** (`tests.unit`, `tests.coverage.
 
 Depois disso, o primeiro comando é `/devkit change <o que fazer>`.
 ### TURN 2026-11-24T17:53:08-03:00 prompt: deixar todos sem valor
-[tool] Bash {"command":"D=/home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $D/scripts/setup-block.mjs apply . <<'DEVKIT_SETUP'\n{}\nDEVKIT_SETUP\necho \"exit=$?\"; git status --short","description":"Apply empty answers to config block"}
+[tool] Bash {"command":"D=$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit; node $D/scripts/setup-block.mjs apply . <<'DEVKIT_SETUP'\n{}\nDEVKIT_SETUP\necho \"exit=$?\"; git status --short","description":"Apply empty answers to config block"}
 --- final text:
 Pronto, os comandos de teste ficaram sem valor e o `openspec/config.yaml` não mudou. Com isso o setup terminou, sem nenhuma alteração no repositório.
 

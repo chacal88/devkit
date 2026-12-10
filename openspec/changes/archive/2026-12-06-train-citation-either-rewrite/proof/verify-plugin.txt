@@ -1,6 +1,6 @@
-Validating marketplace manifest: /home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/.claude-plugin/marketplace.json
+Validating marketplace manifest: $HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/.claude-plugin/marketplace.json
 
-Validating hooks: /home/kaue/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/panel/hooks/hooks.json
+Validating hooks: $HOME/repos/devkit/.claude/worktrees/train-citation-either-rewrite/plugins/panel/hooks/hooks.json
 
   ❯ ./register.tsx hooks: session.start, turn.complete, command.run{command=devkit-panel}, tool.call{tool=mcp__devkit-panel__status}, ui.render{component=Pane, requestId=devkit-panel} (default matcher key: plugin), ui.render{component=Pane, requestId=devkit-panel-detail} (default matcher key: plugin), ui.close{id=devkit-panel-detail}, ui.render{component=AbovePrompt} (default matcher key: plugin)
   ❯ ./register.tsx gating hook with .catch: command.run{command=devkit-panel}

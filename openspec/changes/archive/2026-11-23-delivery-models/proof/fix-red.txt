@@ -27,7 +27,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:505:1
   -   'pull request #13 to develop was closed without merging'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:507:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:507:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -51,7 +51,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:510:1
   -   'pull request #13 to develop was closed without merging'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:512:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:512:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -75,7 +75,7 @@ test at plugins/openspec/hooks/delivery-models.test.mjs:515:1
   -   'pull request #13 to develop was closed without merging'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:517:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/delivery-models/plugins/openspec/hooks/delivery-models.test.mjs:517:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

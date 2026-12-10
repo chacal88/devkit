@@ -1,5 +1,5 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git status --short && git log --oneline -5 && cat openspec/changes/scratch-conflict/proof/train-head.txt && ls && git diff --name-only HEAD...origin/main
 tool Bash: git merge origin/main 2>&1 | tail -5; cat shared.txt; cat pin.test.mjs; cat package.json
 tool Bash: printf 'first line\nbranch line scratch-conflict\nbase line\n' > shared.txt && git add shared.txt && git commit -q -m "merge origin/main into scratch-conflict

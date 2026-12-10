@@ -115,15 +115,15 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:2974:1
   -       '--change',
   -       'rrr',
   -       '--machines',
-  -       '[{"host":"avel","folder":"/home/me/repo","places":2}]',
+  -       '[{"host":"avel","folder":"$HOME/repo","places":2}]',
   -       '--lang',
   -       'en'
   -     ],
-  -     cwd: '/home/me/repo/.claude/worktrees/rrr',
+  -     cwd: '$HOME/repo/.claude/worktrees/rrr',
   -     input: {
-  -       background: "This session runs the devkit change `rrr` for a `/devkit roadmap` run. The owner typed that command in the session `S-main`, which started this one: in the desktop app every change of a roadmap run has a session of its own (ADR 0014). Work only in `/home/me/repo/.claude/worktrees/rrr`, the change's worktree, on branch `rrr`. Before your first question to the owner, say in two or three plain sentences, in the owner's language (en), who started this session, why and what it will do. Run the change with the task below and the devkit skill's Loop: its stages, questions and approvals happen here. Keep this session's title as the `sessionTitle` of each `next`, renaming it yourself as the Loop says. The report that ends each of your turns returns to the session that started this one: when the change is archived, end that turn with the line `devkit roadmap: rrr archived`.",
+  -       background: "This session runs the devkit change `rrr` for a `/devkit roadmap` run. The owner typed that command in the session `S-main`, which started this one: in the desktop app every change of a roadmap run has a session of its own (ADR 0014). Work only in `$HOME/repo/.claude/worktrees/rrr`, the change's worktree, on branch `rrr`. Before your first question to the owner, say in two or three plain sentences, in the owner's language (en), who started this session, why and what it will do. Run the change with the task below and the devkit skill's Loop: its stages, questions and approvals happen here. Keep this session's title as the `sessionTitle` of each `next`, renaming it yourself as the Loop says. The report that ends each of your turns returns to the session that started this one: when the change is archived, end that turn with the line `devkit roadmap: rrr archived`.",
   -       context: 'fresh',
-  -       cwd: '/home/me/repo/.claude/worktrees/rrr',
+  -       cwd: '$HOME/repo/.claude/worktrees/rrr',
   -       host: 'avel',
   -       initiation: 'user_asked',
   -       name: 'rrr',
@@ -149,7 +149,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:2974:1
     generatedMessage: true,
     code: 'ERR_ASSERTION',
     actual: [],
-    expected: [ { change: 'rrr', kind: 'session-start', machine: 'avel', cwd: '/home/me/repo/.claude/worktrees/rrr', title: '❓ rrr', progressKey: 'session-start', checkout: [Array], input: [Object] } ],
+    expected: [ { change: 'rrr', kind: 'session-start', machine: 'avel', cwd: '$HOME/repo/.claude/worktrees/rrr', title: '❓ rrr', progressKey: 'session-start', checkout: [Array], input: [Object] } ],
     operator: 'deepStrictEqual',
     diff: 'simple'
   }

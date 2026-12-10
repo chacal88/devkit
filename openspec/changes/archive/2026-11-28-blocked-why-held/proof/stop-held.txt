@@ -1,5 +1,5 @@
 $ node plugins/openspec/hooks/guard.mjs stop < <transcript: /devkit change blocked-why-held, its next action>
-devkit guard: the change blocked-why-held has the stage implementation ready (conductor-task); run it, or end the run as blocked and say why. The next action comes from: node /home/kaue/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs next --change blocked-why-held --lang pt-BR
+devkit guard: the change blocked-why-held has the stage implementation ready (conductor-task); run it, or end the run as blocked and say why. The next action comes from: node $HOME/repos/devkit/.claude/worktrees/strange-pasteur-d9ddd6/plugins/openspec/hooks/change-loop.mjs next --change blocked-why-held --lang pt-BR
 exit 2
 hook log: {"at":"2026-11-28T22:05:18.347Z","mode":"stop","session":"s-proof","agentType":null,"change":"blocked-why-held","decision":"refuse","why":"stage-ready"}
 

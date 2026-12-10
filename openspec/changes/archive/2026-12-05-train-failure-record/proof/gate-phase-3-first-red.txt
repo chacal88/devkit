@@ -25,7 +25,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2328:1
   +   ]
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/test-suite.test.mjs:2339:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/test-suite.test.mjs:2339:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -40,7 +40,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2328:1
 test at plugins/openspec/hooks/test-suite.test.mjs:2365:1
 ✖ train-failure-record AC-9 a file that throws at load or leaves a file is reported with no test name and the end of its output or its names (374.20419ms)
   AssertionError [ERR_ASSERTION]: the output is longer than the part kept
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/test-suite.test.mjs:2381:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-failure-record/plugins/openspec/hooks/test-suite.test.mjs:2381:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

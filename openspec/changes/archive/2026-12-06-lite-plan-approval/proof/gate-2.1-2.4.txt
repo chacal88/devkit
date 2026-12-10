@@ -1,16 +1,16 @@
 env TMPDIR=/var/tmp/lpa node scripts/test-suite.mjs --concurrency=3 <9 files of tasks 2.1, 2.2, 2.4>; load at start 9.22 10.35 11.38 (first run; declared-ends then failed on T11's walker, fixed, rerun below)
-      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
-      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
-      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
-      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
-      at shippedFiles (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
-      at file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1254:48
+      at shippedFiles (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at shippedFiles (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1221:7)
+      at file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1254:48
       at Array.flatMap (<anonymous>)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1254:30) {
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1254:30) {
     errno: -20,
     code: 'ENOTDIR',
     syscall: 'scandir',
-    path: '/home/kaue/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/compozy/kit/templates/bin/devkit-kit'
+    path: '$HOME/repos/devkit/.claude/worktrees/lite-plan-approval/plugins/compozy/kit/templates/bin/devkit-kit'
   }
 === plugins/openspec/hooks/change-loop-declared-ends.test.mjs: FAIL 102.3s
 pass 151.4s plugins/openspec/hooks/change-loop-compozy.test.mjs

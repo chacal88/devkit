@@ -152,7 +152,7 @@ test at plugins/core/skills/review-change/scripts/review-round.test.mjs:970:1
   + 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:'
   - "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > openspec/changes/demo/reviews/code-quality-reviewer.md <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder."
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:985:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:985:12)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -172,9 +172,9 @@ test at plugins/core/skills/review-change/scripts/review-round.test.mjs:999:1
   + 'Do not change, add or drop a finding, and do not reword a line. The file is, in this order:'
   - "If the Write tool refuses that path, write the same file, with the same content, through the Bash tool: one quoted heredoc to that same path, cat > openspec/changes/demo/reviews/code-quality-reviewer.md <<'DEVKIT_VERDICT_EOF', then the file's lines, then DEVKIT_VERDICT_EOF alone on its line; never write it to another folder."
   
-      at file:///home/kaue/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:1022:14
+      at file://$HOME/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:1022:14
       at Array.forEach (<anonymous>)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:1020:14)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/review-writer-isolated-worktree/plugins/core/skills/review-change/scripts/review-round.test.mjs:1020:14)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
     generatedMessage: false,

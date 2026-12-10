@@ -47,7 +47,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1539:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/conduct-check.test.mjs:1545:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/conduct-check.test.mjs:1545:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -71,7 +71,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1551:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/conduct-check.test.mjs:1557:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/conduct-check.test.mjs:1557:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -95,7 +95,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1577:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/conduct-check.test.mjs:1583:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/conduct-check.test.mjs:1583:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -121,7 +121,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3459:1
   -   'change-coordinator'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3468:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3468:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -152,7 +152,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3475:1
       0
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3478:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3478:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -167,26 +167,26 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3475:1
 test at plugins/openspec/hooks/change-loop.test.mjs:3488:1
 ✖ upfront AC-6 triage: the heading's end, an unclosed fence, an item over indented lines, no heading and an empty section (0.172208ms)
   TypeError [Error]: changeLoopModule.triageUnsourced is not a function
-      at triageUnsourced (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3453:52)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3490:20)
+      at triageUnsourced (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3453:52)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3490:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at plugins/openspec/hooks/change-loop.test.mjs:3516:1
 ✖ upfront AC-5 triage: the agent file has the name, a description that says when, the tools Read, Glob and Grep only, and the Never rules (0.236459ms)
-  Error: ENOENT: no such file or directory, open '/Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/core/agents/requirements-triage.md'
+  Error: ENOENT: no such file or directory, open '$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/core/agents/requirements-triage.md'
       at readFileSync (node:fs:483:20)
-      at readRepo (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:2183:28)
-      at assetOf (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:2704:16)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3517:13)
+      at readRepo (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:2183:28)
+      at assetOf (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:2704:16)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3517:13)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     errno: -2,
     code: 'ENOENT',
     syscall: 'open',
-    path: '/Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/core/agents/requirements-triage.md'
+    path: '$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/core/agents/requirements-triage.md'
   }
 
 test at plugins/openspec/hooks/change-loop.test.mjs:3530:1
@@ -199,7 +199,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3530:1
   -   'requirements-triage'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3535:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3535:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -218,7 +218,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3544:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3549:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3549:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -236,7 +236,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:3563:1
   
     assert.ok(ROW_STEPS.includes('renumber-adr'))
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3564:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/change-loop.test.mjs:3564:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -261,7 +261,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3964:1
       'a'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/roadmap-loop.test.mjs:3971:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/roadmap-loop.test.mjs:3971:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -285,7 +285,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3992:1
       'zzz'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/roadmap-loop.test.mjs:3996:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/roadmap-loop.test.mjs:3996:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -300,7 +300,7 @@ test at plugins/openspec/hooks/roadmap-loop.test.mjs:3992:1
 test at plugins/openspec/hooks/guard.test.mjs:1616:1
 ✖ upfront AC-5 skill: the grill rule of config.yaml and of the four schema files names the triage and forbids answering yourself (0.441542ms)
   AssertionError [ERR_ASSERTION]: openspec/config.yaml rules.requirements
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/guard.test.mjs:1620:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-sessions-upfront/plugins/openspec/hooks/guard.test.mjs:1620:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

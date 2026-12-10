@@ -1,0 +1,10 @@
+# python3 scripts/check.py --root <scratch tree of r1..r6> at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+openspec/changes/archive/2026-01-01-old/proof/r1.txt:1: absolute home path (write $HOME)
+openspec/changes/archive/2026-01-01-old/proof/r2.txt:1: absolute home path (write $HOME)
+openspec/changes/archive/2026-01-01-old/proof/r3.txt:1: absolute home path (write $HOME)
+openspec/changes/archive/2026-01-01-old/proof/r4.txt:1: absolute home path (write $HOME)
+openspec/changes/archive-notes/r6.md:1: absolute home path (write $HOME)
+# exit 1
+# python3 scripts/check.py at 42a4a9639f7b2d30a3b69e9a4d13def251f57455
+all checks passed
+# exit 0

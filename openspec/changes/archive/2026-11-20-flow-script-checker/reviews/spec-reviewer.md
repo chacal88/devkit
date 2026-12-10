@@ -16,7 +16,7 @@ Commit: 19d8c2761b400d4bdfe39e8886b80ff2d9c1c183
 
 Re-review scoped to c38d327 (test-only, `plugins/openspec/hooks/flow-check.test.mjs`, 10 lines). It makes the flow-check test environments hermetic against CI branch variables (`DEVKIT_BYPASS`, `DEVKIT_BRANCH`, `DEVKIT_CHANGE`, `GITHUB_HEAD_REF`, `GITHUB_BASE_REF`, `GITHUB_EVENT_PATH`). No product file, spec or requirement changed; no new finding. Spec review: pass. Full coverage; no scope creep.
 
-In-scope specs: /Users/kauesantos/Documents/devkit/.claude/worktrees/panel-conduct-view-404c57/openspec/changes/flow-script-checker/specs/change-stages/spec.md (the only spec; no canonical specs under openspec/specs/).
+In-scope specs: $HOME/Documents/devkit/.claude/worktrees/panel-conduct-view-404c57/openspec/changes/flow-script-checker/specs/change-stages/spec.md (the only spec; no canonical specs under openspec/specs/).
 
 ### Coverage
 | Requirement | Status |

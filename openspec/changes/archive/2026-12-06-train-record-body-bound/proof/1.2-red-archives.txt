@@ -77,7 +77,7 @@ start plugins/openspec/hooks/delivery-train-archives.test.mjs
 test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1061:1
 ✖ delivery-train train-record-body-bound AC-2 within: a record of 65,000 characters is its own body, one of 65,001 is cut (0.597784ms)
   TypeError: train.bodyOf is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1066:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1066:22)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -85,7 +85,7 @@ test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1061:1
 test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1075:1
 ✖ delivery-train train-record-body-bound AC-3 sections: a long record keeps whole sections before a heading outside fences and counts the rest (0.487103ms)
   TypeError: train.bodyOf is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1078:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1078:22)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -93,7 +93,7 @@ test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1075:1
 test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1090:1
 ✖ delivery-train train-record-body-bound AC-3 fence: a ## line inside a fenced tail is no cut point (0.411108ms)
   TypeError: train.bodyOf is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1092:22)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1092:22)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
@@ -101,7 +101,7 @@ test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1090:1
 test at plugins/openspec/hooks/delivery-train-archives.test.mjs:1101:1
 ✖ delivery-train train-record-body-bound AC-3 first section: a first section over the limit leaves the head and the note, and a head over it the title and the note (0.410458ms)
   TypeError: train.bodyOf is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1103:23)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/train-record-body-bound/plugins/openspec/hooks/delivery-train-archives.test.mjs:1103:23)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)

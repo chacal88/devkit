@@ -718,7 +718,7 @@ change's own head"):
   built with case `red`; `/private/tmp/thg-h-conflict`; `/private/tmp/thg-h-no-adr`; no GitHub
   repository), the script unchanged. Every agent run is, from the scratch change's worktree, as a
   background command of the Bash tool, with `TMPDIR=/var/tmp/devkit-suite`:
-  `CLAUDE_CONFIG_DIR=/Users/kauesantos/.claude-ultra /Users/kauesantos/.nvm/versions/node/v24.21.0/bin/claude -p "$(cat prompt.txt)" --agent <agent> --plugin-dir <worktree>/plugins/core --plugin-dir <worktree>/plugins/openspec --setting-sources project,local --model sonnet --allowedTools Read,Write,Edit,"Bash(node:*)","Bash(git:*)","Bash(env:*)","Bash(openspec:*)","Bash(ls:*)","Bash(cat:*)","Bash(mkdir:*)","Bash(grep:*)","Bash(date:*)" --output-format stream-json --verbose`
+  `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra $HOME/.nvm/versions/node/v24.21.0/bin/claude -p "$(cat prompt.txt)" --agent <agent> --plugin-dir <worktree>/plugins/core --plugin-dir <worktree>/plugins/openspec --setting-sources project,local --model sonnet --allowedTools Read,Write,Edit,"Bash(node:*)","Bash(git:*)","Bash(env:*)","Bash(openspec:*)","Bash(ls:*)","Bash(cat:*)","Bash(mkdir:*)","Bash(grep:*)","Bash(date:*)" --output-format stream-json --verbose`
   (no permission bypass; `env` allowed as in the phase 3 verifier runs,
   `proof/verifier-red/command.txt`), after one short probe run of the login
   (`proof/handoff-probe.txt`). The conductor composes each prompt by the rule it proves, as a session

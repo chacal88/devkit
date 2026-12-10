@@ -1834,7 +1834,7 @@ line starts with the tag too. The prompt hook works because `rootOfPrompt`
   phase 3 under D-15). The fixtures: `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` gains
   `firingOf(root, { name, body })`, the real form copied from `prompt-ticks.jsonl` (its first 300
   characters) and `proof/run-1.md` ("Payload form", the rest): `<scheduled-task name="<name>"
-  file="/Users/x/.claude/scheduled-tasks/<name>/SKILL.md">\nThis is an automated run of a scheduled
+  file="$HOME/.claude/scheduled-tasks/<name>/SKILL.md">\nThis is an automated run of a scheduled
   task. The user is not present to answer questions. For implementation details, execute
   autonomously without asking clarifying questions.\n\n<body></scheduled-task>`, `name` defaulting to
   `taskIdOf(root)` and `body` to `promptOf(root)`. `SCHEDULED_HEADER` and `envelopeOf` stay in that

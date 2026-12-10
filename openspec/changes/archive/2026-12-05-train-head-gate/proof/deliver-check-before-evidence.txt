@@ -37,7 +37,7 @@ node plugins/openspec/hooks/deliver-check.mjs train-head-gate --json at 82204b3b
       "declared": "node scripts/test-suite.mjs --own-files",
       "command": [
         "node",
-        "/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs",
+        "$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs",
         "--output",
         "openspec/changes/train-head-gate/proof/train-head.txt"
       ]

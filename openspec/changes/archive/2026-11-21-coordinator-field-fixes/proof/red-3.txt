@@ -53,7 +53,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4443:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4444:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4444:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -76,7 +76,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4449:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4450:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4450:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -99,7 +99,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4459:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4460:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4460:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -122,7 +122,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4470:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4471:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4471:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -156,7 +156,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4489:1
   -   none: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4491:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4491:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -190,7 +190,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4494:1
   -   none: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4497:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4497:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -223,7 +223,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4500:1
   -   none: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4503:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4503:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -244,7 +244,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4506:1
   
   undefined !== 9
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4510:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4510:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -265,7 +265,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4514:1
   
   3 !== 4
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4518:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4518:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -299,7 +299,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4521:1
   -   error: 'gh: boom'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4524:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4524:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -317,7 +317,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4521:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:4531:1
 ✖ field-fixes 4 delivered: with tasks left on the default branch the change's own merged PR leads to no archive step, and stop-branch names the PR, the tasks and the branch (571.7795ms)
   AssertionError [ERR_ASSERTION]: no archive facts: the change is not delivered
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4536:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4536:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -338,7 +338,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4544:1
   
     assert.ok(!s.archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4548:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4548:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -359,7 +359,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4554:1
   
     assert.ok(!t.state().archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4558:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4558:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -380,7 +380,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4562:1
   
     assert.ok(!s.archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4570:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4570:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -401,7 +401,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4574:1
   
   12 !== 14
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4582:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4582:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -422,7 +422,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4586:1
   
     assert.ok(!absent.state().archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4590:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4590:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -445,7 +445,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4443:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4444:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4444:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -468,7 +468,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4449:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4450:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4450:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -491,7 +491,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4459:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4460:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4460:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -514,7 +514,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4470:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4471:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4471:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -548,7 +548,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4489:1
   -   none: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4491:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4491:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -582,7 +582,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4494:1
   -   none: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4497:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4497:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -615,7 +615,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4500:1
   -   none: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4503:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4503:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -636,7 +636,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4506:1
   
   undefined !== 9
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4510:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4510:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -657,7 +657,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4514:1
   
   3 !== 4
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4518:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4518:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -691,7 +691,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4521:1
   -   error: 'gh: boom'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4524:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4524:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -709,7 +709,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4521:1
 test at plugins/openspec/hooks/deliver-check.test.mjs:4531:1
 ✖ field-fixes 4 delivered: with tasks left on the default branch the change's own merged PR leads to no archive step, and stop-branch names the PR, the tasks and the branch (574.725166ms)
   AssertionError [ERR_ASSERTION]: no archive facts: the change is not delivered
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4536:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4536:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -730,7 +730,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4544:1
   
     assert.ok(!s.archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4548:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4548:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -751,7 +751,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4554:1
   
     assert.ok(!t.state().archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4558:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4558:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -772,7 +772,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4562:1
   
     assert.ok(!s.archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4570:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4570:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -793,7 +793,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4574:1
   
   12 !== 14
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4582:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4582:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -814,7 +814,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4586:1
   
     assert.ok(!absent.state().archive)
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4590:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/deliver-check.test.mjs:4590:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -841,7 +841,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:910:1
   -   reasonCode: 'tasks-left-after-merge'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:917:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:917:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
@@ -859,7 +859,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:923:1
   
   'passed' !== 'stale'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:937:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/hooks/flow-check.test.mjs:937:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

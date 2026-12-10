@@ -70,7 +70,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2650:1
     'FAIL 0.3s plugins/openspec/hooks/load.test.mjs\n' +
     'suite: 2 files, 2 tests, 1 pass, 1 fail, 0.5s, concurrency 6\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/report-listener-warning/plugins/openspec/hooks/test-suite.test.mjs:2658:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/report-listener-warning/plugins/openspec/hooks/test-suite.test.mjs:2658:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3) {
@@ -105,7 +105,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2663:1
     'pass 0.4s plugins/openspec/hooks/good.test.mjs\n' +
     'suite: 1 files, 1 tests, 1 pass, 0 fail, 0.4s, concurrency 6\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/report-listener-warning/plugins/openspec/hooks/test-suite.test.mjs:2668:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/report-listener-warning/plugins/openspec/hooks/test-suite.test.mjs:2668:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -120,7 +120,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:2663:1
 test at plugins/openspec/hooks/test-suite.test.mjs:2671:1
 ✖ train-failure-record AC-9 report-listener-warning AC-3 with no folder and no judged file the runner's arguments are as before; with either the warning is off (685.161979ms)
   AssertionError [ERR_ASSERTION]: []
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/report-listener-warning/plugins/openspec/hooks/test-suite.test.mjs:2684:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/report-listener-warning/plugins/openspec/hooks/test-suite.test.mjs:2684:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
       at async Test.run (node:internal/test_runner/test:1054:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

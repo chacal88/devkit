@@ -34,7 +34,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:917:1
   -   null
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:924:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:924:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -63,7 +63,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:934:1
   -   null
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:945:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:945:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -83,7 +83,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:951:1
   + 'unknown-verb'
   - 'setup-no-repo'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:957:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:957:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -103,7 +103,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:967:1
   + 'unknown-verb'
   - 'setup'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:969:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:969:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -126,7 +126,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:977:1
   -   'compozy'
   - ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:979:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:979:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -141,7 +141,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:977:1
 test at plugins/openspec/hooks/change-loop.test.mjs:988:1
 ✖ setup AC-2 replies: no reply key renders openspec-setup or compozy-setup in either language, and not-set-up, design-pack-missing and both merge-setup reasons name /devkit setup (11.370875ms)
   AssertionError [ERR_ASSERTION]: en not-set-up names openspec-setup: This project is not set up for devkit yet: run /openspec-setup first. Nothing was run.
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:992:42)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/change-loop.test.mjs:992:42)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -175,7 +175,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:1768:1
   + 'undefined'
   - 'string'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/delivery-train.test.mjs:1770:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/delivery-train.test.mjs:1770:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -208,7 +208,7 @@ test at plugins/openspec/hooks/project-loop.test.mjs:1252:1
   + 'undefined'
   - 'string'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/project-loop.test.mjs:1254:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/project-loop.test.mjs:1254:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

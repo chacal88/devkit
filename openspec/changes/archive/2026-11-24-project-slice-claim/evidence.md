@@ -79,7 +79,7 @@ Proof of AC-1 to AC-9 is the real run `openspec/changes/project-slice-claim/proo
   refuse for the same reason.
 - Where: the scenario came with `32d63f6` (`chore(openspec): archive compozy-driver with its retro (#99)`), an ancestor of this branch through the merge `776e605`;
   the plan and its earlier `openspec validate` ran before that merge (tasks 2.4 and 2.5 are ticked).
-- How to reproduce: `cd /home/kaue/repos/devkit/.claude/worktrees/project-slice-claim && openspec validate project-slice-claim --strict` exited 1 at `27c6006`
+- How to reproduce: `cd $HOME/repos/devkit/.claude/worktrees/project-slice-claim && openspec validate project-slice-claim --strict` exited 1 at `27c6006`
   (the verifier's run is `/var/tmp/devkit-project-slice-claim/ev/val.log`); it exited 0 from `5957a93` on, and at `e57d0f2` (`val5.log`).
 - Repair (made by the coordinator, not the verifier): copy the scenario `The CompozyOS driver` (WHEN `devkit.driver` is `compozy` and
   `/devkit project billing` is typed, THEN the reply says in one plain sentence that `/devkit project` does not run on CompozyOS yet, and nothing is created or

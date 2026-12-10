@@ -27,7 +27,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4770:1
   
   '| `retro` | Run the `devkit-core:retro` skill for change <id>, on the change PR #`next.number` (`gh pr diff <n>`, the reviews, `evidence.md`), writing `retro.md` in the change folder in the format of its Output section, with no `Answer:` lines, and with the stage header `<!-- devkit-stage retro result=pending attempt=<n> commit=<git rev-parse HEAD> -->` on line 1. |'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/deliver-check.test.mjs:4772:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/deliver-check.test.mjs:4772:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -42,9 +42,9 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4770:1
 test at plugins/openspec/hooks/change-loop.test.mjs:465:1
 ✖ forced-merge-path 2: C1 a retro row with forced is a session step carrying the forced object and its reply, in both languages (0.763417ms)
   Error [LoopUsageError]: unknown reply key forced-merge
-      at render (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.mjs:665:37)
-      at says (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:221:49)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:470:27)
+      at render (file://$HOME/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.mjs:665:37)
+      at says (file://$HOME/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:221:49)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:470:27)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -65,7 +65,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:479:1
   -   undefined
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:482:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:482:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -83,7 +83,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2518:1
   
   '- `session`: do the step as the `ship-change` row of the same name says, in `root`, with `detail` as its `next` object. A `take-place` step runs `detail.command`, then `next`, whatever its exit code. A `switch-script` step runs `detail.command` and keeps `reply` for the message that ends the turn. An `accept-decisions` step runs `detail.command` the same way (it marks the decision records of the approved plan accepted, and the next call goes on); an exit 3 is declared with `node <skill-dir>/../../hooks/change-loop.mjs reply blocked --param id=<id> --param why=cannot-accept --param error="<the JSON\'s error field>" --lang ${user_config.language}`, shown, and ends the run. An `answer` step that only the owner can decide is declared with `node <skill-dir>/../../hooks/change-loop.mjs reply waiting-pr-decision --param id=<id> --param url=<the pull request\'s url> --lang ${user_config.language}`, shown, and ends the turn. A `tag-release` step that stops (a refused push, a local tag at another commit) is declared with `node <skill-dir>/../../hooks/change-loop.mjs reply blocked --param id=<id> --param why=archive-failed --lang ${user_config.language}`, shown with git\'s first error line, and ends the run.'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:2521:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/forced-merge-path/plugins/openspec/hooks/change-loop.test.mjs:2521:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

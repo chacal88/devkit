@@ -18,7 +18,7 @@ start plugins/openspec/hooks/conduct-check.test.mjs
 
 test at plugins/openspec/hooks/change-loop.test.mjs:2518:1
 ✖ release-note AC-4 fetch: a base that moved on the remote with a conflict outside the release files hands resolve-base-conflict to the implementer for a noted change (2805.944765ms)
-  AssertionError [ERR_ASSERTION]: {"version":1,"change":"feat","script":"devkit-lite","root":"/var/tmp/devkit-release-at-merge/devkit-suite-3kUbhT/10/devkit-deliver-4DTjV3/.claude/worktrees/feat","branch":"feat","filesLanguage":"en","kind":"session","stage":"delivery","stageTitle":"Delivery","role":"commit-and-pr","skills":["commit-message-guidelines"],"model":"haiku","step":"assign-release","detail":{"step":"assign-release","reason":"PR #12 has merge conflicts with main","number":12,"base":"main","branch":"feat","command":["node","/home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.mjs","--assign","--base","main","--json"]},"progressKey":"delivery/assign-release@831ed36e560a","baseFetch":{"ok":true,"base":"main"},"icon":"🚀","state":{"state":"running","reason":null,"stage":"delivery","stageTitle":"Delivery","phase":null,"stageIcon":"🚀","stateIcon":null,"title":"🚀 feat"},"sessionTitle":"🚀 feat"}
+  AssertionError [ERR_ASSERTION]: {"version":1,"change":"feat","script":"devkit-lite","root":"/var/tmp/devkit-release-at-merge/devkit-suite-3kUbhT/10/devkit-deliver-4DTjV3/.claude/worktrees/feat","branch":"feat","filesLanguage":"en","kind":"session","stage":"delivery","stageTitle":"Delivery","role":"commit-and-pr","skills":["commit-message-guidelines"],"model":"haiku","step":"assign-release","detail":{"step":"assign-release","reason":"PR #12 has merge conflicts with main","number":12,"base":"main","branch":"feat","command":["node","$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.mjs","--assign","--base","main","--json"]},"progressKey":"delivery/assign-release@831ed36e560a","baseFetch":{"ok":true,"base":"main"},"icon":"🚀","state":{"state":"running","reason":null,"stage":"delivery","stageTitle":"Delivery","phase":null,"stageIcon":"🚀","stateIcon":null,"title":"🚀 feat"},"sessionTitle":"🚀 feat"}
   + actual - expected
   
     [
@@ -30,7 +30,7 @@ test at plugins/openspec/hooks/change-loop.test.mjs:2518:1
   -   'devkit-core:tdd-implementer'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2539:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/change-loop.test.mjs:2539:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -59,8 +59,8 @@ start plugins/openspec/hooks/deliver-check-cli.test.mjs
 test at plugins/openspec/hooks/deliver-check-cli.test.mjs:724:1
 ✖ release-note AC-4 format: after an assign-release exit 2 that lists conflicts and no error the session runs next again, and resolve-base-conflict takes the base's side of every release line for next.noted (5.674386ms)
   AssertionError [ERR_ASSERTION]: the assign-release row holds: unless the JSON lists `conflicts` and holds no `error`
-      at holds (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check-cli.test.mjs:729:79)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check-cli.test.mjs:730:3)
+      at holds (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check-cli.test.mjs:729:79)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check-cli.test.mjs:730:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -94,7 +94,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:878:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:884:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:884:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -123,7 +123,7 @@ start plugins/openspec/hooks/release-note.test.mjs
 test at plugins/openspec/hooks/release-note.test.mjs:885:1
 ✖ release-note AC-14 texts: the implementer takes the base's side of a release line in a merge of the base for a change with a release note (3.466206ms)
   AssertionError [ERR_ASSERTION]: plugins/core/agents/tdd-implementer.md: the bullet holds the sentence after the merge clause
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-note.test.mjs:890:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-note.test.mjs:890:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -164,7 +164,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1711:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1714:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1714:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -188,7 +188,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1720:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1726:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1726:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -212,7 +212,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1732:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1738:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1738:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -236,7 +236,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1756:1
   -   'subagent'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1759:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1759:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -272,7 +272,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:2840:1
   -   true
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check.test.mjs:2845:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check.test.mjs:2845:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -333,7 +333,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2594:1
   -   'plan-revised'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/flow-check.test.mjs:2602:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/flow-check.test.mjs:2602:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -378,7 +378,7 @@ test at plugins/openspec/hooks/flow-check.test.mjs:2594:1
   -   'plan-revised'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/flow-check.test.mjs:2607:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/flow-check.test.mjs:2607:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -422,7 +422,7 @@ test at plugins/openspec/hooks/conduct-check.test.mjs:1758:1
   -   'main'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1773:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/conduct-check.test.mjs:1773:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -473,7 +473,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:1165:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:1169:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:1169:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -500,7 +500,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:1182:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:1185:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:1185:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -527,7 +527,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:1201:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:1207:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-merge.test.mjs:1207:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -572,7 +572,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:3057:1
   -   'met'
     ]
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check.test.mjs:3064:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/deliver-check.test.mjs:3064:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -601,7 +601,7 @@ $ env TMPDIR=/var/tmp node --test '--test-name-pattern=a delivery hand-off with 
 test at plugins/openspec/hooks/release-note.test.mjs:898:1
 ✖ release-note AC-14 texts: a delivery hand-off with no phase returns the implementer's block with its Outcome line last (2.74257ms)
   AssertionError [ERR_ASSERTION]: plugins/core/agents/tdd-implementer.md: the Returns section holds the hand-off bullet
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-note.test.mjs:904:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/release-at-merge/plugins/openspec/hooks/release-note.test.mjs:904:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

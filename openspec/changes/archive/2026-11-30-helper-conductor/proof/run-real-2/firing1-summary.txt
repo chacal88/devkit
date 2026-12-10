@@ -1,15 +1,15 @@
-TOOL Bash {"command": "node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" tick --session ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702"}
-TOOL Bash {"command": "grep -n -A40 \"A tick\" /Users/kauesantos/hc-run/devkit/plugins/openspec/skills/devkit/SKILL.md | head -120"}
+TOOL Bash {"command": "node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" tick --session ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702"}
+TOOL Bash {"command": "grep -n -A40 \"A tick\" $HOME/hc-run/devkit/plugins/openspec/skills/devkit/SKILL.md | head -120"}
 RESULT devkit-roadmap: 1
 {
   "version": 1,
   "claim": {
     "change": "a",
-    "root": "/Users/kauesantos/hc-run/hc-scratch"
+    "root": "$HOME/hc-run/hc-scratch"
   }
 }
-RESULT [{"type": "text", "text": "[sa\u00edda longa] c\u00f3digo de sa\u00edda 0 \u00b7 100 linhas \u00b7 inteira em /Users/kauesantos/.genesi/outputs/ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702/toolu_01HrzagbQZfa4NdFb8tAJiuG.txt\n--- come\u00e7o ---\n177:A roadmap run's tick dispatches the train itself, as \"A tick\" in the Roadmap part says.\n178-\n179-## Setup\n180-\n181-`/devkit setup` leaves the project ready for `/devkit change` to run the devkit flow. It is one step for a first install and for a re-run: a re-run upgrades the schemas, asks only what is missing and keeps every value the project already holds. Devkit is per project (ADR 0004): the packs and the hooks act only where the project opts in, so nothing here is installed at user scope. The setup copies no checker into the project: the schemas come from `install-schemas.sh`, and the CI downloads its checkers at the commit it pins. It works in `root`, the folder `start` names (`<project-root>` below). The paths below are under this skill's directory:\n182-- `<skill-dir>/scripts/project-settings.mjs` writes the project's `.claude/settings.json` (step 2).\n183-- `<skill-dir>/scripts/gh-version.mjs` checks the installed `gh` against the version the `pr` and `merge` ship modes need (step 1).\n184-- `<skill-dir>/scripts/install-schemas.sh` installs the schemas.\n185-- `<skill-dir>/scripts/changes-under-way.mjs` lists the changes under way and what the schema upgrade changes for each (step 4).\n186-- `<skill-dir>/scripts/setup-block.mjs` plans and writes the `devkit:` block, the `ship:` map and `merge_method` of `openspec/config.yaml` (step 5).\n187-- `<skill-dir>/scripts/ship-entry.mjs` adds the `devkit-project` entry to the `ship:` block of `openspec/config.yaml` (step 5).\n188-- `<skill-dir>/templates/config.yaml` is the sta
-TOOL Bash {"command": "grep -n \"^### \\|^## \" /Users/kauesantos/hc-run/devkit/plugins/openspec/skills/devkit/SKILL.md | sed -n 1,60p"}
+RESULT [{"type": "text", "text": "[sa\u00edda longa] c\u00f3digo de sa\u00edda 0 \u00b7 100 linhas \u00b7 inteira em $HOME/.genesi/outputs/ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702/toolu_01HrzagbQZfa4NdFb8tAJiuG.txt\n--- come\u00e7o ---\n177:A roadmap run's tick dispatches the train itself, as \"A tick\" in the Roadmap part says.\n178-\n179-## Setup\n180-\n181-`/devkit setup` leaves the project ready for `/devkit change` to run the devkit flow. It is one step for a first install and for a re-run: a re-run upgrades the schemas, asks only what is missing and keeps every value the project already holds. Devkit is per project (ADR 0004): the packs and the hooks act only where the project opts in, so nothing here is installed at user scope. The setup copies no checker into the project: the schemas come from `install-schemas.sh`, and the CI downloads its checkers at the commit it pins. It works in `root`, the folder `start` names (`<project-root>` below). The paths below are under this skill's directory:\n182-- `<skill-dir>/scripts/project-settings.mjs` writes the project's `.claude/settings.json` (step 2).\n183-- `<skill-dir>/scripts/gh-version.mjs` checks the installed `gh` against the version the `pr` and `merge` ship modes need (step 1).\n184-- `<skill-dir>/scripts/install-schemas.sh` installs the schemas.\n185-- `<skill-dir>/scripts/changes-under-way.mjs` lists the changes under way and what the schema upgrade changes for each (step 4).\n186-- `<skill-dir>/scripts/setup-block.mjs` plans and writes the `devkit:` block, the `ship:` map and `merge_method` of `openspec/config.yaml` (step 5).\n187-- `<skill-dir>/scripts/ship-entry.mjs` adds the `devkit-project` entry to the `ship:` block of `openspec/config.yaml` (step 5).\n188-- `<skill-dir>/templates/config.yaml` is the sta
+TOOL Bash {"command": "grep -n \"^### \\|^## \" $HOME/hc-run/devkit/plugins/openspec/skills/devkit/SKILL.md | sed -n 1,60p"}
 RESULT 14:## Settings
 25:## Start
 49:## On the CompozyOS driver
@@ -28,14 +28,14 @@ RESULT 14:## Settings
 320:## Status
 324:## Project
 351:## Never
-TOOL Read {"file_path": "/Users/kauesantos/hc-run/devkit/plugins/openspec/skills/devkit/SKILL.md", "offset": 284, "limit": 28}
+TOOL Read {"file_path": "$HOME/hc-run/devkit/plugins/openspec/skills/devkit/SKILL.md", "offset": 284, "limit": 28}
 RESULT 284	### A tick
 285	
 286	A tick is one firing of the run's scheduled task: a turn whose prompt begins `devkit-roadmap-tick: <root>`, with a `devkit tick note` in its context, or the owner's typed `/devkit roadmap tick`. This part reads whole as a file at the note's path: `<pack>` is the folder before `/skills/devkit/SKILL.md` in the path the note names, `<session>` is the session id the note gives, `<settings>` is the `--lang` and `--load-limit` flags the note's own call carries (every call below carries them, when the note's call does), and `<machines>` is its `--machines` flag, which only `tick` and `helper-next` take. The tick's session is the one session that drives its claimed change, over as many turns as the hand-offs need; it starts no helper agent and no other session. Never ask the owner: never call AskUserQuestion, never start a session, never create a cron, never call `delete_scheduled_task`, `update_scheduled_task` or `run_scheduled_task`, and never write product code.
 287	
 288	1. Run the note's call: `node "<pack>/hooks/roadmap-loop.mjs" tick --session <session> <settings>`. Its first line, `devkit-roadmap: <n>`, is a record: never show it. The rest is one JSON, read as follows:
 289	   - `action.kind` `record-delegated`: the sweep. A gate the standing answers delegate is recorded here and nowhere else: run `node "<pack>/hooks/roadmap-loop.mjs" record-delegated --change <id> --gate <g> <settings>`, which prints the `words` (`delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"`) and writes the answer file of the gate's request. Write the gate's file as its `ship-change` row says (`stop-plan-approval`, `stop-retro-answers`; for another gate the reply `## Owner gates` names) with those `words` in place of the owner's, and for a plan approval fi
-TOOL Bash {"command": "node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" precheck --change a; git branch -a; git worktree list; ls openspec openspec/changes 2>/dev/null"}
+TOOL Bash {"command": "node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" precheck --change a; git branch -a; git worktree list; ls openspec openspec/changes 2>/dev/null"}
 RESULT {
   "version": 1,
   "change": "a",
@@ -43,7 +43,7 @@ RESULT {
 }
 * main
   remotes/origin/main
-/Users/kauesantos/hc-run/hc-scratch  d2477d9 [main]
+$HOME/hc-run/hc-scratch  d2477d9 [main]
 openspec:
 changes
 config.yaml
@@ -53,7 +53,7 @@ specs
 
 openspec/changes:
 archive
-TOOL Bash {"command": "cd /Users/kauesantos/hc-run/hc-scratch && node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" precheck --change a; git branch -a; git worktree list; ls openspec openspec/changes 2>/dev/null"}
+TOOL Bash {"command": "cd $HOME/hc-run/hc-scratch && node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" precheck --change a; git branch -a; git worktree list; ls openspec openspec/changes 2>/dev/null"}
 TOOL Bash {"command": "cat openspec/roadmap.md; ls -R . -I .git -I node_modules | head -50"}
 RESULT # Roadmap
 
@@ -114,9 +114,9 @@ unit-tests.md
 flow.json
 flows
 schema.yaml
-TOOL Bash {"command": "cd /Users/kauesantos/hc-run/hc-scratch && cat openspec/roadmap.md; ls -R . -I .git -I node_modules | head -50"}
+TOOL Bash {"command": "cd $HOME/hc-run/hc-scratch && cat openspec/roadmap.md; ls -R . -I .git -I node_modules | head -50"}
 ASSISTANT: Chequei a change `a`: o repositório só tem `openspec/` e nenhum código, então nada foi entregue. Sigo para abrir a change.
-TOOL Bash {"command": "git worktree add -b a .claude/worktrees/a main 2>&1 | tail -2; cd .claude/worktrees/a && node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" helper-next --change a --session ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702"}
+TOOL Bash {"command": "git worktree add -b a .claude/worktrees/a main 2>&1 | tail -2; cd .claude/worktrees/a && node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" helper-next --change a --session ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702"}
 RESULT Exit code 1
 Preparing worktree (new branch 'a')
 HEAD is now at d2477d9 chore: roadmap and devkit schema
@@ -126,7 +126,7 @@ devkit-end: a running
   "version": 1,
   "change": "a",
   "script": null,
-  "root": "/Users/kauesantos/hc-run/hc-scratch",
+  "root": "$HOME/hc-run/hc-scratch",
   "branch": null,
   "stage": null,
   "stageTitle": null,
@@ -142,13 +142,13 @@ devkit-end: a running
   }
 }
 ASSISTANT: Chequei a change `a`: o repositório só tem `openspec/` e nenhum código, então nada foi entregue. Sigo para abrir a change.
-TOOL Bash {"command": "cd /Users/kauesantos/hc-run/hc-scratch && git worktree add -b a .claude/worktrees/a main 2>&1 | tail -2; cd .claude/worktrees/a && node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" helper-next --change a --session ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702"}
-TOOL Bash {"command": "node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" owner-waits"}
+TOOL Bash {"command": "cd $HOME/hc-run/hc-scratch && git worktree add -b a .claude/worktrees/a main 2>&1 | tail -2; cd .claude/worktrees/a && node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" helper-next --change a --session ab1e1159-a7eb-4904-a1a7-4b3ad3e6b702"}
+TOOL Bash {"command": "node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" owner-waits"}
 RESULT {
   "version": 1,
   "lines": []
 }
-TOOL Bash {"command": "cd /Users/kauesantos/hc-run/hc-scratch && node \"/Users/kauesantos/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" owner-waits"}
+TOOL Bash {"command": "cd $HOME/hc-run/hc-scratch && node \"$HOME/hc-run/devkit/plugins/openspec/hooks/roadmap-loop.mjs\" owner-waits"}
 ASSISTANT: A change `a` está parada por carga do processador, então este tick não avançou nada. O processador está em 117% e o limite é 80%.
 
 - **Claim e worktree:** o tick reivindicou `a` e eu criei o worktree `.claude/worktrees/a`, na branch `a` a partir de `main`.

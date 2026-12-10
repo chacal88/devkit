@@ -60,7 +60,7 @@ not a stop case** (the note itself was there).
 ## Payload form (decides D-4's regex commit)
 
 Every firing's `UserPromptSubmit` payload carried the **envelope** form: `prompt` =
-`<scheduled-task name="devkit-roadmap-tick-hc-scratch-8136f0e9" file="/Users/kauesantos/.claude/scheduled-tasks/.../SKILL.md">\nThis is an automated run of a scheduled task. ...\n\ndevkit-roadmap-tick: <root>\n<two-line prompt></scheduled-task>`
+`<scheduled-task name="devkit-roadmap-tick-hc-scratch-8136f0e9" file="$HOME/.claude/scheduled-tasks/.../SKILL.md">\nThis is an automated run of a scheduled task. ...\n\ndevkit-roadmap-tick: <root>\n<two-line prompt></scheduled-task>`
 (28 lines in `run-real-2/prompt-ticks.jsonl`). **The bare form was never seen**; the envelope form's process case stays,
 the bare one can go (the regex commit of 6.1 is the conducting session's).
 

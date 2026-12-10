@@ -1,0 +1,15 @@
+# python3 <scratchpad>/scrub.py --dry-run at fcdd6c7966ce8f815ba9ae536d6ca95fd2b3e3b8
+files=537 lines=3164 replacements=3971
+# exit 0
+# python3 <scratchpad>/scrub.py at fcdd6c7966ce8f815ba9ae536d6ca95fd2b3e3b8
+files=537 lines=3164 replacements=3971
+# exit 0
+# python3 <scratchpad>/scrub.py --dry-run at fcdd6c7966ce8f815ba9ae536d6ca95fd2b3e3b8
+files=0 lines=0 replacements=0
+# exit 0
+# git diff --shortstat -- openspec/changes/archive/ at fcdd6c7966ce8f815ba9ae536d6ca95fd2b3e3b8
+ 537 files changed, 3164 insertions(+), 3164 deletions(-)
+# exit 0
+# python3 <scratchpad>/scrub-check.py at fcdd6c7966ce8f815ba9ae536d6ca95fd2b3e3b8
+files=537 lines=3164 replacements=3971 whole-file=537 line-match=3164 mismatches=0
+# exit 0

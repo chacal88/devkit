@@ -124,7 +124,7 @@ test at plugins/openspec/hooks/test-map-skills.test.mjs:80:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/test-map-skill-files/plugins/openspec/hooks/test-map-skills.test.mjs:83:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/test-map-skill-files/plugins/openspec/hooks/test-map-skills.test.mjs:83:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
@@ -139,7 +139,7 @@ test at plugins/openspec/hooks/test-map-skills.test.mjs:80:1
 test at plugins/openspec/hooks/test-map-skills.test.mjs:96:1
 ✖ test-map-skills AC-3 a skill no test reads selects this test file alone (954.116142ms)
   AssertionError [ERR_ASSERTION]: at least one skill file lists this test file alone
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/test-map-skill-files/plugins/openspec/hooks/test-map-skills.test.mjs:102:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/test-map-skill-files/plugins/openspec/hooks/test-map-skills.test.mjs:102:10)
       at Test.runInAsyncScope (node:async_hooks:214:14)
       at Test.run (node:internal/test_runner/test:1047:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {

@@ -4,7 +4,7 @@
 Change: `archive-release-pin` · Date: 2026-11-23, amended 2026-11-24 (phase 4, ADR 0030) · Owner:
 Kaue (chacal88) · Base: `d2010ca` (phase 4 at `34e3500`) · PRD / tech spec: n/a
 
-Work only in this change's worktree (`/home/kaue/repos/devkit/.claude/worktrees/archive-release-pin`),
+Work only in this change's worktree (`$HOME/repos/devkit/.claude/worktrees/archive-release-pin`),
 on its branch `archive-release-pin`, with `TMPDIR=/var/tmp/devkit-archive-release-pin`. Every rule,
 name, text and test is in `design.md`: D-1 the move of the pin definition, D-2 the rule, D-3 the
 read, D-4 `unnamedFiles`, D-5 the fixtures, D-6 the new tests, D-7 the existing tests and helpers,

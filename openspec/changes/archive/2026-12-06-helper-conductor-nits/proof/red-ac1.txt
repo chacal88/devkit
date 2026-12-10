@@ -31,7 +31,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:332:1
   + undefined
   - 7200000
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:333:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:333:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -49,7 +49,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:336:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:339:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:339:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -72,7 +72,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:366:1
   -   taken: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:369:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:369:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -97,7 +97,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:389:1
   + }
   - null
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:391:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:391:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -119,7 +119,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:396:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:402:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:402:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -149,7 +149,7 @@ test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1146:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1152:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1152:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

@@ -15,8 +15,8 @@ start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
 test at plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:655:1
 ✖ commit-trailer-loose-ends AC-1 L1 a body footer of trailer form goes before the block, in the text, the example and the skill (9.846026ms)
   AssertionError [ERR_ASSERTION]: the skill line: or one of trailer form such as `Refs:` or `Closes:`, 
-      at includesAll (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:664:3)
+      at includesAll (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:519:36)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/commit-trailer-loose-ends/plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs:664:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

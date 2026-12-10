@@ -15,7 +15,7 @@ CONTRIBUTING.md, CONTRIBUTING.md edited, the roadmap ticked, then the case's edi
 == 1. The build and run script, verbatim (bash; WT is the worktree, P the scratch repository)
 
 set -u
-WT=/home/kaue/repos/devkit/.claude/worktrees/archive-release-pin
+WT=$HOME/repos/devkit/.claude/worktrees/archive-release-pin
 P=/var/tmp/devkit-archive-release-pin/proof-repo-amended
 export TMPDIR=/var/tmp/devkit-archive-release-pin
 export GIT_AUTHOR_NAME=proof GIT_AUTHOR_EMAIL=proof@example.invalid GIT_COMMITTER_NAME=proof GIT_COMMITTER_EMAIL=proof@example.invalid
@@ -110,8 +110,8 @@ warning: You appear to have cloned an empty repository.
 + cd /var/tmp/devkit-archive-release-pin/proof-repo-amended/seed
 + git checkout -q -b main
 + mkdir -p docs openspec/changes/demo plugins/openspec/hooks
-+ git -C /home/kaue/repos/devkit/.claude/worktrees/archive-release-pin show 'c561553^:docs/openspec-flow.md'
-+ git -C /home/kaue/repos/devkit/.claude/worktrees/archive-release-pin show 'c561553^:plugins/openspec/hooks/change-loop.test.mjs'
++ git -C $HOME/repos/devkit/.claude/worktrees/archive-release-pin show 'c561553^:docs/openspec-flow.md'
++ git -C $HOME/repos/devkit/.claude/worktrees/archive-release-pin show 'c561553^:plugins/openspec/hooks/change-loop.test.mjs'
 + printf 'schema: devkit-lite\n'
 + printf 'schema: devkit-lite\ncreated: 2026-11-23\n'
 + printf '# Demo\n'
@@ -125,13 +125,13 @@ warning: You appear to have cloned an empty repository.
 ## Runs
 --- A1
 cwd: /var/tmp/devkit-archive-release-pin/proof-repo-amended/A1
-command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node /home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
+command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node $HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
 exit code: 0
 archive.unnamed: []
 stderr: 
 --- A2
 cwd: /var/tmp/devkit-archive-release-pin/proof-repo-amended/A2
-command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node /home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
+command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node $HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
 exit code: 1
 archive.unnamed: ["docs/openspec-flow.md"]
 stderr: 
@@ -139,13 +139,13 @@ stderr:
  1 file changed, 2 insertions(+), 1 deletion(-)
 --- A3
 cwd: /var/tmp/devkit-archive-release-pin/proof-repo-amended/A3
-command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node /home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
+command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node $HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
 exit code: 1
 archive.unnamed: ["plugins/openspec/hooks/change-loop-compozy.test.mjs"]
 stderr: 
 --- A4
 cwd: /var/tmp/devkit-archive-release-pin/proof-repo-amended/A4
-command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node /home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
+command: env GITHUB_BASE_REF=main GITHUB_HEAD_REF=chore/archive-demo node $HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.mjs --ci --json
 exit code: 1
 archive.unnamed: ["docs/openspec-flow.md"]
 stderr: 

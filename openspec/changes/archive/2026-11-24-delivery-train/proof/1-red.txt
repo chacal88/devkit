@@ -43,8 +43,8 @@
 test at plugins/openspec/hooks/delivery-train.test.mjs:43:1
 ✖ delivery-train config: no key and an empty value are no train and no problem (2.736181ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:45:22)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:45:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
@@ -52,8 +52,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:43:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:49:1
 ✖ delivery-train config: a value with trunk or trunk-auto is the whole-suite command (0.844255ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:51:22)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:51:22)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -61,8 +61,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:49:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:55:1
 ✖ delivery-train config: a value with two-prs is a train-model problem naming the model (0.509768ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:57:20)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:57:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -70,8 +70,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:55:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:60:1
 ✖ delivery-train config: a value with no model, or an unknown one, is a train-model problem with no model (0.576802ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:61:20)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:61:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -79,8 +79,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:60:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:65:1
 ✖ delivery-train config: an unclosed double or single quote is refused, never read as the rest of the line (0.526593ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:67:15)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:67:15)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -88,8 +88,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:65:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:74:1
 ✖ delivery-train config: a quoted command keeps its && and #, an unquoted one ends at a # comment (0.519103ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:76:16)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:76:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -97,8 +97,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:74:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:81:1
 ✖ delivery-train config: a train key nested under another key is not the setting (0.522552ms)
   TypeError [Error]: guard.trainSetting is not a function
-      at trainOf (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:83:20)
+      at trainOf (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:39:33)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:83:20)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -106,7 +106,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:81:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:88:1
 ✖ delivery-train config: readTrainSetting reads the file, and no file is no train (1.10919ms)
   TypeError [Error]: guard.readTrainSetting is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:89:26)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:89:26)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -119,7 +119,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:103:1
   + undefined
   - 'node --test plugins/openspec/hooks/guard.test.mjs && python3 scripts/check.py'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:104:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:104:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -134,8 +134,8 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:103:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:111:1
 ✖ delivery-train config: deliveryConfig refuses the three train problems with their messages (1.095717ms)
   AssertionError [ERR_ASSERTION]: the setting was accepted
-      at refusal (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:114:19)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:117:16)
+      at refusal (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:114:19)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:117:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -155,7 +155,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:128:1
   + 'new'
   - 'setting-unknown'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:142:16)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:142:16)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -178,7 +178,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:169:1
   -   suite: 'node --test plugins/openspec/hooks/guard.test.mjs && python3 scripts/check.py'
   - }
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:171:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:171:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -197,7 +197,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:252:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:255:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:255:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -216,7 +216,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:270:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:276:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:276:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -235,7 +235,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:289:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:295:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:295:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -254,7 +254,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:302:1
   
   3 !== 2
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:308:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:308:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -273,7 +273,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:327:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:337:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:337:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -291,7 +291,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:347:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:349:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:349:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -309,7 +309,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:361:1
   
   'release-merge: unknown option --merge (usage: release-merge.mjs --base <base> [--json])\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:365:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:365:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -324,7 +324,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:361:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:373:1
 ✖ delivery-train roadmap: two neighbouring ticks of the change are written onto the base (0.319297ms)
   TypeError [Error]: release.resolveRoadmapTicks is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:377:24)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:377:24)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -332,7 +332,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:373:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:380:1
 ✖ delivery-train roadmap: a tick of a line the base already ticked changes nothing (0.244203ms)
   TypeError [Error]: release.resolveRoadmapTicks is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:384:24)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:384:24)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -342,19 +342,19 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:387:1
   AssertionError [ERR_ASSERTION]: - [x] a renamed
   - [ ] b
   
-      at throws (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:390:54)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:391:3)
+      at throws (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:390:54)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:391:3)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
     code: 'ERR_ASSERTION',
     actual: TypeError: release.resolveRoadmapTicks is not a function
-        at assert.throws.name (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:390:75)
+        at assert.throws.name (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:390:75)
         at getActual (node:assert:580:5)
         at strict.throws (node:assert:728:24)
-        at throws (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:390:54)
-        at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:391:3)
+        at throws (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:390:54)
+        at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:391:3)
         at Test.runInAsyncScope (node:async_hooks:226:14)
         at Test.run (node:internal/test_runner/test:1402:25)
         at async Test.processPendingSubtests (node:internal/test_runner/test:974:7),
@@ -366,7 +366,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:387:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:399:1
 ✖ delivery-train roadmap: a missing final newline is kept as the base has it (0.216416ms)
   TypeError [Error]: release.resolveRoadmapTicks is not a function
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:402:24)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:402:24)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -379,7 +379,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:408:1
   + undefined
   - null
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:413:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:413:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -398,7 +398,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:424:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:427:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:427:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -417,7 +417,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:449:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:460:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:460:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -433,7 +433,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:467:1
 ✖ delivery-train roadmap: --base keeps its resolved JSON keys as they are (140.980599ms)
   TypeError [Error]: Cannot convert undefined or null to object
       at Object.keys (<anonymous>)
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:470:27)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:470:27)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -441,7 +441,7 @@ test at plugins/openspec/hooks/delivery-train.test.mjs:467:1
 test at plugins/openspec/hooks/delivery-train.test.mjs:474:1
 ✖ delivery-train config: both languages carry the same train keys (0.403397ms)
   AssertionError [ERR_ASSERTION]: train-model
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:476:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/delivery-train/plugins/openspec/hooks/delivery-train.test.mjs:476:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

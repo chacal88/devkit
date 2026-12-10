@@ -23,7 +23,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
     throw err;
     ^
   
-  Error: Cannot find module '/Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
+  Error: Cannot find module '$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
       at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
       at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
       at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
@@ -41,7 +41,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:78:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:78:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -60,7 +60,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
     throw err;
     ^
   
-  Error: Cannot find module '/Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
+  Error: Cannot find module '$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
       at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
       at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
       at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
@@ -78,7 +78,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:98:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:98:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -99,7 +99,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 2
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:106:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:106:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -120,7 +120,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
     throw err;
     ^
   
-  Error: Cannot find module '/Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
+  Error: Cannot find module '$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
       at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
       at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
       at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
@@ -138,7 +138,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:117:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:117:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -159,7 +159,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:137:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:137:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -180,7 +180,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
     throw err;
     ^
   
-  Error: Cannot find module '/Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
+  Error: Cannot find module '$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.mjs'
       at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)
       at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)
       at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)
@@ -198,7 +198,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:149:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:149:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -219,7 +219,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:178:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:178:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -237,7 +237,7 @@ test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mj
 test at plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:183:1
 ✖ field-fixes 7 flow-check: readFlowFile reads a flow.json by path, readFlow still reads it by schema, and a malformed one names the path (0.09575ms)
   TypeError [Error]: flowCheck.readFlowFile is not a function
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:185:26)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/coordinator-field-fixes/plugins/openspec/skills/openspec-setup/scripts/changes-under-way.test.mjs:185:26)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

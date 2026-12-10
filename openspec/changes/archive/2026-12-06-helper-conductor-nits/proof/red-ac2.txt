@@ -29,7 +29,7 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:687:1
       2
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:690:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:690:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

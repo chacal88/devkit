@@ -35,7 +35,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2069:1
 ✖ conductor skill typed: a listed task with the taskId or the taskId followed by -<n> is the run's task, and a taskId the app gives as taken is created once with the id it offers and reported as given (1.328917ms)
   AssertionError [ERR_ASSERTION]: taken
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2075:85)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2075:85)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -83,7 +83,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2104:1
 ✖ conductor skill tick: the tick part runs tick, carries out its output and drives one claimed change with helper-next, in the background, ending the turn after each hand-off (0.438041ms)
   AssertionError [ERR_ASSERTION]: outside
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2119:80)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2119:80)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -131,7 +131,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2137:1
 ✖ conductor skill tick: step 3 maps every train-loop end to its train-end kind (0.4545ms)
   AssertionError [ERR_ASSERTION]: setting
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2148:149)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2148:149)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -179,7 +179,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2153:1
 ✖ conductor skill tick: the retro's retro.md is written with the Write tool, proposals only (0.364417ms)
   AssertionError [ERR_ASSERTION]: result=pending
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2159:34)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2159:34)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -227,7 +227,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2164:1
 ✖ conductor skill tick: an action is reported with --after only after its last tool call returned (0.7685ms)
   AssertionError [ERR_ASSERTION]: only
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2168:45)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2168:45)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -275,7 +275,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2175:1
 ✖ conductor skill tick: a precheck that answers name-invalid ends the drive, with nothing more run (0.433292ms)
   AssertionError [ERR_ASSERTION]: line
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2182:68)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2182:68)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -323,7 +323,7 @@ start plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
 test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2186:1
 ✖ conductor skill tick: a record-delegated action the session does not record runs no record-delegated and no tick-recorded, and the tick runs once more (0.3205ms)
   AssertionError [ERR_ASSERTION]: turn
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2191:76)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:2191:76)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -397,7 +397,7 @@ start plugins/core/skills/review-change/scripts/review-round.test.mjs
 test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1126:1
 ✖ review-writer-prompt AC-1 text the review skill agents path sends the jobs of the outcomes command (1.374875ms)
   AssertionError [ERR_ASSERTION]: never
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1131:65)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1131:65)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -440,7 +440,7 @@ start plugins/core/skills/review-change/scripts/review-round.test.mjs
 test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1309:1
 ✖ jira-entry-followups docs: the review skill and the ship-change review row fill args.dirty from review-round.mjs tree (0.901584ms)
   AssertionError [ERR_ASSERTION]: `Commit:`
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1316:34)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1316:34)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -483,7 +483,7 @@ start plugins/core/skills/review-change/scripts/review-round.test.mjs
 test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1462:1
 ✖ loop-place-and-evidence-followups AC-7 text SKILL.md names answerDir, answerFile and stage1Files and says stage 1 writes only its answer file (0.464792ms)
   AssertionError [ERR_ASSERTION]: except
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1467:89)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1467:89)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -526,7 +526,7 @@ start plugins/core/skills/review-change/scripts/review-round.test.mjs
 test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1639:1
 ✖ review-owner-rounds AC-1 text the review skill, the ship-change rows and the flow page name review-round.mjs owner (0.47875ms)
   AssertionError [ERR_ASSERTION]: review-round.mjs owner --input <json> before unchanged
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1646:51)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1646:51)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -569,7 +569,7 @@ start plugins/core/skills/review-change/scripts/review-round.test.mjs
 test at plugins/core/skills/review-change/scripts/review-round.test.mjs:1790:1
 ✖ review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only (0.431125ms)
   AssertionError [ERR_ASSERTION]: tick session
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1794:107)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/core/skills/review-change/scripts/review-round.test.mjs:1794:107)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -648,7 +648,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:336:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:339:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:339:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -671,7 +671,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:366:1
   -   taken: true
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:369:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:369:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -696,7 +696,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:389:1
   + }
   - null
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:391:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:391:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -718,7 +718,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:396:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:402:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:402:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
@@ -748,7 +748,7 @@ test at plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1146:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1152:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1152:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -802,7 +802,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:343:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:346:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:346:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -825,7 +825,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:381:3
   -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -890,7 +890,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:350:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:353:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:353:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -908,7 +908,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:358:1
   
   false !== true
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:361:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:361:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -931,7 +931,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:381:3
   -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -954,7 +954,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:381:3
   -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1024,7 +1024,7 @@ test at plugins/openspec/hooks/test-slots.test.mjs:381:3
   -   wait: 'devkit-test: waiting for a whole-suite slot (x)'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-slots.test.mjs:384:14)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1089,7 +1089,7 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:687:1
       2
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:690:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:690:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -1142,7 +1142,7 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:701:1
       2
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:702:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:702:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1195,7 +1195,7 @@ test at plugins/openspec/hooks/change-loop-next.test.mjs:705:1
       2
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:706:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/change-loop-next.test.mjs:706:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -1244,7 +1244,7 @@ test at plugins/openspec/hooks/test-suite.test.mjs:230:1
       'end b'
     ]
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-suite.test.mjs:263:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/helper-conductor-nits/plugins/openspec/hooks/test-suite.test.mjs:263:10)
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

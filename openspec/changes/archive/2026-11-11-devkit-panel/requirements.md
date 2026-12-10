@@ -50,7 +50,7 @@ Classification: domain=process type=feature flags=[ui, contract] (confirmed)
 - Installed packs are listed in `~/.claude/plugins/installed_plugins.json` (`version: 2`,
   `plugins["devkit-openspec@devkit"]` is a list of `{ scope: "project" | "user", projectPath?,
   installPath, version, ... }`). Today: devkit-core 0.5.2 and devkit-openspec 0.9.1 at project
-  scope for `/Users/kauesantos/Documents/devkit`, `installPath`
+  scope for `$HOME/Documents/devkit`, `installPath`
   `~/.claude/plugins/cache/devkit/devkit-openspec/0.9.1`.
 - A mod (Claude Code function hooks, early access, engine 2.1.317 as the desktop app runs it) is
   `.claude-plugin/plugin.json` + `hooks/hooks.json` (`{ "modules": ["./register.tsx"] }`) +
@@ -80,7 +80,7 @@ Classification: domain=process type=feature flags=[ui, contract] (confirmed)
   list in the script); `claude plugin validate .`; test command `node --test
   plugins/openspec/hooks/guard.test.mjs && python3 scripts/check.py` (`check_changelog` requires
   a CHANGELOG heading for the marketplace version).
-- The old mod, read only, in `/Users/kauesantos/Documents/orquestrador/.claude/worktrees/
+- The old mod, read only, in `$HOME/Documents/orquestrador/.claude/worktrees/
   project-language-config-bc44d5/orchestrator/hooks/`: `pane.tsx` (drawing style: status hex
   colours, pills, collapsible sections), `model.ts` (`parseSessionRows`), `register.tsx` (`mayList`,
   `listCall`, `canCall`, `togglePane`), `i18n.ts` (two-language `uiText`), and, beside

@@ -45,31 +45,31 @@ ls: <scratch>/clone/.git/devkit: No such file or directory
 + set +x
 ## clone, train/4: no record
 
-$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: the pull request of train/4 needs its train record: the branch train/4 holds no openspec/trains/4.md
 # exit 2
 ## clone, train/5: a record of another number
 
-$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/5 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/5 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: the pull request of train/5 needs its train record: openspec/trains/5.md on train/5 is the record of train 3
 # exit 2
 ## clone, train/6: a record parseTrainRecord reports an error for
 
-$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/6 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/6 --title t --body-file x"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: the pull request of train/6 needs its train record: openspec/trains/6.md on train/6 cannot be read (the train record does not start with the <!-- devkit-train n=<n> base=<base> result=<result> --> line)
 # exit 2
 ## clone: a train gh pr create (valid record) followed by a force push the guard refuses
 
-$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x && git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/3 --title t --body-file x && git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
 # exit 2
 ## clone: a train gh pr create (no record) followed by a force push
 
-$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x ; git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
+$ printf '%s' '{"cwd":"<scratch>/clone","tool_name":"Bash","tool_input":{"command":"gh pr create --base main --head train/4 --title t --body-file x ; git push --force origin main"},"session_id":"S-proof"}' | env -u DEVKIT_BRANCH -u DEVKIT_CHANGE -u GITHUB_HEAD_REF -u DEVKIT_BYPASS -u COMPOZY_SESSION_ID node $HOME/Documents/devkit/.claude/worktrees/train-pr-guard-several-changes/plugins/openspec/hooks/guard.mjs bash
 stdout: 
 stderr: devkit guard: blocked: force push (use --force-with-lease on your own branch). If you really need it, ask the user to run it.
 # exit 2

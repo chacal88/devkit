@@ -30,7 +30,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4890:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4897:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4897:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -50,7 +50,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4936:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4937:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4937:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -70,7 +70,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4942:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4943:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4943:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -90,7 +90,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4958:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4959:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4959:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -110,7 +110,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4973:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4974:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4974:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -130,7 +130,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:4991:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4992:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:4992:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -153,7 +153,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5012:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5015:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5015:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -173,7 +173,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5047:1
   + 'stop-archive'
   - 'open-archive-pr'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5051:12)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5051:12)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -192,7 +192,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5061:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5065:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5065:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -211,7 +211,7 @@ test at plugins/openspec/hooks/deliver-check.test.mjs:5078:1
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5084:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/deliver-check.test.mjs:5084:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -231,7 +231,7 @@ test at plugins/openspec/hooks/release-merge.test.mjs:668:1
   + 'undefined'
   - 'function'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/release-merge.test.mjs:669:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/archive-release-pin/plugins/openspec/hooks/release-merge.test.mjs:669:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

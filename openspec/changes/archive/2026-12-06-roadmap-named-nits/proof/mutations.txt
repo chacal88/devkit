@@ -34,7 +34,7 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2341:1
 ✖ multi-roadmaps D-13: the tick-roadmap row ticks the line in next.file (1.630708ms)
   AssertionError [ERR_ASSERTION]: `next.file` in | `tick-roadmap` | In `openspec/roadmap.md`, change `- [ ] <id>` to `- [x] <id>` on `next.line`. |
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2344:76)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2344:76)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -78,7 +78,7 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2347:1
 ✖ multi-roadmaps D-13: the open-archive-pr row stages the roadmap file tick-roadmap changed, openspec/roadmap.md when none (0.349ms)
   AssertionError [ERR_ASSERTION]: the three keys are in the row: 165,-1,-1
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2351:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2351:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -125,7 +125,7 @@ test at plugins/openspec/hooks/guard.test.mjs:2354:1
   
   0 !== 1
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2358:12)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2358:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -196,7 +196,7 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2370:1
 ✖ multi-roadmaps D-14 skill: the description names the roadmap name and round (0.393833ms)
   AssertionError [ERR_ASSERTION]: the roadmap form before Use when
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2379:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2379:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -240,7 +240,7 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2388:1
 ✖ multi-roadmaps D-14 skill: the Roadmap section names the files, the flags, the replies and the run line (0.568292ms)
   AssertionError [ERR_ASSERTION]: `devkit-roadmap: alpha round 2 3`
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2398:92)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2398:92)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -311,8 +311,8 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2415:1
 ✖ multi-roadmaps D-14 docs: the flow page has the named-roadmap paragraph and the file rows name roadmap files (0.826334ms)
   AssertionError [ERR_ASSERTION]: `openspec/roadmaps/` in | P11 | `openspec/roadmap.md` lists the change unticked | `tick-roadmap` | `line` |
-      at holds (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2422:99)
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2423:3)
+      at holds (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2422:99)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2423:3)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -356,7 +356,7 @@ start plugins/openspec/hooks/guard.test.mjs
 test at plugins/openspec/hooks/guard.test.mjs:2432:1
 ✖ multi-roadmaps D-14 config: the ADRs line holds the multi-roadmaps entry and then the entry of the round-29 change (0.426584ms)
   AssertionError [ERR_ASSERTION]: ADR 0039 several named roadmaps, each run on its own bookkeeping file and all runs sharing one pool, amends 0003 and 0010
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2438:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/guard.test.mjs:2438:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -412,7 +412,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1461:1
   -   why: 'after-malformed'
   - }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1463:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1463:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -438,7 +438,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1470:1
   -   why: 'after-malformed'
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1474:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1474:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -460,7 +460,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1476:1
   + ]
   - []
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1480:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1480:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -508,7 +508,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:1504:1
   -   '/private/var/tmp/devkit-suite/devkit-suite-tDvQCR/64/devkit-deliver-PH7PQ3/.git/devkit/roadmap-run.json': 1
     }
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1517:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:1517:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -551,7 +551,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:648:1
   + '{"version":1,"session":"S1","places":2,"stopping":false,"asking":null,"inflight":{},"declared":{},"announced":{},"starting":["a","b"],"held":false,"holding":null,"placed":{},"occupied":{},"queued":{},"anyway":[],"waits":{},"task":null,"ended":null,"queue":["a","b","c"],"claims":{},"holds":{},"ownerWaits":{},"train":null,"liveChecked":{}}'
   - '{"version":1,"session":"S1","places":3,"stopping":false,"asking":null,"inflight":{},"declared":{},"announced":{},"starting":["a","b"],"held":false,"holding":null,"placed":{},"occupied":{},"queued":{},"anyway":[],"waits":{},"task":null,"ended":null,"queue":["a","b","c"],"claims":{},"holds":{},"ownerWaits":{},"train":null,"liveChecked":{}}'
   
-      at TestContext.<anonymous> (file:///Users/kauesantos/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:655:10)
+      at TestContext.<anonymous> (file://$HOME/Documents/devkit/.claude/worktrees/roadmap-named-nits/plugins/openspec/hooks/roadmap-named.test.mjs:655:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

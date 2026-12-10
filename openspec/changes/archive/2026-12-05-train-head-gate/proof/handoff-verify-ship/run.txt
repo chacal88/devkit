@@ -1,9 +1,9 @@
 init: agents=['devkit-core:finding-verifier', 'devkit-core:pr-verifier']
-init: plugins=[('devkit-core', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '/Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
+init: plugins=[('devkit-core', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/core'), ('devkit-openspec', '$HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec'), ('cc-plugin-agents-md', 'builtin'), ('cc-plugin-telemetry', 'builtin'), ('cc-plugin-plugin-authoring', 'builtin')]
 tool Bash: git rev-parse HEAD && git status --short && ls openspec/changes/scratch-red && cat openspec/changes/scratch-red/proposal.md openspec/changes/scratch-red/tasks.md && cat openspec/changes/scratch-red/evidence.md; git show origin/main:openspec/config.yaml; ls
-tool Bash: cat shared.txt; mkdir -p openspec/changes/scratch-red/proof; node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt; echo "exit=$?"
+tool Bash: cat shared.txt; mkdir -p openspec/changes/scratch-red/proof; node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt; echo "exit=$?"
 tool Bash: cat shared.txt; mkdir -p openspec/changes/scratch-red/proof
-tool Bash: node /Users/kauesantos/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
+tool Bash: node $HOME/Documents/devkit/.claude/worktrees/train-head-gate/plugins/openspec/hooks/train-head.mjs --output openspec/changes/scratch-red/proof/train-head.txt
 tool Read: /private/tmp/claude-501/-private-tmp-thg-h-red-ship-scratch-red/505fe1da-c33b-4d38-8375-d4eeca5e93dc/tasks/bzuvutj2s.output
 tool Bash: sleep 5; cat /private/tmp/claude-501/-private-tmp-thg-h-red-ship-scratch-red/505fe1da-c33b-4d38-8375-d4eeca5e93dc/tasks/bzuvutj2s.output
 tool Bash: cat openspec/changes/scratch-red/proof/train-head.txt; cat pin.test.mjs
@@ -19,4 +19,4 @@ result (success): The change has a defect: the train-head gate failed, so the ou
 `tasks.md` names no gate command, so the train head is the only row in the Gates table.
 
 Outcome: defect-found — the train head fails (`node pin.test.mjs` exits 1 because the ADR is renumbered), though AC-1 itself passes.
-permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_01JSGV8dNSS6E5NiGyAT7LZo', 'tool_input': {'command': 'cat shared.txt; mkdir -p openspec/changes/scratch-red/proof; node /Users/kauesantos/Documents/devkit/."]
+permission_denials: ["{'tool_name': 'Bash', 'tool_use_id': 'toolu_01JSGV8dNSS6E5NiGyAT7LZo', 'tool_input': {'command': 'cat shared.txt; mkdir -p openspec/changes/scratch-red/proof; node $HOME/Documents/devkit/."]

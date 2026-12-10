@@ -109,7 +109,7 @@ test at plugins/openspec/skills/devkit/scripts/github-setup.test.mjs:329:1
     "1. Load the connector's Jira tools with ToolSearch (query `jira issue`). The read tool is the one whose name ends in `getJiraIssue`. Its siblings are `getTransitionsForJiraIssue`, `addCommentToJiraIssue`, `transitionJiraIssue` and `getAccessibleAtlassianResources` (the `cloudId` when the read tool asks for one). Use the site whose host the typed link names, else try each accessible site until one reads the task. When no read tool loads, run `node <skill-dir>/../../hooks/change-loop.mjs reply task-no-connector --param key=<KEY> --lang ${user_config.language}`, say it and end the turn.\n" +
     '2. Read the task. A not-found, a refusal or any error runs `node <skill-dir>/../../hooks/change-loop.mjs reply task-unreadable --param key=<KEY> --lang $'... 53981 more characters
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit/scripts/github-setup.test.mjs:339:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/skills/devkit/scripts/github-setup.test.mjs:339:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
@@ -144,7 +144,7 @@ test at plugins/openspec/skills/devkit/scripts/github-setup.test.mjs:329:1
 test at plugins/openspec/hooks/guard.test.mjs:1819:1
 ✖ setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver (2.684306ms)
   AssertionError [ERR_ASSERTION]: the hint
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1821:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1821:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -169,7 +169,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1836:1
     '   - The setup never starts a CompozyOS run: `/devkit change` starts them. It writes no `design:` block: the owner sets it by hand when the project tracks screens (the `screen-design` skill says what the screen map holds).\n' +
     '\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1838:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1838:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -242,7 +242,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1848:1
     "   - The plan also prints the repository's own state before the items: `actions` (is GitHub Actions enabled for the repository) and `runs` (did the newest runs fail without a job starting a step). States: `ok`, `blocked: <why>`, `unknown: <why>`. `unknown` means GitHub did not let the plan read that state (usually missing admin rights): say so, and do not treat it as a fault. Show every `blocked` line to the owner as it is printed. Billing cannot be read from the repository's API: a `runs` line names it only as one possible cause, and the owner checks it in Settings > Billing and plans.\n" +
     "   - A `ruleset` that reads `blocked` means GitHub refuses rulesets for the repository's plan (the owner makes the repository public or moves to a plan with rulesets). Then `merge` mode is n"... 5012 more characters
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1850:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1850:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -274,7 +274,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1865:1
     "   - A project moves the sha of `.github/workflows/devkit-reviews.yml` to the commit of the new release (the by-hand command of `docs/openspec-flow.md`'s CI section) before it sets `ship: devkit-project: merge`: on an older pin `devkit-reviews` passes a slice's pull request with a note, so the slice would merge with no review check. `ship-entry.mjs` prints this sentence when the mode it adds is `merge`.\n" +
     '\n'
   
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1867:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1867:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -289,7 +289,7 @@ test at plugins/openspec/hooks/guard.test.mjs:1865:1
 test at plugins/openspec/hooks/guard.test.mjs:1902:1
 ✖ setup AC-4 skill: step 5 writes schema, context, rules and operations only where fill names them, and the block only through setup-block.mjs apply (0.406202ms)
   AssertionError [ERR_ASSERTION]: the plan first
-      at TestContext.<anonymous> (file:///home/kaue/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1904:10)
+      at TestContext.<anonymous> (file://$HOME/repos/devkit/.claude/worktrees/project-setup/plugins/openspec/hooks/guard.test.mjs:1904:10)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

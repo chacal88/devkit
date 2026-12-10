@@ -1,3 +1,3 @@
-probe: CLAUDE_CONFIG_DIR=/Users/kauesantos/.claude-ultra /Users/kauesantos/.nvm/versions/node/v24.21.0/bin/claude -p 'Answer with the word ready.' --model sonnet --setting-sources project,local
+probe: CLAUDE_CONFIG_DIR=$HOME/.claude-ultra $HOME/.nvm/versions/node/v24.21.0/bin/claude -p 'Answer with the word ready.' --model sonnet --setting-sources project,local
 ready
 exit 0
