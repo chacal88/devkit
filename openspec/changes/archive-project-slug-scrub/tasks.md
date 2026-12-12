@@ -186,9 +186,9 @@ owner-line form). The conductor gives them to each command and writes only the p
 
 - [x] 3.1 Conductor: the verify again on the head, `--verify <C1>^` (H-3). Check: exit 0, the 1.3
   counts; appended to `proof/scrub.txt`.
-- [ ] 3.2 Conductor: wait for the coordinator's slot for the `--own-files` gate (H-6).
-- [ ] 3.3 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2); output saved as `openspec/changes/archive-project-slug-scrub/proof/gate-evidence.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md`.
-- [ ] 3.4 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-3); saved as `openspec/changes/archive-project-slug-scrub/proof/gate-check.txt`; its own `pass` row in `evidence.md`.
+- [x] 3.2 Conductor: wait for the coordinator's slot for the `--own-files` gate (H-6).
+- [x] 3.3 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1, AC-2); output saved as `openspec/changes/archive-project-slug-scrub/proof/gate-evidence.txt`; its `selected` lines and its `suite:` line are their own `pass` row in `evidence.md`.
+- [x] 3.4 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-3); saved as `openspec/changes/archive-project-slug-scrub/proof/gate-check.txt`; its own `pass` row in `evidence.md`.
 
 ## Workflow follow-up
 
