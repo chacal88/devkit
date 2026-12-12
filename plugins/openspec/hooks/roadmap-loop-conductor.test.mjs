@@ -2257,3 +2257,137 @@ test('conductor AC-7 board: status over a conducted project lists the owner line
   const placed = boardPlaced(r.stdout, 'en');
   assert.deepEqual(placed.a, ['owner', `${render('en', 'gate.approval')} · ${render('en', 'status-owner-here')}`], r.stdout);
 });
+
+// ---------------------------------------------------------------- the time a hold began (hold-since-keeps-first-at H-1, H-2)
+// Invariant: a `place`, `load` or `after` hold recorded again keeps the time it began, its `since`; anything else starts a new time; the
+// hold's `at` and the wake key stay the last record's.
+
+const HS_KINDS = ['place', 'load', 'after'];
+const HS_FIRST = minutes(-30);
+const hsMark = (kind, over = {}) => ({ kind, since: HS_FIRST, after: kind === 'after' ? 'z' : null, ...over });
+const hsRun = (mark) => run0({ claims: { a: { ...LIVE, held: mark } } });
+// The held action of each kind as `sessionDecide` builds it.
+const hsHeld = (kind) => {
+  const facts = { place: [implAct('a'), { places: 1, occupied: { b: { at: AT } } }], load: [implAct('a'), { load: 99, limit: 80 }], after: [{ ...implAct('a'), stage: 'proposal' }, { waitsFor: 'z' }] }[kind];
+  const { action } = sessionDecide(sdFacts(...facts));
+  assert.equal(action.held?.why, kind);
+  return action;
+};
+const hsSinceOfState = (root, id) => {
+  const r = CHANGE_LOOP_MODULE.main(['state', '--change', id, '--lang', 'en'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).changes[0].since;
+};
+// A conducted run whose change `aa`, open in no checkout, an earlier tick held for the load five minutes ago. `starting` names it, so the state command reads it.
+function hsLoadHeld() {
+  const { root } = conducted(['[ ] aa']);
+  const first = new Date(Date.now() - 5 * 60_000).toISOString();
+  patchFile(root, 'default', (run) => ({ ...run, starting: ['aa'], holds: { aa: { kind: 'load', at: first, recheckAt: null, params: {} } } }));
+  return { root, first };
+}
+const hsClaim = (root, load = 10) => {
+  assert.equal(ticked(tick(root, 'T1', [], { load })).claim.change, 'aa');
+  return fileOf(root).claims.aa;
+};
+const hsRecordLoad = (root) => assert.deepEqual(jsonOf(helperNext(root, 'aa', [], { load: 95 }).stdout).end, { state: 'running', why: 'load' });
+
+// Invariant (design D-2): the two new keys are read as every other field of the run file, kept only when whole. Layer: `claimOf` and `readConductor` through `readRun`. Suite: roadmap-loop-conductor.
+test('hold-since D-2 readRun keeps a hold\'s since and a claim\'s whole held mark, and drops either when it is not whole', () => {
+  const { dir, put } = repo();
+  const whole = { kind: 'load', since: HS_FIRST, after: null };
+  const broken = {
+    d: { ...whole, kind: 4 }, e: { ...whole, since: 4 }, f: { ...whole, after: 4 }, g: { kind: 'load', since: HS_FIRST }, h: 'load', i: null,
+  };
+  put('run.json', {
+    claims: { a: { ...LIVE, held: { ...whole, extra: 1 } }, b: { ...LIVE, held: { kind: 'after', since: HS_FIRST, after: 'z' } }, c: LIVE, ...Object.fromEntries(Object.entries(broken).map(([id, held]) => [id, { ...LIVE, held }])) },
+    holds: { a: hold('place', { since: HS_FIRST }), b: hold('load', { since: 4 }), c: hold('load') },
+  });
+  const r = readRun(join(dir, 'run.json'));
+  assert.deepEqual(r.claims.a, { ...LIVE, held: whole });
+  assert.deepEqual(r.claims.b, { ...LIVE, held: { kind: 'after', since: HS_FIRST, after: 'z' } });
+  for (const id of ['c', ...Object.keys(broken)]) assert.deepEqual(r.claims[id], LIVE, id);
+  assert.deepEqual(r.holds.a, hold('place', { since: HS_FIRST }));
+  assert.deepEqual(Object.keys(r.holds.a), ['kind', 'at', 'recheckAt', 'params', 'since']);
+  assert.deepEqual(r.holds.b, hold('load'));
+  assert.deepEqual(r.holds.c, hold('load'));
+});
+
+// Invariant (AC-1, AC-4): the same hold recorded again keeps the first time, and its `at` is this record's. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since AC-1 AC-4 helperEnd: the same place, load or dependency hold keeps the claim\'s since and writes at as now', () => {
+  for (const kind of HS_KINDS) {
+    const { run: r } = endOf(hsHeld(kind), { run: hsRun(hsMark(kind)) });
+    assert.deepEqual([r.holds.a.kind, r.holds.a.since, r.holds.a.at, r.claims.a], [kind, HS_FIRST, AT, undefined], kind);
+  }
+});
+
+// Invariant (AC-2): another reason, or another dependency, starts a new time. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since AC-2 helperEnd: a hold of another kind, or an after hold of another dependency, writes no since', () => {
+  for (const [name, mark, kind] of [['another kind', hsMark('load'), 'place'], ['another dependency', hsMark('after', { after: 'y' }), 'after']]) {
+    const { run: r } = endOf(hsHeld(kind), { run: hsRun(mark) });
+    assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since'), r.holds.a.at], [kind, false, AT], name);
+  }
+});
+
+// Invariant (AC-2): work handed to the session ends the hold's time: the mark goes, and the next record begins anew. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since AC-2 helperEnd: work handed to the session drops the mark, and the next held record writes no since', () => {
+  for (const work of [implAct('a'), grillAct('a')]) {
+    const r = hsRun(hsMark('load'));
+    endOf(work, { run: r });
+    assert.deepEqual([r.claims.a.session, Object.hasOwn(r.claims.a, 'held')], [LIVE.session, false], `${work.kind}: the claim stays, its mark goes`);
+    endOf(hsHeld('load'), { run: r });
+    assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since')], ['load', false], work.kind);
+  }
+});
+
+// Invariant (design D-1): a first time is kept only when it is a time before this record. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since D-1 helperEnd: a mark whose since is not earlier than now writes no since', () => {
+  for (const since of [AT, minutes(10), 'not a time']) {
+    const { run: r } = endOf(hsHeld('load'), { run: hsRun(hsMark('load', { since })) });
+    assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since'), r.holds.a.at], ['load', false, AT], since);
+  }
+});
+
+// Invariant (AC-1): the first time survives the tick that claims the held change, however many times it is recorded again. Layer: `tick` and `helper-next`, read by `state`. Suite: roadmap-loop-conductor.
+test('hold-since AC-1 tick: a load hold recorded again across ticks keeps its first time in state --change', () => {
+  const { root, first } = hsLoadHeld();
+  for (const round of [1, 2]) {
+    assert.deepEqual(hsClaim(root).held, { kind: 'load', since: first, after: null }, `tick ${round}: the claim carries the mark`);
+    hsRecordLoad(root);
+    assert.equal(hsSinceOfState(root, 'aa'), first, `record ${round}`);
+    assert.ok(Date.parse(fileOf(root).holds.aa.at) > Date.parse(first), 'at is the last record\'s');
+  }
+});
+
+// Invariant (design D-1): a claim the sweep drops takes its mark with it. Layer: `sweepRun`, then `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since D-1 sweepRun: a stale claim goes with its mark, and the next record writes no since', () => {
+  const r = run0({ claims: { a: { session: 's1', at: minutes(-600), heartbeat: minutes(-600), held: hsMark('load') } } });
+  sweepRun(r, { archived: new Set(), waiting: () => false, now: AT });
+  assert.equal(r.claims.a, undefined);
+  endOf(hsHeld('load'), { run: r });
+  assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since')], ['load', false]);
+});
+
+// Invariant (AC-2): a `start` is work handed to the session, so the hold recorded after it begins anew. Layer: `helper-next`, read by `state`. Suite: roadmap-loop-conductor.
+test('hold-since AC-2 helper-next: a start printed between two records of the same load hold gives the second record\'s time', () => {
+  const { root, first } = hsLoadHeld();
+  hsClaim(root);
+  const out = jsonOf(helperNext(root, 'aa', [], { load: 10 }).stdout);
+  assert.equal(out.kind, 'start');
+  assert.deepEqual(Object.keys(out).sort(), ['branch', 'change', 'kind', 'progressKey', 'request', 'root', 'script', 'stage', 'stageTitle', 'version']);
+  const started = fileOf(root).claims.aa;
+  hsRecordLoad(root);
+  const held = fileOf(root).holds.aa;
+  assert.equal(hsSinceOfState(root, 'aa'), held.at);
+  assert.equal(Object.hasOwn(held, 'since'), false);
+  assert.ok(Date.parse(held.at) > Date.parse(first));
+  assert.deepEqual([started.session, Object.hasOwn(started, 'held')], ['T1', false], 'after the start the claim stays and carries no mark');
+});
+
+// Invariant (AC-1): with no work handed in between, the second record keeps the first time. Layer: `helper-next`, read by `state`. Suite: roadmap-loop-conductor.
+test('hold-since AC-1 helper-next: the same pair of load records with no start in between keeps the first record\'s time', () => {
+  const { root, first } = hsLoadHeld();
+  hsClaim(root);
+  hsRecordLoad(root);
+  assert.equal(fileOf(root).holds.aa.since, first);
+  assert.equal(hsSinceOfState(root, 'aa'), first);
+});
