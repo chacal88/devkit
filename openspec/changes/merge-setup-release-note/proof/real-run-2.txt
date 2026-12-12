@@ -1,0 +1,23 @@
+# node /var/tmp/msrn/real-run-2.mjs at 13b8bb92644ee246709b411b08d59990b3202325
+== 1 behind base
+steps=implement,gate,implement,gate,commit,verify,commit,review,push,assign-release
+exit=0
+workflow-at-head=yes
+base-ancestor=yes
+next={"step":"enable-auto-merge","reason":"all eight items are met","number":12,"method":"squash","head":"5f875fcbb4af682611a160e96721f893fae6e7c2"}
+merge.setup={"ok":true,"missing":[]}
+== 2 hand edit
+exit=2
+next={"step":"stop-merge-setup","reason":"merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it; the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml","missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+== 3 no PR
+exit=2
+next={"step":"stop-merge-setup","reason":"merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it; the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml","missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+== 4 no note
+exit=1
+next={"step":"update-branch","reason":".github/workflows/devkit-reviews.yml is on origin/main and not on this branch; update PR #12 from main","number":12}
+== 5 head ahead
+exit=1
+next={"step":"push","reason":"local is ahead of PR head 7c846a1; push"}
+exit=0
+next={"step":"assign-release","reason":".github/workflows/devkit-reviews.yml is on origin/main and not on this branch; assign the release of PR #12, which merges origin/main","number":12,"base":"main","branch":"ship/feat","command":["node","<repo>/plugins/openspec/hooks/release-merge.mjs","--assign","--base","main","--json"]}
+# exit 0

@@ -1,0 +1,4 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-merge-mode.test.mjs at e64b8e30 plus the test change of the commit that adds this file
+# load average before the run: 5.70, 3.58, 4.20
+suite: 1 files, 50 tests, 50 pass, 0 fail, 34.9s, concurrency 6
+# exit 0
