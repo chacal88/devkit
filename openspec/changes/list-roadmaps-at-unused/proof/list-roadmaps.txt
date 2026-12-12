@@ -1,0 +1,2 @@
+suite: 1 files, 8 tests, 8 pass, 0 fail, 0.2s, concurrency 10
+exit 0

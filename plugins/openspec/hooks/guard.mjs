@@ -2206,22 +2206,6 @@ export function listRoadmaps(root) {
   return roadmapsFrom(names, read);
 }
 
-// The same lists at a revision, through git; a revision with neither file gives empty lists.
-export function listRoadmapsAt(root, rev) {
-  let names = [];
-  try {
-    names = gitRead(root, ['ls-tree', '--name-only', rev, '--', `${ROADMAPS_DIR}/`]).split('\n').filter(Boolean)
-      .filter((f) => roadmapFileName(f.slice(ROADMAPS_DIR.length + 1)));
-  } catch { /* no folder at the revision */ }
-  const read = (file) => {
-    try { return gitRead(root, ['show', `${rev}:${file}`]); } catch {
-      if (file === DEFAULT_ROADMAP_FILE) return null;
-      throw new Error(`cannot read ${file}`);
-    }
-  };
-  return roadmapsFrom(names, read);
-}
-
 // What the roadmaps say about each other: a Map of roadmap name to a Map of line id to { why, params }, why being `duplicate` (an id on lines of two roadmaps),
 // `after-roadmap` (an `after:` token naming a roadmap that is not listed), `after-missing` (the roadmap is listed and has no such id) or `after-malformed` (a token of the line's `afterMalformed`, checked after `duplicate` and before the qualified tokens).
 export function crossProblems(roadmaps) {
