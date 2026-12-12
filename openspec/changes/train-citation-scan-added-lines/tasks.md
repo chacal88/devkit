@@ -176,8 +176,8 @@ tests of `proposal.md`.
 - [x] 1.13 Conductor: no other reader changed: `git diff --name-status origin/main` lists only `plugins/openspec/hooks/deliver-check.mjs`, `docs/openspec-flow.md`, the four test files of H-2 (all M) and files under `openspec/changes/train-citation-scan-added-lines/`, and `git diff origin/main -- plugins/openspec/hooks/release-merge.mjs scripts/test-map.json scripts/git-fake.mjs` prints nothing; saved as `proof/diff-check.txt` (AC-4).
 - [x] 1.14 Conductor: right before the evidence gate, `git fetch origin main` and merge `origin/main`; after the merge, the grep of 1.8 prints nothing (appended to `proof/own-grep.txt`), the delta's requirement body is 500 characters or fewer (`python3 -c "t=open('openspec/changes/train-citation-scan-added-lines/specs/change-delivery/spec.md').read(); b=t.split('### Requirement: ')[1].split('#### Scenario:')[0].split('\n',1)[1].strip(); print(len(b))"` prints 498), and the canonical requirement's four scenarios still read as the delta copies them (a sibling that changed them is a plan revision) (AC-5).
 - [ ] 1.15 Gate: `node scripts/test-suite.mjs --own-files` green under H-4, the evidence gate, after the merge of 1.14: the 68 files of H-3 selected unless the merge moved the map; saved as `proof/gate-own-files.txt`; its own `pass` row in `evidence.md` with its `selected` lines and its `suite:` line (AC-1, AC-2, AC-4).
-- [ ] 1.16 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
-- [ ] 1.17 Gate: `npx --no-install openspec validate train-citation-scan-added-lines --type change --strict` green; its own `pass` row in `evidence.md` (AC-5).
+- [x] 1.16 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
+- [x] 1.17 Gate: `npx --no-install openspec validate train-citation-scan-added-lines --type change --strict` green; its own `pass` row in `evidence.md` (AC-5).
 
 ## Workflow follow-up
 
