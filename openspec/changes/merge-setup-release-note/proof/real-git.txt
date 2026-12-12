@@ -1,0 +1,3 @@
+# DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^merge-setup-(release-note|at-base) T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs at a5c6f0be210803a02318b8c602ba8edd01bd1964
+suite: 1 files, 13 tests, 13 pass, 0 fail, 6.9s, concurrency 3
+# exit 0
