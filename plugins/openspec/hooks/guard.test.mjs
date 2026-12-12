@@ -2590,13 +2590,13 @@ const rootConstants = (text) => [...text.matchAll(ROOT_CONSTANT)].map((hit) => h
 function readerFunctions(text, roots) {
   if (roots.length === 0) return [];
   const R = roots.map(escapeRegExp).join('|');
-  // A parameter list may hold one level of parentheses (a call as a default); a `{` that ends its line opens a block, read up to the first line that starts with `}`.
+  // A parameter list may hold one level of parentheses (a call as a default); a `{` that ends its line opens a block, read up to the first line that starts with `}`. Only the name is consumed: what follows is a lookahead, so a run-on never hides a later declaration.
   const params = '\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)';
   const block = '[ \\t]*(?=\\n)(?:(?!\\n\\}).)*?';
   const arrow = `(?:${params}|[A-Za-z_$][\\w$]*)\\s*=>(?:[ \\t]*\\{${block}|(?:[ \\t]*\\n)?[^\\n]*)`;
   const expression = `function\\s*${params}\\s*\\{(?:${block}|[^\\n]*)`;
-  const assigned = new RegExp(`\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?(?:${arrow}|${expression})\\bjoin\\(\\s*(?:${R})\\b`, 'gs');
-  const declared = new RegExp(`\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\([^()]*\\)\\s*\\{(?:(?!\\n\\}).)*?\\bjoin\\(\\s*(?:${R})\\b`, 'gs');
+  const assigned = new RegExp(`\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)(?=\\s*=\\s*(?:async\\s*)?(?:${arrow}|${expression})\\bjoin\\(\\s*(?:${R})\\b)`, 'gs');
+  const declared = new RegExp(`\\bfunction\\s+([A-Za-z_$][\\w$]*)(?=\\s*\\([^()]*\\)\\s*\\{(?:(?!\\n\\}).)*?\\bjoin\\(\\s*(?:${R})\\b)`, 'gs');
   return [assigned, declared].flatMap((pattern) => [...text.matchAll(pattern)].map((hit) => hit[1]));
 }
 function readsLiveDocument(text, roots, readers) {
