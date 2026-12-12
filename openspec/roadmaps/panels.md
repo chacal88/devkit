@@ -17,7 +17,7 @@
 - [x] board-survives-unreadable-line (after: coordination-panels) — found by coordination-panels' plan and retro (2026-11-30): `roadmap-loop.mjs status --board` exits 3 when a roadmap's own open line cannot be read (its next action throws a usage error while the roadmap is collected), so the pane draws only its failed-read line for every board. Keep the other boards and mark that one line, as the text `status` does since AC-18 of coordination-panels.
 
 ## Round 52: follow-ups of change-state-time
-- [ ] hold-since-keeps-first-at (after: change-state-time) — found by change-state-time's retro (2026-12-06): a hold the roadmap loop regrabs on every tick makes the state's `since` count from the last tick, not from when the hold began (R-1, accepted in the change). Keep the first `at` of a hold when a tick records the same hold again, with a test that the time does not move across two ticks of one hold.
+- [x] hold-since-keeps-first-at (after: change-state-time) — found by change-state-time's retro (2026-12-06): a hold the roadmap loop regrabs on every tick makes the state's `since` count from the last tick, not from when the hold began (R-1, accepted in the change). Keep the first `at` of a hold when a tick records the same hold again, with a test that the time does not move across two ticks of one hold.
 
 
 ## Round 56: follow-ups of panels-board-extras
@@ -31,3 +31,6 @@
 
 ## Round 79: follow-ups of stage-marker-missing-reply
 - [ ] panel-null-stages-sentence (after: stage-marker-missing-reply) — found by stage-marker-missing-reply's retro (2026-12-12): a change that ends marker-missing, or began under the previous script, has stages null, and the change panel explains it as "its worktree's branch is not its id" (noStages in plugins/panel/hooks/text.ts); give a sentence that fits each cause, in both languages.
+
+## Round 84: follow-ups of hold-since-keeps-first-at
+- [ ] hold-since-nits (after: hold-since-keeps-first-at) — found by hold-since-keeps-first-at's review (2026-12-12): (1) no test for this session's own stale claim taken again by an item turn, which must carry no mark; (2) `docs/openspec-flow.md` and the change-state spec word the kept time too broadly (only a place, load or dependency hold taken from a claim's mark keeps it, and a claim the sweep or `helper-release` dropped starts a new time); (3) a held record written again with no claim moves `since`, on no documented path.
