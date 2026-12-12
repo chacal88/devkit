@@ -1,3 +1,4 @@
+<!-- devkit-stage specs result=passed attempt=1 commit=dffcd01190d9d0cd9d578838e244a19ff668296c -->
 ## MODIFIED Requirements
 
 ### Requirement: A change begun under the previous script is recognised
