@@ -1,0 +1,4 @@
+# DEVKIT_SUITE_GIT=real TMPDIR=/var/tmp/rcwa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs at 63effbe9ec0e2676faa2169bf60fcb53cde6f8bb
+# load 5.56 4.47 2.91 (before the fake run), 7.03 5.33 3.37 (after this one)
+suite: 2 files, 241 tests, 241 pass, 0 fail, 94.7s, concurrency 3
+# exit 0

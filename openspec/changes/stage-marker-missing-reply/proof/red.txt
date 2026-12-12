@@ -1,0 +1,70 @@
+# Red: the new and changed tests run before any product code was written
+# Command per file: TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/<file>
+
+## flow-check.test.mjs
+  ✖ flow-check readout: both languages cover every reason code
+  AssertionError [ERR_ASSERTION]: the table below names every code
+  + actual - expected
+  +   'marker-missing',
+  actual: [
+  expected: [
+  operator: 'deepStrictEqual',
+  ✖ stage-marker-missing flow-check: a pinned change whose requirements.md lost its marker ends blocked, marker-missing, naming the file
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  + 'previous'
+  - 'current'
+  actual: 'previous',
+  expected: 'current',
+  operator: 'strictEqual',
+  ✖ stage-marker-missing flow-check: the file named is the first one of the earliest stage that has a file
+  ✖ stage-marker-missing flow-check: a restored header reads the current stages again
+suite: 1 files, 235 tests, 231 pass, 4 fail, 60.9s, concurrency 6
+
+## change-loop-compozy.test.mjs
+  ✖ stage-marker-missing change-loop: next on a pinned change that lost its requirements marker ends blocked, and goes on after the restore
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   'previous-script',
+  +   null
+  -   'marker-missing',
+  -   'requirements'
+  actual: [ 'end', 'blocked', 'previous-script', null ],
+  expected: [ 'end', 'blocked', 'marker-missing', 'requirements' ],
+  operator: 'deepStrictEqual',
+suite: 1 files, 153 tests, 152 pass, 1 fail, 93.0s, concurrency 6
+
+## change-loop-next.test.mjs
+  ✖ change-loop replies: no internal term in either language
+  AssertionError [ERR_ASSERTION]: the lost marker is a blocked reason
+  actual: false,
+  expected: true,
+  operator: '==',
+suite: 1 files, 124 tests, 123 pass, 1 fail, 60.5s, concurrency 6
+
+## roadmap-loop.test.mjs
+suite: 1 files, 124 tests, 124 pass, 0 fail, 212.6s, concurrency 6
+
+## project-loop-rounds.test.mjs
+suite: 1 files, 35 tests, 35 pass, 0 fail, 62.7s, concurrency 6
+
+## change-loop-remote-state-budget.test.mjs
+  ✖ marker-missing
+  AssertionError [ERR_ASSERTION]: the fixture is the end decide gives
+  + actual - expected
+  + 'role-failed'
+  - 'marker-missing'
+  actual: 'role-failed',
+  expected: 'marker-missing',
+  operator: 'strictEqual',
+suite: 1 files, 167 tests, 165 pass, 2 fail, 62.4s, concurrency 6
+
+## version-pin.test.mjs
+  ✖ version-pin AC-6 flow: an unpinned change of the previous script is refused and its folder stays byte for byte
+  AssertionError [ERR_ASSERTION]: {
+  actual: 0,
+  expected: 2,
+  operator: 'strictEqual',
+suite: 1 files, 74 tests, 73 pass, 1 fail, 62.5s, concurrency 6
+
+# roadmap-loop and project-loop-rounds stay green here: their edits only add a parameter to a sample, which the new message needs once it exists.

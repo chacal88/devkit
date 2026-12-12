@@ -1,5 +1,58 @@
 # Changelog
 
+## 0.76.35 — A stage file that lost its marker is named, not read as the previous script
+
+- **devkit-openspec** 0.70.25: a change that records its flow version and whose first stage file lost its
+  first-line stage marker now ends blocked as `marker-missing`, naming the file whose line is to be
+  restored, instead of being reported as begun under the previous script. `change-loop.mjs flow <id>`
+  no longer records a flow version on a change that did begin under the previous script.
+
+## 0.76.34 — The loop's run-gate saves each gate's proof lines
+
+- **devkit-openspec** 0.70.24: `change-loop.mjs run-gate` now writes `openspec/changes/<id>/proof/gate-<task>.txt`
+  every time it runs a phase gate, green or red, replacing the file of an earlier run of that task. Per
+  `&&` part, in order: `# <part> at <commit>`, the part's `selected` and `suite:` lines and `# exit <code>`
+  (a part ended by a signal: `# exit <signal name>`); a red gate lists the parts up to the red one. Lines
+  a test prints inside the runner's `=== <file>` blocks are left out; a path under the repository root is
+  written relative to it, and a line that still names a home or temporary folder is not written. The
+  reply, the exit codes and the tick of the gate task are unchanged. A proof file that cannot be written
+  fails the step with nothing ticked.
+
+## 0.76.33 — A roadmap run's wake-up that was never sent is given again after 30 minutes
+
+- **devkit-openspec** 0.70.23: in a roadmap run of item sessions, `conduct` gives a wake-up again when the one
+  it recorded for the item's unchanged state is 30 minutes old or more, or its recorded time cannot be
+  read, while the item still waits for it (no live claim, a hold that is ready or none, an order, a
+  session that can be reached, not archived). A wake-up that the run's session recorded but did not
+  send no longer leaves the item's session waiting for ever. The repeat happens only on the run
+  session's own next `conduct`; nothing runs on a timer, and no field, message or skill step is added.
+  A new state is still woken at once. An order recorded and never sent is not covered.
+
+## 0.76.32 — The delivery numbers an ADR citation broken over two lines
+
+- **devkit-openspec** 0.70.22: the numbering of an unnumbered ADR, the scan of a change's citations, the check of a
+  citation still standing, the number mask and the train's line rule read a citation whose word `ADR` ends one
+  line and whose bracketed slug starts the next (after optional spaces and one `//`, `#`, `*` or `>` prefix). The
+  number takes the slug's place and the break, indentation and prefix stay, so no line is added or removed; a
+  blank line between the two parts is no citation. A one-line citation glued to a letter or digit before the
+  word is no longer numbered, the boundary the number mask already applied. A limit: the scan of a change's
+  citations reads the lines its branch adds, so a wrapped citation of another change's ADR counts only when the
+  branch adds both of its lines; one whose other line is already on the base is neither refused nor numbered
+  (a citation of the change's own ADR is numbered either way). The note's changelog title and body are read
+  apart, so a title ending in the word and a body starting with a bracketed slug are no citation.
+- Repository: 22 tests in `release-note.test.mjs`, `delivery-train-after-citations.test.mjs` and
+  `unnumbered-adr-citations.test.mjs`, whose citing documents are found in the wrapped form too.
+
+## 0.76.31 — The planner writes a short TMPDIR into a task's command
+
+- **devkit-core** 0.20.25: the `change-planner` agent writes a `TMPDIR` into a task's command only as a short folder such as
+  `/var/tmp/d`, never one built from the change id, and writes none where the project's command needs none. Before,
+  a plan could name a `TMPDIR` built from the change id, long enough to push the socket paths a test makes under it
+  past their length limit, and the plan's first gate failed for that cause alone.
+- **devkit-compozy** 0.8.14: the generated `change-planner` seat carries the agent's new sentence.
+- Repository: one test in `deliver-check-records.test.mjs` fails when the agent or one of its copies holds the long
+  prefix or does not name the short folder.
+
 ## 0.76.30 — A test keeps the removed conductor out of the flow page and the delivery scripts' comments
 
 - **devkit-openspec** 0.70.21: the comment above `planApprovalReason` in `deliver-check.mjs` no longer names the removed

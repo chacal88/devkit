@@ -1,0 +1,17 @@
+# TMPDIR=/var/tmp/rcwa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs at e7767ce9afccbbb6cb44e2661a8073b1f2a646ed, with the tests of 1.2 to 1.4 uncommitted and the base's code
+# load 4.11 3.39 2.28
+✖ release-note AC-5 mask: no hook builds the ADR number pattern except adrNumberRe
+✖ rewrite-citations-wrapped-adr AC-1 rewrite (boundary): ADR glued to a letter or a digit is left as written, after anything else it is numbered
+✖ rewrite-citations-wrapped-adr AC-1 rewrite: a citation that wraps after ADR is numbered with its break, indentation and prefix kept
+✖ rewrite-citations-wrapped-adr AC-2 step: a file whose only citation is wrapped is numbered, in docs and in the change's own folder, where the - ADR: line stays
+✖ rewrite-citations-wrapped-adr AC-3 give-back: givenBackBySpan gives a wrapped number back with its break kept
+✖ rewrite-citations-wrapped-adr AC-3 join check: the join's rewrite of a wrapped citation passes the line rule
+✖ rewrite-citations-wrapped-adr AC-3 mask: a wrapped number masks back to the wrapped slug form, and another number or a blank line does not
+✖ rewrite-citations-wrapped-adr AC-3 renumber: a second assign after the base took the number gives the wrapped citations back and renumbers them, with a merge
+✖ rewrite-citations-wrapped-adr AC-3 renumber: a second assign after the base took the number gives the wrapped citations back and renumbers them, with no merge
+✖ rewrite-citations-wrapped-adr AC-3 state: the step's wrapped number is a release edit and the release reads assigned
+✖ rewrite-citations-wrapped-adr AC-4 citation: a wrapped citation of an ADR that has not landed is refused, in a file the branch adds and on two lines it adds
+✖ rewrite-citations-wrapped-adr AC-4 citation: a wrapped citation of another change's ADR the base numbered is numbered too
+✖ rewrite-citations-wrapped-adr AC-5 state: a numbered head that still holds a wrapped citation of the ADR is hand naming the record
+suite: 2 files, 241 tests, 228 pass, 13 fail, 99.8s, concurrency 3
+# exit 1

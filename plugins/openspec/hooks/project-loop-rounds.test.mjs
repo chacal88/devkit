@@ -352,7 +352,7 @@ test('project-loop start: every new message key renders in both languages with n
   const internal = [...new Set([...projectFlow.stages.flatMap((s) => [s.id, s.role, ...(s.skills ?? [])]), 'project-loop', 'change-loop', 'devkit-core', 'devkit-openspec', 'devkit-lite', 'progressKey', 'reasonCode'])]
     .filter((n) => n.includes('-'));
   assert.ok(internal.includes('domain-model') && internal.includes('adr-reviewer'));
-  const sample = { id: 'billing', n: 2, list: 'one, two', number: 7, where: 'next is the domain model', stage: 'Domain model', base: 'main', state: 'github', why: 'no-commit', what: 'merge' };
+  const sample = { id: 'billing', n: 2, list: 'one, two', number: 7, where: 'next is the domain model', stage: 'Domain model', base: 'main', state: 'github', why: 'no-commit', what: 'merge', file: 'the file' };
   for (const lang of ['en', 'pt-BR']) {
     for (const key of NEW_KEYS) {
       assert.ok(CL.MESSAGES[lang][key] !== undefined, `${lang} has ${key}`);

@@ -1,0 +1,22 @@
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --test-name-pattern="^plan-short-tmpdir" plugins/openspec/hooks/deliver-check-records.test.mjs   (before the sentence)
+  +   '.compozy/agents/change-planner/AGENT.md does not name no TMPDIR where none is needed'
+  +   '.compozy/agents/change-planner/AGENT.md does not name the TMPDIR it governs',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the change id refused',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the reason',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the short folder',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name no TMPDIR where none is needed',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the TMPDIR it governs',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the change id refused',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the reason',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the short folder',
+  +   'plugins/core/agents/change-planner.md does not name no TMPDIR where none is needed',
+  +   'plugins/core/agents/change-planner.md does not name the TMPDIR it governs',
+  +   'plugins/core/agents/change-planner.md does not name the change id refused',
+  +   'plugins/core/agents/change-planner.md does not name the reason',
+  +   'plugins/core/agents/change-planner.md does not name the short folder',
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 10
+ℹ fail 1
+ℹ pass 0
+ℹ tests 1
+✖ plan-short-tmpdir AC-1 AC-2 T1 change-planner and its copies name a short TMPDIR and no change-id prefix (2.589834ms)
+exit=1
