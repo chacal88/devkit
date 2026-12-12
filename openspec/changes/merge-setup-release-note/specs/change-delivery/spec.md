@@ -4,26 +4,42 @@
 ## ADDED Requirements
 
 ### Requirement: A change with a release note assigns its release when only the base holds the reviews workflow
-In `merge` mode with no delivery train, for a change with a release note whose one missing merge setup fact is the reviews workflow, held by the local `origin/<default branch>`, the delivery checker SHALL answer `assign-release` in place of `stop-merge-setup`, before any work, when the pull request is open at the local head, nothing is uncommitted, it has no conflict with its base and no release row blocks the release.
+In `merge` mode with no train, for a change with a release note whose one missing setup fact is the reviews workflow, which the local `origin/<default branch>` holds, the checker SHALL let the change pass the merge setup row when its pull request is open without a conflict and no release row blocks its release, and SHALL answer `assign-release` at the place of row N5 once the pull request is at the local head with the change folder committed; no step that waits for checks or merges comes first.
 
 #### Scenario: The noted change's pull request
-- **WHEN** a change with a release note, in `merge` mode with no train, has auto-merge, its merge method and the required `devkit-reviews` rule allowed, `.github/workflows/devkit-reviews.yml` absent at the branch's head and present on the local `origin/main`, its pull request #12 open at the local head, nothing uncommitted, no conflict and a release not yet assigned
+- **WHEN** a change with a release note, in `merge` mode with no train, has auto-merge, its merge method and the required `devkit-reviews` rule allowed, `.github/workflows/devkit-reviews.yml` absent at the branch's head and present on the local `origin/main`, its tasks done, its evidence and reviews current, its pull request #12 open at the local head, nothing uncommitted, no conflict and a release not yet assigned
 - **THEN** the next step is `assign-release` with `number` 12, `base` `main`, the change's `branch` and the command `release-merge.mjs --assign --base main --json`, with no `conflict` field, and the JSON `merge.setup` object is `{ "ok": false, "missing": [...] }` with the workflow's line as before
 
 #### Scenario: Tasks still open
 - **WHEN** the change of the first scenario still has an unticked task in its first phase
-- **THEN** the next step is the same `assign-release`, not `implement`
+- **THEN** the next step is `implement`, not `stop-merge-setup` and not `assign-release`
 
-#### Scenario: A release assigned before the base moved
-- **WHEN** the change of the first scenario holds a release assigned on an earlier base
-- **THEN** the next step is the same `assign-release`
+#### Scenario: A head ahead or an uncommitted file
+- **WHEN** the change of the first scenario has a local head ahead of its pull request's head, or a file uncommitted in its change folder
+- **THEN** the next step is `push`, and after the push it is `assign-release`
+
+#### Scenario: A file uncommitted outside the change folder
+- **WHEN** the change of the first scenario has a file uncommitted outside `openspec/`
+- **THEN** the next step is `commit`, not `stop-merge-setup`
+
+#### Scenario: Checks pending or a release already current
+- **WHEN** the change of the first scenario has a check pending, holds a release assigned on an earlier base, or holds a release that is current
+- **THEN** the next step is the same `assign-release`, never `wait-checks` or `enable-auto-merge`
+
+#### Scenario: Another default branch
+- **WHEN** the change of the first scenario has `master` as its default branch and release base
+- **THEN** the step's `base` is `master` and its command is `release-merge.mjs --assign --base master --json`
+
+#### Scenario: The release step on a branch behind its base
+- **WHEN** the change's branch is behind an `origin/main` that holds the workflow and the command of the `assign-release` step runs in its worktree
+- **THEN** it exits 0, the workflow is committed at `HEAD`, `origin/main` is an ancestor of `HEAD`, and the next step is neither `assign-release` nor `stop-merge-setup`
 
 #### Scenario: A change with no release note
 - **WHEN** the change of the first scenario has no release note, or its project names no `devkit.release_tag`
-- **THEN** the next step is `update-branch` with `number` 12, as before
+- **THEN** the next step is `update-branch` with `number` 12, as before, also with a file uncommitted outside `openspec/`
 
 ### Requirement: A change's held release keeps the merge setup stop
-When a change with a release note in `merge` mode with no train has the reviews workflow as its one missing setup fact, held by the local `origin/<default branch>`, and an open pull request at the local head, but a file outside `openspec/` is uncommitted or a release row blocks its release, the next step SHALL stay `stop-merge-setup`, with `missing` unchanged and the reason ending `the branch must merge origin/<base>, which holds .github/workflows/devkit-reviews.yml`.
+When a change with a release note in `merge` mode with no train has the reviews workflow as its one missing setup fact, held by the local `origin/<default branch>`, and an open pull request, but a release row blocks its release, the next step SHALL stay `stop-merge-setup`, with `missing` unchanged and the reason ending `the branch must merge origin/<base>, which holds .github/workflows/devkit-reviews.yml`.
 
 #### Scenario: A release line edited by hand
 - **WHEN** the change's branch changes a release line by hand
@@ -35,10 +51,6 @@ When a change with a release note in `merge` mode with no train has the reviews 
 
 #### Scenario: A release that cannot be computed
 - **WHEN** the note cannot be read or the release cannot be computed
-- **THEN** the next step is `stop-merge-setup` with that reason
-
-#### Scenario: An uncommitted file outside the change folder
-- **WHEN** a file outside `openspec/` is uncommitted
 - **THEN** the next step is `stop-merge-setup` with that reason
 
 ## MODIFIED Requirements
@@ -59,7 +71,7 @@ In `merge` mode with no delivery train, when the reviews workflow missing at the
 - **THEN** the next step is `update-branch` and no watch is started
 
 ### Requirement: The merge setup stop names the base merge when the base alone holds the workflow
-When the workflow missing at the head is the only missing fact and the local `origin/<default branch>` holds it, but no pull request is open, the project runs a train, the local head is ahead of the pull request's head, the pull request's folder or tree has uncommitted files, or it conflicts with its base, the next step SHALL stay `stop-merge-setup`, with `missing` unchanged and a reason that says the branch must merge `origin/<base>`.
+When the workflow missing at the head is the only missing fact and the local `origin/<default branch>` holds it, but no pull request is open, the project runs a train, it conflicts with its base, or, in the archive phase or for a change with no release note, the local head is ahead of the pull request's head or the pull request's folder or tree has uncommitted files, the next step SHALL stay `stop-merge-setup`, with `missing` unchanged and a reason that says the branch must merge `origin/<base>`.
 
 #### Scenario: No pull request yet
 - **WHEN** a change has the workflow only on the local `origin/main` and no pull request
@@ -70,9 +82,9 @@ When the workflow missing at the head is the only missing fact and the local `or
 - **THEN** the next step is `stop-merge-setup` with the same reason, never `update-branch`
 
 #### Scenario: A change with a release note
-- **WHEN** a change with a release note in a project with no train has the workflow only on the local `origin/main`, and it has no open pull request, its local head is ahead of its pull request's head, its change folder has an uncommitted file, or its pull request conflicts with its base
+- **WHEN** a change with a release note in a project with no train has the workflow only on the local `origin/main`, and it has no open pull request or its pull request conflicts with its base
 - **THEN** the next step is `stop-merge-setup` with the same reason, neither `update-branch` nor `assign-release`
 
 #### Scenario: A local head the pull request does not hold
-- **WHEN** the pull request is open but the local head is ahead of its head, its change folder (or, for an archive, its tree) has uncommitted files, or GitHub reports it in conflict with its base
+- **WHEN** the pull request is open but GitHub reports it in conflict with its base, or, for an archive or a change with no release note, the local head is ahead of its head or its change folder (or, for an archive, its tree) has uncommitted files
 - **THEN** the next step is `stop-merge-setup` with the same reason

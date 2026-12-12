@@ -12,6 +12,10 @@ was put to the owner.
 
 - Classification: domain=process type=bug flags=[] (strict not needed: one row, no new field a consumer reads).
 - Script `devkit-lite`, reason `small`.
+- Revised for review round 1 (2026-12-12, the coordinator's design; `tasks.md` D-8 to D-11): the edit is in `nextStep`, not in
+  `setupStep` (the request's "by changing `setupStep`" names a means); the setup row lets such a change go on, and the step comes at
+  the place of row N5, after the work, commit and push rows; a head ahead and an uncommitted file no longer keep the stop. The
+  assumption below is the first delivery's.
 - `setupStep` in `plugins/openspec/hooks/deliver-check.mjs` answers `assign-release`, in place of `stop-merge-setup`, for a change with a
   release note whose one missing setup fact is the workflow held by the local `origin/<default branch>` (`setup.atBase`), in `merge` mode,
   with no delivery train, under the same guards `update-branch` has there: the pull request is open, the local head is not ahead of it,
@@ -25,12 +29,8 @@ was put to the owner.
 
 ## Acceptance criteria
 
-- AC-1: `noted-only-at-base-assigns`: a change with a release note, no train, the workflow the one missing fact and on the local
-  `origin/<default branch>`, its pull request open at the local head, nothing uncommitted and no conflict, gets `assign-release` with the
-  pull request's `number`, the release `base`, the change's `branch` and the `release-merge.mjs --assign` command, before any work.
-- AC-2: `noted-guards-keep-stop`: with any one of no open pull request, a delivery train, a local head ahead, an uncommitted file, a
-  conflict, or a release state the release rows block, the same change gets `stop-merge-setup` with `missing` unchanged and the reason
-  ending `the branch must merge origin/<base>, which holds .github/workflows/devkit-reviews.yml`.
+- AC-1: `noted-only-at-base-assigns`: a change with a release note, no train, the workflow the one missing fact and on the local `origin/<default branch>`, its pull request open, no conflict and no release row blocking, goes on past the merge setup row to its work, and gets `assign-release` with the pull request's `number`, the release `base`, the change's `branch` and the `release-merge.mjs --assign` command at the place of row N5, once its pull request is at the local head with nothing uncommitted, never a later step (`wait-checks`, `enable-auto-merge`) while the workflow is missing; the step's command, on a branch behind that base, exits 0 and commits the workflow at `HEAD`, and the next step is neither `assign-release` nor `stop-merge-setup`.
+- AC-2: `noted-guards-keep-stop`: with any one of no open pull request, a delivery train, a conflict, or a release state the release rows block, the same change gets `stop-merge-setup` with `missing` unchanged and the reason ending `the branch must merge origin/<base>, which holds .github/workflows/devkit-reviews.yml`; a local head ahead or an uncommitted file no longer keeps the stop: the change gets `push` or `commit` first.
 - AC-3: `no-note-unchanged`: a change with no release note still gets `update-branch`, and the archive phase is as before.
 
 ## Out of scope
