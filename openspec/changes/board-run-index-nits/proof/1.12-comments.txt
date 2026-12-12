@@ -1,0 +1,13 @@
+$ grep -c "  // No index, or a file the index lacks (a named roadmap's run file not written yet): the file itself is read." plugins/openspec/hooks/change-loop.mjs
+1
+$ grep -B4 "^export function readRoadmap(root, name = 'default') {" plugins/openspec/hooks/guard.mjs
+
+// openspec/roadmap.md: rounds ("## " headings) of checklist lines ("- [ ] <change-id> (after: a, b)"), read for the session report only (it gates
+// nothing and is never written here; an unrecognised line is skipped). Returns [{ title, items: [{ id, done, after, text, notes }] }], plus
+// `afterMalformed` (the tokens neither `<id>` nor `<roadmap>/<id>`, as written) on an item that has one, or null when there is no roadmap.
+export function readRoadmap(root, name = 'default') {
+$ grep -B3 "^export function readRoadmap(root, name = 'default') {" plugins/openspec/hooks/guard.mjs | head -3 | wc -c
+     428
+$ git diff --numstat origin/main -- plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/guard.mjs
+1	0	plugins/openspec/hooks/change-loop.mjs
+3	5	plugins/openspec/hooks/guard.mjs
