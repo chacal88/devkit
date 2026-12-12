@@ -15,6 +15,8 @@
 
 Answered by the coordinator session on 2026-12-12 under the retro delegation of `openspec/standing-answers.md`.
 
+The two Round 67 lines below land with the archive of `archive-project-slug-scrub` (PR 594), not with this one: moved at the coordinator's request so the archive pull requests do not conflict at the end of the roadmap file.
+
 ### `openspec/roadmaps/coordinator.md` (tooling)
 Round 67 line `stop-release-recheck-untested`.
 - before: no line.
