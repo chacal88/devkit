@@ -1,0 +1,6 @@
+commands:
+  grep -E '^✔ ' <log> | sed -E 's/ \([0-9.]+ms\)$//' | LC_ALL=C sort   (base log for names-before.txt; the six part logs concatenated for names-after.txt)
+  cmp proof/names-before.txt proof/names-after.txt
+before: 284 names
+after: 284 names
+exit 0

@@ -1,0 +1,54 @@
+## roadmap-named
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named.test.mjs
+# cores: 14
+# uptime before:  9:40  up 8 days,  9:42, 1 user, load averages: 6.47 8.93 10.43
+pass 9.9s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 114 tests, 114 pass, 0 fail, 9.9s, concurrency 3
+# exit 0
+# uptime after:  9:40  up 8 days,  9:42, 1 user, load averages: 6.24 8.80 10.36
+
+## roadmap-named-command
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named-command.test.mjs
+# cores: 14
+# uptime before:  9:40  up 8 days,  9:42, 1 user, load averages: 6.24 8.80 10.36
+pass 21.9s plugins/openspec/hooks/roadmap-named-command.test.mjs
+suite: 1 files, 128 tests, 128 pass, 0 fail, 21.9s, concurrency 3
+# exit 0
+# uptime after:  9:41  up 8 days,  9:42, 1 user, load averages: 6.35 8.65 10.27
+
+## roadmap-named-status
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named-status.test.mjs
+# cores: 14
+# uptime before:  9:41  up 8 days,  9:42, 1 user, load averages: 6.35 8.65 10.27
+pass 10.2s plugins/openspec/hooks/roadmap-named-status.test.mjs
+suite: 1 files, 8 tests, 8 pass, 0 fail, 10.2s, concurrency 3
+# exit 0
+# uptime after:  9:41  up 8 days,  9:42, 1 user, load averages: 6.31 8.57 10.22
+
+## roadmap-named-status-runs
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named-status-runs.test.mjs
+# cores: 14
+# uptime before:  9:41  up 8 days,  9:42, 1 user, load averages: 6.31 8.57 10.22
+pass 36.4s plugins/openspec/hooks/roadmap-named-status-runs.test.mjs
+suite: 1 files, 7 tests, 7 pass, 0 fail, 36.4s, concurrency 3
+# exit 0
+# uptime after:  9:41  up 8 days,  9:43, 1 user, load averages: 6.54 8.36 10.08
+
+## roadmap-named-status-conducted
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs
+# cores: 14
+# uptime before:  9:41  up 8 days,  9:43, 1 user, load averages: 6.54 8.36 10.08
+pass 21.1s plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs
+suite: 1 files, 4 tests, 4 pass, 0 fail, 21.1s, concurrency 3
+# exit 0
+# uptime after:  9:42  up 8 days,  9:43, 1 user, load averages: 5.91 8.07 9.92
+
+## roadmap-named-readers
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named-readers.test.mjs
+# cores: 14
+# uptime before:  9:42  up 8 days,  9:43, 1 user, load averages: 5.91 8.07 9.92
+pass 12.5s plugins/openspec/hooks/roadmap-named-readers.test.mjs
+suite: 1 files, 23 tests, 23 pass, 0 fail, 12.5s, concurrency 3
+# exit 0
+# uptime after:  9:42  up 8 days,  9:43, 1 user, load averages: 6.53 8.14 9.92
+
