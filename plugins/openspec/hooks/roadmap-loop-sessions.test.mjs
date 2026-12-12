@@ -1162,6 +1162,15 @@ test('sessions T-42 stop-with-train-claim AC-1: the typed session of a stopping 
   nothingRecorded(r.tmp);
 });
 
+// Invariant: the claim lives in the default run file whichever roadmap the run names, so a named run's stop releases it there. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-1: the typed session of a stopping named run releases the train claim of the default run file', () => {
+  const root = holdingTrain();
+  const named = lkTranscript([lkTyped('roadmap alpha stop'), lkSkillBody('roadmap alpha stop'), lkAssistant(), lkResult('devkit-roadmap: alpha stop\n{"version":1}')]);
+  assert.deepEqual(decided(stopOf(root, named, { extra: quietInput })), ['allow', 'stopping']);
+  assert.deepEqual(fileOf(root).train, { claim: null, hold: null });
+  assert.equal(existsSync(runFilePath(root, 'alpha')), false, 'no run file of the named roadmap is made');
+});
+
 // Invariant: the release takes the claim only; the train's hold, a github wait or an owner wait, stays as it was. Layer: `roadmapStopDecision`. Suite: this file.
 test('sessions stop-with-train-claim AC-1: the release keeps the train hold as it was, a github wait and an owner wait', () => {
   const holds = [{ kind: 'github', at: minutes(0), recheckAt: minutes(10) }, { kind: 'owner', at: minutes(0), recheckAt: null }];
