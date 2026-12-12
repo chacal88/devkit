@@ -422,7 +422,7 @@ export function assignBlockingAt(root, { target, conflicts, id, file }) {
 // text, or null when a span is found by no window or two spans are found at overlapping places.
 export function givenBackBySpan({ recorded, working, base, path, numbers }) {
   const forms = numbers.flatMap(({ number, slug }) => [
-    { re: adrNumberRe(number), back: () => `ADR [${slug}]` },
+    { re: adrNumberRe(number), back: (m) => `ADR${m[1]}[${slug}]` },
     { re: adrFileRe(`${number}-${slug}`, path), back: (m) => `${m[1] ?? ''}${slug}.md` },
   ]);
   const matchAt = (re, text, at) => {
@@ -622,7 +622,7 @@ export function numberRelease(root, { side, target, id, file, merging = false, t
     }
     const citations = [];
     if (numbers.size) {
-      const patterns = [...numbers.keys()].flatMap((slug) => ['-e', `ADR [${slug}]`, '-e', `${slug}.md`]);
+      const patterns = [...numbers.keys()].flatMap((slug) => ['-e', `[${slug}]`, '-e', `${slug}.md`]);
       const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...CITATION_PATHSPEC], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       if (hits.status !== 0 && hits.status !== 1) throw new ReleaseError(`git grep failed: ${(hits.stderr ?? '').trim()}`);
       const renamed = new Set(computed.adrs.map((a) => a.to));
@@ -640,18 +640,17 @@ export function numberRelease(root, { side, target, id, file, merging = false, t
     // pathspec leaves it out).
     const ownNumbersToWrite = new Map(computed.adrs.map((a) => [a.slug, a.number]));
     if (ownNumbersToWrite.size) {
-      const patterns = [...ownNumbersToWrite.keys()].flatMap((slug) => ['-e', `ADR [${slug}]`, '-e', `${slug}.md`]);
+      const patterns = [...ownNumbersToWrite.keys()].flatMap((slug) => ['-e', `[${slug}]`, '-e', `${slug}.md`]);
       const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', ...patterns, '--', ...ownCitationPathspec(id)], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       if (hits.status !== 0 && hits.status !== 1) throw new ReleaseError(`git grep failed: ${(hits.stderr ?? '').trim()}`);
       const adrLine = new RegExp(ADR_LINES.source);
       for (const path of (hits.stdout ?? '').split('\0').filter(Boolean)) {
         const text = readFileSync(join(root, path), 'utf8');
-        const out = text.split('\n').map((line) => {
-          if (adrLine.test(line)) return line;
-          let row = line;
-          for (const [slug, number] of ownNumbersToWrite) row = rewriteCitations(row, slug, number, path);
-          return row;
-        }).join('\n');
+        // The whole text is rewritten, so a wrapped citation is read; the rewrite keeps the line count, and each kept line is put back.
+        const was = text.split('\n');
+        let rewritten = text;
+        for (const [slug, number] of ownNumbersToWrite) rewritten = rewriteCitations(rewritten, slug, number, path);
+        const out = rewritten.split('\n').map((line, i) => (adrLine.test(was[i]) ? was[i] : line)).join('\n');
         if (out === text) continue;
         writeStaged(root, touched, path, out);
         citations.push(path);

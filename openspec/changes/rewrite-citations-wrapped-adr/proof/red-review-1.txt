@@ -1,0 +1,6 @@
+# TMPDIR=/var/tmp/rcwa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs plugins/openspec/hooks/unnumbered-adr-citations.test.mjs at 5c5a0093531e8c3d1fc278a987dd25c51b4f5461, with the tests of 2.1 to 2.3 uncommitted and the code of section 1
+# load 2.37 1.61 1.52
+✖ rewrite-citations-wrapped-adr review-1 AC-4 note: a title ending in the word ADR and a body starting with a bracketed slug are no citation
+✖ unnumbered-adr-citation-tests rewrite-citations-wrapped-adr review-1 (AC-2) a test naming a document whose only citation is wrapped and holding only the slug form is listed
+suite: 3 files, 258 tests, 256 pass, 2 fail, 83.7s, concurrency 3
+# exit 1

@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "change": "rewrite-citations-wrapped-adr",
+  "merge": "503fac141d25c03d538f2e95930c5264beea226c",
+  "result": "green",
+  "at": "2026-12-12T15:48:48.125Z"
+}
