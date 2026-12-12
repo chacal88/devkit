@@ -58,7 +58,7 @@
 
 ## Round 52: follow-ups of board-survives-unreadable-line
 - [ ] tick-skips-unreadable-line (after: board-survives-unreadable-line) — found by board-survives-unreadable-line's plan and retro (2026-12-06): a tick does not go through collectRoadmap, so it may still claim an open own line whose next action this checkout cannot read, while the board and the decision now show that line blocked; make the tick leave such a line unclaimed and print why.
-- [ ] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
+- [x] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
 - [ ] merge-unreadable-messages (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the message key line.unreadable nearly duplicates blocked-why.unreadable in plugins/openspec/hooks/change-loop.mjs; decide whether one text can serve both and keep a test for each place it is shown.
 
 ## Round 53: follow-ups of tick-firing-in-another-folder
