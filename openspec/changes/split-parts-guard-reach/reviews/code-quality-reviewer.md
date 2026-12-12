@@ -1,30 +1,34 @@
 Verdict: rejected
-Commit: 0234d8272fbe28f5440a3606d0d3b15d566eec67
+Commit: 4b5943b8b41c83ec71cf1a94c863715711848803
 
-## Quality review — split-parts-guard-reach (round 1)
+## Quality review — split-parts-guard-reach (round 2)
 
 ### Findings
-- [blocking] openspec/changes/split-parts-guard-reach/evidence.md:36 — False proof claim: AC-1 cites `proof/selection-map-only.txt` for the planned-map selection, but the file has 4 lines holding only `# base map` and no `# planned map` section, although tasks.md:275 (1.3) is ticked as having saved it (my rerun at HEAD does select guard.test.mjs in both tiers, so only the proof is missing) - fix: run the 1.2 command and append its two lines under `# planned map` with the head.
-- [important] plugins/openspec/hooks/guard.test.mjs:2593 — A reader written as a block-bodied arrow (`const readLive = (p) => {\n return readFileSync(join(REPO_ROOT, p)) };`), a wrapped arrow, an arrow with a call as default parameter or a `function` expression is silently not found (probed: `readerFunctions` returns [] for all four), though block arrows are the usual style in the family fixtures modules (e.g. change-loop-remote-state-fixtures.mjs:23) and AC-4 and release.md say `any` reader function; evidence.md Known limits omits it - fix: let the arrow pattern also take a `{ ... \n}` body and a next-line expression, with one test per form (or state the limit where the claim is made).
-- [important] plugins/openspec/hooks/guard.test.mjs:2604 — Guard conditions with no test, against the project's one-test-per-guard rule: in `liveReaders` both `FIXTURES_MODULE.test(path)` and `path in sources` can be dropped with T-16 still green (every import there is a present fixtures module), and dropping the `^` or `\.` of `FAMILY_MODULE` changes no T-2 result (proof/anchor-probe.txt) - fix: add to T-16 a part importing a non-fixtures module present in sources and one importing an absent fixtures module, and to T-2 the negatives `old-change-loop-zeta-fixtures.mjs` and `change-loop-zeta-fixtures-mjs`.
-- [nit] plugins/openspec/hooks/guard.test.mjs:2587 — `join(HERE, '../../..')`, a multi-line `join(` and a `dirname(dirname(dirname(...)))` root are not found, and a root declared with `resolve` is accepted but a read through `resolve(ROOT, 'docs', 'adr')` is not (probed; none of these forms is in the family files today) - record them in Known limits or widen the two patterns.
-- [nit] plugins/openspec/hooks/guard.test.mjs:2594 — A one-line declaration (`function helper() { return 1; }`) has no line starting with `}`, so the match runs on into later code and reports `helper` as a reader (probed); it fails safe, as a false live reader only turns the test red.
-- [nit] plugins/openspec/hooks/guard.test.mjs:2547 — A backtick `import(`./m-fixtures.mjs`)` is not seen although AC-3 says `any quote`; disclosed in evidence.md Known limits and matching the runner's `RELATIVE_IMPORT`.
-- [nit] plugins/openspec/hooks/guard.test.mjs:2554 — `importedPaths` re-implements `relativeImports` of scripts/test-suite.mjs:218; the plan keeps the runner out of scope and tasks.md H-7 leaves the shared export to a follow-up, so keep that follow-up on the roadmap.
-- [praise] plugins/openspec/hooks/guard.test.mjs:2550 — Hand lists replaced by pure derivations over given names and texts, so each is tested on fixed input while the two tree tests keep their live negative mutants; the red run (18 of 18) and the per-pattern mutations show the tests can fail.
+- [blocking] openspec/changes/split-parts-guard-reach/evidence.md:53 — Round 1: false proof claim, proof/selection-map-only.txt had no planned-map section although AC-1 and task 1.3 cited it. The file now holds '# planned map' with its head and both tiers naming guard.test.mjs. · fixed in 68e1bcca14569907eba3e0dad3c1dd44ff87ac20
+- [important] plugins/openspec/hooks/guard.test.mjs:2590 — Round 1: block-bodied arrow, wrapped arrow, call-default arrow and function-expression readers were silently not found. All four forms are now found, each with positive and negative cases and a mutation (the swallowing the block form adds is F9). · fixed in 0c78908bf1d2aee15a2d85571f8aa45dc0500fdf
+- [important] plugins/openspec/hooks/guard.test.mjs:2609 — Round 1: no test for the FIXTURES_MODULE and 'path in sources' conditions of liveReaders, nor for the '^' and '\.' of FAMILY_MODULE. T-16 and T-2 now carry the negatives, and each mutation fails in proof/derivations-review-fix.txt. · fixed in 7b53e2b8ab149e992f1f7e9ae419e415a6feb09a
+- [nit] plugins/openspec/hooks/guard.test.mjs:2587 — Round 1: root forms not found (join(HERE, '../../..'), multi-line join, dirname chain, a resolve() read); now recorded under Known limits of evidence.md, one of the two fixes asked. · fixed in 54f337674065169d2c7eb99f4a03d60277a06b56
+- [nit] plugins/openspec/hooks/guard.test.mjs:2599 — Round 1: a one-line declaration runs on into later code and reports the wrong name. My round 1 note that this 'fails safe' was wrong: the match consumes the later reader, which is then missed (see F9).
+- [nit] plugins/openspec/hooks/guard.test.mjs:2545 — Round 1: a backtick import() is not seen although AC-3 says any quote; still so, disclosed under Known limits and matching the runner's RELATIVE_IMPORT.
+- [nit] plugins/openspec/hooks/guard.test.mjs:2554 — Round 1: importedPaths re-implements relativeImports of scripts/test-suite.mjs; the shared export stays a retro follow-up (tasks.md Workflow follow-up).
+- [praise] plugins/openspec/hooks/guard.test.mjs:2548 — Round 1: the hand lists became pure derivations tested on fixed input, while the two tree tests keep their live negative mutants.
+- [blocking] plugins/openspec/hooks/guard.test.mjs:2598 — Regression of the fix, and a false claim: matchAll consumes each match, so an indented block arrow (" const tmp = (p) => {...\n };" inside a test, a form the family parts already use) runs on to a later join(REPO_ROOT and swallows the reader declared after it: readerFunctions gives ['tmp'] where 0234d827 gave ['readLive'], and liveReaders gives [] for a part that reads openspec/roadmap.md through it (probed in memory; the four derived readers on today's tree are unchanged), against AC-4 and against evidence.md:102-104, which says this run-on can only turn the live-readers test red. The one-line declaration case does the same in the declaration pattern. Fix: put everything after the captured name of both patterns in a lookahead, (?=...), so no match consumes a later declaration (probed: ['tmp','readLive']), and add that case to T-11.
+- [nit] openspec/changes/split-parts-guard-reach/tasks.md:97 — H-3 still states the narrower arrow pattern ('its body on the line') than the code now has; disclosed in evidence.md and left unedited by the coordinator's bound, so no action is required before delivery.
+- [nit] plugins/openspec/hooks/guard.test.mjs:2636 — The new deepEqual pins a hand list of four parts, so a new live-reading part correctly added to delivery.live turns the test red until the list is edited, and the two includes() assertions above it are now redundant.
+- [praise] plugins/openspec/hooks/guard.test.mjs:2739 — The fix was driven by a saved red run (T-11 and T-12 failing on the old helper) and 22 one-at-a-time mutations, each failing a test, with a negative case beside each new reader form.
 
 ### What was analyzed
 
-- Intent: proposal.md, requirements.md, tasks.md (all boxes ticked). Diff `origin/main...HEAD`: product surface is `plugins/openspec/hooks/guard.test.mjs` and one added line of `scripts/test-map.json`; the rest is the change folder. Scope matches the proposal.
-- Architecture: test-only change, no hook, script or agent behaviour changes, `skip_specs: true` is consistent with the diff. No ADR conflict found (ADR 0044 decision 13 is the rule the live-reader guard holds).
-- No suite was run. I ran the task 1.2 selection command (both tiers name guard.test.mjs and the three map tests) and a scratch node probe that evaluates the helpers in memory on fixed inputs and on the family files (the four live readers match the plan's H-6). The tree stayed clean.
+- Re-review: my round 1 findings and the lines changed since 0234d827 (`git diff 0234d827..HEAD`): the `readerFunctions` patterns, the new cases in T-2, T-5, T-9, T-11, T-12 and T-16, the pinned derived set, evidence.md and the new proof files.
+- Scope: outside the change folder the change still touches only `plugins/openspec/hooks/guard.test.mjs` and one line of `scripts/test-map.json`. No plan file was edited by the fix. No ADR conflict found.
+- No suite and no `--own-files` run was made. The saved runs under `proof/` were read (7 files, 546 tests, 546 pass at 54f33767). A scratch probe outside the tree evaluated the helpers in memory, at HEAD and at 0234d827, on fixed strings and on the family files. The tree stayed clean.
 
 ### Acceptance
 
-- AC-1: the behaviour holds at HEAD (rerun), the cited saved proof for the planned map is missing (F1).
-- AC-2: shown by proof/new-family-on-disk.txt, T-2 and T-3; anchors of the family pattern are unpinned (F3).
+- AC-1: shown, both tiers, base and planned map in `proof/selection-map-only.txt` (F1 fixed).
+- AC-2: shown by `proof/new-family-on-disk.txt`, T-2 and T-3.
 - AC-3: shown for both quotes and the three forms (T-4 to T-7); backtick not covered (F6).
-- AC-4: shown for the forms the tests name; common reader forms are missed (F2) and some root forms (F4).
+- AC-4: shown for the forms the tests name and for today's tree; not met for a reader declared after an indented block (F9).
 
 ### Summary
-- 7 findings (1 blocking, 2 important, 4 nit) + 1 praise; open: F1, F2, F3, F4, F5, F6, F7; fixed: none; refuted: none
+- 10 findings (2 blocking, 2 important, 6 nit) + 2 praise; open: F5, F6, F7, F9, F10, F11; fixed: F1, F2, F3, F4; refuted: none

@@ -25,3 +25,26 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: split-parts-guard-reach, round 2
+
+Path: agents · range `0234d8272fbe28f5440a3606d0d3b15d566eec67..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | rejected | 1 | 0 | 1 | 0 | 4b5943b |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 4b5943b |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- code-quality-reviewer — [blocking] plugins/openspec/hooks/guard.test.mjs:2598 — Regression of the fix, and a false claim: matchAll consumes each match, so an indented block arrow (" const tmp = (p) => {...\n };" inside a test, a form the family parts already use) runs on to a later join(REPO_ROOT and swallows the reader declared after it: readerFunctions gives ['tmp'] where 0234d827 gave ['readLive'], and liveReaders gives [] for a part that reads openspec/roadmap.md through it (probed in memory; the four derived readers on today's tree are unchanged), against AC-4 and against evidence.md:102-104, which says this run-on can only turn the live-readers test red. The one-line declaration case does the same in the declaration pattern. Fix: put everything after the captured name of both patterns in a lookahead, (?=...), so no match consumes a later declaration (probed: ['tmp','readLive']), and add that case to T-11.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.
