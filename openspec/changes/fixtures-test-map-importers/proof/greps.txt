@@ -1,0 +1,31 @@
+# git grep -nE (change-loop|deliver-check-archive|deliver-check|delivery-models|delivery-train|roadmap-loop|stage-models)-fixtures -- *.test.mjs
+plugins/openspec/hooks/git-seam.test.mjs:455:  assert.deepEqual(scanSource(at, "import { gitRepo } from './change-loop-fixtures.mjs';\n"), [`${at}:1: imports ./change-loop-fixtures.mjs, a fixtures module`]);
+plugins/openspec/hooks/guard.test.mjs:2659:    'change-loop-remote-state-fixtures.mjs', 'change-loop-compozy-fixtures.mjs', 'change-loop-fixtures.mjs',
+plugins/openspec/hooks/guard.test.mjs:2660:    'deliver-check-fixtures.mjs', 'change-loop-compozy.test.mjs', 'change-loop-zeta-fixtures.mjs.orig',
+plugins/openspec/hooks/guard.test.mjs:2877:test('fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fixtures.mjs selects roadmap-board.test.mjs and roadmap-loop-conductor.test.mjs in the full a
+plugins/openspec/hooks/guard.test.mjs:2879:  const module = at('roadmap-loop-fixtures.mjs');
+plugins/openspec/hooks/guard.test.mjs:2893:  const names = ['roadmap-loop-fixtures.mjs', 'test-fixtures.mjs', 'change-loop-compozy-fixtures.mjs', 'guard.test.mjs', 'testfixtures.mjs', 'roadmap-loop-fixtures.mjs.orig', 'r
+plugins/openspec/hooks/guard.test.mjs:2895:    [at('change-loop-compozy-fixtures.mjs'), at('roadmap-loop-fixtures.mjs')]);
+plugins/openspec/hooks/guard.test.mjs:2897:    [at('change-loop-compozy-fixtures.mjs'), at('roadmap-loop-fixtures.mjs'), at('test-fixtures.mjs')]);
+plugins/openspec/hooks/guard.test.mjs:2912:  const module = at('roadmap-loop-fixtures.mjs');
+plugins/openspec/hooks/guard.test.mjs:2921:  const through = at('deliver-check-fixtures.mjs');
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs:489:  const { resultAt, modelLine, at } = await import('./stage-models-fixtures.mjs');
+plugins/openspec/hooks/test-suite.test.mjs:2636:  [`${HOOKS}/change-loop-fixtures.mjs`]: ['roadmap-named', 'roadmap-named-command'],
+plugins/openspec/hooks/test-suite.test.mjs:2640:  [`${HOOKS}/delivery-train-fixtures.mjs`]: ['roadmap-named-readers'],
+plugins/openspec/hooks/test-suite.test.mjs:2642:  [`${HOOKS}/roadmap-loop-fixtures.mjs`]: Object.keys(ROADMAP_NAMED_PARTS),
+plugins/openspec/hooks/test-suite.test.mjs:2645:  [`${HOOKS}/stage-models-fixtures.mjs`]: ['roadmap-named-readers'],
+# exit 0
+# (import lines and comment lines set aside)
+# git grep -n 'scripts/test-suite.mjs' -- *.test.mjs
+plugins/openspec/hooks/git-seam.test.mjs:513:  const fake = ['scripts/git-fake.mjs', 'scripts/git-fake-preload.mjs', 'scripts/test-suite.mjs'];
+plugins/openspec/hooks/test-suite.test.mjs:1455:  const entry = found.map.files['scripts/test-suite.mjs'];
+plugins/openspec/hooks/test-suite.test.mjs:1497:    'plugins/openspec/README.md', 'scripts/test-suite.mjs', 'x.js', 'x.cjs', 'scripts/check.py',
+# exit 0
+
+# git grep -n fixtures-test-map-importers AC- -- plugins scripts
+plugins/openspec/hooks/guard.test.mjs:2863:// Invariant: the map key of every fixtures module of plugins/openspec/hooks/ (a *-fixtures.mjs file that is no shared helper) lists every suite test that uses it by the runner'
+plugins/openspec/hooks/guard.test.mjs:2877:test('fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fixtures.mjs selects roadmap-board.test.mjs and roadmap-loop-conductor.test.mjs in the full a
+plugins/openspec/hooks/guard.test.mjs:2891:test('fixtures-test-map-importers AC-2 fixturesModules: every -fixtures.mjs name that is no shared helper is a module, and no other name is', () => {
+plugins/openspec/hooks/guard.test.mjs:2899:test('fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with a key that misses a user names the key and the test, and a key that lists more than its use
+plugins/openspec/hooks/guard.test.mjs:2910:test('fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and m
+# exit 0

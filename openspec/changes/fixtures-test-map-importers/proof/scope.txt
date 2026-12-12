@@ -1,0 +1,14 @@
+# git diff --name-only origin/main
+openspec/changes/fixtures-test-map-importers/.openspec.yaml
+openspec/changes/fixtures-test-map-importers/approval.md
+openspec/changes/fixtures-test-map-importers/proposal.md
+openspec/changes/fixtures-test-map-importers/release.md
+openspec/changes/fixtures-test-map-importers/requirements.md
+openspec/changes/fixtures-test-map-importers/tasks.md
+plugins/openspec/hooks/guard.test.mjs
+scripts/test-map.json
+# git status --short
+ M openspec/changes/fixtures-test-map-importers/tasks.md
+ M plugins/openspec/hooks/guard.test.mjs
+ M scripts/test-map.json
+?? openspec/changes/fixtures-test-map-importers/proof/
