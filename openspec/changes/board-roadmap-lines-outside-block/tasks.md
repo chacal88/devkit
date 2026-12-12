@@ -49,7 +49,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
 
 ## 1. The roadmap lines outside the block in the JSON board (phase 1)
 
-- [ ] 1.1 The loop's tests (AC-1, AC-2, AC-3, AC-4, AC-6): in
+- [x] 1.1 The loop's tests (AC-1, AC-2, AC-3, AC-4, AC-6): in
   `plugins/openspec/hooks/roadmap-board.test.mjs`, a section `outside lines` after the `outside` section,
   whose comment names the invariant (every roadmap's JSON board, named ones included, lists in file
   order its lines of the classes `ticked`, `archived-unticked` and `previous`, each `{ id, kind, text }`
@@ -84,7 +84,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   groups. Check (reads files only): `git diff origin/main --
   plugins/openspec/hooks/roadmap-board.test.mjs` removes no line but the `ROADMAP_KEYS` line, T-7's
   name line, the T-20 list line it extends and the header invariant lines it rewrites; `grep -c "outside lines L-" plugins/openspec/hooks/roadmap-board.test.mjs`, 0 at the plan base, prints at least 5 (the new tests' own names are its only hits).
-- [ ] 1.2 The panel's fixture and tests (AC-5): in `plugins/panel/hooks/fixtures/board.ts`, after each
+- [x] 1.2 The panel's fixture and tests (AC-5): in `plugins/panel/hooks/fixtures/board.ts`, after each
   roadmap's `groups`, the key `outsideLines`: on `default` the four rows of design.md D-5
   (`evidence-attempts-by-failure`, `own-files-by-content`, `release-pin-is-a-release-file`,
   `test-private-tmpdir`, each `"kind": "ticked"` and the pt-BR text of `outside.ticked`,
@@ -108,7 +108,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   `grep -oE '^- \[x\] [a-z0-9-]+' openspec/roadmap.md` lists, `find openspec/changes/archive
   -maxdepth 1 -name "????-??-??-<id>"` prints nothing for exactly those four ids, and for every other
   ticked id it prints a folder.
-- [ ] 1.3 The guide (AC-1 to AC-4): in `docs/openspec-flow.md`, in the `status --board` sentence, after
+- [x] 1.3 The guide (AC-1 to AC-4): in `docs/openspec-flow.md`, in the `status --board` sentence, after
   the `groups` parenthesis and before `each line placed by the one function`, one clause naming the
   roadmap's `outsideLines`, on every roadmap's board, named ones included: each line of the roadmap
   that is ticked but not archived, archived with its line unticked or begun under the previous script,
@@ -118,7 +118,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   `plugins/` and `scripts/` for `each line placed by the one function` and `lists the invalid roadmap
   files by path`). Check (reads files only): `grep -c "outsideLines" docs/openspec-flow.md`, 0 at the
   plan base, prints 1, and `git diff origin/main -- docs/openspec-flow.md` changes that one line only.
-- [ ] 1.4 Conductor (runs a test): the red half, after 1.1 and 1.2 and before 1.5, under the run rule:
+- [x] 1.4 Conductor (runs a test): the red half, after 1.1 and 1.2 and before 1.5, under the run rule:
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`. Check: the run fails;
   its failing tests are the L-1 to L-5 tests, the edited T-7 test, the edited `T-20 the printed board
   has every key path the contract names`, and `T-20 every key path of fixtures/board.ts is one
@@ -126,7 +126,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   exactly the keys boardJsonOf prints at its path` (the fixture carries a key the base does not print),
   and no other; `proof/red-run.md` holds those names, the `ℹ` lines, the `suite:`
   line and `# exit 1`. The evidence row reads `pass: red on the base as the plan expects` with the counts.
-- [ ] 1.5 The rows (AC-1 to AC-4, AC-6): in `plugins/openspec/hooks/roadmap-loop.mjs`, after `const
+- [x] 1.5 The rows (AC-1 to AC-4, AC-6): in `plugins/openspec/hooks/roadmap-loop.mjs`, after `const
   ARCHIVED_CLASSES = ...`, `const OUTSIDE_LINE_KINDS = ['ticked', 'archived-unticked', 'previous'];`
   with a one-line comment; in `boardJsonOf`, an `outsideLines` list filled in the loop over
   `boardPlaces(f)`, beside the group dispatch and not in its `else if` chain, with `{ id: p.id, kind:
@@ -138,7 +138,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   no line of `boardPlaces`, `classifyLines`, `collectRoadmap`, `statusBoard`, `outsideJsonOf`,
   `boardRows`, `tickCmd`, `readAction`, `itemTurnCmd`, `helperEnd`, `helperNext` or `conductCmd` is
   removed or added; `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` prints nothing.
-- [ ] 1.6 Conductor (runs a test): the green run and the mutations (AC-1, AC-4), under the run rule.
+- [x] 1.6 Conductor (runs a test): the green run and the mutations (AC-1, AC-4), under the run rule.
   First `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`, which passes; then
   each mutation of design.md's third table as a scratch edit of `boardJsonOf`, its literal replacement
   text as the table gives it, run with `node scripts/test-suite.mjs

@@ -7,6 +7,8 @@
 // rewritten to /w/coordination-panels; every other value is still the capture of task 1.4 (the board before the merge of e1a8a7b7).
 // Composed, not captured (board-change-outside-roadmaps task 1.5): the `outside` key is the one row of the one unfinished change no roadmap
 // listed in this repository on 2026-12-06, with the keys `status --board` prints for a row whose next step it cannot read (state null).
+// Composed, not captured (board-roadmap-lines-outside-block task 1.2): the default board's four `outsideLines` rows are the ticked lines with no archive folder
+// of the default roadmap on this repository at the plan base; the other five boards take [], their older capture's counts leaving no line outside their groups.
 export const BOARD_STDOUT = String.raw`{
   "version": 1,
   "roadmaps": [
@@ -488,7 +490,29 @@ export const BOARD_STDOUT = String.raw`{
           "auto-merge",
           "ship-modes"
         ]
-      }
+      },
+      "outsideLines": [
+        {
+          "id": "evidence-attempts-by-failure",
+          "kind": "ticked",
+          "text": "marcada no roadmap, mas não arquivada"
+        },
+        {
+          "id": "own-files-by-content",
+          "kind": "ticked",
+          "text": "marcada no roadmap, mas não arquivada"
+        },
+        {
+          "id": "release-pin-is-a-release-file",
+          "kind": "ticked",
+          "text": "marcada no roadmap, mas não arquivada"
+        },
+        {
+          "id": "test-private-tmpdir",
+          "kind": "ticked",
+          "text": "marcada no roadmap, mas não arquivada"
+        }
+      ]
     },
     {
       "name": "compozy",
@@ -515,7 +539,8 @@ export const BOARD_STDOUT = String.raw`{
           }
         ],
         "archived": []
-      }
+      },
+      "outsideLines": []
     },
     {
       "name": "coordinator",
@@ -557,7 +582,8 @@ export const BOARD_STDOUT = String.raw`{
           }
         ],
         "archived": []
-      }
+      },
+      "outsideLines": []
     },
     {
       "name": "panels",
@@ -630,7 +656,8 @@ export const BOARD_STDOUT = String.raw`{
         "waiting": [],
         "stuck": [],
         "archived": []
-      }
+      },
+      "outsideLines": []
     },
     {
       "name": "suite",
@@ -671,7 +698,8 @@ export const BOARD_STDOUT = String.raw`{
         "waiting": [],
         "stuck": [],
         "archived": []
-      }
+      },
+      "outsideLines": []
     },
     {
       "name": "train",
@@ -700,7 +728,8 @@ export const BOARD_STDOUT = String.raw`{
         "waiting": [],
         "stuck": [],
         "archived": []
-      }
+      },
+      "outsideLines": []
     }
   ],
   "invalid": [],
