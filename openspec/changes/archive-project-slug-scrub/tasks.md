@@ -139,28 +139,28 @@ owner-line form). The conductor gives them to each command and writes only the p
 
 ## 1. The scrub (phase 1)
 
-- [ ] 1.1 The scrub script (AC-3, AC-4, AC-5): `openspec/changes/archive-project-slug-scrub/proof/scrub.py`
+- [x] 1.1 The scrub script (AC-3, AC-4, AC-5): `openspec/changes/archive-project-slug-scrub/proof/scrub.py`
   as H-3. Check: `python3 -I openspec/changes/archive-project-slug-scrub/proof/scrub.py --help`
   exits 0; `git status --short` lists no file but the change's folder; `python3 scripts/check.py`
   prints `all checks passed`.
-- [ ] 1.2 Conductor: the dry run, then the write, then a dry run again, with the placeholders
+- [x] 1.2 Conductor: the dry run, then the write, then a dry run again, with the placeholders
   substituted. Check: the first two print the H-3 counts of the plan base (a base merge may move
   them); the third prints every count 0;
   `git diff --name-only -- . ':!openspec/changes/archive/' ':!openspec/changes/archive-project-slug-scrub/'`
   prints nothing; `git diff --shortstat -- openspec/changes/archive/` prints the dry run's `files`
   and its `lines` as both insertions and deletions.
-- [ ] 1.3 Conductor: the verify before the scrub is staged, `--verify HEAD` with the same arguments
+- [x] 1.3 Conductor: the verify before the scrub is staged, `--verify HEAD` with the same arguments
   and the two `--keep` phrases. Check: exit 0, the counts equal the dry run's, `left-lower=0`,
   `left-capital=5`. Then commit C1 (H-8) and run `--verify <C1>^ --at <C1>`: the same line. The
   outputs of 1.2 and 1.3 and the `--shortstat` line, each under `# <command> at <rev>` and followed
   by `# exit <code>`, saved as `openspec/changes/archive-project-slug-scrub/proof/scrub.txt` after C1.
-- [ ] 1.4 Conductor: the name searches (AC-4, AC-5), substituted.
+- [x] 1.4 Conductor: the name searches (AC-4, AC-5), substituted.
   `git grep -nwE -- '<login-a>|<login-b>|<handle>' -- openspec/changes ':!openspec/changes/archive/'`
   prints nothing (case sensitive: an account name is lower case);
   `grep -rciE -- '<login-a>|<login-b>|<handle>' openspec/changes/archive-project-slug-scrub/proof`
   prints 0 for every file. Both commands, with placeholders, and their results appended to
   `proof/scrub.txt`.
-- [ ] 1.5 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (links and language of the rewritten Markdown).
+- [x] 1.5 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (links and language of the rewritten Markdown).
 
 ## 2. The check refuses the dashed form (phase 2)
 
