@@ -1,0 +1,7 @@
+✔ board-run-index-nits AC-1 I1 collectRoadmap with stages reads each run file as often for three open lines as for one, with today's stateFacts (9913.554459ms)
+✖ board-run-index-nits AC-1 I2 collectRoadmap with outside reads each run file as often for three unlisted changes as for one, with today's stateFacts (15094.7125ms)
+✔ board-run-index-nits AC-1 I3 collectRoadmap with stages and outside reads each run file as often as with stages alone (19998.27425ms)
+ℹ pass 2
+ℹ fail 1
+suite: 1 files, 3 tests, 2 pass, 1 fail, 45.2s, concurrency 10
+exit 1

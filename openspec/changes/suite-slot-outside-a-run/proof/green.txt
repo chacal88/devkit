@@ -1,0 +1,17 @@
+# env TMPDIR=/var/tmp/ss node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="^suite-slot-outside-a-run |^capacity AC-22 test-run: no -- or an empty command" --concurrency=3 at 27d48ae04b837742bcdaea8e4eeaf273ceaa367d
+# with the change's own files of tasks 1.1 and 1.4 uncommitted on top
+ 17:38:44 up 10 days,  6:52,  6 users,  load average: 0.33, 0.43, 0.80
+✔ suite-slot-outside-a-run AC-4 T-5 a plain run starts while another process holds the whole-suite slot and leaves the ledger as it was (212.363246ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+✔ capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind (786.217569ms)
+✔ suite-slot-outside-a-run AC-1 T-1 test-run: with no run file two typed whole-suite calls run one after the other, the second waits naming the worktree folder, and no slot is left (15247.525032ms)
+✔ suite-slot-outside-a-run AC-2 T-2 test-run: with no run file two typed gates run at once, a third waits at 2 of 2, and the call sets no DEVKIT_TEST_CONCURRENCY (484.915029ms)
+✔ suite-slot-outside-a-run AC-3 T-3 test-run: inside a conducted run a typed gate waits by the run's gates, and a typed gate and a typed suite get its concurrency (464.114042ms)
+✔ suite-slot-outside-a-run AC-4 T-4 test-run: with no conducted run --change and --train run at once, make no ledger and leave a held one as it was (848.292062ms)
+ℹ tests 5
+ℹ pass 5
+ℹ fail 0
+suite: 2 files, 6 tests, 6 pass, 0 fail, 18.0s, concurrency 3
+# exit 0
