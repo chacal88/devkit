@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, dirname, isAbsolute, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ADR_DIRS, holdsCitations, rewriteCitations } from './deliver-check.mjs';
+import { ADR_DIRS, adrCitationRe, holdsCitations, rewriteCitations } from './deliver-check.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -91,8 +91,8 @@ const byEntry = (a, b) => a.test.localeCompare(b.test) || a.slug.localeCompare(b
 
 // The entries `{ test, slug, document }` of the tree at `root`: for each unnumbered record, each test file with a test block that holds its
 // bracketed slug and no numbered form in that same block (blocksOf, pinsSlugOnly), with each document the file names as a string literal
-// that is a file of the tree, that holdsCitations keeps in scope and that cites the record as `ADR [<slug>]`. A document is seen only as
-// such a literal: a path built with join(...) or a template holding `${` is not seen (T9).
+// that is a file of the tree, that holdsCitations keeps in scope and that cites the record as `ADR [<slug>]`, on one line or wrapped after the
+// word ADR (adrCitationRe). A document is seen only as such a literal: a path built with join(...) or a template holding `${` is not seen (T9).
 function slugOnlyCitations(root) {
   const slugs = unnumberedSlugs(root);
   if (slugs.length === 0) return [];
@@ -104,7 +104,7 @@ function slugOnlyCitations(root) {
     for (const slug of slugs) {
       if (!blocks.some((block) => pinsSlugOnly(block, slug))) continue;
       const documents = new Set(literalsOf(text).filter((path) => rootRelative(path) && holdsCitations(path) && isFile(root, path)
-        && (textOf(root, path) ?? '').includes(`ADR [${slug}]`)));
+        && adrCitationRe(slug).test(textOf(root, path) ?? '')));
       for (const document of documents) entries.push({ test: file, slug, document });
     }
   }

@@ -3049,7 +3049,7 @@ export function releaseStateAt(root, { head: headRev, tip, base, note, file, adr
   const reassign = kind === 'unassigned' ? keys.filter((k) => recorded(k) && !eq(head, before, k)) : [];
   const current = kind === 'assigned' && gitOk(root, ['merge-base', '--is-ancestor', tip, headRev]);
   let citations;
-  try { citations = citationsOf(root, reader, { mergeBase, head: headRev, tip, own: new Set(computed.adrs.map((a) => a.slug)), noteText: `${note.title ?? ''}\n${note.body ?? ''}` }); } catch (e) {
+  try { citations = citationsOf(root, reader, { mergeBase, head: headRev, tip, own: new Set(computed.adrs.map((a) => a.slug)), noteText: `${note.title ?? ''}\n\n${note.body ?? ''}` }); } catch (e) {
     if (e instanceof ReleaseError) return fail('release', e.message);
     throw e;
   }
