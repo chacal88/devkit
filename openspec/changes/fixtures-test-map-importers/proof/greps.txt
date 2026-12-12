@@ -1,3 +1,4 @@
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, the working tree holding the edits committed as f2c1c6db
 # git grep -nE (change-loop|deliver-check-archive|deliver-check|delivery-models|delivery-train|roadmap-loop|stage-models)-fixtures -- *.test.mjs
 plugins/openspec/hooks/git-seam.test.mjs:455:  assert.deepEqual(scanSource(at, "import { gitRepo } from './change-loop-fixtures.mjs';\n"), [`${at}:1: imports ./change-loop-fixtures.mjs, a fixtures module`]);
 plugins/openspec/hooks/guard.test.mjs:2659:    'change-loop-remote-state-fixtures.mjs', 'change-loop-compozy-fixtures.mjs', 'change-loop-fixtures.mjs',

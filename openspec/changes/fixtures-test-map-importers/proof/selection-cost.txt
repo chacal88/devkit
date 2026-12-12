@@ -1,3 +1,4 @@
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, the working tree holding the edits committed as f2c1c6db
 # dry selection with selectTests of scripts/test-suite.mjs (no test run); own files are the ones named, under plugins/openspec/hooks/
 # before = scripts/test-map.json of origin/main fdc8897b; after = this branch's map
 change-loop.mjs [full]: 57 -> 57 test files

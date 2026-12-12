@@ -1,3 +1,4 @@
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, the working tree holding the edits committed as f2c1c6db
 # git diff --name-only origin/main
 openspec/changes/fixtures-test-map-importers/.openspec.yaml
 openspec/changes/fixtures-test-map-importers/approval.md

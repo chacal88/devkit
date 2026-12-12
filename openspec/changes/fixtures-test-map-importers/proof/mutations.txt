@@ -1,3 +1,4 @@
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, the working tree holding the edits committed as f2c1c6db
 # mutations of the new guard, one per condition, each applied to the working tree and restored by copy
 # each run: node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-test-map-importers" plugins/openspec/hooks/guard.test.mjs (env TMPDIR=/var/tmp/d, fake git)
 ## M1 map: roadmap-board.test.mjs dropped from the roadmap-loop-fixtures key
