@@ -1,0 +1,7 @@
+Real run R2: the fixture of R1 (H-4) with the "Test runs:" line removed from its CLAUDE.md, so no command of the project needs a TMPDIR; same prompt, flags and model.
+pass: `claude -p` result event: subtype=success is_error=False, permission denials 0
+pass: last line of the reply starts "Outcome: planned" (real-run-none-reply.txt)
+pass: the planned tasks.md writes test commands (grep -n "node --test": 3 lines, real-run-none-commands.txt)
+pass: grep -c TMPDIR over every file of the change folder: {'.openspec.yaml': 0, 'proposal.md': 0, 'requirements.md': 0, 'tasks.md': 0}
+pass: git status --short lists only paths under openspec/changes/label-kinds/ (real-run-none-status.txt)
+pass: the run's own init event lists devkit-core [{"name": "devkit-core", "path": "<worktree>/plugins/core", "source": "devkit-core@inline", "version": "0.20.24"}] and the agent devkit-core:change-planner

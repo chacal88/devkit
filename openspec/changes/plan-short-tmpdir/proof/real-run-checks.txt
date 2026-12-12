@@ -1,0 +1,8 @@
+Real run R1 (claude -p, --model sonnet, --plugin-dir <worktree>/plugins/core, allowed tools, no permission mode flag).
+The scratch project was committed with the files staged by name: the devkit guard refuses `git add -A`.
+pass: probe passed (real-run-probe.txt)
+pass: reply starts "Outcome: planned" (real-run-reply.txt); permission denials: 0
+pass: tasks.md holds 4 TMPDIR=<value>; distinct values ['/var/tmp/d']
+pass: every value is a literal absolute path of at most 11 bytes without label-kinds
+pass: grep -rc "/var/tmp/devkit-" over the change folder: {'openspec/changes/label-kinds/requirements.md': 0, 'openspec/changes/label-kinds/.openspec.yaml': 0, 'openspec/changes/label-kinds/tasks.md': 0, 'openspec/changes/label-kinds/proposal.md': 0}
+pass: status lists only paths under openspec/changes/label-kinds/ (real-run-status.txt)
