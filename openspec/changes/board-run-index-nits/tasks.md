@@ -171,45 +171,45 @@ report`, `never gates anything`, `Lines it does`, `groups changes into rounds`).
 
 ## 1. One index for the board's state facts, and the review's nits
 
-- [ ] 1.1 Add the comment block, the `LOOP` import, the two module-level worlds and the tests I1, I2 and I3 of H-4 to
+- [x] 1.1 Add the comment block, the `LOOP` import, the two module-level worlds and the tests I1, I2 and I3 of H-4 to
   `plugins/openspec/hooks/roadmap-named-readers.test.mjs` (AC-1); check: `grep -c "^test('board-run-index-nits AC-1"
   plugins/openspec/hooks/roadmap-named-readers.test.mjs` prints 3 (this change's own I1, I2 and I3, the only expected
   hits) and `grep -c "^import \* as LOOP from './roadmap-loop.mjs';" plugins/openspec/hooks/roadmap-named-readers.test.mjs`
   prints 1.
-- [ ] 1.2 Red run, before 1.3, the touched file alone under load 12 (AC-1); check:
+- [x] 1.2 Red run, before 1.3, the touched file alone under load 12 (AC-1); check:
   `node scripts/test-suite.mjs --test-name-pattern="^board-run-index-nits AC-1" plugins/openspec/hooks/roadmap-named-readers.test.mjs`
   fails, with I1, I2 and I3 the failing tests and the `suite:` line counting three failures, its extracted lines saved
   as `proof/1.2-red.txt`.
-- [ ] 1.3 Make the H-1 edit in `plugins/openspec/hooks/roadmap-loop.mjs#collectRoadmap` (AC-1, AC-5); check: the
+- [x] 1.3 Make the H-1 edit in `plugins/openspec/hooks/roadmap-loop.mjs#collectRoadmap` (AC-1, AC-5); check: the
   command of 1.2 passes with I1, I2 and I3 passing, its extracted lines saved as `proof/1.3-green.txt`;
   `grep -c "index: indexOnce()" plugins/openspec/hooks/roadmap-loop.mjs` prints 2; and every hunk header (`@@` line)
   of `git diff -U0 origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` ends with
   `export function collectRoadmap(cwd, {`, the headers saved as `proof/1.3-hunks.txt`.
-- [ ] 1.4 Mutation M4, after 1.3, under load 12 (AC-1); check: the run of 1.2's command under M4 fails as H-4's M4 row
+- [x] 1.4 Mutation M4, after 1.3, under load 12 (AC-1); check: the run of 1.2's command under M4 fails as H-4's M4 row
   says, its extracted lines saved as `proof/1.4-m4.txt`; after the line is edited back,
   `grep -c "indexOnce().slice" plugins/openspec/hooks/roadmap-loop.mjs` prints 0.
-- [ ] 1.5 Mutation M5, after 1.4, under load 12 (AC-1); check: the run of 1.2's command under M5 fails as H-4's M5 row
+- [x] 1.5 Mutation M5, after 1.4, under load 12 (AC-1); check: the run of 1.2's command under M5 fails as H-4's M5 row
   says, its extracted lines saved as `proof/1.5-m5.txt`; after the line is edited back,
   `grep -c "indexOnce().slice" plugins/openspec/hooks/roadmap-loop.mjs` prints 0 and the command of 1.2 passes again.
-- [ ] 1.6 Add the test R3 of H-4 to `plugins/openspec/hooks/roadmap-named-readers.test.mjs`, a test already green at the
+- [x] 1.6 Add the test R3 of H-4 to `plugins/openspec/hooks/roadmap-named-readers.test.mjs`, a test already green at the
   base, proven red by M1 and M2 (AC-2); check: `grep -c "^test('board-run-index-nits AC-2"
   plugins/openspec/hooks/roadmap-named-readers.test.mjs` prints 1 (this change's own R3, the only expected hit).
-- [ ] 1.7 Add the test N10 of H-4 to `plugins/openspec/hooks/roadmap-named-readers.test.mjs`, a test already green at
+- [x] 1.7 Add the test N10 of H-4 to `plugins/openspec/hooks/roadmap-named-readers.test.mjs`, a test already green at
   the base, proven red by M3 (AC-3); check: `grep -c "^test('board-run-index-nits AC-3"
   plugins/openspec/hooks/roadmap-named-readers.test.mjs` prints 1 (this change's own N10, the only expected hit).
-- [ ] 1.8 Green run of R3 and N10, under load 12 (AC-2, AC-3); check:
+- [x] 1.8 Green run of R3 and N10, under load 12 (AC-2, AC-3); check:
   `node scripts/test-suite.mjs --test-name-pattern="^board-run-index-nits AC-[23]" plugins/openspec/hooks/roadmap-named-readers.test.mjs`
   passes with R3 and N10 passing, its extracted lines saved as `proof/1.8-green.txt`.
-- [ ] 1.9 Mutation M1, under load 12 (AC-2); check: the run of 1.8's command under M1 fails as H-4's M1 row says, its
+- [x] 1.9 Mutation M1, under load 12 (AC-2); check: the run of 1.8's command under M1 fails as H-4's M1 row says, its
   extracted lines saved as `proof/1.9-m1.txt`; after the line is edited back,
   `git diff --quiet origin/main -- plugins/openspec/hooks/run-file.mjs` exits 0.
-- [ ] 1.10 Mutation M2, under load 12 (AC-2); check: the run of 1.8's command under M2 fails as H-4's M2 row says, its
+- [x] 1.10 Mutation M2, under load 12 (AC-2); check: the run of 1.8's command under M2 fails as H-4's M2 row says, its
   extracted lines saved as `proof/1.10-m2.txt`; after the line is edited back,
   `git diff --quiet origin/main -- plugins/openspec/hooks/run-file.mjs` exits 0.
-- [ ] 1.11 Mutation M3, before 1.12, under load 12 (AC-3); check: the run of 1.8's command under M3 fails as H-4's M3
+- [x] 1.11 Mutation M3, before 1.12, under load 12 (AC-3); check: the run of 1.8's command under M3 fails as H-4's M3
   row says, its extracted lines saved as `proof/1.11-m3.txt`; after the line is edited back,
   `git diff --quiet origin/main -- plugins/openspec/hooks/guard.mjs` exits 0 and the command of 1.8 passes again.
-- [ ] 1.12 Make the H-2 edit in `plugins/openspec/hooks/change-loop.mjs#stateFactsOf` and the H-3 edit above
+- [x] 1.12 Make the H-2 edit in `plugins/openspec/hooks/change-loop.mjs#stateFactsOf` and the H-3 edit above
   `plugins/openspec/hooks/guard.mjs#readRoadmap` (AC-4); check:
   `grep -c "  // No index, or a file the index lacks (a named roadmap's run file not written yet): the file itself is read." plugins/openspec/hooks/change-loop.mjs`
   prints 1; `grep -B4 "^export function readRoadmap(root, name = 'default') {" plugins/openspec/hooks/guard.mjs` prints
@@ -217,17 +217,17 @@ report`, `never gates anything`, `Lines it does`, `groups changes into rounds`).
   `grep -B3 "^export function readRoadmap(root, name = 'default') {" plugins/openspec/hooks/guard.mjs | head -3 | wc -c`
   prints 428; and `git diff --numstat origin/main -- plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/guard.mjs`
   prints `1 0` for `change-loop.mjs` and `3 5` for `guard.mjs`, the three outputs saved as `proof/1.12-comments.txt`.
-- [ ] 1.13 Record the scope (AC-5); check: `git diff --name-only origin/main` lists only
+- [x] 1.13 Record the scope (AC-5); check: `git diff --name-only origin/main` lists only
   `plugins/openspec/hooks/change-loop.mjs`, `plugins/openspec/hooks/guard.mjs`,
   `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/roadmap-named-readers.test.mjs` and files under
   `openspec/changes/board-run-index-nits/`, together with `git status --short`, both saved as `proof/1.13-scope.txt`.
-- [ ] 1.14 The touched test file alone, under load 12 (AC-1 to AC-5); check:
+- [x] 1.14 The touched test file alone, under load 12 (AC-1 to AC-5); check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named-readers.test.mjs` passes with no failing test (the
   existing R1, R2, N1 to N9 and `change-state-other-machine` tests still green), its extracted lines saved as
   `proof/1.14-file.txt`.
-- [ ] 1.15 The repository's check, run alone, its own `pass` row in `evidence.md` with its literal command in the
+- [x] 1.15 The repository's check, run alone, its own `pass` row in `evidence.md` with its literal command in the
   command cell (AC-4, AC-5); check: `python3 scripts/check.py` exits 0.
-- [ ] 1.16 The plan's validation, run alone, its own `pass` row in `evidence.md`; check:
+- [x] 1.16 The plan's validation, run alone, its own `pass` row in `evidence.md`; check:
   `openspec validate board-run-index-nits --type change --strict` exits 0.
 - [ ] 1.17 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-5); the evidence gate, after the last merge
   of the base, run with `env TMPDIR=/var/tmp/r` and `--concurrency=3` only once the coordinator gives this change a
