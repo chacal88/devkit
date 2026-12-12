@@ -1,4 +1,4 @@
-<!-- devkit-stage retro result=pending attempt=1 commit=624b1fcf5a08b07a0f6250b762661da3684532f7 -->
+<!-- devkit-stage retro result=passed attempt=1 commit=624b1fcf5a08b07a0f6250b762661da3684532f7 -->
 ## Retro: request-file-test-barrier-bound
 
 1. Went wrong: the approved plan said `--own-files` would select only the edited test file; it selected seven (the map also picks the scanners of a test file) and printed the `nested run root:` line for a 16-byte `TMPDIR`. The plan claim had to be corrected and approved again.
@@ -15,3 +15,5 @@ The two review nits (the 10 s default and the parent kill have no permanent asse
 
 ### user memory (memory-only)
 A plan's claim about what `--own-files` selects is read from `scripts/test-map.json` (a changed test file also selects the scanners), never assumed; a gate's `TMPDIR` is at most 11 bytes (`/var/tmp/ds`).
+- Answer: approved
+- Applied: yes
