@@ -65,7 +65,9 @@ here, and a tick does not make the approval stale, while any other edit of a pla
     added (`// the conductor's reason` for a script, `the conductor's reason` for the doc): against `scan` of the
     checkout's texts, the hits gain exactly one, which starts with that file's path. It asserts each of the four
     file variants of AC-1 and that the real scan reads each file. Green at the plan base.
-- **H-3, the comment and the map.** `plugins/openspec/hooks/deliver-check.mjs` line 3253: `: the loop's, the
+- **H-3, the comment and the map.** The same file's `DIRECT_ENTRIES` table also gains `'removed-reader-prose'` in the
+  `delivery-row.mjs`, `deliver-check.mjs` and `release-merge.mjs` lists (test `fast-suite AC-8 the repository's map
+  gives each hook script its direct entry`). `plugins/openspec/hooks/deliver-check.mjs` line 3253: `: the loop's, the
   checker's and the conductor's reason.` becomes `: the loop's and the checker's reason.`; nothing else in the file
   changes. `scripts/test-map.json`: `plugins/openspec/hooks/removed-reader-prose.test.mjs` is inserted, keeping each
   list sorted, into `files` of `docs/openspec-flow.md`, `plugins/openspec/hooks/deliver-check.mjs`,

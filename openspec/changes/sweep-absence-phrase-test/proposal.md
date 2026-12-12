@@ -27,7 +27,9 @@ and one stale comment is still in `deliver-check.mjs` today.
 - `scripts/test-map.json`: the new test joins the `files` entries of the four scanned paths and the `direct` entries
   of the three scripts, in sorted order, in the same commit as the test (eight lines added, one removed).
 - `plugins/openspec/hooks/test-suite.test.mjs`: the `deliver-check.mjs` list of `KEPT_HUB_READERS`, which test
-  `test-map-hub-links AC-4` compares with the map exactly, gains `removed-reader-prose` (one line changed).
+  `test-map-hub-links AC-4` compares with the map exactly, gains `removed-reader-prose`, and so do the three scripts'
+  `DIRECT_ENTRIES` lists, which test `fast-suite AC-8 the repository's map gives each hook script its direct entry`
+  compares with the map's `direct` entries exactly (found red by the first evidence gate).
 
 Non-goals: other phrases about the removed conductor, other documents and other files (requirements.md, Out of
 scope); any change of behaviour of the three scripts; the string literal `TRAIN_WAIT` in `deliver-check.mjs`, which

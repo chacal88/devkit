@@ -2538,11 +2538,11 @@ const DIRECT_ENTRIES = {
     'stage-models-table', 'train-head-gate', 'version-pin',
   ],
   'compozy-driver.mjs': ['compozy-driver'],
-  'delivery-row.mjs': ['delivery-row', 'delivery-row-release', 'train-head-gate'],
+  'delivery-row.mjs': ['delivery-row', 'delivery-row-release', 'removed-reader-prose', 'train-head-gate'],
   'deliver-check.mjs': [
     'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
-    'delivery-models-rows', 'delivery-models-support', 'refused-commit', 'release-note', 'release-tags', 'train-head-gate',
+    'delivery-models-rows', 'delivery-models-support', 'refused-commit', 'release-note', 'release-tags', 'removed-reader-prose', 'train-head-gate',
   ],
   'flow-check.mjs': ['flow-check'],
   'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate'],
@@ -2550,7 +2550,7 @@ const DIRECT_ENTRIES = {
   'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
   'merge-setup.mjs': ['merge-setup', 'roadmap-board-gh-once'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
-  'release-merge.mjs': ['release-merge'],
+  'release-merge.mjs': ['release-merge', 'removed-reader-prose'],
   'request-file.mjs': ['request-file'],
   'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
   'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions'], // roadmap-run-preopens-sessions D-15
