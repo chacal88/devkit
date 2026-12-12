@@ -1,4 +1,4 @@
-# node scripts/test-suite.mjs --own-files at bff4e397f3d4cb0acca6db3e57a4cc4cd5092323
+# node scripts/test-suite.mjs --own-files at 13802d4cc0498ac92b9633d9b105fe3a0ba10a0a
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop-compozy-record.test.mjs, plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/change-loop.mjs
@@ -60,5 +60,5 @@ selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/ope
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs
-suite: 61 files, 3776 tests, 3776 pass, 0 fail, 1069.0s, concurrency 3
+suite: 61 files, 3776 tests, 3776 pass, 0 fail, 1040.8s, concurrency 3
 # exit 0
