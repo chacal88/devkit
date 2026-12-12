@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=76bd165019e3a2a50d9ddab10752793fd818aa2f -->
+<!-- devkit-stage specs result=passed attempt=2 commit=76bd165019e3a2a50d9ddab10752793fd818aa2f -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -53,6 +53,10 @@ hold is recorded again. The time SHALL never come from the clock, file times, gi
 #### Scenario: Another hold, or work in between
 - **WHEN** the second record is a hold for another reason, or for another dependency, or `c`'s session was handed work between the claim and the second record
 - **THEN** `c`'s `since` is the second record's time
+
+#### Scenario: The change's opening is work handed
+- **WHEN** a hold of `c` for the load is recorded, a tick claims `c`, the drive gives the session `c`'s opening, and a later call of the same drive records the hold for the load again
+- **THEN** `c`'s `since` is the second record's time, and the same pair of records with no opening between them gives the first record's time
 
 #### Scenario: A hold that does not say when it began
 - **WHEN** a hold of `c` for a place, the load or a dependency holds only the time of its record, as every hold of a run file written before holds kept their first time does

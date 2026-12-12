@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=1 commit=76bd165019e3a2a50d9ddab10752793fd818aa2f -->
+<!-- devkit-stage tasks result=passed attempt=2 commit=76bd165019e3a2a50d9ddab10752793fd818aa2f -->
 # Tasks
 
 Change: `hold-since-keeps-first-at` · Script: `devkit-lite` (no `design.md`: the how is below, H-1 to
@@ -16,14 +16,26 @@ Work only in this change's worktree, on its branch. Outside `openspec/changes/ho
 the files edited are `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/run-file.mjs`,
 `plugins/openspec/hooks/change-loop.mjs`, `docs/openspec-flow.md` and three existing test files
 (`plugins/openspec/hooks/change-state-since.test.mjs`, `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`,
-`plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`): fourteen tests added, no existing test
+`plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`): sixteen tests added, no existing test
 edited. No test file is added or moved, so `scripts/test-map.json` is not edited: its `direct` entries
 already select `change-state-since.test.mjs` and `roadmap-loop-sessions.test.mjs` for `roadmap-loop.mjs`
 and `change-loop.mjs`, and `roadmap-loop-conductor.test.mjs` and `roadmap-loop-sessions.test.mjs` for
 `run-file.mjs`. No message key is added. No version, `CHANGELOG.md` line, catalog line or CI pin is
 written and no ADR is written or numbered (ADR 0034: the delivery reads `release.md`).
 
-Test runs. Every task whose check runs a test (1.2, 1.5, 1.6) is the conducting session's
+Order with tick-skips-unreadable-line. That change (run on another machine) edits `tickCmd` and
+`collectRoadmap`, adds `readAction` in `roadmap-loop.mjs` and adds tests to
+`roadmap-loop-conductor.test.mjs`, and it lands on `main` first. Every task here up to 1.5 may be done
+before it lands. Once it has landed, and before the evidence gate (task 1.6), this branch merges
+`origin/main`; if the merge brings tick-skips-unreadable-line's files, tasks 1.3 and 1.5 are checked
+again on the merged tree before 1.6 runs. This change's edit of `tickCmd` stays limited to the
+claim's lines (H-1): it touches no other line of `tickCmd`, and neither `collectRoadmap` nor
+`readAction`. Line numbers in H-1 to H-4 are the plan base's (`76bd1650`); after that merge each place
+is found by its function and the text quoted, never by the number. No check below counts the whole
+of a test file, the message table or a line number: each counts only what this branch adds against
+`origin/main`, so the merge does not change its result.
+
+Test runs. Every task whose check runs a test (1.2, 1.5, 1.6, 1.8) is the conducting session's
 (`Conductor:`); the tdd-implementer runs no test. Before the first run, `mkdir -p /var/tmp/hs`. Every
 run is `env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs ... --concurrency=3`, a background command
 of the tool, never a shell `&`, never bare `node --test`, and none runs while `whole-suite.lock` is
@@ -68,12 +80,21 @@ code, and task 1.2's run is their proof.
     - the path of an action that is neither held nor an end (the last three lines: a stage, a session
       step, a grill, a start, all work handed to the session): `delete run.claims[id].held` when the
       claim exists, before the action is returned. The `end` branch already deletes the claim.
-  - Not edited: `sessionDecide`, `helperNext`, `openingOf`, `conductCmd`, `sweepRun`, `holdReady`,
-    `readyIds`, `orderReady`, `wakeDue`. A `start` that `helperNext` prints from `openingOf` does not
-    pass `helperEnd`, so it keeps the mark; the next record after it cannot be the same hold: an `after`
-    hold of `openingOf` means the dependency is not archived, so no `start` is given, and the first
-    stage after the opening (`requirements`, in `PLAN_NOT_HELD`) is never held and passes `helperEnd`,
-    which drops the mark before any `place` or `load` hold of `sessionDecide`.
+  - `helperNext`, one added line and nothing else: a `start` that `openingOf` gives is work handed to
+    the session (requirements.md, question 3), and today it is printed without passing `helperEnd`.
+    Inside the `updateRun` callback, right after the line `if (opening) { // the change is not open
+    yet: ...` (line 2161 at the plan base) and before the line `printed = !opening.hold ? action : ...`
+    (line 2162), insert `if (!opening.hold) helperEnd(run, id, opening.action, { now, standing }); // a start is work handed: it drops the claim's mark`.
+    Its result is not used: `printed` is still set by the next line, unchanged, so the printed `start`
+    is byte-equal to today's; the only effect is H-1's drop of `run.claims[id].held` on `helperEnd`'s
+    path for an action that is neither held nor an end (a `start` writes no hold and keeps the
+    claim, as today). Checked against session-titles-show-stage's local branch (`9ff86fd4`): it
+    changes lines 2153, 2159, 2163 and 2167 to 2168 of `helperNext` (the `mine` and `settle` lines and
+    each `return run;`), and leaves lines 2160 to 2162 as they are; the insertion sits between 2161 and
+    2162, with one unchanged line on each side of it (2160 and 2161 above the sibling's 2159, 2162
+    below before its 2163), so git merges the two in either order.
+  - Not edited: `sessionDecide`, `openingOf`, `conductCmd`, `sweepRun`, `holdReady`, `readyIds`,
+    `orderReady`, `wakeDue`, and every other line of `helperNext`.
 - **H-2 The run file reads the two keys** (`plugins/openspec/hooks/run-file.mjs`).
   - `claimOf` (lines 163 to 165 at the plan base): the claim it gives carries `held: { kind, since, after }`
     only when `v.held` is an object whose `kind` and `since` are strings and whose `after` is a string
@@ -106,12 +127,12 @@ code, and task 1.2's run is their proof.
     finds none about the state's time). CLAUDE.md, `openspec/standing-answers.md` and the accepted
     ADRs are not edited.
 - **H-5 The tests.** Every new test's name starts with `hold-since `, so `--test-name-pattern="^hold-since "`
-  selects the fourteen of them. Each carries a comment naming its invariant (a `place`, `load` or
+  selects the sixteen of them. Each carries a comment naming its invariant (a `place`, `load` or
   `after` hold recorded again keeps the time it began; anything else starts a new time; the hold's
   `at` and the wake key stay the last record's), its layer and its suite (its file). The new functions
   are reached through a namespace import of `./roadmap-loop.mjs` (`import * as ROADMAP_LOOP`, added to
   each file that lacks one), so each file still loads at the plan base.
-  - `plugins/openspec/hooks/change-state-since.test.mjs` (13 top-level tests at the plan base, 17 after):
+  - `plugins/openspec/hooks/change-state-since.test.mjs` (4 tests added):
     - **S-1** `hold-since AC-3 changeState: a place, load or after hold with no since gives since equal to its at`:
       asserts each of the three kinds. Green at the base.
     - **S-2** `hold-since AC-1 changeState: a place, load or after hold whose since is earlier than its at gives since equal to its since`:
@@ -122,7 +143,8 @@ code, and task 1.2's run is their proof.
       every kind of `HOLD_KINDS` asserted, and the marked kinds equal to the keys of `HELD_TEXT` without
       `held-`; a hold with a `since` marks its `since`, one without marks its `at`, one with neither
       readable marks nothing. Red at the base (no `heldMarkOf`).
-  - `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` (155 at the plan base, 162 after):
+  - `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` (9 tests added; tick-skips-unreadable-line
+    adds its own tests to this file, so no check counts the whole file):
     - **C-1** `hold-since D-2 readRun keeps a hold's since and a claim's whole held mark, and drops either when it is not whole`:
       a hold without `since` and a claim without `held` read with exactly today's keys. Red at the base.
     - **C-2** `hold-since AC-1 AC-4 helperEnd: the same place, load or dependency hold keeps the claim's since and writes at as now`:
@@ -141,7 +163,17 @@ code, and task 1.2's run is their proof.
       than it (AC-4's `at`); a second `tick` and `helper-next` give the same `since`. Red at the base.
     - **C-7** `hold-since D-1 sweepRun: a stale claim goes with its mark, and the next record writes no since`.
       Green at the base.
-  - `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` (144 at the plan base, 147 after):
+    - **C-8** `hold-since AC-2 helper-next: a start printed between two records of the same load hold gives the second record's time`:
+      `conducted(['[ ] a'])` with a `load` hold of `a` recorded five minutes earlier; `tick` under a
+      low load claims `a` (the claim carries the mark); `helper-next` under the same low load prints
+      the `start` of `a` (kind `start`, the same keys as today's start) and the claim is still `a`'s
+      with no `held`; `helper-next` under a load of 95 records the `load` hold again; `holds.a` has no
+      `since`, and `state --change a` gives `since` equal to `holds.a.at`, later than the first record.
+      Green at the base (no mark is ever kept there); task 1.8 proves it red without H-1's `helperNext` line.
+    - **C-9** `hold-since AC-1 helper-next: the same pair of load records with no start in between keeps the first record's time`:
+      the same fixture and claim as C-8, then `helper-next` under a load of 95 at once; `holds.a.since`
+      is the first record's time and `state --change a` gives it. Red at the base.
+  - `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` (3 tests added):
     - **I-1** `hold-since AC-1 item-turn: a ready load hold's claim carries its time, and the next record keeps it in state --change`:
       `ordered()` with a `load` hold recorded five minutes earlier, `item-turn` under a low load
       claims, `helperNextOf` under a load of 95 records the hold again; `state --change a` gives the
@@ -154,11 +186,12 @@ code, and task 1.2's run is their proof.
 
     | Criterion | Variant | Test |
     | --- | --- | --- |
-    | AC-1 | a claim taken by `tick` | C-6 (command level), with C-2 for each kind |
+    | AC-1 | a claim taken by `tick` | C-6 and C-9 (command level), with C-2 for each kind |
     | AC-1 | a claim taken by `item-turn` | I-1 (command level), with I-2 for this session's own claim |
     | AC-2 | another kind | C-3 (asserts it) |
     | AC-2 | another dependency | C-3 (asserts it) |
-    | AC-2 | work handed to the session | C-4 |
+    | AC-2 | work handed to the session: a stage or a grill | C-4 |
+    | AC-2 | work handed to the session: the change's `start` | C-8 (command level; its twin with no `start` is C-9), red without the `helperNext` line by task 1.8 |
     | AC-3 | `place` | S-1 (asserts each kind), S-3 |
     | AC-3 | `load` | S-1 (asserts each kind), S-3 |
     | AC-3 | `after` | S-1 (asserts each kind), S-3 |
@@ -169,7 +202,11 @@ code, and task 1.2's run is their proof.
   - Found by `grep -rn "since" --include='*.test.mjs' plugins/openspec/hooks`, by
     `grep -rn "deepEqual(.*holds\.\|deepEqual(.*claims\.\|Object.keys(.*claim" --include='*.test.mjs' plugins/openspec/hooks`,
     and by the names `RUN_FIELDS`, `UPFRONT`, `OUTLIVES`, `wakeDue`, `ORDER(`, `item-turn`, `helperEnd`.
-    After H-5, the same greps also find the fourteen `hold-since ` tests; those are the only new hits.
+    After H-5, the same greps also find the sixteen `hold-since ` tests; those are the only new hits.
+    For the `helperNext` line, every test that drives a `start` through `helper-next` was looked at
+    too (`grep -rn "'start'" --include='*.test.mjs' plugins/openspec/hooks` with the `helper-next`
+    tests of the conductor suite): the printed `start` and the claim are unchanged, and only a claim
+    that carries a mark loses it, which no existing test sets up.
     Every other hit stays green and is not edited:
     - `roadmap-loop-conductor.test.mjs`: `conductor AC-4 run file: emptyRun carries the conductor fields and readRun keeps an entry only when it is whole`
       (its inputs carry neither key, so `claims.a` is still `LIVE` and `holds.a` still the `github`
@@ -203,46 +240,57 @@ code, and task 1.2's run is their proof.
     `giveTitle`, `renamesDue`, `RUN_LOCK`, `writeRun` and `itemSessionOf` of `run-file.mjs`; and
     `MESSAGES`, `OUTLIVES`, new title helpers after `sessionTitle` and `nextAction` of `change-loop.mjs`.
     Its task 2.5 states that `helperEnd` is not edited. This change edits `heldMarkOf` and `keptSinceOf`
-    (new), `tickCmd`, `itemTurnCmd`, `helperEnd` and line 52 of `roadmap-loop.mjs`; `claimOf` and
-    `readConductor` of `run-file.mjs`; `changeState` of `change-loop.mjs`. No function is shared, and
-    each edited line is at least one unchanged line away from the sibling's, so the two merge either
-    way; if session-titles-show-stage lands first, this branch merges the base before its evidence gate.
+    (new), `tickCmd`, `itemTurnCmd`, `helperEnd`, one inserted line of `helperNext` and line 52 of
+    `roadmap-loop.mjs`; `claimOf` and `readConductor` of `run-file.mjs`; `changeState` of
+    `change-loop.mjs`. The one shared function is `helperNext`: the inserted line sits between the
+    sibling's changed lines 2159 and 2163 with unchanged lines 2160 to 2162 around it (H-1). Every
+    edited line is at least one unchanged line away from the sibling's, so the two merge either way; if
+    session-titles-show-stage lands first, this branch merges the base before its evidence gate, and
+    the inserted line then sits inside the sibling's `opening` block, before `printed = ...; return settle();`.
+  - Overlap with tick-skips-unreadable-line (its pushed branch holds only its requirements at the plan
+    base): it edits `tickCmd` and `collectRoadmap` and adds `readAction` in `roadmap-loop.mjs`, and adds
+    tests to `roadmap-loop-conductor.test.mjs`. It lands first; this branch merges it before task 1.6
+    (preamble). The shared function is `tickCmd`, where this change edits only the claim's two lines
+    inside the `updateRun` of rule 4; a conflict there is resolved by keeping both sides' lines. The
+    two changes' conductor tests have distinct name prefixes, so neither selection takes the other's.
 
-Effort: optimistic 3.5 h, likely 5 h, pessimistic 8 h.
+Effort: optimistic 4 h, likely 6 h, pessimistic 9 h.
 
 | Deliverable | Hours | Type | Risk |
 | --- | --- | --- | --- |
 | H-5 tests S-1 to S-4, C-1 to C-5, C-7, I-2, I-3 | 1.5 | Testing | low |
-| H-5 command-level tests C-6 and I-1 | 1.5 | Testing | medium: the fixtures of a tick and an item turn under two loads |
+| H-5 command-level tests C-6, C-8, C-9 and I-1 | 2 | Testing | medium: the fixtures of a tick and an item turn under two loads |
 | H-1 to H-3 code | 1 | Core | low |
 | H-4 documents | 0.25 | Documentation | low |
-| Gates and proof | 0.75 | Testing | low |
+| Merge of tick-skips-unreadable-line, re-checks of 1.3 and 1.5 | 0.5 | Integration | low |
+| Gates, mutation run and proof | 0.75 | Testing | low |
 
-- Risk: C-6 or I-1 cannot make the second record a `load` hold with the existing fixtures
+- Risk: C-6, C-8, C-9 or I-1 cannot make the second record a `load` hold with the existing fixtures
   (probability low, impact medium); mitigation: the conductor's `conducted` and `AC-21` fixtures
-  already claim a change that is not open and hold it `load` under a load of 95, and the sessions'
-  `ordered()` with `helperNextOf` does the same for an item turn.
-- Risk: a `start` path keeps a mark past work handed (probability low, impact low: a wrong `since`,
-  never a wrong state); mitigation: H-1's reasoning on `openingOf` and `PLAN_NOT_HELD`, and C-4 for
-  every action that passes `helperEnd`.
+  already claim a change that is not open and hold it `load` under a load of 95 (and give its `start`
+  under a low load), and the sessions' `ordered()` with `helperNextOf` does the same for an item turn.
+- Risk: the merge of tick-skips-unreadable-line conflicts in `tickCmd` (probability medium, impact
+  low); mitigation: this change touches only the claim's lines there, and 1.3 and 1.5 are checked
+  again on the merged tree before the gate.
 - Assumption: the claim is deleted only by `helperEnd`, the stopping path of `helperNext`,
   `helper-release` and `sweepRun`, and each of them takes the mark with it (requirements.md; C-7).
 
 ## 1. The hold keeps the time it began (phase 1, the evidence gate's product state)
 
-- [ ] 1.1 Write H-5's fourteen tests in the three test files, before H-1 to H-3 are made; check: `grep -c "^test('hold-since " plugins/openspec/hooks/change-state-since.test.mjs` prints 4, the same count prints 7 for `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` and 3 for `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, `grep -c "^test(" <file>` prints 17, 162 and 147 for the three files in that order (13, 155 and 144 at the plan base, each count including the change's own new tests), and `git diff origin/main -- plugins/openspec/hooks/change-state-since.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs | grep -c "^-[^-]"` prints 0 (AC-1, AC-2, AC-3, AC-4)
-- [ ] 1.2 Conductor: run `env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs plugins/openspec/hooks/change-state-since.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^hold-since " --concurrency=3` before H-1 to H-3; check (red, expected to fail): it exits non-zero with exactly S-2, S-4, C-1, C-2, C-4, C-6, I-1 and I-2 failing and S-1, S-3, C-3, C-5, C-7 and I-3 passing, extracted lines in `proof/red.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the measured numbers (AC-1, AC-2, AC-3, AC-4)
-- [ ] 1.3 Make H-1, H-2 and H-3; check: `grep -c "^export function heldMarkOf(hold)" plugins/openspec/hooks/roadmap-loop.mjs` and `grep -c "^export function keptSinceOf(mark, held, now)" plugins/openspec/hooks/roadmap-loop.mjs` each print 1, `grep -c "heldMarkOf(cur.holds\[id\])" plugins/openspec/hooks/roadmap-loop.mjs` prints 2, `grep -cF "sinceOf(facts.hold.since) ?? sinceOf(facts.hold.at)" plugins/openspec/hooks/change-loop.mjs` prints 1, `git diff -U0 origin/main -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/run-file.mjs plugins/openspec/hooks/change-loop.mjs | grep -c "^[-+].*function \(sessionDecide\|helperNext\|openingOf\|conductCmd\|wakeDue\|emptyRun\|readSessions\)("` prints 0, and `git diff -U0 origin/main -- plugins/openspec/hooks/roadmap-loop.mjs | grep -c "^[-+]import "` prints 0 (line 52 is a continuation line of the import, not its first line) (AC-1, AC-2, AC-3, AC-4)
+- [ ] 1.1 Write H-5's sixteen tests in the three test files, before H-1 to H-3 are made; check: `grep -c "^test('hold-since " plugins/openspec/hooks/change-state-since.test.mjs` prints 4, the same count prints 9 for `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` and 3 for `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` (these counts are the change's own new tests and nothing else), `git diff origin/main -- <file> | grep -c "^+test("` prints the same 4, 9 and 3 for the three files (the tests this branch adds against the base, whatever tests the base gains meanwhile), and `git diff origin/main -- plugins/openspec/hooks/change-state-since.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs | grep -c "^-[^-]"` prints 0 (AC-1, AC-2, AC-3, AC-4)
+- [ ] 1.2 Conductor: run `env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs plugins/openspec/hooks/change-state-since.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^hold-since " --concurrency=3` before H-1 to H-3; check (red, expected to fail): it exits non-zero with exactly S-2, S-4, C-1, C-2, C-4, C-6, C-9, I-1 and I-2 failing and S-1, S-3, C-3, C-5, C-7, C-8 and I-3 passing, extracted lines in `proof/red.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the measured numbers (AC-1, AC-2, AC-3, AC-4)
+- [ ] 1.3 Make H-1, H-2 and H-3; check: `grep -c "^export function heldMarkOf(hold)" plugins/openspec/hooks/roadmap-loop.mjs` and `grep -c "^export function keptSinceOf(mark, held, now)" plugins/openspec/hooks/roadmap-loop.mjs` each print 1, `grep -c "heldMarkOf(cur.holds\[id\])" plugins/openspec/hooks/roadmap-loop.mjs` prints 2, `grep -cF "sinceOf(facts.hold.since) ?? sinceOf(facts.hold.at)" plugins/openspec/hooks/change-loop.mjs` prints 1, `grep -cF "if (!opening.hold) helperEnd(run, id, opening.action, { now, standing });" plugins/openspec/hooks/roadmap-loop.mjs` prints 1, `git diff -U0 origin/main -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/run-file.mjs plugins/openspec/hooks/change-loop.mjs | grep -c "^[-+].*function \(sessionDecide\|helperNext\|openingOf\|conductCmd\|wakeDue\|emptyRun\|readSessions\|collectRoadmap\|readAction\)("` prints 0 (no signature of these is edited; `helperNext`'s body gains only the line above), `git diff -U0 origin/main -- plugins/openspec/hooks/roadmap-loop.mjs | grep -c "^[-+].*\(collectRoadmap\|readAction\)"` prints 0, and `git diff -U0 origin/main -- plugins/openspec/hooks/roadmap-loop.mjs | grep -c "^[-+]import "` prints 0 (line 52 is a continuation line of the import, not its first line); every count here reads only this branch's diff or its own new text, so it holds after the merge of tick-skips-unreadable-line (AC-1, AC-2, AC-3, AC-4)
 - [ ] 1.4 Make H-4 in `docs/openspec-flow.md`; check: `grep -cF "keeps the time it began" docs/openspec-flow.md` prints 1 and `grep -cF "the time that hold began" docs/openspec-flow.md` prints 1 (each 0 at the plan base), and `git diff --stat origin/main -- docs/openspec-flow.md` shows one file changed (AC-1, AC-3)
-- [ ] 1.5 Conductor: run `env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs plugins/openspec/hooks/change-state-since.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^hold-since " --concurrency=3`; check: it exits 0 with the fourteen `hold-since ` tests passing, extracted lines in `proof/green.txt` (AC-1, AC-2, AC-3, AC-4)
+- [ ] 1.5 Conductor: run `env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs plugins/openspec/hooks/change-state-since.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^hold-since " --concurrency=3`; check: it exits 0 with the sixteen `hold-since ` tests passing, extracted lines in `proof/green.txt`; after the merge of tick-skips-unreadable-line it is run again on the merged tree, its lines in `proof/green-merged.txt` (AC-1, AC-2, AC-3, AC-4)
 - [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files` green, run by the session under a suite slot the coordinator grants, after the last merge of the base (the evidence gate; run again after any later merge that stales it), its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3, AC-4
 - [ ] 1.7 Gate: `python3 scripts/check.py` exits 0, its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3, AC-4
+- [ ] 1.8 Conductor: prove C-8 by mutation. With H-1 to H-3 made, remove only the inserted `helperNext` line of H-1 as a scratch edit of the working tree, run `env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^hold-since AC-2 helper-next: a start printed between" --concurrency=3`, then put the line back; check (red, expected to fail): the run exits non-zero with C-8 failing on `since` (the first record's time kept), extracted lines in `proof/start-mutation.txt`, its `evidence.md` row "pass: red without the line as the plan expects", and `git diff origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` after the restore is the same as before the scratch edit (so the gate of 1.6 is not staled) (AC-2)
 
 ## 2. Validation
 
 - [ ] 2.1 Check the changed paths; check: `git diff --name-only origin/main` and `git status --porcelain` name only `plugins/openspec/hooks/roadmap-loop.mjs`, `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/change-loop.mjs`, `docs/openspec-flow.md`, the three test files of H-5 and files under `openspec/changes/hold-since-keeps-first-at/`, and `git diff --stat origin/main -- scripts/test-map.json` prints nothing
-- [ ] 2.2 Check that no message key and no state field is added; check: `node -e "import('./plugins/openspec/hooks/change-loop.mjs').then(m=>console.log(Object.keys(m.MESSAGES.en).length, Object.keys(m.MESSAGES['pt-BR']).length))"` prints `341 341`, the counts at the plan base, and `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs | grep -c "^[-+].*return { state, reason, stage"` prints 0
-- [ ] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/hold-since-keeps-first-at/proof/` prints nothing, and `ls openspec/changes/hold-since-keeps-first-at/proof/` lists `red.txt`, `green.txt` and `own-files.txt`
+- [ ] 2.2 Check that no message key and no state field is added; check: `git diff -U0 origin/main -- plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs | grep -c "^+ *'[a-z][a-z.-]*': '"` prints 0 (no message line is added by this branch, whatever keys the base gains), and `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs | grep -c "^[-+].*return { state, reason, stage"` prints 0
+- [ ] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/hold-since-keeps-first-at/proof/` prints nothing, and `ls openspec/changes/hold-since-keeps-first-at/proof/` lists `red.txt`, `green.txt`, `green-merged.txt` (once tick-skips-unreadable-line has been merged), `own-files.txt` and `start-mutation.txt`
 - [ ] 2.4 Gate: `openspec validate hold-since-keeps-first-at --type change --strict` exits 0, its own `pass` row of `evidence.md` (this section changes no product file, so it has no second `--own-files` gate); covers AC-1, AC-2, AC-3, AC-4
 
 ## Workflow follow-up
