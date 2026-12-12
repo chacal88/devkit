@@ -55,7 +55,7 @@ None: the change adds a repository test, its map entries and a comment fix; no s
 
 ## Impact
 
-- Surfaces: `plugins/openspec` (one comment of `deliver-check.mjs`, the new test file, one line of
+- Surfaces: `plugins/openspec` (one comment of `deliver-check.mjs`, the new test file, the pin lists of
   `test-suite.test.mjs`) and `scripts/test-map.json`. No agent, skill, schema, generated file or document changes.
 - Release: the comment is in a pack file, so [release.md](release.md) carries `devkit-openspec: patch`; no task bumps
   a version.
