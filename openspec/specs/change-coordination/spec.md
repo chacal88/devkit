@@ -218,9 +218,10 @@ role the script's stage declaration names; it SHALL NOT choose the order itself.
 
 ### Requirement: From the implementation on, each step goes to the role of its stage
 From the implementation to the archive, the loop SHALL take the stage from the stage checker and the
-step inside it from the delivery checker, with the override the retired `/conduct` applied and
-`/devkit change` keeps (a conflict with the base, in the release files or outside them), and hand
-each step to the role declared for its stage; the stage checker's blocked ends SHALL win.
+step inside it from the delivery checker, with the override the retired
+`/conduct` applied and `/devkit change` keeps (a conflict with the base, in the release files or
+outside them), and hand each step to the role declared for its stage; the stage checker's blocked ends
+SHALL win.
 
 #### Scenario: Implementation and fixes
 - **WHEN** the delivery checker's step is `implement`, `fix-review`, `fix-defect`, `fix-checks` or `apply-proposals`
