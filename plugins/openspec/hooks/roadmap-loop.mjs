@@ -30,15 +30,16 @@
 //   unfinished - [{ id, where }] every unfinished change, for the board's "outside the roadmap",
 //   outsideFacts - { actions, stateFacts, phases } of each unfinished change no roadmap lists, only with the `outside` option (the JSON board's `outside` key).
 
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { basename, dirname, join, relative } from 'node:path';
 import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
+import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
@@ -47,8 +48,8 @@ import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } fr
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
 import {
-  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateEntries, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage, sessionTitleOf, withMark, TITLE_MARK,
-  HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
+  render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateEntries, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage, sessionTitleOf, withMark, TITLE_MARK, markedTitle, declaredOf, titleLine, readRequirements,
+  HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, HELD_TEXT,
   MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
@@ -666,8 +667,7 @@ export function draftText(lang, ids) {
 
 // ---------------------------------------------------------------- the run file (D-5)
 
-// The wait is at most half the `agent` hook's timeout in hooks.json (10 s), so a hand-off answers before the host gives up (D-8).
-export const LOCK = { stepMs: 100, waitMs: 3_000, staleMs: 60_000 };
+export const LOCK = RUN_LOCK;
 
 // The run file is locked by another call for longer than the wait: exit 3 for a command, `run-file-busy` for a hook.
 export class RunFileBusy extends LoopUsageError {}
@@ -679,27 +679,9 @@ export function watchAlive(holding) {
   try { process.kill(holding.pid, 0); return true; } catch (e) { return e?.code === 'EPERM'; }
 }
 
-// Read, change and write the file under its lock (created with `wx`, retried, taken over when old), through a temporary file and a rename.
-// `change` receives the run and may return a new one; the run written is returned.
+// Read, change and write the run file under its lock: the one writer, `writeRun` of run-file.mjs, with this script's lock error.
 export function updateRun(file, change, { sleep } = {}) {
-  mkdirSync(dirname(file), { recursive: true });
-  return withLockFile({
-    ...LOCK, lock: runLockPath(file), sleep,
-    timeout: () => new RunFileBusy('the run file is locked by another call'),
-  }, () => {
-    const run = readRun(file);
-    const next = change(run) ?? run;
-    next.updatedAt = new Date().toISOString();
-    const temporary = `${file}.${process.pid}.tmp`;
-    try {
-      writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`);
-      renameSync(temporary, file);
-    } catch (e) {
-      rmSync(temporary, { force: true }); // the bookkeeping is written whole or not at all (D-10)
-      throw e;
-    }
-    return next;
-  });
+  return writeRun(file, change, { times: LOCK, sleep, timeout: () => new RunFileBusy('the run file is locked by another call') });
 }
 
 // ---------------------------------------------------------------- the facts of a run (D-4, D-7)
@@ -1880,12 +1862,16 @@ function conductCmd(args, ctx) {
   };
   const waiting = (id) => { const a = actionOf(id); return a === null || (a.kind === 'end' && a.end?.state === 'waiting-on-github'); };
   const isOver = (run, id, gone) => gone.has(id) || run.holds[id]?.kind === 'archived' || run.holds[id]?.kind === 'skipped';
+  // The task key the change's requirements record, live or archived (session-titles-show-stage D-14); null when there is none to read.
+  const keyOf = (id) => {
+    try { return recordedTask(readRequirements({ root: locate(start, id).root, id }))?.key ?? null; } catch { return null; }
+  };
   // The title of an idle item's session (session-titles-show-stage D-10): by its hold first, then its order. A hold of its own drive gives none.
   const titlesOf = (run) => {
     const gone = factsOf(run).archived;
     return (id) => {
       const held = run.holds[id];
-      if (isOver(run, id, gone)) return sessionTitleOf({ mark: TITLE_MARK.done, machine: thisMachine(), stage: 'retro', id, lang });
+      if (isOver(run, id, gone)) return sessionTitleOf({ mark: TITLE_MARK.done, machine: thisMachine(), stage: 'retro', key: keyOf(id), id, lang });
       if (held?.kind === 'github' || held?.kind === 'boarded') return actionOf(id)?.sessionTitle ?? null;
       if (held?.kind === 'blocked' && ['train-red', 'live-docs-red'].includes(held.params?.why)) return withMark(run.titles[id]?.title, TITLE_MARK.person);
       return held || Object.hasOwn(run.orders, id) ? null : waitingTitleOf(id, lang);
@@ -2153,6 +2139,20 @@ function titledForItem(run, id, printed, { mine, title, now }) {
   return mine && giveTitle(run, id, run.items[id].session, title, now) ? { ...kept, sessionTitle: title } : kept;
 }
 
+// The title of the end of an item's drive (session-titles-show-stage D-13), from the run file the command has just written: the last title given to the item's session
+// with the mark of that state, recorded; null when the change is no item with a session, no title was recorded, or the session already holds this one.
+function endTitleForItem(run, id, now, lang) {
+  const session = itemSessionOf(run, id);
+  if (session === null) return null;
+  const title = markedTitle(run.titles[id]?.title, changeState(null, runFactsOf(run, id, { onRoadmap: true }), { lang, id }));
+  return giveTitle(run, id, session, title, now) ? title : null;
+}
+
+// Whether `session` is the item's own session (D-9): known by its live claim and its order, not by the `local_` id the host gave.
+function ownItemSession(run, id, session, now) {
+  return typeof session === 'string' && liveClaim(run.claims[id], Date.parse(now)) && run.claims[id]?.session === session && Object.hasOwn(run.orders, id) && sessionOfItem(run, id) !== null;
+}
+
 // `helper-next --change <id> --session <tick session> [--after <key>]` (D-7): the change loop's reading for a claimed change, on the run
 // file of its change, with every end recorded as a hold or an owner line and the claim released. Every call renews the claim's heartbeat and prunes `occupied`
 // to the open ids before the place rule runs.
@@ -2167,8 +2167,14 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
     reply: render(l, 'roadmap-stopping'), ...base,
   });
   if (readRun(file).stopping) { // before any new action: the drive ends here and the claim goes
-    updateRun(file, (run) => { delete run.claims[id]; return run; }, { sleep: lockSleep });
-    return stoppingEnd();
+    let printed;
+    updateRun(file, (run) => {
+      const mine = ownItemSession(run, id, session, now);
+      delete run.claims[id];
+      printed = titledForItem(run, id, stoppingEnd(), { mine, title: withMark(run.titles[id]?.title, TITLE_MARK.waiting), now });
+      return run;
+    }, { sleep: lockSleep });
+    return printed;
   }
   // The base is fetched once per call, before the change is judged (D-29): the main checkout is not moved, the fetched `origin/<base>` is read.
   const fetchBase = baseFetches();
@@ -2189,11 +2195,16 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
   const facts = opening || standIn ? { part: null, waitsFor: null, notInHead: false, hasProposal: false } : sessionFacts(start, id, action, { env, openspec, gh });
   let printed = action;
   updateRun(file, (run) => {
-    // Read before any branch releases the claim: the item's own session is known by its live claim and its order, not by the `local_` id the host gave.
-    const mine = typeof session === 'string' && liveClaim(run.claims[id], Date.parse(now)) && run.claims[id]?.session === session && Object.hasOwn(run.orders, id) && sessionOfItem(run, id) !== null;
+    // Read before any branch releases the claim.
+    const mine = ownItemSession(run, id, session, now);
     let title;
     const settle = () => { printed = titledForItem(run, id, printed, { mine, title, now }); return run; };
-    if (run.stopping) { delete run.claims[id]; printed = stoppingEnd({ root: action.root ?? null, branch: action.branch ?? null }); return settle(); }
+    if (run.stopping) {
+      delete run.claims[id];
+      title = withMark(run.titles[id]?.title, TITLE_MARK.waiting);
+      printed = stoppingEnd({ root: action.root ?? null, branch: action.branch ?? null });
+      return settle();
+    }
     pruneOccupied(run, open);
     if (run.claims[id]) run.claims[id].heartbeat = now;
     if (standIn) { // a change no checkout holds: the base's word, recorded as an opening's hold is
@@ -2264,6 +2275,7 @@ function requestCmd(args, ctx) {
   const slug = `${written.n}-${gate}`;
   const now = new Date().toISOString();
   const delegation = readStandingAnswers(mainRoot(start)).delegations[gate];
+  let title = null;
   updateRun(runFileOfChange(start, id), (run) => {
     if (delegation) {
       run.holds[id] = { kind: 'delegated', at: now, recheckAt: null, params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who, request: slug } };
@@ -2274,9 +2286,10 @@ function requestCmd(args, ctx) {
       else run.holds[id] = { kind: 'owner', at: now, recheckAt: null, params: {} };
     }
     delete run.claims[id];
+    title = endTitleForItem(run, id, now, normalizeLang(opts.value['--lang']));
     return run;
   }, { sleep: ctx.lockSleep });
-  return { code: 0, stdout: json({ version: 1, change: id, gate, request: slug, delegated: Boolean(delegation) }), stderr: '' };
+  return { code: 0, stdout: json({ version: 1, change: id, gate, request: slug, delegated: Boolean(delegation), ...(typeof title === 'string' ? { sessionTitle: title } : {}) }), stderr: '' };
 }
 
 // `owner-wait --change <id> --gate <g> --question <q>...` (D-7): the exit of a drive that needs the owner for what nothing settles: one line with those questions, the `owner` hold,
@@ -2288,13 +2301,15 @@ function ownerWaitCmd(args, ctx) {
   if (!GATE_IDS.includes(gate)) throw new LoopUsageError(`${gate} is not a gate id (${GATE_IDS.join(', ')})`);
   const id = changeIdOf('--change', opts.value['--change']);
   const now = new Date().toISOString();
+  let title = null;
   updateRun(runFileOfChange(rootOf(ctx.cwd), id), (run) => {
     run.ownerWaits[id] = ownerLine(gate, now, { questions: opts.many['--question'] ?? [] });
     run.holds[id] = { kind: 'owner', at: now, recheckAt: null, params: {} };
     delete run.claims[id];
+    title = endTitleForItem(run, id, now, normalizeLang(opts.value['--lang']));
     return run;
   }, { sleep: ctx.lockSleep });
-  return { code: 0, stdout: json({ version: 1, change: id, gate, questions: (opts.many['--question'] ?? []).length }), stderr: '' };
+  return { code: 0, stdout: json({ version: 1, change: id, gate, questions: (opts.many['--question'] ?? []).length, ...(typeof title === 'string' ? { sessionTitle: title } : {}) }), stderr: '' };
 }
 
 // `answer --change <id> --request <n> --by owner|delegated [--line <k>] --words <text>` (D-17): the one writer of an answer file.
@@ -3172,11 +3187,17 @@ function replyCmd(args, ctx) {
   const state = row.end;
   if (!params.id) throw new LoopUsageError(`${key} needs --param id=<change>`);
   changeIdOf('--param id', params.id);
-  const { id, why, ...rest } = params;
+  const { id } = params;
   const at = new Date().toISOString(); // change-state-time D-4: the time the end was declared, the time its state began
-  const declared = state === 'blocked' ? { state, why, params: rest, at } : { state, why: key, params: { ...rest, gate: row.gate }, at };
-  updateRun(runFileOfChange(findRoot(ctx.cwd) ?? ctx.cwd, id), (run) => { run.declared[id] = declared; delete run.inflight[id]; return run; }, { sleep: ctx.lockSleep });
-  return { code: 0, stdout: `devkit-end: ${id} ${state}\n${text}\n`, stderr: '' };
+  const declared = declaredOf(key, params, at);
+  let title = null;
+  updateRun(runFileOfChange(findRoot(ctx.cwd) ?? ctx.cwd, id), (run) => {
+    run.declared[id] = declared;
+    delete run.inflight[id];
+    title = endTitleForItem(run, id, at, normalizeLang(opts.value['--lang']));
+    return run;
+  }, { sleep: ctx.lockSleep });
+  return { code: 0, stdout: `devkit-end: ${id} ${state}\n${text}\n${titleLine(title)}`, stderr: '' };
 }
 
 // `wait`: a wait on GitHub with no limit of its own, the change marked in flight while it lasts and cleared when it ends, also on error.

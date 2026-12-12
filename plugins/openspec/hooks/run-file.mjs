@@ -477,6 +477,32 @@ export function endRun(run, why, now, { line }) {
 const queueIds = (run) => run.queue.filter(isChangeId);
 export const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
 
+// The timings of the run file's lock. The wait is at most half the `agent` hook's timeout in hooks.json (10 s), so a hand-off answers before the host gives up (D-8).
+export const RUN_LOCK = { stepMs: 100, waitMs: 3_000, staleMs: 60_000 };
+
+// Read, change and write the run file under its lock (created with `wx`, retried, taken over when old), through a temporary file and a rename. `change` receives the run
+// and may return a new one; the run written is returned. `times` is the lock's timings and `timeout` makes the caller's error for a lock that stays held.
+export function writeRun(file, change, { times, sleep, timeout } = {}) {
+  mkdirSync(dirname(file), { recursive: true });
+  return withLockFile({ ...times, lock: runLockPath(file), sleep, timeout }, () => {
+    const run = readRun(file);
+    const next = change(run) ?? run;
+    next.updatedAt = new Date().toISOString();
+    const temporary = `${file}.${process.pid}.tmp`;
+    try {
+      writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`);
+      renameSync(temporary, file);
+    } catch (e) {
+      rmSync(temporary, { force: true }); // the bookkeeping is written whole or not at all (D-10)
+      throw e;
+    }
+    return next;
+  });
+}
+
+// The item's own session for the titles of its drive (session-titles-show-stage D-13, D-15): the live session of an ordered item; a tick's run holds no orders (ADR 0044).
+export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessionOfItem(run, id) : null);
+
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);

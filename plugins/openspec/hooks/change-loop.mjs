@@ -45,7 +45,7 @@ import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classi
 import { collectState, buildReport, parseTasks, locateChange, changeApproval, readsByPlan, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
-import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim, isConducted } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runFiles, runFileOfChange, runIndexOf, liveClaim, isConducted, RUN_LOCK, writeRun, itemSessionOf, giveTitle } from './run-file.mjs';
 import { readiness, liveRuns, startRun, CHANGE_LOOP } from './compozy-driver.mjs';
 import { TASK_KEY, parseTaskRef, taskIdPrefix, recordedTask, taskFromJson, quoteLines, taskRequest, commentText, writeBackInput, writeBackChoices } from './jira-task.mjs';
 
@@ -1048,6 +1048,11 @@ export function titleMarkOf(state, { merged = false } = {}) {
 export function withMark(title, mark) {
   if (typeof title !== 'string' || title === '') return null;
   return `${mark}${[...title].slice(1).join('')}`;
+}
+
+// The title an end gives (session-titles-show-stage D-13): `title` with the mark of the `changeState` result `state`.
+export function markedTitle(title, state) {
+  return withMark(title, TITLE_MARK[titleMarkOf(state)]);
 }
 
 export function changeSessionTitle(action, { machine, key = null, number = null, archiving = false }, lang) {
@@ -2474,7 +2479,7 @@ export function stateEntries(cwd, { id = null, ids: only = null, lang, env = pro
 // ---------------------------------------------------------------- start (D-3)
 
 // The text of the change's `requirements.md` in its checkout; empty when it cannot be read.
-function readRequirements(u) {
+export function readRequirements(u) {
   const dir = locateChange(u.root, u.id)?.dir;
   try { return dir ? readFileSync(join(dir, 'requirements.md'), 'utf8') : ''; } catch { return ''; }
 }
@@ -3800,6 +3805,9 @@ const json = (value) => `${JSON.stringify(value, null, 2)}\n`;
 // the stop lock reads, D-2), then the JSON action.
 export const loopOutput = (id, action) => `devkit-run: ${id}\n${action.kind === 'end' ? `devkit-end: ${id} ${action.end.state}\n` : ''}${json(action)}`;
 
+// The last line of a declared end's reply that carries the session's title (session-titles-show-stage D-13); the stop lock reads `devkit-run:` and `devkit-end:` lines only.
+export const titleLine = (title) => (typeof title === 'string' ? `devkit-title: ${title}\n` : '');
+
 // Every step or end the session declares outside the stage gates (coordinator-loop-fixes D-1). A `reply` row ends the run in
 // the state `end` (a wait for the owner at the gate `gate`); a `declare` row is recorded by `change-loop.mjs declare`, which the
 // main session alone runs, when the loop's current action is at `at`. roadmap-loop.mjs reads the same table.
@@ -3812,13 +3820,54 @@ export const DECLARED = {
   'review-round': { via: 'declare', at: 'review-deadlock' },
 };
 
+// The record of an end a `reply` row declares, the one `changeState` reads as `declared`.
+export function declaredOf(key, params, at) {
+  const { end: state, gate } = DECLARED[key];
+  const { id, why, ...rest } = params;
+  return state === 'blocked' ? { state, why, params: rest, at } : { state, why: key, params: { ...rest, gate }, at };
+}
+
+// The title of the end a `reply` declares (session-titles-show-stage D-13): the change's own title with the mark of the declared state; null when it cannot be told,
+// and for a change with no folder in its checkout.
+function declaredTitle(cwd, key, params, { lang, env, openspec, gh }) {
+  try {
+    const start = findRoot(cwd);
+    if (start === null || locateChange(locate(start, params.id).root, params.id) === null) return null;
+    const action = nextAction(cwd, params.id, { env, lang, openspec, gh });
+    const state = changeState(action, { declared: declaredOf(key, params, null) }, { lang });
+    return markedTitle(action.sessionTitle, state);
+  } catch { return null; }
+}
+
+// The title line of a `reply` (session-titles-show-stage D-15). For an item with a session the title is recorded in its run file before it is printed, and printed only
+// when it is a new one; any other change prints it and records nothing.
+function declaredTitleLine(cwd, key, params, opts) {
+  const title = declaredTitle(cwd, key, params, opts);
+  if (title === null) return '';
+  let file = null;
+  try { file = runFileOfChange(findRoot(cwd), params.id); } catch { /* no repository, so no run file */ }
+  if (file === null || itemSessionOf(readRun(file), params.id) === null) return titleLine(title);
+  let given = false;
+  try {
+    writeRun(file, (run) => {
+      const session = itemSessionOf(run, params.id);
+      given = session !== null && giveTitle(run, params.id, session, title, now());
+      return run;
+    }, { times: RUN_LOCK, timeout: () => new LoopUsageError('the run file is locked by another call') });
+  } catch { return ''; }
+  return given ? titleLine(title) : '';
+}
+
 // The one function that prints a declared marker: { code, stdout, stderr }. A `reply` row renders the key and prints
 // `devkit-end: <id> <end>` before it. A `declare` row checks the loop's current action against its `at`, records the step in
 // declared.json and prints the action that follows, as `next` does (D-3, D-4). A refusal records nothing.
 export function declaredStep(cwd, key, { params, lang, env, openspec, gh }) {
   const row = DECLARED[key];
   if (!row) throw new LoopUsageError(`${key} is not a declared step`);
-  if (row.via === 'reply') return { code: 0, stdout: `devkit-end: ${params.id} ${row.end}\n${render(lang, key, params)}\n`, stderr: '' };
+  if (row.via === 'reply') {
+    const text = render(lang, key, params); // first, so that its usage errors stay first
+    return { code: 0, stdout: `devkit-end: ${params.id} ${row.end}\n${text}\n${declaredTitleLine(cwd, key, params, { lang, env, openspec, gh })}`, stderr: '' };
+  }
   const id = params.id;
   if (!NAME.test(id ?? '')) throw new LoopUsageError(`${id} cannot be a change name`);
   const l = normalizeLang(lang);
