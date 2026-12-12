@@ -15,4 +15,4 @@
 
 ## 3. Gate
 
-- [ ] 3.1 Gate: `env TMPDIR=/var/tmp/tf node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && openspec validate tick-folder-mismatch-nits --type change --strict && claude plugin validate .`
+- [x] 3.1 Gate: `env TMPDIR=/var/tmp/tf node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && openspec validate tick-folder-mismatch-nits --type change --strict && claude plugin validate .`
