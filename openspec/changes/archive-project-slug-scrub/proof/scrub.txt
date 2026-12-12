@@ -23,3 +23,6 @@ files=149 lines=495 slug-lines=432 slug-matches=700 ls-lines=60 handle-lines=2 p
 openspec/changes/archive-project-slug-scrub/proof/scrub.py:0
 openspec/changes/archive-project-slug-scrub/proof/scrub.txt:0
 # exit 1
+# python3 -I openspec/changes/archive-project-slug-scrub/proof/scrub.py --verify 7dfe0c46^ --login <login-a> --login <login-b> --handle <handle> --keep <keep-1> --keep <keep-2> at dd1d23c6bbd47ec80253de26228b4f87fcc0d4ed
+files=149 lines=495 slug-lines=432 slug-matches=700 ls-lines=60 handle-lines=2 pattern-lines=1 paths-differ=0 line-count-differ=0 mismatches=0 left-slug=0 left-ls=0 left-lower=0 left-capital=5
+# exit 0
