@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=f73419bd77346f9aa4d0a53cb7719b2496118b37 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=d3c719482dada911d9d6340741907d58be6e7b69 -->
 # Plan approval: sweep-absence-phrase-test
 
 - Status: APPROVED
-- Plan: sha256:efe99122bef5
+- Plan: sha256:7aad182dd586
 - Release note: sha256:efdaee41f30a
 - Date: 2026-12-12
-- Owner's words: "`Approved by the coordinator under the owner delegation of plan approvals: "plan of 'sweep-absence-phrase-test' APPROVED, under the owner's delegation of plan approvals to the coordinator"`"
+- Owner's words: "`Delegated approval from the coordinator of this round: revised plan APPROVED at sha256:7aad182dd586 (release unchanged)`"
