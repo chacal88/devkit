@@ -290,10 +290,10 @@ of H-7 (review round 1, section 2); there "red" means red before the code tasks 
 - [x] 2.7 Conductor: after tasks 2.1 to 2.6 and before the gate, merge `origin/main` at `719ab3d5`, once (no other fetch); after the merge, tasks 1.11 (the file list now holding `unnumbered-adr-citations.test.mjs` too) and 1.12 print as before, appended to their proof files, and a function of H-1 or H-7 that the merge moved is re-read before the gate (AC-2, AC-3, AC-4, AC-5).
 - [x] 2.8 Conductor: the green run, `node scripts/test-suite.mjs` THE THREE (H-4, H-8), the touched test files alone, with no slot while the load is under 6 (as the coordinator set for single-file runs): 0 fail, T15 to T20, U1 and P among the passing; saved as `proof/green-review-1.txt` (AC-1, AC-2, AC-3, AC-4, AC-5).
 - [x] 2.9 Conductor: the mutations M8 to M13 of H-8, each run with `node scripts/test-suite.mjs --test-name-pattern=<the expected red tests' names>` on their file (H-4): each turns red exactly the tests H-8 names; after each restore the `sha256sum` equals the recorded one; saved as `proof/mutation-review-1.txt` (AC-2, AC-3, AC-4, AC-5).
-- [ ] 2.10 Conductor: ask the coordinator for the slot, then run the gate of 2.11; the slot's answer and the load are the first lines of its proof file.
-- [ ] 2.11 Gate: `node scripts/test-suite.mjs --own-files` green under H-4, after the merge of 2.7, once; saved as `proof/gate-own-files-review-1.txt`; its own new `pass` row in `evidence.md` with its `selected` lines and its `suite:` line (AC-2, AC-3, AC-4, AC-5).
-- [ ] 2.12 Gate: `python3 scripts/check.py` green; its own new `pass` row in `evidence.md`.
-- [ ] 2.13 Gate: `npx --no-install openspec validate rewrite-citations-wrapped-adr --type change --strict` green; its own new `pass` row in `evidence.md`, which also carries the revised AC-4 text.
+- [x] 2.10 Conductor: ask the coordinator for the slot, then run the gate of 2.11; the slot's answer and the load are the first lines of its proof file.
+- [x] 2.11 Gate: `node scripts/test-suite.mjs --own-files` green under H-4, after the merge of 2.7, once; saved as `proof/gate-own-files-review-1.txt`; its own new `pass` row in `evidence.md` with its `selected` lines and its `suite:` line (AC-2, AC-3, AC-4, AC-5).
+- [x] 2.12 Gate: `python3 scripts/check.py` green; its own new `pass` row in `evidence.md`.
+- [x] 2.13 Gate: `npx --no-install openspec validate rewrite-citations-wrapped-adr --type change --strict` green; its own new `pass` row in `evidence.md`, which also carries the revised AC-4 text.
 
 ## Workflow follow-up
 
