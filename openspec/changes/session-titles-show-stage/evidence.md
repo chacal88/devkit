@@ -1,11 +1,11 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=9e6a663c9ebe798e734d6c9f3f589d807d0f9528 -->
-Commit: 9e6a663c9ebe798e734d6c9f3f589d807d0f9528
+<!-- devkit-stage evidence result=passed attempt=2 commit=1cadd7fbad61c07fb49cd5e70f9b482c04aaee96 -->
+Commit: 1cadd7fbad61c07fb49cd5e70f9b482c04aaee96
 # Evidence
 
-Change: `session-titles-show-stage`, script `devkit-lite`. Paths under `proof/` are in this change's folder. The
-pr-verifier ran no test file in this verification (shared machine): the test results below are the recorded
-runs under `proof/`, each with the commit it ran on. The verified commit differs from `02ecd1b4`, the commit
-of the evidence gate, only in files under `openspec/`.
+Change: `session-titles-show-stage`, script `devkit-lite`. Paths under `proof/` are in this change's folder. The only
+tests the pr-verifier ran are those of the `train head` step (ADR 0046). The other test results below are the recorded
+runs under `proof/`, each with the commit it ran on. The verified commit `1cadd7fb` differs from `9e6a663c` only in
+this file, and from `02ecd1b4`, the commit of the evidence gate, only in files under `openspec/`.
 
 ## Verification
 
@@ -18,9 +18,7 @@ of the evidence gate, only in files under `openspec/`.
 | 3.10 evidence gate | `node scripts/test-suite.mjs --own-files` | pass: at `02ecd1b4`, after the merge of `origin/main`, with `TMPDIR` shortened and `--concurrency=3`; 88 `selected` lines in `proof/gate-own-files.txt`; `suite: 88 files, 5762 tests, 5762 pass, 0 fail, 1445.0s, concurrency 3`, exit 0 |
 | 1.8, 2.9, 3.11 | `python3 scripts/check.py` | pass: run by the pr-verifier at `9e6a663c`, `all checks passed`, exit 0 |
 | 3.12 | `claude plugin validate .` | pass: run by the pr-verifier at `9e6a663c`, binary called by its path, `Validation passed`, exit 0 |
-
-The `train head` row of ADR 0046 is not recorded yet: the pr-verifier adds it in a follow-up once the machine
-slot is given.
+| train head | `node scripts/test-suite.mjs --own-files` | pass: run by the pr-verifier with `TMPDIR` shortened, result `passed`, exit 0; simulated head `78ff5da8`, numbered `docs/adr/session-titles-show-stage.md` to `docs/adr/0059-session-titles-show-stage.md`, no conflict; 88 `selected` lines in `proof/train-head.txt`; `suite: 88 files, 5762 tests, 5762 pass, 0 fail, 538.9s, concurrency 10` (base 719ab3d5, branch 1cadd7fb) |
 
 ### Acceptance criteria
 
@@ -31,10 +29,10 @@ that run had 0 failures. `proof/post-merge-files.txt` holds the eight edited tes
 
 | AC | Criterion | What was done and observed, and where the proof is | Result |
 |---|---|---|---|
-| AC-1 | `title-form`: a change session's title is `<mark> <machine> · <stage> · <change id>`, with the stage word in the call's language | Form: T1, T10. Each of the seven stage words in en and pt-BR, and a stage of no group: T2. The call's language through `next`: T11. The start title of an item's session: T16. The pr-verifier also called `sessionTitleOf` at this commit and got `🏃 box-a · plan · feat` | pass |
+| AC-1 | `title-form`: a change session's title is `<mark> <machine> · <stage> · <change id>`, with the stage word in the call's language | Form: T1, T10. Each of the seven stage words in en and pt-BR, and a stage of no group: T2. The call's language through `next`: T11. The start title of an item's session: T16. The pr-verifier also called `sessionTitleOf` at `9e6a663c` and got `🏃 box-a · plan · feat` | pass |
 | AC-2 | `marks-follow-state`: each state gives its mark, and a boarded title carries `#<pull request number>` | 🏃 working, checks, merge, silent GitHub: T3. 💤 place, load, dependency, ready, blocked with no place: T3, held T23. 🙋 question, approval, budget, pause, red gate, owner merge, draft, hold: T3, T10. 🚂 boarded and on a train with `#<n>`: T3, T5, T13. 🏁 retro, tag, archive branch, archived: T3, T6, T10. Order of the marks T4; no `#` off the train marks T5 | pass |
 | AC-3 | `task-key`: a change opened from a Jira task carries the key, once | Prefixed id with the key once: T7, T14. Underscore key, an id that is the prefix alone, an id not starting with the prefix: T7 | pass |
-| AC-4 | `long-title`: at most 59 code points, only the end of the change id cut | A long id, exactly 59 and 60 code points, with a key and with `#<n>`, a long machine name with no trailing separator: T8. A title with an 80-character id and `#12` measured 59 code points at this commit | pass |
+| AC-4 | `long-title`: at most 59 code points, only the end of the change id cut | A long id, exactly 59 and 60 code points, with a key and with `#<n>`, a long machine name with no trailing separator: T8. A title with an 80-character id and `#12` measured 59 code points at `9e6a663c` | pass |
 | AC-5 | `machine-label`: the run's `machines` name for a change placed elsewhere, the local label otherwise | Claimed here: T12, T10 (no claim: this machine). Placed on another machine: T12 and the edited `change-loop-remote-worker.test.mjs` case. Unreadable claim: T12 | pass |
 | AC-6 | `session-renames-itself`: the skill tells an item session and a lone change session to set its title when it changes, once per new title, silently when the tool is absent or refuses; no other session does it for itself | Lone session, once per title: T25, and the real run `proof/r1-self-rename.txt` (one `set_session_title` with `self`, the app's title equal to the printed one, no second call for the same title). Item session: T25 and T18 (known by its live claim and order, both id forms, given once). Tool absent: T25 and the real run `proof/r3-tool-absent.txt` (0 calls, the last message names no title). Refused or erring: the skill's words, checked by T25; a refusal was not provoked in the app. No other session: T25, T18 (a claim with no order; a session without the claim). The run's session not renamed by its own renames: T22. Proven only by the next roadmap round: a real item session renaming itself through `helper-next` | pass |
 | AC-7 | `tick-renames-idle`: a tick gives the run's session a rename for each known item session whose title changed since the last one given | T19: no order and no hold, archived, skipped, held for GitHub, boarded, left red by a train, live check red; recorded before printed, given once (also T24). T20: no rename for every other item and for task runs. A recorded delegated gate and the end turn: T22, T21. The boarded title: T13. Real run `proof/r2-conduct-rename.txt`: one `rename` to a `local_` id carried out, the run file's `titles.x` set before the call, a second `conduct` with no `rename`; the id used was the conducting session's own, not an idle sibling's. Proven only by the next roadmap round: idle item sessions renamed in a live run while their change is boarded, merged by a train or archived | pass |
@@ -56,7 +54,7 @@ merged code is covered by the evidence gate and the eight single-file runs, not 
 
 ### Other checks
 
-- `openspec validate session-titles-show-stage --type change --strict`: valid, exit 0 (run at this commit).
+- `openspec validate session-titles-show-stage --type change --strict`: valid, exit 0 (run at `9e6a663c`).
 - `python3 scripts/gen-catalog.py --check` and `node plugins/compozy/kit/scripts/gen-agents.mjs --check`: exit 0.
 - `git merge-base --is-ancestor origin/main HEAD`: exit 0, with `origin/main` at `719ab3d5`, the remote's `main` at
   the time of this check.
@@ -66,7 +64,7 @@ merged code is covered by the evidence gate and the eight single-file runs, not 
   what task 3.13 checks.
 - Task 2.4's first grep expects 0 matches and gets 2, both in the summary of the order and wake messages, not in a
   session title (`proof/note-task-2.4.txt`).
-- The plan's documents checks, counted at this commit: `set_session_title` appears 4 times in the `devkit` skill,
+- The plan's documents checks, counted at `9e6a663c`: `set_session_title` appears 4 times in the `devkit` skill,
   five records under `docs/adr/` hold this change's Note, and the diff of `docs/adr/` removes no line.
 
 ### Workflow follow-up
