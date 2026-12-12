@@ -1,0 +1,10 @@
+# node scripts/test-suite.mjs <file> (one run per file, after the merge of main) at a11422249429bac416810916e2a2bbf7c3d7712c
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs suite: 1 files, 179 tests, 179 pass, 0 fail, 61.2s, concurrency 3
+plugins/openspec/hooks/delivery-train-boarding.test.mjs suite: 1 files, 95 tests, 95 pass, 0 fail, 134.5s, concurrency 3
+plugins/openspec/hooks/change-loop-compozy.test.mjs suite: 1 files, 152 tests, 152 pass, 0 fail, 76.7s, concurrency 3
+plugins/openspec/hooks/change-loop-remote-worker.test.mjs suite: 1 files, 20 tests, 20 pass, 0 fail, 60.5s, concurrency 3
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs suite: 1 files, 146 tests, 146 pass, 0 fail, 113.6s, concurrency 3
+plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs suite: 1 files, 25 tests, 25 pass, 0 fail, 38.9s, concurrency 3
+plugins/openspec/hooks/roadmap-overlaps.test.mjs suite: 1 files, 78 tests, 78 pass, 0 fail, 37.1s, concurrency 3
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs suite: 1 files, 79 tests, 79 pass, 0 fail, 45.3s, concurrency 3
+# exit 0
