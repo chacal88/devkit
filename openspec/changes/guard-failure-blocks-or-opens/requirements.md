@@ -30,7 +30,7 @@ The owner's answer of 2026-12-12, relayed by the coordinator: the guard fails cl
 - AC-4 `crash-prints-the-error`: in all three cases stderr is one line, `devkit guard: <err>`, with no stack trace.
 - AC-5 `bypass-stays-the-way-out`: with `DEVKIT_BYPASS=1` a crashing payload exits 0.
 - AC-6 `normal-verdicts-unchanged`: no behaviour changes for a command the guard refuses the normal way (its own message, exit 2) or lets through (exit 0).
-- AC-7 `decision-recorded`: an ADR under `docs/adr/` with status `proposed` records the decision for `bash` mode and its declared limit.
+- AC-7 `decision-recorded`: an ADR under `docs/adr/`, drafted as `proposed` and accepted by the owner in the plan approval, records the decision for `bash` mode and its declared limit.
 
 ## Out of scope
 

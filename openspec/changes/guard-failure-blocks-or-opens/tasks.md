@@ -259,13 +259,13 @@ line 28, the only caller of `guard.mjs bash`); `findRoot` and `projectSchema` th
 ## 2. Validation
 
 - [ ] 2.1 Check the slug record; check: `test -f docs/adr/guard-bash-crash-fails-closed.md` exits 0, `ls docs/adr/ | grep -c "guard-bash-crash-fails-closed"` prints 1 (no numbered copy on the branch), and `grep -c "docs/adr/guard-bash-crash-fails-closed.md" openspec/changes/guard-failure-blocks-or-opens/decisions.md` prints 1 or more (AC-7)
-- [ ] 2.2 Check the record; check: `grep -c "^- Status: proposed$" docs/adr/guard-bash-crash-fails-closed.md` prints 1, `grep -c "Declared limit" docs/adr/guard-bash-crash-fails-closed.md` prints 1 or more, and `grep -c "0004-devkit-per-project.md" docs/adr/guard-bash-crash-fails-closed.md` prints 1 or more (ADR 0004 cited and not amended) (AC-7)
+- [ ] 2.2 Check the record; check: `grep -c "^- Status: accepted$" docs/adr/guard-bash-crash-fails-closed.md` prints 1 (drafted as `proposed`, accepted by the owner in the plan approval), `grep -c "Declared limit" docs/adr/guard-bash-crash-fails-closed.md` prints 1 or more, and `grep -c "0004-devkit-per-project.md" docs/adr/guard-bash-crash-fails-closed.md` prints 1 or more (ADR 0004 cited and not amended) (AC-7)
 - [ ] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/guard-failure-blocks-or-opens/proof/` prints nothing, and `ls openspec/changes/guard-failure-blocks-or-opens/proof/` lists `red.txt`, `green.txt`, `mutation-m1.txt` to `mutation-m8.txt`, `mutation-restore.txt` and `own-files.txt`
 - [ ] 2.4 Gate: `openspec validate guard-failure-blocks-or-opens --type change --strict` exits 0 after every plan-file and proof edit; covers AC-7
 
 ## Workflow follow-up
 
 - The `train head` row of `evidence.md` (ADR 0046: the change adds an ADR) is the pr-verifier's.
-- The ADR stays `proposed` until the owner sets it accepted.
+- The ADR was drafted as `proposed` and accepted by the owner in the plan approval.
 - Declared limit, accepted by the coordinator: a crash in a session outside devkit that is writing into
   a devkit project is not blocked (exit 1); T10 pins it.

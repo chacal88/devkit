@@ -14,5 +14,5 @@ packs:
   command the guard refuses keeps its message and exit 2, and an allowed command still exits 0. Known
   limit: a session outside devkit whose command reaches into a devkit project is not blocked on a
   crash.
-- Repository: ADR [guard-bash-crash-fails-closed] (proposed) records the decision;
+- Repository: ADR [guard-bash-crash-fails-closed] (accepted) records the decision;
   `docs/openspec-flow.md` states it under "Where the hooks act" and in a Troubleshooting row.

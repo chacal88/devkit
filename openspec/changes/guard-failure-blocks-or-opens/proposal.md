@@ -31,7 +31,7 @@ coordinator's answer of the same day bounds it so ADR 0004 stands.
   `scripts/test-map.json` is not edited (`guard.mjs` already maps to `guard.test.mjs`, a `direct` entry).
 - `docs/openspec-flow.md`: one sentence in "Where the hooks act" and one Troubleshooting row.
 - ADR: ADR [guard-bash-crash-fails-closed], the file `docs/adr/guard-bash-crash-fails-closed.md`,
-  status `proposed`, unnumbered (ADR 0034: the delivery gives it its number and rewrites its citations
+  drafted as `proposed` and accepted by the owner in the plan approval, unnumbered (ADR 0034: the delivery gives it its number and rewrites its citations
   outside `openspec/changes/` at the merge). The adr-author agent writes it and the change's
   `decisions.md`, not this plan; task 2.1 checks the slug record.
 
@@ -56,7 +56,7 @@ command's targets.
 - AC-4 `crash-prints-the-error`: in all three cases stderr is one line, `devkit guard: <err>`, with no stack trace.
 - AC-5 `bypass-stays-the-way-out`: with `DEVKIT_BYPASS=1` a crashing payload exits 0.
 - AC-6 `normal-verdicts-unchanged`: no behaviour changes for a command the guard refuses the normal way (its own message, exit 2) or lets through (exit 0).
-- AC-7 `decision-recorded`: an ADR under `docs/adr/` with status `proposed` records the decision for `bash` mode and its declared limit.
+- AC-7 `decision-recorded`: an ADR under `docs/adr/`, drafted as `proposed` and accepted by the owner in the plan approval, records the decision for `bash` mode and its declared limit.
 
 ## Capabilities
 
@@ -89,7 +89,7 @@ None.
 Dependencies: `guard-bash-dispatch-rejection-message` (archived 2026-12-10) delivered the catch this
 change edits. Open decisions inherited: none.
 
-Decisions cited: ADR [guard-bash-crash-fails-closed] (this change's record, proposed, unnumbered);
+Decisions cited: ADR [guard-bash-crash-fails-closed] (this change's record, drafted as proposed and accepted by the owner in the plan approval, unnumbered);
 ADR 0004 (devkit per project, kept unamended); ADR 0011 (the locks fail open on their own reads,
 untouched); ADR 0034 (the delivery writes the version and the changelog from `release.md`); ADR 0036
 and ADR 0037 (the selective gate and the map); ADR 0041 (the suite's fake git; every new test reuses
