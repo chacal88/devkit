@@ -1,0 +1,25 @@
+# load before the run: 20:40  up 8 days, 20:42, 1 user, load averages: 8.27 8.12 7.40
+# command: env TMPDIR=/var/tmp/m node --test plugins/openspec/hooks/roadmap-board.test.mjs
+# extracted lines only: the unreadable-line tests and the run's totals
+✔ unreadable-line AC-1 status --board survives a LoopUsageError of an own line, in en and pt-BR (2522.7495ms)
+✔ unreadable-line AC-2 status --board survives a FlowUsageError of an own line whose script cannot be read here (1250.037042ms)
+✔ unreadable-line AC-3 status lists a line with a LoopUsageError in the blocked block, in en and pt-BR (2598.978417ms)
+✔ unreadable-line AC-3 status lists a line with a FlowUsageError in the blocked block (1857.55775ms)
+✔ unreadable-line AC-4 status --board stops with another error of an own line's next action (1324.728958ms)
+✔ unreadable-line AC-4 status stops with another error of an own line's next action (1278.901875ms)
+✔ unreadable-line AC-6 status --board prints every other board and line as with the line readable (3761.122125ms)
+✔ unreadable-line AC-1 boardPlaces files a recorded unreadable line in blocked and stuck, its row tagged when machines show and its reason not (0.208083ms)
+✔ merge-unreadable AC-1 an unreadable line has no message of its own, the blocked reason reads as before and the blocked sentence carries it, in en and pt-BR (0.073291ms)
+✔ unreadable-line AC-5 decideRoadmap gives a recorded unreadable line its place, no action and one blocked line (0.52175ms)
+✔ unreadable-line guard: an open line with no action that the read did not record still throws (0.229792ms)
+✔ unreadable-line guard: a line in flight that the board could not read stays under way (0.108208ms)
+✔ unreadable-line guard: collectRoadmap adds unreadable only when an own line failed (8773.883167ms)
+ℹ tests 142
+ℹ suites 0
+ℹ pass 142
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 145206.903167
+# exit 0
