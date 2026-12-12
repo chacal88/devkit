@@ -1,0 +1,23 @@
+# grep -nF/-nE over git ls-files '*.test.mjs' '*.test.tsx' '*-fixtures.mjs' 'scripts/*.py' (task 1.4: literal outputs, field names, flow page texts) at 2eb39109dbcc1f9cba6a2b3576015d1aedd0cb77
+Searched on the edited, uncommitted tree. Files with a hit that the table of tasks.md already names have no line here:
+their rows there stand. Every other hit file is a row below (paths under plugins/openspec/hooks/ unless given whole).
+No hit in scripts/*.py and none in a *.test.tsx.
+
+| Hit not in the table | What it pins | Effect of this change |
+|---|---|---|
+| change-loop-post-merge.test.mjs:279 | a list of step names, update-branch among them | no step is added or renamed; none |
+| deliver-check-fixtures.mjs:131, :440 | driveToReady stops at assign-release; the comment of noteReady | the workflow is at HEAD there, the setup row is not reached; none |
+| deliver-check-fixtures.mjs:474 (STEP_COMMAND) | the command of the assign-release step | assignStep builds the same command; none |
+| deliver-check-items.test.mjs:1641 | stop-plan-approval comes before stop-merge-setup | the order of the rows is not edited; none |
+| delivery-models-rows.test.mjs:403, :682 | steps that must not be answered | no step is added; none |
+| delivery-train-boarding.test.mjs:1401 | a train change is not sent to update-branch | train: open is false as before; none |
+| project-loop-next.test.mjs:302, project-loop-rounds.test.mjs:409 | a synthetic update-branch reply; a skill's text | step names unchanged; none |
+| merge-setup.test.mjs:292 (merge-setup-at-base T12) | update-branch from the three downloaded files, no release note | no release note and no new import; none |
+| merge-setup.test.mjs, other hits (atBase, setup) | mergeSetup's answer, T3 and T4 of merge-setup-at-base included | merge-setup.mjs is not edited; none |
+| delivery-train-archives.test.mjs:199 (AT_BASE) | the archive phase's stop in a train project | the archive call is not edited; none |
+| delivery-row-fixtures.mjs, delivery-train-after-citations.test.mjs, delivery-train-boarding.test.mjs, train-head.test.mjs (noted, setup:) | release and train states | no state there has atBase, so the new branch of setupStep is not reached; none |
+| change-loop-compozy.test.mjs, change-loop-compozy-record.test.mjs, change-loop-fixtures.mjs, flow-check.test.mjs, guard.test.mjs, roadmap-loop-upfront-check.test.mjs, plugins/compozy/kit/scripts/install-kit.test.mjs, plugins/openspec/skills/devkit/scripts/github-setup.test.mjs (noted, setup:) | the words "noted" and "setup:" in test names, options and messages of other code | not the merge setup row; none |
+
+Flow page texts: two hits, both rows of the table (deliver-check-cli.test.mjs:748, row N5; refused-commit.test.mjs:698,
+the opening of the Steps bullet). Both texts are kept on the edited page.
+# exit 0

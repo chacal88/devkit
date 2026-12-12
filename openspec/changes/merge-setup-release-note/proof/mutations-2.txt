@@ -1,0 +1,84 @@
+# node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs, one run per mutation of plugins/openspec/hooks/deliver-check.mjs at 10d8184ce97261564c577993472c5eea7b314264
+sha256 of plugins/openspec/hooks/deliver-check.mjs before MA: 2c95513630694080c4f8f4e63b039607cc61e2417589ce52ee5e1f31de594dc7
+
+MA
+✖ merge-setup-release-note T5 a change with no release note still gets update-branch (AC-3) (1.234843ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 2.8s, concurrency 3
+# exit 1
+
+MB
+✖ merge-setup-release-note T3 a train project keeps the stop for a noted change (AC-2) (2.574594ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 2.7s, concurrency 3
+# exit 1
+
+MC
+✖ merge-setup-release-note T7 a base without the workflow keeps the stop for a noted change (AC-1) (1.573712ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 2.7s, concurrency 3
+# exit 1
+
+MD
+✖ merge-setup-release-note T2 no open PR or a conflict keeps the stop for a noted change (AC-2) (2.936145ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.2s, concurrency 3
+# exit 1
+
+ME
+✖ merge-setup-release-note T2 no open PR or a conflict keeps the stop for a noted change (AC-2) (2.298839ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.2s, concurrency 3
+# exit 1
+
+MF
+✖ merge-setup-release-note T4 a release the release rows block keeps the stop (AC-2) (2.00853ms)
+✖ merge-setup-release-note T6 through the collector and the CLI on a branch behind its base: assign-release, and the stop for a line edited by hand (AC-1, AC-2) (1641.401513ms)
+suite: 1 files, 10 tests, 8 pass, 2 fail, 2.9s, concurrency 3
+# exit 1
+
+MG
+✖ merge-setup-release-note T4 a release the release rows block keeps the stop (AC-2) (1.740002ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.2s, concurrency 3
+# exit 1
+
+MH
+✖ merge-setup-release-note T4 a release the release rows block keeps the stop (AC-2) (1.905892ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.0s, concurrency 3
+# exit 1
+
+MI
+✖ merge-setup-release-note T1 the workflow only on the base gives a noted change assign-release at the place of row N5, before any wait or merge (AC-1) (7.145965ms)
+✖ merge-setup-release-note T6 through the collector and the CLI on a branch behind its base: assign-release, and the stop for a line edited by hand (AC-1, AC-2) (149.367486ms)
+✖ merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2) (0.65938ms)
+✖ merge-setup-release-note T9 a noted change on a base other than main gets that base in the step (AC-1) (0.694492ms)
+✖ merge-setup-release-note T10 the walk on a branch behind its base: commit and push, then assign-release, whose command brings the workflow, and the walk ends at enable-auto-merge (AC-1) (82.754371ms)
+suite: 1 files, 10 tests, 5 pass, 5 fail, 0.6s, concurrency 3
+# exit 1
+
+MJ
+✖ merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2) (3.265722ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.2s, concurrency 3
+# exit 1
+
+MK
+✖ merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2) (3.441214ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.7s, concurrency 3
+# exit 1
+
+ML
+✖ merge-setup-release-note T1 the workflow only on the base gives a noted change assign-release at the place of row N5, before any wait or merge (AC-1) (6.380728ms)
+✖ merge-setup-release-note T9 a noted change on a base other than main gets that base in the step (AC-1) (0.879435ms)
+✖ merge-setup-release-note T10 the walk on a branch behind its base: commit and push, then assign-release, whose command brings the workflow, and the walk ends at enable-auto-merge (AC-1) (762.813798ms)
+suite: 1 files, 10 tests, 7 pass, 3 fail, 3.1s, concurrency 3
+# exit 1
+
+MM
+✖ merge-setup-release-note T10 the walk on a branch behind its base: commit and push, then assign-release, whose command brings the workflow, and the walk ends at enable-auto-merge (AC-1) (1142.110182ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 3.7s, concurrency 3
+# exit 1
+
+MN
+✖ merge-setup-release-note T9 a noted change on a base other than main gets that base in the step (AC-1) (2.624915ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 2.9s, concurrency 3
+# exit 1
+
+MO
+✖ merge-setup-release-note T5 a change with no release note still gets update-branch (AC-3) (2.049384ms)
+suite: 1 files, 10 tests, 9 pass, 1 fail, 2.5s, concurrency 3
+# exit 1
