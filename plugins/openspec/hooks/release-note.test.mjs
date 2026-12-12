@@ -279,6 +279,96 @@ test('train-citation-scan-added-lines AC-4 state: a citation still standing on a
   assert.deepEqual([stateOf(root).kind, stateOf(root).paths], ['hand', ['docs/adr/feat.md']]);
 });
 
+// The shape of the setting tests below: the branch adds to a file the base holds a line citing `other`, which has not landed. The facts are
+// read here, before the test makes its setting, so only the release state reads git under it. Real git: the fake applies no diff setting.
+const addedCitationRepo = (t, base = {}) => {
+  realGit(t);
+  const root = noteRepo({ files: { ...releaseLayout(), 'docs/spec.md': 'Keep.\n', ...base }, extra: { 'docs/spec.md': 'Keep.\nAmends ADR [other].\n' } });
+  return { root, facts: D.gitFacts(root, { base: 'main' }) };
+};
+const unlandedOf = ({ root, facts }) => D.releaseState(root, 'feat', facts).citations.unlanded;
+
+// train-citation-scan-added-lines AC-2: the invariant is "an added citation is read whatever diff.external says"; the layer that owns it is
+// releaseState (the state the checker, the step and the join build); its suite is this file.
+test('train-citation-scan-added-lines AC-2 settings: an added citation is read with diff.external set', (t) => {
+  const repo = addedCitationRepo(t);
+  git(repo.root, 'config', 'diff.external', 'true');
+  assert.deepEqual(unlandedOf(repo), ['other']);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "an added citation is read whatever GIT_EXTERNAL_DIFF says"; the layer that owns it
+// is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-2 settings: an added citation is read with GIT_EXTERNAL_DIFF set', (t) => {
+  const repo = addedCitationRepo(t);
+  const before = process.env.GIT_EXTERNAL_DIFF;
+  process.env.GIT_EXTERNAL_DIFF = 'true';
+  try {
+    assert.deepEqual(unlandedOf(repo), ['other']);
+  } finally {
+    if (before === undefined) delete process.env.GIT_EXTERNAL_DIFF;
+    else process.env.GIT_EXTERNAL_DIFF = before;
+  }
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "an added citation is read on the file's own text, never on a textconv driver's";
+// the layer that owns it is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-2 settings: an added citation is read through a textconv driver', (t) => {
+  const repo = addedCitationRepo(t, { '.gitattributes': 'docs/spec.md diff=up\n' });
+  git(repo.root, 'config', 'diff.up.textconv', 'head -n1');
+  assert.deepEqual(unlandedOf(repo), ['other']);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "an added citation is read whatever the colour settings say"; the layer that owns it
+// is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-2 settings: an added citation is read with color.ui always', (t) => {
+  const repo = addedCitationRepo(t);
+  git(repo.root, 'config', 'color.ui', 'always');
+  assert.deepEqual(unlandedOf(repo), ['other']);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "an added citation is read in a text file an attribute marks as not diffed"; the
+// layer that owns it is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-2 settings: an added citation is read in a file with the -diff attribute', (t) => {
+  const repo = addedCitationRepo(t, { '.gitattributes': 'docs/spec.md -diff\n' });
+  assert.deepEqual(unlandedOf(repo), ['other']);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "whether a file is binary is decided by its head text, so a file that was binary on
+// the base and is text on the head is read"; the layer that owns it is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-2 state: an added citation is read in a file binary on the base and text on the head', () => {
+  const root = noteRepo({ files: { ...releaseLayout(), 'docs/spec.md': 'x\0y\n' }, extra: { 'docs/spec.md': 'Keep.\nAmends ADR [other].\n' } });
+  assert.deepEqual(stateOf(root).citations.unlanded, ['other']);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "a listed path is read as that path, never as pathspec magic"; the layer that owns
+// it is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-2 state: an added citation is read in a top-level file whose name starts with a colon', () => {
+  const root = noteRepo({ files: { ...releaseLayout(), ':spec.md': 'Keep.\n' }, extra: { ':spec.md': 'Keep.\nAmends ADR [other].\n' } });
+  assert.deepEqual(stateOf(root).citations.unlanded, ['other']);
+});
+
+// train-citation-scan-added-lines AC-6: the invariant is "a scan that cannot read is an error naming git's failure, never an empty list of
+// citations"; the layer that owns it is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-6 state: a git diff of the scan that fails makes the release state an error', (t) => {
+  const { root, facts } = addedCitationRepo(t);
+  git(root, 'config', 'diff.orderFile', join(root, 'no-order-file'));
+  const s = D.releaseState(root, 'feat', facts);
+  assert.deepEqual([s.kind, s.why], ['error', 'release']);
+  assert.match(s.error, /^cannot read the ADR citations: git diff exited 128: /);
+});
+
+// train-citation-scan-added-lines AC-1: the invariant is "the added lines are those since the merge base, so a base line the base removes or
+// rewords after the branch point is not one"; the layer that owns it is releaseState; its suite is this file.
+test('train-citation-scan-added-lines AC-1 state: base lines main removes or rewords after the branch point are not read as added', (t) => {
+  realGit(t);
+  const root = noteRepo({
+    files: { ...releaseLayout(), 'docs/spec.md': 'Example: ADR [other].\nKeep.\n', 'docs/rule.md': 'Rule: ADR [other].\nKeep.\n' },
+    extra: { 'docs/spec.md': 'Example: ADR [other].\nKeep.\nA new line.\n', 'docs/rule.md': 'Rule: ADR [other].\nKeep.\nA new line.\n' },
+  });
+  baseReleases(root, { 'docs/spec.md': 'Keep.\n', 'docs/rule.md': 'Rule: reworded.\nKeep.\n' });
+  assert.deepEqual(stateOf(root).citations.unlanded, []);
+});
+
 test('release-note AC-2 state: a missing origin/<base> is an error naming the fetch, never a pass', () => {
   const root = noteRepo();
   git(root, 'update-ref', '-d', 'refs/remotes/origin/main');

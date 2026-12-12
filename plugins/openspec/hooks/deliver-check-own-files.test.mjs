@@ -572,3 +572,17 @@ test('train-citation-scan-added-lines AC-2 row N4: an added line whose text star
   assert.equal(n.step, 'blocked');
   assert.match(n.reason, /^ADR \[third\] is cited but has not landed on main/);
 });
+
+// train-citation-scan-added-lines AC-6: the invariant is "an error state of the citation scan blocks the delivery with its message, with a
+// train or without"; the layer that owns it is nextStep over collectState; its suite is this file.
+test('train-citation-scan-added-lines AC-6 row N4: an error state of the citation scan blocks the delivery, with no train and in a train project', () => {
+  const error = 'cannot read the ADR citations: git diff exited 128: fatal: x';
+  for (const [opts, extra] of [[{}, {}], [{ train: 'node -e 0' }, { train: { error: null, left: null, onTrain: null } }]]) {
+    const t = noteShip(opts);
+    tickAll(t);
+    const s = collectState(t.root, 'feat', { env: t.env });
+    const n = nextStep({ ...s, ...extra, release: { ...s.release, state: { ...s.release.state, kind: 'error', why: 'release', error } } });
+    assert.equal(n.step, 'blocked', JSON.stringify(opts));
+    assert.equal(n.reason, error, JSON.stringify(opts));
+  }
+});

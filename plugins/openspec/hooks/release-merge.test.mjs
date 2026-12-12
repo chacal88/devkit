@@ -1102,6 +1102,28 @@ test('train-citation-scan-added-lines AC-4 assign: a landed citation on a line t
   assert.equal(read(root, 'docs/spec.md'), 'Example: ADR 0002.\nb\nc\nd\nend\nA new line.\n');
 });
 
+// train-citation-scan-added-lines AC-6: the invariant is "a citation scan that cannot read refuses the step and the join, which commit
+// nothing"; the layer that owns it is numberRelease (the core of --assign and --merge); its suite is this file.
+test('train-citation-scan-added-lines AC-6 step and join: a git diff of the scan that fails refuses the step and the join', () => {
+  const { root } = notedRepo({ adr: false, files: { 'docs/spec.md': 'Amends ADR [other].\n' } });
+  const oldHead = sha(root);
+  const tip = sha(root, 'origin/main');
+  git(root, 'config', 'diff.orderFile', join(root, 'no-order-file'));
+  const unread = /^cannot read the ADR citations: git diff exited 128: /;
+
+  const step = R.numberRelease(root, { side: oldHead, target: tip, id: 'feat', file: D.releaseTagOf(root), label: 'main' });
+  assert.equal(step.code, 2, JSON.stringify(step.out));
+  assert.match(step.out.error, unread);
+  asItWas(root, oldHead);
+
+  git(root, 'checkout', '-q', '--detach', tip);
+  const joined = R.numberRelease(root, { side: oldHead, target: tip, id: 'feat', file: D.releaseTagOf(root), merging: true, label: 'the train' });
+  assert.equal(joined.code, 2, JSON.stringify(joined.out));
+  assert.match(joined.out.error, unread);
+  assert.equal(sha(root), tip);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
 // Review round 1 (D-19; D-20, "The `Amended by` line"): the first record's header names the second record of the same change in both
 // citation forms; the bare `(feat-store.md)` stands in a file of an ADR folder, so it is rewritten with the record's number.
 test('release-note AC-5 assign: the first record\'s Amended by header line naming the second record of the same change takes the second\'s number in both tokens', () => {

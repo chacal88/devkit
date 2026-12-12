@@ -4,3 +4,5 @@
 # exit 1 (no match)
 # after the second merge of origin/main, at dd9aef63473c931f4a02e3e9ec5dafb32fd2052d
 # exit 1 (no match)
+# task 2.6, working tree before the first commit of phase 2's code, at 71df8dcc41d745ef7e14c6c3298d93a9be8d0d54
+# exit 1 (no match)
