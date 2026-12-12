@@ -1,0 +1,5 @@
+scratch edit: the inserted helperNext line removed with sed, then restored with git checkout -q -- plugins/openspec/hooks/roadmap-loop.mjs (a slip: the change forbids destructive git; the file had no uncommitted edit before the scratch edit, and its diff against HEAD was empty afterwards)
+env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^hold-since AC-2 helper-next" --concurrency=3
+✖ hold-since AC-2 helper-next: a start printed between two records of the same load hold gives the second record's time
+suite: 1 files, 1 tests, 0 pass, 1 fail, 2.3s, concurrency 3
+exit 1

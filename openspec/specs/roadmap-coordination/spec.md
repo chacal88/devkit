@@ -1136,13 +1136,35 @@ SHALL start anything on it. Any other error SHALL still stop the command.
 - **WHEN** a run that records no task decides while `x` cannot be read and `b` is ready
 - **THEN** the decision exits 0, hands `x` no stage and no start, says once that `x` stopped because the change cannot be read, and `x` keeps its place: with one place `b` is not started, with two places `b` is started
 
-#### Scenario: A tick with such a line
-- **WHEN** a tick fires on a conducted run whose queue holds the open line `a` then `x`, with `x` unreadable
-- **THEN** the tick claims `a`, and its reply and the run file are the same as when `x` can be read
-
 #### Scenario: The stop lock of a run with such a line
 - **WHEN** the session of a run that records no task ends its turn while `x` cannot be read and `b` has a stage ready
 - **THEN** the stop is refused once, naming `b`'s ready stage
+
+### Requirement: A tick leaves a line it cannot read unclaimed
+A tick SHALL NOT claim an open line whose change has a folder in this clone and cannot be read so: it
+SHALL leave the line with no claim and no new hold, go on to the next ready item, and print for each
+line it left one entry of `lines` that names it and carries the error text, in the person's language.
+The tick's session SHALL show each entry.
+
+#### Scenario: A tick with such a line
+- **WHEN** a tick fires on a conducted run that records its task, whose queue holds the open line `a` then `x`, with `x` unreadable
+- **THEN** the tick claims `a`, and its reply and the run file are the same as when `x` can be read
+
+#### Scenario: A tick that reaches such a line first
+- **WHEN** a tick fires on a conducted run that records its task, whose queue holds the open line `x` then `a`, with `x` unreadable
+- **THEN** it exits 0 and claims `a`, the run file holds no claim and no hold for `x`, and `lines` holds one entry that names `x` and carries the error text, in the `--lang` language
+
+#### Scenario: A tick with only such a line ready
+- **WHEN** the queue of a conducted run that records its task holds only the open line `x`, unreadable, and a tick fires
+- **THEN** it exits 0 with `claim: null` and that entry in `lines`, and the run file holds no claim for `x`
+
+#### Scenario: Any other failure stops the tick
+- **WHEN** reading `x`'s next step fails with any other error as a tick is about to claim it
+- **THEN** the tick exits 3 with that error and records no claim
+
+#### Scenario: A tick that leaves no line
+- **WHEN** every line a tick reaches can be read
+- **THEN** its JSON holds no `lines` key
 
 ### Requirement: The JSON board's outside array lists the unfinished changes no roadmap lists
 `roadmap-loop.mjs status --board` SHALL print a top-level `outside` array beside `roadmaps` and

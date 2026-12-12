@@ -1,0 +1,6 @@
+# python3 scripts/check.py at 17857424495895d3dff3ecdc6801e1f165e81841
+all checks passed
+# exit 0
+# openspec validate merge-setup-release-note --type change --strict
+Change 'merge-setup-release-note' is valid
+# exit 0

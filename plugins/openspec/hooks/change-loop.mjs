@@ -1040,7 +1040,7 @@ export function sinceOf(at) {
 // The one place a change's state is derived (D-1). `action` is what `decide` gave (or null, or the stand-in of a change the run
 // file lists with no folder); `facts` is `runFactsOf`'s result, or null outside a roadmap run; `id` names the change when there is
 // no action. `since` is the time of the run-file record the branch that decided the state read (an in-flight entry, a declared end, an
-// owner line, a hold of S13), else null (change-state-time D-1); no clock is read. Pure.
+// owner line, a hold of S13), else null (change-state-time D-1); no clock is read. A hold's time is the time it began: its `since`, else its `at`. Pure.
 export function changeState(action, facts = null, { lang, id: given = null } = {}) {
   const l = normalizeLang(lang);
   const id = action?.change ?? given;
@@ -1069,7 +1069,7 @@ export function changeState(action, facts = null, { lang, id: given = null } = {
     } else if (facts.conducted && facts.claimed) done = action?.kind === 'end' ? done : { state: 'running', reason: null }; // S11: a claim's `at` is when a tick took the change, not a state's start
     else if (facts.conducted && HELD_OF_HOLD[facts.hold?.kind]) { // S13
       const code = HELD_OF_HOLD[facts.hold.kind];
-      since = sinceOf(facts.hold.at);
+      since = sinceOf(facts.hold.since) ?? sinceOf(facts.hold.at);
       done = { state: 'running', reason: { code, text: render(l, HELD_TEXT[code], { after: facts.hold.params?.after ?? '' }) } };
     } else if (facts.conducted && (action?.kind !== 'end' || action.end.state === 'waiting-for-owner')) done = { state: 'running', reason: READY(l) }; // S12: a gate no line names yet waits for a tick
     else if (facts.waits || !action || action.kind === 'none') done = { state: 'running', reason: READY(l) };

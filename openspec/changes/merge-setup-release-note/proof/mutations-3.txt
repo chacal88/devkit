@@ -1,0 +1,22 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-merge-mode.test.mjs, one run per mutation of plugins/openspec/hooks/deliver-check.mjs at e64b8e30, with the test change of the commit that adds this file
+sha256 of plugins/openspec/hooks/deliver-check.mjs before MA: 2c95513630694080c4f8f4e63b039607cc61e2417589ce52ee5e1f31de594dc7
+sha256 of plugins/openspec/hooks/deliver-check.mjs after MB, restored: 2c95513630694080c4f8f4e63b039607cc61e2417589ce52ee5e1f31de594dc7
+
+Both mutations move the `byRelease` line of nextStep (the assign-release answer at the place of row N5) up. The moved line reads
+`it(5).details` and calls `assignStep` with `state.release.base`, because `five` and `assign` are declared further down.
+
+MA: the line moved just after the `state.dirty` commit row, above the fix-review, verify and review rows (load 5.78 4.83 4.61)
+✖ merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2) (2.213165ms)
+  AssertionError [ERR_ASSERTION]: evidence missing
+    actual: 'assign-release',
+    expected: 'verify',
+suite: 1 files, 50 tests, 49 pass, 1 fail, 22.3s, concurrency 6
+# exit 1
+
+MB: the line moved between the verify row and the review row (load 5.74 4.90 4.64)
+✖ merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2) (3.270537ms)
+  AssertionError [ERR_ASSERTION]: a review missing
+    actual: 'assign-release',
+    expected: 'review',
+suite: 1 files, 50 tests, 49 pass, 1 fail, 20.6s, concurrency 6
+# exit 1

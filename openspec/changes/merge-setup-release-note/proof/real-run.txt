@@ -1,0 +1,18 @@
+# node /var/tmp/msrn/real-run.mjs <repo> at a5c6f0be210803a02318b8c602ba8edd01bd1964
+== 1 release note
+exit=1
+next={"step":"assign-release","reason":".github/workflows/devkit-reviews.yml is on origin/main and not on this branch; assign the release of PR #12, which merges origin/main","number":12,"base":"main","branch":"ship/feat","command":["node","<repo>/plugins/openspec/hooks/release-merge.mjs","--assign","--base","main","--json"]}
+merge.setup={"ok":false,"missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+== 2 hand edit
+exit=2
+next={"step":"stop-merge-setup","reason":"merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it; the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml","missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+merge.setup={"ok":false,"missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+== 3 no PR
+exit=2
+next={"step":"stop-merge-setup","reason":"merge mode needs the repository prepared: .github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it; the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml","missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+merge.setup={"ok":false,"missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+== 4 no note
+exit=1
+next={"step":"update-branch","reason":".github/workflows/devkit-reviews.yml is on origin/main and not on this branch; update PR #12 from main","number":12}
+merge.setup={"ok":false,"missing":[".github/workflows/devkit-reviews.yml is not committed; run the GitHub step of /devkit setup to configure it"]}
+# exit 0
