@@ -391,7 +391,7 @@ Planning files under `openspec/`, anything under `.claude/`, and anything outsid
 
 ### Where the hooks act
 
-The hooks (`session`, `edit`, `bash`) act only in a project that opted in: its `openspec/config.yaml` selects the `devkit` or `devkit-lite` schema (`schema:` at the top level). The guard looks for that file from the session's folder upward, next to the `openspec/changes/` it finds, so a subfolder and a `.claude/worktrees/<name>` checkout use their own project's config. Elsewhere the three hooks print nothing and block nothing, destructive git included, even when the pack is loaded at user scope. `guard.mjs ci` and `deliver-check --ci` do not depend on it. A change's own `.openspec.yaml` does not opt a project in or out. The decision and its limits: [ADR 0004](adr/0004-devkit-per-project.md).
+The hooks (`session`, `edit`, `bash`) act only in a project that opted in: its `openspec/config.yaml` selects the `devkit` or `devkit-lite` schema (`schema:` at the top level). The guard looks for that file from the session's folder upward, next to the `openspec/changes/` it finds, so a subfolder and a `.claude/worktrees/<name>` checkout use their own project's config. Elsewhere the three hooks print nothing and block nothing, destructive git included, even when the pack is loaded at user scope. `guard.mjs ci` and `deliver-check --ci` do not depend on it. A change's own `.openspec.yaml` does not opt a project in or out. The decision and its limits: [ADR 0004](adr/0004-devkit-per-project.md). When the `bash` hook fails on an error of its own while judging a command, it prints one `devkit guard: <error>` line and blocks the command (exit 2) in a project that opted in, or when asking whether the session's project opted in fails; where the session's project clearly did not opt in it exits 1 and the command runs; the session's project decides, so a session outside devkit whose command reaches into a devkit project is not blocked, and `DEVKIT_BYPASS=1` still lets every command through (ADR 0058(adr/0058-guard-bash-crash-fails-closed.md)).
 
 ## The review round
 
@@ -746,8 +746,8 @@ jobs:
         with: { node-version: 22 }
       - name: Download the checker (outside the workspace, so no review goes stale)
         run: |
-          # pinned to the commit of v0.70.16 (a tag can move; a commit cannot)
-          base=https://raw.githubusercontent.com/chacal88/devkit/<commit sha of v0.70.16>/plugins/openspec/hooks
+          # pinned to the commit of v0.70.17 (a tag can move; a commit cannot)
+          base=https://raw.githubusercontent.com/chacal88/devkit/<commit sha of v0.70.17>/plugins/openspec/hooks
           curl -fsSL "$base/guard.mjs" -o "$RUNNER_TEMP/guard.mjs"
           curl -fsSL "$base/deliver-check.mjs" -o "$RUNNER_TEMP/deliver-check.mjs"
           curl -fsSL "$base/merge-setup.mjs" -o "$RUNNER_TEMP/merge-setup.mjs"
@@ -760,7 +760,7 @@ The readiness is asked of a change when the flow it follows declares it, read fr
 
 The check also judges the archived folder of a `devkit-project` slice by the slice contract (see "Defining a project"); a project that sets `ship: devkit-project: merge` moves this pin to `v0.20.0` or later first, because older releases pass a slice with a note.
 
-Pin the commit sha of the release tag (`v0.70.16` above), not the tag: a tag can be moved, and this job's output gates the merge. The GitHub step of `/devkit setup` resolves the tag to its sha for you (and defers the workflow if the tag does not exist yet); by hand, run `gh api repos/chacal88/devkit/git/ref/tags/v0.70.16` (for an annotated tag, follow `object.sha` through `git/tags/<sha>`). Bump it on purpose. The job id is the check's name (`devkit-reviews`), so give the job no `name:`; and keep the trigger `pull_request` with no `paths:` filter, because a required check that is filtered out never reports. The files are downloaded into `$RUNNER_TEMP`, never into the workspace: a file added to the repository would make every review stale.
+Pin the commit sha of the release tag (`v0.70.17` above), not the tag: a tag can be moved, and this job's output gates the merge. The GitHub step of `/devkit setup` resolves the tag to its sha for you (and defers the workflow if the tag does not exist yet); by hand, run `gh api repos/chacal88/devkit/git/ref/tags/v0.70.17` (for an annotated tag, follow `object.sha` through `git/tags/<sha>`). Bump it on purpose. The job id is the check's name (`devkit-reviews`), so give the job no `name:`; and keep the trigger `pull_request` with no `paths:` filter, because a required check that is filtered out never reports. The files are downloaded into `$RUNNER_TEMP`, never into the workspace: a file added to the repository would make every review stale.
 
 If your CI also validates the OpenSpec files, keep that step in a job of its own (for example `npm i -g @fission-ai/openspec@2` then `openspec validate --all --strict`); `deliver-check --ci` does not call the OpenSpec CLI, so the snippet this section used to show for it is unchanged and still valid:
 
@@ -817,6 +817,7 @@ Exit codes: `0` pass, `1` something failed, `3` setup or usage error. `--json` p
 | `product code is written by the tdd-implementer agent` | The main session tried to edit code in a `devkit` change | Dispatch `devkit-core:tdd-implementer` for the phase, or use `devkit-lite` for small changes |
 | `devkit guard: several active OpenSpec changes` | More than one open change and the branch doesn't name one | `git switch -c feat/<change>`, or start Claude Code with `DEVKIT_CHANGE=<change>` |
 | `gh pr create` refused | A required review is missing or not approved, or `evidence.md` is missing | Dispatch `pr-verifier`, then run `review-change` for the change |
+| Every shell command refused with a `devkit guard:` line that names an error and no rule | The `bash` hook failed on its own error in a project that opted in, or where it cannot tell (ADR 0058(adr/0058-guard-bash-crash-fails-closed.md)) | Start Claude Code with `DEVKIT_BYPASS=1` to go on, and report the message: it is a defect of the guard |
 | `openspec instructions apply` says `blocked` | An artifact `apply` requires is missing | `openspec status --change <id>` lists it |
 | `schema 'devkit' not found` | Schemas not installed where OpenSpec looks | Run `/devkit setup`, or check `openspec schema which devkit` |
 | `devkit guard: change "x" has no recorded plan approval (Status: missing)` | A `devkit-lite` change on flow version 3 or later has no `approval.md` that says `- Status: APPROVED`, so product code is closed to the main session and every agent | Ask the owner for the plan approval; the session writes `approval.md` from the owner's own message (`change-loop.mjs record-approval`), then edits code |

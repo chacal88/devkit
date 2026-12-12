@@ -1,0 +1,6 @@
+mutation M6: the DEVKIT_BYPASS line of the dispatch removed
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^(guard bash dispatch:|conductor train pr: a rejection while judging)" --concurrency=3
+red tests:
+- guard bash dispatch: DEVKIT_BYPASS=1 exits 0 on a crashing payload
+suite: 1 files, 12 tests, 11 pass, 1 fail, 1.9s, concurrency 3
+exit 1
