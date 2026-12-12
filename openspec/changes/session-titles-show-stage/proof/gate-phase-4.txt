@@ -1,4 +1,4 @@
-# node scripts/test-suite.mjs --own-files --direct at 726c3ee80eadd2e31b0f5806346fccf4b85bec79, after the merge of origin/main 0c1f10fd, TMPDIR shortened, --concurrency=3
+# node scripts/test-suite.mjs --own-files --direct at dc045e306b468d82afde1de42a6b47f23d5348aa, after the merge of origin/main fa8008fd (train 128), TMPDIR shortened, --concurrency=3
 nested run root: TMPDIR /private/var/tmp/d takes 18 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
 tier: direct (the phase gates; the full --own-files runs at the evidence gate)
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/openspec/skills/devkit/SKILL.md
@@ -50,5 +50,5 @@ selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/chan
 selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-declared-ends.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/change-loop-remote-worker.test.mjs, plugins/openspec/hooks/delivery-train-boarding.test.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs, plugins/openspec/hooks/roadmap-overlaps.test.mjs
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
-suite: 49 files, 3696 tests, 3696 pass, 0 fail, 859.5s, concurrency 3
+suite: 49 files, 3714 tests, 3714 pass, 0 fail, 892.6s, concurrency 3
 # exit 0
