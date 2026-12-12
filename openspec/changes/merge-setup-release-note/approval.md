@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=9100e1aac89748fe9a2fe3669f7adea66b22315f -->
+<!-- devkit-stage approval result=passed attempt=2 commit=bc856e3eb07ace3e7681c41896198db93195c3d5 -->
 # Plan approval: merge-setup-release-note
 
 - Status: APPROVED
-- Plan: sha256:f4432c4db236
-- Release note: sha256:a59e4b867096
+- Plan: sha256:3d2b9098648c
+- Release note: sha256:42c1b25e405d
 - Date: 2026-12-12
-- Owner's words: "`Coordinator: plan APPROVED at sha256:f4432c4db236 (release sha256:a59e4b867096), delegated by the coordinator`"
+- Owner's words: "`Coordinator: aprovo. Plan sha256:3d2b9098648c (release sha256:42c1b25e405d), the (b') review fix, delegated by the coordinator`"
