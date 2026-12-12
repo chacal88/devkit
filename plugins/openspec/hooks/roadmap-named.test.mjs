@@ -1293,8 +1293,7 @@ test('round-29 AC-4 an alpha change that began under the previous script stays u
   assert.ok(!rowsOf(out).some((r) => /^a1 .*· roadmap alpha$/.test(r)), out);
 });
 
-test('round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints', (t) => {
-  realGit(t); // R-unreadable: .openspec.yaml is a directory; the fake gives the same outcome (run once on it without this line: the four assertions pass)
+test('round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
   addOpen(root, 'a1');
   addOpen(root, 'd1');
