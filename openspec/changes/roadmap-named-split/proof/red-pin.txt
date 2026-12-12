@@ -1,0 +1,14 @@
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^roadmap-named-split" plugins/openspec/hooks/test-suite.test.mjs
+✔ roadmap-named-split AC-4 roadmapNamedPlacementProblems names a part in slow, a part in no list, a kept part a key misses, a part a key lists beyond its decision, a direct entry off its decision and a key with no decision (1.573875ms)
+✖ roadmap-named-split AC-3 AC-4 the map places each part of roadmap-named.test.mjs as decided: none slow, each files key the parts that use its script, each direct entry the parts written for it (4.114667ms)
+✖ failing tests:
+✖ roadmap-named-split AC-3 AC-4 the map places each part of roadmap-named.test.mjs as decided: none slow, each files key the parts that use its script, each direct entry the parts written for it (4.114667ms)
+  +   'plugins/openspec/hooks/roadmap-named-command.test.mjs is in no files list',
+  +   'plugins/openspec/hooks/roadmap-named-readers.test.mjs is in no files list',
+  +   'plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs is in no files list',
+  +   'plugins/openspec/hooks/roadmap-named-status-runs.test.mjs is in no files list',
+  +   'plugins/openspec/hooks/roadmap-named-status.test.mjs is in no files list',
+  +   'slow holds plugins/openspec/hooks/roadmap-named.test.mjs, at 9.9 s, not over 120 s'
+    actual: [ 'direct plugins/openspec/hooks/change-loop.mjs misses plugins/openspec/hooks/roadmap-named-command.test.mjs', 'direct plugins/openspec/hooks/change-loop.mjs misses plugins/openspec/hooks/roadmap-named-readers.test.mjs', 'direct plugins/openspec/hooks/change-loop.mjs misses plugins/openspec/hooks/roadmap-named.test.mjs', 'direct plugins/openspec/hooks/deliver-check.mjs misses plugins/
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+exit 1
