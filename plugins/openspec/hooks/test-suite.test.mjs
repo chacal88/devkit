@@ -1561,7 +1561,7 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
 
 // fast-suite D-8: the tests each hub keeps, the rows of openspec/changes/fast-suite/proof/hub-classes.txt marked `kept` for the hub (the
 // same lists the map's two keys hold), and git-seam, which git-seam-tests D-13 links from every production script its scan reads. A file that
-// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS. A file slow-files-split-2 split is written as its part stems too.
+// fast-suite D-6 split is written as its part stems, not through SPLIT_PARTS. A file slow-files-split-2 split is written as its part stems too, and a file roadmap-named-split split.
 const KEPT_HUB_READERS = {
   'plugins/openspec/hooks/change-loop.mjs': [
     'gen-agents', 'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1571,7 +1571,7 @@ const KEPT_HUB_READERS = {
     'jira-task', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start', 'release-tags',
     'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry',
     'stage-models-roadmap', 'stage-models-spend', 'stage-models-table', 'status-line', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
-    'roadmap-named', 'train-head-gate',
+    'roadmap-named', 'roadmap-named-command', 'roadmap-named-readers', 'roadmap-named-status', 'roadmap-named-status-conducted', 'train-head-gate',
   ],
   'plugins/openspec/hooks/deliver-check.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open',
@@ -1584,7 +1584,7 @@ const KEPT_HUB_READERS = {
     'project-loop-rounds', 'project-loop-start', 'refused-commit', 'release-merge', 'release-note', 'release-tags', 'roadmap-loop-followups',
     'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-loop', 'stage-models-retry', 'stage-models-roadmap',
     'stage-models-spend', 'stage-models-table', 'status-line', 'test-suite', 'version-pin', 'changes-under-way', 'setup-block', 'git-seam',
-    'roadmap-named', 'train-head-gate', 'unnumbered-adr-citations',
+    'roadmap-named', 'roadmap-named-readers', 'train-head-gate', 'unnumbered-adr-citations',
   ],
 };
 
@@ -2535,27 +2535,27 @@ const DIRECT_ENTRIES = {
   'change-loop.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
     'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-since', 'change-state-stages', 'stage-models-retry',
-    'stage-models-table', 'train-head-gate', 'version-pin',
+    'stage-models-table', 'train-head-gate', 'version-pin', 'roadmap-named', 'roadmap-named-command', 'roadmap-named-readers',
   ],
   'compozy-driver.mjs': ['compozy-driver'],
   'delivery-row.mjs': ['delivery-row', 'delivery-row-release', 'train-head-gate'],
   'deliver-check.mjs': [
     'deliver-check-archive-phase', 'deliver-check-archive-review-fix', 'deliver-check-archive-summary', 'deliver-check-cli', 'deliver-check-items',
     'deliver-check-merge-mode', 'deliver-check-own-files', 'deliver-check-records', 'deliver-check-update-step', 'delivery-models-archive',
-    'delivery-models-rows', 'delivery-models-support', 'refused-commit', 'release-note', 'release-tags', 'train-head-gate',
+    'delivery-models-rows', 'delivery-models-support', 'refused-commit', 'release-note', 'release-tags', 'train-head-gate', 'roadmap-named-readers',
   ],
   'flow-check.mjs': ['flow-check'],
-  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate'],
+  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate', 'roadmap-named', 'roadmap-named-readers'],
   'jira-task.mjs': ['jira-task'],
   'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
   'merge-setup.mjs': ['merge-setup', 'roadmap-board-gh-once'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap'],
-  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions'], // roadmap-run-preopens-sessions D-15
+  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap', 'roadmap-named', 'roadmap-named-command', 'roadmap-named-status', 'roadmap-named-status-conducted', 'roadmap-named-status-runs'],
+  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions', 'roadmap-named', 'roadmap-named-readers'], // roadmap-run-preopens-sessions D-15
   'standing-answers.mjs': ['standing-answers'],
-  'status-line.mjs': ['status-line'],
+  'status-line.mjs': ['status-line', 'roadmap-named'],
   'test-slots.mjs': ['test-slots'],
   'tick-gate.mjs': ['tick-gate'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
@@ -2588,8 +2588,8 @@ test('fast-suite AC-8 the repository\'s map gives each hook script its direct en
 
 // ---------------------------------------------------------------- test-map-named-roadmaps: the devkit template and roadmap-named (AC-1 to AC-4)
 // Invariant: the devkit template selects exactly the four suite tests that read it from the checkout, in the full and the direct tier, never
-// the whole suite; roadmap-named.test.mjs sits in the tier its measure alone gives. Layer: the data of scripts/test-map.json, read through the
-// pure functions selectTests and sharedUses of scripts/test-suite.mjs. Suite: test-suite.
+// the whole suite; the parts of roadmap-named.test.mjs sit where their measure and their scripts place them (roadmap-named-split). Layer: the data of
+// scripts/test-map.json, read through the pure functions selectTests and sharedUses of scripts/test-suite.mjs. Suite: test-suite.
 
 // The selection `node scripts/test-suite.mjs --own-files [--direct]` makes for the own paths `own` over the repository's map.
 const realSelection = (map, listed, own, tier) => suiteScript.selectTests({
@@ -2619,36 +2619,144 @@ test('test-map-named-roadmaps AC-1 AC-4 the devkit template selects exactly its 
   assert.deepEqual([...readers].sort(), TEMPLATE_READERS, 'every suite test that reads the template is listed by its key');
 });
 
-// roadmap-named.test.mjs and its measure alone (H-5): at fast-suite's per-file bound (ADR 0037) or under, it leaves `slow` for the
-// direct entries of the six script keys whose files list it; above, it stays in `slow`.
-const ROADMAP_NAMED = `${HOOKS}/roadmap-named${TEST_EXT}`;
-// openspec/changes/test-map-named-roadmaps/proof/roadmap-named-alone-idle.txt (task 2.1): 172.8 s alone at concurrency 3, one-minute load 6.77 before and 4.39 after, on 8 cores.
-const ROADMAP_NAMED_SECONDS = 172.8;
+// The six parts of roadmap-named.test.mjs, each with its seconds alone at concurrency 3 on 14 cores, from
+// openspec/changes/roadmap-named-split/proof/parts-alone.txt (one-minute load before and after: 6.47/6.24, 6.24/6.35, 6.35/6.31, 6.31/6.54,
+// 6.54/5.91 and 5.91/6.53, in this order). A part above fast-suite's per-file bound (ADR 0037) belongs in `slow`.
+const ROADMAP_NAMED_PARTS = {
+  'roadmap-named': 9.9,
+  'roadmap-named-command': 21.9,
+  'roadmap-named-status': 10.2,
+  'roadmap-named-status-runs': 36.4,
+  'roadmap-named-status-conducted': 21.1,
+  'roadmap-named-readers': 12.5,
+};
 const FAST_FILE_LIMIT = 120;
-// The exact keys whose files list roadmap-named.test.mjs and that have a direct entry. run-file.mjs joins them: its direct entry
-// (roadmap-run-preopens-sessions: the conductor and sessions tests) does not name it, so it stays slow like the other five.
-const ROADMAP_NAMED_DIRECT_KEYS = ['change-loop.mjs', 'deliver-check.mjs', 'delivery-row.mjs', 'guard.mjs', 'roadmap-loop.mjs', 'run-file.mjs', 'status-line.mjs'].map((script) => `${HOOKS}/${script}`);
+// The decision for each exact `files` key: the parts that use its script. An empty list is a decision too.
+const ROADMAP_NAMED_FILES = {
+  [`${HOOKS}/change-loop-fixtures.mjs`]: ['roadmap-named', 'roadmap-named-command'],
+  [`${HOOKS}/change-loop.mjs`]: ['roadmap-named', 'roadmap-named-command', 'roadmap-named-status', 'roadmap-named-status-conducted', 'roadmap-named-readers'],
+  [`${HOOKS}/deliver-check.mjs`]: ['roadmap-named', 'roadmap-named-readers'],
+  [`${HOOKS}/delivery-row.mjs`]: [],
+  [`${HOOKS}/delivery-train-fixtures.mjs`]: ['roadmap-named-readers'],
+  [`${HOOKS}/guard.mjs`]: Object.keys(ROADMAP_NAMED_PARTS),
+  [`${HOOKS}/roadmap-loop-fixtures.mjs`]: Object.keys(ROADMAP_NAMED_PARTS),
+  [`${HOOKS}/roadmap-loop.mjs`]: Object.keys(ROADMAP_NAMED_PARTS),
+  [`${HOOKS}/run-file.mjs`]: ['roadmap-named', 'roadmap-named-command', 'roadmap-named-status-runs', 'roadmap-named-status-conducted', 'roadmap-named-readers'],
+  [`${HOOKS}/stage-models-fixtures.mjs`]: ['roadmap-named-readers'],
+  [`${HOOKS}/status-line.mjs`]: ['roadmap-named'],
+  'plugins/openspec/skills/ship-change/SKILL.md': [],
+  [`${HOOKS}/roadmap-named-fixtures.mjs`]: Object.keys(ROADMAP_NAMED_PARTS),
+};
+// The decision for each `direct` entry, by hook script: the parts written for it.
+const ROADMAP_NAMED_WRITTEN_FOR = {
+  'change-loop.mjs': ['roadmap-named', 'roadmap-named-command', 'roadmap-named-readers'],
+  'deliver-check.mjs': ['roadmap-named-readers'],
+  'delivery-row.mjs': [],
+  'guard.mjs': ['roadmap-named', 'roadmap-named-readers'],
+  'roadmap-loop.mjs': ['roadmap-named', 'roadmap-named-command', 'roadmap-named-status', 'roadmap-named-status-runs', 'roadmap-named-status-conducted'],
+  'run-file.mjs': ['roadmap-named', 'roadmap-named-readers'],
+  'status-line.mjs': ['roadmap-named'],
+};
+const roadmapNamedPart = (stem) => `${HOOKS}/${stem}${TEST_EXT}`;
 
-test('test-map-named-roadmaps AC-3 roadmap-named.test.mjs sits in the tier its measure alone gives', () => {
+// Where `map` departs from the decisions, one sorted string per fault. Only the parts are read in each list.
+function roadmapNamedPlacementProblems(map, { parts, files, writtenFor, limit }) {
+  const problems = [];
+  const stems = Object.keys(parts);
+  for (const stem of stems) {
+    const part = roadmapNamedPart(stem);
+    const held = map.slow.includes(part);
+    if (held && parts[stem] <= limit) problems.push(`slow holds ${part}, at ${parts[stem]} s, not over ${limit} s`);
+    if (!held && parts[stem] > limit) problems.push(`slow misses ${part}, at ${parts[stem]} s, over ${limit} s`);
+    if (!Object.values(map.files).some((list) => list.includes(part))) problems.push(`${part} is in no files list`);
+  }
+  const written = Object.fromEntries(Object.entries(writtenFor).map(([script, list]) => [`${HOOKS}/${script}`, list]));
+  // A folder key (ending in `/`) takes no decision.
+  for (const key of new Set([...Object.keys(files), ...Object.keys(map.files).filter((name) => !name.endsWith('/'))])) {
+    const listed = stems.filter((stem) => (map.files[key] ?? []).includes(roadmapNamedPart(stem)));
+    if (!Object.hasOwn(files, key)) {
+      if (listed.length > 0) problems.push(`${key} lists a part and has no decision`);
+      continue;
+    }
+    for (const stem of files[key].filter((name) => !listed.includes(name))) problems.push(`${key} misses ${roadmapNamedPart(stem)}`);
+    for (const stem of listed.filter((name) => !files[key].includes(name))) problems.push(`${key} lists ${roadmapNamedPart(stem)}, which it leaves out`);
+  }
+  for (const key of new Set([...Object.keys(written), ...Object.keys(map.direct)])) {
+    const listed = stems.filter((stem) => (map.direct[key] ?? []).includes(roadmapNamedPart(stem)));
+    const expected = written[key] ?? [];
+    for (const stem of expected.filter((name) => !listed.includes(name))) problems.push(`direct ${key} misses ${roadmapNamedPart(stem)}`);
+    for (const stem of listed.filter((name) => !expected.includes(name))) problems.push(`direct ${key} lists ${roadmapNamedPart(stem)}, which is not written for it`);
+  }
+  return problems.sort();
+}
+
+test('roadmap-named-split AC-4 roadmapNamedPlacementProblems names a part in slow, a part in no list, a kept part a key misses, a part a key lists beyond its decision, a direct entry off its decision and a key with no decision', () => {
+  const [one, two] = ['one', 'two'].map(roadmapNamedPart);
+  const direct = `${HOOKS}/a.mjs`;
+  const tables = { parts: { one: 10, two: 130 }, files: { 'a.mjs': ['one'], 'b.mjs': ['one'] }, writtenFor: { 'a.mjs': ['one'] }, limit: 120 };
+  // `two` sits in a folder key only, so taking it out of every list is one fault and no key's miss.
+  const clean = { slow: [two], files: { 'a.mjs': [one], 'b.mjs': [one], 'folder/': [two] }, direct: { [direct]: [one] } };
+  const after = (mutate) => {
+    const map = structuredClone(clean);
+    mutate(map);
+    return roadmapNamedPlacementProblems(map, tables);
+  };
+  assert.deepEqual(after(() => {}), []);
+  assert.deepEqual(after((map) => map.slow.push(one)), [`slow holds ${one}, at 10 s, not over 120 s`]);
+  assert.deepEqual(after((map) => { map.slow = []; }), [`slow misses ${two}, at 130 s, over 120 s`]);
+  assert.deepEqual(after((map) => { map.files['folder/'] = []; }), [`${two} is in no files list`]);
+  assert.deepEqual(after((map) => { map.files['b.mjs'] = []; }), [`b.mjs misses ${one}`]);
+  assert.deepEqual(after((map) => map.files['a.mjs'].push(two)), [`a.mjs lists ${two}, which it leaves out`]);
+  assert.deepEqual(after((map) => { map.direct[direct] = []; }), [`direct ${direct} misses ${one}`]);
+  assert.deepEqual(after((map) => map.direct[direct].push(two)), [`direct ${direct} lists ${two}, which is not written for it`]);
+  assert.deepEqual(after((map) => { map.files['c.mjs'] = [one]; }), ['c.mjs lists a part and has no decision']);
+});
+
+test('roadmap-named-split AC-3 AC-4 the map places each part of roadmap-named.test.mjs as decided: none slow, each files key the parts that use its script, each direct entry the parts written for it', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);
   assert.equal(found.error, undefined, found.error);
   const { map } = found;
   const listed = suiteFiles(REPO_ROOT);
-  const moved = ROADMAP_NAMED_SECONDS <= FAST_FILE_LIMIT;
-  assert.equal(map.slow.includes(ROADMAP_NAMED), !moved, `slow holds roadmap-named.test.mjs exactly when its ${ROADMAP_NAMED_SECONDS} s pass ${FAST_FILE_LIMIT} s`);
-  const listing = Object.keys(map.files).filter((key) => !key.endsWith('/') && map.files[key].includes(ROADMAP_NAMED)).sort();
-  const withDirect = listing.filter((key) => map.direct?.[key]);
-  assert.deepEqual(withDirect, ROADMAP_NAMED_DIRECT_KEYS, 'a new exact key that lists it and has a direct entry needs a decision');
-  const naming = Object.keys(map.direct ?? {}).filter((key) => map.direct[key].includes(ROADMAP_NAMED)).sort();
-  assert.deepEqual(naming, moved ? ROADMAP_NAMED_DIRECT_KEYS : [], 'the direct entries that name it');
-  const selects = (own, tier) => {
-    const selection = realSelection(map, listed, own, tier);
-    return selection.kind === 'files' && selection.files.some(({ file }) => file === ROADMAP_NAMED);
-  };
-  for (const key of moved ? listing : ROADMAP_NAMED_DIRECT_KEYS) {
-    assert.equal(selects([key], 'direct'), moved, `${key} selects it in the direct tier`);
+  const tables = { parts: ROADMAP_NAMED_PARTS, files: ROADMAP_NAMED_FILES, writtenFor: ROADMAP_NAMED_WRITTEN_FOR, limit: FAST_FILE_LIMIT };
+  assert.deepEqual(roadmapNamedPlacementProblems(map, tables), []);
+
+  // Both sides of each narrowed entry: a kept part taken out, and a left-out part put in, is each the one problem.
+  const stems = Object.keys(ROADMAP_NAMED_PARTS);
+  const narrowed = [
+    ...Object.entries(ROADMAP_NAMED_FILES).filter(([, kept]) => kept.length < stems.length)
+      .map(([key, kept]) => ({ field: 'files', key, kept, label: key, beyond: 'which it leaves out' })),
+    ...Object.entries(ROADMAP_NAMED_WRITTEN_FOR)
+      .map(([script, kept]) => ({ field: 'direct', key: `${HOOKS}/${script}`, kept, label: `direct ${HOOKS}/${script}`, beyond: 'which is not written for it' })),
+  ];
+  for (const { field, key, kept, label, beyond } of narrowed) {
+    for (const stem of stems) {
+      const part = roadmapNamedPart(stem);
+      const copy = structuredClone(map);
+      const keeps = kept.includes(stem);
+      copy[field][key] = keeps ? copy[field][key].filter((file) => file !== part) : [...copy[field][key], part];
+      const problem = keeps ? `${label} misses ${part}` : `${label} lists ${part}, ${beyond}`;
+      assert.deepEqual(roadmapNamedPlacementProblems(copy, tables), [problem], problem);
+    }
   }
-  assert.equal(selects([`${HOOKS}/test-fixtures.mjs`], 'full'), moved, 'test-fixtures.mjs selects it through S3 exactly when it is not slow');
+
+  const all = stems.map(roadmapNamedPart).sort();
+  const selected = (own, tier) => {
+    const selection = realSelection(map, listed, [own], tier);
+    assert.notEqual(selection.kind, 'whole', `${own} in the ${tier} tier`);
+    return (selection.files ?? []).map(({ file }) => file).filter((file) => all.includes(file)).sort();
+  };
+  for (const [script, kept] of Object.entries(ROADMAP_NAMED_WRITTEN_FOR)) {
+    assert.deepEqual(selected(`${HOOKS}/${script}`, 'direct'), kept.map(roadmapNamedPart).sort(), `${script} in the direct tier`);
+  }
+  for (const [key, kept] of Object.entries(ROADMAP_NAMED_FILES)) {
+    if (!key.endsWith('.md')) assert.deepEqual(selected(key, 'full'), kept.map(roadmapNamedPart).sort(), `${key} in the full tier`);
+  }
+  assert.deepEqual(selected(`${HOOKS}/test-fixtures.mjs`, 'full'), all, 'test-fixtures.mjs selects every part through S3');
+
+  // Joined, so this file's own text is not read as an importer.
+  const imported = `from './roadmap-named-${'fixtures.mjs'}'`;
+  const importers = listed.filter((file) => readFileSync(join(REPO_ROOT, file), 'utf8').includes(imported));
+  assert.deepEqual(map.files[`${HOOKS}/roadmap-named-fixtures.mjs`], [...importers].sort(), 'the fixtures key lists exactly its importers');
 });
 
 // ---- test-map-adr-amendments: an amended ADR selects the test that reads its lines ----
