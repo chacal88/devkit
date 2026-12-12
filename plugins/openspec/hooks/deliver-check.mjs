@@ -3081,13 +3081,9 @@ export function waitingFor(status) {
 }
 
 // The merge setup row of both phases (merge-setup-at-base): `update-branch` when the workflow is the one missing fact, the base holds it
-// and the caller found a pull request it may update (`update`: { number }); `assign-release` in its place when the change-phase caller passes
-// `assign`, its builder, for a change with a release note (merge-setup-release-note); otherwise `stop-merge-setup`, naming the base merge with `atBase`.
-function setupStep(setup, update, assign = null) {
+// and the caller found a pull request it may update (`update`: { number }); otherwise `stop-merge-setup`, naming the base merge with `atBase`.
+function setupStep(setup, update) {
   const step = (name, reason, extra = {}) => ({ step: name, reason, ...extra });
-  if (setup.atBase && update && assign) {
-    return assign(`${WORKFLOW_PATH} is on origin/${setup.defaultBranch} and not on this branch; assign the release of PR #${update.number}, which merges origin/${setup.defaultBranch}`);
-  }
   if (setup.atBase && update) {
     return step('update-branch', `${WORKFLOW_PATH} is on origin/${setup.defaultBranch} and not on this branch; update PR #${update.number} from ${setup.defaultBranch}`, { number: update.number });
   }
@@ -3095,8 +3091,8 @@ function setupStep(setup, update, assign = null) {
   return step('stop-merge-setup', `merge mode needs the repository prepared: ${setup.missing.join('; ')}${base}`, { missing: setup.missing });
 }
 
-// The `assign-release` step of a change with a release note (release-at-merge D-8), built here for rows N5 and N6 and for the merge setup
-// row (merge-setup-release-note): the pull request's number, the release base, the change's branch and the release step's command.
+// The `assign-release` step of a change with a release note (release-at-merge D-8), built here for rows N5 and N6 (merge-setup-release-note):
+// the pull request's number, the release base, the change's branch and the release step's command.
 function assignStep(state, base, reason, extra = {}) {
   const step = (name, why, more = {}) => ({ step: name, reason: why, ...more });
   return step('assign-release', reason, {
@@ -3594,11 +3590,16 @@ export function nextStep(state) {
     const release = state.approval.release != null ? { release: state.approval.release } : {};
     return step('stop-plan-approval', planApprovalReason(state.approval), { readiness: null, ...release, plan: state.plan?.plan ?? null, file: `openspec/changes/${state.id}/approval.md` });
   }
-  if (merge && state.setup && !state.setup.ok) {
-    const note = state.release?.applies && state.release.noted ? state.release : null;
-    const held = note !== null && (state.dirty.length > 0 || ['error', 'hand'].includes(note.state.kind) || note.state.citations.unlanded.length > 0);
-    const open = !train && !held && state.pr?.state === 'OPEN' && it(5).status !== 'blocked' && !it(5).details.ahead && !(it(5).details.uncommitted ?? []).length;
-    return setupStep(state.setup, open ? { number: state.pr.number } : null, note ? (reason) => assignStep(state, note.base, reason) : null);
+  // merge-setup-release-note: a change with a release note whose one missing setup fact is the workflow, held by the base alone, goes on to
+  // its work, and the place of row N5 below assigns its release, which merges that base; every other change, and each state no work step
+  // changes, gets this row as before.
+  const setupNote = merge && state.setup && !state.setup.ok && state.release?.applies && state.release.noted ? state.release : null;
+  const byRelease = setupNote !== null && !train && Boolean(state.setup.atBase) && state.pr?.state === 'OPEN' && it(5).status !== 'blocked'
+    && !['error', 'hand'].includes(setupNote.state.kind) && !setupNote.state.citations.unlanded.length;
+  if (merge && state.setup && !state.setup.ok && !byRelease) {
+    const noted = Boolean(state.release?.applies && state.release.noted);
+    const open = !train && !noted && state.pr?.state === 'OPEN' && it(5).status !== 'blocked' && !it(5).details.ahead && !(it(5).details.uncommitted ?? []).length;
+    return setupStep(state.setup, open ? { number: state.pr.number } : null);
   }
   for (const p of state.phases) {
     if (p.open.length) {
@@ -3713,6 +3714,10 @@ export function nextStep(state) {
   const assign = (reason, extra = {}) => assignStep(state, rel.base, reason, extra);
   if (noted && it(5).status === 'blocked' && five.conflict === true) return assign(it(5).reason, { conflict: true });
   if (it(5).status === 'blocked' && !trainGoOn) return step('blocked', it(5).reason, { item: 5, ...(five.conflict ? { conflict: true } : {}) });
+  // merge-setup-release-note: the release step merges the base that alone holds the missing workflow (`byRelease`), once the pull request is at
+  // the local head and the change folder is committed; a head ahead or such a file gets `push` below, a file outside openspec/ got `commit` above.
+  // This place comes before every row that waits for checks or merges; row N6 still assigns again before the merge when the base moves.
+  if (byRelease && !five.ahead && !five.uncommitted.length) return assign(`${WORKFLOW_PATH} is on origin/${state.setup.defaultBranch} and not on this branch; assign the release of PR #${state.pr.number}, which merges origin/${state.setup.defaultBranch}`);
   const behind = merge && !train && it(5).status === 'open' && five.behind && !five.ahead && !five.uncommitted.length;
   if (noted && behind) return assign(it(5).reason);
   if (behind) return step('update-branch', it(5).reason, { number: state.pr.number });
