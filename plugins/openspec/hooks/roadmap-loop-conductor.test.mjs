@@ -1931,6 +1931,15 @@ test("conductor locks stop: a tick's session holding the live train claim with n
   assert.deepEqual([alpha.d.decision, alpha.d.why], ['refuse', 'train-claim-open']);
 });
 
+// Invariant: the release on stop is the stopping typed session's only: a tick's session of a stopping run is refused once and keeps the train claim. Layer: `roadmapStopDecision`. Suite: this file.
+test('conductor locks stop: stop-with-train-claim AC-6 a tick\'s session of a stopping run that holds the live train claim is still refused once and keeps it', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  lockRun(root, { stopping: true, train: trainMine() });
+  const r = stopOn(root, tickRun(root, 'devkit-roadmap: stop'));
+  assert.deepEqual([r.d.decision, r.d.why, r.d.change], ['refuse', 'train-claim-open', '@train']);
+  assert.equal(readRun(runFilePath(root)).train.claim.session, LK_SESSION);
+});
+
 test('conductor locks stop: a train claim with a recorded train hold, a background task, or another session\'s claim lets the stop through', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   const transcript = tickRun(root);
