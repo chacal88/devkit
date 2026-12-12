@@ -16,3 +16,13 @@ change-loop-remote-state-budget.test.mjs
 suite: 1 files, 167 tests, 167 pass, 0 fail, 67.5s, concurrency 6
 version-pin.test.mjs
 suite: 1 files, 74 tests, 74 pass, 0 fail, 63.0s, concurrency 6
+
+# Review round 1 (tasks 2.1 to 2.3): the three touched test files, one at a time, on the fake git
+flow-check.test.mjs
+suite: 1 files, 235 tests, 235 pass, 0 fail, 77.3s, concurrency 6
+change-loop-compozy.test.mjs
+suite: 1 files, 153 tests, 153 pass, 0 fail, 96.7s, concurrency 6
+version-pin.test.mjs
+suite: 1 files, 75 tests, 75 pass, 0 fail, 64.9s, concurrency 6
+python3 scripts/check.py
+all checks passed

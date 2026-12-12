@@ -9,6 +9,6 @@
 
 ## 2. Review round 1
 
-- [ ] 2.1 `docs/openspec-flow.md`: the previous-script sentence is limited to a change with no `x-devkit-flow`, says the `marker-missing` end of a pinned one and that `flow <id>` does not pin a previous-script change; the sentence on `stages: null` names `marker-missing` (verify: `python3 scripts/check.py` green, both sentences read).
-- [ ] 2.2 In `version-pin.test.mjs`, `flow <id>` on an unpinned change with stage headers exits 0 and pins it; the code is already right, so a mutation (the guard reduced to the unpinned side) is shown to turn it red in `proof/mutations.txt` (verify: that file green).
-- [ ] 2.3 In `change-loop-compozy.test.mjs`, the `state` entry of the `marker-missing` change has `stages` and `stageResults` `null`; in `flow-check.test.mjs`, its report has `stages: []` and `next: null` (verify: both files green).
+- [x] 2.1 `docs/openspec-flow.md`: the previous-script sentence is limited to a change with no `x-devkit-flow`, says the `marker-missing` end of a pinned one and that `flow <id>` does not pin a previous-script change; the sentence on `stages: null` names `marker-missing` (verify: `python3 scripts/check.py` green, both sentences read).
+- [x] 2.2 In `version-pin.test.mjs`, `flow <id>` on an unpinned change with stage headers exits 0 and pins it; the code is already right, so a mutation (the guard reduced to the unpinned side) is shown to turn it red in `proof/mutations.txt` (verify: that file green).
+- [x] 2.3 In `change-loop-compozy.test.mjs`, the `state` entry of the `marker-missing` change has `stages` and `stageResults` `null`; in `flow-check.test.mjs`, its report has `stages: []` and `next: null` (verify: both files green).

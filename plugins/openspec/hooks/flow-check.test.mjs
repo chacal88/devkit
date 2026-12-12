@@ -2039,6 +2039,7 @@ test('stage-marker-missing flow-check: a pinned change whose requirements.md los
   const file = 'openspec/changes/feat/requirements.md';
   assert.equal(r.script, 'current');
   assert.equal(r.previous, null);
+  assert.deepEqual(r.stages, []);
   assert.equal(r.next, null);
   assert.deepEqual([r.end.state, r.end.stage, r.end.reasonCode, r.end.params], ['blocked', 'requirements', 'marker-missing', { file }]);
   for (const [lang, words] of [['en', [/first line/, /devkit-stage comment/, /last commit/]], ['pt-BR', [/primeira linha/, /comentário devkit-stage/, /último commit/]]]) {

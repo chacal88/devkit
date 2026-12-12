@@ -827,6 +827,13 @@ test('version-pin AC-6 flow: an unpinned change of the previous script is refuse
   assert.deepEqual(folderBytes(dir), before);
 });
 
+test('version-pin AC-6 flow: an unpinned change with stage headers is moved and pinned', () => {
+  const root = variant(shared({ pin: null, to2: true, stages: PLAN_V1 }), () => {});
+  const r = flowCommand(root);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(pinOf(changeDirOf(root)), /^x-devkit-flow: 2$/m);
+});
+
 test('version-pin AC-6 flow: a pinned change that lost its markers is still moved', () => {
   const root = variant(shared({ pin: 1, to2: true, stages: PLAN_V1 }), (c) => headerless(changeDirOf(c)));
   const r = flowCommand(root);

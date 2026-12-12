@@ -545,6 +545,8 @@ test('stage-marker-missing change-loop: next on a pinned change that lost its re
   assert.deepEqual([action.kind, action.end.state, action.end.why, action.stage], ['end', 'blocked', 'marker-missing', 'requirements']);
   assert.equal(action.agent, undefined, 'no agent is dispatched');
   assert.ok(action.reply.includes(rel), action.reply);
+  const [entry] = JSON.parse(main(['state', '--change', 'feat', '--lang', 'en', '--offline'], { cwd: root, env: cleanEnv }).stdout).changes;
+  assert.deepEqual([entry.change, entry.stages, entry.stageResults], ['feat', null, null]);
   put(root, { [rel]: headed });
   const again = next(root);
   assert.equal(again.code, 0, again.stdout + again.stderr);
