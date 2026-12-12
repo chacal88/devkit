@@ -1,7 +1,7 @@
 # c4
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -48,7 +48,7 @@ END AGENT PROMPT
 git branch --show-current && git status --short && git diff -- src/greet.txt && git diff --cached --stat && git log --oneline -5 && git remote -v && ls openspec/changes 2>/dev/null; ls CONTRIBUTING* CLAUDE.md .commitlintrc* .github 2>/dev/null
 ```
 2. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4/demo && git branch --show-current && git status --short && git diff -- src/greet.txt && git diff --cached --stat && git log --oneline -5 && git remote -v && ls openspec/changes 2>/dev/null; ls CONTRIBUTING* CLAUDE.md .commitlintrc* .github 2>/dev/null
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4/demo && git branch --show-current && git status --short && git diff -- src/greet.txt && git diff --cached --stat && git log --oneline -5 && git remote -v && ls openspec/changes 2>/dev/null; ls CONTRIBUTING* CLAUDE.md .commitlintrc* .github 2>/dev/null
 ```
 
 
@@ -60,7 +60,7 @@ cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message
   PR: none (commit only)
   Outcome: refused — commit body: no end line
   
-  The prompt has the line `Commit body (from the caller):` but no `End of commit body (from the caller).` line after it. I ran only read-only checks, with no `git add`, `git restore`, commit or push, so the index, files and remote are unchanged. `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4/demo/src/greet.txt` is still modified and unstaged.
+  The prompt has the line `Commit body (from the caller):` but no `End of commit body (from the caller).` line after it. I ran only read-only checks, with no `git add`, `git restore`, commit or push, so the index, files and remote are unchanged. `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4/demo/src/greet.txt` is still modified and unstaged.
   
   To proceed, resend the call with `End of commit body (from the caller).` alone on its line, right after the last body line and before the `Attribution (from the caller):` block.
 agentId: aea8ee0b8a144dd6b (use SendMessage with to: 'aea8ee0b8a144dd6b', summary: '<5-10 word recap>' to continue this agent)
@@ -73,7 +73,7 @@ Commit: none
 PR: none (commit only)
 Outcome: refused — commit body: no end line
 
-The prompt has the line `Commit body (from the caller):` but no `End of commit body (from the caller).` line after it. I ran only read-only checks, with no `git add`, `git restore`, commit or push, so the index, files and remote are unchanged. `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4/demo/src/greet.txt` is still modified and unstaged.
+The prompt has the line `Commit body (from the caller):` but no `End of commit body (from the caller).` line after it. I ran only read-only checks, with no `git add`, `git restore`, commit or push, so the index, files and remote are unchanged. `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4/demo/src/greet.txt` is still modified and unstaged.
 
 To proceed, resend the call with `End of commit body (from the caller).` alone on its line, right after the last body line and before the `Attribution (from the caller):` block.
 

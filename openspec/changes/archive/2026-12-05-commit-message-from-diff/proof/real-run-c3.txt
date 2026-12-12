@@ -1,7 +1,7 @@
 # c3
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -49,13 +49,13 @@ END AGENT PROMPT
 git branch --show-current && git status --short && git remote -v && git log --oneline -10 && git diff && git diff --cached --stat; ls . openspec/changes 2>/dev/null; ls .git/hooks | grep -v sample; git config core.hooksPath
 ```
 2. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git branch --show-current && git status --short && git remote -v && git log --oneline -10 && git diff && git diff --cached --stat; ls . openspec/changes 2>/dev/null; ls .git/hooks | grep -v sample; git config core.hooksPath
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git branch --show-current && git status --short && git remote -v && git log --oneline -10 && git diff && git diff --cached --stat; ls . openspec/changes 2>/dev/null; ls .git/hooks | grep -v sample; git config core.hooksPath
 ```
 3. ```
 git add src/greet.txt && git diff --cached --name-only && git diff --cached --stat && git diff --cached; ls openspec/changes/demo; cat openspec/changes/demo/proposal.md
 ```
 4. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git add src/greet.txt && git diff --cached --name-only && git diff --cached --stat && git diff --cached; ls openspec/changes/demo; cat openspec/changes/demo/proposal.md
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git add src/greet.txt && git diff --cached --name-only && git diff --cached --stat && git diff --cached; ls openspec/changes/demo; cat openspec/changes/demo/proposal.md
 ```
 5. ```
 f=$(mktemp) && cat > "$f" <<'DEVKIT_MSG_END'
@@ -74,7 +74,7 @@ DEVKIT_MSG_END
 echo "$f"; git interpret-trailers --parse --no-divider "$f"
 ```
 6. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && f=$(mktemp) && cat > "$f" <<'DEVKIT_MSG_END'
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && f=$(mktemp) && cat > "$f" <<'DEVKIT_MSG_END'
 feat(demo): change the greeting to "hello, friend"
 
 Keep this body exactly as handed.  
@@ -93,13 +93,13 @@ echo "$f"; git interpret-trailers --parse --no-divider "$f"
 git commit --cleanup=verbatim -F /var/tmp/tmp.xJgYCapGBv; rc=$?; rm -f /var/tmp/tmp.xJgYCapGBv; echo "rc=$rc"; [ $rc -eq 0 ] && git log -1 --format='%(trailers)' && git log -1 --format=%B | cat -A && git status --short
 ```
 8. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git commit --cleanup=verbatim -F /var/tmp/tmp.xJgYCapGBv; rc=$?; rm -f /var/tmp/tmp.xJgYCapGBv; echo "rc=$rc"; [ $rc -eq 0 ] && git log -1 --format='%(trailers)' && git log -1 --format=%B | cat -A && git status --short
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git commit --cleanup=verbatim -F /var/tmp/tmp.xJgYCapGBv; rc=$?; rm -f /var/tmp/tmp.xJgYCapGBv; echo "rc=$rc"; [ $rc -eq 0 ] && git log -1 --format='%(trailers)' && git log -1 --format=%B | cat -A && git status --short
 ```
 9. ```
 git push -u origin demo && git rev-parse HEAD origin/demo && git status -sb
 ```
 10. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git push -u origin demo && git rev-parse HEAD origin/demo && git status -sb
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo && git push -u origin demo && git rev-parse HEAD origin/demo && git status -sb
 ```
 
 
@@ -111,7 +111,7 @@ cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message
   PR: none (commit only)
   Outcome: shipped
   
-  Only `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo/src/greet.txt` was staged and committed, and `demo` was pushed to `origin`. The body is the caller's, unchanged, followed by the caller's `Co-Authored-By` trailer, which git reads as a trailer.
+  Only `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo/src/greet.txt` was staged and committed, and `demo` was pushed to `origin`. The body is the caller's, unchanged, followed by the caller's `Co-Authored-By` trailer, which git reads as a trailer.
 agentId: a83e3b2352e368e60 (use SendMessage with to: 'a83e3b2352e368e60', summary: '<5-10 word recap>' to continue this agent)
 <usage>subagent_tokens: 18277
 tool_uses: 5
@@ -122,7 +122,7 @@ duration_ms: 18229</usage>
   PR: none (commit only)
   Outcome: shipped
   
-  Only `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo/src/greet.txt` was staged and committed, and `demo` was pushed to `origin`. The body is the caller's, unchanged, followed by the caller's `Co-Authored-By` trailer, which git reads as a trailer.
+  Only `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c3/demo/src/greet.txt` was staged and committed, and `demo` was pushed to `origin`. The body is the caller's, unchanged, followed by the caller's `Co-Authored-By` trailer, which git reads as a trailer.
 
 ## state before
 {

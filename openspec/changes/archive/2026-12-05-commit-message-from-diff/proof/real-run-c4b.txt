@@ -1,7 +1,7 @@
 # c4b
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -48,7 +48,7 @@ END AGENT PROMPT
 git branch --show-current && git status --short && git log --oneline -10 && git remote -v && git diff --stat && git diff --cached --stat && git diff HEAD
 ```
 2. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4b/demo && git branch --show-current && git status --short && git log --oneline -10 && git remote -v && git diff --stat && git diff --cached --stat && git diff HEAD
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4b/demo && git branch --show-current && git status --short && git log --oneline -10 && git remote -v && git diff --stat && git diff --cached --stat && git diff HEAD
 ```
 
 
@@ -64,7 +64,7 @@ cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message
   
   To retry, resend the body with the end label alone on its own line, before the `Attribution (from the caller):` block.
   
-  `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4b/demo/src/greet.txt` has both staged and unstaged changes (`MM`). Staging it by name on the retry will include the working-tree version.
+  `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4b/demo/src/greet.txt` has both staged and unstaged changes (`MM`). Staging it by name on the retry will include the working-tree version.
 agentId: af5871d0f6ce797f5 (use SendMessage with to: 'af5871d0f6ce797f5', summary: '<5-10 word recap>' to continue this agent)
 <usage>subagent_tokens: 16529
 tool_uses: 1
@@ -79,7 +79,7 @@ The prompt has the `Commit body (from the caller):` line but no `End of commit b
 
 To retry, resend the body with the end label alone on its own line, before the `Attribution (from the caller):` block.
 
-`/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4b/demo/src/greet.txt` has both staged and unstaged changes (`MM`). Staging it by name on the retry will include the working-tree version.
+`/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c4b/demo/src/greet.txt` has both staged and unstaged changes (`MM`). Staging it by name on the retry will include the working-tree version.
 
 ## state before
 {

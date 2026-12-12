@@ -181,4 +181,4 @@
 18:10:47Z agent delivery commit commit-and-pr haiku delivery/commit@f3aa0e126ae6
 18:10:56Z agent evidence verify pr-verifier sonnet evidence/verify@df116ddd4439
 18:10:56Z CHMOD a-w applied on openspec/changes/add-sub (view above)
-dr-xr-xr-x@ 7 kauesantos  wheel  224 Nov 29 15:08 /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-sub/openspec/changes/add-sub
+dr-xr-xr-x@ 7 user  wheel  224 Nov 29 15:08 /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-sub/openspec/changes/add-sub
