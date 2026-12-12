@@ -18,3 +18,9 @@ exit: 1
 FAIL 0.1s plugins/openspec/hooks/removed-reader-prose.test.mjs
 suite: 1 files, 7 tests, 6 pass, 1 fail, 0.1s, concurrency 3
 restored: yes
+
+# After the last restore (run later, before the evidence commit)
+cmp /var/tmp/d/mut/orig.mjs <test file>: no output, exit 0
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/removed-reader-prose.test.mjs
+exit: 0
+suite: 1 files, 7 tests, 7 pass, 0 fail, 0.1s, concurrency 3
