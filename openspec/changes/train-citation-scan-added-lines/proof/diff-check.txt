@@ -17,3 +17,40 @@ M	plugins/openspec/hooks/release-merge.test.mjs
 M	plugins/openspec/hooks/release-note.test.mjs
 # untouched files diff (empty expected):
 # exit 0
+# task 2.11, at 546056f97deda297e7c8b548d6e69d986c6d6096: git diff --name-status origin/main...HEAD
+M	docs/openspec-flow.md
+A	openspec/changes/train-citation-scan-added-lines/.openspec.yaml
+A	openspec/changes/train-citation-scan-added-lines/approval.md
+A	openspec/changes/train-citation-scan-added-lines/evidence.md
+A	openspec/changes/train-citation-scan-added-lines/merge-check.json
+A	openspec/changes/train-citation-scan-added-lines/proof/base-examples.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/diff-check.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/gate-check-py.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/gate-own-files-red.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/gate-own-files.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/gate-validate.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/green-four-files-real.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/green-four-files.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/mutation.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/own-grep.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/red-new-tests.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/red-phase-2.txt
+A	openspec/changes/train-citation-scan-added-lines/proposal.md
+A	openspec/changes/train-citation-scan-added-lines/release.md
+A	openspec/changes/train-citation-scan-added-lines/requirements.md
+A	openspec/changes/train-citation-scan-added-lines/review.md
+A	openspec/changes/train-citation-scan-added-lines/reviews/adr-reviewer.md
+A	openspec/changes/train-citation-scan-added-lines/reviews/code-quality-reviewer.md
+A	openspec/changes/train-citation-scan-added-lines/reviews/spec-reviewer.md
+A	openspec/changes/train-citation-scan-added-lines/reviews/test-coverage-reviewer.md
+A	openspec/changes/train-citation-scan-added-lines/specs/change-delivery/spec.md
+A	openspec/changes/train-citation-scan-added-lines/tasks.md
+M	plugins/openspec/hooks/deliver-check-own-files.test.mjs
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-boarding.test.mjs
+M	plugins/openspec/hooks/git-fake.test.mjs
+M	plugins/openspec/hooks/release-merge.test.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+M	scripts/git-fake.mjs
+# release-merge.mjs and test-map.json (empty expected):
+# exit 0
