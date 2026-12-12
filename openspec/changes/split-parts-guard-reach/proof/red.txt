@@ -1,0 +1,24 @@
+$ node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
+head: b296a5c7b2d64e684ade740027f2820c0a747407
+# tests written, helpers stubbed, map line absent
+suite: 1 files, 18 tests, 0 pass, 18 fail, 0.1s, concurrency 3
+✖ failing tests:
+✖ split-parts-guard-reach AC-1 the map key of scripts/test-map.json lists guard.test.mjs, which is no slow test (0.280333ms)
+✖ split-parts-guard-reach AC-2 a family module with no map key, or with a key that lists a test that does not import it, is a problem, and its exact key is none (0.194875ms)
+✖ split-parts-guard-reach AC-2 splitFamilies: a change-loop-<family>-fixtures.mjs name is a family, and no other name is (0.612292ms)
+✖ split-parts-guard-reach AC-3 importedPaths: a ../ specifier resolves against the folder of the test, and one that resolves elsewhere does not name the module (0.166ms)
+✖ split-parts-guard-reach AC-3 importedPaths: a bare import in either quote names the module, and the same path in a plain string does not (0.082ms)
+✖ split-parts-guard-reach AC-3 importedPaths: a from clause in either quote, on one line or after a multi-line list, names the module, and a mismatched quote or a package name does not (0.110167ms)
+✖ split-parts-guard-reach AC-3 importedPaths: an import() in either quote names the module, and a call of another function does not (0.081667ms)
+✖ split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in the part or in a fixtures module it imports, directly or through another, counts, and one declared in a module it does not import does not (0.107583ms)
+✖ split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not (0.157875ms)
+✖ split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not (0.074791ms)
+✖ split-parts-guard-reach AC-4 readsLiveDocument: a join on a root naming a live document as segments or as one slash path is a live read, and a join on a temporary project is not (0.104916ms)
+✖ split-parts-guard-reach AC-4 readsLiveDocument: a reader called with a live document as segments or as one slash path is a live read, and a call of a non-reader is not (0.060125ms)
+✖ split-parts-guard-reach AC-4 readsLiveDocument: an object key, a source string, another document and a longer name are no live read (0.060708ms)
+✖ split-parts-guard-reach AC-4 rootConstants: a constant joined three folders up is a root, and one joined fewer folders up or on another folder is not (0.094875ms)
+✖ split-parts-guard-reach AC-4 rootConstants: a constant made from a new URL three folders up is a root, and one two folders up is not (0.077083ms)
+✖ split-parts-guard-reach AC-4 splitParts: a part is a family's name alone or with a topic, and no other file is (0.130167ms)
+✖ split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it (2.400708ms)
+✖ split-parts-loose-ends AC-4 live readers: every split part that reads a live document is named by this repository's delivery.live command (1.4875ms)
+# exit 1

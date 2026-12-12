@@ -1,0 +1,10 @@
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs
+head: b296a5c7b2d64e684ade740027f2820c0a747407
+suite: 1 files, 321 tests, 321 pass, 0 fail, 96.6s, concurrency 3
+# exit 0
+
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-map-documents.test.mjs
+head: b296a5c7b2d64e684ade740027f2820c0a747407
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.1s, concurrency 3
+# exit 0
+
