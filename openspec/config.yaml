@@ -57,6 +57,7 @@ rules:
   proposal:
     - Keep it under two pages; the how belongs in design.md. When a sibling change has merged since the branch was cut, merge origin/main before the plan is written and before its first readiness round, so every claim about the base is true when the review reads it.
     - Every sentence stating a fact about the repository is true at the commit that ships it; a task that corrects such a claim names every file that repeats it
+    - "A change to a text that tells the person to type a command lists every surface that prints it (a named roadmap's row among them) and what the command does on each"
   design:
     - Record any decision that changes an ADR as a proposal for a new ADR, not as a silent deviation
     - A sentence saying a test pins a behaviour names that test file
