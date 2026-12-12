@@ -3283,3 +3283,20 @@ test('own-files-deleted-path DP-23 a deleted suite test, openspec/ path, root ma
   assert.deepEqual(selectedLines(outE), ['selected the whole suite: train/7 is a train branch']);
   assert.deepEqual(deletedOf(outE), []);
 });
+
+// ---------------------------------------------------------------- suite-slot-outside-a-run
+// Invariant: `scripts/test-suite.mjs` started on its own takes no test slot: it starts while another process holds the machine's
+// whole-suite slot and leaves the ledger's bytes as they were. Layer: the script, run on a synthetic tree with `DEVKIT_STATE_DIR` set.
+// Suite: test-suite.
+
+test('suite-slot-outside-a-run AC-4 T-5 a plain run starts while another process holds the whole-suite slot and leaves the ledger as it was', async () => {
+  const state = tmpFolder('devkit-suite-state-');
+  const file = join(state, 'test-slots.json');
+  const written = JSON.stringify({ version: 1, suite: { owner: 'x', pid: process.pid, clone: '/clone-x', at: new Date().toISOString() }, trainWaiting: null, gates: [] });
+  writeFileSync(file, written);
+  const out = await run(tree({ [`${HOOKS}/a${TEST_EXT}`]: probe() }), [], { env: { DEVKIT_STATE_DIR: state } });
+  assert.equal(out.code, 0, either(out));
+  assert.doesNotMatch(either(out), /devkit-test:/);
+  assert.equal(readFileSync(file, 'utf8'), written);
+  assert.deepEqual(readdirSync(state), ['test-slots.json']);
+});

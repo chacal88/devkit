@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { join, dirname } from 'node:path';
+import { join, dirname, basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { gitRepo, putRun, runFileOf, cleanEnvLoop } from './test-fixtures.mjs';
 import { SLOTS_LOCK, SLOT_STEP_MS, slotsPaths, readSlots, tryTakeSlot, releaseSlots, waitForSlot } from './test-slots.mjs';
@@ -300,11 +300,152 @@ test('capacity AC-22 test-run: SIGTERM frees the slot and ends the child, and th
 
 test('capacity AC-22 test-run: no -- or an empty command exits 3 with nothing taken, and so does a missing kind', async () => {
   const world = clone();
-  for (const args of [['--change', 'a', '--kind', 'gate'], ['--change', 'a', '--kind', 'gate', '--'], ['--change', 'a', '--kind', 'other', '--', 'true'], ['--kind', 'gate', '--', 'true'], ['--train', '--change', 'a', '--kind', 'suite', '--', 'true'], ['--change', 'a', '--kind', 'gate', '--', '', 'true'], ['--change', 'a', '--kind', 'gate', '--', '  ']]) {
+  for (const args of [['--change', 'a', '--kind', 'gate'], ['--change', 'a', '--kind', 'gate', '--'], ['--change', 'a', '--kind', 'other', '--', 'true'], ['--train', '--change', 'a', '--kind', 'suite', '--', 'true'], ['--change', 'a', '--kind', 'gate', '--', '', 'true'], ['--change', 'a', '--kind', 'gate', '--', '  '], ['--change', '', '--kind', 'gate', '--', 'true'], ['--kind', 'gate', '--change', '--', 'true'], ['--', 'true']]) {
     const r = await testRun(world, args).done;
     assert.equal(r.code, 3, `${args.join(' ')}: ${r.stdout}`);
   }
   assert.equal(existsSync(join(world.state, 'test-slots.json')), false);
+});
+
+// ================================================================ suite-slot-outside-a-run
+// Invariant: a `test-run` that names neither a change nor the train takes its slot of the machine's ledger in every clone, conducted or
+// not, owned by its worktree's folder name, at 2 gates and no files cap of its own outside a run and at the run's caps inside one; every
+// other form, and a test command run without `test-run`, takes no slot outside a run. Layer: roadmap-loop.mjs#testRunCmd, driven as a
+// process on a fixture clone, against test-slots.mjs. Suite: test-slots.
+
+// A world whose env holds no DEVKIT_TEST_CONCURRENCY, whatever the run of this file was started with.
+function uncapped(world) {
+  delete world.env.DEVKIT_TEST_CONCURRENCY;
+  return world;
+}
+
+// The calls of one test. Each holding command waits for its own release file; when the test ends, every release file whose folder still exists is written and
+// every call still alive is ended, so a failed assertion leaves no process behind.
+function calls(t, world) {
+  const releases = [];
+  const children = [];
+  t.after(() => {
+    for (const file of releases) if (existsSync(dirname(file))) writeFileSync(file, '');
+    for (const child of children) child.kill('SIGTERM');
+  });
+  const start = (args, over = {}) => {
+    const { child, done } = testRun({ ...world, env: { ...world.env, ...over } }, args);
+    children.push(child);
+    let stderr = '';
+    child.stderr.on('data', (d) => { stderr += d; });
+    return { child, done, stderr: () => stderr };
+  };
+  const holding = (name, before, after = '') => {
+    const file = join(world.out, `release-${name}`);
+    releases.push(file);
+    return { command: `${before}; while [ ! -e ${file} ]; do sleep 0.1; done${after}`, release: () => writeFileSync(file, '') };
+  };
+  return { start, holding };
+}
+
+const textOf = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '');
+
+test('suite-slot-outside-a-run AC-1 T-1 test-run: with no run file two typed whole-suite calls run one after the other, the second waits naming the worktree folder, and no slot is left', async (t) => {
+  const world = uncapped(clone({ task: undefined }));
+  const { start, holding } = calls(t, world);
+  const order = join(world.out, 'order');
+  const first = holding('a', `echo a-start >> ${order}`, `; echo a-end >> ${order}`);
+  const a = start(['--kind', 'suite', '--', first.command]);
+  await until(() => readSlots({ env: world.env }).suite?.pid === a.child.pid && textOf(order) === 'a-start\n', 'A to hold the suite slot');
+  assert.equal(readSlots({ env: world.env }).suite.owner, basename(world.root));
+  const b = start(['--kind', 'suite', '--', `echo b-start >> ${order}`]);
+  const line = `devkit-test: waiting for a whole-suite slot (${basename(world.root)})`;
+  await until(() => b.stderr().includes(line), 'B to wait for the suite slot');
+  assert.equal(textOf(order), 'a-start\n');
+  first.release();
+  const [ra, rb] = await Promise.all([a.done, b.done]);
+  assert.equal(ra.code, 0, ra.stderr);
+  assert.equal(rb.code, 0, rb.stderr);
+  assert.equal(textOf(order), 'a-start\na-end\nb-start\n');
+  assert.equal(rb.stderr.split(line).length - 1, 1, rb.stderr);
+  const left = readSlots({ env: world.env });
+  assert.deepEqual([left.suite, left.trainWaiting, left.gates], [null, null, []]);
+});
+
+test('suite-slot-outside-a-run AC-2 T-2 test-run: with no run file two typed gates run at once, a third waits at 2 of 2, and the call sets no DEVKIT_TEST_CONCURRENCY', async (t) => {
+  const world = uncapped(clone({ task: undefined }));
+  const { start, holding } = calls(t, world);
+  const seenBy = (name) => join(world.out, `seen-${name}`);
+  const write = (name) => `echo \${DEVKIT_TEST_CONCURRENCY-unset} > ${seenBy(name)}`;
+  const first = holding('a', write('a'));
+  const second = holding('b', write('b'));
+  const a = start(['--kind', 'gate', '--', first.command]);
+  const b = start(['--kind', 'gate', '--', second.command]);
+  const held = () => readSlots({ env: world.env }).gates;
+  await until(() => [a, b].every((call) => held().some((g) => g.pid === call.child.pid)), 'A and B to hold a gate slot each');
+  assert.deepEqual(held().map((g) => g.owner), [basename(world.root), basename(world.root)]);
+  const marker = join(world.out, 'ran-c');
+  const c = start(['--kind', 'gate', '--', `echo ran > ${marker}`]);
+  await until(() => c.stderr().includes('devkit-test: waiting for a gate slot (2 of 2 in flight)'), 'C to wait for a gate slot');
+  c.child.kill('SIGTERM');
+  const rc = await c.done;
+  assert.equal(rc.code, 143, rc.stderr);
+  assert.equal(existsSync(marker), false, "C's command never ran");
+  first.release();
+  second.release();
+  const [ra, rb] = await Promise.all([a.done, b.done]);
+  assert.equal(ra.code, 0, ra.stderr);
+  assert.equal(rb.code, 0, rb.stderr);
+  assert.equal(textOf(seenBy('a')), 'unset\n');
+  assert.equal(textOf(seenBy('b')), 'unset\n');
+  const d = await start(['--kind', 'gate', '--', write('d')], { DEVKIT_TEST_CONCURRENCY: '7' }).done;
+  assert.equal(d.code, 0, d.stderr);
+  assert.equal(textOf(seenBy('d')), '7\n');
+  const left = readSlots({ env: world.env });
+  assert.deepEqual([left.gates, left.suite], [[], null]);
+});
+
+test('suite-slot-outside-a-run AC-3 T-3 test-run: inside a conducted run a typed gate waits by the run\'s gates, and a typed gate and a typed suite get its concurrency', async (t) => {
+  const world = uncapped(clone({ capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
+  const { start, holding } = calls(t, world);
+  const seenBy = (name) => join(world.out, `seen-${name}`);
+  const write = (name) => `echo $DEVKIT_TEST_CONCURRENCY > ${seenBy(name)}`;
+  const first = holding('a', write('a'));
+  const a = start(['--kind', 'gate', '--', first.command]);
+  await until(() => readSlots({ env: world.env }).gates.some((g) => g.pid === a.child.pid), 'A to hold the gate slot');
+  const b = start(['--kind', 'gate', '--', `echo ran > ${join(world.out, 'ran-b')}`]);
+  await until(() => b.stderr().includes('devkit-test: waiting for a gate slot (1 of 1 in flight)'), 'B to wait for a gate slot');
+  b.child.kill('SIGTERM');
+  const rb = await b.done;
+  assert.equal(rb.code, 143, rb.stderr);
+  first.release();
+  const ra = await a.done;
+  assert.equal(ra.code, 0, ra.stderr);
+  assert.equal(textOf(seenBy('a')), '5\n');
+  const suite = await start(['--kind', 'suite', '--', write('suite')]).done;
+  assert.equal(suite.code, 0, suite.stderr);
+  assert.equal(textOf(seenBy('suite')), '5\n');
+  const left = readSlots({ env: world.env });
+  assert.deepEqual([left.gates, left.suite], [[], null]);
+});
+
+test('suite-slot-outside-a-run AC-4 T-4 test-run: with no conducted run --change and --train run at once, make no ledger and leave a held one as it was', async (t) => {
+  for (const [label, task] of [['no run file', undefined], ['a run file with no task', null]]) {
+    for (const form of [['--change', 'a', '--kind', 'suite'], ['--train', '--kind', 'suite']]) {
+      const what = `${label}, ${form.join(' ')}`;
+      const world = uncapped(clone({ task }));
+      const { start } = calls(t, world);
+      const file = join(world.state, 'test-slots.json');
+      const free = join(world.out, 'ran-free');
+      const first = await start([...form, '--', `echo ran > ${free}`]).done;
+      assert.equal(first.code, 0, `${what}: ${first.stderr}`);
+      assert.equal(textOf(free), 'ran\n', what);
+      assert.equal(existsSync(file), false, `${what}: no ledger was made`);
+      const written = JSON.stringify({ version: 1, suite: { owner: 'x', pid: process.pid, clone: '/clone-x', at: new Date().toISOString() }, trainWaiting: null, gates: [] });
+      writeFileSync(file, written);
+      const beside = join(world.out, 'ran-beside');
+      const second = await start([...form, '--', `echo ran > ${beside}`]).done;
+      assert.equal(second.code, 0, `${what}: ${second.stderr}`);
+      assert.equal(textOf(beside), 'ran\n', what);
+      assert.doesNotMatch(second.stderr, /devkit-test:/, what);
+      assert.equal(readFileSync(file, 'utf8'), written, `${what}: the held ledger is as it was`);
+    }
+  }
 });
 
 // ================================================================ helper-conductor-nits (AC-1)

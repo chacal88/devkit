@@ -1,0 +1,52 @@
+# the greps and the scope commands of task 1.8, each written below after `$` at cd8d669537452472e29277952d52a6fa9334226f
+$ grep -c "node plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- node scripts/test-suite.mjs" CONTRIBUTING.md
+1
+# exit 0
+$ grep -c "Never run a .test-run. inside another" CONTRIBUTING.md
+1
+# exit 0
+$ grep -c "a typed call that names neither" docs/openspec-flow.md
+1
+# exit 0
+$ grep -rn "is not capped\|records a task is not" CONTRIBUTING.md docs/openspec-flow.md plugins/openspec/README.md
+docs/openspec-flow.md:514:**Finding the change PR.** On the change branch, as before (`gh pr view`, then `gh pr list --head <branch> --state all` once the branch was deleted). From the default branch or an archive branch: `gh pr list --state merged --limit 100`, dropping every archive head other than the change's own id (`chore/archive-<any id>` and `archive-<any id>`; a change named `archive-<x>` keeps its own branch's PR), then, newest first, the first PR that is the change's own: it touches a file under `openspec/changes/<id>/` (read with `gh api repos/{owner}/{repo}/pulls/<n>/files --paginate`, which is not capped at 100 files) and no file under its own archive folder `openspec/changes/archive/<date>-<id>/` (a file of another change's archive folder does not count). A body that names the change or a head that ends with its id is never proof of ownership. The list asks for light fields. When the list holds exactly 100 PRs and none is the change's own, one more arm reads the commits of the default branch that changed `openspec/changes/<id>/tasks.md`, newest first (`gh api repos/{owner}/{repo}/commits?sha=<base>&path=openspec/changes/<id>/tasks.md&per_page=10`), and for each the PRs it belongs to (`commits/<sha>/pulls`): the first merged PR into the base that is not an archive head and is the change's own is the one found. A shorter list was complete, so a miss there makes no extra call; a failed commit read is `blocked` naming the error.
+# exit 0
+$ git grep -n "suite-slot-outside-a-run AC-" -- plugins scripts | cut -c1-160
+plugins/openspec/hooks/test-slots.test.mjs:348:test('suite-slot-outside-a-run AC-1 T-1 test-run: with no run file two typed whole-suite calls run one after the 
+plugins/openspec/hooks/test-slots.test.mjs:370:test('suite-slot-outside-a-run AC-2 T-2 test-run: with no run file two typed gates run at once, a third waits at 
+plugins/openspec/hooks/test-slots.test.mjs:403:test('suite-slot-outside-a-run AC-3 T-3 test-run: inside a conducted run a typed gate waits by the run\'s gates, 
+plugins/openspec/hooks/test-slots.test.mjs:427:test('suite-slot-outside-a-run AC-4 T-4 test-run: with no conducted run --change and --train run at once, make no
+plugins/openspec/hooks/test-suite.test.mjs:3292:test('suite-slot-outside-a-run AC-4 T-5 a plain run starts while another process holds the whole-suite slot and 
+# exit 0
+$ git diff --name-only origin/main
+CONTRIBUTING.md
+docs/openspec-flow.md
+openspec/changes/suite-slot-outside-a-run/.openspec.yaml
+openspec/changes/suite-slot-outside-a-run/approval.md
+openspec/changes/suite-slot-outside-a-run/proof/green.txt
+openspec/changes/suite-slot-outside-a-run/proof/real-run.txt
+openspec/changes/suite-slot-outside-a-run/proof/red.txt
+openspec/changes/suite-slot-outside-a-run/proposal.md
+openspec/changes/suite-slot-outside-a-run/release.md
+openspec/changes/suite-slot-outside-a-run/requirements.md
+openspec/changes/suite-slot-outside-a-run/specs/roadmap-conductor/spec.md
+openspec/changes/suite-slot-outside-a-run/tasks.md
+plugins/openspec/README.md
+plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/test-slots.mjs
+plugins/openspec/hooks/test-slots.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+# exit 0
+$ git status --short
+ M openspec/changes/suite-slot-outside-a-run/tasks.md
+?? openspec/changes/suite-slot-outside-a-run/proof/greps.txt
+?? openspec/changes/suite-slot-outside-a-run/proof/touched-files.txt
+# exit 0
+$ git diff --stat origin/main -- scripts/test-map.json scripts/test-suite.mjs CLAUDE.md
+# exit 0
+# the two checks as reworded in the approved plan (dbe39ec54ca4); G-4 above is its earlier wording
+# the two checks below ran at d57cee4681ab1d765d45eb7a078513c9c173274d
+$ git grep -nF "['--kind', 'gate', '--', 'true']" -- plugins/openspec/hooks/test-slots.test.mjs
+# exit 1
+$ grep -rn "records a task is not capped" CONTRIBUTING.md docs/openspec-flow.md plugins/openspec/README.md
+# exit 1
