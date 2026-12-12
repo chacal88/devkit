@@ -1,0 +1,19 @@
+# Red on the base comment (task 1.3)
+uptime:  8:06  up 8 days,  8:07, 1 user, load averages: 8.91 9.12 10.48
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/removed-reader-prose.test.mjs
+exit: 1
+✔ removed-reader-prose AC-1 a comment or the flow page holding either phrase is a hit naming the file and the text around it (3.068875ms)
+✔ removed-reader-prose AC-1 a phrase wrapped over two lines is a hit (0.745ms)
+✔ removed-reader-prose AC-2 the roadmap conductor of ADR 0044 is not a hit (0.118042ms)
+✔ removed-reader-prose AC-1 a string literal of a script is not read (0.100208ms)
+✖ removed-reader-prose AC-3 the flow page and the comments of the three scripts hold no removed reader (20.383084ms)
+✔ removed-reader-prose AC-1 an unclosed block comment reads to the end of the file (0.148166ms)
+✔ removed-reader-prose AC-1 a hit added to each scanned file fails the scan, naming that file (53.661208ms)
+ℹ tests 7
+ℹ pass 6
+ℹ fail 1
+✖ failing tests:
+✖ removed-reader-prose AC-3 the flow page and the comments of the three scripts hold no removed reader (20.383084ms)
+  AssertionError [ERR_ASSERTION]: plugins/openspec/hooks/deliver-check.mjs:3253: ...en it is: the loop's, the checker's and the conductor's reason....
+FAIL 0.2s plugins/openspec/hooks/removed-reader-prose.test.mjs
+suite: 1 files, 7 tests, 6 pass, 1 fail, 0.2s, concurrency 3

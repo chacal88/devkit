@@ -3250,7 +3250,7 @@ export function approvalState(dir, { release, byPlan = false } = {}) {
   };
 }
 
-// Why a `byPlan` approval is not ok (lite-plan-approval D-3), or null when it is: the loop's, the checker's and the conductor's reason.
+// Why a `byPlan` approval is not ok (lite-plan-approval D-3), or null when it is: the loop's and the checker's reason.
 export function planApprovalReason(a) {
   if (a.status !== 'APPROVED' || a.recordedPlan === null) return 'no recorded owner approval';
   if (a.recordedPlan !== a.plan) return 'plan changed after approval';
