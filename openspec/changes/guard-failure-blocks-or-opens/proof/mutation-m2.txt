@@ -1,0 +1,9 @@
+mutation M2: bashCrashExit returns 2 whatever the project
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^(guard bash dispatch:|conductor train pr: a rejection while judging)" --concurrency=3
+red tests:
+- guard bash dispatch: a crash in a folder with no project root stays exit 1
+- guard bash dispatch: a crash in a project that did not adopt devkit stays exit 1, with no config.yaml and with another schema
+- guard bash dispatch: a JSON null payload is judged by the hook's own folder: exit 2 in an adopted project, 1 outside
+- guard bash dispatch: a crash judging a devkit project's train pull request from a session outside devkit stays exit 1 (the declared limit)
+suite: 1 files, 12 tests, 8 pass, 4 fail, 2.0s, concurrency 3
+exit 1
