@@ -153,7 +153,7 @@ checked again with the 1.1 checks.
 
 ## 1. Barrier bound
 
-- [ ] 1.1 Apply the H-2 edit to `plugins/openspec/hooks/request-file.test.mjs` (AC-1, AC-2, AC-3); check:
+- [x] 1.1 Apply the H-2 edit to `plugins/openspec/hooks/request-file.test.mjs` (AC-1, AC-2, AC-3); check:
   `git diff --numstat origin/main -- plugins/openspec/hooks/request-file.test.mjs` prints `33`, `16` and the
   path; on the file, `grep -c "existsSync(theirs)"` prints `2`, `grep -c "bound = 10_000"` prints `1`,
   `grep -c "await race("` prints `3` (the two race tests and the new test `a barrier child whose sibling exits
