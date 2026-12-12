@@ -28,3 +28,10 @@
 [pt-BR] Em andamento |   a   segue no próximo disparo da rodada
 [--board] {"state":"running","reason":{"code":"ready","text":"ready, waiting for someone to continue"}}
 exit=0
+## AC-2 items run, a change of the named roadmap alpha with no session, at 20aa2c41 (default roadmap lists a, roadmap alpha lists a1)
+[en]   a    has no session: type /devkit roadmap again to start one
+[en]   a1   has no session: type /devkit roadmap alpha again to start one · roadmap alpha
+[pt-BR]   a    não tem sessão: digite /devkit roadmap de novo para abrir uma
+[pt-BR]   a1   não tem sessão: digite /devkit roadmap alpha de novo para abrir uma · do roadmap alpha
+[--board] a1 {"state":"running","reason":{"code":"ready","text":"ready, waiting for someone to continue"}}
+exit=0
