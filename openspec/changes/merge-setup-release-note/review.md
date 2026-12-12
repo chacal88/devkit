@@ -48,3 +48,26 @@ None.
 
 ## Next
 Consensus deadlock after round 2: the owner decides.
+
+# Review: merge-setup-release-note, round 1
+
+Path: agents · range `8160cb6f4acbcf00f5db84e84feb35bd8f4bedc7..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 8c8cab7 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 8c8cab7 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Third review of this change. The test commits after round 2 put the loop in a new cycle, so it numbers this run round 1; the owner's allowance of a third round is recorded in evidence.md, section Third review round.
+
+## Next
+Ready to ship.
