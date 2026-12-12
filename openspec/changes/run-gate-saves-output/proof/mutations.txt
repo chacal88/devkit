@@ -1,0 +1,48 @@
+# env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^change-loop compozy run-gate proof: " --concurrency=3 at 2beb9280c9d98fdb31c733bd7901e3a2e889923c
+# M1: GATE_KEPT loses its ^ anchor
+✖ change-loop compozy run-gate proof: a green gate saves each part's header, selected and suite lines and exit 0, in order, and nothing else
+✖ change-loop compozy run-gate proof: a gate red at a middle part ends with that part's exit code, lists no later part, ticks nothing and keeps the reply
+✖ change-loop compozy run-gate proof: gateLines keeps the selected and suite lines at a line start outside the === blocks, and a block that never closes drops the rest
+ℹ tests 16
+ℹ pass 13
+ℹ fail 3
+suite: 1 files, 16 tests, 13 pass, 3 fail, 16.3s, concurrency 3
+# exit 1
+# M2: a === block line no longer opens a block
+✖ change-loop compozy run-gate proof: lines inside a test file's === block are left out and lines after its closing line are kept
+✖ change-loop compozy run-gate proof: gateLines keeps the selected and suite lines at a line start outside the === blocks, and a block that never closes drops the rest
+ℹ tests 16
+ℹ pass 14
+ℹ fail 2
+suite: 1 files, 16 tests, 14 pass, 2 fail, 15.8s, concurrency 3
+# exit 1
+# M3: home form: machineFolders loses env.HOME, homedir()
+✖ change-loop compozy run-gate proof: a path under the root is written relative to it and a line naming a home or temporary folder is not written
+✖ change-loop compozy run-gate proof: machineFolders holds the home, the temporary folders and their private forms, without a trailing slash, never empty or the filesystem root
+ℹ tests 16
+ℹ pass 14
+ℹ fail 2
+suite: 1 files, 16 tests, 14 pass, 2 fail, 16.5s, concurrency 3
+# exit 1
+# M4: temporary form: machineFolders loses env.TMPDIR, tmpdir(), ...TEMP_FOLDERS
+✖ change-loop compozy run-gate proof: a path under the root is written relative to it and a line naming a home or temporary folder is not written
+✖ change-loop compozy run-gate proof: machineFolders holds the home, the temporary folders and their private forms, without a trailing slash, never empty or the filesystem root
+ℹ tests 16
+ℹ pass 14
+ℹ fail 2
+suite: 1 files, 16 tests, 14 pass, 2 fail, 16.5s, concurrency 3
+# exit 1
+# M5: real-path form (/private on macOS): pathForms no longer adds realpathSync(path)
+✖ change-loop compozy run-gate proof: pathForms gives a folder and its real path once each, without a trailing slash
+ℹ tests 16
+ℹ pass 15
+ℹ fail 1
+suite: 1 files, 16 tests, 15 pass, 1 fail, 15.9s, concurrency 3
+# exit 1
+# M6: runGate makes the proof folder before asking the run
+✖ change-loop compozy run-gate proof: a refused run-gate writes no proof file
+ℹ tests 16
+ℹ pass 15
+ℹ fail 1
+suite: 1 files, 16 tests, 15 pass, 1 fail, 14.6s, concurrency 3
+# exit 1

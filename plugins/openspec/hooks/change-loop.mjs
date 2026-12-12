@@ -37,7 +37,7 @@
 
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { availableParallelism, hostname, tmpdir } from 'node:os';
+import { availableParallelism, homedir, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
@@ -3492,18 +3492,125 @@ function tickTask(file, task) {
   writeFileSync(file, body.replace(pattern, '$1x$2'));
 }
 
+// ---- the gate's proof file (run-gate-saves-output): the lines run-gate keeps of each part, and where it writes them.
+
+const GATE_KEPT = /^(?:selected |suite: )/;
+const BLOCK_OPEN = /^=== (\S+)$/;
+
+// The lines of one stream of a gate part that its proof keeps: those starting `selected ` or `suite: `, outside a test
+// file's block (`=== <file>` up to its `=== <file>: <status>` line). A block that never closes drops the rest of the stream.
+export function gateLines(text) {
+  const kept = [];
+  let block = null;
+  for (const line of String(text ?? '').split(/\r?\n/)) {
+    if (block !== null) {
+      if (line.startsWith(`=== ${block}: `)) block = null;
+      continue;
+    }
+    const open = BLOCK_OPEN.exec(line);
+    if (open) { block = open[1]; continue; }
+    if (GATE_KEPT.test(line)) kept.push(line);
+  }
+  return kept;
+}
+
+const PATH_CHAR = /[A-Za-z0-9._~-]/;
+// What ends a path in running text: after a folder's `/` no name follows, and after a sentence's `.` the folder stood whole.
+const PATH_BREAK = /[\s"'`,:;)\]}>\/]/;
+const SENTENCE_DOT = /^\.(?:$|[\s"'`,:;)\]}>])/;
+const TEMP_FOLDERS = ['/tmp', '/var/tmp', '/var/folders', '/private/tmp', '/private/var/tmp', '/private/var/folders'];
+
+// Where `folder` stands in `text` as a whole path: not right after a path character or a single `/` (the `//` of a URL
+// counts as a start), and followed by `/`, a character no path name holds, a sentence's `.`, or the end. The indexes, in order.
+function folderStarts(text, folder) {
+  const at = [];
+  for (let i = text.indexOf(folder); i !== -1; i = text.indexOf(folder, i + 1)) {
+    const before = i === 0 ? '' : text[i - 1];
+    const after = text[i + folder.length] ?? '';
+    if ((before === '/' && !text.slice(0, i).endsWith('//')) || PATH_CHAR.test(before)) continue;
+    if (PATH_CHAR.test(after) && !SENTENCE_DOT.test(text.slice(i + folder.length))) continue;
+    at.push(i);
+  }
+  return at;
+}
+
+// `path` and its real path, each once, without a trailing slash, the longest first; `/` and an empty path give none.
+export function pathForms(path) {
+  const forms = [];
+  const add = (p) => { const f = String(p ?? '').replace(/\/+$/, ''); if (f && !forms.includes(f)) forms.push(f); };
+  add(path);
+  try { add(realpathSync(path)); } catch { /* a folder that does not exist has no real path */ }
+  return forms.sort((a, b) => b.length - a.length);
+}
+
+// The folders of this machine a shared line must not name: the home folder and the temporary folders, by `env` and by
+// the process, each with its real path, the longest first.
+export function machineFolders(env = process.env) {
+  const all = [];
+  for (const folder of [env.HOME, homedir(), env.TMPDIR, tmpdir(), ...TEMP_FOLDERS]) {
+    for (const form of pathForms(folder)) if (!all.includes(form)) all.push(form);
+  }
+  return all.sort((a, b) => b.length - a.length);
+}
+
+// `line` with every path under a form of the root (`roots`) written relative to it and the root itself written `.`;
+// null when it then still names a folder of `machine`.
+export function sharedLine(line, { roots = [], machine = [] } = {}) {
+  let out = String(line);
+  for (const root of roots) {
+    for (const i of folderStarts(out, root).reverse()) {
+      const end = i + root.length;
+      const rest = out[end] === '/' && end + 1 < out.length && !PATH_BREAK.test(out[end + 1]);
+      out = rest ? `${out.slice(0, i)}${out.slice(end + 1)}` : `${out.slice(0, i)}.${out.slice(out[end] === '/' ? end + 1 : end)}`;
+    }
+  }
+  return machine.some((folder) => folderStarts(out, folder).length > 0) ? null : out;
+}
+
+// The text of proof/gate-<task>.txt for the parts run, in order: per part `# <part> at <head>`, its kept lines of standard
+// output then of standard error (each stream read on its own), and `# exit <code>`, `# exit <signal>` or `# exit error`.
+export function gateProof(runs, { head, roots = [], machine = [] } = {}) {
+  const lines = [];
+  for (const run of runs) {
+    lines.push(`# ${run.part} at ${head}`);
+    for (const stream of [run.stdout, run.stderr]) {
+      for (const line of gateLines(stream)) {
+        const shared = sharedLine(line, { roots, machine });
+        if (shared !== null) lines.push(shared);
+      }
+    }
+    lines.push(`# exit ${run.status ?? run.signal ?? 'error'}`);
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+// The file name of a gate task's proof: `gate-<task>.txt`, any character of the id outside letters, digits, `.`, `_` and
+// `-` written `-`, so the name never leaves the proof folder.
+export const gateProofName = (task) => `gate-${String(task).replace(/[^A-Za-z0-9._-]/g, '-')}.txt`;
+
 // { code, body }: 0 when every `&&` part of the gate is green (the task is ticked), 1 at the first red part (nothing ticked).
+// Either way it first writes proof/gate-<task>.txt of the change (gateProof); a proof that cannot be written throws, so nothing is ticked.
 export function runGate(cwd, id, { lang, env, openspec, gh } = {}) {
   const st = stateFor(cwd, id, 'gate', { env, lang, openspec, gh });
   const { command, task } = st.action.detail;
+  const root = st.action.root;
+  const partEnv = { ...process.env, ...env };
+  const head = headOf(root);
+  const runs = [];
+  let red = null;
   for (const part of String(command).split(/\s+&&\s+/)) {
-    const r = spawnSync('/bin/sh', ['-c', part], { cwd: st.action.root, env: { ...process.env, ...env }, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    if (r.status !== 0) {
-      const tail = `${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split('\n').slice(-20).join('\n');
-      return { code: 1, body: { version: 1, change: id, task, green: false, failed: part, output: tail } };
-    }
+    const r = spawnSync('/bin/sh', ['-c', part], { cwd: root, env: partEnv, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    runs.push({ part, stdout: r.stdout ?? '', stderr: r.stderr ?? '', status: r.status, signal: r.signal ?? null });
+    if (r.status !== 0) { red = { part, r }; break; }
   }
-  tickTask(join(changeFolder(st.action, id), 'tasks.md'), task);
+  const dir = changeFolder(st.action, id);
+  mkdirSync(join(dir, 'proof'), { recursive: true });
+  writeFileSync(join(dir, 'proof', gateProofName(task)), gateProof(runs, { head, roots: pathForms(root), machine: machineFolders(partEnv) }));
+  if (red) {
+    const tail = `${red.r.stdout ?? ''}${red.r.stderr ?? ''}`.trim().split('\n').slice(-20).join('\n');
+    return { code: 1, body: { version: 1, change: id, task, green: false, failed: red.part, output: tail } };
+  }
+  tickTask(join(dir, 'tasks.md'), task);
   return { code: 0, body: { version: 1, change: id, task, green: true } };
 }
 
