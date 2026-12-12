@@ -7,12 +7,15 @@
 - Amended by ADR 0044 (0044-helper-conductor.md)
 - Amended by ADR 0048 (0048-push-after-refused-commit.md)
 - Amended by ADR 0055 (0055-refused-marker-unwritable.md) (the owner, 2026-12-07: `Sim, edita a 0017`)
+- Amended by ADR [session-titles-show-stage] (session-titles-show-stage.md)
 - Date: 2026-11-22
 - Change: change-state
 - Amends: ADR 0014 (0014-each-roadmap-change-runs-in-a-session-of-its-own.md), decision 3, the title of a change session
 - Accepted by: the owner, on 2026-11-22, in the message that approved the plan of the change: `Aprovo`; recorded in `openspec/changes/change-state/approval.md`
 
 ## Context
+
+Note (session-titles-show-stage, 2026-12-12): ADR [session-titles-show-stage] (session-titles-show-stage.md) amends decision 4: its form is the state's own title (`state.title`), which the board, the state command, the status line and the panels show; the title a session is given is that record's `<mark> <machine> · <stage> · <change id>`. Decisions 1 to 3 are unchanged.
 
 Note (remote-worker, 2026-11-23): a change waiting for a free place on its machine is the one
 blocked end titled `⏳ <id>`, with no ⛔ ([ADR 0020](0020-a-change-can-run-on-another-machine.md)).

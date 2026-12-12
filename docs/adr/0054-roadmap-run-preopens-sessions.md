@@ -1,6 +1,7 @@
 # ADR 0054: A typed roadmap run starts one waiting session per pending item at once and orders each by message when it is ready, with no scheduled task
 
 - Status: accepted
+- Amended by ADR [session-titles-show-stage] (session-titles-show-stage.md)
 - Accepted by: the owner, on 2026-12-06, with his own typed words `Aprovo o plano e aceito o ADR`, typed in the change's own session (session id 158c321f-afca-4c1b-aa27-91671a0ba259); the later re-approvals of the plan were delegated and accept no record (ADR 0052)
 - Date: 2026-12-06
 - Change: roadmap-run-preopens-sessions
@@ -48,6 +49,8 @@
     it applied to a change session; ADR 0044's amendment for the tick's session ends.
 
 ## Context
+
+Note (session-titles-show-stage, 2026-12-12): ADR [session-titles-show-stage] (session-titles-show-stage.md) amends decision 7: the run's session's turns also print a `rename` for each idle item session whose title moved, and the start of an item's session gives the waiting title in place of `devkit: <id>`; an item's session sets its own title again. The other decisions are unchanged.
 
 ADR 0044 replaced ADR 0021's change sessions with one scheduled task of the project whose ticks each
 drive one change from their own session. Its Context gives the reasons ADR 0021 broke on the owner's
