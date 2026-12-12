@@ -16,10 +16,10 @@ approval stale; any other edit of a plan file does (ADR 0052 decision 3).
 
 Work only in this change's worktree, on its branch. Outside `openspec/changes/own-pr-auto-merge-before-assign-release/`
 the only files edited are `plugins/openspec/hooks/guard.mjs`, `docs/openspec-flow.md` (one table row,
-H-5) and `scripts/test-map.json` (four added lines, H-6), and the one file added is
+H-5), `scripts/test-map.json` (four added lines, H-6) and `plugins/openspec/hooks/test-suite.test.mjs` (two pinned lists, H-6b), and the one file added is
 `plugins/openspec/hooks/guard-pr-merge.test.mjs`. `deliver-check.mjs`, `release-merge.mjs`,
 `train-loop.mjs`, `change-loop.mjs`, `merge-setup.mjs`, `hooks.json`, every skill, every fixtures module,
-every other test file, `CLAUDE.md`, `openspec/standing-answers.md` and the ADRs are never edited. No task
+every other test file but that one, `CLAUDE.md`, `openspec/standing-answers.md` and the ADRs are never edited. No task
 bumps a version, edits a `CHANGELOG.md` line or a CI pin, or writes or numbers an ADR: `release.md`
 carries the release (`devkit-openspec: patch`).
 
@@ -160,6 +160,12 @@ evidence before the PR", written as one line:
 document key. `plugins/openspec/hooks/test-fixtures.mjs` is a `shared` key, whose importers the runner
 finds itself, so it needs no edit.
 
+**H-6b The two pins of the map** (`plugins/openspec/hooks/test-suite.test.mjs`, found by the first gate run: 2 of
+5389 tests failing). The stem `guard-pr-merge` is added to `KEPT_HUB_READERS['plugins/openspec/hooks/deliver-check.mjs']`
+and to the `guard.mjs` entry of `DIRECT_ENTRIES`. Invariant: the repository's map links each hub to exactly its kept
+readers, and each hook script to its direct entry; layer: the repository's map; suite `test-suite`. Both links stay:
+the new file runs `releaseStateAt` of `deliver-check.mjs` through the guard.
+
 **H-7 The new test file, and the tests that pin what changes.**
 `plugins/openspec/hooks/guard-pr-merge.test.mjs` imports `noteRepo`, `stepCommit`, `baseReleases`,
 `REL_FILE` and `REL_CONFIG` from `./deliver-check-fixtures.mjs`, and `fakeGh`, `git`, `put` and
@@ -218,7 +224,7 @@ They are kept unchanged, and the gate runs each:
 - `plugins/openspec/hooks/deliver-check-cli.test.mjs`, `deliver-check-archive-summary.test.mjs` and `refused-commit.test.mjs`: the ship-change skill's `gh pr merge` lines, unchanged.
 - `plugins/openspec/hooks/delivery-models-rows.test.mjs` (`hookIn`, the P3 git cases) and `deliver-check-items.test.mjs` (the bash hook on `git push --force`, `gh pr create --fill`, `git status`): the hook runs, with no `gh pr merge`.
 - `plugins/openspec/hooks/merge-setup.test.mjs`: its `pr merge` calls through `makeGh`, which the guard does not use.
-- `plugins/openspec/hooks/git-seam.test.mjs` (the guard reaches git through the seam), `test-suite.test.mjs` (`mapProblems` on the repository's map; `test-map-hub-links`: the new file is no slow test) and `test-map-documents.test.mjs` (the new file reads no document of the repository).
+- `plugins/openspec/hooks/git-seam.test.mjs` (the guard reaches git through the seam), `test-suite.test.mjs` (`mapProblems` on the repository's map; the new file is no slow test; its two pinned lists are edited as H-6b says) and `test-map-documents.test.mjs` (the new file reads no document of the repository).
 
 **H-8 Estimate, risks, assumptions.** Estimate: optimistic 5 h, likely 7 h, pessimistic 10 h, of which
 about 50 minutes are runs (the before counts, the red and green runs of the new file, the real-git run,
@@ -294,6 +300,8 @@ pull request in any state (checked by the real run, 1.8). Dependencies: `release
 - [x] 1.11 Conductor: run `python3 scripts/check.py` (AC-1 to AC-6), its own `pass` row in `evidence.md`. Check: it prints `all checks passed`.
 - [x] 1.12 Conductor: run `python3 scripts/gen-catalog.py --check` and then `node plugins/compozy/kit/scripts/gen-agents.mjs --check`, one at a time. Check: each exits 0.
 - [ ] 1.13 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green (AC-1 to AC-6), with the prefix of the test-run rules. It is the change's one selective gate, a `pass` row of its own in `evidence.md`. Its `selected` lines (the 76 files the plan base's map gives for `guard.mjs`, `docs/openspec-flow.md` and `scripts/test-map.json`, computed with `selectTests` (proposal, Impact), plus `guard-pr-merge.test.mjs` and the scanners the runner adds for it), its `suite:` line and its exit line are saved as `proof/gate-evidence.txt`. That file is made again after every base merge that stales the evidence.
+
+- [ ] 1.14 Make the two edits of H-6b; then Conductor: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-suite.test.mjs` into `proof/map-pins.txt`, and the gate of 1.13 again. Check: the single file and the gate end `# exit 0`; the commit of the edit touches `test-suite.test.mjs` and no other file outside the change folder.
 
 ## Workflow follow-up
 
