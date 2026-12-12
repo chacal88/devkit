@@ -1,0 +1,8 @@
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-named.test.mjs (base, before any edit)
+# cores: 14
+# uptime before:  9:36  up 8 days,  9:37, 1 user, load averages: 9.20 10.57 11.29
+=== plugins/openspec/hooks/roadmap-named.test.mjs: pass 116.2s
+pass 116.2s plugins/openspec/hooks/roadmap-named.test.mjs
+suite: 1 files, 284 tests, 284 pass, 0 fail, 116.2s, concurrency 3
+# exit 0
+# uptime after:  9:38  up 8 days,  9:39, 1 user, load averages: 9.07 10.13 11.03
