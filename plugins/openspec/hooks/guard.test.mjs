@@ -2646,6 +2646,7 @@ test('split-parts-guard-reach AC-2 splitFamilies: a change-loop-<family>-fixture
   const names = [
     'change-loop-remote-state-fixtures.mjs', 'change-loop-compozy-fixtures.mjs', 'change-loop-fixtures.mjs',
     'deliver-check-fixtures.mjs', 'change-loop-compozy.test.mjs', 'change-loop-zeta-fixtures.mjs.orig',
+    'old-change-loop-zeta-fixtures.mjs', 'change-loop-zeta-fixtures-mjs',
   ];
   assert.deepEqual(splitFamilies(names), ['compozy', 'remote-state']);
 });
@@ -2679,6 +2680,7 @@ test('split-parts-guard-reach AC-3 importedPaths: a bare import in either quote 
   const module = 'plugins/openspec/hooks/m-fixtures.mjs';
   assert.deepEqual(importedPaths(file, "import './m-fixtures.mjs';"), [module]);
   assert.deepEqual(importedPaths(file, 'import "./m-fixtures.mjs";'), [module]);
+  assert.deepEqual(importedPaths(file, "const a = 1;\nimport './m-fixtures.mjs';"), [module]);
   assert.deepEqual(importedPaths(file, "const name = './m-fixtures.mjs';"), []);
 });
 
@@ -2712,6 +2714,7 @@ test('split-parts-guard-reach AC-4 splitParts: a part is a family\'s name alone 
 test('split-parts-guard-reach AC-4 rootConstants: a constant joined three folders up is a root, and one joined fewer folders up or on another folder is not', () => {
   assert.deepEqual(rootConstants("export const REPO_ROOT = join(HERE, '..', '..', '..');"), ['REPO_ROOT']);
   assert.deepEqual(rootConstants('const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");'), ['ROOT']);
+  assert.deepEqual(rootConstants("const ROOT = resolve(HERE, '..', '..', '..');"), ['ROOT']);
   assert.deepEqual(rootConstants("const TWO = join(HERE, '..', '..');"), []);
   assert.deepEqual(rootConstants("const WT = join(pt.root, 'wt');"), []);
 });
@@ -2730,12 +2733,26 @@ test('split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins
   assert.deepEqual(readerFunctions('myconst early = (p) => join(REPO_ROOT, p);', ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions('const other = (p) => pathjoin(REPO_ROOT, p);', ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions('const longer = (p) => join(REPO_ROOT_DIR, p);', ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const later = async (p) => join(REPO_ROOT, p);', ['REPO_ROOT']), ['later']);
+  assert.deepEqual(readerFunctions('const bare = p => join(REPO_ROOT, p);', ['REPO_ROOT']), ['bare']);
+  const block = (folder) => `const readBlock = (p) => {\n  return readFileSync(join(${folder}, p), 'utf8');\n};`;
+  assert.deepEqual(readerFunctions(block('REPO_ROOT'), ['REPO_ROOT']), ['readBlock']);
+  assert.deepEqual(readerFunctions(block('root'), ['REPO_ROOT']), []);
+  const wrapped = (folder) => `const readWrapped = (p) =>\n  readFileSync(join(${folder}, p), 'utf8');`;
+  assert.deepEqual(readerFunctions(wrapped('REPO_ROOT'), ['REPO_ROOT']), ['readWrapped']);
+  assert.deepEqual(readerFunctions(wrapped('root'), ['REPO_ROOT']), []);
+  const defaulted = (folder) => `const readDefault = (p = fallback()) => readFileSync(join(${folder}, p), 'utf8');`;
+  assert.deepEqual(readerFunctions(defaulted('REPO_ROOT'), ['REPO_ROOT']), ['readDefault']);
+  assert.deepEqual(readerFunctions(defaulted('root'), ['REPO_ROOT']), []);
 });
 
 test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not', () => {
   const declared = (folder) => `function readLive(name) {\n  return readFileSync(join(${folder}, name), 'utf8');\n}`;
   assert.deepEqual(readerFunctions(declared('REPO_ROOT'), ['REPO_ROOT']), ['readLive']);
   assert.deepEqual(readerFunctions(declared('root'), ['REPO_ROOT']), []);
+  const expressed = (folder) => `const readExpressed = function (p) {\n  return readFileSync(join(${folder}, p), 'utf8');\n};`;
+  assert.deepEqual(readerFunctions(expressed('REPO_ROOT'), ['REPO_ROOT']), ['readExpressed']);
+  assert.deepEqual(readerFunctions(expressed('root'), ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions(`my${declared('REPO_ROOT')}`, ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions('function other(p) {\n  return pathjoin(REPO_ROOT, p);\n}', ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions(declared('REPO_ROOT_DIR'), ['REPO_ROOT']), []);
@@ -2802,11 +2819,14 @@ test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in t
     [part('imported-root')]: `${importM}\njoin(REPO_ROOT, 'docs/adr');`,
     [part('second-module')]: "import { readRepo } from './n-fixtures.mjs';\nreadRepo('docs', 'adr');",
     [part('no-import')]: "readRepo('openspec', 'roadmap.md');",
+    [part('helper-import')]: "import { readHelper } from './m-helpers.mjs';\nreadHelper('openspec', 'roadmap.md');",
+    [part('absent-import')]: "import { readRepo } from './o-fixtures.mjs';\nreadRepo('openspec', 'roadmap.md');",
   };
   const sources = {
     ...parts,
     [at('m-fixtures.mjs')]: "export const REPO_ROOT = join(HERE, '..', '..', '..');\nexport const readRepo = (...p) => readFileSync(join(REPO_ROOT, ...p), 'utf8');",
     [at('n-fixtures.mjs')]: "export { readRepo } from './m-fixtures.mjs';",
+    [at('m-helpers.mjs')]: "const ROOT = join(HERE, '..', '..', '..');\nexport const readHelper = (...p) => readFileSync(join(ROOT, ...p), 'utf8');",
   };
   assert.deepEqual(liveReaders(sources, Object.keys(parts)), [
     part('imported-reader'),
