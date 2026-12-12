@@ -2930,13 +2930,36 @@ export function stepRecord(root, { head, tip, id }) {
   return { commit: recorded[0].commit, lines, adrs, citations };
 }
 
-// The `ADR [<x>]` citations of the branch's changed files that hold citations (holdsCitations, a binary text skipped) and of the note's
-// changelog title and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`: { cited, unlanded }; a citation is
-// unlanded when no `<dir>/<NNNN>-<x>.md` is on `tip`.
+// The added lines of a `-U0` patch, without their `+`: only lines inside a hunk, so the `+++` header is never one of them.
+function addedLinesOf(patch) {
+  const added = [];
+  let inHunk = false;
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('diff --git ')) inHunk = false;
+    else if (line.startsWith('@@')) inHunk = true;
+    else if (inHunk && line.startsWith('+')) added.push(line.slice(1));
+  }
+  return added;
+}
+
+// The `ADR [<x>]` citations on the added lines of each changed file that holds citations (holdsCitations) and in the note's changelog title
+// and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`: { cited, unlanded }; a citation is unlanded when no
+// `<dir>/<NNNN>-<x>.md` is on `tip`. The lines are read with flags that keep a diff setting of the repository or the environment from hiding
+// one; a file whose head text holds a NUL byte is skipped; a `git diff` that fails is thrown as a ReleaseError.
 function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' }) {
-  const changed = spawnGit(['-C', root, 'diff', '--name-only', '-z', '--no-renames', mergeBase, head], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter((p) => p && holdsCitations(p));
+  const diff = (args) => {
+    const r = spawnGit(['-C', root, '--literal-pathspecs', '-c', 'color.diff=false', 'diff', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (!r.error && r.status === 0) return r.stdout;
+    const line = String(r.stderr ?? '').split('\n').find(Boolean);
+    const why = r.error ? `git diff failed: ${r.error.code ?? r.error.message}` : `git diff exited ${r.status}${line ? `: ${line}` : ''}`;
+    throw new ReleaseError(`cannot read the ADR citations: ${why}`);
+  };
+  const changed = diff(['--name-only', '-z', '--no-renames', mergeBase, head]).split('\0').filter((p) => p && holdsCitations(p));
   const cited = [];
-  const texts = [...changed.map((path) => reader.file(head, path) ?? '').filter((text) => !text.includes('\0')), noteText];
+  const added = changed
+    .filter((path) => { const text = reader.file(head, path); return text !== null && !text.includes('\0'); })
+    .map((path) => addedLinesOf(diff(['-U0', '--no-ext-diff', '--no-textconv', '--text', '--no-renames', mergeBase, head, '--', path])).join('\n'));
+  const texts = [...added, noteText];
   for (const text of texts) for (const m of text.matchAll(/ADR \[([A-Za-z0-9][A-Za-z0-9._-]*)\]/g)) if (!own.has(m[1]) && !cited.includes(m[1])) cited.push(m[1]);
   const landed = (slug) => ADR_DIRS.some((dir) => reader.dir(tip, dir).some((n) => new RegExp(`^\\d{4}-${esc(slug)}\\.md$`).test(n)));
   return { cited, unlanded: cited.filter((slug) => !landed(slug)) };
@@ -3003,7 +3026,11 @@ export function releaseStateAt(root, { head: headRev, tip, base, note, file, adr
   else { kind = 'hand'; paths = keys.filter((k) => unassigned(k) && !eq(head, after, k)); }
   const reassign = kind === 'unassigned' ? keys.filter((k) => recorded(k) && !eq(head, before, k)) : [];
   const current = kind === 'assigned' && gitOk(root, ['merge-base', '--is-ancestor', tip, headRev]);
-  const citations = citationsOf(root, reader, { mergeBase, head: headRev, tip, own: new Set(computed.adrs.map((a) => a.slug)), noteText: `${note.title ?? ''}\n${note.body ?? ''}` });
+  let citations;
+  try { citations = citationsOf(root, reader, { mergeBase, head: headRev, tip, own: new Set(computed.adrs.map((a) => a.slug)), noteText: `${note.title ?? ''}\n${note.body ?? ''}` }); } catch (e) {
+    if (e instanceof ReleaseError) return fail('release', e.message);
+    throw e;
+  }
   return { kind, paths, current, base, citations, adrs: computed.adrs, reassign };
 }
 
