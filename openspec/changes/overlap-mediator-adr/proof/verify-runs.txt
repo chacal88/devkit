@@ -1,0 +1,86 @@
+# Verification runs at commit 421a563e8110f61877699309c930228644c645c4. No test file and no test runner was run.
+
+## The two overlap commands in a scratch repository (two queued changes a and b sharing a function)
+# script: a throwaway repository under the session scratch folder, driven through plugins/openspec/hooks/roadmap-loop.mjs and run-file.mjs of this worktree
+## roadmap default
+overlaps: exit 0 group a+b mediate true why new prior 
+overlap-record with the run file lock held: exit 0 {
+  "version": 1,
+  "change": "a",
+  "group": "a+b",
+  "recorded": true
+}
+files roadmap-overlaps.json roadmap-run.json
+beside the run file: .git/devkit/roadmap-overlaps.json
+entry fields members,fingerprints,map,at members a,b fingerprints for a,b
+run file unchanged true
+runFiles names default
+git status --porcelain lines 0
+overlap-record with roadmap-overlaps.lock held: exit 3 roadmap-loop: the overlaps file is locked by another call
+same plans: mediate false prior "a first"
+b plan moved: mediate true why moved moved b prior "a first"
+b left the queue: removed ["a+b"] file still exists true entries 0
+## roadmap x
+overlaps: exit 0 group a+b mediate true why new prior 
+overlap-record with the run file lock held: exit 0 {
+  "version": 1,
+  "change": "a",
+  "group": "a+b",
+  "recorded": true
+}
+files roadmap-overlaps-x.json roadmap-run-x.json
+beside the run file: .git/devkit/roadmap-overlaps-x.json
+entry fields members,fingerprints,map,at members a,b fingerprints for a,b
+run file unchanged true
+runFiles names default,x
+git status --porcelain lines 0
+overlap-record with roadmap-overlaps-x.lock held: exit 3 roadmap-loop: the overlaps file is locked by another call
+same plans: mediate false prior "a first"
+b plan moved: mediate true why moved moved b prior "a first"
+b left the queue: removed ["a+b"] file still exists true entries 0
+## limits
+reply of 4000 characters: exit 0 
+reply of 4001 characters: exit 3 roadmap-loop: overlap-record: the file holds more than 4000 characters
+entry with a 4001-character map read back: 0 entries
+broken file: {} missing file: {}
+## members and pruning (pure staleOverlaps)
+entry a+b, members a,b: [] entry d+e, members d,e: ["d+e"]
+exit 0
+
+## The siblings line with and without a recorded map
+overlap-record: exit 0
+siblings without a map: exit 0 { "version": 1, "change": "a", "siblings": [ { "change": "b", "paths": [ "src/x.mjs" ], "functions": [ "src/x.mjs#f" ], "requirements": [], "tests": [], "keys": [] } ], "line": "- Siblings: b (src/x.mjs, +1 more); order: the second to reach its pull request merges the base first" }
+siblings with a map saying b first: exit 0 { "version": 1, "change": "a", "siblings": [ { "change": "b", "paths": [ "src/x.mjs" ], "functions": [ "src/x.mjs#f" ], "requirements": [], "tests": [], "keys": [] } ], "line": "- Siblings: b (src/x.mjs, +1 more); order: the second to reach its pull request merges the base first" }
+identical true
+exit 0
+
+## Callers of the overlaps state
+$ grep -n 'overlapState(' plugins/openspec/hooks/roadmap-loop.mjs
+2550:function overlapState(start, id, ctx, lang, setsOf) {
+2584:  const { file, overlaps, sets, groups } = overlapState(start, id, ctx, lang, setsOf);
+2620:  const { file, sets, groups } = overlapState(start, id, ctx, lang, setsOf);
+exit 0
+
+## accept-decisions in a local clone, the record put back to proposed
+status before: - Status: proposed
+without approval.md: exit 3; change-loop: no recorded owner approval; - Status: proposed
+with approval.md: exit 0; - Status: accepted
+record identical to the committed one
+
+## Checks
+$ python3 scripts/check.py
+all checks passed
+exit 0
+$ python3 scripts/gen-catalog.py --check
+exit 0
+$ openspec validate overlap-mediator-adr --strict
+Change 'overlap-mediator-adr' is valid
+ℹ [INFO] file: skip_specs is set in .openspec.yaml: change declares no spec-level behavior changes, zero deltas accepted
+exit 0
+$ claude plugin validate .   (binary by its path; the shell function exits 126 in this worktree; the plugin hook listing is left out)
+✔ Validation passed
+exit 0
+
+## No behaviour change
+$ git diff origin/main...HEAD --name-only | grep -v '^openspec/changes/overlap-mediator-adr/'
+docs/adr/overlap-mediator-adr.md
