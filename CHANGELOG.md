@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.76.30 — A test keeps the removed conductor out of the flow page and the delivery scripts' comments
+
+- **devkit-openspec** 0.70.21: the comment above `planApprovalReason` in `deliver-check.mjs` no longer names the removed
+  conductor as a reader of its reason. No behaviour changes.
+- Repository: `plugins/openspec/hooks/removed-reader-prose.test.mjs` fails when `docs/openspec-flow.md` or a comment
+  of `deliver-check.mjs`, `release-merge.mjs` or `delivery-row.mjs` holds "the conductor's" or "conductor reads", a
+  wrapped phrase included, and passes on the roadmap conductor of ADR 0044 ("the conductor's tick", "roadmap
+  conductor reads"). `scripts/test-map.json` selects it when any of those four files changes, and the hub pin of
+  `test-suite.test.mjs` lists it.
+
 ## 0.76.29 — The status board says how a ready change of a session run goes on
 
 - **devkit-openspec** 0.70.20: on the `/devkit status` board of a roadmap run of item sessions (a typed run with
