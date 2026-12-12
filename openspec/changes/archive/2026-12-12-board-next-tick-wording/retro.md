@@ -27,3 +27,5 @@ Run every count a plan's check states at the plan base before the plan is approv
 - Answer: approved
   (by the coordinator session, delegated in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change")
 - Applied: yes
+
+Follow-ups: the three roadmap lines (Round 70) land with the archive of archive-project-slug-scrub (PR 594), not with this one.
