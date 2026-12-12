@@ -24,3 +24,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: board-next-tick-wording, round 2
+
+Path: agents · range `616b42fb..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 59cb61e |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 59cb61e |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 59cb61e |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 59cb61e |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
