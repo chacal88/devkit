@@ -1,0 +1,12 @@
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs
+# HEAD f721d352655a4392a25bd11048e046ac05456440 (change uncommitted)
+suite: 1 files, 31 tests, 31 pass, 0 fail, 13.9s, concurrency 3
+# exit 0
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs
+# HEAD f721d352655a4392a25bd11048e046ac05456440 (change uncommitted)
+suite: 1 files, 341 tests, 341 pass, 0 fail, 80.3s, concurrency 3
+# exit 0
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-tmp.test.mjs
+# HEAD f721d352655a4392a25bd11048e046ac05456440 (change uncommitted)
+suite: 1 files, 12 tests, 12 pass, 0 fail, 0.5s, concurrency 3
+# exit 0

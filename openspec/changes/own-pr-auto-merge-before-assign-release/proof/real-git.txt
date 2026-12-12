@@ -1,0 +1,4 @@
+$ DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs
+# HEAD f721d352655a4392a25bd11048e046ac05456440 (change uncommitted)
+suite: 1 files, 31 tests, 31 pass, 0 fail, 13.6s, concurrency 3
+# exit 0

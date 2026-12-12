@@ -1,0 +1,27 @@
+$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 629 --auto --merge --match-head-commit 6cec2f9fa422bee5058192dd64987dab573cf8ab"}}' | node plugins/openspec/hooks/guard.mjs bash
+# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
+# exit 0, .569623679s
+# stderr:
+
+$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 629 --auto --merge --match-head-commit 6cec2f9fa422bee5058192dd64987dab573cf8ab 2>&1 | tail -5"}}' | node plugins/openspec/hooks/guard.mjs bash
+# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
+# exit 0, .637585092s
+# stderr:
+
+$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 999999 --auto"}}' | node plugins/openspec/hooks/guard.mjs bash
+# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
+# exit 2, .673248727s
+# stderr:
+devkit guard: gh pr merge: the guard cannot read the pull request (GraphQL: Could not resolve to a PullRequest with the number of 999999. (repository.pullRequest)). gh pr merge --disable-auto still runs.
+
+$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 999999 --auto 2>&1"}}' | node plugins/openspec/hooks/guard.mjs bash
+# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
+# exit 2, .535490564s
+# stderr:
+devkit guard: gh pr merge: the guard cannot read the pull request (GraphQL: Could not resolve to a PullRequest with the number of 999999. (repository.pullRequest)). gh pr merge --disable-auto still runs.
+
+$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 999999 --disable-auto"}}' | node plugins/openspec/hooks/guard.mjs bash
+# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
+# exit 0, .074540733s
+# stderr:
+
