@@ -1,0 +1,63 @@
+# Task 1.2: each decision against the code (AC-2)
+
+## D1: where the map lives
+$ grep -n "'devkit', roadmap\|roadmap-run-(\|replace(/^roadmap-run/" plugins/openspec/hooks/run-file.mjs
+75:  return join(common, 'devkit', roadmap === 'default' ? 'roadmap-run.json' : `roadmap-run-${roadmap}.json`);
+86:  const named = names.map((n) => /^roadmap-run-(.+)\.json$/.exec(n)?.[1]).filter((n) => n !== undefined && isRoadmapName(n)).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+181:  return join(dirname(runFile), base.replace(/^roadmap-run/, 'roadmap-overlaps'));
+exit 0
+
+## D2: its own lock and its entries
+$ grep -n "OVERLAP_MAP_MAX = 4000\|lock: runLockPath(file)\|export const runLockPath\|return { members" plugins/openspec/hooks/run-file.mjs
+79:export const runLockPath = (file) => `${file.slice(0, -'.json'.length)}.lock`;
+164:const OVERLAP_MAP_MAX = 4000;
+173:  return { members: [...members], fingerprints: Object.fromEntries(members.map((m) => [m, prints[m]])), map: value.map, at: value.at };
+199:    ...times, lock: runLockPath(file), sleep,
+exit 0
+$ grep -rn "updateOverlaps(" plugins scripts --include='*.mjs' | grep -v '\.test\.mjs:'
+plugins/openspec/hooks/run-file.mjs:196:export function updateOverlaps(file, change, { times, sleep } = {}) {
+plugins/openspec/hooks/roadmap-loop.mjs:2586:  if (staleOverlaps(overlaps, groups).length) updateOverlaps(file, (cur) => { removed = staleOverlaps(cur, groups); for (const key of removed) delete cur[key]; return cur; }, { times: LOCK });
+plugins/openspec/hooks/roadmap-loop.mjs:2624:  updateOverlaps(file, (cur) => { cur[key] = entry; for (const old of staleOverlaps(cur, groups)) delete cur[old]; return cur; }, { times: LOCK }); // the entry this group superseded goes once its new map is in
+exit 0
+
+## D3: the run file stays closed
+$ env TMPDIR=/var/tmp/ds node --input-type=module -e "import { writeFileSync, mkdtempSync } from 'node:fs'; import { join } from 'node:path'; const m = await import('./plugins/openspec/hooks/run-file.mjs'); const f = join(mkdtempSync(join(process.env.TMPDIR, 'oma-')), 'roadmap-run.json'); writeFileSync(f, JSON.stringify({ overlaps: { 'a+b': {} } })); console.log('emptyRun overlaps:', 'overlaps' in m.emptyRun(), 'readRun overlaps:', 'overlaps' in m.readRun(f))"
+emptyRun overlaps: false readRun overlaps: false
+exit 0
+
+## D4: the map is advice only
+$ grep -rln 'roadmap-overlaps\|readOverlaps\|overlapFilePath\|updateOverlaps' plugins scripts .compozy | grep -v '\.test\.mjs$' | grep -v '^scripts/test-map\.json$'
+plugins/openspec/hooks/run-file.mjs
+plugins/openspec/hooks/roadmap-loop.mjs
+exit 0
+$ grep -n "readOverlaps(\|prior:" plugins/openspec/hooks/roadmap-loop.mjs | cut -c1-200
+2554:  const overlaps = readOverlaps(file);
+2594:    if (own) { const moved = differs(own); return { ...base, mediate: moved.length > 0, why: moved.length > 0 ? 'moved' : null, moved, prior: own.map }; }
+2596:    if (earlier) return { ...base, mediate: true, why: 'moved', moved: differs(earlier[1]), prior: earlier[1].map };
+2597:    return { ...base, mediate: true, why: 'new', moved: [], prior: null };
+exit 0
+$ sed -n 4p plugins/openspec/agents/overlap-mediator.md
+tools: Read, Glob, Grep
+exit 0
+
+## D5: the file's life
+$ grep -n "rmSync\|unlinkSync" plugins/openspec/hooks/run-file.mjs plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/run-file.mjs:5:import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
+plugins/openspec/hooks/run-file.mjs:209:      rmSync(temporary, { force: true }); // the map is written whole or not at all
+plugins/openspec/hooks/roadmap-loop.mjs:33:import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+plugins/openspec/hooks/roadmap-loop.mjs:690:      rmSync(temporary, { force: true }); // the bookkeeping is written whole or not at all (D-10)
+exit 0
+$ grep -n "staleOverlaps(" plugins/openspec/hooks/roadmap-loop.mjs
+2542:export function staleOverlaps(map, groups) {
+2586:  if (staleOverlaps(overlaps, groups).length) updateOverlaps(file, (cur) => { removed = staleOverlaps(cur, groups); for (const key of removed) delete cur[key]; return cur; }, { times: LOCK });
+2624:  updateOverlaps(file, (cur) => { cur[key] = entry; for (const old of staleOverlaps(cur, groups)) delete cur[old]; return cur; }, { times: LOCK }); // the entry this group superseded goes once its new map is in
+exit 0
+
+## D6: the spec states the same
+$ grep -n "^### Requirement: The overlap map is kept in a file beside the run file\|^### Requirement: A superseded overlap entry\|^### Requirement: The mediator's proposal decides nothing\|^#### Scenario: The run file holds no overlap field\|^#### Scenario: The overlaps file is no run" openspec/specs/roadmap-conductor/spec.md
+872:### Requirement: The overlap map is kept in a file beside the run file, one entry per group
+883:#### Scenario: The run file holds no overlap field
+887:#### Scenario: The overlaps file is no run
+899:### Requirement: A superseded overlap entry is kept until its group's new map is recorded
+916:### Requirement: The mediator's proposal decides nothing
+exit 0
