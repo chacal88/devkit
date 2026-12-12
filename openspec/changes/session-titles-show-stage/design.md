@@ -499,7 +499,7 @@ the edit reverted.
 | M-31 | `nextAction`: `archiving` passed to `changeSessionTitle` | `archiving: false` | T31 | 4.8 |
 | M-32 | `giveTitle`: `last?.session === session &&` | dropped | T32 | 4.8 |
 | M-33 | `titlesOf` row 1: `key: keyOf(id)` | `key: null` | T33 | red run 4.2 |
-| M-34 | `declaredStep`'s reply branch: `titleLine(declaredTitle(...))` | left out | T34 | red run 4.2 |
+| M-34 | `declaredStep`'s reply branch: `declaredTitleLine(...)` | left out | T34 | red run 4.2 |
 | M-34b | `declaredTitle`: `changeState(action, { declared: ... })` | `action.state` in its place (the action's own state, 🏃) | T34 | 4.8 |
 | M-35 | `replyCmd`, `ownerWaitCmd`, `requestCmd`: the title of `endTitleForItem` | left out | T35 | red run 4.2 |
 | M-35b | `itemSessionOf`: `Object.hasOwn(run.orders, id) ? ... : null` | `sessionOfItem(run, id)` alone | T35 (the item with no order) | 4.8 |
@@ -626,7 +626,7 @@ invariant, its layer and its suite:
 | E-8 | `upfront AC-8 helper-next: a plan stage waits for an unarchived dependency with ⏳`, `upfront AC-9 helper-next: no free place or a loaded machine holds the change with why place or load`, `upfront AC-10 helper-next: a held change is titled ⏳ <id> and a claimed one its stage icon again` (`roadmap-loop-followups.test.mjs`) | the held action · `sessionDecide` · roadmap-loop | the fixture actions carry a new-form `sessionTitle`; the expected `h.sessionTitle` is it with `💤`; in the third test the name ends "is titled with the waiting mark ..." and the gate and claimed cases keep their own title |
 | E-9 | the test reading ADR 0013 decision 4 and its Notes (`roadmap-loop-followups.test.mjs`, after `const keys = Object.keys(stateOf(root)).sort();`) | every run-file field is named by decision 4 or a Note · the documents · roadmap-loop | one more Note read, `^Note \(session-titles-show-stage, \d{4}-\d{2}-\d{2}\): .*?adds the field (.*?) to each roadmap's run file, and removes none\.$`, its fields joined to `added`; it needs ADR 0013's Note of D-12 in the same phase (task 2.7) |
 | E-10 | `followups ADR 0014: the documents follow` (`roadmap-loop-followups.test.mjs`) | ADR 0014 and the flow page follow · the documents · roadmap-loop | none: it stays green (the six icons stay in ADR 0014, the paragraph keeps its bold start); listed because D-12 edits both files |
-| E-11 | `conductor AC-?` tests at `printed.sessionTitle` undefined (lines near 566, 578, 580, 657 of `roadmap-loop-conductor.test.mjs`) and `upfront AC-8 helper-next: the roadmap of the main checkout ...`, `upfront AC-9 helper-next: a stage that is no gate ...` (`roadmap-loop-followups.test.mjs`) | a tick's session gets no title · `helperEnd`, `helperNext` · roadmap-loop | none: they must stay green, pinning that a session that is not the item's gets none (D-9) |
+| E-11 | `conductor AC-?` tests at `printed.sessionTitle` undefined (of `roadmap-loop-conductor.test.mjs`) and `upfront AC-8 helper-next: the roadmap of the main checkout ...`, `upfront AC-9 helper-next: a stage that is no gate ...` (`roadmap-loop-followups.test.mjs`) | a tick's session gets no title · `helperEnd`, `helperNext` · roadmap-loop | none: they must stay green, pinning that a session that is not the item's gets none (D-9) |
 | E-12 | `change-loop replies: no internal term in either language` (`change-loop-next.test.mjs`) | every message renders, is translated and names no internal term · `MESSAGES` · change-loop | none: the seven keys of D-3 pass it as they are |
 
 Review round 1 (searched by `reply`, `owner-wait`, `request --change`, `devkit-end:` and the exact `stdout` of each,
@@ -687,8 +687,8 @@ helpers of D-13 and D-15 and the export of D-14 in `change-loop.mjs`, then `road
   `plugins/openspec/hooks/roadmap-loop.mjs` (its imports, `LOCK`, `updateRun` as a wrapper of `writeRun`,
   `endTitleForItem`, `replyCmd`, `ownerWaitCmd`, `requestCmd`, `conductCmd`), `plugins/openspec/skills/devkit/SKILL.md` (S-1, S-2), and the test files
   `roadmap-loop-sessions.test.mjs`, `delivery-train-boarding.test.mjs`, `change-loop-remote-state-budget.test.mjs`,
-  `change-loop-declared-ends.test.mjs`. No file is created or moved: `scripts/test-map.json` is not edited (each
-  of the four test files is already in it).
+  `change-loop-declared-ends.test.mjs` and `change-loop-next.test.mjs` (only the folder two tests run from, E-15).
+  No file is created or moved: `scripts/test-map.json` is not edited (each of the five test files is already in it).
 - Estimate: optimistic 7 h, likely 10.5 h, pessimistic 16 h.
 
 | Component | Hours | Type | Risk |

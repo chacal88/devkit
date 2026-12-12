@@ -57,7 +57,8 @@ machine label would need one); `openspec/config.yaml`'s ADR line is not edited.
 - AC-8 `state-title-unchanged` — `state.title`, the board, the state command and the panel keep their current form.
 
 Proven on this branch: AC-1 to AC-5 and AC-8 by tests; AC-6 by the skill's prose test and three real
-runs in the app (a session renaming itself; the tool absent; the title of an end it declares, R4); AC-7 by tests and one real run of a
+runs (a session renaming itself and the title of an end it declares, R4, both in the app; the tool absent, in
+a `claude -p` session); AC-7 by tests and one real run of a
 `rename` action on a `local_...` session id. Proven only by the next roadmap round's real use: an item
 session renaming itself through `helper-next`, and the run's session renaming an item session that
 sat idle while a train merged its change or its archive landed.
