@@ -13,7 +13,7 @@
 | 4 | A plan check pinned a record's draft status that the approval changes | process-friction | doc-update | project |
 | 5 | `record-approval` cuts the owner's words | tooling | followup | project |
 
-Answers: the coordinator's on 2026-12-12, under the retro delegation of `openspec/standing-answers.md`. Before the last proposal was written, the roadmap files of `origin/main` and the open pull requests held no line on the cut words.
+Answers: the coordinator's on 2026-12-12, under the retro delegation of `openspec/standing-answers.md`. The last proposal (the cut approval words) is covered by the line `approval-words-cut` of `openspec/roadmaps/coordinator.md`, which the archive of `overlap-mediator-adr` writes.
 
 ## Proposed updates
 
@@ -49,5 +49,4 @@ State which status a plan check expects of a record the change lists.
 A line for the cut approval words.
 - before: (no line)
 + after: `- [ ] record-approval-full-words (after: guard-failure-blocks-or-opens) — declared by the retro of guard-failure-blocks-or-opens (2026-12-12): change-loop.mjs record-approval writes only the start of the owner's words into approval.md, so a long quoted question loses the answer that follows it; keep the words whole, or refuse words over the limit and say the limit, with a test.`
-- Answer: approved
-- Applied: yes
+- Answer: rejected: a duplicate; the retro of `overlap-mediator-adr` writes the line `approval-words-cut` for the same defect in `openspec/roadmaps/coordinator.md`, in its own archive
