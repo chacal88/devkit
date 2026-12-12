@@ -39,7 +39,7 @@ decide as before.
 - **THEN** the hook exits 2 with the state `unassigned`
 
 ### Requirement: The merges the release rule leaves alone
-The release rule SHALL NOT refuse: a segment that holds `--disable-auto`; a pull request whose head is `train/<n>`; one whose head changes no `openspec/changes/<id>/` that holds `release.md` at the head (an archive pull request among them); one whose base is the two-PR model's `devkit.delivery.test_branch`; any merge in a project that names no `devkit.release_tag` or did not opt in. In none of these does it read GitHub, except to learn a pull request's head or base.
+The release rule SHALL NOT refuse: a command with `--disable-auto` among its own words; a pull request whose head is `train/<n>`; one whose head changes no `openspec/changes/<id>/` that holds `release.md` at the head, as an archive's does not; one whose base is the two-PR model's `devkit.delivery.test_branch`; any merge of a project not opted in or with no `devkit.release_tag`. In none of these does it read GitHub, except to learn a pull request's head or base.
 
 #### Scenario: Turning auto-merge off
 - **WHEN** the session runs `gh pr merge 7 --disable-auto` on a pull request whose release is unassigned
@@ -68,6 +68,19 @@ The release rule SHALL NOT refuse: a segment that holds `--disable-auto`; a pull
 #### Scenario: The admin merge
 - **WHEN** the session runs `gh pr merge 7 --admin`
 - **THEN** the hook refuses it with the destructive-git reason it gave before, and no `gh` call is made
+
+### Requirement: The release rule reads only the words of the merge command
+The release rule SHALL take the selector and the options from the words of the `gh pr merge` command itself. A
+redirection and its target, a pipe and what follows it, a comment and a command substitution SHALL NOT be its
+selector, and a `--disable-auto` written there SHALL NOT count.
+
+#### Scenario: Shell syntax is not the pull request's name
+- **WHEN** no pull request is named and the command carries `2>&1`, `| tail`, `> file`, `# note` or a `$( )` option value
+- **THEN** the current branch's pull request is judged, and an assigned and current release passes
+
+#### Scenario: A disable flag that is not the command's own
+- **WHEN** `--disable-auto` is written after a pipe or in a comment of a `gh pr merge --auto` on a pull request whose release is unassigned
+- **THEN** the command is refused
 
 ### Requirement: A merge named from any checkout is judged by the pull request's head
 The release rule SHALL judge the pull request that `gh pr merge` names (by number, URL or branch, or the
