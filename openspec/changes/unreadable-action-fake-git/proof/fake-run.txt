@@ -1,3 +1,4 @@
+# load average read by uptime just before the lone runs: 7.24 7.46 6.67
 # H-3 on the fake git (DEVKIT_SUITE_GIT unset). Command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-named.test.mjs --test-name-pattern="action cannot be read" --concurrency=3 ; exit 0
 ✔ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (1340.19475ms)
 ℹ tests 1

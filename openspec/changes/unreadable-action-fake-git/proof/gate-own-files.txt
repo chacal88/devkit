@@ -1,3 +1,4 @@
+# load average read by uptime just before the gate run: 11.66 8.59 7.14
 nested run root: TMPDIR /private/var/tmp/ds takes 19 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
 selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/roadmap-named.test.mjs
 selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/roadmap-named.test.mjs

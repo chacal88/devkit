@@ -1,3 +1,4 @@
+# load average read by uptime just before the lone runs: 7.24 7.46 6.67
 # H-4 scratch mutation on the fake git, lines extracted; exit 1
 # Removed for the run: unlinkSync(join(root, 'openspec/changes/a1/.openspec.yaml')); and the mkdirSync(...) line after it; restored by Edit afterwards
 ℹ tests 1
