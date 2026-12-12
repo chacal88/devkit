@@ -112,7 +112,7 @@ line), never the raw log; `grep -n /home/ <file>` finds nothing in it before it 
 - [x] 1.2 Make H-1 in `plugins/openspec/hooks/run-file.mjs` and H-2 in `plugins/openspec/hooks/roadmap-loop.mjs`; check: `grep -n "^export const sessionOfItem" plugins/openspec/hooks/run-file.mjs` finds one line, `grep -oE "running\.(next-tick|item-session|item-no-session)" plugins/openspec/hooks/roadmap-loop.mjs | sort -u | wc -l` prints 3, and `git diff origin/main -- plugins/openspec/hooks/run-file.mjs` changes that one line only (AC-1, AC-2, AC-3)
 - [x] 1.3 Make H-3 in `plugins/openspec/hooks/change-loop.mjs`; check: `git diff --numstat origin/main -- plugins/openspec/hooks/change-loop.mjs` counts 4 added lines and 0 deleted, the red runs of 1.1 now exit 0 with T1 to T4 green and the status test green, and `grep -rn "next tick of the run" plugins --include=*.test.mjs` finds exactly one line, the T4 literal of this change in `roadmap-loop-sessions.test.mjs` (no new test's name holds the text) (AC-1, AC-2, AC-3)
 - [x] 1.4 Make H-4 in `docs/openspec-flow.md` and check names, descriptions, links and language; check: `grep -c "goes on in its own session" docs/openspec-flow.md` prints 1, `git diff --numstat origin/main -- docs/openspec-flow.md` counts 1 added line and 1 deleted, and `python3 scripts/check.py` exits 0 (AC-1, AC-2)
-- [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct` green; its `selected` lines, `suite:` line and exit line saved in `proof/own-files-direct.txt`; covers AC-1, AC-2, AC-3
+- [x] 1.5 Gate: `node scripts/test-suite.mjs --own-files --direct` green; its `selected` lines, `suite:` line and exit line saved in `proof/own-files-direct.txt`; covers AC-1, AC-2, AC-3
 
 ## 2. Validation (the evidence gate)
 
