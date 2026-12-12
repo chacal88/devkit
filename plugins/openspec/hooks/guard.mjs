@@ -44,7 +44,9 @@
 // Only in projects whose openspec/config.yaml selects the devkit or devkit-lite
 // schema (ADR 0004). Anywhere else session, edit and bash print nothing and
 // block nothing, destructive git included, even when the plugin is loaded at
-// user scope. `ci` does not depend on it.
+// user scope. `ci` does not depend on it. A crash of `bash` itself exits 2
+// unless the session's project clearly did not opt in
+// (docs/adr/0058-guard-bash-crash-fails-closed.md).
 //
 // Active change: $DEVKIT_CHANGE, else the change whose name the git branch
 // ends with (or contains), else the only open change. No open change means
@@ -2473,6 +2475,17 @@ async function ci() {
   process.exitCode = r.code;
 }
 
+// The exit code of a crash of `bash` (docs/adr/0058-guard-bash-crash-fails-closed.md): 2, which blocks the command, in a session's project
+// that opted in or where that cannot be told; 1 where it clearly did not. It never throws.
+function bashCrashExit(input) {
+  try {
+    const root = findRoot(input?.cwd);
+    return root && optedIn(root) ? 2 : 1;
+  } catch {
+    return 2;
+  }
+}
+
 // Run a mode only when executed directly, so other scripts can import the
 // helpers above without inheriting the dispatch (or DEVKIT_BYPASS's exit 0).
 // Symlinked paths (plugin caches) are resolved before comparing.
@@ -2486,10 +2499,13 @@ if (isMain()) {
   if (mode === 'ci') ci().then(() => process.exit(process.exitCode || 0));
   else if (process.env.DEVKIT_BYPASS === '1') process.exit(0);
   else if (mode === 'edit') guardEdit(readStdin());
-  else if (mode === 'bash') Promise.resolve()
-    .then(() => guardBash(readStdin()))
-    .then(() => process.exit(process.exitCode || 0))
-    .catch((err) => { process.stderr.write(`devkit guard: ${err?.message ?? err}\n`); process.exit(1); });
+  else if (mode === 'bash') {
+    const input = readStdin();
+    Promise.resolve()
+      .then(() => guardBash(input))
+      .then(() => process.exit(process.exitCode || 0))
+      .catch((err) => { process.stderr.write(`devkit guard: ${err?.message ?? err}\n`); process.exit(bashCrashExit(input)); });
+  }
   else if (mode === 'session') session(readStdin());
   else if (mode === 'ask') ask(readStdin());
   else if (Object.hasOwn(LOCKS, mode)) lock(mode, readStdin());
