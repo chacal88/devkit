@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=1 commit=321c15036e185c0b1fd4eab4988e548c85d902f0 -->
+<!-- devkit-stage tasks result=passed attempt=2 commit=04750d072a507a8460c57aa4d108b4f0e8641ed9 -->
 # Tasks
 
 Change: `rewrite-citations-wrapped-adr` · Date: 2026-12-12 · Owner: the coordinator, as the owner's delegate · PRD / tech spec: n/a
@@ -12,7 +12,8 @@ here, and a tick does not make the approval stale, while any other edit of a pla
 Work only in the change's own worktree, on branch `rewrite-citations-wrapped-adr`. The only files edited outside
 `openspec/changes/rewrite-citations-wrapped-adr/` are `plugins/openspec/hooks/deliver-check.mjs`,
 `plugins/openspec/hooks/release-merge.mjs`, `plugins/openspec/hooks/release-note.test.mjs` and
-`plugins/openspec/hooks/delivery-train-after-citations.test.mjs`. No canonical spec, ADR, doc,
+`plugins/openspec/hooks/delivery-train-after-citations.test.mjs`, and, in section 2 (review round 1),
+`plugins/openspec/hooks/unnumbered-adr-citations.test.mjs`. No canonical spec, ADR, doc,
 `scripts/test-map.json` or `scripts/git-fake.mjs` is edited. No task bumps a version, edits a `CHANGELOG.md` line
 or a CI pin, or writes an ADR: `release.md` carries the release. A task marked `Conductor:` is the conducting
 session's; the implementer gets only the unmarked ones, writes no proof, runs no test file and commits nothing;
@@ -21,7 +22,8 @@ every check of an unmarked task reads the working tree (`git status --short`, `g
 ## Test table
 
 One row per variant of each acceptance criterion. T1 to T14 and P are the tests of H-2; "red" means red on the
-base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
+base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14). T15 to T20 and U1 are the tests
+of H-7 (review round 1, section 2); there "red" means red before the code tasks of section 2 (run 2.4).
 
 | AC | Variant | Covered by |
 |---|---|---|
@@ -49,14 +51,21 @@ base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
 | AC-4 | a wrapped citation not landed is refused: on two lines the branch adds to a file the base holds (the sibling's added lines) | T9 (asserts it) |
 | AC-4 | no citation across two hunks or a blank line of added lines | T10, green on the base; M3 and M1 turn it red |
 | AC-5 | a numbered head that still holds a wrapped citation reads as still cited (`hand`, naming the record) | T11, red; M6 turns it red |
+| AC-5 | a bracketed slug with no `ADR` before it is no citation still standing (`assigned`) | T16 (round 1), green before section 2's code (a guard of round 0's code); M9 turns it red |
+| AC-3 | stales no evidence when two records share the number and the cited one sorts second (the shared-number match keeps the separator) | T15 (round 1), green before section 2's code; M8 turns it red |
+| AC-3 | the join check's landed filter reads a changed line with the line before it (a wrapped landed citation left standing beside a numbered one) | T17 (round 1), green before section 2's code; M10 turns it red |
+| AC-2 | a test pinning only the slug form of a document whose only citation is wrapped is listed by the unnumbered-citation scanner | U1 (round 1), red before task 2.6; M13 turns it red |
+| AC-4 | the note's title ending in the word `ADR` and its body starting with a bracketed slug are no citation (the boundary of the title and the body) | T18 (round 1), red before task 2.5's code; M12 turns it red |
+| AC-4 | a wrapped citation inside the note's body is still read (refused while not landed) | T19 (round 1), green before section 2's code (a guard of the other side of the same condition) |
+| AC-4 | the declared limit: a wrapped citation of another change's ADR of which the branch adds one line is neither refused (not landed) nor numbered (landed), while the change's own ADR in the same edit is numbered | T20 (round 1, three roots; one test asserts each of the three), green before section 2's code: it pins the limit |
 
 | AC | Tasks |
 |---|---|
-| AC-1 | 1.2, 1.5, 1.6, 1.8, 1.10 |
-| AC-2 | 1.2, 1.5, 1.7, 1.8, 1.10, 1.14 |
-| AC-3 | 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.14 |
-| AC-4 | 1.1, 1.2, 1.5, 1.6, 1.8, 1.9, 1.10, 1.14 |
-| AC-5 | 1.2, 1.5, 1.6, 1.8, 1.10, 1.14 |
+| AC-1 | 1.2, 1.5, 1.6, 1.8, 1.10, 2.1, 2.8 |
+| AC-2 | 1.2, 1.5, 1.7, 1.8, 1.10, 1.14, 2.3, 2.4, 2.6, 2.7, 2.8, 2.11 |
+| AC-3 | 1.2, 1.3, 1.5, 1.6, 1.7, 1.8, 1.9, 1.10, 1.14, 2.1, 2.2, 2.7, 2.8, 2.11 |
+| AC-4 | 1.1, 1.2, 1.5, 1.6, 1.8, 1.9, 1.10, 1.14, 2.1, 2.4, 2.5, 2.7, 2.8, 2.11 |
+| AC-5 | 1.2, 1.5, 1.6, 1.8, 1.10, 1.14, 2.1, 2.7, 2.8, 2.11 |
 
 ## The how
 
@@ -185,13 +194,79 @@ base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
   implementer's tasks, the conductor's runs as measured. Assumption: the sibling's `citationsOf` reads the added
   lines through `addedLinesOf` (its branch head `5271052c`); where it does not, H-1's two sibling items change.
 
+- H-7 Review round 1 (the fix; `review.md`, round 1). The code:
+  - `deliver-check.mjs`, `releaseStateAt`: the `noteText` handed to `citationsOf` becomes
+    `${note.title ?? ''}\n\n${note.body ?? ''}` (a blank line, as `release.md` holds them), so the end of the title
+    and the start of the body are never one wrapped citation; a citation inside the body (wrapped or not) or the
+    title is read as before. Nothing else in the file changes.
+  - `unnumbered-adr-citations.test.mjs`, `slugOnlyCitations`: the document filter's
+    `(textOf(root, path) ?? '').includes(`ADR [${slug}]`)` becomes `adrCitationRe(slug).test(textOf(root, path) ?? '')`,
+    `adrCitationRe` added to the file's import from `./deliver-check.mjs`; its header comment names the wrapped form.
+  - Not changed (decision B of the coordinator): which lines `citationsOf` reads. The limit is stated in the spec
+    delta (its requirement and the scenario "A wrapped citation of which the branch adds one line"), in
+    `proposal.md` (AC-4 and the declared limit) and `release.md`, and T20 pins it. `diff.interHunkContext` is not
+    that limit: with it set, `git diff -U0` fuses near hunks and prints the context lines between them, which
+    `addedLinesOf` drops without an empty line, so an added line ending in the word and a later added line
+    starting with a bracketed slug read as one citation: a false refusal (and a slug added to the rewrite's list,
+    whose whole-file rewrite then finds no citation), not an unread half. It is not fixed here and not named in
+    the delta (reported to the coordinator).
+  The tests (each with a header comment naming its invariant, layer and suite, as its neighbours do; names start
+  `rewrite-citations-wrapped-adr review-1`):
+  - `release-note.test.mjs`, appended at the end of the file (layer: the step through `assignIn`, `releaseState`
+    and `releaseOnlyEdit`; suite: this file):
+    - T15 `... AC-3 shared number: after a merge by hand that gives two records one number, the step's renumbering of a wrapped citation of the record that sorts second stales no evidence`:
+      `realGit(t)`; `noteRepo({ extra: { 'docs/z.md': 'Read the rule (ADR\n[feat]).\n' } })`, `assignIn`, then
+      `baseReleases(root, { 'docs/adr/0002-alpha.md': '# ADR 0002: alpha\n' })` (`alpha` sorts before `feat`, so
+      the number mask reads `0002` as `alpha` first and only the shared-number match can read it as `feat`; with
+      the cited record first the assertion passes with the defect), `mergeByHand(root)`, `held = headOf(root)`,
+      `assignIn` again: exit 0, `docs/z.md` `'Read the rule (ADR\n0003).\n'`, and
+      `D.releaseOnlyEdit(root, held, headOf(root), 'docs/z.md')` is true.
+    - T16 `... AC-5 state: a bracketed slug with no ADR before it is no citation still standing`:
+      `noteRepo({ extra: { 'docs/z.md': 'See [feat] notes.\n' } })`, `stepCommit(root)`;
+      `[stateOf(root).kind, stateOf(root).paths]` deep-equals `['assigned', []]`.
+    - T18 `... AC-4 note: a title ending in the word ADR and a body starting with a bracketed slug are no citation`:
+      `noteRepo({ note: note('packs:', '- devkit-openspec: minor', '', '## the rule of the ADR', '', '[core] is the pack it changes.') })`
+      (no `docs/adr/<NNNN>-core.md` anywhere): `assignIn` exits 0.
+    - T19 `... AC-4 note (guard): a wrapped citation inside the note's body is still read`: the body
+      `'Amends ADR\n[other].'` under the title `the rule`: `assignIn` exits 2 and `out.error` matches
+      `/^ADR \[other\] is cited but has not landed on main; it lands with its own change/`.
+    - T20 `... AC-4 limit: a wrapped citation of which the branch adds one line is read only for the change's own ADR`:
+      three roots, each with the base's `docs/y.md` `'Amends ADR\nTBD.\n'` (`files: { ...releaseLayout(), 'docs/y.md': ... }`)
+      and the branch's `'Amends ADR\n[<slug>].\n'`: root E, `other` not landed: exit 0, `docs/y.md` as the branch
+      wrote it; root F, `other` numbered `0002` on the base by `baseReleases`: exit 0, `docs/y.md` still
+      `'Amends ADR\n[other].\n'`; root G, the change's own `feat`: exit 0, `docs/y.md` `'Amends ADR\n0002.\n'`.
+      Its header comment says it pins the declared limit, so a change that reads the neighbouring line edits it
+      on purpose.
+  - `delivery-train-after-citations.test.mjs`, after T13 (layer: `citationLinesNumbered`, pure; suite: this file):
+    - T17 `... AC-3 join check: a wrapped landed citation left standing beside a numbered one passes`:
+      `deliver.citationLinesNumbered('ADR\n[beta] and ADR [gamma].\n', 'ADR\n[beta] and ADR 0013.\n', 'docs/x.md', [ALPHA], ['alpha'], [BETA, { number: '0013', slug: 'gamma' }])`
+      is true (the landed filter must see the line before, or it keeps `beta` and refuses).
+  - `release-note.test.mjs`, P (the one-builder pin): it also counts the shared prefix `(?<![A-Za-z0-9])ADR`
+    across the hooks and expects `['deliver-check.mjs']`, so an inline copy of the former one-line pattern in
+    another hook fails it. Invariant, layer and suite as H-2 states for P.
+  - `unnumbered-adr-citations.test.mjs`, after its test T10 (layer: the text of the test files and documents;
+    suite: this file): U1 `unnumbered-adr-citation-tests rewrite-citations-wrapped-adr review-1 (AC-2) a test naming a document whose only citation is wrapped and holding only the slug form is listed`:
+    a `tree` whose PAGE is `'# Page\n\nAs ADR\n[' + SLUG + '] decides.\n'` (its only citation wrapped) and whose
+    TEST_FILE is T1's `reader` with T1's slug-only pin; `slugOnlyCitations(root)` deep-equals
+    `[{ test: TEST_FILE, slug: SLUG, document: PAGE }]`.
+- H-8 Review round 1 runs and mutations, under H-4. THE THREE is THE TWO and
+  `plugins/openspec/hooks/unnumbered-adr-citations.test.mjs`. Mutations (each a scratch edit, its file's
+  `sha256sum` recorded before and checked equal after the restore): M8 `sharedNumberMatch` writes `ADR \u0001`
+  in place of `ADR${sep}\u0001`: red T15. M9 `citedAt` returns `hits.status === 0` with no text test: red T16.
+  M10 the landed filter reads `rewriteCitations(now[i], r.slug, r.number, path) === now[i]`: red T17. M11 a line
+  holding `(?<![A-Za-z0-9])ADR ` added to `release-merge.mjs`: red P. M12 `releaseStateAt` joins the title and
+  the body with one `\n`: red T18 (T19 stays green). M13 the scanner's document filter back to the one-line
+  `includes`: red U1. Estimate for section 2: 2 h likely (1 optimistic, 3 pessimistic) for the implementer's
+  tasks; the conductor's runs as measured. Risk: the merge of 2.7 moves a function of H-7 (LOW × LOW): it is
+  re-read before the gate.
+
 ## 1. The wrapped citation
 
 - [x] 1.1 Conductor: once `origin/main` holds the merge of `train-citation-scan-added-lines`, `git fetch origin main` and merge `origin/main` (before the plan approval when it has landed by then, else before task 1.2). Check: `grep -c "^function addedLinesOf" plugins/openspec/hooks/deliver-check.mjs` prints `1`, `citationsOf` reads `addedLinesOf`, and `git grep -nE '[A-Za-z0-9]ADR \[' -- . ':(exclude)openspec/changes' ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*-fixtures.*' ':(exclude,glob)**/test/**' ':(exclude,glob)**/tests/**'` prints nothing (AC-4).
 - [x] 1.2 Add T1 to T4 and T14 of H-2 after the test `release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token, global, and escapes the number` of `plugins/openspec/hooks/release-note.test.mjs`, and T5 to T11 at the end of the file, each with its header comment. Check: `node --check plugins/openspec/hooks/release-note.test.mjs` exits 0 and `git diff origin/main -- plugins/openspec/hooks/release-note.test.mjs` removes only the line of task 1.3 (AC-1, AC-2, AC-3, AC-4, AC-5).
 - [x] 1.3 Change P of H-2 in `plugins/openspec/hooks/release-note.test.mjs`: its literal only, with a comment naming its invariant, layer and suite. Check: `grep -cF "const lookbehind = '(?<![A-Za-z0-9])ADR(';" plugins/openspec/hooks/release-note.test.mjs` prints `1` (AC-1).
 - [x] 1.4 Add T12 and T13 of H-2 after the test at line 206 of `plugins/openspec/hooks/delivery-train-after-citations.test.mjs`. Check: `node --check` on the file exits 0 and the deleted column of `git diff --numstat origin/main -- plugins/openspec/hooks/delivery-train-after-citations.test.mjs` is `0` (AC-3).
-- [x] 1.5 Conductor: the red run, `node scripts/test-suite.mjs` THE TWO (H-4) with the tests of 1.2 to 1.4 and the base's code: the tests that fail are exactly T1, T2, T3, T4, T5, T6, both cases of T7, T8, T9, T11, T12, T14 and P, by their names, and every other test of THE TWO passes; saved as `proof/red-new-tests.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the failing names (AC-1, AC-2, AC-3, AC-4, AC-5).
+- [x] 1.5 Conductor: the red run, `node scripts/test-suite.mjs` THE TWO (H-4) with the tests of 1.2 to 1.4 and the base's code: the tests that fail are exactly T1, T3, T4, T5, T6, both cases of T7, T8, T9, T11, T12, T14 and P, by their names, and every other test of THE TWO passes; saved as `proof/red-new-tests.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the failing names (AC-1, AC-2, AC-3, AC-4, AC-5).
 - [x] 1.6 Edit `plugins/openspec/hooks/deliver-check.mjs` as H-1 states: `ADR_WORD`, `adrNumberRe`, `adrCitationRe`, `rewriteCitations`, `maskNumbers`, `sharedNumberMatch`, `citationLinesNumbered`, `citedAt`, `addedLinesOf`, `citationsOf` and their comments; nothing else in the file. Check: `node --check plugins/openspec/hooks/deliver-check.mjs` exits 0 and `grep -cF '(?<![A-Za-z0-9])ADR' plugins/openspec/hooks/deliver-check.mjs` prints `1` (the `ADR_WORD` line; no comment repeats it) (AC-1, AC-3, AC-4, AC-5).
 - [x] 1.7 Edit `plugins/openspec/hooks/release-merge.mjs` as H-1 states: `givenBackBySpan` and, in `numberRelease`, the two pattern lists and the own-folder loop; nothing else. Check: `node --check plugins/openspec/hooks/release-merge.mjs` exits 0 and `grep -cF 'ADR [${slug}]' plugins/openspec/hooks/release-merge.mjs` prints `0` (the two pattern lists and the give-back no longer write the one-line form) (AC-2, AC-3, AC-4).
 - [x] 1.8 Conductor: the green run, `node scripts/test-suite.mjs` THE TWO (H-4): 0 fail, T1 to T14 and P among the passing; saved as `proof/green-two-files.txt` (AC-1, AC-2, AC-3, AC-4, AC-5).
@@ -203,6 +278,22 @@ base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
 - [x] 1.14 Gate: `node scripts/test-suite.mjs --own-files` green under H-4, the evidence gate, after the merge of 1.13; saved as `proof/gate-own-files.txt`; its own `pass` row in `evidence.md` with its `selected` lines and its `suite:` line (AC-2, AC-3, AC-4, AC-5).
 - [x] 1.15 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
 - [x] 1.16 Gate: `npx --no-install openspec validate rewrite-citations-wrapped-adr --type change --strict` green; its own `pass` row in `evidence.md`.
+
+## 2. Review round 1 fixes
+
+- [ ] 2.1 Add T15, T16, T18, T19 and T20 of H-7 at the end of `plugins/openspec/hooks/release-note.test.mjs`, and extend P as H-7 states, each with its header comment. Check: `node --check plugins/openspec/hooks/release-note.test.mjs` exits 0, `grep -c "^test('rewrite-citations-wrapped-adr review-1" plugins/openspec/hooks/release-note.test.mjs` prints `5`, and `git diff --numstat -- plugins/openspec/hooks/release-note.test.mjs` deletes no line but in P (AC-1, AC-3, AC-4, AC-5).
+- [ ] 2.2 Add T17 of H-7 after T13 in `plugins/openspec/hooks/delivery-train-after-citations.test.mjs`. Check: `node --check` on the file exits 0 and the deleted column of its `git diff --numstat origin/main` is `0` (AC-3).
+- [ ] 2.3 Add U1 of H-7 after the test T10 of `plugins/openspec/hooks/unnumbered-adr-citations.test.mjs`, the filter not yet changed. Check: `node --check` on the file exits 0 (AC-2).
+- [ ] 2.4 Conductor: the red run, `node scripts/test-suite.mjs` THE THREE (H-4, H-8) with the tests of 2.1 to 2.3 and the code of section 1: the tests that fail are exactly T18 and U1, by their names, and every other test of THE THREE passes; saved as `proof/red-review-1.txt`; its `evidence.md` row reads "pass: red as the plan expects" with the failing names (AC-2, AC-4).
+- [ ] 2.5 Edit `releaseStateAt` in `plugins/openspec/hooks/deliver-check.mjs` as H-7 states (the join of the note's title and body); nothing else in the file. Check: `node --check plugins/openspec/hooks/deliver-check.mjs` exits 0 and `git diff --numstat -- plugins/openspec/hooks/deliver-check.mjs` (the working tree against section 1's committed text) prints `1`, `1` and the path, the line in `releaseStateAt` (AC-4).
+- [ ] 2.6 Edit `slugOnlyCitations` and the import of `plugins/openspec/hooks/unnumbered-adr-citations.test.mjs` as H-7 states. Check: `grep -c "adrCitationRe(slug).test(" plugins/openspec/hooks/unnumbered-adr-citations.test.mjs` prints `1` and `grep -c "includes(.ADR \[" plugins/openspec/hooks/unnumbered-adr-citations.test.mjs` prints `0` (AC-2).
+- [ ] 2.7 Conductor: after tasks 2.1 to 2.6 and before the gate, merge `origin/main` at `719ab3d5`, once (no other fetch); after the merge, tasks 1.11 (the file list now holding `unnumbered-adr-citations.test.mjs` too) and 1.12 print as before, appended to their proof files, and a function of H-1 or H-7 that the merge moved is re-read before the gate (AC-2, AC-3, AC-4, AC-5).
+- [ ] 2.8 Conductor: the green run, `node scripts/test-suite.mjs` THE THREE (H-4, H-8), the touched test files alone, with no slot while the load is under 6 (as the coordinator set for single-file runs): 0 fail, T15 to T20, U1 and P among the passing; saved as `proof/green-review-1.txt` (AC-1, AC-2, AC-3, AC-4, AC-5).
+- [ ] 2.9 Conductor: the mutations M8 to M13 of H-8, each run with `node scripts/test-suite.mjs --test-name-pattern=<the expected red tests' names>` on their file (H-4): each turns red exactly the tests H-8 names; after each restore the `sha256sum` equals the recorded one; saved as `proof/mutation-review-1.txt` (AC-2, AC-3, AC-4, AC-5).
+- [ ] 2.10 Conductor: ask the coordinator for the slot, then run the gate of 2.11; the slot's answer and the load are the first lines of its proof file.
+- [ ] 2.11 Gate: `node scripts/test-suite.mjs --own-files` green under H-4, after the merge of 2.7, once; saved as `proof/gate-own-files-review-1.txt`; its own new `pass` row in `evidence.md` with its `selected` lines and its `suite:` line (AC-2, AC-3, AC-4, AC-5).
+- [ ] 2.12 Gate: `python3 scripts/check.py` green; its own new `pass` row in `evidence.md`.
+- [ ] 2.13 Gate: `npx --no-install openspec validate rewrite-citations-wrapped-adr --type change --strict` green; its own new `pass` row in `evidence.md`, which also carries the revised AC-4 text.
 
 ## Workflow follow-up
 

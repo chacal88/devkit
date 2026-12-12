@@ -1,15 +1,14 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=321c15036e185c0b1fd4eab4988e548c85d902f0 -->
+<!-- devkit-stage specs result=passed attempt=2 commit=04750d072a507a8460c57aa4d108b4f0e8641ed9 -->
 # Spec Delta
 
 ## ADDED Requirements
 
 ### Requirement: A citation that wraps after the word ADR is read as one citation
-A citation SHALL also be read when it wraps after the word `ADR`: the word, spaces or tabs, one
-line break, spaces or tabs and at most one prefix `//`, `#`, `*` or `>` with its spaces, then the
-bracketed slug. A blank line between the two parts SHALL be no citation. Every reader of the
-one-line form SHALL read the wrapped form, and the numbering SHALL write the number in place of
-the bracketed slug, keeping the break, the indentation and the prefix.
-`ADR` after a letter or digit is no citation.
+A citation that wraps after the word `ADR` SHALL be read as the one-line form: the word, spaces
+or tabs, one line break, spaces or tabs and at most one prefix `//`, `#`, `*` or `>`, then the
+bracketed slug. A blank line between the two parts is no citation, nor is `ADR` after a letter or
+digit. The number SHALL replace the slug, keeping the break, indentation and prefix. A citation
+of another change's ADR SHALL count only when the branch adds both of its lines.
 
 #### Scenario: A wrapped citation in a document
 - **WHEN** the base's highest ADR is `0026` and `docs/x.md`, holding no other citation of `feat`, ends a line with `(see ADR` and starts the next with `[feat]).`
@@ -30,6 +29,10 @@ the bracketed slug, keeping the break, the indentation and the prefix.
 #### Scenario: A wrapped citation of an ADR not landed
 - **WHEN** the branch adds two lines to `docs/y.md`, the first ending with `Amends ADR` and the second starting with `[other].`, and the base has no `docs/adr/<NNNN>-other.md`
 - **THEN** the step refuses naming `other`, as for the one-line form, and nothing changes
+
+#### Scenario: A wrapped citation of which the branch adds one line
+- **WHEN** the base's `docs/y.md` ends a line with `Amends ADR` and holds `TBD.` on the next, and the branch changes `TBD.` to `[other].`
+- **THEN** the step does not refuse the change for `other` while `other` has not landed, and leaves that citation as written once it has; the same edit citing the change's own `feat` is numbered, because the rewrite reads whole files
 
 #### Scenario: A wrapped citation still standing
 - **WHEN** a head holds `docs/adr/0027-feat.md` with the release written and `docs/z.md` still holds a wrapped citation of `feat`
