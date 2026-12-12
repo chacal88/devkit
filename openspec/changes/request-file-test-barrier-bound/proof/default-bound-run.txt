@@ -1,0 +1,8 @@
+# load: { 2.35 3.47 4.82 }
+# env TMPDIR=/private/tmp/rfb node scripts/test-suite.mjs plugins/openspec/hooks/request-file.test.mjs --test-name-pattern="a barrier child"; scratch edit: ", bound: 500" removed from the new test (default 10 s)
+✔ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (10029.853083ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 10.1s, concurrency 10
+# exit 0
