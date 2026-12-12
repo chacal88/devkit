@@ -82,7 +82,7 @@
 - [ ] stage-marker-missing-reply (after: board-change-outside-roadmaps) — found by board-change-outside-roadmaps' retro (2026-12-07): a stage file that lost its first-line marker reads as a change begun under the previous script; name the stage file whose marker is missing and what to restore, and keep previous-script for a change that really began there.
 
 ## Round 64: follow-ups of check-py-anchor-last-line
-- [ ] check-py-anchor-blank-tail-test (after: check-py-anchor-last-line) — review nit of check-py-anchor-last-line (2026-12-07): add a third edit to the loop of the anchor test in plugins/openspec/hooks/guard.test.mjs, the cut text plus two line breaks, to pin the named problem for an anchor followed only by blank lines.
+- [x] check-py-anchor-blank-tail-test (after: check-py-anchor-last-line) — review nit of check-py-anchor-last-line (2026-12-07): add a third edit to the loop of the anchor test in plugins/openspec/hooks/guard.test.mjs, the cut text plus two line breaks, to pin the named problem for an anchor followed only by blank lines.
 
 ## Round 65: follow-ups of overlap-mediator-adr
 - [ ] test-leaks-git-author (after: overlap-mediator-adr) — found by the coordinator on 2026-12-12 (the owner asked for it): the repository's own local git config held a placeholder author on both machines (`user.name` `proof` on one, `probe` on the other, with example addresses), so commits of real changes, some already on `main`, carry that author; some test or proof run writes `user.name`/`user.email` with `git config` into the real repository instead of its scratch repository; find it, make it write only to the scratch one, and add a check that the suite leaves the real repository's local config untouched.
