@@ -1,0 +1,5 @@
+# node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs at 2eb39109dbcc1f9cba6a2b3576015d1aedd0cb77
+✖ merge-setup-release-note T1 the workflow only on the base gives a noted change assign-release, before any work (AC-1)
+✖ merge-setup-release-note T6 through the collector and the CLI: assign-release, and the stop for a line edited by hand (AC-1, AC-2)
+suite: 1 files, 7 tests, 5 pass, 2 fail, 0.7s, concurrency 3
+# exit 1

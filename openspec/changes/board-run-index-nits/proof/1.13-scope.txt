@@ -1,0 +1,17 @@
+$ git diff --name-only origin/main
+openspec/changes/board-run-index-nits/.openspec.yaml
+openspec/changes/board-run-index-nits/approval.md
+openspec/changes/board-run-index-nits/proposal.md
+openspec/changes/board-run-index-nits/release.md
+openspec/changes/board-run-index-nits/requirements.md
+openspec/changes/board-run-index-nits/tasks.md
+plugins/openspec/hooks/change-loop.mjs
+plugins/openspec/hooks/guard.mjs
+plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/roadmap-named-readers.test.mjs
+$ git status --short
+ M plugins/openspec/hooks/change-loop.mjs
+ M plugins/openspec/hooks/guard.mjs
+ M plugins/openspec/hooks/roadmap-loop.mjs
+ M plugins/openspec/hooks/roadmap-named-readers.test.mjs
+?? openspec/changes/board-run-index-nits/proof/

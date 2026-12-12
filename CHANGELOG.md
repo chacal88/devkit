@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.76.41 — the roadmap board reads each run file once for its state entries
+
+- **devkit-openspec** 0.70.31: the JSON board (`roadmap-loop.mjs status --board`, which the side panel reads) reads the
+  roadmap run files once per roadmap for the state entries of its rows, instead of once more for every change under way
+  and every change no roadmap lists. The rows and their state entries do not change.
+- Repository: tests of `runFileOfChange` with an index for a change on a roadmap line that no run file records, and of
+  a roadmap line with two malformed `after:` entries (the first is the one named); a comment on the run-file fallback
+  of `stateFactsOf` and a shorter header comment on `readRoadmap`.
+
+## 0.76.40 — A session can take the machine's whole-suite or gate slot outside a roadmap run
+
+- **devkit-openspec** 0.70.30: `roadmap-loop.mjs test-run --kind suite|gate -- <command>`, given neither
+  `--change` nor `--train`, takes its slot of the machine's test ledger (`test-slots.mjs`) in any
+  project, whether a roadmap run is conducted on the clone or not, under the ledger's rules: one whole
+  suite at a time, the train first, and the gates up to their cap. The slot is named by the folder of
+  the worktree the call runs in, so a waiting call prints
+  `devkit-test: waiting for a whole-suite slot (<folder>)`. With no conducted run a typed gate counts 2
+  gate slots and the call sets no `DEVKIT_TEST_CONCURRENCY`; inside a conducted run it takes that
+  run's caps. Calls with `--change` or `--train` keep their behaviour, and a plain
+  `node scripts/test-suite.mjs` stays uncapped and unrecorded. A session no longer has to build its
+  own wait on another process before a whole-suite run.
+- Repository: `CONTRIBUTING.md` names
+  `node plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- node scripts/test-suite.mjs`
+  for a whole-suite run and says a `test-run` is not nested inside another; `docs/openspec-flow.md`
+  and the pack's README say a typed call takes a slot outside a run.
+
+## 0.76.39 — A held change's state keeps the time its hold began
+
+- **devkit-openspec** 0.70.29: in a conducted roadmap run, a change held for a place, the load or a dependency
+  no longer shows its state beginning at the last tick. When a tick or the item's own turn claims the
+  change and its drive records the same hold again (the same reason, and for a dependency the same
+  one, with no work handed to the session in between), the hold keeps the time it began, and
+  `state --change <id>`, the board and the panels give that time as `since`. Another hold, another
+  dependency or work handed in between starts a new time. A run file written before this release reads
+  as it did: its hold began at its last record. The hold's own record time, the wake-ups, the text
+  outputs and when a change is claimed do not change.
+
+## 0.76.38 — a change with a release note assigns its release when only the base holds the reviews workflow
+
+- **devkit-openspec** 0.70.28: in `merge` mode with no delivery train, when the reviews workflow
+  (`.github/workflows/devkit-reviews.yml`) is the only fact the merge setup misses at the branch's head
+  and the local `origin/<default branch>` holds it, a change with a release note no longer stops at
+  `stop-merge-setup`: it goes on to its work, its commits and its push, and then gets `assign-release`
+  (with `number`, `base`, `branch` and the `release-merge.mjs --assign` command, as for a branch behind its
+  base) at the place of the update of a branch behind its base, before any wait for checks and before the
+  merge: the release step merges the base, which brings the workflow, instead of the owner merging it by
+  hand. The stop stays, with its reason `the branch must merge origin/<base>, which holds
+  .github/workflows/devkit-reviews.yml`, when the pull request is not open, there is a conflict with the
+  base, or a release row blocks the release (a release that cannot be computed, a release line edited by
+  hand, an ADR cited before it landed). A change with no release note still gets `update-branch`, and the
+  archive phase is unchanged. `deliver-check.mjs` imports no new file.
+- Repository: `docs/openspec-flow.md` states the new case (the preflight table, the merge-mode steps, row
+  N5 and the `assign-release` step row); tests in `deliver-check-merge-mode.test.mjs`.
+
+## 0.76.37 — The unused reader of the roadmaps at a revision is gone
+
+- **devkit-openspec** 0.70.27: `guard.mjs` no longer exports `listRoadmapsAt`, which read the roadmaps at a git revision and
+  had no caller since the old coordination was removed; its three tests leave `roadmap-named.test.mjs`. No behaviour
+  changes: `listRoadmaps` and `readRoadmap` read the roadmaps as before.
+
+## 0.76.36 — a tick leaves a roadmap line whose change cannot be read
+
+- **devkit-openspec** 0.70.26: a roadmap tick, the scheduled task of an earlier run that is still installed or
+  a typed `/devkit roadmap tick` on such a run, no longer claims an open line whose change cannot be
+  read in this clone. It leaves the line with no claim, goes on to the next ready item and says which
+  line it left and why. A roadmap run typed today creates no scheduled task and never ticks: its
+  orders and item sessions are unchanged.
+
 ## 0.76.35 — A stage file that lost its marker is named, not read as the previous script
 
 - **devkit-openspec** 0.70.25: a change that records its flow version and whose first stage file lost its

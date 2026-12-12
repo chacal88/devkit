@@ -1,0 +1,3 @@
+env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs <change-state-since, roadmap-loop-conductor, roadmap-loop-sessions> --test-name-pattern="^hold-since " --concurrency=3
+suite: 3 files, 16 tests, 16 pass, 0 fail, 6.9s, concurrency 3
+exit 0

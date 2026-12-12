@@ -1,0 +1,18 @@
+# grep -nF/-nE over git ls-files '*.test.mjs' '*.test.tsx' '*-fixtures.mjs' 'scripts/*.py' (task 2.3: the terms of task 1.4 plus before any work, byRelease, setupNote, noteAtBaseRepo, walkTo, behindRepo) at 10d8184ce97261564c577993472c5eea7b314264
+Searched on the edited, uncommitted tree. Every file the terms of task 1.4 hit is named by the table of tasks.md, by H-10's
+"Kept behaviour" table or by pinned-search.txt. No hit line was added to those files since pinned-search.txt (git diff from
+2eb39109, the change's own test file aside). No hit in scripts/*.py and none in a *.test.tsx.
+
+| Term | Hit (paths under plugins/openspec/hooks/ unless given whole) | Where it stands |
+|---|---|---|
+| before any work | deliver-check-merge-mode.test.mjs:162 (nextStep row 3a, no release note) | "Kept behaviour", every other setup stop |
+| before any work | deliver-check-merge-mode.test.mjs:421 (merge-setup-at-base T6, no release note) | "Kept behaviour", no note |
+| before any work | this change's folder: tasks.md (the first delivery's T1, D-1 and the revision that supersedes it), evidence.md:29 (the first delivery's AC-1 row), proof/red.txt and proof/mutations.txt (the first delivery's test name) | lines that name the first delivery |
+| byRelease, setupNote | none | |
+| noteAtBaseRepo | none | removed by H-10 |
+| walkTo, behindRepo | deliver-check-merge-mode.test.mjs: their definitions and their calls in T6 and T10 | this change's own tests (H-10), added below the tables here |
+
+Flow page texts, the edited ones included (the work goes on, let the change go on, comes before every row, takes that place,
+at the merge setup row, | N5 |, **Steps**): two hits, both rows of the table of tasks.md (deliver-check-cli.test.mjs:748, row
+N5; refused-commit.test.mjs:698, the opening of the Steps bullet). Both texts are kept on the edited page.
+# exit 0

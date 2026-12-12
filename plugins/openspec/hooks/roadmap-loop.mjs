@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -49,7 +49,7 @@ import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateEntries, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage,
   HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, withLockFile, HELD_TEXT,
-  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
+  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange, sinceOf,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
@@ -722,6 +722,22 @@ export function stageTitleOf(found, stage, lang) {
 // The rounds a run reads: all of the roadmap's, or the one whose label is `round`; null when the roadmap does not exist.
 const roundsOfRun = (mine, round) => (mine === null ? null : round === null ? mine.rounds : mine.rounds.filter((r) => roundLabelOf(r.title) === round));
 
+// The next step of a change, or `{ error }`, its message, when this checkout cannot read it: a usage error of the change loop or of the stage
+// checker. Any other error is thrown. `readNext` is the change loop's action; `readAction` puts the blocked stand-in of an unplaced change first.
+function readNext(start, id, opts) {
+  try {
+    return { action: nextAction(start, id, opts) };
+  } catch (e) {
+    if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
+    return { error: e.message };
+  }
+}
+
+function readAction(start, id, opts) {
+  const unplaced = unplacedAction(start, id);
+  return unplaced ? { action: unplaced } : readNext(start, id, opts);
+}
+
 // Every fact `decideRoadmap` and `boardOf` need, read from the roadmap, the checkouts, the run file and the load. `after` is
 // { <id>: <progress key> }; `wheres` is `new` (the open changes never announced), `open` (every open change) or `board` (the
 // unfinished changes that are not on the roadmap); `readFlying` also reads the action of a change in flight (the board shows it).
@@ -819,23 +835,18 @@ export function collectRoadmap(cwd, {
     if (line.cls !== 'open' || run.declared[line.id]) continue;
     if (run.inflight[line.id] && !(line.id in after) && !readFlying) continue;
     const progress = after[line.id] ?? null;
-    let action = unplacedAction(start, line.id);
-    if (!action) {
-      try {
-        action = nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
-      } catch (e) {
-        if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
-        unreadable[line.id] = e.message;
-        continue;
-      }
-    }
+    const { action, error } = readAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
+    if (error !== undefined) { unreadable[line.id] = error; continue; }
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
+  // The run files, read once for every state fact below (`stages` and `outside`), as `stateEntries` reads them, and only when one is asked.
+  let runIndex = null;
+  const indexOnce = () => (runIndex ??= runIndexOf(start));
   // The run facts of each open line with an action, from the run file that records the change, as the state command reads them (D-22).
   const stateFacts = {};
   if (stages) {
     const roadmapIds = new Set(all.flatMap(idsOf));
-    for (const id of Object.keys(actions)) stateFacts[id] = stateFactsOf(start, id, { roadmapIds });
+    for (const id of Object.keys(actions)) stateFacts[id] = stateFactsOf(start, id, { roadmapIds, index: indexOnce() });
   }
   const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved });
   const openLines = new Set(lines.filter((x) => x.cls === 'open').map((x) => x.id));
@@ -860,8 +871,7 @@ export function collectRoadmap(cwd, {
       const found = byId.get(id);
       if (!found) continue;
       const name = all.find((r) => r.name !== roadmap && idsOf(r).includes(id))?.name;
-      let action = null;
-      try { action = nextAction(start, id, { env, lang: l, openspec, gh }); } catch (e) { if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e; }
+      const { action } = readNext(start, id, { env, lang: l, openspec, gh });
       // No owner, no readable action (LoopUsageError, or FlowUsageError for a change this clone cannot read, as one open in a worktree whose
       // branch is not its id: AC-18) or the previous script: the row stays outside.
       if (!name || !action || isPrevious(action)) continue;
@@ -882,18 +892,10 @@ export function collectRoadmap(cwd, {
     const roadmapIds = new Set(all.flatMap(idsOf));
     for (const u of list) {
       if (roadmapIds.has(u.id)) continue;
-      let action = unplacedAction(start, u.id);
-      if (!action) {
-        try {
-          action = nextAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
-        } catch (e) {
-          if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
-          continue;
-        }
-      }
-      if (isPrevious(action)) continue;
+      const { action, error } = readAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
+      if (error !== undefined || isPrevious(action)) continue;
       outsideFacts.actions[u.id] = action;
-      outsideFacts.stateFacts[u.id] = stateFactsOf(start, u.id, { roadmapIds });
+      outsideFacts.stateFacts[u.id] = stateFactsOf(start, u.id, { roadmapIds, index: indexOnce() });
       try {
         const dir = locateChange(u.root, u.id)?.dir;
         const total = dir ? readPhases(join(dir, 'tasks.md')).length : 0;
@@ -1286,7 +1288,7 @@ const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machin
   + '| request --change <id> --gate <g> --file <draft> | answer --change <id> --request <n> --by owner|delegated [--line <k>] --words <text> | owner-waits [--session <id>] | owner-watch --session <id> [--interval <seconds>] '
   + '| answered --change <id>|@train|@run --gate <g> [--roadmap <name>] | pushed --change <id>|@train|@run --gate <g> [--roadmap <name>] | record-delegated --change <id> --gate <g> | siblings --change <id> [--order <text>] | overlaps --change <id> [--lang <l>] [--load-limit <p>] | overlap-record --change <id> --group <key> --file <path> [--lang <l>] [--load-limit <p>] '
   + '| train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]... | precheck --change <id> | skip --change <id> --source <file:line> | live-check --change <id> --head <sha> '
-  + '| test-run (--change <id> | --train) --kind suite|gate -- <command> | -- <program> <arg>... '
+  + '| test-run [--change <id> | --train] --kind suite|gate -- <command> | -- <program> <arg>... '
   + '| compozy-start --lang <l> --load-limit <p> (the owner\'s arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>';
 
 function parseOpts(argv, { values = [], multi = [], flags = [] } = {}) {
@@ -1676,7 +1678,8 @@ function tickCmd(args, ctx) {
   const at = Date.parse(now);
   const read = () => runFiles(start).map(({ name, file }) => ({ name, file, run: readRun(file) }));
   let runs = read();
-  const print = (r, body) => ({ code: 0, stdout: `${spent(r)}${json({ version: 1, ...body })}`, stderr: '' });
+  const lines = []; // why each line the claim loop left unread was left; the key is printed only when there is one
+  const print = (r, body) => ({ code: 0, stdout: `${spent(r)}${json({ version: 1, ...body, ...(lines.length ? { lines } : {}) })}`, stderr: '' });
   if (!runs.some((r) => r.run.task)) return print(runs[0], { end: { reply: say('roadmap-no-run') } }); // rule 1
   const archived = new Set([...archivedOnDefault(start, { env: ctx.env, gh: ctx.gh })]);
   const factsOf = (run) => { const f = localFacts(start, run, ctx.env); for (const id of archived) f.archived.add(id); return { ...f, load, limit }; };
@@ -1734,20 +1737,30 @@ function tickCmd(args, ctx) {
     for (const id of readyIds(r.run, factsOf(r.run), at)) {
       if (r.run.holds[id]?.kind === 'delegated') continue; // a delegated item waits for its gate to be recorded: the sweep's, never a claim (D-28)
       if (!CLAIMABLE_CLASSES.includes(classes.get(id))) continue;
-      if (!open.has(id)) { // no folder here: a change claimed by another machine is left to it, one it released is taken over from its pushed branch (D-13)
+      let here = open.has(id);
+      if (!here) { // no folder here: a change claimed by another machine is left to it, one it released is taken over from its pushed branch (D-13)
         const where = remoteVerdict(start, id, ctx);
         if (where.kind === 'elsewhere') {
           updateRun(r.file, (cur) => { cur.holds[id] = { kind: 'elsewhere', at: now, recheckAt: plus(now, ELSEWHERE_RECHECK_MS), params: { machine: where.machine } }; return cur; }, { sleep: ctx.lockSleep });
           continue;
         }
-        if (where.kind === 'take' && !takeOver(start, id, ctx)) continue;
+        if (where.kind === 'take') {
+          if (!takeOver(start, id, ctx)) continue;
+          here = true;
+        }
+      }
+      // A line whose change is here and cannot be read is not claimed: its drive would fail on the same error.
+      if (here) {
+        const { error } = readAction(start, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh });
+        if (error !== undefined) { lines.push(say('line.unreadable', { id, error })); continue; }
       }
       let claimed = false;
       updateRun(r.file, (cur) => {
         pruneOccupied(cur, open);
         const live = Object.values(cur.claims).filter((c) => liveClaim(c, at)).length;
         if (liveClaim(cur.claims[id], at) || live >= cur.places) return cur;
-        cur.claims[id] = { session, at: now, heartbeat: now };
+        const held = heldMarkOf(cur.holds[id]);
+        cur.claims[id] = { session, at: now, heartbeat: now, ...(held ? { held } : {}) };
         delete cur.holds[id];
         clearHandedMarks(cur);
         claimed = true;
@@ -1801,7 +1814,8 @@ function itemTurnCmd(args, ctx) {
     current = cur;
     const other = cur.claims[id];
     if (liveClaim(other, at) && other.session !== session) return cur; // another session took it between the read and the lock
-    cur.claims[id] = { session, at: now, heartbeat: now };
+    const held = heldMarkOf(cur.holds[id]) ?? (liveClaim(other, at) && other.session === session ? other.held : null);
+    cur.claims[id] = { session, at: now, heartbeat: now, ...(held ? { held } : {}) };
     delete cur.holds[id];
     if (cur.orders[id]) cur.orders[id].claimedAt = now;
     taken = true;
@@ -1965,6 +1979,20 @@ const HELD_FOR_TRAIN = 'train';
 
 const safeGate = (action) => { try { return gateOf(action); } catch { return 'decision'; } };
 
+// The mark a claim keeps of the hold it is taken from: for a hold whose time `changeState` reads (`HELD_TEXT`'s kinds), the time it began and an `after` hold's dependency; else null.
+export function heldMarkOf(hold) {
+  if (!isObject(hold) || !Object.hasOwn(HELD_TEXT, `held-${hold.kind}`)) return null;
+  const since = sinceOf(hold.since) ?? sinceOf(hold.at);
+  return since === null ? null : { kind: hold.kind, since, after: hold.kind === 'after' ? hold.params?.after ?? null : null };
+}
+
+// The time a held action's hold keeps from the claim's mark: the mark's `since` when it is of the same reason and dependency and earlier than `now`; else null.
+export function keptSinceOf(mark, held, now) {
+  if (!isObject(mark) || mark.kind !== held.why || (mark.after ?? null) !== (held.after ?? null)) return null;
+  const since = sinceOf(mark.since);
+  return since !== null && Date.parse(since) < Date.parse(now) ? mark.since : null;
+}
+
 // What a conducted run records for the action a change's drive reached, in place on `run` (D-7's table), and what is printed: a wait or an end writes its hold
 // (and the owner's line when the owner is needed) and releases the claim; any other action is printed as the change loop gave it. `standing` is
 // `readStandingAnswers`' result: a gate it delegates is held `delegated` for a later tick's sweep, never recorded by this drive.
@@ -1972,7 +2000,8 @@ export function helperEnd(run, id, action, { now, standing }) {
   const hold = (kind, extra = {}) => { run.holds[id] = { kind, at: now, recheckAt: null, params: {}, ...extra }; delete run.claims[id]; };
   if (action.kind === 'held') {
     const why = action.held.why;
-    hold(why, why === 'after' ? { recheckAt: plus(now, AFTER_RECHECK_MS), params: { after: action.held.after } } : {});
+    const since = keptSinceOf(run.claims[id]?.held, action.held, now); // read before the hold releases the claim
+    hold(why, { ...(why === 'after' ? { recheckAt: plus(now, AFTER_RECHECK_MS), params: { after: action.held.after } } : {}), ...(since === null ? {} : { since }) });
     const { sessionTitle, ...kept } = action;
     return { ...kept, kind: 'end', end: { state: 'running', why } };
   }
@@ -1997,6 +2026,7 @@ export function helperEnd(run, id, action, { now, standing }) {
     delete run.claims[id];
     return action;
   }
+  if (run.claims[id]) delete run.claims[id].held; // work handed to the session: the hold's time ends here
   const { sessionTitle, ...kept } = action;
   return action.kind === 'grill' ? { ...kept, standing, conducted: true } : kept;
 }
@@ -2166,6 +2196,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
       return run;
     }
     if (opening) { // the change is not open yet: its opening, or the hold that says why not (D-13: always on this machine, never `--machine`)
+      if (!opening.hold) helperEnd(run, id, opening.action, { now, standing }); // a start is work handed: it drops the claim's mark
       printed = !opening.hold ? action : opening.hold.end?.why === 'cannot-open' ? recordNameInvalid(run, id, opening.hold, now) : helperEnd(run, id, opening.hold, { now, standing });
       return run;
     }
@@ -2767,22 +2798,26 @@ function skipCmd(args, ctx) {
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1, SIGKILL: 9, SIGQUIT: 3 };
 const exitOf = (code, signal) => (code ?? 128 + (SIGNALS[signal] ?? 1));
 
-// `test-run (--change <id> | --train) --kind suite|gate -- <command>` (D-25): the one place a conducted run's test command waits for its slot. With no run recording a task the command
-// runs at once; otherwise it takes a slot of the machine's ledger (the whole suite alone, the train first, at most `gates` selective runs), runs one argument under `sh -c` and several words as that program with no shell, with
-// `DEVKIT_TEST_CONCURRENCY` set to the run's files-at-once cap, and gives the slot back when the child ends or on SIGINT and SIGTERM.
+// `test-run [--change <id> | --train] --kind suite|gate -- <command>` (D-25; suite-slot-outside-a-run): the one place a test command waits for its slot. A call with `--change` or `--train`
+// and no conducted run on the clone (no run recording a task) runs at once with no slot. A typed call, with neither, always takes its slot, owned by its worktree's folder name, at the
+// conducted run's caps when there is one, else at `DEFAULT_GATES` gates and no files cap. The slot is one of the machine's ledger (the whole suite alone, the train first, at most `gates`
+// selective runs); one argument runs under `sh -c` and several words as that program with no shell, with `DEVKIT_TEST_CONCURRENCY` set from the caps, and the slot is given back when the
+// child ends or on SIGINT and SIGTERM.
 async function testRunCmd(args, ctx) {
   const dash = args.indexOf('--');
   const words = dash < 0 ? [] : args.slice(dash + 1);
   const opts = parseOpts(dash < 0 ? args : args.slice(0, dash), { values: ['--change', '--kind', '--lang', '--load-limit'], flags: ['--train'] });
   if (words.length === 0 || words[0].trim() === '') throw new LoopUsageError(`test-run needs a command after --; ${USAGE}`);
   const kind = opts.value['--kind'];
-  if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] ? opts.value['--change'] !== undefined : !opts.value['--change'])) throw new LoopUsageError(`test-run takes --change <id> or --train, and --kind suite|gate; ${USAGE}`);
-  const owner = opts.flag['--train'] ? '@train' : changeIdOf('--change', opts.value['--change']);
+  const change = opts.value['--change'];
+  const typed = !opts.flag['--train'] && change === undefined;
+  if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] && change !== undefined) || (!typed && !opts.flag['--train'] && !change)) throw new LoopUsageError(`test-run takes --change <id>, --train or neither, and --kind suite|gate; ${USAGE}`);
+  const owner = opts.flag['--train'] ? '@train' : typed ? basename(rootOf(ctx.cwd)) : changeIdOf('--change', change);
   const start = rootOf(ctx.cwd);
   const runs = runFiles(start).map(({ file }) => ({ file, run: readRun(file) }));
   const conducted = runs.filter((r) => isConducted(r.run));
-  const slotted = conducted.length > 0;
-  const source = slotted ? (owner !== '@train' && conducted.find((r) => r.file === runFileOfChange(start, owner))) || conducted[0] : null;
+  const slotted = typed || conducted.length > 0;
+  const source = conducted.length > 0 ? (owner !== '@train' && conducted.find((r) => r.file === runFileOfChange(start, owner))) || conducted[0] : null;
   const caps = source ? capacityOf(source.run) : null;
   const pid = process.pid;
   let child = null;
@@ -2800,7 +2835,7 @@ async function testRunCmd(args, ctx) {
   const handlers = { SIGINT: onSignal('SIGINT'), SIGTERM: onSignal('SIGTERM') };
   for (const [signal, handler] of Object.entries(handlers)) process.on(signal, handler);
   try {
-    if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps.gates, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
+    if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps?.gates ?? DEFAULT_GATES, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
     beat();
     const code = await new Promise((resolve) => {
       const [program, programArgs] = words.length === 1 ? ['sh', ['-c', words[0].trim()]] : [words[0], words.slice(1)];

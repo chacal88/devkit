@@ -1,10 +1,10 @@
 // The machine's test-slot ledger (helper-conductor D-25, AC-22): which whole-suite and gate test runs are in flight on this machine,
-// so that a conducted roadmap run caps them. One ledger per machine, not per run file, so two clones share it:
+// so that a conducted roadmap run, and a typed `test-run` with neither `--change` nor `--train`, cap them. One ledger per machine, not per run file, so two clones share it:
 // `$DEVKIT_STATE_DIR`, else `$XDG_STATE_HOME/devkit`, else `~/.local/state/devkit`, file `test-slots.json` under the lock
 // `test-slots.lock`. The `test-run` verb of `roadmap-loop.mjs` is its only caller. Runs nothing when imported.
 //
 // Shape: `{ version: 1, suite: { owner, pid, clone, at } | null, trainWaiting: { pid, clone, at } | null, gates: [{ owner, pid,
-// clone, at }] }`, `owner` a change id or `@train`, `clone` the main root. Every read drops an entry whose pid is not alive, or whose `at` reads as a date more than two hours old (`SLOT_MAX_AGE_MS`).
+// clone, at }] }`, `owner` a change id, `@train`, or the folder name of the worktree a typed `test-run` runs in, `clone` the main root. Every read drops an entry whose pid is not alive, or whose `at` reads as a date more than two hours old (`SLOT_MAX_AGE_MS`).
 
 import { readFileSync, writeFileSync, renameSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

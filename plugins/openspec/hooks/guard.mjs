@@ -2134,11 +2134,9 @@ function ask(input) {
 
 // ---------------------------------------------------------------- roadmap
 
-// openspec/roadmap.md groups changes into rounds ("## " headings) of checklist
-// lines ("- [ ] <change-id> (after: a, b)"). It is read for the session report
-// only: it never gates anything and this file never writes it. Lines it does
-// not recognise are skipped. Returns [{ title, items: [{ id, done, after, text, notes }] }], an item with an `after:` token that is neither `<id>` nor `<roadmap>/<id>` also carrying `afterMalformed` (those tokens, as written)
-// or null when there is no roadmap.
+// openspec/roadmap.md: rounds ("## " headings) of checklist lines ("- [ ] <change-id> (after: a, b)"), read for the session report only (it gates
+// nothing and is never written here; an unrecognised line is skipped). Returns [{ title, items: [{ id, done, after, text, notes }] }], plus
+// `afterMalformed` (the tokens neither `<id>` nor `<roadmap>/<id>`, as written) on an item that has one, or null when there is no roadmap.
 export function readRoadmap(root, name = 'default') {
   if (name !== 'default' && !isRoadmapName(name)) return null;
   const file = join(root, roadmapPath(name));
@@ -2202,22 +2200,6 @@ export function listRoadmaps(root) {
     const path = join(root, file);
     if (file === DEFAULT_ROADMAP_FILE && !existsSync(path)) return null;
     return readFileSync(path, 'utf8');
-  };
-  return roadmapsFrom(names, read);
-}
-
-// The same lists at a revision, through git; a revision with neither file gives empty lists.
-export function listRoadmapsAt(root, rev) {
-  let names = [];
-  try {
-    names = gitRead(root, ['ls-tree', '--name-only', rev, '--', `${ROADMAPS_DIR}/`]).split('\n').filter(Boolean)
-      .filter((f) => roadmapFileName(f.slice(ROADMAPS_DIR.length + 1)));
-  } catch { /* no folder at the revision */ }
-  const read = (file) => {
-    try { return gitRead(root, ['show', `${rev}:${file}`]); } catch {
-      if (file === DEFAULT_ROADMAP_FILE) return null;
-      throw new Error(`cannot read ${file}`);
-    }
   };
   return roadmapsFrom(names, read);
 }

@@ -438,8 +438,9 @@ test('conductor AC-4 tick: runs are taken in runFiles order: the default\'s item
   assert.deepEqual([both.line, both.claim.change], ['devkit-roadmap: 1', 'd1']);
 });
 
-// Invariant (board-survives-unreadable-line AC-5): the conducted run and its tick read no line's next action through the roadmap read, so an open line
-// the read cannot read changes neither the typed run's queue nor the tick's claim. Layer: roadmap-loop.mjs#runCmd and #tickCmd through #main. Suite: roadmap-loop-conductor.
+// Invariant (board-survives-unreadable-line AC-5, tick-skips-unreadable-line AC-4): the typed run of a conducted roadmap reads no line's next action, and its
+// tick reads only the line it is about to claim, so an unreadable line queued behind that one changes neither the queue nor the tick's reply and run file.
+// Layer: roadmap-loop.mjs#runCmd and #tickCmd through #main. Suite: roadmap-loop-conductor.
 test('unreadable-line AC-5 a conducted run and its tick with an unreadable line work as with it readable', () => {
   const build = (failing) => {
     const root = projectWith(roadmapText('[ ] a', '[ ] x'));
@@ -455,14 +456,98 @@ test('unreadable-line AC-5 a conducted run and its tick with an unreadable line 
   assert.equal(bad.typed.code, 0, bad.typed.stdout + bad.typed.stderr);
   assert.deepEqual(fileOf(bad.root).queue, ['a', 'x']);
   assert.deepEqual(fileOf(good.root).queue, ['a', 'x']);
+  const reads = bad.openspec.calls;
   const tickBad = ticked(tick(bad.root, 'T1', [], bad.opts));
+  assert.equal(bad.openspec.calls, reads, 'the line behind the claimed one is not read');
   const tickGood = ticked(tick(good.root, 'T1', [], good.opts));
   assert.deepEqual([tickBad.line, tickBad.claim.change], [tickGood.line, tickGood.claim.change]);
   assert.equal(tickBad.claim.change, 'a');
+  assert.deepEqual(['lines' in tickBad, 'lines' in tickGood], [false, false]);
   for (const { root } of [bad, good]) {
     assert.deepEqual(Object.keys(fileOf(root).claims), ['a']);
     assert.deepEqual(Object.keys(fileOf(root).holds), []);
   }
+});
+
+// Invariant (tick-skips-unreadable-line AC-1 to AC-3): a tick claims no open line whose next step fails with a usage error of the change loop or of the
+// stage checker: it writes no claim and no hold for it, goes on to the next ready item and prints `line.unreadable` in `lines`, the board's own reason; any
+// other error stops the tick with exit 3 and no claim. Layer: roadmap-loop.mjs#tickCmd and #readAction through #main. Suite: roadmap-loop-conductor.
+const UNREAD = 'injected read failure';
+const leftLine = (lang, error = UNREAD) => render(lang, 'line.unreadable', { id: 'x', error });
+function openLines(...ids) {
+  const { root } = conducted(ids.map((id) => `[ ] ${id}`));
+  for (const id of ids) addOpen(root, id);
+  return root;
+}
+
+for (const Failure of [LoopUsageError, GUARD.FlowUsageError]) {
+  for (const lang of ['en', 'pt-BR']) {
+    test(`unreadable-line AC-1 a tick leaves a line that fails with ${Failure.name} and claims the next one, the reason in ${lang}`, () => {
+      const root = openLines('x', 'a');
+      const openspec = openspecFailingFor(root, 'x', new Failure(UNREAD));
+      const r = tick(root, 'T1', ['--lang', lang], { openspec });
+      assert.equal(r.code, 0, r.stdout + r.stderr);
+      const t = ticked(r);
+      assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+      assert.equal(t.claim.change, 'a');
+      assert.deepEqual(t.lines, [leftLine(lang)]);
+      assert.deepEqual([Object.keys(fileOf(root).claims), Object.keys(fileOf(root).holds)], [['a'], []]);
+    });
+  }
+}
+
+test('unreadable-line AC-1 a tick keeps the hold a line it leaves already had', () => {
+  const root = openLines('x', 'a');
+  const before = hold('elsewhere', { recheckAt: minutes(-1), params: { machine: 'avel' } });
+  patchFile(root, 'default', (run) => ({ ...run, holds: { x: before } }));
+  const t = ticked(tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+  assert.equal(t.claim.change, 'a');
+  assert.deepEqual(fileOf(root).holds, { x: before });
+});
+
+test('unreadable-line AC-2 a tick whose only ready line cannot be read claims nothing and says why', () => {
+  const root = openLines('x');
+  const r = tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const t = ticked(r);
+  assert.deepEqual([t.claim, t.lines], [null, [leftLine('en')]]);
+  assert.deepEqual([fileOf(root).claims, fileOf(root).holds], [{}, {}]);
+});
+
+test('unreadable-line AC-3 a tick stops with another error of the line it is about to claim, with no claim', () => {
+  const root = openLines('x', 'a');
+  const r = tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new TypeError('injected openspec failure')) });
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.match(r.stderr + r.stdout, /injected openspec failure/);
+  assert.deepEqual(fileOf(root).claims, {});
+});
+
+test('unreadable-line AC-1 a tick leaves a line it has just taken over from its pushed branch and cannot read', () => {
+  const { root } = conducted(['[ ] x', '[ ] b']);
+  const origin = bareOrigin(root);
+  const other = pushedBranch(origin, 'x', CHANGE_LOOP_MODULE.thisMachine());
+  // A requirements file with no stage header reads as the previous script, with no openspec read: the fixture's one is removed.
+  git(other, 'rm', '-q', 'openspec/changes/x/requirements.md');
+  git(other, 'commit', '-q', '-m', 'no requirements yet');
+  git(other, 'push', '-q', 'origin', 'x');
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD));
+  const t = ticked(tick(root, 'T1', [], { openspec }));
+  assert.equal(existsSync(join(root, '.claude', 'worktrees', 'x')), true, 'precondition: x was taken over');
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(t.claim.change, 'b');
+  assert.deepEqual(t.lines, [leftLine('en')]);
+  assert.deepEqual([Object.keys(fileOf(root).claims), Object.keys(fileOf(root).holds)], [['b'], []]);
+});
+
+test('unreadable-line AC-1 status --board and the tick give the same reason for the same unreadable line', () => {
+  const root = openLines('x', 'a');
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD));
+  const shown = cmd(root, ['status', '--board', '--lang', 'pt-BR'], { openspec });
+  assert.equal(shown.code, 0, shown.stdout + shown.stderr);
+  const stuck = JSON.parse(shown.stdout).roadmaps[0].groups.stuck;
+  const t = ticked(tick(root, 'T1', ['--lang', 'pt-BR'], { openspec }));
+  assert.deepEqual(stuck.map((x) => x.id), ['x']);
+  assert.deepEqual(t.lines, [stuck[0].reason]);
 });
 
 test('conductor AC-9 tick: alpha done while the default run records the task ends alpha with no @run line, and the default\'s later end writes it', () => {
@@ -2016,6 +2101,15 @@ const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### A
 const tickPart = () => sectionOf(roadmapPart(), '### A tick', '### What stays');
 const staysPart = () => sectionOf(roadmapPart(), '### What stays', '\n## ');
 
+// Invariant (tick-skips-unreadable-line AC-5): step 1 of a tick shows each entry of `lines` as printed. Layer: the devkit skill's `## Roadmap` part
+// (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (marks, not sentences)
+test('unreadable-line AC-5 step 1 of a tick shows each entry of lines as printed', () => {
+  const step = sectionOf(tickPart(), '\n1. Run the note', '\n2. ');
+  const rule = step.split('\n').find((l) => l.includes('`lines`'));
+  assert.ok(rule, 'step 1 names `lines`');
+  for (const mark of ['each entry', 'as printed']) assert.ok(rule.includes(mark), mark);
+});
+
 test('conductor skill typed: the typed command loads the session tools, starts the sessions, watches the owner list and says the @run line once', () => {
   const part = typedPart();
   assert.ok(part.includes('select:mcp__ccd_session__start_session,mcp__ccd_session_mgmt__list_sessions,mcp__ccd_session_mgmt__get_session,SendMessage'));
@@ -2256,4 +2350,162 @@ test('conductor AC-7 board: status over a conducted project lists the owner line
   assert.equal(r.code, 0, r.stdout + r.stderr);
   const placed = boardPlaced(r.stdout, 'en');
   assert.deepEqual(placed.a, ['owner', `${render('en', 'gate.approval')} · ${render('en', 'status-owner-here')}`], r.stdout);
+});
+
+// ---------------------------------------------------------------- the time a hold began (hold-since-keeps-first-at H-1, H-2)
+// Invariant: a `place`, `load` or `after` hold recorded again keeps the time it began, its `since`; anything else starts a new time; the
+// hold's `at` and the wake key stay the last record's.
+
+const HS_KINDS = ['place', 'load', 'after'];
+const HS_FIRST = minutes(-30);
+const hsMark = (kind, over = {}) => ({ kind, since: HS_FIRST, after: kind === 'after' ? 'z' : null, ...over });
+const hsRun = (mark) => run0({ claims: { a: { ...LIVE, held: mark } } });
+// The held action of each kind as `sessionDecide` builds it.
+const hsHeld = (kind) => {
+  const facts = { place: [implAct('a'), { places: 1, occupied: { b: { at: AT } } }], load: [implAct('a'), { load: 99, limit: 80 }], after: [{ ...implAct('a'), stage: 'proposal' }, { waitsFor: 'z' }] }[kind];
+  const { action } = sessionDecide(sdFacts(...facts));
+  assert.equal(action.held?.why, kind);
+  return action;
+};
+const hsSinceOfState = (root, id) => {
+  const r = CHANGE_LOOP_MODULE.main(['state', '--change', id, '--lang', 'en'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).changes[0].since;
+};
+// A conducted run whose change `aa`, open in no checkout, an earlier tick held for the load five minutes ago. `starting` names it, so the state command reads it.
+function hsLoadHeld() {
+  const { root } = conducted(['[ ] aa']);
+  const first = new Date(Date.now() - 5 * 60_000).toISOString();
+  patchFile(root, 'default', (run) => ({ ...run, starting: ['aa'], holds: { aa: { kind: 'load', at: first, recheckAt: null, params: {} } } }));
+  return { root, first };
+}
+const hsClaim = (root, load = 10) => {
+  assert.equal(ticked(tick(root, 'T1', [], { load })).claim.change, 'aa');
+  return fileOf(root).claims.aa;
+};
+const hsRecordLoad = (root) => assert.deepEqual(jsonOf(helperNext(root, 'aa', [], { load: 95 }).stdout).end, { state: 'running', why: 'load' });
+
+// Invariant (design D-2): the two new keys are read as every other field of the run file, kept only when whole. Layer: `claimOf` and `readConductor` through `readRun`. Suite: roadmap-loop-conductor.
+test('hold-since D-2 readRun keeps a hold\'s since and a claim\'s whole held mark, and drops either when it is not whole', () => {
+  const { dir, put } = repo();
+  const whole = { kind: 'load', since: HS_FIRST, after: null };
+  const broken = {
+    d: { ...whole, kind: 4 }, e: { ...whole, since: 4 }, f: { ...whole, after: 4 }, g: { kind: 'load', since: HS_FIRST }, h: 'load', i: null,
+  };
+  put('run.json', {
+    claims: { a: { ...LIVE, held: { ...whole, extra: 1 } }, b: { ...LIVE, held: { kind: 'after', since: HS_FIRST, after: 'z' } }, c: LIVE, ...Object.fromEntries(Object.entries(broken).map(([id, held]) => [id, { ...LIVE, held }])) },
+    holds: { a: hold('place', { since: HS_FIRST }), b: hold('load', { since: 4 }), c: hold('load') },
+  });
+  const r = readRun(join(dir, 'run.json'));
+  assert.deepEqual(r.claims.a, { ...LIVE, held: whole });
+  assert.deepEqual(r.claims.b, { ...LIVE, held: { kind: 'after', since: HS_FIRST, after: 'z' } });
+  for (const id of ['c', ...Object.keys(broken)]) assert.deepEqual(r.claims[id], LIVE, id);
+  assert.deepEqual(r.holds.a, hold('place', { since: HS_FIRST }));
+  assert.deepEqual(Object.keys(r.holds.a), ['kind', 'at', 'recheckAt', 'params', 'since']);
+  assert.deepEqual(r.holds.b, hold('load'));
+  assert.deepEqual(r.holds.c, hold('load'));
+});
+
+// Invariant (AC-1, AC-4): the same hold recorded again keeps the first time, and its `at` is this record's. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since AC-1 AC-4 helperEnd: the same place, load or dependency hold keeps the claim\'s since and writes at as now', () => {
+  for (const kind of HS_KINDS) {
+    const { run: r } = endOf(hsHeld(kind), { run: hsRun(hsMark(kind)) });
+    assert.deepEqual([r.holds.a.kind, r.holds.a.since, r.holds.a.at, r.claims.a], [kind, HS_FIRST, AT, undefined], kind);
+  }
+});
+
+// Invariant (AC-2): another reason, or another dependency, starts a new time. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since AC-2 helperEnd: a hold of another kind, or an after hold of another dependency, writes no since', () => {
+  for (const [name, mark, kind] of [['another kind', hsMark('load'), 'place'], ['another dependency', hsMark('after', { after: 'y' }), 'after']]) {
+    const { run: r } = endOf(hsHeld(kind), { run: hsRun(mark) });
+    assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since'), r.holds.a.at], [kind, false, AT], name);
+  }
+});
+
+// Invariant (AC-2): work handed to the session ends the hold's time: the mark goes, and the next record begins anew. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since AC-2 helperEnd: work handed to the session drops the mark, and the next held record writes no since', () => {
+  for (const work of [implAct('a'), grillAct('a')]) {
+    const r = hsRun(hsMark('load'));
+    endOf(work, { run: r });
+    assert.deepEqual([r.claims.a.session, Object.hasOwn(r.claims.a, 'held')], [LIVE.session, false], `${work.kind}: the claim stays, its mark goes`);
+    endOf(hsHeld('load'), { run: r });
+    assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since')], ['load', false], work.kind);
+  }
+});
+
+// Invariant (design D-1): a first time is kept only when it is a time before this record. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since D-1 helperEnd: a mark whose since is not earlier than now writes no since', () => {
+  for (const since of [AT, minutes(10), 'not a time']) {
+    const { run: r } = endOf(hsHeld('load'), { run: hsRun(hsMark('load', { since })) });
+    assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since'), r.holds.a.at], ['load', false, AT], since);
+  }
+});
+
+// Invariant (AC-1): the first time survives the tick that claims the held change, however many times it is recorded again. Layer: `tick` and `helper-next`, read by `state`. Suite: roadmap-loop-conductor.
+test('hold-since AC-1 tick: a load hold recorded again across ticks keeps its first time in state --change', () => {
+  const { root, first } = hsLoadHeld();
+  for (const round of [1, 2]) {
+    assert.deepEqual(hsClaim(root).held, { kind: 'load', since: first, after: null }, `tick ${round}: the claim carries the mark`);
+    hsRecordLoad(root);
+    assert.equal(hsSinceOfState(root, 'aa'), first, `record ${round}`);
+    assert.ok(Date.parse(fileOf(root).holds.aa.at) > Date.parse(first), 'at is the last record\'s');
+  }
+});
+
+// Invariant (AC-1, joined with tick-skips-unreadable-line AC-1): the tick reads a line before it claims it, so an unreadable held line keeps its hold and
+// `since` as written, and a readable one is claimed with that time as its mark. Layer: `tick` through `#main`. Suite: roadmap-loop-conductor.
+const hsHeldLine = () => {
+  const root = openLines('x', 'a');
+  const before = hold('load', { since: HS_FIRST });
+  patchFile(root, 'default', (run) => ({ ...run, holds: { x: before } }));
+  return { root, before };
+};
+
+test('tick-join hold-since: a held line that cannot be read gets no claim and keeps its hold and since', () => {
+  const { root, before } = hsHeldLine();
+  const t = ticked(tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+  assert.equal(t.claim.change, 'a');
+  assert.deepEqual(fileOf(root).holds, { x: before });
+  assert.equal(Object.hasOwn(fileOf(root).claims, 'x'), false);
+});
+
+test('tick-join hold-since: the same held line, read, is claimed with the hold\'s since as its mark', () => {
+  const { root } = hsHeldLine();
+  assert.equal(ticked(tick(root, 'T1')).claim.change, 'x');
+  assert.deepEqual(fileOf(root).claims.x.held, { kind: 'load', since: HS_FIRST, after: null });
+  assert.equal(Object.hasOwn(fileOf(root).holds, 'x'), false);
+});
+
+// Invariant (design D-1): a claim the sweep drops takes its mark with it. Layer: `sweepRun`, then `helperEnd`. Suite: roadmap-loop-conductor.
+test('hold-since D-1 sweepRun: a stale claim goes with its mark, and the next record writes no since', () => {
+  const r = run0({ claims: { a: { session: 's1', at: minutes(-600), heartbeat: minutes(-600), held: hsMark('load') } } });
+  sweepRun(r, { archived: new Set(), waiting: () => false, now: AT });
+  assert.equal(r.claims.a, undefined);
+  endOf(hsHeld('load'), { run: r });
+  assert.deepEqual([r.holds.a.kind, Object.hasOwn(r.holds.a, 'since')], ['load', false]);
+});
+
+// Invariant (AC-2): a `start` is work handed to the session, so the hold recorded after it begins anew. Layer: `helper-next`, read by `state`. Suite: roadmap-loop-conductor.
+test('hold-since AC-2 helper-next: a start printed between two records of the same load hold gives the second record\'s time', () => {
+  const { root, first } = hsLoadHeld();
+  hsClaim(root);
+  const out = jsonOf(helperNext(root, 'aa', [], { load: 10 }).stdout);
+  assert.equal(out.kind, 'start');
+  assert.deepEqual(Object.keys(out).sort(), ['branch', 'change', 'kind', 'progressKey', 'request', 'root', 'script', 'stage', 'stageTitle', 'version']);
+  const started = fileOf(root).claims.aa;
+  hsRecordLoad(root);
+  const held = fileOf(root).holds.aa;
+  assert.equal(hsSinceOfState(root, 'aa'), held.at);
+  assert.equal(Object.hasOwn(held, 'since'), false);
+  assert.ok(Date.parse(held.at) > Date.parse(first));
+  assert.deepEqual([started.session, Object.hasOwn(started, 'held')], ['T1', false], 'after the start the claim stays and carries no mark');
+});
+
+// Invariant (AC-1): with no work handed in between, the second record keeps the first time. Layer: `helper-next`, read by `state`. Suite: roadmap-loop-conductor.
+test('hold-since AC-1 helper-next: the same pair of load records with no start in between keeps the first record\'s time', () => {
+  const { root, first } = hsLoadHeld();
+  hsClaim(root);
+  hsRecordLoad(root);
+  assert.equal(fileOf(root).holds.aa.since, first);
+  assert.equal(hsSinceOfState(root, 'aa'), first);
 });

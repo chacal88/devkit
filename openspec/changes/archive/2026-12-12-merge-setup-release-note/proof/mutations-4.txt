@@ -1,0 +1,20 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-merge-mode.test.mjs, one run per mutation of plugins/openspec/hooks/deliver-check.mjs at c56c5c78, with the test change of the commit that adds this file
+sha256 of plugins/openspec/hooks/deliver-check.mjs before MC: 2cf00dc877f99b88f47a1db8812ade08589af3bf2ff9cf5381f0a955d65be36b
+sha256 of plugins/openspec/hooks/deliver-check.mjs after MD, restored: 2cf00dc877f99b88f47a1db8812ade08589af3bf2ff9cf5381f0a955d65be36b
+
+MC: citationsOf reads with the one-line regex /ADR \[([A-Za-z0-9][A-Za-z0-9._-]*)\]/g (slug in m[1]) in place of adrCitationRe() (load 0.17 0.54 0.75)
+✖ merge-setup-release-note T11 a wrapped citation of an ADR not landed keeps the stop at the setup row, and of a landed one does not (AC-1, AC-2) (527.271184ms)
+  AssertionError [ERR_ASSERTION]: unexpected step assign-release after implement, gate, implement, gate, commit, verify, commit, review, push, assign-release: .github/workflows/devkit-reviews.yml is on origin/main and not on this branch; assign the release of PR #12, which merges origin/main
+suite: 1 files, 51 tests, 50 pass, 1 fail, 14.0s, concurrency 6
+# exit 1
+
+MD: `&& !setupNote.state.citations.unlanded.length` removed from `byRelease` in nextStep (load 1.00 0.70 0.80)
+✖ merge-setup-release-note T4 a release the release rows block keeps the stop (AC-2) (1.420223ms)
+  AssertionError [ERR_ASSERTION]: a cited ADR not landed
+  + actual - expected
+  + 'blocked'
+  - 'stop-merge-setup'
+✖ merge-setup-release-note T11 a wrapped citation of an ADR not landed keeps the stop at the setup row, and of a landed one does not (AC-1, AC-2) (285.711727ms)
+  AssertionError [ERR_ASSERTION]: blocked: ADR [other] is cited but has not landed on main
+suite: 1 files, 51 tests, 49 pass, 2 fail, 13.8s, concurrency 6
+# exit 1

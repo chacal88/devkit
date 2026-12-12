@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import * as GUARD from './guard.mjs';
 import * as RUN from './run-file.mjs';
 import * as CHANGE from './change-loop.mjs';
+import * as LOOP from './roadmap-loop.mjs';
 import * as DC from './deliver-check.mjs';
 import { OFFLINE, jsonOf, put, commitAll, cleanEnvLoop, doNext, events, pm, retroMd, retroPath, ARCHIVED_DIR } from './test-fixtures.mjs';
 import { projectWithRoadmaps } from './roadmap-loop-fixtures.mjs';
@@ -222,3 +223,77 @@ test('roadmap-named-nits AC-2 R2 runFileOfChange reads no run file with an index
   assert.deepEqual(pick('a1', false), { file: alphaRun, counts: { [defaultFile]: 1, [alphaRun]: 1 } });
 });
 
+
+// ---------------------------------------------------------------- board-run-index-nits: one run file index for the board, and the review's nits
+
+// Invariant: the board reads the run files for its state facts once, from one index, whatever the number of its lines and unlisted changes, and gives the facts the state command gives; a lookup with an index reads no run file; of two malformed `after:` tokens the first is the one named. Layer: roadmap-loop.mjs#collectRoadmap, run-file.mjs#runFileOfChange and guard.mjs#crossProblems. Suite: roadmap-named-readers.
+
+// The read-count world: alpha lists a1 to a3, the default roadmap d1; a1..an and o1..on (on no roadmap) are open changes. a1 is recorded in the default run, o1 in alpha's, the others in none.
+const readWorld = (n) => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1', '[ ] a2', '[ ] a3') }, { roadmap: ROUND_ONE('[ ] d1') });
+  const ids = Array.from({ length: n }, (_, i) => i + 1);
+  put(root, Object.fromEntries(ids.flatMap((i) => [[`openspec/changes/a${i}/.openspec.yaml`, 'schema: devkit\n'], [`openspec/changes/o${i}/.openspec.yaml`, 'schema: devkit\n']])));
+  commitAll(root, 'open changes');
+  writeRunAt(RUN.runFilePath(root), { declared: { a1: { state: 'blocked', why: 'tests-red', params: { phase: '1' } } } });
+  writeRunAt(RUN.runFilePath(root, 'alpha'), { declared: { o1: { state: 'waiting-for-owner', why: 'waiting-pr-decision', params: { gate: 'decision' } } } });
+  return root;
+};
+const one = readWorld(1);
+const three = readWorld(3);
+// The collected facts of alpha and the reads of each run file it made, as `[default, alpha]`.
+const collected = (root, opts) => {
+  const files = [RUN.runFilePath(root), RUN.runFilePath(root, 'alpha')];
+  let facts;
+  const counts = countReads(files, () => { facts = LOOP.collectRoadmap(root, { env: cleanEnvLoop, lang: 'en', gh: OFFLINE, roadmap: 'alpha', ...opts }); });
+  return { facts, reads: files.map((f) => counts[f]) };
+};
+// Today's facts of an id, as `stateEntries` builds them.
+const factsNow = (root, id) => CHANGE.stateFactsOf(root, id, { roadmapIds: new Set(GUARD.listRoadmaps(root).roadmaps.flatMap((r) => r.rounds.flatMap((round) => round.items.map((i) => i.id)))) });
+
+test('board-run-index-nits AC-1 I1 collectRoadmap with stages reads each run file as often for three open lines as for one, with today\'s stateFacts', () => {
+  const single = collected(one, { stages: true });
+  const triple = collected(three, { stages: true });
+  assert.deepEqual(Object.keys(single.facts.actions), ['a1']);
+  assert.deepEqual(Object.keys(triple.facts.actions), ['a1', 'a2', 'a3']);
+  assert.deepEqual(triple.reads, single.reads, `reads [default, alpha]: ${JSON.stringify([single.reads, triple.reads])}`);
+  for (const id of ['a1', 'a2', 'a3']) assert.deepEqual(triple.facts.stateFacts[id], factsNow(three, id), `facts of ${id}`);
+  assert.notDeepEqual(triple.facts.stateFacts.a1, triple.facts.stateFacts.a2);
+});
+
+test('board-run-index-nits AC-1 I2 collectRoadmap with outside reads each run file as often for three unlisted changes as for one, with today\'s stateFacts', () => {
+  const single = collected(one, { outside: true });
+  const triple = collected(three, { outside: true });
+  assert.deepEqual(Object.keys(single.facts.outsideFacts.actions), ['o1']);
+  assert.deepEqual(Object.keys(triple.facts.outsideFacts.actions), ['o1', 'o2', 'o3']);
+  assert.deepEqual(triple.reads, single.reads, `reads [default, alpha]: ${JSON.stringify([single.reads, triple.reads])}`);
+  for (const id of ['o1', 'o2', 'o3']) assert.deepEqual(triple.facts.outsideFacts.stateFacts[id], factsNow(three, id), `facts of ${id}`);
+  assert.notDeepEqual(triple.facts.outsideFacts.stateFacts.o1, triple.facts.outsideFacts.stateFacts.o2);
+});
+
+test('board-run-index-nits AC-1 I3 collectRoadmap with stages and outside reads each run file as often as with stages alone', () => {
+  const both = collected(three, { stages: true, outside: true });
+  const stagesOnly = collected(three, { stages: true });
+  assert.deepEqual(Object.keys(both.facts.stateFacts), ['a1', 'a2', 'a3']);
+  assert.deepEqual(Object.keys(both.facts.outsideFacts.stateFacts), ['o1', 'o2', 'o3']);
+  assert.deepEqual(both.reads, stagesOnly.reads, `reads [default, alpha]: ${JSON.stringify([stagesOnly.reads, both.reads])}`);
+});
+
+test('board-run-index-nits AC-2 R3 runFileOfChange with an index gives the roadmap\'s run file for an id on its line recorded in no run file, reading no run file', () => {
+  const root = twoRoadmaps();
+  const defaultFile = RUN.runFilePath(root);
+  const alphaRun = RUN.runFilePath(root, 'alpha');
+  writeRunAt(defaultFile, { declared: { d1: { state: 'blocked', why: 'tests-red', params: { phase: '1' } } } });
+  writeRunAt(alphaRun);
+  const index = RUN.runIndexOf(root);
+  let file;
+  const counts = countReads([defaultFile, alphaRun], () => { file = RUN.runFileOfChange(root, 'a1', index); });
+  assert.equal(file, alphaRun);
+  assert.deepEqual(counts, { [defaultFile]: 0, [alphaRun]: 0 });
+  assert.equal(RUN.runFileOfChange(root, 'a1'), alphaRun);
+});
+
+test('board-run-index-nits AC-3 N10 crossProblems names the first of two malformed after tokens on one line', () => {
+  const line = '[ ] a1 (after: Alpha/x, Beta/y)';
+  assert.deepEqual(nitItemOf(line).afterMalformed, ['Alpha/x', 'Beta/y']);
+  assert.deepEqual(GUARD.crossProblems(listing({ alpha: ROUND_ONE(line) })).get('alpha').get('a1'), { why: 'after-malformed', params: { after: 'Alpha/x' } });
+});
