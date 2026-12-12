@@ -229,7 +229,7 @@ report`, `never gates anything`, `Lines it does`, `groups changes into rounds`).
   command cell (AC-4, AC-5); check: `python3 scripts/check.py` exits 0.
 - [x] 1.16 The plan's validation, run alone, its own `pass` row in `evidence.md`; check:
   `openspec validate board-run-index-nits --type change --strict` exits 0.
-- [ ] 1.17 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-5); the evidence gate, after the last merge
+- [x] 1.17 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-5); the evidence gate, after the last merge
   of the base, run with `env TMPDIR=/var/tmp/r` and `--concurrency=3` only once the coordinator gives this change a
   slot: its own `pass` row in `evidence.md` naming that prefix and flag in its result column, its extracted lines only
   (the `selected` lines, the `suite:` line, the exit line) saved as `proof/1.17-gate.txt`.
