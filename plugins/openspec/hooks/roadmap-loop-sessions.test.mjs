@@ -1542,3 +1542,45 @@ test('sessions T-40 roles, README and the capability Purpose name the item sessi
   assert.match(purpose, /one waiting session per item/);
   assert.match(purpose, /remain only for a task an earlier run left/);
 });
+
+// ---------------------------------------------------------------- session-titles: the skill and the documents (design D-11, D-12)
+
+const TITLE_LOOP = 'The session\'s title: when an action carries a `sessionTitle` that differs from the last title this session set or tried to set, set it once with the app\'s `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "self", "title": "<the sessionTitle, exactly>" }`, loading the tool first with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`. When the tool does not load, errs or is refused (the person renamed the session by hand), say nothing about it and do not call it again for that title. Only the main session sets it, never a subagent; an action with no `sessionTitle` changes nothing.';
+const TITLE_ITEM = 'The session\'s title is set as the `## Loop` part of this file says, for each `sessionTitle` that `helper-next` prints: it prints one only to the item\'s own session, and only when the title changed.';
+const TITLE_RENAME = '`rename` with `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "<to>", "title": "<title>" }` exactly as given, loaded with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`, one call per action, saying nothing and calling nothing again for that action when the tool does not load, errs or is refused;';
+const TITLE_KEPT = 'the run does not close them (no host tool closes a session) and renames them only through `rename` actions';
+
+test('session-titles T25 AC-6 skill: the loop sets the session\'s own title, an item\'s session through it, the run\'s session by rename actions, and no other part', () => {
+  const md = skillMd();
+  assert.ok(sectionOf(md, '\n## Loop', '\n## Owner gates').includes(TITLE_LOOP), 'the loop part');
+  const claim = itemPart().split('\n').find((l) => l.startsWith('- `claim`:'));
+  assert.ok(claim?.endsWith(TITLE_ITEM), claim);
+  const step = typedPart().split('\n').find((l) => l.startsWith('5. Run `node'));
+  assert.ok(step?.includes(TITLE_RENAME), step);
+  assert.ok(step.includes(TITLE_KEPT), step);
+  const rest = md.replace(TITLE_LOOP, '').replace(TITLE_RENAME, '');
+  assert.equal(rest.includes('set_session_title'), false, 'the tool is named nowhere else');
+});
+
+// Each record's Note after its citation, which reads by name until the delivery numbers the decision.
+const TITLE_NOTES = [
+  ['0013-the-roadmap-coordinator-is-the-owners-session.md', ' decision 9 adds the field `titles` to each roadmap\'s run file, and removes none.'],
+  ['0014-each-roadmap-change-runs-in-a-session-of-its-own.md', ' amends decision 3, as ADR 0017 and ADR 0020 amended it: a change session\'s title is `<mark> <machine> · <stage> · <change id>`, with no stage icon; the stage icons stay those of the state\'s own title, which the board shows. Decisions 1, 2 and 4 to 6 are unchanged.'],
+  ['0017-a-change-state-is-derived-in-one-place.md', ' amends decision 4: its form is the state\'s own title (`state.title`), which the board, the state command, the status line and the panels show; the title a session is given is that record\'s `<mark> <machine> · <stage> · <change id>`. Decisions 1 to 3 are unchanged.'],
+  ['0020-a-change-can-run-on-another-machine.md', ' amends decision 8 for the title a session is given: a change waiting for a place carries the waiting mark 💤 and its stage word; the state\'s own title stays `⏳ <id>`. The other decisions are unchanged.'],
+  ['0054-roadmap-run-preopens-sessions.md', ' amends decision 7: the run\'s session\'s turns also print a `rename` for each idle item session whose title moved, and the start of an item\'s session gives the waiting title in place of `devkit: <id>`; an item\'s session sets its own title again. The other decisions are unchanged.'],
+];
+const TITLE_CITE = /ADR (?:\[session-titles-show-stage\]|\d{4}) \((?:\d{4}-)?session-titles-show-stage\.md\)/;
+
+test('session-titles T26 AC-6 AC-7 AC-8 documents: the flow page names the marks and the run file\'s titles, and each of the five records holds its Note', () => {
+  const flow = docOf('docs', 'openspec-flow.md');
+  const paragraph = (start) => flow.split('\n\n').find((p) => p.startsWith(start)) ?? '';
+  for (const mark of ['🏃', '💤', '🙋', '🚂', '🏁']) assert.ok(paragraph('**A session per change.**').includes(mark), mark);
+  assert.ok(paragraph('**The run file.**').includes('`titles`'));
+  for (const [file, text] of TITLE_NOTES) {
+    const record = docOf('docs', 'adr', file).replace(/\n(?!\n)/g, ' ');
+    const note = record.split('\n').map((l) => l.trim()).find((l) => l.startsWith('Note (session-titles-show-stage, 2026-12-12): '));
+    assert.ok(note, `${file}: the Note`);
+    assert.equal(note.replace(TITLE_CITE, 'CITED'), `Note (session-titles-show-stage, 2026-12-12): CITED${text}`, file);
+  }
+});
