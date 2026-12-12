@@ -7,3 +7,14 @@ exit 0
 $ python3 scripts/check.py
 all checks passed
 exit 0
+
+# after the merge of origin/main 719ab3d5
+$ env TMPDIR=/var/tmp/uw node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --concurrency=3
+ℹ tests 144
+ℹ pass 144
+ℹ fail 0
+suite: 1 files, 144 tests, 144 pass, 0 fail, 83.7s, concurrency 3
+exit 0
+$ python3 scripts/check.py
+all checks passed
+exit 0
