@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.76.27 — A stopping roadmap session gives the train's claim back
+
+- **devkit-openspec** 0.70.18: when the session of a `/devkit roadmap stop` run holds the train's claim in the
+  default run file and stops with nothing in its background, the `Stop` hook now releases the claim
+  (`train.claim` set to `null`, the train's hold kept) before it lets the session stop, so the next
+  session can take the train at once instead of after the 15-minute idle bound. With a task in the
+  background the claim is kept until the next stop; a claim of another session is left alone; a run file
+  that is locked or cannot be read never refuses the stop. A tick's or an item's session, and a session
+  whose run is not stopping, stop as before.
+
 ## 0.76.26 — The guard's bash hook blocks the command it crashed on, in a devkit project
 
 - **devkit-openspec** 0.70.17: when the `bash` hook of `guard.mjs` fails on an error of its own while judging a

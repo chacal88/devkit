@@ -10,11 +10,11 @@ import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFil
 import { runCommand } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { gate } from './tick-gate.mjs';
-import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { isRoadmapName } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
-import { emptyRun, readRun, runFilePath, endRun, localFacts } from './run-file.mjs';
+import { emptyRun, readRun, runFilePath, runLockPath, endRun, localFacts } from './run-file.mjs';
 // The names this change adds are read through the module, so a missing one fails its own test with a TypeError and not the file's whole link.
 const isConducted = (run) => RUN_FILE.isConducted(run);
 const orderReady = (run, facts, now) => RUN_FILE.orderReady(run, facts, now);
@@ -1142,14 +1142,123 @@ test('sessions T-34 stop: the typed session of an items run with a train hold, a
   allowed({ claim: mineClaim({ heartbeat: minutes(-600) }), hold: null }, 'conducted');
 });
 
-// Invariant (AC-5): the stop of a stopping run wins over the train claim of its typed session (RS1), as on the base; the T-34 test above pins the same session, run not stopping, refused once. Layer: `roadmapStopDecision`. Suite: this file.
-test('sessions T-42 stop: the typed session of a stopping items run that holds the live train claim with no train hold is allowed at once', () => {
+// The transcript of the typed session of an items run whose run word is `stop`.
+const stoppingRun = lkTranscript([lkTyped('roadmap'), lkSkillBody(), lkAssistant(), lkResult('devkit-roadmap: stop\n{"version":1}')]);
+// A project of two open changes whose items run holds the train claim `claim` under the train hold `trainHold`.
+const holdingTrain = (claim = mineClaim(), trainHold = null) => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
-  itemsRun(root, { train: { claim: mineClaim(), hold: null } });
-  const stopping = lkTranscript([lkTyped('roadmap'), lkSkillBody(), lkAssistant(), lkResult('devkit-roadmap: stop\n{"version":1}')]);
-  const r = stopOf(root, stopping, { extra: quietInput });
-  assert.deepEqual([r.d.decision, r.d.why], ['allow', 'stopping']);
+  itemsRun(root, { train: { claim, hold: trainHold } });
+  return root;
+};
+const stoppingStop = (root, extra = quietInput) => stopOf(root, stoppingRun, { extra });
+const decided = (r) => [r.d.decision, r.d.why];
+
+// Invariant: the stop of a stopping run's typed session is allowed at once (RS1) and releases the train claim it holds, so no claim stays behind. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions T-42 stop-with-train-claim AC-1: the typed session of a stopping items run that holds the live train claim with no train hold is allowed at once and releases the claim', () => {
+  const root = holdingTrain();
+  const r = stoppingStop(root);
+  assert.deepEqual(decided(r), ['allow', 'stopping']);
+  assert.deepEqual(fileOf(root).train, { claim: null, hold: null });
   nothingRecorded(r.tmp);
+});
+
+// Invariant: the claim lives in the default run file whichever roadmap the run names, so a named run's stop releases it there. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-1: the typed session of a stopping named run releases the train claim of the default run file', () => {
+  const root = holdingTrain();
+  const named = lkTranscript([lkTyped('roadmap alpha stop'), lkSkillBody('roadmap alpha stop'), lkAssistant(), lkResult('devkit-roadmap: alpha stop\n{"version":1}')]);
+  assert.deepEqual(decided(stopOf(root, named, { extra: quietInput })), ['allow', 'stopping']);
+  assert.deepEqual(fileOf(root).train, { claim: null, hold: null });
+  assert.equal(existsSync(runFilePath(root, 'alpha')), false, 'no run file of the named roadmap is made');
+});
+
+// Invariant: the release takes the claim only; the train's hold, a github wait or an owner wait, stays as it was. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-1: the release keeps the train hold as it was, a github wait and an owner wait', () => {
+  const holds = [{ kind: 'github', at: minutes(0), recheckAt: minutes(10) }, { kind: 'owner', at: minutes(0), recheckAt: null }];
+  for (const trainHold of holds) {
+    const root = holdingTrain(mineClaim(), trainHold);
+    assert.deepEqual(decided(stoppingStop(root)), ['allow', 'stopping'], trainHold.kind);
+    assert.deepEqual(fileOf(root).train, { claim: null, hold: trainHold }, trainHold.kind);
+  }
+});
+
+// Invariant: a released claim holds the train no longer: a ready train is claimable at once, not after the idle bound. Layer: `roadmapStopDecision` and `trainReady`. Suite: this file.
+test('sessions stop-with-train-claim AC-2: after the release a ready train is claimable at once, before the idle bound', () => {
+  const root = holdingTrain();
+  const ready = () => RUN_FILE.trainReady({ boarded: true, train: fileOf(root).train }, Date.now());
+  assert.equal(ready(), false, 'a claim with a fresh heartbeat holds the train');
+  stoppingStop(root);
+  assert.equal(ready(), true);
+});
+
+// Invariant: a stopping session releases its own claim only; another session's claim is not written. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-3: another session\'s train claim is left as it was', () => {
+  const root = holdingTrain(mineClaim({ session: 'someone-else' }));
+  const before = rawOf(root);
+  assert.deepEqual(decided(stoppingStop(root)), ['allow', 'stopping']);
+  assert.equal(rawOf(root), before);
+});
+
+// Invariant: a task in the session's background keeps the claim; the stop that follows with nothing in the background releases it. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-4: with a task in the background the claim is kept, and the next stop with none releases it', () => {
+  const root = holdingTrain();
+  const before = rawOf(root);
+  const busy = stoppingStop(root, { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
+  assert.deepEqual(decided(busy), ['allow', 'stopping']);
+  assert.equal(rawOf(root), before);
+  assert.deepEqual(decided(stoppingStop(root)), ['allow', 'stopping']);
+  assert.equal(fileOf(root).train.claim, null);
+});
+
+// Invariant: a run file locked by another call never traps the stopping session: the stop is allowed, the claim is kept and the lock is left. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-5: a locked run file leaves the stop allowed and the claim kept', () => {
+  const root = holdingTrain();
+  const lock = runLockPath(runFilePath(root));
+  writeFileSync(lock, '');
+  const before = rawOf(root);
+  const started = Date.now();
+  assert.deepEqual(decided(stoppingStop(root)), ['allow', 'stopping']);
+  assert.ok(Date.now() - started < 10_000, 'the stop does not wait for the lock beyond its bound');
+  assert.equal(rawOf(root), before);
+  assert.equal(existsSync(lock), true, 'the other call\'s lock is left');
+});
+
+// Invariant: a run file that cannot be read never turns the stop into a refusal and is not rewritten. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-5: a run file that cannot be read leaves the stop allowed and the file as it was', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  putRun(root, '{"train": ');
+  assert.deepEqual(decided(stoppingStop(root)), ['allow', 'stopping']);
+  assert.equal(rawOf(root), '{"train": ');
+});
+
+// Invariant: a stop with no claim to release creates no run file. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-6: a stopping typed session with no default run file creates none', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  assert.equal(existsSync(runFilePath(root)), false);
+  assert.deepEqual(decided(stoppingStop(root)), ['allow', 'stopping']);
+  assert.equal(existsSync(runFilePath(root)), false);
+});
+
+// Invariant: the release is the stopping typed session's only: an item's session of a stopping run and a typed session of a run not stopping are refused once and keep the claim. Layer: `roadmapStopDecision`. Suite: this file.
+test('sessions stop-with-train-claim AC-6: an item\'s session of a stopping run and a typed session of a run not stopping still refuse once and keep the train claim', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const refusedKeeping = (patch, transcript, who) => {
+    itemsRun(root, { ...patch, train: { claim: mineClaim(), hold: null } });
+    assert.deepEqual(decided(stopOf(root, transcript, { extra: quietInput })), ['refuse', 'train-claim-open'], who);
+    assert.equal(fileOf(root).train.claim.session, LK_SESSION, who);
+  };
+  refusedKeeping({ stopping: true }, itemRun(), 'an item\'s session of a stopping run');
+  refusedKeeping({}, lkRun(2), 'the typed session of a run not stopping');
+});
+
+// Invariant: the installed `Stop` hook releases the claim and lets the stopping session end its turn. Layer: `guard.mjs stop`. Suite: this file.
+test('sessions stop-with-train-claim AC-1: through guard.mjs stop the stopping typed session\'s stop exits 0 and the run file\'s train claim is null', () => {
+  const root = holdingTrain();
+  const log = join(lkSandbox(), 'hooks.jsonl');
+  const r = lkHook('stop', lkStopInput(root, stoppingRun, quietInput), { TMPDIR: lkSandbox(), DEVKIT_HOOK_LOG: log, CLAUDE_PLUGIN_OPTION_LANGUAGE: 'en' });
+  assert.equal(r.code, 0, r.err);
+  const records = readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  assert.deepEqual(records.map((x) => [x.mode, x.decision, x.why]), [['stop', 'allow', 'stopping']]);
+  assert.equal(fileOf(root).train.claim, null);
 });
 
 // Invariant (AC-5): an item's session hands only a role of its claimed change's script, with that change's brief; with no live claim it hands nothing; the typed session of an items run hands nothing. Layer: `roadmapAgentDecision`. Suite: this file.
