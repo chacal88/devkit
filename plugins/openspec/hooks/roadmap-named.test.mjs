@@ -153,25 +153,6 @@ test('D-1 listRoadmaps of a project with no roadmap at all lists nothing', () =>
   assert.deepEqual(GUARD.listRoadmaps(gitRepo({ config: 'schema: devkit\n' })), { roadmaps: [], invalid: [] });
 });
 
-// Invariant: the same lists are read from a revision, through git, and a revision with no roadmap file gives empty lists.
-// Layer: guard.mjs#listRoadmapsAt. Suite: roadmap-named.
-test('D-1 listRoadmapsAt reads the committed roadmaps, not the working tree', () => {
-  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a'), Beta: ROUND_ONE('[ ] b') }, { roadmap: ROUND_ONE('[ ] d') });
-  put(root, { 'openspec/roadmaps/gamma.md': ROUND_ONE('[ ] g') });
-  const { roadmaps, invalid } = GUARD.listRoadmapsAt(root, 'HEAD');
-  assert.deepEqual(roadmaps.map((r) => r.name), ['default', 'alpha']);
-  assert.deepEqual(invalid, [{ file: 'openspec/roadmaps/Beta.md', why: 'name' }]);
-  assert.deepEqual(roadmaps[0].rounds.flatMap((r) => r.items.map((i) => i.id)), ['d']);
-});
-test('D-1 listRoadmapsAt of a revision with neither file gives empty lists', () => {
-  const root = gitRepo({ config: 'schema: devkit\n' });
-  assert.deepEqual(GUARD.listRoadmapsAt(root, 'HEAD'), { roadmaps: [], invalid: [] });
-});
-test('D-1 listRoadmapsAt of a revision with the default file and no folder lists the default alone', () => {
-  const root = projectWithRoadmaps({}, { roadmap: ROUND_ONE('[ ] d') });
-  assert.deepEqual(GUARD.listRoadmapsAt(root, 'HEAD').roadmaps.map((r) => r.name), ['default']);
-});
-
 // Invariant: readRoadmap(root) is today's reader of the default file; readRoadmap(root, name) reads a named one.
 // Layer: guard.mjs#readRoadmap. Suite: roadmap-named.
 test('D-1 readRoadmap(root) is unchanged (guard of today, stays so) and readRoadmap(root, default) is the same read', () => {

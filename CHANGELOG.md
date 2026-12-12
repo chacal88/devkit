@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.76.37 — The unused reader of the roadmaps at a revision is gone
+
+- **devkit-openspec** 0.70.27: `guard.mjs` no longer exports `listRoadmapsAt`, which read the roadmaps at a git revision and
+  had no caller since the old coordination was removed; its three tests leave `roadmap-named.test.mjs`. No behaviour
+  changes: `listRoadmaps` and `readRoadmap` read the roadmaps as before.
+
 ## 0.76.36 — a tick leaves a roadmap line whose change cannot be read
 
 - **devkit-openspec** 0.70.26: a roadmap tick, the scheduled task of an earlier run that is still installed or
