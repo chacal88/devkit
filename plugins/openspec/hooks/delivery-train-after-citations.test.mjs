@@ -206,6 +206,21 @@ test('delivery-train citations D-2 rule 5: a changed `- ADR:` line is refused in
   assert.equal(judged(`${was}${CITE}`, `${was}${CITED}`, 'openspec/changes/alpha/decisions.md'), true, 'a kept `- ADR:` line beside a rewritten one');
 });
 
+// Invariant: the join's rewrite of a wrapped citation is one the line rule accepts; layer: citationLinesNumbered, pure; suite: this file.
+test('rewrite-citations-wrapped-adr AC-3 join check: the join\'s rewrite of a wrapped citation passes the line rule', () => {
+  assert.equal(judged('See ADR\n[alpha].\n', 'See ADR\n0001.\n'), true, 'plain newline');
+  assert.equal(judged('// see ADR\r\n// [alpha]\r\n', '// see ADR\r\n// 0001\r\n'), true, 'CRLF and a comment prefix');
+  assert.equal(judged('See ADR\n[alpha].\n', 'See ADR\n0001.\n', OWN_NOTES), true, 'in a boarded change\'s folder');
+  assert.equal(withBeta('ADR [alpha] and ADR\n[beta].\n', 'ADR 0001 and ADR\n0012.\n'), true, 'beside a landed record');
+});
+
+// Invariant: a wrapped citation with another number, or a changed word beside it, is no rewrite of the join; layer:
+// citationLinesNumbered, pure; suite: this file.
+test('rewrite-citations-wrapped-adr AC-3 join check (guard): a wrapped citation with another number or a changed word is refused', () => {
+  assert.equal(judged('See ADR\n[alpha].\n', 'See ADR\n0002.\n'), false, 'another number');
+  assert.equal(judged('See ADR\n[alpha].\n', 'See ADR\n0001!\n'), false, 'a changed word');
+});
+
 const joinItem = (root) => deliver.trainOwnAccepts(root, { record: 'openspec/trains/1.md', releaseFile: null, changes: [] }).find((i) => i.id === 'join-citations');
 // Two commits of a scratch repository: `held` and `holds` are the files of each side, { path: text }; the join-citations item judges `path`.
 function acceptsFiles(held, holds, path) {

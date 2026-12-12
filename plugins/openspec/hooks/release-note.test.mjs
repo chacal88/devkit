@@ -546,9 +546,53 @@ test('release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token,
   assert.equal(D.adrNumberRe('00.4').test('ADR 00.4'), true);
 });
 
+// The separators a citation wraps with after ADR, one of each form the rewrite takes (rewrite-citations-wrapped-adr).
+const WRAPS = ['\n', '\n   ', '\r\n', '\n// ', '\n# ', '\n * ', '\n> '];
+
+// Invariant: a citation that wraps after ADR is one citation and the number takes the slug's place, the separator kept; layer:
+// rewriteCitations, pure; suite: this file.
+test('rewrite-citations-wrapped-adr AC-1 rewrite: a citation that wraps after ADR is numbered with its break, indentation and prefix kept', () => {
+  for (const sep of WRAPS) assert.equal(R.rewriteCitations(`see ADR${sep}[feat].`, 'feat', '0002'), `see ADR${sep}0002.`, JSON.stringify(sep));
+  assert.equal(R.rewriteCitations('see ADR [feat].', 'feat', '0002'), 'see ADR 0002.');
+});
+
+// Invariant: a blank line, a second space or a second prefix is no separator; layer: rewriteCitations, pure; suite: this file.
+test('rewrite-citations-wrapped-adr AC-1 rewrite (anchors): a blank line, two spaces or two prefixes leave the text unchanged', () => {
+  for (const text of ['ADR\n\n[feat]', 'ADR\n \t\n[feat]', 'ADR\r\n\r\n[feat]', 'ADR  [feat]', 'ADR\n// // [feat]']) {
+    assert.equal(R.rewriteCitations(text, 'feat', '0002'), text, JSON.stringify(text));
+  }
+});
+
+// Invariant: ADR is a whole token on its left; layer: rewriteCitations, pure; suite: this file.
+test('rewrite-citations-wrapped-adr AC-1 rewrite (boundary): ADR glued to a letter or a digit is left as written, after anything else it is numbered', () => {
+  const numbered = [['ADR [feat]', 'ADR 0002'], ['(ADR [feat])', '(ADR 0002)'], ['see-ADR [feat]', 'see-ADR 0002'], ['(ADR\n[feat])', '(ADR\n0002)']];
+  for (const [text, out] of numbered) assert.equal(R.rewriteCitations(text, 'feat', '0002'), out, JSON.stringify(text));
+  for (const text of ['xADR [feat]', '7ADR [feat]', 'xADR\n[feat]', '7ADR\n[feat]']) assert.equal(R.rewriteCitations(text, 'feat', '0002'), text, JSON.stringify(text));
+});
+
+// Invariant: a wrapped number masks back to the wrapped slug form, so it reads as the numbering's own edit; layer: maskRelease and
+// adrNumberRe of deliver-check.mjs, pure; suite: this file.
+test('rewrite-citations-wrapped-adr AC-3 mask: a wrapped number masks back to the wrapped slug form, and another number or a blank line does not', () => {
+  const map = { adrs: [{ number: '0002', slug: 'feat' }], file: null };
+  for (const sep of WRAPS) {
+    const slugText = `see ADR${sep}[feat].`;
+    assert.equal(D.maskRelease(`see ADR${sep}0002.`, 'docs/x.md', map), slugText, JSON.stringify(sep));
+    assert.notEqual(D.maskRelease(`see ADR${sep}0003.`, 'docs/x.md', map), slugText, JSON.stringify(sep));
+  }
+  assert.equal(D.adrNumberRe('0002').test('ADR\n\n0002'), false);
+});
+
+// Invariant: the give-back of what the step wrote keeps the citation's break; layer: givenBackBySpan of release-merge.mjs, pure;
+// suite: this file.
+test('rewrite-citations-wrapped-adr AC-3 give-back: givenBackBySpan gives a wrapped number back with its break kept', () => {
+  const out = R.givenBackBySpan({ recorded: 'Intro.\nSee ADR\n0002 here.\n', working: 'Intro, edited.\nSee ADR\n0002 here.\n', base: 'Intro.\n', path: 'docs/x.md', numbers: [{ number: '0002', slug: 'feat' }] });
+  assert.equal(out, 'Intro, edited.\nSee ADR\n[feat] here.\n');
+});
+
 // Retro of release-at-merge: adrNumberRe stays the one builder; an inline copy in another hook would pass every other test.
+// Invariant: one builder of the ADR token pattern; layer: the source of the hooks; suite: this file.
 test('release-note AC-5 mask: no hook builds the ADR number pattern except adrNumberRe', () => {
-  const lookbehind = '(?<![A-Za-z0-9])ADR ';
+  const lookbehind = '(?<![A-Za-z0-9])ADR(';
   const found = [];
   for (const name of readdirSync(here).filter((f) => f.endsWith('.mjs') && !/\.test\.mjs$/.test(f)).sort()) {
     const count = readFileSync(join(here, name), 'utf8').split(lookbehind).length - 1;
@@ -1458,4 +1502,104 @@ test('release-note AC-14 texts: the agents, the documents and the records follow
       assert.doesNotMatch(repoText('docs', 'adr', name), amended, `${name} is built on, not amended`);
     }
   });
+});
+
+// ---------------------------------------------------------------- rewrite-citations-wrapped-adr: the step and the release state
+
+const WRAPPED_DOC = 'Read the rule (ADR\n[feat]).\n';
+const WRAPPED_DESIGN = 'The rule is ADR\n  [feat].\n';
+
+// Invariant: a file whose only citation is wrapped is opened and numbered, and the - ADR: line of the own folder stays; layer: the
+// step release-merge.mjs --assign; suite: this file.
+test('rewrite-citations-wrapped-adr AC-2 step: a file whose only citation is wrapped is numbered, in docs and in the change\'s own folder, where the - ADR: line stays', () => {
+  const root = noteRepo({ extra: { 'docs/z.md': WRAPPED_DOC, 'openspec/changes/feat/design.md': WRAPPED_DESIGN, 'openspec/changes/feat/decisions.md': '# Decisions\n\n- ADR: `docs/adr/feat.md`\n\nThe rule is ADR\n[feat].\n' } });
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, 'docs/z.md'), 'Read the rule (ADR\n0002).\n');
+  assert.equal(readIn(root, 'openspec/changes/feat/design.md'), 'The rule is ADR\n  0002.\n');
+  assert.equal(readIn(root, 'openspec/changes/feat/decisions.md'), '# Decisions\n\n- ADR: `docs/adr/feat.md`\n\nThe rule is ADR\n0002.\n');
+  for (const path of ['docs/z.md', 'openspec/changes/feat/design.md']) assert.ok(r.out.citations.includes(path), `${path} in ${r.out.citations.join(', ')}`);
+});
+
+// Invariant: the wrapped number the step wrote is a release edit, and a changed word is not; layer: releaseOnlyEdit and releaseState
+// after release-merge.mjs --assign; suite: this file.
+test('rewrite-citations-wrapped-adr AC-3 state: the step\'s wrapped number is a release edit and the release reads assigned', () => {
+  const root = noteRepo({ extra: { 'docs/z.md': WRAPPED_DOC } });
+  const oldHead = headOf(root);
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, 'docs/z.md'), 'Read the rule (ADR\n0002).\n');
+  assert.equal(D.releaseOnlyEdit(root, oldHead, headOf(root), 'docs/z.md'), true);
+  assert.deepEqual([stateOf(root).kind, stateOf(root).paths], ['assigned', []]);
+  put(root, { 'docs/z.md': 'Read the law (ADR\n0002).\n' });
+  const edited = commitAll(root, 'a changed word');
+  assert.equal(D.releaseOnlyEdit(root, oldHead, edited, 'docs/z.md'), false);
+});
+
+// Invariant: the give-back of a later run keeps each wrapped citation's break and the plan digest stays; layer: the step
+// release-merge.mjs --assign run twice, with a merge and with no merge; suite: this file.
+for (const merging of [true, false]) {
+  test(`rewrite-citations-wrapped-adr AC-3 renumber: a second assign after the base took the number gives the wrapped citations back and renumbers them, ${merging ? 'with a merge' : 'with no merge'}`, (t) => {
+    realGit(t);
+    const root = noteRepo({ extra: { 'docs/z.md': WRAPPED_DOC, 'openspec/changes/feat/design.md': WRAPPED_DESIGN } });
+    const dir = join(root, 'openspec', 'changes', 'feat');
+    const planned = D.planDigest(dir);
+    const first = assignIn(root);
+    assert.equal(first.code, 0, first.text);
+    baseReleases(root, { 'docs/adr/0002-other.md': '# ADR 0002: other\n' });
+    if (!merging) mergeByHand(root);
+    const again = assignIn(root);
+    assert.equal(again.code, 0, again.text);
+    assert.equal(readIn(root, 'docs/z.md'), 'Read the rule (ADR\n0003).\n');
+    assert.equal(readIn(root, 'openspec/changes/feat/design.md'), 'The rule is ADR\n  0003.\n');
+    assert.equal(D.planDigest(dir), planned, 'the plan digest is the approved one');
+  });
+}
+
+// Invariant: a wrapped citation of another change's ADR that the base numbered is numbered; layer: the step release-merge.mjs
+// --assign; suite: this file.
+test('rewrite-citations-wrapped-adr AC-4 citation: a wrapped citation of another change\'s ADR the base numbered is numbered too', () => {
+  const root = noteRepo({ extra: { 'docs/y.md': 'Amends ADR\n[other].\n' } });
+  baseReleases(root, { 'docs/adr/0002-other.md': '# ADR 0002: other\n' });
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, 'docs/y.md'), 'Amends ADR\n0002.\n');
+  assert.ok(r.out.citations.includes('docs/y.md'), r.out.citations.join(', '));
+});
+
+// Invariant: a wrapped citation of an ADR that has not landed is refused as the one-line form is, and nothing changes; layer: the
+// step release-merge.mjs --assign over the added lines; suite: this file.
+test('rewrite-citations-wrapped-adr AC-4 citation: a wrapped citation of an ADR that has not landed is refused, in a file the branch adds and on two lines it adds', () => {
+  const added = noteRepo({ extra: { 'docs/y.md': 'Amends ADR\n[other].\n' } });
+  const onHeld = noteRepo({ files: { ...releaseLayout(), 'docs/y.md': 'Keep.\n' }, extra: { 'docs/y.md': 'Keep.\nAmends ADR\n[other].\n' } });
+  for (const root of [added, onHeld]) {
+    const oldHead = headOf(root);
+    const r = assignIn(root);
+    assert.equal(r.code, 2, r.text);
+    assert.match(r.out.error, /^ADR \[other\] is cited but has not landed on main; it lands with its own change/);
+    assert.equal(headOf(root), oldHead);
+    assert.equal(git(root, 'status', '--porcelain'), '');
+  }
+});
+
+// Invariant: the added lines of two hunks, or two halves across a blank line, are no citation; layer: the step release-merge.mjs
+// --assign over the added lines; suite: this file.
+test('rewrite-citations-wrapped-adr AC-4 citation (guard): halves on two hunks or across a blank line are no citation', () => {
+  const cases = [
+    ['a\nb\nc\nd\ne\n', 'a\nsee ADR\nb\nc\nd\ne\n[other] here\n'],
+    ['Keep.\n', 'Keep.\nAmends ADR\n\n[other].\n'],
+  ];
+  for (const [held, written] of cases) {
+    const root = noteRepo({ files: { ...releaseLayout(), 'docs/y.md': held }, extra: { 'docs/y.md': written } });
+    const r = assignIn(root);
+    assert.equal(r.code, 0, r.text);
+    assert.equal(readIn(root, 'docs/y.md'), written);
+  }
+});
+
+// Invariant: a numbered head that still holds a wrapped citation is still cited; layer: releaseState (citedAt); suite: this file.
+test('rewrite-citations-wrapped-adr AC-5 state: a numbered head that still holds a wrapped citation of the ADR is hand naming the record', () => {
+  const root = noteRepo({ extra: { 'docs/z.md': 'See ADR\n[feat].\n' } });
+  stepCommit(root);
+  assert.deepEqual([stateOf(root).kind, stateOf(root).paths], ['hand', ['docs/adr/feat.md']]);
 });
