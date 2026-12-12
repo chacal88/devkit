@@ -1,0 +1,2 @@
+# git grep -nE 'ADR \[[A-Za-z0-9]' -- plugins/openspec/hooks/deliver-check.mjs docs/openspec-flow.md openspec/changes/train-citation-scan-added-lines/release.md (working tree, before the first commit of the two files) at 6b46004682a95e84bbbd3f9fd67c2017034c8ea2
+# exit 1 (no match)

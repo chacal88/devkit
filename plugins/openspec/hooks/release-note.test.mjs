@@ -271,6 +271,14 @@ test('release-note AC-2 state: an ADR numbered with another number than the next
   assert.deepEqual([stateOf(root).kind, stateOf(root).paths], ['hand', ['docs/adr/feat.md']]);
 });
 
+// train-citation-scan-added-lines AC-4: the invariant is "a citation still standing is read in whole files, so one on a line the base holds
+// keeps the numbered ADR hand"; the layer that owns it is releaseState (citedAt through adrValue); its suite is this file.
+test('train-citation-scan-added-lines AC-4 state: a citation still standing on a line the base holds keeps the numbered ADR hand', () => {
+  const root = noteRepo({ files: { ...releaseLayout(), 'docs/spec.md': 'Example: ADR [feat].\n' } });
+  stepCommit(root);
+  assert.deepEqual([stateOf(root).kind, stateOf(root).paths], ['hand', ['docs/adr/feat.md']]);
+});
+
 test('release-note AC-2 state: a missing origin/<base> is an error naming the fetch, never a pass', () => {
   const root = noteRepo();
   git(root, 'update-ref', '-d', 'refs/remotes/origin/main');

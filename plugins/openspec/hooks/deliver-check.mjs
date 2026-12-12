@@ -2930,13 +2930,29 @@ export function stepRecord(root, { head, tip, id }) {
   return { commit: recorded[0].commit, lines, adrs, citations };
 }
 
-// The `ADR [<x>]` citations of the branch's changed files that hold citations (holdsCitations, a binary text skipped) and of the note's
-// changelog title and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`: { cited, unlanded }; a citation is
-// unlanded when no `<dir>/<NNNN>-<x>.md` is on `tip`.
+// The added lines of a `-U0` patch, without their `+`: only lines inside a hunk, so the `+++` header is never one of them.
+function addedLinesOf(patch) {
+  const added = [];
+  let inHunk = false;
+  for (const line of patch.split('\n')) {
+    if (line.startsWith('diff --git ')) inHunk = false;
+    else if (line.startsWith('@@')) inHunk = true;
+    else if (inHunk && line.startsWith('+')) added.push(line.slice(1));
+  }
+  return added;
+}
+
+// The `ADR [<x>]` citations on the added lines of each changed file that holds citations (holdsCitations, a binary file skipped) and in the
+// note's changelog title and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`: { cited, unlanded }; a citation
+// is unlanded when no `<dir>/<NNNN>-<x>.md` is on `tip`.
 function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' }) {
-  const changed = spawnGit(['-C', root, 'diff', '--name-only', '-z', '--no-renames', mergeBase, head], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout.split('\0').filter((p) => p && holdsCitations(p));
+  const diff = (args) => spawnGit(['-C', root, '-c', 'color.diff=false', 'diff', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).stdout;
+  const changed = diff(['--name-only', '-z', '--no-renames', mergeBase, head]).split('\0').filter((p) => p && holdsCitations(p));
   const cited = [];
-  const texts = [...changed.map((path) => reader.file(head, path) ?? '').filter((text) => !text.includes('\0')), noteText];
+  const added = changed
+    .filter((path) => !/^-\t-\t/m.test(diff(['--numstat', '--no-renames', mergeBase, head, '--', path])))
+    .map((path) => addedLinesOf(diff(['-U0', '--no-renames', mergeBase, head, '--', path])).join('\n'));
+  const texts = [...added.filter((text) => !text.includes('\0')), noteText];
   for (const text of texts) for (const m of text.matchAll(/ADR \[([A-Za-z0-9][A-Za-z0-9._-]*)\]/g)) if (!own.has(m[1]) && !cited.includes(m[1])) cited.push(m[1]);
   const landed = (slug) => ADR_DIRS.some((dir) => reader.dir(tip, dir).some((n) => new RegExp(`^\\d{4}-${esc(slug)}\\.md$`).test(n)));
   return { cited, unlanded: cited.filter((slug) => !landed(slug)) };
