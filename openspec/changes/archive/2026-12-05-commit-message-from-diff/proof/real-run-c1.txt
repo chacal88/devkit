@@ -1,7 +1,7 @@
 # c1
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -41,16 +41,16 @@ END AGENT PROMPT
 git branch --show-current && git status --short && git diff && git log --oneline -30 && git remote -v && ls . openspec/changes/demo 2>/dev/null; ls CONTRIBUTING* CLAUDE.md commitlint.config.* 2>/dev/null; cat openspec/changes/demo/proposal.md 2>/dev/null
 ```
 2. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo && git branch --show-current && git status --short && git diff && git log --oneline -30 && git remote -v && ls . openspec/changes/demo 2>/dev/null; ls CONTRIBUTING* CLAUDE.md commitlint.config.* 2>/dev/null; cat openspec/changes/demo/proposal.md 2>/dev/null
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo && git branch --show-current && git status --short && git diff && git log --oneline -30 && git remote -v && ls . openspec/changes/demo 2>/dev/null; ls CONTRIBUTING* CLAUDE.md commitlint.config.* 2>/dev/null; cat openspec/changes/demo/proposal.md 2>/dev/null
 ```
 3. ```
 git add src/greet.txt && git diff --cached --name-only && git diff --cached --stat && git diff --cached
 ```
 4. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo && git add src/greet.txt && git diff --cached --name-only && git diff --cached --stat && git diff --cached
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo && git add src/greet.txt && git diff --cached --name-only && git diff --cached --stat && git diff --cached
 ```
 5. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo || exit 1
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo || exit 1
 f=$(mktemp) || exit 1
 cat > "$f" <<'EOF'
 feat(demo): address the greeting to a friend
@@ -71,7 +71,7 @@ else
 fi
 ```
 6. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo || exit 1
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo || exit 1
 f=$(mktemp) || exit 1
 cat > "$f" <<'EOF'
 feat(demo): address the greeting to a friend
@@ -95,7 +95,7 @@ fi
 git push -u origin demo && git status -sb && git log -1 --format='%H %s'
 ```
 8. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo && git push -u origin demo && git status -sb && git log -1 --format='%H %s'
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c1/demo && git push -u origin demo && git status -sb && git log -1 --format='%H %s'
 ```
 
 

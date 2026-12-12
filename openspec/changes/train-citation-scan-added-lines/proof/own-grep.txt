@@ -1,0 +1,12 @@
+# git grep -nE 'ADR \[[A-Za-z0-9]' -- plugins/openspec/hooks/deliver-check.mjs docs/openspec-flow.md openspec/changes/train-citation-scan-added-lines/release.md (working tree, before the first commit of the two files) at 6b46004682a95e84bbbd3f9fd67c2017034c8ea2
+# exit 1 (no match)
+# task 1.14, after the merge of origin/main 5728575d (merge 6b460046; main has not moved since), at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+# exit 1 (no match)
+# after the second merge of origin/main, at dd9aef63473c931f4a02e3e9ec5dafb32fd2052d
+# exit 1 (no match)
+# task 2.6, working tree before the first commit of phase 2's code, at 71df8dcc41d745ef7e14c6c3298d93a9be8d0d54
+# exit 1 (no match)
+# task 2.13: origin/main has not moved since the last merge (e06cb94e), nothing merged; the grep again at 546056f97deda297e7c8b548d6e69d986c6d6096
+# exit 1 (no match)
+# after the merge of d38f61f0, at 702b7f47401dc437b617ccc994e34f750cff2d36
+# exit 1 (no match)

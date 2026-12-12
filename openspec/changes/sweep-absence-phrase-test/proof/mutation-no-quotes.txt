@@ -1,0 +1,26 @@
+# Mutation: no-quotes (task 1.6), scratch edit of the test file, restored after
+uptime:  8:06  up 8 days,  8:08, 1 user, load averages: 10.60 9.50 10.58
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/removed-reader-prose.test.mjs
+exit: 1
+✔ removed-reader-prose AC-1 a comment or the flow page holding either phrase is a hit naming the file and the text around it (1.1665ms)
+✔ removed-reader-prose AC-1 a phrase wrapped over two lines is a hit (0.469958ms)
+✔ removed-reader-prose AC-2 the roadmap conductor of ADR 0044 is not a hit (0.105583ms)
+✖ removed-reader-prose AC-1 a string literal of a script is not read (0.50375ms)
+✔ removed-reader-prose AC-3 the flow page and the comments of the three scripts hold no removed reader (9.215334ms)
+✔ removed-reader-prose AC-1 an unclosed block comment reads to the end of the file (0.077584ms)
+✔ removed-reader-prose AC-1 a hit added to each scanned file fails the scan, naming that file (30.491916ms)
+ℹ tests 7
+ℹ pass 6
+ℹ fail 1
+✖ failing tests:
+✖ removed-reader-prose AC-1 a string literal of a script is not read (0.50375ms)
+  AssertionError [ERR_ASSERTION]: const V = "a // b the conductor's reason";
+FAIL 0.1s plugins/openspec/hooks/removed-reader-prose.test.mjs
+suite: 1 files, 7 tests, 6 pass, 1 fail, 0.1s, concurrency 3
+restored: yes
+
+# After the last restore (run later, before the evidence commit)
+cmp /var/tmp/d/mut/orig.mjs <test file>: no output, exit 0
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/removed-reader-prose.test.mjs
+exit: 0
+suite: 1 files, 7 tests, 7 pass, 0 fail, 0.1s, concurrency 3

@@ -1,0 +1,3 @@
+# npx --no-install openspec validate train-citation-scan-added-lines --type change --strict at 702b7f47401dc437b617ccc994e34f750cff2d36
+Change 'train-citation-scan-added-lines' is valid
+# exit 0

@@ -16,8 +16,8 @@ no
 # gitFacts dirty
 []
 # ls -l hooks
--rwxr-xr-x 1 kaue kaue 63 Dec  6 06:05 .git/hooks/pre-commit
--rwxr-xr-x 1 kaue kaue 63 Dec  6 06:05 .git/hooks/pre-merge-commit
+-rwxr-xr-x 1 user user 63 Dec  6 06:05 .git/hooks/pre-commit
+-rwxr-xr-x 1 user user 63 Dec  6 06:05 .git/hooks/pre-merge-commit
 # sha256sum hooks
 9a4a43eb77f84b6095c646cafa09ce947c9c62925508fa43ff27faf103ef8a4a  .git/hooks/pre-commit
 9a4a43eb77f84b6095c646cafa09ce947c9c62925508fa43ff27faf103ef8a4a  .git/hooks/pre-merge-commit

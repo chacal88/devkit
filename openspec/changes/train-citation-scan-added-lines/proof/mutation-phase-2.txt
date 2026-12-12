@@ -1,0 +1,69 @@
+# task 2.9; sha256 of deliver-check.mjs before: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M5
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=train-citation-scan-added-lines AC-2 settings: an added citation is read with diff.external set|train-citation-scan-added-lines AC-2 settings: an added citation is read with GIT_EXTERNAL_DIFF set plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.77, 0.99, 1.31
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read with GIT_EXTERNAL_DIFF set
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read with diff.external set
+FAIL 0.7s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.7s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M6
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=train-citation-scan-added-lines AC-2 settings: an added citation is read through a textconv driver plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read through a textconv driver
+FAIL 0.4s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M7
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=train-citation-scan-added-lines AC-2 settings: an added citation is read with color.ui always plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read with color.ui always
+FAIL 0.4s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M8
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=train-citation-scan-added-lines AC-2 settings: an added citation is read in a file with the -diff attribute|a file binary on the base and text on the head plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read in a file with the -diff attribute
+✖ train-citation-scan-added-lines AC-2 state: an added citation is read in a file binary on the base and text on the head
+FAIL 0.5s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.5s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M9
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=a citation in a changed source file is refused while unlanded plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ release-note AC-7 citation: a citation in a changed source file is refused while unlanded and rewritten once landed
+FAIL 0.3s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M10
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=a git diff of the scan that fails plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/release-merge.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ train-citation-scan-added-lines AC-6 state: a git diff of the scan that fails makes the release state an error
+✖ train-citation-scan-added-lines AC-6 step and join: a git diff of the scan that fails refuses the step and the join
+FAIL 0.5s plugins/openspec/hooks/release-merge.test.mjs
+FAIL 0.4s plugins/openspec/hooks/release-note.test.mjs
+suite: 2 files, 2 tests, 0 pass, 2 fail, 0.9s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M11
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=main removes or rewords after the branch point plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ train-citation-scan-added-lines AC-1 state: base lines main removes or rewords after the branch point are not read as added
+FAIL 0.5s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f
+## M12
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 --test-name-pattern=whose name starts with a colon plugins/openspec/hooks/release-note.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.87, 1.01, 1.31
+✖ train-citation-scan-added-lines AC-2 state: an added citation is read in a top-level file whose name starts with a colon
+FAIL 0.3s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 1
+# exit 1
+# sha256 after restore: 5810403b20515593241ca08b57267fbec973d63941c184c47551da55af11754f

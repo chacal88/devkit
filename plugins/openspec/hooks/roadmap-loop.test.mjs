@@ -1005,8 +1005,9 @@ test('roadmap-loop status: nothing written', () => {
   assert.equal(r.code, 0);
   assert.ok(!r.stdout.includes('devkit-roadmap:'), 'no marker');
   assert.match(r.stdout, /^Roadmap: 1 open of 2 · 1 in the queue · 0 archived\n/);
-  // A typed run records an item per queued change, so the board reads it as conducted (D-9): a is under way, not waiting on the owner.
-  assert.match(r.stdout, /Under way\n {2}a {3}goes on at the next tick of the run/);
+  // A typed run records an item per queued change, so the board reads it as conducted (D-9): a is under way, not waiting on the owner. No session
+  // was reported for a's item, so the row says it has none and what to type (board-next-tick-wording).
+  assert.match(r.stdout, /Under way\n {2}a {3}has no session: type \/devkit roadmap again to start one/);
   assert.doesNotMatch(r.stdout, /Waiting for you/);
   assert.match(r.stdout, /In the queue\n {2}b {3}waits for a/);
   assert.equal(readFileSync(runFileOf(root), 'utf8'), raw, 'the run file is as it was');

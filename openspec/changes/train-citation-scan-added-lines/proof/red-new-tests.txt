@@ -1,0 +1,11 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-own-files.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/release-merge.test.mjs plugins/openspec/hooks/release-note.test.mjs at 6b46004682a95e84bbbd3f9fd67c2017034c8ea2 (new tests uncommitted, deliver-check.mjs as the base)
+# load 0.69, 0.79, 0.41
+✖ train-citation-scan-added-lines AC-1 assign: a citation the base already holds in a file the branch edits does not refuse the step
+✖ train-citation-scan-added-lines AC-1 join: a citation the base already holds in a file the head edits does not refuse the join
+✖ train-citation-scan-added-lines AC-1 row N4: a citation the base already holds in a file the branch edits does not block the delivery
+FAIL 9.5s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+FAIL 61.3s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+FAIL 53.2s plugins/openspec/hooks/release-merge.test.mjs
+pass 19.2s plugins/openspec/hooks/release-note.test.mjs
+suite: 4 files, 368 tests, 365 pass, 3 fail, 61.3s, concurrency 3
+# exit 1
