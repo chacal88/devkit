@@ -76,7 +76,7 @@ Counted at this commit: `tasks.md` has 19 ticked tasks and 0 unticked; `version-
 ### Acceptance criteria
 
 Method: the verifier built three scratch projects outside the worktree in the session scratchpad
-(`/private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/v5/`),
+(`/private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/v5/`),
 each a real git repository with a bare origin, `openspec/config.yaml` holding `schema: devkit`, the schemas installed by this tree's
 `install-schemas.sh` (flow version 1), driven with this tree's `change-loop.mjs`, `flow-check.mjs`, `guard.mjs`, `deliver-check.mjs`,
 `install-schemas.sh` and `scripts/check.py`; `DEVKIT_*` and `GITHUB_*` variables were unset (`DEVKIT_CHANGE` is set on the command where

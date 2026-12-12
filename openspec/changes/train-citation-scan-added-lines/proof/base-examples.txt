@@ -1,0 +1,7 @@
+# task 1.12: git grep -noE 'ADR \[[A-Za-z0-9][A-Za-z0-9._-]*\]' 152509db (tests, fixtures, openspec/changes excluded), slugs with no record at that commit, hits per file, at 6b46004682a95e84bbbd3f9fd67c2017034c8ea2
+     18 openspec/specs/change-delivery/spec.md
+      3 openspec/specs/change-stages/spec.md
+      2 openspec/specs/delivery-train/spec.md
+     31 openspec/specs/reviews-check/spec.md
+      1 openspec/trains/70.md
+# exit 0

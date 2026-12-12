@@ -135,7 +135,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:300:1
   - 'roadmap-run-alpha.json'
                 ^
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:302:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:302:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -150,7 +150,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:300:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:305:1
 ✖ D-3 runLockPath swaps .json for .lock, for the default and a named file (147.094958ms)
   TypeError [Error]: RUN.runLockPath is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:307:27)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:307:27)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -158,10 +158,10 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:305:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:320:1
 ✖ D-3 updateRun on the alpha file is not blocked by a held default lock (154.7335ms)
   Error [LoopUsageError]: the run file is locked by another call
-      at timeout (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-loop.mjs:688:20)
-      at withLockFile (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/change-loop.mjs:2399:35)
-      at Module.updateRun (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-loop.mjs:686:10)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:325:8)
+      at timeout (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-loop.mjs:688:20)
+      at withLockFile (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/change-loop.mjs:2399:35)
+      at Module.updateRun (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-loop.mjs:686:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:325:8)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -169,7 +169,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:320:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:346:1
 ✖ D-3 runFiles lists default and the existing valid named files only (132.814792ms)
   TypeError [Error]: RUN.runFiles is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:350:24)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:350:24)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -177,7 +177,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:346:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:353:1
 ✖ D-3 runFiles lists default even when no file exists (129.891958ms)
   TypeError [Error]: RUN.runFiles is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:354:24)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:354:24)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -185,7 +185,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:353:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in tickets of the alpha run (119.860541ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -193,7 +193,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in startedSessions of the alpha run (138.423667ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -201,7 +201,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in occupied of the alpha run (125.674458ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -209,7 +209,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in queued of the alpha run (132.951042ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -217,7 +217,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in inflight of the alpha run (129.813791ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -225,7 +225,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in declared of the alpha run (143.683625ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -233,7 +233,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in starting of the alpha run (136.687292ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -241,7 +241,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in placed of the alpha run (135.840208ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -249,7 +249,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 ✖ D-3 runFileOfChange finds an id recorded in waits of the alpha run (142.066083ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:368:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -257,7 +257,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:365:3
 test at plugins/openspec/hooks/roadmap-named.test.mjs:371:1
 ✖ D-3 runFileOfChange: the record wins over the roadmap file (179.88975ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:374:20)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:374:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -265,7 +265,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:371:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:376:1
 ✖ D-3 runFileOfChange falls back to the run file of the roadmap that holds the line (145.757458ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:378:20)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:378:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -273,7 +273,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:376:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:381:1
 ✖ D-3 runFileOfChange falls back to the default run file for an id nothing names (126.056208ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:383:27)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:383:27)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -281,7 +281,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:381:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:385:1
 ✖ D-3 runFileOfChange: two run files naming the id, the default first (142.164625ms)
   TypeError [Error]: RUN.runFileOfChange is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:389:20)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:389:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -298,7 +298,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:399:1
   -   'claimed'
     ]
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:401:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:401:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -321,7 +321,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:409:1
   -   'ticket-unknown'
     ]
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:411:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:411:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -336,7 +336,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:409:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:420:1
 ✖ D-3 session-next of a change on the alpha run reads the alpha run: held for a place (2039.687083ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'why')
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:423:36)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:423:36)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
@@ -351,7 +351,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:426:1
   -   'a'
   - ]
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:431:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:431:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -376,7 +376,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:434:1
       'a'
     ]
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:437:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:437:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -391,14 +391,14 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:434:1
 test at plugins/openspec/hooks/roadmap-named.test.mjs:440:1
 ✖ D-3 reply blocked records the declared end in the change's run (383.967583ms)
   TypeError [Error]: Cannot read properties of undefined (reading 'state')
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:445:55)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:445:55)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
 
 test at plugins/openspec/hooks/roadmap-named.test.mjs:448:1
 ✖ D-3 wait writes the change's run (marked and cleared there), never the default (1854.247708ms)
   AssertionError [ERR_ASSERTION]: the alpha run was written
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:454:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:454:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -419,7 +419,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:457:1
   -   1
   - ]
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:467:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:467:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: false,
@@ -487,7 +487,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:496:1
   + undefined
   - 'take-place'
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:499:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:499:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -513,7 +513,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:506:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:509:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:509:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -541,7 +541,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:515:1
       ]
     ]
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:520:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:520:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -559,7 +559,7 @@ test at plugins/openspec/hooks/roadmap-named.test.mjs:529:1
   
   ''
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:532:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-multi-roadmaps/50c31f82-eafe-411f-b06f-4964e423518c/scratchpad/old/plugins/openspec/hooks/roadmap-named.test.mjs:532:10)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,

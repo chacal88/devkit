@@ -269,11 +269,12 @@ export function giveTitle(run, id, session, title, now) {
 // The idle item sessions whose recorded title moved: a live session with no live claim, whose record names it and differs from `titleOf(id)`.
 export function renamesDue(run, titleOf, now = Date.now()) {
   const due = [];
-  for (const [id, item] of Object.entries(run.items)) {
+  for (const id of Object.keys(run.items)) {
     const record = run.titles[id];
-    if (typeof item.session !== 'string' || item.lost !== null || record?.session !== item.session || liveClaim(run.claims[id], now)) continue;
+    const session = sessionOfItem(run, id);
+    if (session === null || record?.session !== session || liveClaim(run.claims[id], now)) continue;
     const title = titleOf(id);
-    if (typeof title === 'string' && title !== record.title) due.push({ id, to: item.session, title });
+    if (typeof title === 'string' && title !== record.title) due.push({ id, to: session, title });
   }
   return due;
 }
@@ -470,7 +471,7 @@ export function endRun(run, why, now, { line }) {
 // ---------------------------------------------------------------- the orders and the wake-ups of an items run (D-8, D-9)
 
 const queueIds = (run) => run.queue.filter(isChangeId);
-const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
+export const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 export function orderReady(run, facts, now = Date.now()) {

@@ -1,0 +1,17 @@
+green run (task 1.3)
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^(guard bash dispatch:|conductor train pr: a rejection while judging)" --concurrency=3
+passed tests:
+- conductor train pr: a rejection while judging the train's record does not exit 0
+- guard bash dispatch: a synchronous error whose project cannot be told exits 2 with one guard line and no stack
+- guard bash dispatch: a config.yaml that cannot be read leaves adoption untold, and a crash exits 2
+- guard bash dispatch: a synchronous error in a project that adopted devkit exits 2, under devkit and under devkit-lite
+- guard bash dispatch: a rejection while judging a train's record in an adopted project exits 2 with one guard line and no stack
+- guard bash dispatch: a crash in a folder with no project root stays exit 1
+- guard bash dispatch: a crash in a project that did not adopt devkit stays exit 1, with no config.yaml and with another schema
+- guard bash dispatch: DEVKIT_BYPASS=1 exits 0 on a crashing payload
+- guard bash dispatch: an allowed command still exits 0 with no output in an adopted project
+- guard bash dispatch: a normal refusal keeps its own message and exit 2, on the synchronous and the awaited path
+- guard bash dispatch: a JSON null payload is judged by the hook's own folder: exit 2 in an adopted project, 1 outside
+- guard bash dispatch: a crash judging a devkit project's train pull request from a session outside devkit stays exit 1 (the declared limit)
+suite: 1 files, 12 tests, 12 pass, 0 fail, 2.3s, concurrency 3
+exit 0

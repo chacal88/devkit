@@ -1,0 +1,8 @@
+selected no test file: 15 own files, none maps to a test
+result: passed
+exit: 0
+command: node scripts/test-suite.mjs --own-files
+base: main
+baseSha: 5728575dae2b8006178eba2006512fbedc1638fa
+branchHead: b5e7d072d623213a1d4b016f316096c60a6c0ad8
+head: a3227b1fd8ec4ccd72ed12e1557880529abf0904

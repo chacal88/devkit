@@ -6,7 +6,7 @@ Commit: 5d7d35d06cea1b5a0fd67b23a0dd4088737c0fd3
 Head verified: 5d7d35d (the round 1 fix of the review; earlier code commit b59874b). Base d096603. This replaces the
 attempt-1 evidence, which was at ec957c7. Whole-suite runs take 10 to 25 minutes, so the verifier did not repeat
 the whole suite: it quotes the conducting session's log at this head, `gate-3.5c.log`, kept in
-`/private/tmp/claude-501/-Users-kauesantos-Documents-devkit/1d0d1ecf-ba76-4462-8961-a9b9120950f6/scratchpad/`
+`/private/tmp/claude-501/$HOME-Documents-devkit/1d0d1ecf-ba76-4462-8961-a9b9120950f6/scratchpad/`
 (each quoted line was read there). Runs marked "live" were run by the verifier at this head. Logs from
 b59874b are cited as history and marked so: 5d7d35d changed no decision of the script, only the helper shape
 (`runRootBytes`, `runRootFits(realBase, limit)`, `tryRunRoot` deciding through them) and two tests.

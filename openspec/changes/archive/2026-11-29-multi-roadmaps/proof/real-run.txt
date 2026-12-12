@@ -748,10 +748,10 @@ devkit-roadmap: alpha 1
 
 $ ls -la /var/tmp/devkit-real-run/c-stop/.git/devkit
 total 16
-drwxr-xr-x@  4 kauesantos  wheel  128 Nov 28 22:07 .
-drwxr-xr-x@ 14 kauesantos  wheel  448 Nov 28 22:07 ..
--rw-r--r--@  1 kauesantos  wheel  459 Nov 28 22:07 roadmap-run-alpha.json
--rw-r--r--@  1 kauesantos  wheel  459 Nov 28 22:07 roadmap-run.json
+drwxr-xr-x@  4 user  wheel  128 Nov 28 22:07 .
+drwxr-xr-x@ 14 user  wheel  448 Nov 28 22:07 ..
+-rw-r--r--@  1 user  wheel  459 Nov 28 22:07 roadmap-run-alpha.json
+-rw-r--r--@  1 user  wheel  459 Nov 28 22:07 roadmap-run.json
 
 $ shasum /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json   # BEFORE
 6313aae5fa49fb3d46ecf3e35ba21032d0b61f57  /var/tmp/devkit-real-run/c-stop/.git/devkit/roadmap-run.json
@@ -883,10 +883,10 @@ $ git -C /var/tmp/devkit-real-run/c-stop rev-parse --git-common-dir
 
 $ ls -la /var/tmp/devkit-real-run/c-stop/.git/devkit/
 total 16
-drwxr-xr-x@  4 kauesantos  wheel  128 Nov 28 22:07 .
-drwxr-xr-x@ 14 kauesantos  wheel  448 Nov 28 22:07 ..
--rw-r--r--@  1 kauesantos  wheel  458 Nov 28 22:07 roadmap-run-alpha.json
--rw-r--r--@  1 kauesantos  wheel  459 Nov 28 22:07 roadmap-run.json
+drwxr-xr-x@  4 user  wheel  128 Nov 28 22:07 .
+drwxr-xr-x@ 14 user  wheel  448 Nov 28 22:07 ..
+-rw-r--r--@  1 user  wheel  458 Nov 28 22:07 roadmap-run-alpha.json
+-rw-r--r--@  1 user  wheel  459 Nov 28 22:07 roadmap-run.json
 
 $ cd /var/tmp/devkit-real-run/c-stop && git status --short   # (empty: no run file in the tree)
 [status end]

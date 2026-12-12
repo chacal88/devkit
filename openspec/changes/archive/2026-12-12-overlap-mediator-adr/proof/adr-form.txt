@@ -1,0 +1,22 @@
+# Task 1.1: the record's form (AC-1)
+
+$ sed -n 1,4p docs/adr/0057-overlap-mediator-adr.md
+# ADR 0057: A roadmap run keeps its overlap map in its own advice-only file beside the run file
+
+- Status: accepted
+- Accepted by: the owner, on 2026-12-12, in the approval of the plan of change overlap-mediator-adr (openspec/changes/overlap-mediator-adr/approval.md)
+exit 0
+$ grep -c '^- ADR: .docs/adr/overlap-mediator-adr\.md. ' openspec/changes/overlap-mediator-adr/decisions.md
+1
+exit 0
+$ grep -n '^[1-5]\. \*\*' docs/adr/0057-overlap-mediator-adr.md
+23:1. **Where the map lives.** The mediator's overlap map lives in `roadmap-overlaps.json`, or
+27:2. **Its own lock and its entries.** The file has its own lock (`roadmap-overlaps.lock`, or
+32:3. **The run file stays closed.** The run file keeps its closed field list (ADR 0013 decision 4, as
+35:4. **The map is advice only.** The map text's one use is as the prior map given to the group's next
+38:5. **The file's life.** No command deletes the file, at the run's end or at any other time. An entry
+exit 0
+$ ls docs/adr | grep -c '^[0-9]\{4\}-overlap-mediator-adr\.md$'
+0
+exit 1
+(the last command prints 0; its exit 1 is grep's status for no match)

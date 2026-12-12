@@ -1,0 +1,7 @@
+mutation M3: an untold adoption is read as not adopted (the catch inside bashCrashExit returns 1)
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^(guard bash dispatch:|conductor train pr: a rejection while judging)" --concurrency=3
+red tests:
+- guard bash dispatch: a synchronous error whose project cannot be told exits 2 with one guard line and no stack
+- guard bash dispatch: a config.yaml that cannot be read leaves adoption untold, and a crash exits 2
+suite: 1 files, 12 tests, 10 pass, 2 fail, 2.0s, concurrency 3
+exit 1

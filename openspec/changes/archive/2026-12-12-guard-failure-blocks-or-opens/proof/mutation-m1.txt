@@ -1,0 +1,10 @@
+mutation M1: the catch of the bash dispatch exits 1, the value before this change
+command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^(guard bash dispatch:|conductor train pr: a rejection while judging)" --concurrency=3
+red tests:
+- guard bash dispatch: a synchronous error whose project cannot be told exits 2 with one guard line and no stack
+- guard bash dispatch: a config.yaml that cannot be read leaves adoption untold, and a crash exits 2
+- guard bash dispatch: a synchronous error in a project that adopted devkit exits 2, under devkit and under devkit-lite
+- guard bash dispatch: a rejection while judging a train's record in an adopted project exits 2 with one guard line and no stack
+- guard bash dispatch: a JSON null payload is judged by the hook's own folder: exit 2 in an adopted project, 1 outside
+suite: 1 files, 12 tests, 7 pass, 5 fail, 2.2s, concurrency 3
+exit 1

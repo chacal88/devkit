@@ -1017,10 +1017,10 @@ test('check.py panel parity: a deliver-check.mjs without the locateChange anchor
 });
 
 test('check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named', () => {
-  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else.
+  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else. V3: two line breaks and nothing else.
   const cut = (t) => t.slice(0, t.indexOf(PARITY_ANCHOR) + PARITY_ANCHOR.length);
   const named = /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/;
-  for (const edit of [cut, (t) => cut(t) + '\n']) {
+  for (const edit of [cut, (t) => cut(t) + '\n', (t) => cut(t) + '\n\n']) {
     const r = parityProblem({ [PARITY_DELIVER]: edit }, named);
     assert.doesNotMatch(r.out, /Traceback/);
     assert.doesNotMatch(r.out, /IndexError/);
@@ -3172,7 +3172,7 @@ test('conductor train pr: guard.mjs alone, without deliver-check.mjs, refuses th
   assert.doesNotMatch(r.stderr, /several active OpenSpec changes/);
 });
 
-// Invariant: a rejection while judging the train's record never exits 0 (the awaited dispatch turns no rejection into an allow).
+// Invariant: a rejection while judging the train's record never exits 0 (the awaited dispatch turns no rejection into an allow). In this adopted project the exit is 2, which the `guard bash dispatch:` test of the rejection pins.
 // Layer: the bash dispatch of guard.mjs after judgeTrainHeads. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test("conductor train pr: a rejection while judging the train's record does not exit 0", () => {
   const root = projectOf(activeSets.two);
@@ -3184,26 +3184,52 @@ test("conductor train pr: a rejection while judging the train's record does not 
   const input = { cwd: root, tool_name: 'Bash', tool_input: { command: TRAIN_PR }, session_id: 'S-w' };
   const r = spawnSync('node', [copy, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
   assert.notEqual(r.status, 0, r.stderr);
-  assert.notEqual(r.status, 2, r.stderr);
   assert.match(r.stderr, /record reader exploded/);
 });
 
-// Invariant: a synchronous error while judging a bash command exits 1 with one `devkit guard:` line, never Node's crash stack.
-// Layer: the bash dispatch of guard.mjs. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
-test('guard bash dispatch: a synchronous error while judging exits 1 with one guard line and no stack', () => {
+// A crash of the hook writes this one line: the prefix, no stack, and nothing after its newline.
+const oneGuardLine = (err, what) => {
+  assert.ok(err.startsWith('devkit guard: '), `${what}: ${err}`);
+  assert.doesNotMatch(err, /^\s+at /m, what);
+  const lines = err.split('\n');
+  assert.equal(lines.length, 2, `${what}: ${err}`);
+  assert.equal(lines[1], '', what);
+};
+
+// Invariant: a crash whose session project cannot be told (`findRoot` throws) is blocked (exit 2) with one `devkit guard:` line.
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a synchronous error whose project cannot be told exits 2 with one guard line and no stack', () => {
   const r = run('bash', { cwd: 5, tool_input: { command: 'ls' } });
-  assert.equal(r.code, 1, r.err);
-  assert.ok(r.err.startsWith('devkit guard: '), r.err);
+  assert.equal(r.code, 2, r.err);
+  oneGuardLine(r.err, 'cwd 5');
   assert.match(r.err, /must be of type string/);
-  assert.doesNotMatch(r.err, /^\s+at /m);
-  const lines = r.err.split('\n');
-  assert.equal(lines.length, 2, r.err);
-  assert.equal(lines[1], '');
 });
 
-// Invariant: a rejection while judging a train's record exits 1 with one `devkit guard:` line, never Node's crash stack.
-// Layer: the bash dispatch of guard.mjs. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
-test("guard bash dispatch: a rejection while judging a train's record exits 1 with one guard line and no stack", () => {
+// Invariant: a config.yaml that cannot be read leaves adoption untold (`optedIn` throws), and a crash is blocked.
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a config.yaml that cannot be read leaves adoption untold, and a crash exits 2', () => {
+  const root = project({ config: null });
+  mkdirSync(join(root, 'openspec', 'config.yaml'));
+  const r = bash(root, 'ls');
+  assert.equal(r.code, 2, r.err);
+  oneGuardLine(r.err, 'config.yaml is a folder');
+  assert.match(r.err, /^devkit guard: EISDIR/);
+});
+
+// Invariant: a synchronous crash in a project that opted in is blocked, under either devkit schema.
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a synchronous error in a project that adopted devkit exits 2, under devkit and under devkit-lite', () => {
+  for (const config of ['schema: devkit\n', 'schema: devkit-lite\n']) {
+    const root = project({ config });
+    const r = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: 5 } });
+    assert.equal(r.code, 2, `${config}${r.err}`);
+    assert.equal(r.err, 'devkit guard: cmd.split is not a function\n', config);
+  }
+});
+
+// Invariant: a rejection while judging a train's record in a project that opted in is blocked (exit 2) with one `devkit guard:` line, never Node's crash stack.
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test("guard bash dispatch: a rejection while judging a train's record in an adopted project exits 2 with one guard line and no stack", () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);
   const beside = tmpFolder('devkit-reject-');
@@ -3212,9 +3238,46 @@ test("guard bash dispatch: a rejection while judging a train's record exits 1 wi
   writeFileSync(join(beside, 'deliver-check.mjs'), "export function parseTrainRecord() { throw new Error('stub reader failed'); }\n");
   const input = { cwd: root, tool_name: 'Bash', tool_input: { command: TRAIN_PR }, session_id: 'S-w' };
   const r = spawnSync('node', [copy, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
-  assert.equal(r.status, 1, r.stderr);
+  assert.equal(r.status, 2, r.stderr);
   assert.equal(r.stderr, 'devkit guard: stub reader failed\n');
   assert.doesNotMatch(r.stderr, /^\s+at /m);
+});
+
+// Invariant: a crash where the session has no project root does not block the command (exit 1).
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a crash in a folder with no project root stays exit 1', () => {
+  const r = run('bash', { cwd: noGitHere(), tool_name: 'Bash', tool_input: { command: 5 } });
+  assert.equal(r.code, 1, r.err);
+  assert.equal(r.err, 'devkit guard: cmd.split is not a function\n');
+});
+
+// Invariant: a crash in a project that did not opt in does not block the command (exit 1).
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: a crash in a project that did not adopt devkit stays exit 1, with no config.yaml and with another schema', () => {
+  for (const config of [null, 'schema: spec-driven\n']) {
+    const root = project({ config });
+    const r = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: 5 } });
+    assert.equal(r.code, 1, `${config}: ${r.err}`);
+    assert.equal(r.err, 'devkit guard: cmd.split is not a function\n', `${config}`);
+  }
+});
+
+// Invariant: DEVKIT_BYPASS=1 lets a command through before anything is read, so no crash can block it.
+// Layer: the bash dispatch of guard.mjs, its bypass line. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: DEVKIT_BYPASS=1 exits 0 on a crashing payload', () => {
+  const root = project({ config: 'schema: devkit\n' });
+  for (const input of [{ cwd: 5, tool_input: { command: 'ls' } }, { cwd: root, tool_input: { command: 5 } }]) {
+    const r = run('bash', input, { DEVKIT_BYPASS: '1' });
+    assert.equal(r.code, 0, `${JSON.stringify(input)}: ${r.err}`);
+    assert.equal(r.err, '', JSON.stringify(input));
+  }
+});
+
+// Invariant: an allowed command still exits 0 and prints nothing (the crash path never touches a normal verdict).
+// Layer: the bash dispatch of guard.mjs, its exit after guardBash. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test('guard bash dispatch: an allowed command still exits 0 with no output in an adopted project', () => {
+  const root = project({ config: 'schema: devkit\n' });
+  silent(bash(root, 'ls'), 'ls');
 });
 
 // Invariant: a normal refusal keeps its own message and exit 2 (the dispatch's catch never touches a block).
@@ -3227,6 +3290,32 @@ test('guard bash dispatch: a normal refusal keeps its own message and exit 2, on
   const awaited = prAs(root, TRAIN_PR);
   assert.equal(awaited.code, 2, awaited.err);
   assert.equal(awaited.err, 'devkit guard: the pull request of train/3 needs its train record: the branch train/3 holds no openspec/trains/3.md\n');
+});
+
+// Invariant: a payload that is the JSON `null` is judged by the hook's own folder, so its crash blocks only where that folder's project opted in.
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test("guard bash dispatch: a JSON null payload is judged by the hook's own folder: exit 2 in an adopted project, 1 outside", () => {
+  const inside = run('bash', null, {}, project({ config: 'schema: devkit\n' }));
+  assert.equal(inside.code, 2, inside.err);
+  oneGuardLine(inside.err, 'an adopted project');
+  const outside = run('bash', null, {}, noGitHere());
+  assert.equal(outside.code, 1, outside.err);
+  oneGuardLine(outside.err, 'no project root');
+});
+
+// Invariant: the declared limit (ADR guard-bash-crash-fails-closed): the session's project decides, so a crash from a session outside devkit that reaches into a devkit project is not blocked.
+// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+test("guard bash dispatch: a crash judging a devkit project's train pull request from a session outside devkit stays exit 1 (the declared limit)", () => {
+  const root = projectOf(activeSets.two);
+  trainBranchWith(root, 3, RECORD_FILE);
+  const beside = tmpFolder('devkit-reject-');
+  const copy = join(beside, 'guard.mjs');
+  cpSync(guard, copy);
+  writeFileSync(join(beside, 'deliver-check.mjs'), "export function parseTrainRecord() { throw new Error('stub reader failed'); }\n");
+  const input = { cwd: tmpFolder('devkit-nogit-'), tool_name: 'Bash', tool_input: { command: `cd ${root} && ${TRAIN_PR}` }, session_id: 'S-w' };
+  const r = spawnSync('node', [copy, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
+  assert.equal(r.status, 1, r.stderr);
+  assert.equal(r.stderr, 'devkit guard: stub reader failed\n');
 });
 
 test('conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal', () => {

@@ -266,7 +266,8 @@ no title.
   session renames an item's session that sits idle while its change moves (boarded, merged by a train,
   archived). The board, `change-loop.mjs state`, the status line and the panels keep the state's own
   title, the stage icon and the id, ❓ requirements, 📝 plan, 🛠️ code, 🔍 review, 🚀 delivery, 📦 archive,
-  with the state icon first while the change is stopped (🙋, ⏳ or ⛔), as `🙋 📝 feat`. A session you
+  with the state icon first while the change is stopped (🙋, ⏳ or ⛔), as `🙋 📝 feat`. The board says of a change of a run of item sessions that it goes on in its own session, or that it has none and
+  typing `/devkit roadmap` again, or `/devkit roadmap <name>` for a named roadmap, starts one. A session you
   close is not restarted by anything; `/devkit change` resumes it anywhere."
 - `docs/openspec-flow.md`, the paragraph `**The run file.**`: "the orders (`orders`), the wake-ups
   (`wakes`) and the end (`ended`)" becomes "the orders (`orders`), the wake-ups (`wakes`), the last title

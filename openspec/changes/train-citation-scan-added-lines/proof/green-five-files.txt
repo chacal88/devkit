@@ -1,0 +1,9 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 plugins/openspec/hooks/deliver-check-own-files.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/release-merge.test.mjs plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/git-fake.test.mjs at 546056f97deda297e7c8b548d6e69d986c6d6096
+# load 0.59, 0.67, 1.36
+pass 7.6s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 54.6s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 11.0s plugins/openspec/hooks/git-fake.test.mjs
+pass 47.6s plugins/openspec/hooks/release-merge.test.mjs
+pass 18.8s plugins/openspec/hooks/release-note.test.mjs
+suite: 5 files, 451 tests, 451 pass, 0 fail, 139.6s, concurrency 1
+# exit 0

@@ -1,0 +1,6 @@
+$ env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3
+selected no test file: 12 own files, none maps to a test
+exit 0
+$ python3 scripts/check.py
+all checks passed
+exit 0
