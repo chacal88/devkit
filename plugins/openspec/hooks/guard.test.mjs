@@ -2582,7 +2582,7 @@ test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtu
   assert.deepEqual(fixturesKeyProblems(short, importers), [`${remoteKey} misses ${jira}, which imports it`]);
 });
 
-// Invariant: every part of the split families (change-loop-<family>(-<topic>)?.test.mjs, the families from the fixtures modules on disk) that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr), through a root constant or a reader function of the part or of a fixtures module it imports, is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4; split-parts-guard-reach AC-4).
+// Invariant: every part of the split families (change-loop-<family>(-<topic>)?.test.mjs, the families from the fixtures modules on disk) that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr), through a root constant or a reader function of the part or of a fixtures module it imports, is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4; split-parts-guard-reach AC-4). The set derived from the files on disk is pinned to the four that read a live document today, so a derivation that finds more or fewer is a red test.
 // Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' and fixtures modules' source text. Suite: guard.
 const ROOT_CONSTANT = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:join|resolve)\([^\n]*?(?:,\s*(['"])\.\.\2){3}\s*\)|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:fileURLToPath\()?new URL\((['"])\.\.\/\.\.\/\.\.\/?\4/g;
 const LIVE_ARGS = String.raw`(?:(['"])openspec\1\s*,\s*(['"])(?:roadmap\.md|config\.yaml)\2|(['"])docs\3\s*,\s*(['"])adr\4|(['"])(?:openspec\/(?:roadmap\.md|config\.yaml)|docs\/adr(?:\/[^'"\n]*)?)\5)`;
@@ -2590,9 +2590,14 @@ const rootConstants = (text) => [...text.matchAll(ROOT_CONSTANT)].map((hit) => h
 function readerFunctions(text, roots) {
   if (roots.length === 0) return [];
   const R = roots.map(escapeRegExp).join('|');
-  const arrow = new RegExp(`\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?(?:\\([^()\\n]*\\)|[A-Za-z_$][\\w$]*)\\s*=>[^\\n]*\\bjoin\\(\\s*(?:${R})\\b`, 'g');
+  // A parameter list may hold one level of parentheses (a call as a default); a `{` that ends its line opens a block, read up to the first line that starts with `}`.
+  const params = '\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)';
+  const block = '[ \\t]*(?=\\n)(?:(?!\\n\\}).)*?';
+  const arrow = `(?:${params}|[A-Za-z_$][\\w$]*)\\s*=>(?:[ \\t]*\\{${block}|(?:[ \\t]*\\n)?[^\\n]*)`;
+  const expression = `function\\s*${params}\\s*\\{(?:${block}|[^\\n]*)`;
+  const assigned = new RegExp(`\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async\\s*)?(?:${arrow}|${expression})\\bjoin\\(\\s*(?:${R})\\b`, 'gs');
   const declared = new RegExp(`\\bfunction\\s+([A-Za-z_$][\\w$]*)\\s*\\([^()]*\\)\\s*\\{(?:(?!\\n\\}).)*?\\bjoin\\(\\s*(?:${R})\\b`, 'gs');
-  return [arrow, declared].flatMap((pattern) => [...text.matchAll(pattern)].map((hit) => hit[1]));
+  return [assigned, declared].flatMap((pattern) => [...text.matchAll(pattern)].map((hit) => hit[1]));
 }
 function readsLiveDocument(text, roots, readers) {
   const calls = [
@@ -2628,6 +2633,12 @@ test('split-parts-loose-ends AC-4 live readers: every split part that reads a li
   const readers = liveReaders(sources, parts.map((name) => `plugins/openspec/hooks/${name}`));
   assert.ok(readers.includes('plugins/openspec/hooks/change-loop-compozy.test.mjs'), 'the readRepo form is read');
   assert.ok(readers.includes('plugins/openspec/hooks/change-loop-declared-ends.test.mjs'), 'the join(REPO_ROOT form is read');
+  assert.deepEqual(readers, [
+    'plugins/openspec/hooks/change-loop-compozy.test.mjs',
+    'plugins/openspec/hooks/change-loop-declared-ends.test.mjs',
+    'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs',
+    'plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs',
+  ]);
   assert.deepEqual(unlistedLiveReaders(live, readers), []);
   const budget = 'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs';
   assert.deepEqual(unlistedLiveReaders(live.filter((file) => file !== budget), readers), [budget]);
@@ -2744,6 +2755,11 @@ test('split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins
   const defaulted = (folder) => `const readDefault = (p = fallback()) => readFileSync(join(${folder}, p), 'utf8');`;
   assert.deepEqual(readerFunctions(defaulted('REPO_ROOT'), ['REPO_ROOT']), ['readDefault']);
   assert.deepEqual(readerFunctions(defaulted('root'), ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const padded = (p) => { \n  return join(REPO_ROOT, p);\n};', ['REPO_ROOT']), ['padded']);
+  assert.deepEqual(readerFunctions('const spaced = (p) => \n  join(REPO_ROOT, p);', ['REPO_ROOT']), ['spaced']);
+  assert.deepEqual(readerFunctions("const ended = (p) => {\n  return p;\n};\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("const oneLine = (p) => { return p; };\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("const nextLine = (p) =>\n  p;\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
 });
 
 test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not', () => {
@@ -2753,6 +2769,9 @@ test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that 
   const expressed = (folder) => `const readExpressed = function (p) {\n  return readFileSync(join(${folder}, p), 'utf8');\n};`;
   assert.deepEqual(readerFunctions(expressed('REPO_ROOT'), ['REPO_ROOT']), ['readExpressed']);
   assert.deepEqual(readerFunctions(expressed('root'), ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const inline = function (p) { return join(REPO_ROOT, p); };', ['REPO_ROOT']), ['inline']);
+  assert.deepEqual(readerFunctions("const done = function (p) {\n  return p;\n};\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("const flat = function (p) { return p; };\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions(`my${declared('REPO_ROOT')}`, ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions('function other(p) {\n  return pathjoin(REPO_ROOT, p);\n}', ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions(declared('REPO_ROOT_DIR'), ['REPO_ROOT']), []);

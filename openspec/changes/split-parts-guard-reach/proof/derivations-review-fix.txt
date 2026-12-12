@@ -1,0 +1,163 @@
+# Review fix: green run and one mutation per new form, anchor or guard of round 1; each applied alone, then restored.
+# Command per case: node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
+# Tree: 7b53e2b8 plus the widened readerFunctions, before its commit. Expected: unmutated exits 0, every mutation exits 1.
+
+## unmutated
+suite: 1 files, 18 tests, 18 pass, 0 fail, concurrency 3
+# exit 0
+
+## wrapped arrow (form 2)
+find: |(?:[ \\t]*\\n)?[^\\n]*)
+replace: |[^\\n]*)
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## block arrow (form 1)
+find: [ \\t]*\\{${block}|
+replace: 
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## function expression (form 4)
+find: |${expression})
+replace: )
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## space before the wrap
+find: (?:[ \\t]*\\n)?
+replace: (?:\\n)?
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## wrap reads one line
+find: (?:[ \\t]*\\n)?[^\\n]*)
+replace: (?:[ \\t]*\\n)?[^]*?)
+suite: 1 files, 18 tests, 16 pass, 2 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+✖ split-parts-loose-ends AC-4 live readers
+# exit 1
+
+## space after the brace
+find: '[ \\t]*(?=\\n)
+replace: '(?=\\n)
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## brace ends its line
+find: [ \\t]*(?=\\n)(?:
+replace: [ \\t]*(?:
+suite: 1 files, 18 tests, 16 pass, 2 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## block stops at the closing brace line
+find: (?=\\n)(?:(?!\\n\\}).)*?
+replace: (?=\\n).*?
+suite: 1 files, 18 tests, 15 pass, 3 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+✖ split-parts-loose-ends AC-4 live readers
+# exit 1
+
+## one-line function expression body
+find: (?:${block}|[^\\n]*)
+replace: (?:${block})
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## async
+find: (?:async\\s*)?
+replace: 
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## bare parameter
+find: |[A-Za-z_$][\\w$]*)\\s*=>
+replace: )\\s*=>
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## \b before const
+find: `\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async
+replace: `(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*=\\s*(?:async
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## \b before join
+find: ${expression})\\bjoin
+replace: ${expression})join
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## \b after the root
+find: ${expression})\\bjoin\\(\\s*(?:${R})\\b
+replace: ${expression})\\bjoin\\(\\s*(?:${R})
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## s flag of the assigned pattern
+suite: 1 files, 18 tests, 16 pass, 2 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## default call (form 3)
+find: (?:[^()\\n]|\\([^()\\n]*\\))*
+replace: (?:[^()\\n])*
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## tc-F1: no m flag on RELATIVE_SPECIFIER
+find: +)\1/gm;
+replace: +)\1/g;
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-3 importedPaths
+# exit 1
+
+## tc-F2: no resolve in ROOT_CONSTANT
+find: (?:join|resolve)\(
+replace: (?:join)\(
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 rootConstants
+# exit 1
+
+## cq-F3: FAMILY_MODULE without ^
+find: /^change-loop-([a-z]
+replace: /change-loop-([a-z]
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-2 splitFamilies
+# exit 1
+
+## cq-F3: FAMILY_MODULE any character before mjs
+find: -fixtures\.mjs$/;
+const RELATIVE
+replace: -fixtures.mjs$/;
+const RELATIVE
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-2 splitFamilies
+# exit 1
+
+## cq-F3: liveReaders without FIXTURES_MODULE.test
+find: if (FIXTURES_MODULE.test(path) && path in sources)
+replace: if (path in sources)
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 liveReaders
+# exit 1
+
+## cq-F3: liveReaders without path in sources
+find: if (FIXTURES_MODULE.test(path) && path in sources)
+replace: if (FIXTURES_MODULE.test(path))
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 liveReaders
+# exit 1
