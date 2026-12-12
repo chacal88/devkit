@@ -2,3 +2,5 @@
 # exit 1 (1: nothing printed)
 # after the merge of task 1.13: the added-lines search again, at fb70999cefeefa70eb8423f59b575a870c159582
 # exit 1 (1: nothing printed)
+# after the merge of 2.7: the added-lines search, at 503fac141d25c03d538f2e95930c5264beea226c
+# exit 1 (1: nothing printed)

@@ -22,3 +22,11 @@ M	plugins/openspec/hooks/release-merge.mjs
 M	plugins/openspec/hooks/release-note.test.mjs
 # the git grep of the glued citation again
 # exit 1 (1: nothing printed)
+# after the merge of 2.7 (719ab3d5): git diff --name-status origin/main outside openspec/changes, at 503fac141d25c03d538f2e95930c5264beea226c
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+M	plugins/openspec/hooks/release-merge.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+M	plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+# the git grep of the glued citation
+# exit 1 (1: nothing printed)

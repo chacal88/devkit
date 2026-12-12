@@ -1,0 +1,4 @@
+# TMPDIR=/var/tmp/rcwa node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/delivery-train-after-citations.test.mjs plugins/openspec/hooks/unnumbered-adr-citations.test.mjs at 503fac141d25c03d538f2e95930c5264beea226c
+# load 3.28 2.46 1.87
+suite: 3 files, 258 tests, 258 pass, 0 fail, 81.5s, concurrency 3
+# exit 0
