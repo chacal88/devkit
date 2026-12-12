@@ -18,3 +18,4 @@ Add a follow-up round with one line for the review nit.
 - Answer: approved
 delegated to the coordinator in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change"
 - Applied: yes
+The Round 69 line lands on the roadmap with the archive of archive-project-slug-scrub (PR 594), not with this archive, so that the archive PRs do not all append at the same place.
