@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=2 commit=41f121d92dc80cd6f8bf8ad2f7ce4a7df7ffa51a -->
+<!-- devkit-stage approval result=passed attempt=3 commit=9a93d486248da07e32c017c5c3ee7783cdda5661 -->
 # Plan approval: run-gate-saves-output
 
 - Status: APPROVED
-- Plan: sha256:0ae19239d137
+- Plan: sha256:bd0ab111f082
 - Release note: sha256:1fb82f8f8dfb
 - Date: 2026-12-12
-- Owner's words: "`Coordinator: Approved. Plan sha256:0ae19239d137 (release sha256:1fb82f8f8dfb), delegated by the coordinator: a plan claim corrected to what the mutation showed, no behaviour change.`"
+- Owner's words: "`Coordinator: Approved. Plan sha256:bd0ab111f082 (release sha256:1fb82f8f8dfb), delegated by the coordinator: H-3's code block corrected to the fixed code.`"
