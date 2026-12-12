@@ -1,10 +1,10 @@
-# env TMPDIR=/var/tmp/ss node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/test-suite.test.mjs --concurrency=3 at cd8d669537452472e29277952d52a6fa9334226f
- 17:39:10 up 10 days,  6:52,  6 users,  load average: 0.37, 0.43, 0.79
+# env TMPDIR=/var/tmp/ss node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/test-suite.test.mjs --concurrency=3 at b64ce1c75f967bebfb093a67afb31745206b32d8
+ 18:49:29 up 10 days,  8:02,  6 users,  load average: 0.69, 0.33, 0.65
 ℹ tests 40
 ℹ pass 40
 ℹ fail 0
 ℹ tests 157
 ℹ pass 157
 ℹ fail 0
-suite: 2 files, 197 tests, 197 pass, 0 fail, 35.8s, concurrency 3
+suite: 2 files, 197 tests, 197 pass, 0 fail, 36.7s, concurrency 3
 # exit 0

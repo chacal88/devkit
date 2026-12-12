@@ -1,5 +1,5 @@
-# env TMPDIR=/var/tmp/ss node scripts/test-suite.mjs --own-files --concurrency=3 at 246f1cccf50115e85c36bd28ca5a865bab8f682c
- 18:03:19 up 10 days,  7:16,  6 users,  load average: 2.61, 1.62, 0.94
+# env TMPDIR=/var/tmp/ss node scripts/test-suite.mjs --own-files --concurrency=3 at b64ce1c75f967bebfb093a67afb31745206b32d8
+ 18:50:06 up 10 days,  8:03,  6 users,  load average: 0.95, 0.43, 0.68
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/roadmap-loop.mjs
@@ -85,5 +85,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
-suite: 85 files, 5654 tests, 5654 pass, 0 fail, 1278.9s, concurrency 3
+suite: 85 files, 5682 tests, 5682 pass, 0 fail, 1278.8s, concurrency 3
 # exit 0
