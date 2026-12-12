@@ -198,12 +198,13 @@ test('request AC-14 answer race: the write itself is exclusive, so an answer fil
 
 const MODULE = fileURLToPath(new URL('./request-file.mjs', import.meta.url));
 
-// Spawns `node --input-type=module -e <script> <args>` and resolves with its trimmed stdout.
-const runAt = (script, args) => new Promise((resolve) => {
+// Spawns `node --input-type=module -e <script> <args>` and resolves with its trimmed stdout and its exit code (null when killed).
+// `kill` (ms, optional) ends a child still running by then with SIGTERM, so a child that never stops fails its test instead of hanging.
+const runAt = (script, args, kill) => new Promise((resolve) => {
   let out = '';
-  const child = spawn(process.execPath, ['--input-type=module', '-e', script, ...args], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const child = spawn(process.execPath, ['--input-type=module', '-e', script, ...args], { stdio: ['ignore', 'pipe', 'inherit'], ...(kill ? { timeout: kill } : {}) });
   child.stdout.on('data', (d) => { out += d; });
-  child.on('close', () => resolve(out.trim()));
+  child.on('close', (code) => resolve({ out: out.trim(), code }));
 });
 
 // Runs `fn` with `fs.writeFileSync` wrapped: `intercept(path)` returns an error code to throw or null to write for real.
@@ -227,7 +228,7 @@ test('request AC-14 answer race: two processes answering the same request at onc
     const { writeAnswer } = await import(module);
     while (Date.now() < Number(start)) { /* both children leave the line together */ }
     try { writeAnswer({ change, n: 1, by, words: by }); console.log('won'); } catch (e) { console.log(e.code ?? 'error'); }`;
-  const run = (change, by, start) => runAt(script, [MODULE, change, by, String(start)]);
+  const run = (change, by, start) => runAt(script, [MODULE, change, by, String(start)]).then((r) => r.out);
   for (let round = 0; round < 15; round++) {
     const { change, put } = fixture();
     writeRequest({ change, gate: 'merge', file: put(draft()), now: AT });
@@ -239,28 +240,35 @@ test('request AC-14 answer race: two processes answering the same request at onc
 });
 
 // Two children write a request each, leaving a barrier together: each drops a ready file and waits for the other's, so the overlap
-// does not depend on how fast either process starts. They print the number they got.
-async function race(change, drafts, gates, round) {
+// does not depend on how fast either process starts. They print the number they got. A child that has not seen the other's ready
+// file `bound` ms after writing its own (10 s, the ceiling for a sibling's process start) prints `barrier-timeout` and exits 2; the
+// parent kills a child still running `bound` + 20 s after its spawn. With `quits`, the second child exits 3 before its ready file.
+async function race(change, drafts, gates, round, { bound = 10_000, quits = false } = {}) {
   const script = `
-    const [module, change, gate, file, mine, theirs] = process.argv.slice(1);
+    const [module, change, gate, file, mine, theirs, bound] = process.argv.slice(1);
     const { writeFileSync, existsSync } = await import('node:fs');
     const { writeRequest } = await import(module);
     writeFileSync(mine, '');
-    while (!existsSync(theirs)) { /* wait for the other child */ }
-    console.log(writeRequest({ change, gate, file }).n);`;
+    const until = Date.now() + Number(bound);
+    while (!existsSync(theirs) && Date.now() <= until) { /* wait for the other child, at most bound ms */ }
+    if (existsSync(theirs)) console.log(writeRequest({ change, gate, file }).n);
+    else { console.log('barrier-timeout'); process.exitCode = 2; }`;
   const dir = join(change, '..', `barrier-${round}`);
   mkdirSync(dir);
   const [a, b] = [join(dir, 'a'), join(dir, 'b')];
-  return (await Promise.all([
-    runAt(script, [MODULE, change, gates[0], drafts[0], a, b]),
-    runAt(script, [MODULE, change, gates[1], drafts[1], b, a]),
-  ])).sort();
+  const kill = bound + 20_000;
+  const runs = await Promise.all([
+    runAt(script, [MODULE, change, gates[0], drafts[0], a, b, String(bound)], kill),
+    runAt(quits ? 'process.exit(3);' : script, [MODULE, change, gates[1], drafts[1], b, a, String(bound)], kill),
+  ]);
+  return { printed: runs.map((r) => r.out).sort(), codes: runs.map((r) => r.code) };
 }
 
 test('request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2', async () => {
   for (let round = 0; round < 15; round++) {
     const { change, put, requests } = fixture();
-    const printed = await race(change, [put(draft({ title: 'A' })), put(draft({ title: 'B' }))], ['merge', 'merge'], round);
+    const { printed, codes } = await race(change, [put(draft({ title: 'A' })), put(draft({ title: 'B' }))], ['merge', 'merge'], round);
+    assert.deepEqual(codes, [0, 0], `round ${round}`);
     assert.deepEqual(printed, ['1', '2'], `round ${round}`);
     assert.deepEqual(readdirSync(requests).filter((f) => !f.startsWith('.')).sort(), ['1-merge.md', '2-merge.md'], `round ${round}`);
     const titles = [1, 2].map((n) => {
@@ -276,12 +284,21 @@ test('request write race: two processes writing a request of the same gate at on
 test('request write race: two processes writing requests of different gates at once never share a number', async () => {
   for (let round = 0; round < 15; round++) {
     const { change, put } = fixture();
-    const printed = await race(change, [put(draft()), put(draft())], ['merge', 'grill'], round);
+    const { printed, codes } = await race(change, [put(draft()), put(draft())], ['merge', 'grill'], round);
+    assert.deepEqual(codes, [0, 0], `round ${round}`);
     assert.deepEqual(printed, ['1', '2'], `round ${round}`);
     const listed = listRequests(change);
     assert.deepEqual(listed.map((r) => r.n), [1, 2], `round ${round}`);
     assert.deepEqual(listed.map((r) => r.gate).sort(), ['grill', 'merge'], `round ${round}`);
   }
+});
+
+test('request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2', async () => {
+  const { change, put, requests } = fixture();
+  const { printed, codes } = await race(change, [put(draft()), put(draft())], ['merge', 'merge'], 0, { bound: 500, quits: true });
+  assert.deepEqual(codes, [2, 3]);
+  assert.deepEqual(printed, ['', 'barrier-timeout']);
+  assert.equal(existsSync(requests), false);
 });
 
 test('request write race: the readers ignore a claim file', () => {
