@@ -1,0 +1,19 @@
+# git diff --name-status origin/main ; git diff origin/main -- release-merge.mjs test-map.json git-fake.mjs, at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+M	docs/openspec-flow.md
+A	openspec/changes/train-citation-scan-added-lines/.openspec.yaml
+A	openspec/changes/train-citation-scan-added-lines/approval.md
+A	openspec/changes/train-citation-scan-added-lines/proof/base-examples.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/own-grep.txt
+A	openspec/changes/train-citation-scan-added-lines/proof/red-new-tests.txt
+A	openspec/changes/train-citation-scan-added-lines/proposal.md
+A	openspec/changes/train-citation-scan-added-lines/release.md
+A	openspec/changes/train-citation-scan-added-lines/requirements.md
+A	openspec/changes/train-citation-scan-added-lines/specs/change-delivery/spec.md
+A	openspec/changes/train-citation-scan-added-lines/tasks.md
+M	plugins/openspec/hooks/deliver-check-own-files.test.mjs
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-boarding.test.mjs
+M	plugins/openspec/hooks/release-merge.test.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+# untouched files diff (empty expected):
+# exit 0
