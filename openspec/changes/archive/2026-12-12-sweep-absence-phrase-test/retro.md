@@ -45,3 +45,5 @@ block comment; no test goes red when files of docs/openspec-flow.md in scripts/t
 Answered by the coordinator session, delegated in `openspec/standing-answers.md`.
 - Answer: approved
 - Applied: yes
+- Note: this line lands on the roadmap with the archive of `archive-project-slug-scrub` (PR 594), not with this
+  archive, so that the archive pull requests do not conflict at the end of the file.
