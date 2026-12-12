@@ -47,7 +47,7 @@
 
 ## Round 49: follow-ups of request-file-write-race
 - [ ] pr-ready-before-owed-steps (after: request-file-write-race) — found by request-file-write-race's retro (2026-12-06): the session reported PR 274 ready before running `next` to its end, so the owed `edit-pr-body` step (the body lacked AC-1 to AC-6) surfaced afterwards and the train's `depart` saw nothing boarded; make the open-pr step print every step still owed, or have the delivery brief name `next` to the `end` as the only "ready".
-- [ ] request-file-test-barrier-bound (after: request-file-write-race) — review nit of request-file-write-race (2026-12-06): the race tests' barrier child spins on `existsSync(theirs)` with no ceiling; add a 10 second bound so a sibling that dies before writing its ready file fails the test at once, and assert both exit codes.
+- [x] request-file-test-barrier-bound (after: request-file-write-race) — review nit of request-file-write-race (2026-12-06): the race tests' barrier child spins on `existsSync(theirs)` with no ceiling; add a 10 second bound so a sibling that dies before writing its ready file fails the test at once, and assert both exit codes.
 
 ## Round 50: follow-ups of roadmap-named-nits
 
@@ -58,7 +58,7 @@
 
 ## Round 52: follow-ups of board-survives-unreadable-line
 - [ ] tick-skips-unreadable-line (after: board-survives-unreadable-line) — found by board-survives-unreadable-line's plan and retro (2026-12-06): a tick does not go through collectRoadmap, so it may still claim an open own line whose next action this checkout cannot read, while the board and the decision now show that line blocked; make the tick leave such a line unclaimed and print why.
-- [ ] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
+- [x] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
 - [ ] merge-unreadable-messages (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the message key line.unreadable nearly duplicates blocked-why.unreadable in plugins/openspec/hooks/change-loop.mjs; decide whether one text can serve both and keep a test for each place it is shown.
 
 ## Round 53: follow-ups of tick-firing-in-another-folder
@@ -129,3 +129,6 @@
 
 ## Round 79: follow-ups of stage-marker-missing-reply
 - [ ] slice-archive-lost-marker (after: stage-marker-missing-reply) — found by stage-marker-missing-reply's retro (2026-12-12): archiveCommand in plugins/openspec/hooks/project-loop.mjs reads a slice's open stages from report.stages, which is empty when the checker ends marker-missing (as it was for previous-script), so from the code such a slice is not refused; prove it with a run and refuse it with the reason the checker gives.
+
+## Round 82: follow-ups of tick-skips-unreadable-line
+- [ ] item-claim-skips-unreadable-line (after: tick-skips-unreadable-line) — found by tick-skips-unreadable-line's review round 1 (2026-12-12): a typed run never ticks (ADR 0054), and there `conduct` still orders, and `item-turn` still claims, an open line whose next action this checkout cannot read, while the board shows it blocked; make both leave such a line and print why, through `readAction` in plugins/openspec/hooks/roadmap-loop.mjs, with a test for each path.
