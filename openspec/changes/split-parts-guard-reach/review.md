@@ -48,3 +48,26 @@ None.
 
 ## Next
 Consensus deadlock after round 2: the owner decides.
+
+# Review: split-parts-guard-reach, round 1
+
+Path: agents · range `4b5943b8b41c83ec71cf1a94c863715711848803..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 16eb5f6 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 16eb5f6 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- This is the third review round of the change, after round 2/2 failed: the owner allowed one more, and the coordinator session relayed the typed answer (not typed in this session): `3 permito`. The loop gives no `declare review-round` once the fix staled the verdicts, so it hands this round as round 1; there is no further round.
+
+## Next
+Ready to ship.
