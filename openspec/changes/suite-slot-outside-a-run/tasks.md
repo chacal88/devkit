@@ -37,7 +37,8 @@ session's (`Conductor:` or a gate the session runs), and the implementer's brief
 - runs as a background command of the tool, never with a shell `&` and never as a bare `node --test`;
 - runs on the fake git (no `DEVKIT_SUITE_GIT`);
 - starts only while no other suite runs on the machine (`pgrep -fa "[s]cripts/test-suite.mjs"` prints
-  nothing); the 1-minute load of `uptime` is the first line of each proof file;
+  nothing); the 1-minute load of `uptime` follows the `# <command> at <HEAD>` header line in each
+  proof file;
 - for the touched test files alone (1.3, 1.5, 1.7), runs the files named and nothing else, and starts
   only while the 1-minute load of `uptime` is under 6;
 - for the `--own-files` evidence gate (1.11), starts only after the merge of `origin/main` and the
@@ -245,7 +246,8 @@ code, and tasks 1.3 and 1.5 are their proof.
     another whole suite holds it, runs the suite once the slot is free and gives the slot back when the
     suite ends; `--kind gate -- <command>` takes one of the gate slots instead; a plain
     `node scripts/test-suite.mjs` takes no slot. It ends: "Never run a `test-run` inside another
-    `test-run`'s command: an inner whole-suite call waits for ever on the slot its outer call holds."
+    `test-run`'s command: an inner whole-suite call waits on the slot its outer call holds until that
+    slot is two hours old."
   - `docs/openspec-flow.md`, paragraph "The test capacity" (line 329 at the plan base): the command
     `` `roadmap-loop.mjs test-run (--change <id> | --train) --kind suite|gate -- <command>` `` stays;
     the sentence "A project with no run file that records a task is not capped, and the merge of a pull
@@ -315,7 +317,7 @@ code, and tasks 1.3 and 1.5 are their proof.
   gate is its own `pass` row.
 - At the retro, add a roadmap line to the named roadmap that holds this change (round "follow-ups of
   suite-slot-outside-a-run"): a typed `test-run --kind suite` nested inside a held whole-suite slot
-  waits on itself for ever; it is not part of this change.
+  waits on itself until the slot is two hours old; it is not part of this change.
 - No whole suite and no real-git run in this change: the train runs the whole suite on real git at
   the merge.
 - The delivery reads `release.md` (devkit-openspec, patch): no version, no `CHANGELOG.md` entry, no

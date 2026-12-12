@@ -1,3 +1,5 @@
+# env DEVKIT_STATE_DIR=/var/tmp/ss/real node plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sh -c 'date +%s; sleep 25; date +%s' and env DEVKIT_STATE_DIR=/var/tmp/ss/real node plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sh -c 'date +%s' at 27d48ae04b837742bcdaea8e4eeaf273ceaa367d
+# with the change's own files of tasks 1.1 and 1.4 uncommitted on top
 Real run of task 1.6 (AC-1), in the change's worktree, no run file, scratch ledger DEVKIT_STATE_DIR=/var/tmp/ss/real.
 Call A sleeps 25 s instead of the task's 5 s, so that B starts while A holds the slot.
 
@@ -22,3 +24,4 @@ Ledger after both (cat /var/tmp/ss/real/test-slots.json):
   "trainWaiting": null,
   "gates": []
 }
+# exit 0
