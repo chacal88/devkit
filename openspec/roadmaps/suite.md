@@ -26,4 +26,7 @@
 - [ ] run-gate-saves-output (after: guard-adrs-line-pin-order) — found by guard-adrs-line-pin-order (2026-12-06): `change-loop.mjs run-gate` prints only `"green": true` and keeps the output of the run it made, so the verifier ran both gates again to have proof files; make `run-gate` write the run's `selected` and `suite:` lines to `proof/gate-<task>.txt` of the change, with a test.
 
 ## Round 54: follow-ups of test-map-named-roadmaps
-- [ ] roadmap-named-split (after: test-map-named-roadmaps) — found by test-map-named-roadmaps' retro (2026-12-06): `plugins/openspec/hooks/roadmap-named.test.mjs` runs 172.8 s alone, above the 120 s per-file bound of ADR 0037, so it stays in the map's `slow` tier; split it by topic into parts under 120 s, move the parts to the `direct` tier and drop the test that pins the file in `slow`.
+- [x] roadmap-named-split (after: test-map-named-roadmaps) — found by test-map-named-roadmaps' retro (2026-12-06): `plugins/openspec/hooks/roadmap-named.test.mjs` runs 172.8 s alone, above the 120 s per-file bound of ADR 0037, so it stays in the map's `slow` tier; split it by topic into parts under 120 s, move the parts to the `direct` tier and drop the test that pins the file in `slow`.
+
+## Round 73: follow-ups of roadmap-named-split
+- [ ] ship-change-skill-reader-map (after: roadmap-named-split) — found by roadmap-named-split (2026-12-12): `scripts/test-map.json`'s key `plugins/openspec/skills/ship-change/SKILL.md` does not list `plugins/openspec/hooks/guard.test.mjs`, which reads the skill, so an edit of the skill does not select it; list it, and make a test fail when a suite test reads the skill and the key leaves it out.
