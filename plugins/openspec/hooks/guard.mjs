@@ -31,7 +31,8 @@
 //    approved (code-quality-reviewer and test-coverage-reviewer at least) and an
 //    evidence.md.
 // 3. Destructive git is refused, a `git commit` that would take a path under .claude/devkit-refused/ too (ADR 0055), and so is `node ... change-loop.mjs declare` run by a subagent:
-//    the steps it records are the main session's (coordinator-loop-fixes D-1).
+//    the steps it records are the main session's (coordinator-loop-fixes D-1). In a project that names
+//    `devkit.release_tag`, so is `gh pr merge` on a change's pull request whose release is not assigned and current at its head; `--disable-auto` passes.
 // 4. A `/devkit change` run (the newest slash command typed in the session, and the
 //    `devkit-run: <id>` line the loop printed after it, both read from the transcript):
 //    the session itself writes no product code, hands work only to the script's roles,
@@ -1201,6 +1202,142 @@ function prHead(text, branch) {
   return branch;
 }
 
+// A `gh pr merge` call and its options that take the next word.
+const PR_MERGE = /\bgh\s+pr\s+merge(?=\s|$)/;
+const MERGE_VALUE_OPTIONS = new Set(['--body', '-b', '--body-file', '-F', '--subject', '-t', '--author-email', '-A', '--match-head-commit', '--repo', '-R']);
+// A redirection with its target: `2>&1`, `> file`, `&>file`, `>|file`, `< file`.
+const REDIRECTION = /(?:(?<!\S)\d+|&)?(?:>>|>\||>&|<<<|<<|<&|<>|>|<)\s*[^\s|&<>()]*/g;
+
+// `text` with each `$( ... )` group as the word part `$`; an unclosed one takes the rest.
+function substitutionsAsWords(text) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (depth === 0 && text.startsWith('$(', i)) { out += '$'; depth = 1; i++; }
+    else if (depth === 0) out += text[i];
+    else if (text[i] === '(') depth++;
+    else if (text[i] === ')') depth--;
+  }
+  return out;
+}
+
+// The merge command's own words in the text after `gh pr merge`: a substitution is one unreadable word, a redirection is no word,
+// and the command ends before a pipe, `&`, `)` or a comment.
+function ownWords(text) {
+  const words = substitutionsAsWords(text.replace(/`[^`]*`/g, (group) => group.replace(/[\s|&<>()#]+/g, '_')))
+    .replace(REDIRECTION, ' ').split(/[|&)]/)[0].split(/\s+/).filter(Boolean);
+  const comment = words.findIndex((word) => word.startsWith('#'));
+  return comment === -1 ? words : words.slice(0, comment);
+}
+
+// `gh pr merge` in one segment's text (quoted text blanked): { selector, repo, unreadable }, or null for any other command and for `--disable-auto`.
+// The first of its own words that is no flag and no option's value names the pull request.
+export function prMergeCall(text) {
+  const found = PR_MERGE.exec(text);
+  if (!found) return null;
+  const words = ownWords(text.slice(found.index + found[0].length));
+  if (words.includes('--disable-auto')) return null;
+  let selector = null;
+  let repo = null;
+  for (let i = 0; i < words.length; i++) {
+    const [, name, attached] = /^(--[^=]+)=(.*)$/.exec(words[i]) ?? [null, words[i], null];
+    if (MERGE_VALUE_OPTIONS.has(name)) {
+      const value = attached ?? words[++i] ?? null;
+      if (name === '--repo' || name === '-R') repo = value;
+    } else if (!name.startsWith('-')) selector ??= name;
+  }
+  const notPlain = (word) => word !== null && (word === "''" || word === '""' || /[$`]/.test(word));
+  let unreadable = null;
+  if (notPlain(selector)) unreadable = `the selector ${selector} is not plain text`;
+  else if (notPlain(repo)) unreadable = `the repository ${repo} is not plain text`;
+  return { selector, repo, unreadable };
+}
+
+// The `gh pr merge` calls of a command, each with its segment's folder. A continued line is one line, and each segment is cut before
+// every `gh pr merge` it holds, so a second merge after a pipe is judged on its own.
+function prMergeCalls(cmd, cwd) {
+  const eachMerge = new RegExp(`(?=${PR_MERGE.source})`);
+  return commandSegments(cmd.replace(/\\\r?\n/g, ' '), cwd).flatMap(({ text, dir }) =>
+    text.split(eachMerge).map((piece) => ({ call: prMergeCall(piece), dir })).filter(({ call }) => call));
+}
+
+// The guard's only `gh` call, bounded inside the hook's own timeout.
+const ghRunner = (dir, args) => spawnSync('gh', args, { cwd: dir, encoding: 'utf8', timeout: 6000, stdio: ['ignore', 'pipe', 'pipe'] });
+
+const mergeOf = ({ n, branch }) => `gh pr merge of pull request #${n} (${branch}): `;
+const thenAssign = ({ n, base }) => `; run node ${dirname(fileURLToPath(import.meta.url))}/release-merge.mjs --assign --base ${base} in the change's worktree, push, then merge. gh pr merge ${n} --disable-auto still runs.`;
+const stillDisables = ({ n }) => `. gh pr merge ${n} --disable-auto still runs.`;
+
+// Why `gh pr merge` is refused, by label. `pr` is { n, branch, base, head } of the pull request.
+export const PR_MERGE_REASONS = {
+  unassigned: (pr, id) => `${mergeOf(pr)}the release of change ${id} is unassigned at the pull request's head ${pr.head.slice(0, 7)}${thenAssign(pr)}`,
+  stale: (pr, id) => `${mergeOf(pr)}the release of change ${id} is stale: it was assigned before origin/${pr.base} moved${thenAssign(pr)}`,
+  hand: (pr, id, paths) => `${mergeOf(pr)}the release lines of change ${id} are edited by hand (${paths.join(', ')})${thenAssign(pr)}`,
+  error: (pr, id, why) => `${mergeOf(pr)}the release ${id === null ? '' : `of change ${id} `}cannot be computed (${why})${thenAssign(pr)}`,
+  'pr-view': (why) => `gh pr merge: the guard cannot read the pull request (${why}). gh pr merge --disable-auto still runs.`,
+  'head-not-fetched': (pr) => `${mergeOf(pr)}its head ${pr.head} is not fetched in this clone; git fetch origin ${pr.branch}${stillDisables(pr)}`,
+  'note-unparsable': (pr, id, why) => `${mergeOf(pr)}openspec/changes/${id}/release.md at the head cannot be parsed (${why})${stillDisables(pr)}`,
+  'base-missing': (pr) => `${mergeOf(pr)}origin/${pr.base} is missing; git fetch origin ${pr.base}${stillDisables(pr)}`,
+  load: (message) => `gh pr merge: the guard cannot judge the release: deliver-check.mjs could not be loaded beside guard.mjs (${message}). gh pr merge --disable-auto still runs.`,
+};
+
+// The file `devkit.release_tag` names in the project at `root`, or null: no setting, one the reader refuses, or no config to read.
+function releaseFileOf(root) {
+  try { return releaseTagSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))).file; } catch { return null; }
+}
+
+// The pull request the call names, as GitHub has it: { pr: { n, branch, base, head } }, or { why } when it cannot be read.
+function viewPullRequest(gh, dir, { selector, repo }) {
+  const r = gh(dir, ['pr', 'view', ...(selector === null ? [] : [selector]), ...(repo === null ? [] : ['--repo', repo]), '--json', 'number,headRefName,headRefOid,baseRefName']);
+  if (r.error?.code === 'ENOENT') return { why: 'gh is not installed' };
+  if (r.error?.code === 'ETIMEDOUT') return { why: 'gh pr view timed out after 6 s' };
+  if (r.error || r.status !== 0) {
+    const line = String(r.stderr ?? '').split('\n').find((l) => l.trim() !== '');
+    return { why: line?.trim() ?? `gh pr view failed: ${r.error?.code ?? `exit ${r.status}`}` };
+  }
+  let view = null;
+  try { view = JSON.parse(r.stdout); } catch { /* not JSON: no pull request */ }
+  const { number: n, headRefName: branch, baseRefName: base, headRefOid: head } = view ?? {};
+  const named = [branch, base].every((name) => typeof name === 'string' && name !== '');
+  if (!Number.isInteger(n) || !named || !/^[0-9a-f]{40}$/.test(head)) return { why: 'gh pr view printed no pull request' };
+  return { pr: { n, branch, base, head } };
+}
+
+// Why the pull request `call` names may not merge yet, or null when the release rule adds no refusal: the one predicate is that each
+// noted change the head touches has its release assigned and current there. Nothing is fetched, and neither HEAD nor the working
+// tree's release.md is read.
+export async function releaseMergeProblem(root, dir, call, { gh = ghRunner, load = () => import('./deliver-check.mjs') } = {}) {
+  if (call.unreadable) return PR_MERGE_REASONS['pr-view'](call.unreadable);
+  const { pr, why } = viewPullRequest(gh, dir, call);
+  if (why) return PR_MERGE_REASONS['pr-view'](why);
+  if (/^train\/\d+$/.test(pr.branch)) return null;
+  const { model, testBranch } = readDeliverySettings(root);
+  if (model === 'two-prs' && pr.base === testBranch) return null;
+  const tip = `refs/remotes/origin/${pr.base}`;
+  if (!gitPasses(root, ['cat-file', '-e', `${pr.head}^{commit}`])) return PR_MERGE_REASONS['head-not-fetched'](pr);
+  if (!gitPasses(root, ['rev-parse', '--verify', '--quiet', `${tip}^{commit}`])) return PR_MERGE_REASONS['base-missing'](pr);
+  let mergeBase;
+  try { mergeBase = gitRead(root, ['merge-base', pr.head, tip]).trim(); } catch { return PR_MERGE_REASONS.error(pr, null, `the head and origin/${pr.base} have no merge base`); }
+  const noteOf = (id) => `${pr.head}:openspec/changes/${id}/release.md`;
+  const touched = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', mergeBase, pr.head, '--', 'openspec/changes/']).split('\0').filter(Boolean)
+    .map((path) => path.split('/')[2]);
+  const ids = [...new Set(touched)].filter((id) => id !== 'archive' && gitPasses(root, ['cat-file', '-e', noteOf(id)])).sort();
+  if (!ids.length) return null;
+  let reader;
+  try { reader = await load(); } catch (e) { return PR_MERGE_REASONS.load(e?.message ?? e); }
+  const file = releaseFileOf(root);
+  for (const id of ids) {
+    const note = reader.parseReleaseNote(gitRead(root, ['show', noteOf(id)]));
+    if (note.error) return PR_MERGE_REASONS['note-unparsable'](pr, id, note.error);
+    const state = reader.releaseStateAt(root, { head: pr.head, tip, base: pr.base, note, file, adrs: reader.changeAdrs(root, pr.head, id), id });
+    if (state.kind === 'assigned' && state.current) continue;
+    if (state.kind === 'error') return PR_MERGE_REASONS.error(pr, id, state.error);
+    if (state.kind === 'hand') return PR_MERGE_REASONS.hand(pr, id, state.paths);
+    return PR_MERGE_REASONS[state.kind === 'assigned' ? 'stale' : 'unassigned'](pr, id);
+  }
+  return null;
+}
+
 // The live train claim of the clone's default run file, the only file that holds `train` (D-39): { session } while `train.claim` has a session and a heartbeat younger than the claim bound,
 // else null. Files only; a run file that cannot be read holds no claim.
 function liveTrainClaim(root) {
@@ -1239,6 +1376,15 @@ async function trainRecordProblem(root, n) {
 async function judgeTrainHeads(trainHeads) {
   for (const { root, n } of trainHeads) {
     const problem = await trainRecordProblem(root, n);
+    if (problem) block(problem);
+  }
+}
+
+// The verdicts `guardBash` leaves for last, after every synchronous rule: the train heads, then each `gh pr merge`.
+async function judgeLate(trainHeads, merges) {
+  await judgeTrainHeads(trainHeads);
+  for (const { root, dir, call } of merges) {
+    const problem = await releaseMergeProblem(root, dir, call);
     if (problem) block(problem);
   }
 }
@@ -2040,6 +2186,11 @@ function guardBash(input) {
     const v = violationFor(root, ch, role(input), { kind: 'code' }, 'the files this patch writes');
     if (v) block(`${UNREADABLE} (${p.unreadable}): ${v} Write the diff to a file and pass it with -i, or edit with the Edit tool. ${SHELL}`);
   }
+  const merges = [];
+  for (const { call, dir } of prMergeCalls(cmd, cwd)) {
+    const root = findRoot(dir) ?? sessionRoot;
+    if (root && optedIn(root) && releaseFileOf(root)) merges.push({ root, dir: dir ?? cwd, call });
+  }
   const trainHeads = [];
   for (const { text, dir } of commandSegments(cmd, cwd)) {
     if (!/\bgh\s+pr\s+create\b/.test(text)) continue;
@@ -2071,7 +2222,7 @@ function guardBash(input) {
     if (v) block(v);
   }
   // The only path that returns a promise; the dispatch waits for it and then exits, as it does for `ci`.
-  if (trainHeads.length) return judgeTrainHeads(trainHeads);
+  if (trainHeads.length || merges.length) return judgeLate(trainHeads, merges);
 }
 
 // ---------------------------------------------------------------- the stop and hand-off locks (D-8)
