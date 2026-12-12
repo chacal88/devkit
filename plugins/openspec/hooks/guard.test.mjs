@@ -2760,6 +2760,8 @@ test('split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins
   assert.deepEqual(readerFunctions("const ended = (p) => {\n  return p;\n};\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions("const oneLine = (p) => { return p; };\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions("const nextLine = (p) =>\n  p;\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  // An indented block runs on to the later join, so it is reported too; the reader declared after it is still found.
+  assert.deepEqual(readerFunctions("test('x', () => {\n  const tmp = (p) => {\n    return p;\n  };\n  const readLive = (p) => join(REPO_ROOT, p);\n});", ['REPO_ROOT']), ['tmp', 'readLive']);
 });
 
 test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not', () => {
@@ -2776,6 +2778,7 @@ test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that 
   assert.deepEqual(readerFunctions('function other(p) {\n  return pathjoin(REPO_ROOT, p);\n}', ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions(declared('REPO_ROOT_DIR'), ['REPO_ROOT']), []);
   assert.deepEqual(readerFunctions("function short(p) {\n  return p;\n}\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('function tmp(p) { return p; }\nfunction readLive(p) { return join(REPO_ROOT, p); }', ['REPO_ROOT']), ['tmp', 'readLive']);
 });
 
 test('split-parts-guard-reach AC-4 readsLiveDocument: a join on a root naming a live document as segments or as one slash path is a live read, and a join on a temporary project is not', () => {
