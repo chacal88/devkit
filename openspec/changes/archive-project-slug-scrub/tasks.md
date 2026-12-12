@@ -164,23 +164,23 @@ owner-line form). The conductor gives them to each command and writes only the p
 
 ## 2. The check refuses the dashed form (phase 2)
 
-- [ ] 2.1 The tests (AC-1, AC-2): the H-2 edit. Check:
+- [x] 2.1 The tests (AC-1, AC-2): the H-2 edit. Check:
   `node --check plugins/openspec/hooks/check-home-path.test.mjs` exits 0;
   `grep -c "^test(" plugins/openspec/hooks/check-home-path.test.mjs` prints 52;
   `grep -c "^test('archive-project-slug-scrub" plugins/openspec/hooks/check-home-path.test.mjs`
   prints 18.
-- [ ] 2.2 The check (AC-1, AC-2, AC-3): the H-1 edit. Check: `grep -c "HOME_SLUG" scripts/check.py`
+- [x] 2.2 The check (AC-1, AC-2, AC-3): the H-1 edit. Check: `grep -c "HOME_SLUG" scripts/check.py`
   prints 3 (the constant, the condition, the docstring); `git diff origin/main -- scripts/check.py`
   shows only the comment and constant, the condition and the two docstrings.
-- [ ] 2.3 The document: the H-4 edit. Check: `grep -c "dashed project-folder name" CONTRIBUTING.md`
+- [x] 2.3 The document: the H-4 edit. Check: `grep -c "dashed project-folder name" CONTRIBUTING.md`
   prints 1.
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs` green, 52 tests (AC-1, AC-2; H-6).
-- [ ] 2.5 Conductor: the red runs M1, M2 and M3 (AC-1, AC-2), H-7. Check: each exits 1 with exactly
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs` green, 52 tests (AC-1, AC-2; H-6).
+- [x] 2.5 Conductor: the red runs M1, M2 and M3 (AC-1, AC-2), H-7. Check: each exits 1 with exactly
   its expected failing tests; after each restore `cmp` of `scripts/check.py` against the saved copy
   exits 0. Commands, failing names and exit codes saved as
   `openspec/changes/archive-project-slug-scrub/proof/red.txt`; its `evidence.md` rows read
   `pass: red as the plan expects`, never `fail`.
-- [ ] 2.6 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-3: the archive and the active changes hold no dashed home name).
+- [x] 2.6 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0 (AC-3: the archive and the active changes hold no dashed home name).
 
 ## 3. The evidence gate (phase 3)
 

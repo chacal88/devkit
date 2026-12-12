@@ -1,7 +1,7 @@
-// node --test --test-name-pattern="^(check-py-home-path|archive-home-path-scrub)" plugins/openspec/hooks/check-home-path.test.mjs
-// check-py-home-path: `scripts/check.py` refuses a home path that names a user in a file under openspec/changes/, the archive included. Run by
+// node --test --test-name-pattern="^(check-py-home-path|archive-home-path-scrub|archive-project-slug-scrub)" plugins/openspec/hooks/check-home-path.test.mjs
+// check-py-home-path: `scripts/check.py` refuses a home path that names a user or its dashed project-folder name in a file under openspec/changes/, the archive included. Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs`.
-// Invariant: a file under openspec/changes/, the archive included, that names a home folder at a path start, in any letter case, fails scripts/check.py, with its path and line; a home folder in the middle of a longer path, other folders and the written forms $HOME, ~ and <name> pass.
+// Invariant: a file under openspec/changes/, the archive included, that names a home folder at a path start or its dashed project-folder name, in any letter case, fails scripts/check.py, with its path and line; a home folder in the middle of a longer path, other folders and the written forms $HOME, ~, <name>, -Users-<name> and $HOME-repos pass.
 // Layer: scripts/check.py, run as a process on a scratch root. Suite: check-home-path.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -246,4 +246,79 @@ test('archive-home-path-scrub P-6 the written form $HOME in an archived change p
   const r = lint({ [ARCHIVED]: '# Tasks\nsee $HOME/x\nat file://$HOME/x.mjs:1:2\n' });
   assert.equal(r.code, 0, r.out);
   assert.equal(r.out.trim(), PASSED);
+});
+
+// The dashed project-folder name of a home path (a Claude project folder).
+test('archive-project-slug-scrub D-1 a Users project slug in an archived change fails the check', () => {
+  assertRefusedArchived(`~/.claude/projects/-Users-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub D-2 a home project slug in an archived change fails the check', () => {
+  assertRefusedArchived(`~/.claude/projects/-home-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub S-1 a lower-case users slug fails the check', () => {
+  assertRefusedForm(`-users-${NAME}-x`);
+});
+
+// The boundaries: the character right before the dashed name, or a letter or a digit and a dash (a slug inside a slug).
+test('archive-project-slug-scrub B-1 a dashed slug at the line start fails the check', () => {
+  assertRefusedLine(`-Users-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub B-2 a dashed slug after a space fails the check', () => {
+  assertRefusedLine(`see -Users-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub B-3 a dashed slug after a tab fails the check', () => {
+  assertRefusedLine(`see\t-Users-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub B-4 a dashed slug after a double quote fails the check', () => {
+  assertRefusedLine(`cd "-Users-${NAME}-x"`);
+});
+
+test('archive-project-slug-scrub B-5 a dashed slug after a single quote fails the check', () => {
+  assertRefusedLine(`cd '-Users-${NAME}-x'`);
+});
+
+test('archive-project-slug-scrub B-6 a dashed slug after a backtick fails the check', () => {
+  assertRefusedLine('see `' + `-Users-${NAME}-x` + '`');
+});
+
+test('archive-project-slug-scrub B-7 a dashed slug after an equals sign fails the check', () => {
+  assertRefusedLine(`DIR=-Users-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub B-8 a dashed slug after a colon fails the check', () => {
+  assertRefusedLine(`host:-Users-${NAME}-x`);
+});
+
+test('archive-project-slug-scrub B-9 a dashed slug after an opening parenthesis fails the check', () => {
+  assertRefusedLine(`see (-Users-${NAME}-x)`);
+});
+
+test('archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check', () => {
+  assertRefusedLine(`repos-devkit--home-${NAME}-x`);
+});
+
+// The negatives: a word, a flag, the written forms and a bare dashed word.
+test('archive-project-slug-scrub N-1 a word holding home passes the check', () => {
+  assertPassedLine('see archive-home-path-scrub and check-home-path');
+});
+
+test('archive-project-slug-scrub N-2 a home-dir flag passes the check', () => {
+  assertPassedLine('run --home-dir x');
+});
+
+test('archive-project-slug-scrub N-3 the written form $HOME-repos passes the check', () => {
+  assertPassedLine('see $HOME-repos-devkit');
+});
+
+test('archive-project-slug-scrub N-4 a dashed slug written with <name> passes the check', () => {
+  assertPassedLine('see -Users-<name>-x');
+});
+
+test('archive-project-slug-scrub N-5 a bare dashed home word passes the check', () => {
+  assertPassedLine('a bare -home- word');
 });
