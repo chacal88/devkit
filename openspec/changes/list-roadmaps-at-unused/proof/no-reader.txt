@@ -1,0 +1,36 @@
+# git grep -n listRoadmapsAt -- plugins scripts docs .compozy openspec/specs openspec/config.yaml openspec/schemas README.md CONTRIBUTING.md CLAUDE.md
+exit 1
+# installed skill texts: grep -rl listRoadmapsAt --include=*.md ~/.claude/plugins/cache/devkit
+0 files
+# the kept helpers and their callers, in plugins/openspec/hooks/guard.mjs
+## roadmapsFrom
+2177:function roadmapsFrom(names, read) {
+2206:  return roadmapsFrom(names, read);
+## roadmapFileName
+2195:const roadmapFileName = (name) => name.endsWith('.md') && name.length > '.md'.length && !name.includes('/
+2200:  try { names = readdirSync(join(root, ROADMAPS_DIR)).filter(roadmapFileName).map((n) => `${ROADMAPS_DIR}
+## ROADMAPS_DIR
+2151:export const ROADMAPS_DIR = 'openspec/roadmaps';
+2160:export const roadmapPath = (name) => (name === 'default' ? DEFAULT_ROADMAP_FILE : `${ROADMAPS_DIR}/${name
+2188:    const stem = file.slice(ROADMAPS_DIR.length + 1, -'.md'.length);
+2200:  try { names = readdirSync(join(root, ROADMAPS_DIR)).filter(roadmapFileName).map((n) => `${ROADMAPS_DIR}
+## DEFAULT_ROADMAP_FILE
+2152:const DEFAULT_ROADMAP_FILE = 'openspec/roadmap.md';
+2160:export const roadmapPath = (name) => (name === 'default' ? DEFAULT_ROADMAP_FILE : `${ROADMAPS_DIR}/${name
+2162:  if (path === DEFAULT_ROADMAP_FILE) return true;
+2185:  take('default', DEFAULT_ROADMAP_FILE);
+2203:    if (file === DEFAULT_ROADMAP_FILE && !existsSync(path)) return null;
+## gitRead
+405:const gitRead = (root, args) => execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe
+406:const gitPasses = (root, args) => { try { gitRead(root, args); return true; } catch { return false; } };
+409:  ? gitRead(root, ['diff', '--name-only', '-z', '--no-renames', `${sha}^1`, sha])
+410:  : gitRead(root, ['diff-tree', '-r', '-z', '--root', '--name-only', '--no-commit-id', sha])).split('\0').
+422:  for (const c of gitRead(root, ['rev-list', `${sha}..${head}`]).split('\n').filter(Boolean)) {
+457:      try { full = gitRead(root, ['rev-parse', '--verify', '--quiet', `${recorded.sha}^{commit}`]).trim();
+467:    mergeBase = gitRead(root, ['merge-base', base, head]).trim();
+468:    paths = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', `${base}...${head}`]).split('\0').
+478:      try { before = gitRead(root, ['show', `${mergeBase}:openspec/roadmap.md`]); } catch { /* absent at t
+480:      try { after = gitRead(root, ['show', `${head}:openspec/roadmap.md`]); } catch { /* absent at the hea
+503:  try { names.push(gitRead(root, ['symbolic-ref', '--short', '-q', 'refs/remotes/origin/HEAD']).trim()); }
+1225:  try { text = gitRead(dirname(common), ['show', `train/${n}:openspec/trains/${n}.md`]); } catch { return
+1252:    const files = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', `${base}...${head}`]).split
