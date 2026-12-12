@@ -43,3 +43,8 @@ $ git status --short
 # exit 0
 $ git diff --stat origin/main -- scripts/test-map.json scripts/test-suite.mjs CLAUDE.md
 # exit 0
+# the two checks as reworded in the approved plan (dbe39ec54ca4); G-4 above is its earlier wording
+$ git grep -nF "['--kind', 'gate', '--', 'true']" -- plugins/openspec/hooks/test-slots.test.mjs
+# exit 1
+$ grep -rn "records a task is not capped" CONTRIBUTING.md docs/openspec-flow.md plugins/openspec/README.md
+# exit 1
