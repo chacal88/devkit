@@ -1,0 +1,16 @@
+$ env TMPDIR=/var/tmp/f node scripts/test-suite.mjs --own-files --concurrency=3
+head: 21ceedd8222e9ff91decf34e0ebc28a096d1634f
+nested run root: TMPDIR /private/var/tmp/f takes 18 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/guard.test.mjs
+suite: 7 files, 546 tests, 546 pass, 0 fail, 89.4s, concurrency 3
+# exit 0
+
+$ python3 scripts/check.py
+all checks passed
+# exit 0
