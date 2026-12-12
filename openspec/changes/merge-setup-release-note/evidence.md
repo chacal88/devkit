@@ -1,16 +1,17 @@
-<!-- devkit-stage evidence result=passed attempt=4 commit=9165127cdcda2a92d96ec25bf7738cc857546ae9 -->
-Commit: 9165127cdcda2a92d96ec25bf7738cc857546ae9
+<!-- devkit-stage evidence result=passed attempt=5 commit=6774d6fb3939bb00a37265460ec57307b54afbcd -->
+Commit: 6774d6fb3939bb00a37265460ec57307b54afbcd
 # Evidence
 
 The revised delivery (review round 1's fix), after a second base merge and one more test. Since the previously verified
 `50416015`: `origin/main` `96a99218` was merged (`c56c5c78`, no conflict; merge check green in `merge-check.json`, recorded at
 `17857424`), and test T11 was added (`2a0e5a0e`). The merge changed product code, `deliver-check.mjs` (its citation functions) and
 `release-merge.mjs` among it; the diff of `deliver-check.mjs` from `13b8bb92` to the verified commit has no hunk in `nextStep`.
-The check and the evidence gate ran at `17857424`; the commit from there to the verified one adds only their output under `proof/`.
-`HEAD` lacks no commit of the local `origin/main`. The conductor made the test runs; the verifier read the output under `proof/`
-and ran no test suite and no test file. Earlier gate runs are superseded and are not rows here, except the real git run and the
-real run R-2, both made at `13b8bb92`: **before** this merge changed `deliver-check.mjs`, and before the two cases added to T8
-(`397f469a`) and T11. They do not cover the merged code or those tests.
+The check and the evidence gate ran at `17857424`, and the real git run of T1 to T11 on the merged code at `4266fab8`; from
+`17857424` to the verified commit only files under this change's folder in `openspec/` changed. `HEAD` lacks no commit of the
+local `origin/main`. The conductor made the test runs; the verifier read the output under `proof/` and ran no test suite and no
+test file. Earlier gate runs are superseded and are not rows here, except the earlier real git run and the real run R-2, both
+made at `13b8bb92`: **before** this merge changed `deliver-check.mjs`, and before the two cases added to T8 (`397f469a`) and T11.
+Those two do not cover the merged code or those tests. R-2 was not run again.
 
 ### Gates
 
@@ -18,7 +19,8 @@ real run R-2, both made at `13b8bb92`: **before** this merge changed `deliver-ch
 |---|---|---|
 | 2.7 check | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, at `17857424` (`proof/check-5.txt`), and again by the verifier at the verified commit with this file revised, exit 0. The command is also a part of the train's command; task 2.7 asks for this local row |
 | 2.8 own files (evidence gate) | `node scripts/test-suite.mjs --own-files` | pass: the 70 `selected` lines are in `proof/own-files-5.txt`; `suite: 70 files, 4800 tests, 4800 pass, 0 fail, 1107.9s, concurrency 3`, exit 0, at `17857424`; `openspec validate merge-setup-release-note --type change --strict` valid at that commit (`proof/check-5.txt`) |
-| 2.5 real git, T1 to T10 by name | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` | pass: one named file, no `selected` line; `suite: 1 files, 10 tests, 10 pass, 0 fail, 11.3s, concurrency 3`, exit 0, at `13b8bb92` (`proof/real-git-2.txt`). Made before the merge of `96a99218` changed `deliver-check.mjs`, and before the two T8 cases and T11: none of that was run on real git here. On the code of that commit, T6 and T10 were green on real git |
+| 2.5 real git, T1 to T11 by name, on the merged code | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` | pass: one named file, no `selected` line; `suite: 1 files, 11 tests, 11 pass, 0 fail, 12.0s, concurrency 6`, exit 0, at `4266fab8` (`proof/real-git-6.txt`) |
+| 2.5 real git, T1 to T10 by name (earlier, before the merge) | `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` | pass: one named file, no `selected` line; `suite: 1 files, 10 tests, 10 pass, 0 fail, 11.3s, concurrency 3`, exit 0, at `13b8bb92` (`proof/real-git-2.txt`). Made before the merge of `96a99218` changed `deliver-check.mjs`, and before the two T8 cases and T11; the row above covers the merged code. On the code of that commit, T6 and T10 were green on real git |
 | 2.6 real run R-2 | `node /var/tmp/msrn/real-run-2.mjs` | pass: the five cases printed what R-2 expects, exit 0, at `13b8bb92`, on real git with the fixtures' fake `gh` (`proof/real-run-2.txt`; the scratch script is deleted). Made before the merge of `96a99218` changed `deliver-check.mjs` and `release-merge.mjs`: it does not cover the merged code |
 
 Other runs, not gates:
@@ -44,8 +46,8 @@ Other runs, not gates:
 ### Acceptance criteria
 
 T1 to T11 are the tests `merge-setup-release-note T<n>` in `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`, a file the
-2.8 run selected, in a run with no failure. R-2 is the real run of the 2.6 row, made before the merge: on the merged code its cases
-are proven by the tests only (case 1 by T10, which runs the step's command; case 2 by T4 and T6; case 3 by T2; case 4 by T5;
+2.8 run selected, in a run with no failure. T1 to T11 also passed on real git on the merged code (the first 2.5 row). R-2 is the real run of the
+2.6 row, made before the merge and not run again: on the merged code its cases are proven by the tests only (case 1 by T10, which runs the step's command; case 2 by T4 and T6; case 3 by T2; case 4 by T5;
 case 5 by T8).
 
 | Criterion | Text | Proof | Result |
