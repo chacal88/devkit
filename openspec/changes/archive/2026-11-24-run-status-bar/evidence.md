@@ -21,7 +21,7 @@ Who ran what:
   commands (the owner's Mac is shared): the suite part of gate 1.7 (log `/private/tmp/devkit-run-status-bar/verify/g17a-6.log`),
   the two suite parts of gate 2.5 (logs `g25a-6.log` and `g25b-6.log` in the same folder), `python3 scripts/check.py`,
   `python3 scripts/gen-catalog.py --check`, the eight real runs R1 to R8 below (log
-  `/private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-run-status-bar/4085ed07-8492-4c4b-8c10-f2febfdb8331/scratchpad/verify-runs-6.log`,
+  `/private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-run-status-bar/4085ed07-8492-4c4b-8c10-f2febfdb8331/scratchpad/verify-runs-6.log`,
   from the conducting session's `real-runs.sh` in the same folder, fixtures under `/private/tmp/devkit-run-status-bar/real-fixtures/`),
   the README's `statusLine` command against a fake plugin cache (S1 and S2, the command in `snippet-6.sh` in the same scratch folder,
   outputs `s-fake-6.out` and `s-empty-6.out`), and the real runs F1 to F7 of the offline fix on the S-9b fixture (log `fix-run-6.log`
@@ -31,7 +31,7 @@ Who ran what:
   base fetch it brings is passed only by `next` and `wait`.
 - **The conducting session ran**, after the merge `e14e1fa`, change-loop, change-loop-remote-state, change-state-stages, status-line,
   version-pin and roadmap-loop with `--concurrency=2`; the verifier read its log
-  (`/private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-run-status-bar/4085ed07-8492-4c4b-8c10-f2febfdb8331/scratchpad/suite.log`,
+  (`/private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-run-status-bar/4085ed07-8492-4c4b-8c10-f2febfdb8331/scratchpad/suite.log`,
   last written 16:20): `suite: 6 files, 838 tests, 838 pass, 0 fail, 527.8s, concurrency 2`, every file `pass` (change-loop 380.4s,
   change-loop-remote-state 201.4s, change-state-stages 52.9s, roadmap-loop 273.5s, status-line 23.7s, version-pin 71.2s; the per-file
   test counts 201, 240, 22, 115, 184 and 76 are the conducting session's report, the log's total is the verifier's reading). It also

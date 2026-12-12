@@ -52,7 +52,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:156:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:159:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:159:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -73,7 +73,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:165:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:168:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:168:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -96,7 +96,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:175:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:178:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:178:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -114,11 +114,11 @@ test at plugins/openspec/hooks/version-pin.test.mjs:175:1
 test at plugins/openspec/hooks/version-pin.test.mjs:199:1
 ✖ version-pin AC-2 locks: a version-1 change may hand the readiness to its reviewer (51.561458ms)
   Error [FlowUsageError]: flow.json of devkit is malformed: version 2 is not 1
-      at bad (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:40:24)
-      at readFlowFile (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:44:33)
-      at readFlow (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:35:10)
-      at Module.handOffFor (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1447:16)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:202:19)
+      at bad (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:40:24)
+      at readFlowFile (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:44:33)
+      at readFlow (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:35:10)
+      at Module.handOffFor (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1447:16)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:202:19)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -128,11 +128,11 @@ test at plugins/openspec/hooks/version-pin.test.mjs:199:1
 test at plugins/openspec/hooks/version-pin.test.mjs:205:1
 ✖ version-pin AC-2 locks: a version-1 readiness reviewer delivers before it stops (52.8925ms)
   Error [FlowUsageError]: flow.json of devkit is malformed: version 2 is not 1
-      at bad (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:40:24)
-      at readFlowFile (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:44:33)
-      at readFlow (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:35:10)
-      at Module.subagentStopFor (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1394:17)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:208:16)
+      at bad (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:40:24)
+      at readFlowFile (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:44:33)
+      at readFlow (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:35:10)
+      at Module.subagentStopFor (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1394:17)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:208:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -142,8 +142,8 @@ test at plugins/openspec/hooks/version-pin.test.mjs:205:1
 test at plugins/openspec/hooks/version-pin.test.mjs:214:1
 ✖ version-pin AC-2 where: a version-1 change after the upgrade stops at its readiness (13.513ms)
   Error [LoopUsageError]: feat cannot be read in /var/folders/b1/774bgwmx7_dbxb8139455dkw0000gn/T/devkit-deliver-3ESknn: flow.json of devkit is malformed: version 2 is not 1
-      at Module.whereOf (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1044:11)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:216:19)
+      at Module.whereOf (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1044:11)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:216:19)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -154,7 +154,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:214:1
 test at plugins/openspec/hooks/version-pin.test.mjs:221:1
 ✖ version-pin AC-2 roadmap: a version-1 change after the upgrade titles its readiness in flight (0.175ms)
   TypeError [Error]: ROADMAP.stageTitleOf is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:224:24)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:224:24)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -170,7 +170,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:255:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:258:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:258:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -193,7 +193,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:264:1
   
   3 !== 2
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:267:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:267:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -215,7 +215,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:273:1
   
   2 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:276:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:276:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -242,7 +242,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:279:1
     '  4 blocked  acceptance criteria proven: no acceptance criteria ids found in proposal.md or requirements.md (## Acceptance criteria)\n' +
     'fail: readiness, item 1, item 2, item 4\n'
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:283:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:283:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -260,11 +260,11 @@ test at plugins/openspec/hooks/version-pin.test.mjs:279:1
 test at plugins/openspec/hooks/version-pin.test.mjs:288:1
 ✖ version-pin AC-3 locks: a version-2 change refuses the removed stage's reviewer (53.230333ms)
   Error [FlowUsageError]: flow.json of devkit is malformed: version 2 is not 1
-      at bad (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:40:24)
-      at readFlowFile (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:44:33)
-      at readFlow (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:35:10)
-      at Module.handOffFor (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1447:16)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:291:16)
+      at bad (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:40:24)
+      at readFlowFile (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:44:33)
+      at readFlow (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/flow-check.mjs:35:10)
+      at Module.handOffFor (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/change-loop.mjs:1447:16)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:291:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -279,7 +279,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:296:1
   + 'readiness'
   - 'plan'
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:299:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:299:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -297,7 +297,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:296:1
 test at plugins/openspec/hooks/version-pin.test.mjs:303:1
 ✖ version-pin AC-3 conductor: a version-2 change is not asked readiness (612.185667ms)
   AssertionError [ERR_ASSERTION]: {"step":"readiness","reason":"readiness.md is missing","actor":"subagent","agent":"devkit-core:plan-readiness-reviewer"}
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:307:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:307:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -318,7 +318,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:320:1
   
   true !== false
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:323:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:323:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -345,7 +345,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:332:1
   -   version: 1
   - }
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:336:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:336:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -368,7 +368,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:342:1
   
   3 !== 0
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:345:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:345:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -386,8 +386,8 @@ test at plugins/openspec/hooks/version-pin.test.mjs:342:1
 test at plugins/openspec/hooks/version-pin.test.mjs:351:1
 ✖ version-pin AC-4 changeDeclares: equals the schema's readiness for unpinned changes (147.146375ms)
   TypeError [Error]: GUARD.changeDeclares is not a function
-      at declares (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:359:23)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:363:16)
+      at declares (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:359:23)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:363:16)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -398,7 +398,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:351:1
 test at plugins/openspec/hooks/version-pin.test.mjs:370:1
 ✖ version-pin AC-4 readPin: the parse rules of D-1 (0.564542ms)
   TypeError [Error]: GUARD.readPin is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:374:26)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:374:26)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -409,7 +409,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:370:1
 test at plugins/openspec/hooks/version-pin.test.mjs:391:1
 ✖ version-pin AC-4 readFlowFile: a version is a whole number from 1 (0.63275ms)
   TypeError [Error]: GUARD.readFlowFile is not a function
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:394:22)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:394:22)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -446,7 +446,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:401:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:404:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:404:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -490,7 +490,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:412:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:416:12)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:416:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -511,7 +511,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:421:1
   
   'flow-check: flow.json of devkit is malformed: version 2 is not 1\n'
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:425:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:425:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -539,7 +539,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:437:1
   
   1 !== 3
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:440:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:440:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -557,11 +557,11 @@ test at plugins/openspec/hooks/version-pin.test.mjs:437:1
 test at plugins/openspec/hooks/version-pin.test.mjs:453:1
 ✖ version-pin AC-4 roadmap: a recorded flow that is not installed stops the previous-script test (20.246583ms)
   TypeError [Error]: Right-hand side of 'instanceof' is not an object
-      at Object.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:455:77)
+      at Object.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:455:77)
       at expectedException (node:assert:578:17)
       at expectsError (node:assert:703:21)
       at strict.throws (node:assert:759:3)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:455:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:455:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -601,7 +601,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:468:1
   
   0 !== 3
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:471:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:471:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -628,7 +628,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:477:1
   
   2 !== 3
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:480:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:480:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -646,7 +646,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:477:1
 test at plugins/openspec/hooks/version-pin.test.mjs:493:1
 ✖ version-pin AC-5 readout: a newer installed flow adds one line in en and pt-BR (86.07275ms)
   AssertionError [ERR_ASSERTION]: en
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:497:12)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:497:12)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -673,7 +673,7 @@ test at plugins/openspec/hooks/version-pin.test.mjs:504:1
   -   version: 2
   - }
   
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:507:10)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:507:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -690,9 +690,9 @@ test at plugins/openspec/hooks/version-pin.test.mjs:504:1
 
 test at plugins/openspec/hooks/version-pin.test.mjs:512:1
 ✖ version-pin AC-7 schema: every kept flow is valid and named by its version (0.193ms)
-  Error: ENOENT: no such file or directory, scandir '/private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/schemas/devkit/flows'
+  Error: ENOENT: no such file or directory, scandir '/private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/schemas/devkit/flows'
       at readdirSync (node:fs:1630:26)
-      at TestContext.<anonymous> (file:///private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:517:20)
+      at TestContext.<anonymous> (file:///private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/hooks/version-pin.test.mjs:517:20)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -702,5 +702,5 @@ test at plugins/openspec/hooks/version-pin.test.mjs:512:1
     errno: -2,
     code: 'ENOENT',
     syscall: 'scandir',
-    path: '/private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/schemas/devkit/flows'
+    path: '/private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-change-version-pin/195fe088-c80f-48ea-9073-374c13bfa0f1/scratchpad/base/plugins/openspec/schemas/devkit/flows'
   }

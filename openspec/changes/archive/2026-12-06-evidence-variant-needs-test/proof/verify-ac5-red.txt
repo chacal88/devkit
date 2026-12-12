@@ -70,7 +70,7 @@ start plugins/openspec/hooks/deliver-check-records.test.mjs
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:657:1
 ✖ evidence-variant-needs-test AC-1 AC-4 T1 change-planner and its copies name a proof for each variant of a criterion (9.438269ms)
   AssertionError [ERR_ASSERTION]: plugins/core/agents/change-planner.md names the variant
-      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-evidence-variant-needs-test-bb5e6e/f72974c6-9737-445e-9bbe-e1d3254f345a/scratchpad/red/plugins/openspec/hooks/deliver-check-records.test.mjs:669:46)
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-evidence-variant-needs-test-bb5e6e/f72974c6-9737-445e-9bbe-e1d3254f345a/scratchpad/red/plugins/openspec/hooks/deliver-check-records.test.mjs:669:46)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -85,7 +85,7 @@ test at plugins/openspec/hooks/deliver-check-records.test.mjs:657:1
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:678:1
 ✖ evidence-variant-needs-test AC-2 AC-4 T2 pr-verifier and its copies need a proof that exercises each variant (2.538582ms)
   AssertionError [ERR_ASSERTION]: plugins/core/agents/pr-verifier.md names the variant
-      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-evidence-variant-needs-test-bb5e6e/f72974c6-9737-445e-9bbe-e1d3254f345a/scratchpad/red/plugins/openspec/hooks/deliver-check-records.test.mjs:688:46)
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-evidence-variant-needs-test-bb5e6e/f72974c6-9737-445e-9bbe-e1d3254f345a/scratchpad/red/plugins/openspec/hooks/deliver-check-records.test.mjs:688:46)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
@@ -100,7 +100,7 @@ test at plugins/openspec/hooks/deliver-check-records.test.mjs:678:1
 test at plugins/openspec/hooks/deliver-check-records.test.mjs:696:1
 ✖ evidence-variant-needs-test AC-3 AC-4 T3 pr-verifier and its copies record each variant in one row with the worst result (2.592131ms)
   AssertionError [ERR_ASSERTION]: plugins/core/agents/pr-verifier.md names the fail result
-      at TestContext.<anonymous> (file:///var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-evidence-variant-needs-test-bb5e6e/f72974c6-9737-445e-9bbe-e1d3254f345a/scratchpad/red/plugins/openspec/hooks/deliver-check-records.test.mjs:716:46)
+      at TestContext.<anonymous> (file:///var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-evidence-variant-needs-test-bb5e6e/f72974c6-9737-445e-9bbe-e1d3254f345a/scratchpad/red/plugins/openspec/hooks/deliver-check-records.test.mjs:716:46)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {

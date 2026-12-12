@@ -1,0 +1,38 @@
+# sha256 of deliver-check.mjs before: ffe21276188f9c459ddbc65cd39b660716f0ba4244a58b06c8311efbf1a86b3f
+## M1
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=train-citation-scan-added-lines AC-3 plugins/openspec/hooks/deliver-check-own-files.test.mjs at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+# load 2.50, 1.87, 0.95
+✖ train-citation-scan-added-lines AC-3 row N4: a citation only on a line the branch removes is not read
+FAIL 0.3s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+# sha256 after restore: ffe21276188f9c459ddbc65cd39b660716f0ba4244a58b06c8311efbf1a86b3f
+## M2
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=train-citation-scan-added-lines AC-2 row N4: an added line whose text starts plugins/openspec/hooks/deliver-check-own-files.test.mjs at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+# load 2.50, 1.87, 0.95
+✖ train-citation-scan-added-lines AC-2 row N4: an added line whose text starts with ++ is read
+FAIL 0.3s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+# sha256 after restore: ffe21276188f9c459ddbc65cd39b660716f0ba4244a58b06c8311efbf1a86b3f
+## M3
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=train-citation-scan-added-lines AC-1 plugins/openspec/hooks/deliver-check-own-files.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/release-merge.test.mjs at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+# load 2.38, 1.85, 0.95
+✖ train-citation-scan-added-lines AC-1 assign: a citation the base already holds in a file the branch edits does not refuse the step
+✖ train-citation-scan-added-lines AC-1 join: a citation the base already holds in a file the head edits does not refuse the join
+✖ train-citation-scan-added-lines AC-1 row N4: a citation the base already holds in a file the branch edits does not block the delivery
+FAIL 0.4s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+FAIL 0.5s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+FAIL 0.5s plugins/openspec/hooks/release-merge.test.mjs
+suite: 3 files, 3 tests, 0 pass, 3 fail, 0.5s, concurrency 3
+# exit 1
+# sha256 after restore: ffe21276188f9c459ddbc65cd39b660716f0ba4244a58b06c8311efbf1a86b3f
+## M4
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=a binary file that holds the citation bytes is skipped|a citation in a changed source file is refused while unlanded plugins/openspec/hooks/release-note.test.mjs at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+# load 2.38, 1.85, 0.95
+✖ release-note AC-5 rewrite: a binary file that holds the citation bytes is skipped
+✖ release-note AC-7 citation: a citation in a changed source file is refused while unlanded and rewritten once landed
+FAIL 0.6s plugins/openspec/hooks/release-note.test.mjs
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.6s, concurrency 3
+# exit 1
+# sha256 after restore: ffe21276188f9c459ddbc65cd39b660716f0ba4244a58b06c8311efbf1a86b3f

@@ -1,0 +1,7 @@
+files docs/openspec-flow.md true true
+files plugins/openspec/hooks/deliver-check.mjs true true
+files plugins/openspec/hooks/release-merge.mjs true true
+files plugins/openspec/hooks/delivery-row.mjs true true
+direct plugins/openspec/hooks/deliver-check.mjs true true
+direct plugins/openspec/hooks/release-merge.mjs true true
+direct plugins/openspec/hooks/delivery-row.mjs true true

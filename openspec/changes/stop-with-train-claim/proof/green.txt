@@ -1,0 +1,14 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs at 3b054fdb037b844e44f436b0739eeed15882c6dc
+✔ sessions T-42 stop-with-train-claim AC-1: the typed session of a stopping items run that holds the live train claim with no train hold is allowed at once and releases the claim
+✔ sessions stop-with-train-claim AC-1: the release keeps the train hold as it was, a github wait and an owner wait
+✔ sessions stop-with-train-claim AC-2: after the release a ready train is claimable at once, before the idle bound
+✔ sessions stop-with-train-claim AC-3: another session's train claim is left as it was
+✔ sessions stop-with-train-claim AC-4: with a task in the background the claim is kept, and the next stop with none releases it
+✔ sessions stop-with-train-claim AC-5: a locked run file leaves the stop allowed and the claim kept
+✔ sessions stop-with-train-claim AC-5: a run file that cannot be read leaves the stop allowed and the file as it was
+✔ sessions stop-with-train-claim AC-6: a stopping typed session with no default run file creates none
+✔ sessions stop-with-train-claim AC-6: an item's session of a stopping run and a typed session of a run not stopping still refuse once and keep the train claim
+✔ sessions stop-with-train-claim AC-1: through guard.mjs stop the stopping typed session's stop exits 0 and the run file's train claim is null
+✔ conductor locks stop: stop-with-train-claim AC-6 a tick's session of a stopping run that holds the live train claim is still refused once and keeps it
+suite: 2 files, 283 tests, 283 pass, 0 fail, 129.8s, concurrency 3
+# exit 0

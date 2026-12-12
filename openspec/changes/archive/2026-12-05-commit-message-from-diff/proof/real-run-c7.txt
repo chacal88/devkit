@@ -1,7 +1,7 @@
 # c7
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -45,13 +45,13 @@ END AGENT PROMPT
 git branch --show-current && git status --short && git diff --stat && git diff && git log --oneline -10 && git remote -v && ls
 ```
 2. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && git branch --show-current && git status --short && git diff --stat && git diff && git log --oneline -10 && git remote -v && ls
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && git branch --show-current && git status --short && git diff --stat && git diff && git log --oneline -10 && git remote -v && ls
 ```
 3. ```
 git add src/greet.txt && git diff --cached --stat && git diff --cached --name-only && git diff --cached && git symbolic-ref refs/remotes/origin/HEAD; ls -R openspec; cat openspec/changes/demo/proposal.md CONTRIBUTING.md CLAUDE.md commitlint.config.* .commitlintrc* 2>/dev/null; true
 ```
 4. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && git add src/greet.txt && git diff --cached --stat && git diff --cached --name-only && git diff --cached && git symbolic-ref refs/remotes/origin/HEAD; ls -R openspec; cat openspec/changes/demo/proposal.md CONTRIBUTING.md CLAUDE.md commitlint.config.* .commitlintrc* 2>/dev/null; true
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && git add src/greet.txt && git diff --cached --stat && git diff --cached --name-only && git diff --cached && git symbolic-ref refs/remotes/origin/HEAD; ls -R openspec; cat openspec/changes/demo/proposal.md CONTRIBUTING.md CLAUDE.md commitlint.config.* .commitlintrc* 2>/dev/null; true
 ```
 5. ```
 f=$(mktemp) && cat > "$f" <<'EOF'
@@ -66,7 +66,7 @@ p=$(git interpret-trailers --parse --no-divider "$f"); echo "parsed: $p"
 if printf '%s\n' "$p" | grep -qxF 'Co-Authored-By: Probe Session <probe@example.invalid>'; then git commit -F "$f"; rc=$?; rm -f "$f"; echo "commit rc=$rc"; [ $rc -eq 0 ] && git log -1 --format='%(trailers)' && git log -1 --format='%H %s'; else echo "check failed: $f"; fi
 ```
 6. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && f=$(mktemp) && cat > "$f" <<'EOF'
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && f=$(mktemp) && cat > "$f" <<'EOF'
 feat(demo): extend the greeting to "hello, friend"
 
 Greetings read as curt to new users. Change the text in src/greet.txt
@@ -81,7 +81,7 @@ if printf '%s\n' "$p" | grep -qxF 'Co-Authored-By: Probe Session <probe@example.
 git push -u origin demo && git status -sb
 ```
 8. ```
-cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && git push -u origin demo && git status -sb
+cd /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo && git push -u origin demo && git status -sb
 ```
 
 
@@ -93,7 +93,7 @@ cd /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message
   PR: none (commit only)
   Outcome: shipped
   
-  The commit stages only `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo/src/greet.txt`. I left the release note and the `docs/adr/` citation rewrite out of the message because neither is in the staged diff.
+  The commit stages only `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo/src/greet.txt`. I left the release note and the `docs/adr/` citation rewrite out of the message because neither is in the staged diff.
 agentId: a671eaee17930ab61 (use SendMessage with to: 'a671eaee17930ab61', summary: '<5-10 word recap>' to continue this agent)
 <usage>subagent_tokens: 17884
 tool_uses: 4
@@ -104,7 +104,7 @@ Commit: a5e065637a93819b50138a26b9e722b42ee50eed feat(demo): extend the greeting
 PR: none (commit only)
 Outcome: shipped
 
-The commit stages only `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo/src/greet.txt`. I left the release note and the `docs/adr/` citation rewrite out of the message because neither is in the staged diff.
+The commit stages only `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c7/demo/src/greet.txt`. I left the release note and the `docs/adr/` citation rewrite out of the message because neither is in the staged diff.
 
 ## state before
 {

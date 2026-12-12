@@ -1023,7 +1023,7 @@ function pathspecs(ctx, handle, raw) {
     let spec = given;
     let exclude = false;
     let magicGlob = false;
-    if (spec.startsWith(':')) {
+    if (!ctx.literalPathspecs && spec.startsWith(':')) {
       const long = /^:\(([a-z,]*)\)/.exec(spec);
       if (long) {
         for (const word of long[1].split(',')) {
@@ -1044,7 +1044,7 @@ function pathspecs(ctx, handle, raw) {
     if (magicGlob) {
       const body = rel.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*\*\//g, '\0').replace(/\*\*/g, '\u0001').replace(/\*/g, '[^/]*').replace(/\?/g, '[^/]').replace(/\0/g, '(?:.*/)?').replace(/\u0001/g, '.*');
       glob = new RegExp(`^${body}(?:/.*)?$`);
-    } else if (/[*?[]/.test(spec)) glob = globRegex(rel);
+    } else if (!ctx.literalPathspecs && /[*?[]/.test(spec)) glob = globRegex(rel);
     return { raw: given, rel, glob, exclude };
   });
 }
@@ -1285,7 +1285,12 @@ const INIT_HINT = [
 
 function run(ctx, args) {
   let at = 0;
-  while (at < args.length && (args[at] === '-C' || args[at] === '-c')) {
+  while (at < args.length && (args[at] === '-C' || args[at] === '-c' || args[at] === '--literal-pathspecs')) {
+    if (args[at] === '--literal-pathspecs') {
+      ctx.literalPathspecs = true;
+      at += 1;
+      continue;
+    }
     const value = args[at + 1];
     if (value === undefined) throw new GitFailure(129, `error: switch \`${args[at].slice(1)}' requires a value\n`);
     if (args[at] === '-C') {
@@ -2621,7 +2626,8 @@ function hunkText(ops, left, context = 3) {
 }
 
 // The patch text of a list of { path, before, after } (each side { mode, sha, data? } or null), with `context` lines around a change.
-function renderPatch(fake, list, context) {
+// A binary side is refused unless `text` reads it in lines like any other, as `git diff --text` does.
+function renderPatch(fake, list, context, { text: asText = false } = {}) {
   let text = '';
   for (const { path, before, after } of list) {
     if (!before && !after) continue;
@@ -2629,7 +2635,7 @@ function renderPatch(fake, list, context) {
     if ((before && before.mode === '120000') || (after && after.mode === '120000')) throw refuse('a patch of a symbolic link');
     const oldData = before ? before.data ?? fake.object(before.sha).data : Buffer.alloc(0);
     const newData = after ? after.data ?? fake.object(after.sha).data : Buffer.alloc(0);
-    if (isBinary(oldData) || isBinary(newData)) throw refuse('a patch of a binary file');
+    if (!asText && (isBinary(oldData) || isBinary(newData))) throw refuse('a patch of a binary file');
     const zero = '0'.repeat(7);
     const [oldId, newId] = [before ? short(before.sha) : zero, after ? short(after.sha) : zero];
     text += `diff --git a/${path} b/${path}\n`;
@@ -2669,8 +2675,9 @@ function cmdDiff(ctx, args) {
   const { fake } = ctx;
   const contextArg = args.find((arg) => /^-U\d+$/.test(arg));
   const context = contextArg ? Number(contextArg.slice(2)) : 3;
+  // --no-ext-diff and --no-textconv change nothing here: the fake runs no external diff and no textconv driver. --text is a patch's alone.
   const { flags, operands, after } = parseFlags(args.filter((arg) => arg !== contextArg), {
-    '--name-only': 'bool', '-z': 'bool', '--no-renames': 'bool', '--cached': 'bool', '--binary': 'bool', '--diff-filter': 'value', '--numstat': 'bool', '--name-status': 'bool', '--find-renames': 'bool', '--quiet': 'bool', '--exit-code': 'bool',
+    '--name-only': 'bool', '-z': 'bool', '--no-renames': 'bool', '--cached': 'bool', '--binary': 'bool', '--diff-filter': 'value', '--numstat': 'bool', '--name-status': 'bool', '--find-renames': 'bool', '--quiet': 'bool', '--exit-code': 'bool', '--no-ext-diff': 'bool', '--no-textconv': 'bool', '--text': 'bool',
   });
   if (flags.has('--binary') && !contextArg && flags.size === 1) {
     if (operands.length !== 1 || after.length || /\.\./.test(operands[0])) throw refuse('diff --binary other than against one revision');
@@ -2681,6 +2688,7 @@ function cmdDiff(ctx, args) {
   }
   const format = flags.has('--name-only') ? 'names' : flags.has('--name-status') ? 'status' : flags.has('--numstat') ? 'numstat' : contextArg ? 'patch' : flags.has('--quiet') || flags.has('--exit-code') ? 'names' : null;
   if (!format || flags.has('--binary')) throw refuse('diff without --name-only');
+  if (flags.has('--text') && format !== 'patch') throw refuse('--text other than with a patch');
   if (handle.common.bare && !flags.has('--cached') && operands.length === 0) throw fatal('this operation must be run in a work tree');
   const specs = after.length ? pathspecs(ctx, handle, after) : [];
   const only = specs.length ? (path) => anySpec(specs, path) : null;
@@ -2730,7 +2738,7 @@ function cmdDiff(ctx, args) {
   else {
     if (items.some((item) => item.status === 'R')) throw refuse('a patch or a numstat with a rename');
     const sides = items.map((item) => ({ path: item.path, before: item.status === 'A' ? null : (item.status === 'D' ? item.entry : item.before), after: item.status === 'D' ? null : item.entry }));
-    if (format === 'patch') text = renderPatch(fake, sides, context);
+    if (format === 'patch') text = renderPatch(fake, sides, context, { text: flags.has('--text') });
     else {
       text = '';
       for (const { path, before, after: next } of sides) {

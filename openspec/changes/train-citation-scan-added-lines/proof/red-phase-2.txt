@@ -1,0 +1,18 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=1 plugins/openspec/hooks/deliver-check-own-files.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/release-merge.test.mjs plugins/openspec/hooks/release-note.test.mjs plugins/openspec/hooks/git-fake.test.mjs at 71df8dcc41d745ef7e14c6c3298d93a9be8d0d54
+# load 0.24, 0.50, 1.48
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read in a file with the -diff attribute
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read through a textconv driver
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read with GIT_EXTERNAL_DIFF set
+✖ train-citation-scan-added-lines AC-2 settings: an added citation is read with diff.external set
+✖ train-citation-scan-added-lines AC-2 state: an added citation is read in a file binary on the base and text on the head
+✖ train-citation-scan-added-lines AC-2 state: an added citation is read in a top-level file whose name starts with a colon
+✖ train-citation-scan-added-lines AC-6 state: a git diff of the scan that fails makes the release state an error
+✖ train-citation-scan-added-lines AC-6 step and join: a git diff of the scan that fails refuses the step and the join
+✖ train-citation-scan-added-lines F-1 reads: diff -U0 with --no-ext-diff, --no-textconv, --text and --literal-pathspecs answers as git does
+pass 7.1s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 53.9s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+FAIL 10.4s plugins/openspec/hooks/git-fake.test.mjs
+FAIL 46.1s plugins/openspec/hooks/release-merge.test.mjs
+FAIL 17.4s plugins/openspec/hooks/release-note.test.mjs
+suite: 5 files, 451 tests, 442 pass, 9 fail, 134.9s, concurrency 1
+# exit 1
