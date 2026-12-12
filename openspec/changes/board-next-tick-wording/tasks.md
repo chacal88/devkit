@@ -116,9 +116,9 @@ line), never the raw log; `grep -n /home/ <file>` finds nothing in it before it 
 
 ## 2. Validation (the evidence gate)
 
-- [ ] 2.1 Validate the change; check: `openspec validate board-next-tick-wording --type change --strict` exits 0
-- [ ] 2.2 Check names, descriptions, links and language after the last merge of the base; check: `python3 scripts/check.py` exits 0
-- [ ] 2.3 Gate: `node scripts/test-suite.mjs --own-files` green, run after the last merge of the base (the evidence gate); its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3
+- [x] 2.1 Validate the change; check: `openspec validate board-next-tick-wording --type change --strict` exits 0
+- [x] 2.2 Check names, descriptions, links and language after the last merge of the base; check: `python3 scripts/check.py` exits 0
+- [x] 2.3 Gate: `node scripts/test-suite.mjs --own-files` green, run after the last merge of the base (the evidence gate); its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3
 
 ## Workflow follow-up
 
