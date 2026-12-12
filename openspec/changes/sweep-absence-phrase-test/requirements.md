@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=f73419bd77346f9aa4d0a53cb7719b2496118b37 -->
 # Requirements
 
 ## Request
@@ -7,14 +7,21 @@
 
 ## Assumptions
 
-<!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- 
+- Grill: answered from the files, under the coordinator's instruction for this round; the owner was asked nothing.
+- The scanned text is the whole of `docs/openspec-flow.md` and, in `plugins/openspec/hooks/deliver-check.mjs`, `release-merge.mjs` and `delivery-row.mjs`, the comments only; string literals are not read.
+- The two phrases are matched in any letter case, with either apostrophe, and across a line wrap.
+- The roadmap conductor of ADR 0044 is the live reader the negative case keeps: `the conductor's tick` and `roadmap conductor reads` are not hits. Today `docs/openspec-flow.md` holds `by the conductor's tick (ADR 0044)`.
+- One hit exists at the base: the comment above `planApprovalReason` in `deliver-check.mjs` names "the loop's, the checker's and the conductor's reason", and its only callers are `deliver-check.mjs` and `change-loop.mjs`. This change drops the removed reader from that comment.
+- The changed comment is in a pack file, so the change carries a release note with a `devkit-openspec` patch.
 
 ## Acceptance criteria
 
-<!-- Stable ids, observable and testable. -->
-- AC-1: 
+- AC-1: A test fails, naming the file and the text around the hit, when `docs/openspec-flow.md` or a comment of one of the three scripts holds "the conductor's" or "conductor reads" naming a removed reader, a phrase wrapped over two lines included.
+- AC-2: The same test passes on the text that names the roadmap conductor of ADR 0044.
+- AC-3: The test passes on the repository's files, the stale comment of `deliver-check.mjs` corrected.
+- AC-4: `scripts/test-map.json` selects the new test when any of the four scanned files changes.
 
 ## Out of scope
 
-- 
+- Any change of behaviour of the three scripts.
+- Other phrases about the removed conductor, other documents and other files.
