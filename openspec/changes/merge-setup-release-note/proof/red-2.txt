@@ -1,0 +1,5 @@
+# node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs at 41d82043d2fc8a355084fcb3a3f58136fe9d5f11
+✖ merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2)
+✖ merge-setup-release-note T10 the walk on a branch behind its base: commit and push, then assign-release, whose command brings the workflow, and the walk ends at enable-auto-merge (AC-1)
+suite: 1 files, 10 tests, 8 pass, 2 fail, 0.9s, concurrency 3
+# exit 1

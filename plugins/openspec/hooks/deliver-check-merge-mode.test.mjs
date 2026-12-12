@@ -11,7 +11,7 @@ import { treeState } from '../../core/skills/review-change/scripts/review-round.
 import { git, gitRepo, put, commitAll, tasksText, check, presetSetup, shipRepo, runCli } from './test-fixtures.mjs';
 import {
   here, head, PR_FIELDS, prJson, conversation, devkitRepo, PR_BODY, driveToReady, MERGE_FIELDS, noMergeCall, mergeReady, presetArchiveReads, withPr,
-  pr5, thread, ann, noteReady, setPrHead, STEP_COMMAND, REL_FILE,
+  pr5, thread, ann, noteShip, tick, reviewAt, fullEvidence, setPrHead, STEP_COMMAND, REL_FILE,
 } from './deliver-check-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
@@ -520,29 +520,75 @@ test('merge-setup-at-base T13 --watch with a check pending at update-branch star
 const UNASSIGNED = { kind: 'unassigned', paths: [], current: false, base: 'main', citations: { cited: [], unlanded: [] }, adrs: [], reassign: [] };
 const noted = (over = {}) => ({ applies: true, noted: true, base: 'main', file: REL_FILE, state: { ...UNASSIGNED, ...over } });
 
-// Invariant: a noted change's setup row gives assign-release with the fields of the other assign-release rows, before any work. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
-test('merge-setup-release-note T1 the workflow only on the base gives a noted change assign-release, before any work (AC-1)', () => {
-  const n = nextStep(metState({ setup: AT_BASE, release: noted() }));
+// noteShip's repository with origin/main ahead of the branch and holding the workflow the branch lacks: the workflow leaves main, the
+// branch merges main, the workflow comes back on main and origin/main moves there. The pull request is open at the branch's head.
+function behindRepo() {
+  const t = noteShip();
+  git(t.root, 'switch', '-q', 'main');
+  git(t.root, 'rm', '-q', '.github/workflows/devkit-reviews.yml');
+  commitAll(t.root, 'drop the workflow on main');
+  git(t.root, 'switch', '-q', 'ship/feat');
+  git(t.root, 'merge', '-q', '--no-edit', 'main');
+  git(t.root, 'switch', '-q', 'main');
+  put(t.root, { '.github/workflows/devkit-reviews.yml': 'name: devkit-reviews\n' });
+  commitAll(t.root, 'the workflow again on main');
+  git(t.root, 'update-ref', 'refs/remotes/origin/main', 'main');
+  git(t.root, 'switch', '-q', 'ship/feat');
+  setPrHead(t);
+  t.gh.set('pr-checks', { stdout: [check('build', 'pass')] });
+  t.gh.set('api-graphql', { stdout: conversation({}) });
+  return t;
+}
+// Takes the steps of driveToReady and `push` (what is uncommitted is committed, then the pull request moves to the local head) until `last`;
+// any other step, a stop or `blocked` fails the test. Returns the steps taken, the last answer and its state.
+function walkTo(t, last) {
+  const taken = [];
+  for (let i = 0; i < 30; i++) {
+    const state = collectState(t.root, 'feat', { env: t.env });
+    const n = nextStep(state);
+    taken.push(n.step);
+    if (n.step === last) return { taken, n, state };
+    assert.ok(!n.step.startsWith('stop-') && n.step !== 'blocked', `${n.step}: ${n.reason}`);
+    switch (n.step) {
+      case 'implement': put(t.root, { [`src/phase${n.phase}.ts`]: `export const p = ${n.phase};\n` }); tick(t.root, ...state.phases.find((p) => p.n === n.phase).open); break;
+      case 'gate': tick(t.root, n.task); break;
+      case 'commit': commitAll(t.root, 'code'); break;
+      case 'review': reviewAt(t.root, n.reviewers); break;
+      case 'verify': fullEvidence(t.root, t.env); break;
+      case 'push': if (git(t.root, 'status', '--porcelain')) commitAll(t.root, 'ship'); setPrHead(t); break;
+      default: assert.fail(`unexpected step ${n.step} after ${taken.join(', ')}: ${n.reason}`);
+    }
+  }
+  return assert.fail(`no ${last} in ${taken.join(', ')}`);
+}
+
+// Invariant: a noted change's assign-release, with the fields of the other assign-release rows, comes before any wait or merge. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T1 the workflow only on the base gives a noted change assign-release at the place of row N5, before any wait or merge (AC-1)', () => {
+  const over = { setup: AT_BASE, release: noted() };
+  const n = nextStep(metState(over));
   assert.deepEqual([n.step, n.number, n.base, n.branch], ['assign-release', 12, 'main', 'ship/feat']);
   assert.deepEqual(n.command, STEP_COMMAND);
   assert.equal('conflict' in n, false);
   assert.match(n.reason, /origin\/main/);
   assert.match(n.reason, /PR #12/);
-  const early = nextStep(withItem(1, 'open', {}, { setup: AT_BASE, release: noted(), phases: [{ n: 1, open: ['1.1'], gate: null }] }));
-  assert.deepEqual([early.step, early.number, early.base, early.branch], ['assign-release', 12, 'main', 'ship/feat']);
-  const assigned = nextStep(metState({ setup: AT_BASE, release: noted({ kind: 'assigned' }) }));
-  assert.deepEqual([assigned.step, assigned.number, assigned.base, assigned.branch], ['assign-release', 12, 'main', 'ship/feat']);
+  const cases = {
+    'a release assigned on an earlier base': metState({ setup: AT_BASE, release: noted({ kind: 'assigned' }) }),
+    'a check pending': withItem(6, 'open', { pending: [check('e2e', 'pending')] }, over),
+    'a release current': metState({ setup: AT_BASE, release: noted({ kind: 'assigned', current: true }) }),
+  };
+  for (const [label, s] of Object.entries(cases)) {
+    const m = nextStep(s);
+    assert.equal(m.step, 'assign-release', label);
+    assert.match(m.reason, /origin\/main/, label);
+  }
 });
 
-// Invariant: assign-release only on a PR the local head holds, with nothing uncommitted and no conflict. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
-test('merge-setup-release-note T2 no open PR, a head ahead, an uncommitted file or a conflict keeps the stop for a noted change (AC-2)', () => {
+// Invariant: with no open PR or with a conflict a noted change keeps the stop. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T2 no open PR or a conflict keeps the stop for a noted change (AC-2)', () => {
   const over = { setup: AT_BASE, release: noted() };
   const cases = {
     'no PR': withItem(5, 'open', { none: true }, { ...over, pr: null }),
     'a CLOSED PR': metState({ ...over, pr: prOf({ state: 'CLOSED' }) }),
-    'a local head ahead': withItem(5, 'open', { ahead: true }, over),
-    'uncommitted in the change folder': withItem(5, 'open', { uncommitted: ['openspec/changes/feat/x.md'] }, over),
-    'uncommitted outside openspec/': metState({ ...over, dirty: ['src/a.ts'] }),
     'a conflict': withItem(5, 'blocked', { conflict: true }, over),
   };
   for (const [label, s] of Object.entries(cases)) {
@@ -584,39 +630,30 @@ test('merge-setup-release-note T5 a change with no release note still gets updat
     const n = nextStep(metState({ setup: AT_BASE, release }));
     assert.deepEqual([n.step, n.number], ['update-branch', 12], label);
   }
+  const dirty = nextStep(metState({ setup: AT_BASE, release: { applies: false }, dirty: ['src/a.ts'] }));
+  assert.deepEqual([dirty.step, dirty.number], ['update-branch', 12], 'a file uncommitted outside openspec/');
 });
 
-// noteShip's origin/main is a main that holds the workflow; the branch drops it. `hand` edits the version line by hand.
-function noteAtBaseRepo({ hand = false } = {}) {
-  const t = noteReady();
-  git(t.root, 'rm', '-q', '.github/workflows/devkit-reviews.yml');
-  commitAll(t.root, 'drop the workflow');
-  setPrHead(t);
-  if (hand) {
-    const file = join(t.root, REL_FILE);
-    const json = JSON.parse(readFileSync(file, 'utf8'));
-    json.version = '1.0.7';
-    writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`);
-    commitAll(t.root, 'hand');
-    setPrHead(t);
-  }
-  return t;
-}
-
-// Invariant: the collector's noted state reaches the same answers through the CLI. Layer: collectState and the CLI, change phase. Suite: deliver-check-merge-mode.
-test('merge-setup-release-note T6 through the collector and the CLI: assign-release, and the stop for a line edited by hand (AC-1, AC-2)', () => {
-  const t = noteAtBaseRepo();
-  const s = collectState(t.root, 'feat', { env: t.env });
-  assert.equal(s.setup.atBase, true);
-  assert.equal(s.release.state.kind, 'unassigned');
-  const n = nextStep(s);
+// Invariant: on a branch behind its base the collector's noted state reaches the same answers through the CLI. Layer: collectState and the CLI, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T6 through the collector and the CLI on a branch behind its base: assign-release, and the stop for a line edited by hand (AC-1, AC-2)', () => {
+  const t = behindRepo();
+  const { n, state } = walkTo(t, 'assign-release');
+  assert.equal(state.setup.atBase, true);
+  assert.equal(state.release.state.kind, 'unassigned');
   assert.deepEqual([n.step, n.number], ['assign-release', 12]);
   assert.deepEqual(n.command, STEP_COMMAND);
   const j = JSON.parse(runCli(t, ['feat', '--json']).out);
   assert.equal(j.next.step, 'assign-release');
   assert.deepEqual(j.merge.setup, { ok: false, missing: [WF_LINE] });
   assert.deepEqual(noMergeCall(t), []);
-  const u = noteAtBaseRepo({ hand: true });
+  const u = behindRepo();
+  walkTo(u, 'assign-release');
+  const file = join(u.root, REL_FILE);
+  const json = JSON.parse(readFileSync(file, 'utf8'));
+  json.version = '1.0.7';
+  writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`);
+  commitAll(u.root, 'hand');
+  setPrHead(u);
   const stop = nextStep(collectState(u.root, 'feat', { env: u.env }));
   assert.equal(stop.step, 'stop-merge-setup');
   assert.ok(stop.reason.endsWith(`; ${MUST_MERGE}`), stop.reason);
@@ -629,6 +666,46 @@ test('merge-setup-release-note T7 a base without the workflow keeps the stop for
   assert.equal(n.step, 'stop-merge-setup');
   assert.deepEqual(n.missing, [WF_LINE]);
   assert.doesNotMatch(n.reason, /must merge/);
+});
+
+// Invariant: a head ahead or an uncommitted file is cleared by the work, commit and push rows, not stopped at the setup row. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2)', () => {
+  const over = { setup: AT_BASE, release: noted() };
+  const cases = {
+    'phase 1 open': [withItem(1, 'open', {}, { ...over, phases: [{ n: 1, open: ['1.1'], gate: null }] }), 'implement'],
+    'a local head ahead': [withItem(5, 'open', { ahead: true }, over), 'push'],
+    'uncommitted in the change folder': [withItem(5, 'open', { uncommitted: ['openspec/changes/feat/x.md'] }, over), 'push'],
+    'uncommitted outside openspec/': [metState({ ...over, dirty: ['src/a.ts'] }), 'commit'],
+  };
+  for (const [label, [s, step]] of Object.entries(cases)) assert.equal(nextStep(s).step, step, label);
+});
+
+// Invariant: the step carries the release's own base, whatever its name. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T9 a noted change on a base other than main gets that base in the step (AC-1)', () => {
+  const n = nextStep(metState({ setup: { ...AT_BASE, defaultBranch: 'master' }, release: { ...noted(), base: 'master' } }));
+  assert.deepEqual([n.step, n.base], ['assign-release', 'master']);
+  assert.deepEqual(n.command, [...STEP_COMMAND.slice(0, 4), 'master', '--json']);
+  assert.match(n.reason, /origin\/master/);
+});
+
+// Invariant: the step's command merges the base that holds the workflow, and no other release step or stop follows it up to the merge. Layer: collectState, nextStep and release-merge.mjs --assign, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T10 the walk on a branch behind its base: commit and push, then assign-release, whose command brings the workflow, and the walk ends at enable-auto-merge (AC-1)', () => {
+  const t = behindRepo();
+  assert.notEqual(git(t.root, 'merge-base', 'origin/main', 'HEAD'), git(t.root, 'rev-parse', 'origin/main'));
+  const first = walkTo(t, 'assign-release');
+  assert.ok(first.taken.includes('commit'), first.taken.join(', '));
+  assert.ok(first.taken.includes('push'), first.taken.join(', '));
+  assert.equal(first.taken.indexOf('assign-release'), first.taken.length - 1, first.taken.join(', '));
+  assert.match(first.n.reason, /origin\/main/);
+  const r = spawnNodeSync(process.execPath, first.n.command.slice(1), { cwd: t.root, encoding: 'utf8', env: t.env });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.equal(git(t.root, 'ls-tree', '--name-only', 'HEAD', '.github/workflows/devkit-reviews.yml'), '.github/workflows/devkit-reviews.yml');
+  assert.equal(git(t.root, 'merge-base', 'origin/main', 'HEAD'), git(t.root, 'rev-parse', 'origin/main'));
+  setPrHead(t);
+  const after = collectState(t.root, 'feat', { env: t.env });
+  assert.equal(after.setup.ok, true);
+  assert.ok(!['assign-release', 'stop-merge-setup'].includes(nextStep(after).step), nextStep(after).step);
+  walkTo(t, 'enable-auto-merge');
 });
 
 // ---------------------------------------------------------------- jira-entry-followups: the round marks the Commit line from git (AC-1, AC-2)
