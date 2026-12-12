@@ -1,0 +1,43 @@
+# load: { 3.54 3.83 4.78 }
+# env TMPDIR=/private/tmp/rfb node scripts/test-suite.mjs --own-files --concurrency=3 (HEAD fe9dfaa7)
+nested run root: TMPDIR /private/tmp/rfb takes 16 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+selected plugins/openspec/hooks/request-file.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/request-file.test.mjs
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+ℹ tests 29
+ℹ pass 29
+ℹ fail 0
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+✔ selective-tests-by-map-2 AC-1 T-1 S4 an exact key selects its fast and its slow tests, each with the own path that selected it; a test no key links is not selected (0.317583ms)
+✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (0.082416ms)
+✔ selective-tests-by-map-2 AC-2 T-6 S3 a slow test the helper entry links is selected; the same slow test unlinked is not (0.063042ms)
+✔ selective-tests-by-map-2 AC-1 T-17 a branch that touches a mapped module prints the selected lines with their by and starts only those files (363.924875ms)
+✔ selective-tests-by-map-2 AC-4 AC-6 T-18 a branch of docs and openspec/ files only exits 0, says it selected no test file, starts none and leaves no run root (330.342084ms)
+✔ selective-tests-by-map-2 AC-1 T-26 under --own-files, the reporter and a name pattern reach the selected children (640.917ms)
+✔ selective-tests-by-map-2 AC-9 T-33 an ignored .DS_Store and __pycache__ change no selected line; an untracked stray file no key covers selects the whole suite; a committed one is refused (1191.997292ms)
+✔ loop-place-and-evidence-followups AC-1 under --own-files, a selected file where the pattern runs no test fails the run (626.5275ms)
+✔ loop-place-and-evidence-followups AC-4 --own-files with a pattern and a none selection exits 0 with its selected-no-test-file line (307.212167ms)
+✔ fast-suite AC-8 a branch that adds a test file prints the scanners' selected lines and starts them (775.500459ms)
+ℹ tests 156
+ℹ pass 156
+ℹ fail 0
+ℹ tests 337
+ℹ pass 337
+ℹ fail 0
+suite: 7 files, 573 tests, 573 pass, 0 fail, 82.9s, concurrency 3
+# exit 0

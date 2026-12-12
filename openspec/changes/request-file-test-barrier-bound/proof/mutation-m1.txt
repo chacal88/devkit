@@ -1,0 +1,14 @@
+# load: { 2.66 3.50 4.82 }
+# M1: the barrier while line replaced by the unbounded base line "while (!existsSync(theirs)) { /* wait for the other child */ }"; bound: 500 in place; --test-name-pattern="a barrier child"
+✖ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (20507.472875ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (20507.472875ms)
+  +   null,
+      at TestContext.<anonymous> (file://~/Documents/devkit/.claude/worktrees/request-file-test-barrier-bound/plugins/openspec/hooks/request-file.test.mjs:299:10)
+    actual: [ null, 3 ],
+    expected: [ 2, 3 ],
+suite: 1 files, 1 tests, 0 pass, 1 fail, 20.6s, concurrency 10
+# exit 1

@@ -1,0 +1,25 @@
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, the working tree holding the edits committed as f2c1c6db
+# dry selection with selectTests of scripts/test-suite.mjs (no test run); own files are the ones named, under plugins/openspec/hooks/
+# before = scripts/test-map.json of origin/main fdc8897b; after = this branch's map
+change-loop.mjs [full]: 57 -> 57 test files
+change-loop.mjs [direct]: 24 -> 24 test files
+roadmap-loop.mjs [full]: 76 -> 76 test files
+roadmap-loop.mjs [direct]: 15 -> 15 test files
+change-loop.mjs + change-loop-fixtures.mjs [full]: 62 -> 62 test files
+change-loop.mjs + change-loop-fixtures.mjs [direct]: 33 -> 34 test files
+roadmap-loop.mjs + roadmap-loop-fixtures.mjs [full]: 80 -> 80 test files
+roadmap-loop.mjs + roadmap-loop-fixtures.mjs [direct]: 24 -> 25 test files
+change-loop-fixtures.mjs [full]: 27 -> 29 test files
+change-loop-fixtures.mjs [direct]: 27 -> 29 test files
+deliver-check-archive-fixtures.mjs [full]: 9 -> 10 test files
+deliver-check-archive-fixtures.mjs [direct]: 9 -> 10 test files
+deliver-check-fixtures.mjs [full]: 20 -> 23 test files
+deliver-check-fixtures.mjs [direct]: 20 -> 23 test files
+delivery-models-fixtures.mjs [full]: 9 -> 11 test files
+delivery-models-fixtures.mjs [direct]: 9 -> 11 test files
+delivery-train-fixtures.mjs [full]: 18 -> 19 test files
+delivery-train-fixtures.mjs [direct]: 18 -> 19 test files
+roadmap-loop-fixtures.mjs [full]: 19 -> 23 test files
+roadmap-loop-fixtures.mjs [direct]: 19 -> 23 test files
+stage-models-fixtures.mjs [full]: 11 -> 12 test files
+stage-models-fixtures.mjs [direct]: 11 -> 12 test files

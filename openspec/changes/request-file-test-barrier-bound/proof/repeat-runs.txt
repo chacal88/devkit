@@ -1,0 +1,75 @@
+# load: { 4.82 3.97 4.94 }
+# run 1
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6088.936084ms)
+✔ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (425.023833ms)
+✔ request write race: two processes writing requests of different gates at once never share a number (426.962667ms)
+✔ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (527.73325ms)
+✔ request write race: the readers ignore a claim file (2.043666ms)
+✔ request write race: a claim left without a request only skips its number (1.428417ms)
+✔ request write race: the next number is above both the requests and the claims, and other entries count for nothing (3.316042ms)
+✔ request write race: EEXIST on the claim takes the next number (1.340542ms)
+✔ request write race: EEXIST on the request takes the next number (1.293292ms)
+✔ request write race: an error other than EEXIST on the claim is thrown as it is (1.015584ms)
+✔ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.168167ms)
+suite: 1 files, 29 tests, 29 pass, 0 fail, 7.6s, concurrency 10
+# exit 0
+# load: { 4.75 3.97 4.93 }
+# run 2
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6088.993792ms)
+✔ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (478.3995ms)
+✔ request write race: two processes writing requests of different gates at once never share a number (425.573542ms)
+✔ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (526.497042ms)
+✔ request write race: the readers ignore a claim file (2.169792ms)
+✔ request write race: a claim left without a request only skips its number (1.467583ms)
+✔ request write race: the next number is above both the requests and the claims, and other entries count for nothing (4.178417ms)
+✔ request write race: EEXIST on the claim takes the next number (1.371208ms)
+✔ request write race: EEXIST on the request takes the next number (1.223709ms)
+✔ request write race: an error other than EEXIST on the claim is thrown as it is (1.130458ms)
+✔ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.229292ms)
+suite: 1 files, 29 tests, 29 pass, 0 fail, 7.6s, concurrency 10
+# exit 0
+# load: { 4.73 3.99 4.93 }
+# run 3
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6086.863458ms)
+✔ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (422.916292ms)
+✔ request write race: two processes writing requests of different gates at once never share a number (430.473292ms)
+✔ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (525.962917ms)
+✔ request write race: the readers ignore a claim file (1.948584ms)
+✔ request write race: a claim left without a request only skips its number (1.420875ms)
+✔ request write race: the next number is above both the requests and the claims, and other entries count for nothing (3.59575ms)
+✔ request write race: EEXIST on the claim takes the next number (1.381583ms)
+✔ request write race: EEXIST on the request takes the next number (1.226667ms)
+✔ request write race: an error other than EEXIST on the claim is thrown as it is (0.994583ms)
+✔ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.0595ms)
+suite: 1 files, 29 tests, 29 pass, 0 fail, 7.6s, concurrency 10
+# exit 0
+# load: { 4.75 4.01 4.93 }
+# run 4
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6091.769958ms)
+✔ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (418.23375ms)
+✔ request write race: two processes writing requests of different gates at once never share a number (415.008209ms)
+✔ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (526.300208ms)
+✔ request write race: the readers ignore a claim file (2.35775ms)
+✔ request write race: a claim left without a request only skips its number (1.72525ms)
+✔ request write race: the next number is above both the requests and the claims, and other entries count for nothing (3.769958ms)
+✔ request write race: EEXIST on the claim takes the next number (1.272875ms)
+✔ request write race: EEXIST on the request takes the next number (1.151625ms)
+✔ request write race: an error other than EEXIST on the claim is thrown as it is (1.065875ms)
+✔ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.095417ms)
+suite: 1 files, 29 tests, 29 pass, 0 fail, 7.6s, concurrency 10
+# exit 0
+# load: { 4.40 3.96 4.90 }
+# run 5
+✔ request AC-14 answer race: two processes answering the same request at once leave exactly one winner and one already-answered (6086.635584ms)
+✔ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (435.3145ms)
+✔ request write race: two processes writing requests of different gates at once never share a number (425.614625ms)
+✔ request write race: a barrier child whose sibling exits before its ready file stops at the bound and exits 2 (526.467042ms)
+✔ request write race: the readers ignore a claim file (1.933583ms)
+✔ request write race: a claim left without a request only skips its number (1.261167ms)
+✔ request write race: the next number is above both the requests and the claims, and other entries count for nothing (3.21875ms)
+✔ request write race: EEXIST on the claim takes the next number (1.184875ms)
+✔ request write race: EEXIST on the request takes the next number (1.024375ms)
+✔ request write race: an error other than EEXIST on the claim is thrown as it is (0.980458ms)
+✔ request write race: an error other than EEXIST on the request is thrown, leaves its claim, and the next write skips it (1.0355ms)
+suite: 1 files, 29 tests, 29 pass, 0 fail, 7.6s, concurrency 10
+# exit 0

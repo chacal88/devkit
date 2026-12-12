@@ -1,0 +1,12 @@
+# node scripts/test-suite.mjs --own-files
+# run with env TMPDIR=/var/tmp/d, --concurrency=3, fake git
+# HEAD f2c1c6dbeeaa8db3ea3383ab3747c77c27c01478
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/guard.test.mjs
+suite: 7 files, 551 tests, 551 pass, 0 fail, 83.2s, concurrency 3
+# exit 0
