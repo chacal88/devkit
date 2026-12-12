@@ -20,6 +20,8 @@ Roadmap line for the path forms the gate proof still keeps.
 + after: `- [ ] gate-proof-path-edges (after: run-gate-saves-output) — found by run-gate-saves-output's review (2026-12-12): \`change-loop.mjs#sharedLine\` still keeps a home folder followed by a run of dots (\`<home>...\`) and one in a \`file://<host>/\` URL, writes the repository root before a sentence's period as \`..\`, and no test pins that \`runGate\` hands the run's env to \`machineFolders\`; drop the first two forms, write that root as \`.\`, with a row of the helper test for each and a \`run-gate\` test whose env alone names the folder.`
 Answered by the coordinator session, delegated in `openspec/standing-answers.md:7`.
 - Answer: approved
+Handed to the archive pull request of `plan-short-tmpdir`; the line is not in this branch.
+- Applied: yes
 
 
 ### `openspec/roadmaps/suite.md` (followup)
@@ -28,3 +30,5 @@ Roadmap line for code blocks in plans.
 + after: `- [ ] plan-rules-not-code (after: run-gate-saves-output) — found by run-gate-saves-output (2026-12-12): its tasks.md pasted the path predicate as code, the implementer copied its blind spots and the review's fix then needed the block edited and the plan approved again; make the planner's text (\`plugins/core/agents/change-planner.md\`) and its kit copy ask for a predicate as a rule with its test rows, odd inputs included, not as a code block, with a test that the agent text says so.`
 Answered by the coordinator session, delegated in `openspec/standing-answers.md:7`.
 - Answer: approved
+Handed to the archive pull request of `plan-short-tmpdir`; the line is not in this branch.
+- Applied: yes
