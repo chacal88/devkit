@@ -1216,22 +1216,25 @@ test('followups AC-14 icon: every stage of both scripts has its icon, and an arc
 test('followups AC-14 next: every action of change-loop next carries the icon of its stage and its session title', () => {
   const seen = [];
   const wanted = ['🙋 ❓ feat', '📝 feat', '📝 feat', '📝 feat', '🙋 📝 feat'];
+  const M = changeLoopModule.thisMachine();
+  const titled = [`🙋 ${M} · request · feat`, `🏃 ${M} · plan · feat`, `🏃 ${M} · plan · feat`, `🏃 ${M} · plan · feat`, `🙋 ${M} · plan · feat`];
   for (const [i, have] of [[], ['requirements'], ['requirements', 'proposal'], PLAN_UP_TO_TASKS, [...PLAN_UP_TO_TASKS, 'readiness']].entries()) {
     const { action } = parsed(next(planChange({ have })));
     seen.push(action);
     assert.equal(action.icon, changeLoopModule.stageIcon(action), `${action.stage}: the icon`);
     assert.equal(action.icon, STAGE_ICONS[action.stage], `${action.stage}: the table's icon`);
-    assert.equal(action.sessionTitle, action.state.title, `${action.stage}: the title is the state's`);
-    assert.equal(action.sessionTitle, wanted[i], `${action.stage}: the title`);
+    assert.equal(action.state.title, wanted[i], `${action.stage}: the state's title`);
+    assert.equal(action.sessionTitle, titled[i], `${action.stage}: the session's title`);
   }
   assert.ok(seen.some((a) => a.icon === '❓') && seen.some((a) => a.icon === '📝'), 'the grill and the plan stages');
   const archived = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
   const done = parsed(next(archived, [], cleanEnv, { openspec: () => ({ status: 1, stdout: '', stderr: '' }), gh: () => ({ status: 1, stdout: '', stderr: '' }) })).action;
-  assert.deepEqual([done.icon, done.sessionTitle], ['📦', '📦 feat'], 'an archived end');
-  // An action with no stage has no icon; its title is the state's alone.
+  assert.deepEqual([done.icon, done.sessionTitle, done.state.title], ['📦', `🏁 ${M} · archiving · feat`, '📦 feat'], 'an archived end');
+  // An action with no stage has no icon; its titles have no stage part.
   const previous = parsed(next(planChange({ have: ['requirements', 'proposal'], headerless: true }))).action;
   assert.equal(previous.icon, null);
-  assert.equal(previous.sessionTitle, '⛔ feat');
+  assert.equal(previous.sessionTitle, `🙋 ${M} · feat`);
+  assert.equal(previous.state.title, '⛔ feat');
 });
 
 test('followups AC-14 title: sessionTitle is the icon and the id, cut under 60 code points', () => {

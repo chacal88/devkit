@@ -460,6 +460,13 @@ export const MESSAGES = {
     'what.archive-merge': 'the merge of the archive pull request',
     'what.train': 'the pull request of its train',
     'what.silent': 'GitHub did not answer',
+    'title-stage.request': 'request',
+    'title-stage.plan': 'plan',
+    'title-stage.build': 'build',
+    'title-stage.tests': 'tests',
+    'title-stage.review': 'review',
+    'title-stage.delivery': 'delivery',
+    'title-stage.archiving': 'archiving',
     'where.next': 'next is {stage}',
     'where.owner': 'waiting for you at {stage}',
     'where.github': 'waiting on GitHub',
@@ -796,6 +803,13 @@ export const MESSAGES = {
     'what.archive-merge': 'o merge do pull request de arquivo',
     'what.train': 'o pull request do trem dela',
     'what.silent': 'o GitHub não respondeu',
+    'title-stage.request': 'pedido',
+    'title-stage.plan': 'plano',
+    'title-stage.build': 'implementação',
+    'title-stage.tests': 'testes',
+    'title-stage.review': 'revisão',
+    'title-stage.delivery': 'entrega',
+    'title-stage.archiving': 'arquivando',
     'where.next': 'a próxima é {stage}',
     'where.owner': 'esperando você {inStage}',
     'where.github': 'esperando o GitHub',
@@ -932,7 +946,7 @@ export function gateOf(action) {
 
 // What a new coordinating session keeps of the run file: what outlives the session that started it (D-1, D-9; `placed` is the changes opened for another machine, remote-worker D-8).
 // The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
-export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes'];
+export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes', 'titles'];
 
 // The run file's shape and its reading live in run-file.mjs (remote-worker D-9); this module and its callers read them from here.
 export { emptyRun, readRun, runFilePath, runFiles };
@@ -963,6 +977,83 @@ export function stageIcon(action) {
 export function sessionTitle(icon, id, stateIcon = null) {
   const code = [...[stateIcon, icon, id].filter(Boolean).join(' ')];
   return code.length >= 60 ? code.slice(0, 59).join('') : code.join('');
+}
+
+// ---------------------------------------------------------------- the title a session is given (session-titles-show-stage D-1, D-4)
+
+export const TITLE_MARK = Object.freeze({ working: '🏃', waiting: '💤', person: '🙋', train: '🚂', done: '🏁' });
+export const TITLE_SEPARATOR = ' · ';
+export const TITLE_MAX = 59;
+
+// The word of each stage id in a title; a stage that is not listed has none.
+const TITLE_STAGES = {
+  request: ['open', 'requirements'],
+  plan: ['mockup', 'decisions', 'proposal', 'specs', 'design', 'tasks', 'readiness', 'approval'],
+  build: ['implementation'],
+  tests: ['unit-tests', 'e2e-tests', 'evidence'],
+  review: ['review'],
+  delivery: ['delivery'],
+  archiving: ['retro'],
+};
+export function stageWordOf(stage) {
+  return Object.keys(TITLE_STAGES).find((word) => TITLE_STAGES[word].includes(stage)) ?? null;
+}
+
+// The id less the prefix of its task key, which the title already shows.
+const titleRest = (id, key) => {
+  if (typeof key !== 'string') return id;
+  const prefix = taskIdPrefix(key);
+  if (id === prefix) return '';
+  return id.startsWith(`${prefix}-`) ? id.slice(prefix.length + 1) : id;
+};
+
+// `<mark> <machine> · <stage>[ #<number>] · [<key> · ]<id>`, cut to TITLE_MAX code points with no separator left at its end.
+export function sessionTitleOf({ mark, machine, stage, number = null, key = null, id, lang }) {
+  const word = stageWordOf(stage);
+  const parts = [`${mark} ${machine}`];
+  if (word !== null) parts.push(`${render(lang, `title-stage.${word}`)}${Number.isInteger(number) && number > 0 ? ` #${number}` : ''}`);
+  if (typeof key === 'string') parts.push(key);
+  const rest = titleRest(id, key);
+  if (rest !== '') parts.push(rest);
+  const code = [...parts.join(TITLE_SEPARATOR)];
+  return code.length > TITLE_MAX ? code.slice(0, TITLE_MAX).join('').replace(/[ ·]+$/u, '') : code.join('');
+}
+
+// The reasons of a state that only waits for its turn.
+const TITLE_WAITS = ['held-place', 'held-load', 'held-after', 'ready'];
+
+// Which TITLE_MARK a `changeState` result takes; the first row that matches.
+export function titleMarkOf(state, { merged = false } = {}) {
+  const { state: name, reason } = state;
+  const code = reason?.code;
+  if (name === 'archived') return 'done';
+  if ((name === 'waiting-for-owner' && code === 'waiting-train') || (name === 'waiting-on-github' && code === 'train')) return 'train';
+  if ((name === 'running' && TITLE_WAITS.includes(code)) || (name === 'blocked' && code === 'no-place')) return 'waiting';
+  if (name === 'waiting-for-owner' || name === 'blocked') return 'person';
+  return merged ? 'done' : 'working';
+}
+
+export function withMark(title, mark) {
+  if (typeof title !== 'string' || title === '') return null;
+  return `${mark}${[...title].slice(1).join('')}`;
+}
+
+export function changeSessionTitle(action, { machine, key = null, number = null, archiving = false }, lang) {
+  const { state } = action;
+  const merged = archiving || state.stage === 'retro' || action.step === 'tag-release';
+  const mark = titleMarkOf(state, { merged });
+  return sessionTitleOf({
+    mark: TITLE_MARK[mark], machine, key, id: action.change, lang,
+    stage: state.state === 'archived' ? 'retro' : state.stage,
+    number: mark === 'train' ? number : null,
+  });
+}
+
+// The machine the change's claim names, else this one.
+function claimMachineOf(dir) {
+  let text = '';
+  try { text = readFileSync(join(dir, '.openspec.yaml'), 'utf8'); } catch { /* no file, or unreadable: no claim */ }
+  return parseClaim(text).machine ?? thisMachine();
 }
 
 // ---------------------------------------------------------------- the state of a change (change-state D-1, D-2, D-5)
@@ -1844,16 +1935,16 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
       action.reply = typeof action.reply === 'string' && action.reply !== '' ? `${action.reply}\n${line}` : line;
     }
   }
-  // The icon of the action's stage, its state and the change session's title for it (change-state D-1, D-5); the title only when the state has one.
+  // The icon of the action's stage, its state (change-state D-1, D-5) and the title its session is given (session-titles-show-stage D-2).
   action.icon = stageIcon(action);
   action.state = changeState(action, null, { lang });
-  if (action.state.title !== null) action.sessionTitle = action.state.title;
+  const task = recordedTask(readRequirements({ root: found.root, id }));
+  action.sessionTitle = changeSessionTitle(action, { machine: claimMachineOf(dir), key: task?.key ?? null, number: deliveredPr?.number ?? action.params?.number ?? null, archiving }, normalizeLang(lang));
   // The ids of the stages that apply, for the state command only (run-status-bar D-4): `next` never asks, so its action keeps its shape.
   if (stages) action.stages = appliedStages(facts, flow);
   // Each of those stages' result, in the call's language, for the state command only (change-state-stage-results D-3).
   if (stageResults) action.stageResults = stageResultsOf(facts, report, flow, normalizeLang(lang));
   // The Jira task the change records, and the write-back question the developer is still owed (jira-entry D-6).
-  const task = recordedTask(readRequirements({ root: found.root, id }));
   if (task) {
     action.task = task;
     // A blocked end and the budget end ask nothing: the owner has to act first (jira-entry D-6, change-budget D-4).

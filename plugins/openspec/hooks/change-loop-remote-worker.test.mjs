@@ -329,7 +329,8 @@ test('remote AC-10 next: with no free place the change ends waiting for a place,
   assert.equal(a.reply, render('en', 'waiting-place', { id: 'mine', machine: 'avel', taken: 1, places: 1 }));
   assert.match(a.reply, /waits for a free place on avel/);
   assert.equal(a.icon, '⏳');
-  assert.equal(a.sessionTitle, '⏳ mine');
+  assert.equal(a.sessionTitle, '💤 avel · build · mine');
+  assert.equal(a.state.title, '⏳ mine');
   assert.equal('step' in a, false, 'no implementation step is handed');
   assert.equal(render('en', 'blocked', { id: 'mine', why: 'no-place', machine: 'avel', taken: 1, places: 1 }).includes('waits for a free place on avel (1 of 1 taken)'), true);
   assert.equal(parsed(main(['next', '--change', 'mine', '--lang', 'pt-BR'], { cwd: f.wt, env: f.env })).action.reply, render('pt-BR', 'waiting-place', { id: 'mine', machine: 'avel', taken: 1, places: 1 }));

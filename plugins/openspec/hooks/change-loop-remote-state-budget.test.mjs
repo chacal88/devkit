@@ -1268,21 +1268,22 @@ test('change-state AC-7 title: every form of a 70-character id is cut to 59 code
   }
 });
 
-test('change-state AC-7 next: every action carries its state and its sessionTitle is the state\'s title', () => {
+test('change-state AC-7 next: every action carries its state and its sessionTitle is the session\'s own title', () => {
   const read = (root, extra = [], env = cleanEnv, opts = {}) => parsed(next(root, extra, env, opts)).action;
   const archivedRoot = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
   const none = () => ({ status: 1, stdout: '', stderr: '' });
+  const M = changeLoopModule.thisMachine();
   const cases = [
-    ['the grill', read(planChange({ have: [] })), 'waiting-for-owner', '🙋 ❓ feat'],
-    ['a plan stage', read(planChange({ have: ['requirements'] })), 'running', '📝 feat'],
-    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), 'waiting-for-owner', '🙋 📝 feat'],
-    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), 'blocked', '⛔ feat'],
-    ['archived', read(archivedRoot, [], cleanEnv, { openspec: none, gh: none }), 'archived', '📦 feat'],
+    ['the grill', read(planChange({ have: [] })), 'waiting-for-owner', '🙋 ❓ feat', `🙋 ${M} · request · feat`],
+    ['a plan stage', read(planChange({ have: ['requirements'] })), 'running', '📝 feat', `🏃 ${M} · plan · feat`],
+    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), 'waiting-for-owner', '🙋 📝 feat', `🙋 ${M} · plan · feat`],
+    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), 'blocked', '⛔ feat', `🙋 ${M} · feat`],
+    ['archived', read(archivedRoot, [], cleanEnv, { openspec: none, gh: none }), 'archived', '📦 feat', `🏁 ${M} · archiving · feat`],
   ];
-  for (const [label, action, state, title] of cases) {
+  for (const [label, action, state, title, session] of cases) {
     assert.equal(action.state.state, state, `${label}: the state`);
     assert.equal(action.state.title, title, `${label}: the title`);
-    assert.equal(action.sessionTitle, title, `${label}: sessionTitle is the state's title`);
+    assert.equal(action.sessionTitle, session, `${label}: the session's title`);
     assert.equal(action.icon, changeLoopModule.stageIcon(action), `${label}: the icon stays`);
   }
 });
