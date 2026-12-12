@@ -1,0 +1,21 @@
+# red runs at c4548f58 (tests only), --concurrency=3
+    actual: 'Roadmap: 1 open of 2 · 1 in the queue · 0 archived\n\nUnder way\n  a   goes on at the next tick of the run\nIn the queue\n  b   waits for a\n',
+  Error [LoopUsageError]: unknown reply key running.item-no-session
+  Error [LoopUsageError]: unknown reply key running.item-session
+suite: 1 files, 1 tests, 0 pass, 1 fail, 1.9s, concurrency 3
+suite: 1 files, 4 tests, 1 pass, 3 fail, 7.5s, concurrency 3
+✔ sessions board wording: a task run whose item holds a live session still reads the tick row
+✖ failing tests:
+✖ roadmap-loop status: nothing written
+✖ sessions board wording: an item with a live session reads that the change goes on in its own session, and its state is unchanged
+✖ sessions board wording: an item with no live session reads that the change has no session and what to type
+✖ sessions board wording: the tick text is unchanged and the two session texts exist in both languages
+
+# green runs after H-1 to H-4, --concurrency=3
+✔ roadmap-loop status: nothing written
+suite: 1 files, 1 tests, 1 pass, 0 fail, 2.0s, concurrency 3
+✔ sessions board wording: an item with a live session reads that the change goes on in its own session, and its state is unchanged
+✔ sessions board wording: an item with no live session reads that the change has no session and what to type
+✔ sessions board wording: a task run whose item holds a live session still reads the tick row
+✔ sessions board wording: the tick text is unchanged and the two session texts exist in both languages
+suite: 1 files, 4 tests, 4 pass, 0 fail, 25.0s, concurrency 3

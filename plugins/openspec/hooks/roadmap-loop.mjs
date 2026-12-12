@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -633,14 +633,19 @@ const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
 function stateRow(e, f, say, lang) {
   // A run that records its scheduled task is conducted (helper-conductor D-2): its claims, holds and lines are the run file's, not the machine claims `f.claims` holds.
-  const facts = runFactsOf(f.run && isConducted(f.run) ? { ...f, task: f.run.task, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f, e.id, { onRoadmap: true });
+  const run = f.run && isConducted(f.run) ? { ...f, task: f.run.task, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f;
+  const facts = runFactsOf(run, e.id, { onRoadmap: true });
   const s = changeState(f.actions?.[e.id] ?? null, facts, { lang, id: e.id });
   const block = BLOCK_OF_STATE[s.state];
   if (block === 'owner' && facts.conducted && facts.line) return [block, `${s.reason.text} · ${say('status-owner-here')}`]; // the line is answered in the session the run was typed in (D-8)
   if (block === 'owner' || block === 'blocked') return [block, s.reason.text];
   if (block === 'running' && Object.hasOwn(HELD_TEXT, s.reason?.code ?? '')) return ['queue', s.reason.text, s.reason.code];
   if (s.state === 'waiting-on-github') return [block, say('running.github', { what: s.reason.code })];
-  if (s.reason?.code === 'ready' && facts.conducted) return [block, say('running.next-tick')];
+  if (s.reason?.code === 'ready' && facts.conducted) {
+    // How the change goes on: the next tick of a run with its scheduled task, else the item's own session, else no session until the command is typed again.
+    if ((run.task ?? null) !== null) return [block, say('running.next-tick')];
+    return [block, say(sessionOfItem(run, e.id) !== null ? 'running.item-session' : 'running.item-no-session')];
+  }
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
   if (s.phase !== null && total) return [block, say('running.phase', { title, phase: s.phase, phases: total })];
