@@ -1,0 +1,46 @@
+# Mutations: one per new condition, applied by hand to the product file
+
+## M1 computeFlow: every headerless change takes the marker-missing branch (pinned check removed)
+file: plugins/openspec/hooks/flow-check.mjs
+test file: plugins/openspec/hooks/flow-check.test.mjs
+exit: 1
+  ✖ flow-check AC-7: a folder in the previous form is recognised
+  ✖ flow-check readout: exit codes
+  ✖ flow-check readout: a previous-script change prints one paragraph
+  ✖ field-fixes 2 previous-script: a headed evidence.md over a headerless plan is still the previous script
+  ✖ field-fixes 2 previous-script: a headed readiness.md over a headerless plan is still the previous script
+  ✖ field-fixes 2 previous-script: a headed reviews file over a headerless plan is still the previous script
+  ✖ stage-marker-missing flow-check: an unpinned headerless change stays the previous script
+suite: 1 files, 235 tests, 228 pass, 7 fail, 66.0s, concurrency 6
+
+## M2 decide: the marker-missing line removed
+file: plugins/openspec/hooks/change-loop.mjs
+test file: plugins/openspec/hooks/change-loop-compozy.test.mjs
+exit: 1
+  ✖ stage-marker-missing change-loop: next on a pinned change that lost its requirements marker ends blocked, and goes on after the restore
+suite: 1 files, 153 tests, 152 pass, 1 fail, 105.0s, concurrency 6
+
+## M3 moveFlow: the refusal removed
+file: plugins/openspec/hooks/change-loop.mjs
+test file: plugins/openspec/hooks/version-pin.test.mjs
+exit: 1
+  ✖ version-pin AC-6 flow: an unpinned change of the previous script is refused and its folder stays byte for byte
+suite: 1 files, 74 tests, 73 pass, 1 fail, 69.9s, concurrency 6
+
+## M4 moveFlow boundary: the unpinned condition removed, so a pinned change is refused too
+file: plugins/openspec/hooks/change-loop.mjs
+test file: plugins/openspec/hooks/version-pin.test.mjs
+exit: 1
+  ✖ version-pin AC-6 flow: a pinned change that lost its markers is still moved
+suite: 1 files, 74 tests, 73 pass, 1 fail, 65.8s, concurrency 6
+
+Each mutation was undone by writing the file back; the sha256 of both files after the runs equals the one before: yes.
+
+## M5 moveFlow guard reduced to the unpinned side, so an unpinned change with stage headers is refused (review round 1, task 2.2)
+file: plugins/openspec/hooks/change-loop.mjs
+mutation: `if (pinned === null && isPreviousScript(files, declared))` -> `if (pinned === null)`
+test file: plugins/openspec/hooks/version-pin.test.mjs
+exit: 1
+  ✖ version-pin AC-6 flow: an unpinned change with stage headers is moved and pinned
+suite: 1 files, 75 tests, 74 pass, 1 fail, 75.2s, concurrency 6
+The file was written back byte for byte after the run (sha256 equal); git diff --stat does not list it.

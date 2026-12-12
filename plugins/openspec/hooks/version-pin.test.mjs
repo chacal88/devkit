@@ -807,6 +807,40 @@ test('version-pin AC-6 flow: no active change, an archived change, no installed 
   refused(withYaml(base, yamlOf('devkit', 'abc')), 'feat', '"abc"');
 });
 
+// stage-marker-missing-reply AC-4: the move never records a flow on a change of the previous script; a pinned change is moved as before.
+const headerless = (dir) => {
+  for (const f of ['requirements.md', 'proposal.md', 'specs/csv/spec.md', 'design.md', 'tasks.md']) {
+    const file = join(dir, f);
+    writeFileSync(file, readFileSync(file, 'utf8').replace(/^<!-- devkit-stage [^\n]*\n/, ''));
+  }
+};
+const folderBytes = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+  .map((e) => [join(e.parentPath, e.name).slice(dir.length), readFileSync(join(e.parentPath, e.name), 'hex')]).sort(([a], [b]) => a.localeCompare(b));
+
+test('version-pin AC-6 flow: an unpinned change of the previous script is refused and its folder stays byte for byte', () => {
+  const root = variant(shared({ pin: null, to2: true, stages: PLAN_V1 }), (c) => headerless(changeDirOf(c)));
+  const dir = changeDirOf(root);
+  const before = folderBytes(dir);
+  const r = flowCommand(root);
+  assert.equal(r.code, 2, r.stdout + r.stderr);
+  assert.equal(bodyOf(r).reply, CL.render('en', 'blocked-why.previous-script', { id: 'feat' }));
+  assert.deepEqual(folderBytes(dir), before);
+});
+
+test('version-pin AC-6 flow: an unpinned change with stage headers is moved and pinned', () => {
+  const root = variant(shared({ pin: null, to2: true, stages: PLAN_V1 }), () => {});
+  const r = flowCommand(root);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(pinOf(changeDirOf(root)), /^x-devkit-flow: 2$/m);
+});
+
+test('version-pin AC-6 flow: a pinned change that lost its markers is still moved', () => {
+  const root = variant(shared({ pin: 1, to2: true, stages: PLAN_V1 }), (c) => headerless(changeDirOf(c)));
+  const r = flowCommand(root);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(pinOf(changeDirOf(root)), /^x-devkit-flow: 2$/m);
+});
+
 test('version-pin AC-6 flow: next, wait, another open, a setup re-run and a pack update leave the pin', async () => {
   const t = openProject();
   const dir = changeDirOf(t.main);

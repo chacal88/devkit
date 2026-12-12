@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.76.35 — A stage file that lost its marker is named, not read as the previous script
+
+- **devkit-openspec** 0.70.25: a change that records its flow version and whose first stage file lost its
+  first-line stage marker now ends blocked as `marker-missing`, naming the file whose line is to be
+  restored, instead of being reported as begun under the previous script. `change-loop.mjs flow <id>`
+  no longer records a flow version on a change that did begin under the previous script.
+
 ## 0.76.34 — The loop's run-gate saves each gate's proof lines
 
 - **devkit-openspec** 0.70.24: `change-loop.mjs run-gate` now writes `openspec/changes/<id>/proof/gate-<task>.txt`

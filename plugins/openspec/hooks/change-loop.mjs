@@ -41,7 +41,7 @@ import { availableParallelism, homedir, hostname, tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { spawn, spawnSync } from 'node:child_process';
 import { findRoot, optedIn, schemaFile, runOf, changeFlow, isLiteApprovalFlow, changeSchemaAt, readFlow, readPin, sessionTranscript, spentOf, handOffKey, handOffsOf, typedSince, isChangeId, listRoadmaps, afterIdOf, readValue, isDecisionRecord, parseStageHeader, parseDevkitBlock, changeDevkitBlock, deliverySettings, budgetValue, releaseTagSetting, trainSetting, SPEND_MESSAGES, execGit, spawnGit } from './guard.mjs';
-import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages, stageResultsOf } from './flow-check.mjs';
+import { collectFlow, computeFlow, fingerprint, inSentence, makeOpenspec, classificationFlags, readTestSettings, appliedStages, stageResultsOf, isPreviousScript, stageFiles } from './flow-check.mjs';
 import { collectState, buildReport, parseTasks, locateChange, changeApproval, readsByPlan, planApprovalReason, planDigest, planRevision, makeGh, listWorktrees, readDeclared, authorizedRounds, REVIEW_ROUNDS, ADR_LINES, releaseTagOf, parseReleaseNote, RELEASE_NOTE, namesReleaseTag, noteMoved } from './deliver-check.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { deliveryRow } from './delivery-row.mjs';
@@ -433,6 +433,10 @@ export const MESSAGES = {
     'blocked-why.gh-too-old': 'the installed gh ({installed}) cannot read the pull request checks, which need version {minimum} or newer: update gh, then call /devkit {verb} {id} again',
     'blocked-why.pr-closed': 'pull request #{number} was closed without merging',
     'blocked-why.previous-script': 'it began under the previous script; finish it with /ship-change {id}',
+
+    // A stage file that lost its first line (stage-marker-missing-reply).
+    'blocked-why.marker-missing': 'the first line of {file}, its devkit-stage comment, is missing: restore it from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change {id}',
+
     'blocked-why.not-opened': 'its folder is incomplete',
     'blocked-why.tests-red': 'the tests of phase {phase} failed',
     'blocked-why.role-failed': '{stage} could not finish its work',
@@ -771,6 +775,10 @@ export const MESSAGES = {
     'blocked-why.gh-too-old': 'o gh instalado ({installed}) não consegue ler os checks do pull request, que exigem a versão {minimum} ou mais nova: atualize o gh e chame /devkit {verb} {id} de novo',
     'blocked-why.pr-closed': 'o pull request #{number} foi fechado sem merge',
     'blocked-why.previous-script': 'ela começou no roteiro anterior; termine-a com /ship-change {id}',
+
+    // A stage file that lost its first line (stage-marker-missing-reply).
+    'blocked-why.marker-missing': 'falta a primeira linha de {file}, o comentário devkit-stage: restaure-a a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change {id}',
+
     'blocked-why.not-opened': 'a pasta dela está incompleta',
     'blocked-why.tests-red': 'os testes da fase {phase} falharam',
     'blocked-why.role-failed': '{stage} não conseguiu terminar o trabalho',
@@ -1444,6 +1452,7 @@ export function decide(facts) {
   }));
 
   if (report.script === 'previous') return blocked('previous-script');
+  if (report.end?.reasonCode === 'marker-missing') return blocked('marker-missing', { file: report.end.params.file }, report.end.stage);
   const currentId = report.next?.stage ?? report.end?.stage ?? null;
   const endState = report.end?.state;
   if (endState === 'archived' && !facts.archiving) return finish('archived', 'archived', 'archived', {}, null);
@@ -2923,10 +2932,15 @@ export function moveFlow(cwd, id, { lang = 'pt-BR' } = {}) {
   const located = locateChange(found.root, id);
   if (!located || located.archived) throw new LoopUsageError(`no active change named ${id}`);
   const schema = changeSchemaAt(found.root, located.dir);
-  const installed = readFlow(found.root, schema)?.version;
+  const declared = readFlow(found.root, schema);
+  const installed = declared?.version;
   if (installed === undefined) throw new LoopUsageError(`the ${schema} script has no installed flow.json`);
-  const version = readPin(located.dir).flow ?? 1;
+  const pinned = readPin(located.dir).flow;
+  const version = pinned ?? 1;
   const body = { version: 1, change: id, script: schema, flow: installed };
+  // A change of the previous script records no flow version and is given none: with one, its headerless files would read as lost markers.
+  const files = Object.fromEntries(declared.stages.filter((s) => s.source === 'artifact').map((s) => [s.id, stageFiles(located.dir, s.file)]));
+  if (pinned === null && isPreviousScript(files, declared)) return { code: 2, body: { ...body, reply: render(l, 'blocked-why.previous-script', { id }) } };
   if (version === installed) return { code: 0, body };
   if (version > installed) return { code: 2, body: { ...body, reply: render(l, 'flow-ahead', { id, version, installed }) } };
   recordPin(found.root, located.dir, schema);
