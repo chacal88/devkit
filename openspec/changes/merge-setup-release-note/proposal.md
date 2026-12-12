@@ -32,7 +32,7 @@ behind (row N5). The setup row should do the same.
   of "The release note" and the `assign-release` row of the step table state the new case.
 - `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`: the test `merge-setup-at-base T9 a change
   with a release note keeps the stop with the base-merge reason (AC-4, D-3)`, which pins the old rule, is
-  removed (its control moves to the new T5), and six tests `merge-setup-release-note T1` to `T6` are added.
+  removed (its control moves to the new T5), and seven tests `merge-setup-release-note T1` to `T7` are added.
   No other test file is edited, no test or script file is added or moved, so `scripts/test-map.json` and
   the `DIRECT_ENTRIES` pin of `plugins/openspec/hooks/test-suite.test.mjs` need no edit.
 
@@ -74,7 +74,7 @@ None.
 
 Dependencies: none open. The sibling branch `train-citation-scan-added-lines` also edits
 `deliver-check.mjs` (`stepRecord`, `releaseStateAt` and the citation scan, not the rows this change
-edits): `origin/main` is merged into this branch right before the evidence gate (task 1.10), and T1 to T6
+edits): `origin/main` is merged into this branch right before the evidence gate (task 1.10), and T1 to T7
 run again after it.
 
 Exit criteria: the two gates of `tasks.md` (`python3 scripts/check.py` and `node scripts/test-suite.mjs

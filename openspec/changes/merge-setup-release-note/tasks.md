@@ -132,7 +132,7 @@ Row P2a and the Troubleshooting row `blocked: merge setup (...)` stay as they ar
   would.
 - Add, right after the test `merge-setup-at-base T13 ...` and before the section
   `jira-entry-followups: ...`, a section line `// ---- merge-setup-release-note: a change with a release
-  note assigns its release where the base alone holds the workflow`, then the shared values and T1 to T6
+  note assigns its release where the base alone holds the workflow`, then the shared values and T1 to T7
   below, each with its comment line `// Invariant: ... Layer: ... Suite: deliver-check-merge-mode.` as the
   table says. Shared values: `const UNASSIGNED = { kind: 'unassigned', paths: [], current: false, base:
   'main', citations: { cited: [], unlanded: [] }, adrs: [], reassign: [] };` and `const noted = (over = {})
@@ -155,6 +155,7 @@ Row P2a and the Troubleshooting row `blocked: merge setup (...)` stay as they ar
 | T4 | `nextStep`, change phase | AC-2 | with `setup: AT_BASE`, each of `noted({ kind: 'error', error: 'cannot compute the release: origin/main is missing; git fetch origin main' })`, `noted({ kind: 'hand', paths: [REL_FILE] })` and `noted({ citations: { cited: ['other'], unlanded: ['other'] } })` gives `stop-merge-setup` (not `blocked`, not `assign-release`) with the base-merge reason; the message names the case | green; proven by M1, M2, M3 |
 | T5 | `nextStep`, change phase | AC-3 | with `setup: AT_BASE`, `release: { applies: false }` and `release: { applies: true, noted: false, base: 'main', noRelease: null }` each give `['update-branch', 12]` (T9's control and the old rule's no-note side) | green; proven by M6 |
 | T6 | `collectState` and the CLI, change phase | AC-1, AC-2 | T6's repository: `collectState(...).setup.atBase` is true and `.release.state.kind` is `'unassigned'`; `nextStep` gives `assign-release` 12 with `command` deep-equal to `STEP_COMMAND`; the CLI's JSON `next.step` is `assign-release` and `merge.setup` deep-equals `{ ok: false, missing: [WF_LINE] }`; `noMergeCall(t)` is empty. The hand variant: `stop-merge-setup` with a reason ending `MUST_MERGE`, and `runCli(t, ['feat']).code` is 2 | red: `stop-merge-setup` |
+| T7 | `nextStep`, change phase | AC-1 | `metState({ setup: { ...AT_BASE, atBase: undefined }, release: noted() })` (the base does not hold the workflow, or another fact is missing too; the pull request is open and every other guard allows the step): `stop-merge-setup`, `missing` deep-equal to `[WF_LINE]`, a reason that does not match `/must merge/` | green (today it stops); proven by M7 |
 
 **Each variant of each acceptance criterion.**
 
@@ -162,6 +163,7 @@ Row P2a and the Troubleshooting row `blocked: merge setup (...)` stay as they ar
 |---|---|---|
 | AC-1 | the step and its four fields | T1, T6; the real run R-1 case 1 |
 | AC-1 | before any work | T1 (phase 1 open) |
+| AC-1 | the base does not hold the workflow (no `atBase`): the stop | T7 |
 | AC-1 | through the collector and the CLI | T6; R-1 case 1 |
 | AC-2 | no open pull request | T2 (no PR, `CLOSED`); R-1 case 3 |
 | AC-2 | a delivery train | T3 |
@@ -189,6 +191,7 @@ table's escape).
 | M4 | `nextStep`, H-3 | `state.dirty.length > 0 \|\| ` | (nothing) | T2 |
 | M5 | `nextStep`, H-3 | `note ? (reason) => assignStep(state, note.base, reason) : null` | `null` | T1, T6 |
 | M6 | `nextStep`, H-3 | `note ? (reason) => assignStep(state, note.base, reason) : null` | `(reason) => assignStep(state, 'main', reason)` | T5 |
+| M7 | `setupStep`, H-2 | `if (setup.atBase && update && assign) {` | `if (update && assign) {` | T7 |
 
 **The real run R-1** (task 1.7). A scratch script outside the repository, `/var/tmp/msrn/real-run.mjs`,
 deleted after the run, imports `shipRepo`, `git`, `commitAll`, `runCli` and `check` from
@@ -268,10 +271,10 @@ the base and its re-runs).
 
 | Risk | Probability × impact | Mitigation |
 |---|---|---|
-| `train-citation-scan-added-lines` lands first and moves the lines around the citation state that H-3 reads (`citations.unlanded`) | MEDIUM × MEDIUM | task 1.10 merges `origin/main` right before the gates and runs T1 to T6 again by name; a renamed field edits `proposal.md` and `tasks.md` in the merge commit (`CLAUDE.md`) |
+| `train-citation-scan-added-lines` lands first and moves the lines around the citation state that H-3 reads (`citations.unlanded`) | MEDIUM × MEDIUM | task 1.10 merges `origin/main` right before the gates and runs T1 to T7 again by name; a renamed field edits `proposal.md` and `tasks.md` in the merge commit (`CLAUDE.md`) |
 | An unset fake `gh` key makes T6 stop at another row first | LOW × LOW | T6 asserts `setup.atBase` and the release kind before the step; `noteReady` drives to ready as the release tests do |
 | A branch that holds `origin/<base>` and removed the workflow itself has a current release: it gets `assign-release`, which merges nothing, as a change with no note gets an `update-branch` that changes nothing in that state today | LOW × LOW | the loop's no-progress rule ends it; the requirements keep the guards of `update-branch` (no guard is added for it) |
-| The fake git reads the noted repository differently from git | LOW × MEDIUM | task 1.6 runs T1 to T6 on real git, and R-1 runs on real git |
+| The fake git reads the noted repository differently from git | LOW × MEDIUM | task 1.6 runs T1 to T7 on real git, and R-1 runs on real git |
 
 Assumptions: `noteShip` sets `origin/main` to a `main` that holds the workflow (`shipRepo` in merge mode
 commits it on `main`, `plugins/openspec/hooks/test-fixtures.mjs`; `noteShip` in
@@ -281,11 +284,11 @@ tests today). Dependencies: none open.
 
 ## 1. The setup row assigns the release, and the flow page says so
 
-- [ ] 1.1 Make the H-6 edits in `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` (remove T9, add T1 to T6 with their shared values and imports), and nothing else. Run them before any code edit: `node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` (under the working rules). Check: it exits 1 and the failing tests are exactly T1 and T6 (T2 to T5 are green at the base, as the table says); `grep -c "merge-setup-at-base T9" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` prints 0; the names and the `suite:` line saved as `proof/red.txt` (AC-1, AC-2, AC-3).
+- [ ] 1.1 Make the H-6 edits in `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` (remove T9, add T1 to T7 with their shared values and imports), and nothing else. Run them before any code edit: `node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` (under the working rules). Check: it exits 1 and the failing tests are exactly T1 and T6 (T2 to T5 are green at the base, as the table says); `grep -c "merge-setup-at-base T9" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` prints 0; the names and the `suite:` line saved as `proof/red.txt` (AC-1, AC-2, AC-3).
 - [ ] 1.2 Make the H-1 and H-2 edits in `plugins/openspec/hooks/deliver-check.mjs`. Check: `node --check plugins/openspec/hooks/deliver-check.mjs` exits 0; `grep -c "step('assign-release'" plugins/openspec/hooks/deliver-check.mjs` prints 1; `grep -c "function assignStep(state, base, reason, extra = {})" plugins/openspec/hooks/deliver-check.mjs` prints 1 (AC-1).
 - [ ] 1.3 Make the H-3 edit in the same file. Check: `node scripts/test-suite.mjs --test-name-pattern="^merge-setup-(release-note|at-base) T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs` exits 0; `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs | grep -c "^[-+]import"` prints 0; `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs | grep -c "^[-+].*a.pr.headRel"` prints 0 (the archive call is not edited) (AC-1, AC-2, AC-3).
 - [ ] 1.4 Make the four H-5 replacements in `docs/openspec-flow.md`, then run the search of "Existing tests that pin what this change touches" again over the edited tree. Check: `grep -c "for a change with a release note) where the rule below allows it" docs/openspec-flow.md` prints 1; `grep -c "takes that place, as row N5 says)" docs/openspec-flow.md` prints 1; `grep -c "^| N5 | the item 5 rows and the merge setup row, no train |" docs/openspec-flow.md` prints 1; `grep -c "when only the base holds the reviews workflow, row N5) and last before" docs/openspec-flow.md` prints 1; `python3 scripts/check.py` prints `all checks passed`; the search's hits saved as `proof/pinned-search.txt`, each hit a row of the table above or added below it there (AC-1, AC-3).
-- [ ] 1.5 The mutations M1 to M6 of the table above, each by hand in `plugins/openspec/hooks/deliver-check.mjs`, run with `node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`, then restored. Check: each run exits 1 and its failing tests include those of its row; after the last restore `node --check plugins/openspec/hooks/deliver-check.mjs` exits 0 and `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` is the H-1 to H-3 edit alone; each run's names and `suite:` line saved in `proof/mutations.txt` under its `M<n>` (AC-1, AC-2, AC-3).
+- [ ] 1.5 The mutations M1 to M7 of the table above, each by hand in `plugins/openspec/hooks/deliver-check.mjs`, run with `node scripts/test-suite.mjs --test-name-pattern="^merge-setup-release-note T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`, then restored. Check: each run exits 1 and its failing tests include those of its row; after the last restore `node --check plugins/openspec/hooks/deliver-check.mjs` exits 0 and `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` is the H-1 to H-3 edit alone; each run's names and `suite:` line saved in `proof/mutations.txt` under its `M<n>` (AC-1, AC-2, AC-3).
 - [ ] 1.6 Conductor: the new and the predecessor's tests on real git, under the slot: `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --test-name-pattern="^merge-setup-(release-note|at-base) T" plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`. Check: it exits 0; its `suite:` line saved as `proof/real-git.txt` (AC-1, AC-2, AC-3).
 - [ ] 1.7 Conductor: the real run R-1, as "The real run R-1" says, before the first review round. Check: the four cases print what R-1 expects; their `== <case>`, `exit=`, `next=` and `merge.setup=` lines saved as `proof/real-run.txt`, with the worktree's path written `<repo>`; `/var/tmp/msrn/real-run.mjs` deleted and `git status --short` prints only the change's own files (AC-1, AC-2, AC-3).
 - [ ] 1.8 Conductor: the own tests of the change's files, under the slot: `node scripts/test-suite.mjs --own-files --direct` (a check, not a gate: this short script's one selective gate is 1.12). Check: it exits 0; its `selected` lines and its `suite:` line saved as `proof/direct.txt` (AC-1, AC-2, AC-3).
@@ -300,6 +303,6 @@ tests today). Dependencies: none open.
   `selected` and `suite:` lines (`CLAUDE.md`), the real-git run of 1.6 and the real run of 1.7 as rows of
   their own, before review round 1.
 - A merge of `main` after the gates that brings a change to `deliver-check.mjs` or to the flow page's
-  edited rows stales the evidence: 1.11 and 1.12 run again, and T1 to T6 by name before them.
+  edited rows stales the evidence: 1.11 and 1.12 run again, and T1 to T7 by name before them.
 - The `ship-change` stop row reports `next.missing`, not the reason (the predecessor's follow-up); this
   change does not touch it.
