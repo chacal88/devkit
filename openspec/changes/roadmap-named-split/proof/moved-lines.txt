@@ -1,0 +1,13 @@
+plugins/openspec/hooks/roadmap-named.test.mjs: 467 base lines
+plugins/openspec/hooks/roadmap-named-command.test.mjs: 607 base lines
+plugins/openspec/hooks/roadmap-named-status.test.mjs: 58 base lines
+plugins/openspec/hooks/roadmap-named-status-runs.test.mjs: 57 base lines
+plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs: 34 base lines
+plugins/openspec/hooks/roadmap-named-readers.test.mjs: 197 base lines
+plugins/openspec/hooks/roadmap-named-fixtures.mjs: 36 base lines
+base lines: 1456
+matched: 1456
+new lines: 2
+new: plugins/openspec/hooks/roadmap-named-status-runs.test.mjs:17: // ---------------------------------------------------------------- D-12: /devkit status lists every roadmap (the state from the roadmap's
+new: plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs:15: // ---------------------------------------------------------------- D-12: /devkit status lists every roadmap (conducted runs)
+problems: 0
