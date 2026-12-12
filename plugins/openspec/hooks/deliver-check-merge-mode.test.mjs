@@ -668,7 +668,8 @@ test('merge-setup-release-note T7 a base without the workflow keeps the stop for
   assert.doesNotMatch(n.reason, /must merge/);
 });
 
-// Invariant: a head ahead or an uncommitted file is cleared by the work, commit and push rows, not stopped at the setup row. Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+// Invariant: a head ahead or an uncommitted file is cleared by the work, commit and push rows, not stopped at the setup row, and a missing review or
+// evidence row comes before assign-release (D-10). Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
 test('merge-setup-release-note T8 a head ahead or an uncommitted file no longer stops a noted change at the setup row: the work, commit and push rows come first (AC-1, AC-2)', () => {
   const over = { setup: AT_BASE, release: noted() };
   const cases = {
@@ -676,6 +677,8 @@ test('merge-setup-release-note T8 a head ahead or an uncommitted file no longer 
     'a local head ahead': [withItem(5, 'open', { ahead: true }, over), 'push'],
     'uncommitted in the change folder': [withItem(5, 'open', { uncommitted: ['openspec/changes/feat/x.md'] }, over), 'push'],
     'uncommitted outside openspec/': [metState({ ...over, dirty: ['src/a.ts'] }), 'commit'],
+    'evidence missing': [withItem(4, 'open', { ids: ['AC-1'], missing: ['AC-1'] }, over), 'verify'],
+    'a review missing': [withItem(2, 'open', { missing: ['code-quality-reviewer'] }, over), 'review'],
   };
   for (const [label, [s, step]] of Object.entries(cases)) assert.equal(nextStep(s).step, step, label);
 });
