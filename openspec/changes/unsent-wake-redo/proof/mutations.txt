@@ -1,0 +1,19 @@
+# one mutation of the new condition of wakeDue at a time; each run: env TMPDIR=/var/tmp/uw node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^sessions T-43 wake bound:" --concurrency=3
+
+## key condition: `key !== wake?.key ||` -> `!wake ||` (exit 1)
+✖ sessions T-43 wake bound: conduct wakes a new key at once, from a record a minute old or ninety minutes old
+✖ sessions T-43 wake bound: wakeDue gives a new key at once, from a fresh record or an old one
+suite: 1 files, 10 tests, 8 pass, 2 fail, 0.8s, concurrency 3
+
+## 30 minute condition: `|| at - sentAt >= WAKE_REDO_MS)` -> `)` (exit 1)
+✖ sessions T-43 wake bound: conduct prints the wake again for the same key recorded 30 minutes ago or more, rewrites wakes.a.at, and a next call prints none
+✖ sessions T-43 wake bound: wakeDue gives the same key again at 30 minutes old and after
+suite: 1 files, 10 tests, 8 pass, 2 fail, 0.9s, concurrency 3
+
+## 30 minute boundary: `at - sentAt >= WAKE_REDO_MS` -> `at - sentAt > WAKE_REDO_MS` (exit 1)
+✖ sessions T-43 wake bound: wakeDue gives the same key again at 30 minutes old and after
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.8s, concurrency 3
+
+## unparsable at condition: `!Number.isFinite(sentAt) ||` -> `` (exit 1)
+✖ sessions T-43 wake bound: wakeDue counts a recorded time that does not parse as past the bound
+suite: 1 files, 10 tests, 9 pass, 1 fail, 0.8s, concurrency 3

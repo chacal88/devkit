@@ -39,6 +39,10 @@ export function trainIdleMs(env = process.env) {
 // The age after which the departure's lock is no work any more: `LOCK_STALE_MS` of train-loop.mjs, which this hook reads no module of (a test holds the two equal).
 export const TRAIN_LOCK_STALE_MS = 6 * 60 * 60 * 1000;
 
+// A wake-up recorded for a state is given again, by the run session's next `conduct`, once its record is this old or its time does not parse: it may have been recorded
+// and never sent. Nothing runs on a timer.
+export const WAKE_REDO_MS = 30 * 60 * 1000;
+
 export const DEFAULT_LIMIT = 80;
 export const DEFAULT_GATES = 2;
 export const DEFAULT_CONCURRENCY = 4;
@@ -472,7 +476,7 @@ export function orderReady(run, facts, now = Date.now()) {
   return out;
 }
 
-// The ids that get a wake-up now (D-9): `[{ id, key }]`.
+// The ids that get a wake-up now (D-9): `[{ id, key }]`. A key already recorded is given again when its record is `WAKE_REDO_MS` old or more, or its `at` does not parse.
 export function wakeDue(run, facts, now = Date.now()) {
   const at = timeOf(now);
   const out = [];
@@ -484,7 +488,9 @@ export function wakeDue(run, facts, now = Date.now()) {
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
     if (order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
     const key = hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`;
-    if (key !== run.wakes[id]?.key) out.push({ id, key });
+    const wake = run.wakes[id];
+    const sentAt = Date.parse(wake?.at);
+    if (key !== wake?.key || !Number.isFinite(sentAt) || at - sentAt >= WAKE_REDO_MS) out.push({ id, key });
   }
   return out;
 }
