@@ -1,0 +1,22 @@
+# Mutations of the F9 fix, one at a time, on 2a78b7d1 plus the fix
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --test-name-pattern=split-parts- plugins/openspec/hooks/guard.test.mjs
+## unmutated
+suite: 1 files, 18 tests, 18 pass, 0 fail, 0.2s, concurrency 10
+exit 0
+## lookahead removed from the assignment pattern
+✖ split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not (0.656292ms)
+    actual: [ 'tmp' ],
+    expected: [ 'tmp', 'readLive' ],
+suite: 1 files, 18 tests, 17 pass, 1 fail, 0.2s, concurrency 10
+exit 1
+## lookahead removed from the declaration pattern
+✖ split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not (0.628208ms)
+    actual: [ 'tmp' ],
+    expected: [ 'tmp', 'readLive' ],
+suite: 1 files, 18 tests, 17 pass, 1 fail, 0.2s, concurrency 10
+exit 1
+
+# Lone run of the whole file with the fix, load under 12
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 337 tests, 337 pass, 0 fail, 84.9s, concurrency 3
+exit 0

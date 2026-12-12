@@ -927,6 +927,33 @@ test('planner-recounts-stated-counts AC-1 T1 change-planner and its copies say a
   );
 });
 
+// ---------------------------------------------------------------- plan-short-tmpdir: a task's TMPDIR is a short folder (H-1)
+// Invariant: the planner writes a TMPDIR into a task's command only as a short folder such as /var/tmp/d,
+// never one built from the change id, the sentence right after the recount sentence on the tasks.md bullet; no copy holds
+// the long prefix and each copy carries the same text. Layer: the agent's text. Suite: deliver-check.
+test('plan-short-tmpdir AC-1 AC-2 T1 change-planner and its copies name a short TMPDIR and no change-id prefix', () => {
+  const parts = [
+    ['the TMPDIR it governs', 'A `TMPDIR` the plan writes into a task\'s command is a short folder'],
+    ['the short folder', 'such as `/var/tmp/d`,'],
+    ['the change id refused', 'never one built from the change id'],
+    ['the reason', 'since a longer prefix can push the socket paths a test makes under it past their length limit'],
+    ['no TMPDIR where none is needed', 'a command the project runs with no `TMPDIR` gets none'],
+  ];
+  const misses = [];
+  for (const path of evntCopies('change-planner')) {
+    const text = evntText(path);
+    for (const [what, part] of parts) if (!text.includes(part)) misses.push(`${path} does not name ${what}`);
+    if (text.includes('/var/tmp/devkit-')) misses.push(`${path} holds /var/tmp/devkit-`);
+  }
+  assert.deepEqual(misses, []);
+  const raw = readFileSync(join(here, '..', '..', '..', 'plugins/core/agents/change-planner.md'), 'utf8').split('\n');
+  const bullet = raw.find((line) => line.startsWith('   - `tasks.md` — checkable'));
+  assert.ok(
+    bullet && bullet.includes('and writes the recomputed figure. A `TMPDIR` the plan writes'),
+    'the TMPDIR rule follows the recount sentence in the tasks.md bullet of step 4',
+  );
+});
+
 // ---------------------------------------------------------------- selective-tests-by-map-2 AC-4, AC-5: the own paths of the branch (D-2)
 // Invariant: `branchOwnPaths` gives the paths the selective test run reads, from the same diff as the staleness rule
 // (`ownDiffPaths`): the committed paths off the base and the dirty ones, less the release files, sorted; and a reason when

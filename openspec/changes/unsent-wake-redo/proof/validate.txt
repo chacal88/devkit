@@ -1,0 +1,6 @@
+$ python3 scripts/check.py
+all checks passed
+exit 0
+$ openspec validate unsent-wake-redo --type change --strict
+Change 'unsent-wake-redo' is valid
+exit 0

@@ -1,0 +1,6 @@
+# check at 6c7069d86cd487ec1484923994c067a4f44d47a1
+all checks passed
+exit 0
+# validate at 6c7069d86cd487ec1484923994c067a4f44d47a1
+Change 'rewrite-citations-wrapped-adr' is valid
+exit 0

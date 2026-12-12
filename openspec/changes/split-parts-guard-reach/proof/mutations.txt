@@ -1,0 +1,9 @@
+# M-1 closing \1 of RELATIVE_SPECIFIER becomes any quote; M-2 {3} of ROOT_CONSTANT becomes {2}; M-3 \2 of LIVE_ARGS removed
+$ node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
+head: 69f66bc1258e6c92d85e1e6b127d7dd20327a6bf
+suite: 1 files, 18 tests, 15 pass, 3 fail, 0.2s, concurrency 3
+✖ failing tests:
+✖ split-parts-guard-reach AC-3 importedPaths: a from clause in either quote, on one line or after a multi-line list, names the module, and a mismatched quote or a package name does not (0.601ms)
+✖ split-parts-guard-reach AC-4 readsLiveDocument: an object key, a source string, another document and a longer name are no live read (0.114667ms)
+✖ split-parts-guard-reach AC-4 rootConstants: a constant joined three folders up is a root, and one joined fewer folders up or on another folder is not (0.141334ms)
+# exit 1

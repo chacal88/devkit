@@ -1,0 +1,17 @@
+$ env TMPDIR=/var/tmp/uw node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^sessions T-43 wake bound:" --concurrency=3
+# after H-1, load 1.06
+✔ sessions T-43 wake bound: wakeDue gives nothing for the same key under 30 minutes old
+✔ sessions T-43 wake bound: wakeDue gives the same key again at 30 minutes old and after
+✔ sessions T-43 wake bound: wakeDue counts a recorded time that does not parse as past the bound
+✔ sessions T-43 wake bound: wakeDue gives a new key at once, from a fresh record or an old one
+✔ sessions T-43 wake bound: wakeDue gives no wake to an item no longer due, however old or unreadable its record
+✔ sessions T-43 wake bound: WAKE_REDO_MS is thirty minutes
+✔ sessions T-43 wake bound: conduct prints no wake for the same key recorded under 30 minutes ago and leaves wakes.a as it was
+✔ sessions T-43 wake bound: conduct prints the wake again for the same key recorded 30 minutes ago or more, rewrites wakes.a.at, and a next call prints none
+✔ sessions T-43 wake bound: conduct wakes a new key at once, from a record a minute old or ninety minutes old
+✔ sessions T-43 wake bound: conduct prints no wake for an item with a live claim, a hold not ready, no order, a lost session or an archived change, however old its record
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.9s, concurrency 3
+exit 0

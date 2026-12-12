@@ -1,0 +1,6 @@
+# env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs --test-name-pattern="^change-loop compozy run-gate proof: " --concurrency=3 at 2beb9280c9d98fdb31c733bd7901e3a2e889923c
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+suite: 1 files, 16 tests, 16 pass, 0 fail, 16.6s, concurrency 3
+# exit 0

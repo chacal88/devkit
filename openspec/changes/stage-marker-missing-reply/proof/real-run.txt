@@ -1,0 +1,503 @@
+# Real run: scratch repository /var/tmp/smm-real.VpC2jh (devkit-lite schemas installed by install-schemas.sh), product code of this worktree at 695e38970a316dd6a15e78e7874030de12bd4d1a
+# The change feat was made by: change-loop.mjs open feat --script devkit-lite --why small --lang pt-BR
+
+$ cat openspec/changes/feat/.openspec.yaml
+schema: devkit-lite
+created: 2026-12-12
+x-devkit-version: 0.70.21
+x-devkit-flow: 3
+
+## AC-1 and AC-2: pinned change, requirements.md without its first line
+# requirements.md filled, header result=passed, committed: 3db1223
+
+$ change-loop.mjs next --change feat --lang pt-BR
+devkit-run: feat
+{
+  "version": 1,
+  "change": "feat",
+  "script": "devkit-lite",
+  "root": "/var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat",
+  "branch": "feat",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "proposal",
+  "stageTitle": "Proposta",
+  "role": "change-planner",
+  "skills": [],
+  "model": "opus",
+  "agent": "devkit-core:change-planner",
+  "brief": "Change feat (devkit-lite script), stage proposal: write the plan files the script still lacks, from proposal on, each from `openspec instructions <artifact> --change feat`. Work only in /var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat on branch feat; every file path is absolute under it; start every Bash command with cd /var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat && ; do not fetch. Write the change's files in English.",
+  "progressKey": "proposal/proposal@decdd083c051",
+  "icon": "📝",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "proposal",
+    "stageTitle": "Proposta",
+    "phase": null,
+    "stageIcon": "📝",
+    "stateIcon": null,
+    "title": "📝 feat",
+    "since": null
+  },
+  "sessionTitle": "📝 feat"
+}
+exit 0
+
+$ head -n1 openspec/changes/feat/requirements.md
+# Requirements
+
+$ flow-check.mjs feat --lang en
+Change feat (devkit-lite script)
+
+End: blocked. The file openspec/changes/feat/requirements.md lost its stage marker: restore its first line, the devkit-stage comment, from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change.
+exit 2
+
+$ flow-check.mjs feat --lang pt-BR
+Change feat (roteiro devkit-lite)
+
+Fim: bloqueada. O arquivo openspec/changes/feat/requirements.md perdeu o marcador de etapa: restaure a primeira linha dele, o comentário devkit-stage, a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change.
+exit 2
+
+$ flow-check.mjs feat --json --lang en
+{
+  "version": 1,
+  "change": "feat",
+  "schema": "devkit-lite",
+  "script": "current",
+  "head": null,
+  "stages": [],
+  "next": null,
+  "end": {
+    "state": "blocked",
+    "stage": "requirements",
+    "reasonCode": "marker-missing",
+    "params": {
+      "file": "openspec/changes/feat/requirements.md"
+    },
+    "reason": "the file openspec/changes/feat/requirements.md lost its stage marker: restore its first line, the devkit-stage comment, from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change"
+  },
+  "previous": null,
+  "flow": {
+    "version": 3,
+    "installed": 3,
+    "pinned": true
+  }
+}
+exit 2
+
+$ change-loop.mjs next --change feat --lang pt-BR
+devkit-run: feat
+devkit-end: feat blocked
+{
+  "version": 1,
+  "change": "feat",
+  "script": "devkit-lite",
+  "root": "/var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat",
+  "branch": "feat",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "requirements",
+  "stageTitle": "Requisitos (grill)",
+  "role": "change-coordinator",
+  "skills": [
+    "requirements-grill"
+  ],
+  "model": "opus",
+  "end": {
+    "state": "blocked",
+    "why": "marker-missing"
+  },
+  "params": {
+    "id": "feat",
+    "why": "marker-missing",
+    "file": "openspec/changes/feat/requirements.md"
+  },
+  "reply": "A change feat parou: falta a primeira linha de openspec/changes/feat/requirements.md, o comentário devkit-stage: restaure-a a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change feat. Nada mais roda até isso ser resolvido.",
+  "icon": "❓",
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "marker-missing",
+      "text": "falta a primeira linha de openspec/changes/feat/requirements.md, o comentário devkit-stage: restaure-a a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change feat"
+    },
+    "stage": "requirements",
+    "stageTitle": "Requisitos (grill)",
+    "phase": null,
+    "stageIcon": "❓",
+    "stateIcon": "⛔",
+    "title": "⛔ ❓ feat",
+    "since": null
+  },
+  "sessionTitle": "⛔ ❓ feat"
+}
+exit 2
+
+$ change-loop.mjs next --change feat --lang en
+devkit-run: feat
+devkit-end: feat blocked
+{
+  "version": 1,
+  "change": "feat",
+  "script": "devkit-lite",
+  "root": "/var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat",
+  "branch": "feat",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "requirements",
+  "stageTitle": "Requirements (grill)",
+  "role": "change-coordinator",
+  "skills": [
+    "requirements-grill"
+  ],
+  "model": "opus",
+  "end": {
+    "state": "blocked",
+    "why": "marker-missing"
+  },
+  "params": {
+    "id": "feat",
+    "why": "marker-missing",
+    "file": "openspec/changes/feat/requirements.md"
+  },
+  "reply": "The change feat stopped: the first line of openspec/changes/feat/requirements.md, its devkit-stage comment, is missing: restore it from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change feat. Nothing more runs until this is sorted out.",
+  "icon": "❓",
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "marker-missing",
+      "text": "the first line of openspec/changes/feat/requirements.md, its devkit-stage comment, is missing: restore it from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change feat"
+    },
+    "stage": "requirements",
+    "stageTitle": "Requirements (grill)",
+    "phase": null,
+    "stageIcon": "❓",
+    "stateIcon": "⛔",
+    "title": "⛔ ❓ feat",
+    "since": null
+  },
+  "sessionTitle": "⛔ ❓ feat"
+}
+exit 2
+
+$ git status --short (after flow-check and next)
+ M openspec/changes/feat/requirements.md
+
+## AC-2: the line restored from the file's last commit that has it
+
+$ head -n1 openspec/changes/feat/requirements.md
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
+
+$ git diff --stat -- openspec/changes/feat/requirements.md
+
+$ flow-check.mjs feat --lang en
+Change feat (devkit-lite script)
+
+ 1  Open the change         passed
+ 2  Requirements (grill)    passed
+ 3  Proposal                pending: proposal.md does not exist yet
+ 4  Specs                   blocked: waits for stage 3
+ 5  Tasks                   blocked: waits for stage 4
+ 6  Owner's approval        blocked: waits for stage 5
+ 7  Implementation          blocked: waits for stage 6
+ 8  Unit tests              blocked: waits for stage 7
+ 9  E2E tests               blocked: waits for stage 8
+10  Demonstration           blocked: waits for stage 9
+11  Code review             blocked: waits for stage 10
+12  Delivery                blocked: waits for stage 11
+13  Retro and archive       blocked: waits for stage 12
+
+Next stage: 3 Proposal
+Who runs it: change-planner
+Why: proposal.md does not exist yet.
+exit 0
+
+$ change-loop.mjs next --change feat --lang pt-BR
+devkit-run: feat
+{
+  "version": 1,
+  "change": "feat",
+  "script": "devkit-lite",
+  "root": "/var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat",
+  "branch": "feat",
+  "filesLanguage": "en",
+  "kind": "agent",
+  "stage": "proposal",
+  "stageTitle": "Proposta",
+  "role": "change-planner",
+  "skills": [],
+  "model": "opus",
+  "agent": "devkit-core:change-planner",
+  "brief": "Change feat (devkit-lite script), stage proposal: write the plan files the script still lacks, from proposal on, each from `openspec instructions <artifact> --change feat`. Work only in /var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat on branch feat; every file path is absolute under it; start every Bash command with cd /var/tmp/smm-real.VpC2jh/repo/.claude/worktrees/feat && ; do not fetch. Write the change's files in English.",
+  "progressKey": "proposal/proposal@decdd083c051",
+  "icon": "📝",
+  "state": {
+    "state": "running",
+    "reason": null,
+    "stage": "proposal",
+    "stageTitle": "Proposta",
+    "phase": null,
+    "stageIcon": "📝",
+    "stateIcon": null,
+    "title": "📝 feat",
+    "since": null
+  },
+  "sessionTitle": "📝 feat"
+}
+exit 0
+
+## AC-3: unpinned change with headerless files
+
+$ cat openspec/changes/old/.openspec.yaml
+schema: devkit-lite
+created: 2026-01-01
+
+$ head -n1 openspec/changes/old/requirements.md
+# Requirements
+
+$ flow-check.mjs old --lang en
+Change old (devkit-lite script)
+
+This change began under the previous script: its files carry no stage header. Today's flow finishes it (ship-change, led by deliver-check). This command stops nothing.
+exit 0
+
+$ flow-check.mjs old --lang pt-BR
+Change old (roteiro devkit-lite)
+
+Esta change começou no roteiro anterior: os arquivos dela não têm o cabeçalho de etapa. O fluxo de hoje a termina (ship-change, guiado pelo deliver-check). Este comando não para nada.
+exit 0
+
+$ flow-check.mjs old --json --lang en
+{
+  "version": 1,
+  "change": "old",
+  "schema": "devkit-lite",
+  "script": "previous",
+  "head": null,
+  "stages": [],
+  "next": null,
+  "end": null,
+  "previous": {
+    "finishedBy": "ship-change",
+    "reasonCode": "previous-script",
+    "params": {},
+    "reason": "the change began under the previous script: its files carry no stage header"
+  },
+  "flow": null
+}
+exit 0
+
+$ change-loop.mjs next --change old --lang pt-BR
+devkit-run: old
+devkit-end: old blocked
+{
+  "version": 1,
+  "change": "old",
+  "script": "devkit-lite",
+  "root": "/var/tmp/smm-real.VpC2jh/repo",
+  "branch": "main",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": null,
+  "stageTitle": null,
+  "role": null,
+  "skills": [],
+  "end": {
+    "state": "blocked",
+    "why": "previous-script"
+  },
+  "params": {
+    "id": "old",
+    "why": "previous-script"
+  },
+  "reply": "A change old parou: ela começou no roteiro anterior; termine-a com /ship-change old. Nada mais roda até isso ser resolvido.",
+  "icon": null,
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "previous-script",
+      "text": "ela começou no roteiro anterior; termine-a com /ship-change old"
+    },
+    "stage": null,
+    "stageTitle": null,
+    "phase": null,
+    "stageIcon": null,
+    "stateIcon": "⛔",
+    "title": "⛔ old",
+    "since": null
+  },
+  "sessionTitle": "⛔ old"
+}
+exit 2
+
+$ change-loop.mjs next --change old --lang en
+devkit-run: old
+devkit-end: old blocked
+{
+  "version": 1,
+  "change": "old",
+  "script": "devkit-lite",
+  "root": "/var/tmp/smm-real.VpC2jh/repo",
+  "branch": "main",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": null,
+  "stageTitle": null,
+  "role": null,
+  "skills": [],
+  "end": {
+    "state": "blocked",
+    "why": "previous-script"
+  },
+  "params": {
+    "id": "old",
+    "why": "previous-script"
+  },
+  "reply": "The change old stopped: it began under the previous script; finish it with /ship-change old. Nothing more runs until this is sorted out.",
+  "icon": null,
+  "state": {
+    "state": "blocked",
+    "reason": {
+      "code": "previous-script",
+      "text": "it began under the previous script; finish it with /ship-change old"
+    },
+    "stage": null,
+    "stageTitle": null,
+    "phase": null,
+    "stageIcon": null,
+    "stateIcon": "⛔",
+    "title": "⛔ old",
+    "since": null
+  },
+  "sessionTitle": "⛔ old"
+}
+exit 2
+
+## AC-4: flow <id> on that unpinned change (installed flow: 3)
+
+$ sha256sum of every file (before)
+79dc2d13618efeb5bed7f876a37930cc3ad0952371b7ffa2cfee209c461ab1e5  ./.openspec.yaml
+d6c8748fcf948e0edc0b30f34a8b4c210165b980b077d06086e1b3a6af837b8b  ./proposal.md
+04e8e1862833a5e0efd4594c0514c6c0954fc26d6d480981193190b00555fd89  ./requirements.md
+
+$ change-loop.mjs flow old --lang en
+{
+  "version": 1,
+  "change": "old",
+  "script": "devkit-lite",
+  "flow": 3,
+  "reply": "it began under the previous script; finish it with /ship-change old"
+}
+exit 2
+
+$ change-loop.mjs flow old --lang pt-BR
+{
+  "version": 1,
+  "change": "old",
+  "script": "devkit-lite",
+  "flow": 3,
+  "reply": "ela começou no roteiro anterior; termine-a com /ship-change old"
+}
+exit 2
+
+$ sha256sum of every file (after)
+79dc2d13618efeb5bed7f876a37930cc3ad0952371b7ffa2cfee209c461ab1e5  ./.openspec.yaml
+d6c8748fcf948e0edc0b30f34a8b4c210165b980b077d06086e1b3a6af837b8b  ./proposal.md
+04e8e1862833a5e0efd4594c0514c6c0954fc26d6d480981193190b00555fd89  ./requirements.md
+
+$ cmp of the two lists
+exit 0
+
+$ diff -r <copy taken before> openspec/changes/old
+exit 0
+
+$ git status --short openspec/changes/old
+
+$ flow-check.mjs old --lang en
+Change old (devkit-lite script)
+
+This change began under the previous script: its files carry no stage header. Today's flow finishes it (ship-change, led by deliver-check). This command stops nothing.
+exit 0
+
+## AC-4 boundary: pinned changes on the older kept flow 2 still move
+
+$ ls openspec/schemas/devkit-lite/flows
+1.json
+2.json
+3.json
+
+$ head -n1 openspec/changes/pinhead/requirements.md
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
+
+$ cat openspec/changes/pinhead/.openspec.yaml (before)
+schema: devkit-lite
+created: 2026-01-01
+x-devkit-flow: 2
+
+$ change-loop.mjs flow pinhead --lang en
+{
+  "version": 1,
+  "change": "pinhead",
+  "script": "devkit-lite",
+  "flow": 3,
+  "reply": "The change pinhead now follows version 3 of its script's flow; it followed version 2."
+}
+exit 0
+
+$ cat openspec/changes/pinhead/.openspec.yaml (after)
+schema: devkit-lite
+created: 2026-01-01
+x-devkit-flow: 3
+x-devkit-version: 0.70.21
+
+$ flow-check.mjs pinhead --lang en
+Change pinhead (devkit-lite script)
+
+ 1  Open the change         passed
+ 2  Requirements (grill)    passed
+ 3  Proposal                pending: proposal.md does not exist yet
+ 4  Specs                   blocked: waits for stage 3
+ 5  Tasks                   blocked: waits for stage 4
+ 6  Owner's approval        blocked: waits for stage 5
+ 7  Implementation          blocked: waits for stage 6
+ 8  Unit tests              blocked: waits for stage 7
+ 9  E2E tests               blocked: waits for stage 8
+10  Demonstration           blocked: waits for stage 9
+11  Code review             blocked: waits for stage 10
+12  Delivery                blocked: waits for stage 11
+13  Retro and archive       blocked: waits for stage 12
+
+Next stage: 3 Proposal
+Who runs it: change-planner
+Why: proposal.md does not exist yet.
+exit 0
+
+$ head -n1 openspec/changes/pinlost/requirements.md
+# Requirements
+
+$ cat openspec/changes/pinlost/.openspec.yaml (before)
+schema: devkit-lite
+created: 2026-01-01
+x-devkit-flow: 2
+
+$ change-loop.mjs flow pinlost --lang en
+{
+  "version": 1,
+  "change": "pinlost",
+  "script": "devkit-lite",
+  "flow": 3,
+  "reply": "The change pinlost now follows version 3 of its script's flow; it followed version 2."
+}
+exit 0
+
+$ cat openspec/changes/pinlost/.openspec.yaml (after)
+schema: devkit-lite
+created: 2026-01-01
+x-devkit-flow: 3
+x-devkit-version: 0.70.21
+
+$ flow-check.mjs pinlost --lang en
+Change pinlost (devkit-lite script)
+
+End: blocked. The file openspec/changes/pinlost/requirements.md lost its stage marker: restore its first line, the devkit-stage comment, from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change.
+exit 2

@@ -1,0 +1,7 @@
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs
+ℹ tests 74
+ℹ pass 74
+ℹ fail 0
+=== plugins/openspec/hooks/deliver-check-records.test.mjs: pass 7.1s
+suite: 1 files, 74 tests, 74 pass, 0 fail, 7.1s, concurrency 10
+exit=0
