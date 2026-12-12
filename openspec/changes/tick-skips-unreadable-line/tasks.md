@@ -29,5 +29,5 @@ Change: `tick-skips-unreadable-line` ([proposal.md](proposal.md), [requirements.
 - [x] 1.5 Conductor: real run on a scratch project outside the repository: `tick` with an unreadable
   open line first in the queue and with it alone, and one tick session (`/devkit roadmap tick`, this
   worktree's plugin) that shows the entry; save the outputs under `proof/` (AC-1, AC-2, AC-5).
-- [ ] 1.6 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
+- [x] 1.6 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py`
   green; AC-1 to AC-5.
