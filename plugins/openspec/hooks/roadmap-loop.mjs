@@ -492,7 +492,7 @@ export function boardPlaces(f) {
     // A change a named roadmap lists is a row of its state's block, from that roadmap's own run file (round-29 D-5). It has no group here:
     // the JSON board of the roadmap that lists it carries it as one of its lines, so each change sits in one roadmap's groups.
     const own = { id: u.id };
-    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], run: f.otherRuns?.[name] ?? {}, actions: f.otherActions }, say, lang);
+    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], run: f.otherRuns?.[name] ?? {}, actions: f.otherActions, roadmap: name }, say, lang);
     place(u.id, block, null, tagged(own, say('status-roadmap-row', { where: text, name })));
   }
   return out;
@@ -631,6 +631,8 @@ function remoteText(e, f, say) {
 // The gates the message table has no phrase of their own for say the nearest one (as `change-loop.mjs` does for a line).
 const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
+// The command that runs a roadmap: with no name it runs the default one only (ADR 0039 decision 2).
+const roadmapCommandOf = (name) => (!name || name === 'default' ? '/devkit roadmap' : `/devkit roadmap ${name}`);
 function stateRow(e, f, say, lang) {
   // A run that records its scheduled task is conducted (helper-conductor D-2): its claims, holds and lines are the run file's, not the machine claims `f.claims` holds.
   const run = f.run && isConducted(f.run) ? { ...f, task: f.run.task, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f;
@@ -644,7 +646,8 @@ function stateRow(e, f, say, lang) {
   if (s.reason?.code === 'ready' && facts.conducted) {
     // How the change goes on: the next tick of a run with its scheduled task, else the item's own session, else no session until the command is typed again.
     if ((run.task ?? null) !== null) return [block, say('running.next-tick')];
-    return [block, say(sessionOfItem(run, e.id) !== null ? 'running.item-session' : 'running.item-no-session')];
+    if (sessionOfItem(run, e.id) !== null) return [block, say('running.item-session')];
+    return [block, say('running.item-no-session', { command: roadmapCommandOf(f.roadmap) })];
   }
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
