@@ -159,29 +159,29 @@ checked again with the 1.1 checks.
   `grep -c "await race("` prints `3` (the two race tests and the new test `a barrier child whose sibling exits
   before its ready file`), `grep -c "assert.deepEqual(codes, \[0, 0\]"` prints `2` and
   `grep -c "process.exit(3);"` prints `1`.
-- [ ] 1.2 Conductor: the H-3 file run (AC-1, AC-2); check: exit 0 with the H-3 lines, saved as
+- [x] 1.2 Conductor: the H-3 file run (AC-1, AC-2); check: exit 0 with the H-3 lines, saved as
   `proof/file-run.txt`, its own `pass` row in `evidence.md`.
-- [ ] 1.3 Conductor: the H-4 recorded run at the 10 s default, then the restore (AC-1); check: the H-4 lines
+- [x] 1.3 Conductor: the H-4 recorded run at the 10 s default, then the restore (AC-1); check: the H-4 lines
   saved as `proof/default-bound-run.txt`; after the restore every check of 1.1 holds again.
-- [ ] 1.4 Conductor: mutations M1 and M2 of H-5, each restored (AC-1, AC-2); check: each run red as H-5 expects,
+- [x] 1.4 Conductor: mutations M1 and M2 of H-5, each restored (AC-1, AC-2); check: each run red as H-5 expects,
   saved as `proof/mutation-m1.txt` and `proof/mutation-m2.txt`, each with a comment line naming the mutated
   line; after each restore every check of 1.1 holds again; one `evidence.md` row each.
-- [ ] 1.5 Conductor: after the last restore, the H-3 file run again (AC-2); check: exit 0 with the H-3 lines,
+- [x] 1.5 Conductor: after the last restore, the H-3 file run again (AC-2); check: exit 0 with the H-3 lines,
   saved as `proof/file-run-after-restore.txt`.
-- [ ] 1.6 The scope check (AC-3); check: `git diff --name-only origin/main` and
+- [x] 1.6 The scope check (AC-3); check: `git diff --name-only origin/main` and
   `git status --short --untracked-files=all` list no path outside
   `plugins/openspec/hooks/request-file.test.mjs` and `openspec/changes/request-file-test-barrier-bound/`;
   `git diff --quiet origin/main -- plugins/openspec/hooks/request-file.mjs scripts/test-map.json` exits 0;
   `grep -rlE "/(Users|home)/" openspec/changes/request-file-test-barrier-bound/proof/` prints nothing.
-- [ ] 1.7 Conductor: right before the evidence gate, merge `origin/main` again when it moved since the plan
+- [x] 1.7 Conductor: right before the evidence gate, merge `origin/main` again when it moved since the plan
   base, as H-1 states; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 1.8 Gate: `node scripts/test-suite.mjs --own-files` green, run on the coordinator's slot as
+- [x] 1.8 Gate: `node scripts/test-suite.mjs --own-files` green, run on the coordinator's slot as
   `env TMPDIR=/private/tmp/rfb node scripts/test-suite.mjs --own-files --concurrency=3` (AC-1, AC-2, AC-3); its
   first line, `selected` lines, `suite:` line and exit line saved as `proof/gate-own-files.txt`, its own `pass`
   row in `evidence.md`.
-- [ ] 1.9 `python3 scripts/check.py` prints `all checks passed` and exits 0; check: its own `pass` row in
+- [x] 1.9 `python3 scripts/check.py` prints `all checks passed` and exits 0; check: its own `pass` row in
   `evidence.md`.
-- [ ] 1.10 Validate the plan; check: `openspec validate request-file-test-barrier-bound --type change --strict`
+- [x] 1.10 Validate the plan; check: `openspec validate request-file-test-barrier-bound --type change --strict`
   exits 0.
 
 ## Workflow follow-up
