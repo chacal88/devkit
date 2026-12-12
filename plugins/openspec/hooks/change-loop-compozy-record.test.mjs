@@ -935,6 +935,14 @@ test('change-loop compozy run-gate proof: sharedLine makes a path under a root f
     ['selected /devkit-tmpfoo/x by y', 'selected /devkit-tmpfoo/x by y'],
     ['selected x/devkit-home/y by z', 'selected x/devkit-home/y by z'],
     ['selected /devkit-r/wt/a by /devkit-home/b', null],
+    // A first segment under the root that starts with a character no plain path name holds is still made relative.
+    ['selected /devkit-r/wt/@scope/a by /devkit-r/wt/[id]/é', 'selected @scope/a by [id]/é'],
+    ['suite: at /devkit-r/wt//a', 'suite: at ./a'],
+    // A machine folder in a `file://` URL, or ending a sentence, is still named.
+    ['selected file:///devkit-home/a by x', null],
+    ['suite: cannot read /devkit-home.', null],
+    ['suite: cannot read /devkit-home. Then', null],
+    ['selected /devkit-home.d/a by x', 'selected /devkit-home.d/a by x'],
   ]) {
     assert.equal(changeLoopModule.sharedLine(line, where), shared, line);
   }

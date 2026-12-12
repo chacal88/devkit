@@ -3515,16 +3515,20 @@ export function gateLines(text) {
 }
 
 const PATH_CHAR = /[A-Za-z0-9._~-]/;
+// What ends a path in running text: after a folder's `/` no name follows, and after a sentence's `.` the folder stood whole.
+const PATH_BREAK = /[\s"'`,:;)\]}>\/]/;
+const SENTENCE_DOT = /^\.(?:$|[\s"'`,:;)\]}>])/;
 const TEMP_FOLDERS = ['/tmp', '/var/tmp', '/var/folders', '/private/tmp', '/private/var/tmp', '/private/var/folders'];
 
-// Where `folder` stands in `text` as a whole path: not right after a path character or `/`, and followed by `/`, a
-// character no path name holds, or the end. The indexes, in order.
+// Where `folder` stands in `text` as a whole path: not right after a path character or a single `/` (the `//` of a URL
+// counts as a start), and followed by `/`, a character no path name holds, a sentence's `.`, or the end. The indexes, in order.
 function folderStarts(text, folder) {
   const at = [];
   for (let i = text.indexOf(folder); i !== -1; i = text.indexOf(folder, i + 1)) {
     const before = i === 0 ? '' : text[i - 1];
     const after = text[i + folder.length] ?? '';
-    if (before === '/' || PATH_CHAR.test(before) || PATH_CHAR.test(after)) continue;
+    if ((before === '/' && !text.slice(0, i).endsWith('//')) || PATH_CHAR.test(before)) continue;
+    if (PATH_CHAR.test(after) && !SENTENCE_DOT.test(text.slice(i + folder.length))) continue;
     at.push(i);
   }
   return at;
@@ -3556,7 +3560,7 @@ export function sharedLine(line, { roots = [], machine = [] } = {}) {
   for (const root of roots) {
     for (const i of folderStarts(out, root).reverse()) {
       const end = i + root.length;
-      const rest = out[end] === '/' && PATH_CHAR.test(out[end + 1] ?? '');
+      const rest = out[end] === '/' && end + 1 < out.length && !PATH_BREAK.test(out[end + 1]);
       out = rest ? `${out.slice(0, i)}${out.slice(end + 1)}` : `${out.slice(0, i)}.${out.slice(out[end] === '/' ? end + 1 : end)}`;
     }
   }
