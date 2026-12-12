@@ -28,3 +28,6 @@
 
 ## Round 68: follow-ups of board-read-fits-pane-limit
 - [ ] board-read-live-pane (after: board-read-fits-pane-limit) — found by board-read-fits-pane-limit's retro (2026-12-07): the roadmap board read the pane runs now takes 51 s to 57 s on this clone under load 21 to 42 (88 s to 91 s before), still mostly synchronous `git` and `openspec` runs; prove on the live pane that the board draws with the counts, the machine on each card and the Open link, and cut the remaining reads only if the live pane shows a read near its 120 s limit.
+
+## Round 79: follow-ups of stage-marker-missing-reply
+- [ ] panel-null-stages-sentence (after: stage-marker-missing-reply) — found by stage-marker-missing-reply's retro (2026-12-12): a change that ends marker-missing, or began under the previous script, has stages null, and the change panel explains it as "its worktree's branch is not its id" (noStages in plugins/panel/hooks/text.ts); give a sentence that fits each cause, in both languages.

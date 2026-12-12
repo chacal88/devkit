@@ -438,8 +438,9 @@ test('conductor AC-4 tick: runs are taken in runFiles order: the default\'s item
   assert.deepEqual([both.line, both.claim.change], ['devkit-roadmap: 1', 'd1']);
 });
 
-// Invariant (board-survives-unreadable-line AC-5): the conducted run and its tick read no line's next action through the roadmap read, so an open line
-// the read cannot read changes neither the typed run's queue nor the tick's claim. Layer: roadmap-loop.mjs#runCmd and #tickCmd through #main. Suite: roadmap-loop-conductor.
+// Invariant (board-survives-unreadable-line AC-5, tick-skips-unreadable-line AC-4): the typed run of a conducted roadmap reads no line's next action, and its
+// tick reads only the line it is about to claim, so an unreadable line queued behind that one changes neither the queue nor the tick's reply and run file.
+// Layer: roadmap-loop.mjs#runCmd and #tickCmd through #main. Suite: roadmap-loop-conductor.
 test('unreadable-line AC-5 a conducted run and its tick with an unreadable line work as with it readable', () => {
   const build = (failing) => {
     const root = projectWith(roadmapText('[ ] a', '[ ] x'));
@@ -455,14 +456,98 @@ test('unreadable-line AC-5 a conducted run and its tick with an unreadable line 
   assert.equal(bad.typed.code, 0, bad.typed.stdout + bad.typed.stderr);
   assert.deepEqual(fileOf(bad.root).queue, ['a', 'x']);
   assert.deepEqual(fileOf(good.root).queue, ['a', 'x']);
+  const reads = bad.openspec.calls;
   const tickBad = ticked(tick(bad.root, 'T1', [], bad.opts));
+  assert.equal(bad.openspec.calls, reads, 'the line behind the claimed one is not read');
   const tickGood = ticked(tick(good.root, 'T1', [], good.opts));
   assert.deepEqual([tickBad.line, tickBad.claim.change], [tickGood.line, tickGood.claim.change]);
   assert.equal(tickBad.claim.change, 'a');
+  assert.deepEqual(['lines' in tickBad, 'lines' in tickGood], [false, false]);
   for (const { root } of [bad, good]) {
     assert.deepEqual(Object.keys(fileOf(root).claims), ['a']);
     assert.deepEqual(Object.keys(fileOf(root).holds), []);
   }
+});
+
+// Invariant (tick-skips-unreadable-line AC-1 to AC-3): a tick claims no open line whose next step fails with a usage error of the change loop or of the
+// stage checker: it writes no claim and no hold for it, goes on to the next ready item and prints `line.unreadable` in `lines`, the board's own reason; any
+// other error stops the tick with exit 3 and no claim. Layer: roadmap-loop.mjs#tickCmd and #readAction through #main. Suite: roadmap-loop-conductor.
+const UNREAD = 'injected read failure';
+const leftLine = (lang, error = UNREAD) => render(lang, 'line.unreadable', { id: 'x', error });
+function openLines(...ids) {
+  const { root } = conducted(ids.map((id) => `[ ] ${id}`));
+  for (const id of ids) addOpen(root, id);
+  return root;
+}
+
+for (const Failure of [LoopUsageError, GUARD.FlowUsageError]) {
+  for (const lang of ['en', 'pt-BR']) {
+    test(`unreadable-line AC-1 a tick leaves a line that fails with ${Failure.name} and claims the next one, the reason in ${lang}`, () => {
+      const root = openLines('x', 'a');
+      const openspec = openspecFailingFor(root, 'x', new Failure(UNREAD));
+      const r = tick(root, 'T1', ['--lang', lang], { openspec });
+      assert.equal(r.code, 0, r.stdout + r.stderr);
+      const t = ticked(r);
+      assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+      assert.equal(t.claim.change, 'a');
+      assert.deepEqual(t.lines, [leftLine(lang)]);
+      assert.deepEqual([Object.keys(fileOf(root).claims), Object.keys(fileOf(root).holds)], [['a'], []]);
+    });
+  }
+}
+
+test('unreadable-line AC-1 a tick keeps the hold a line it leaves already had', () => {
+  const root = openLines('x', 'a');
+  const before = hold('elsewhere', { recheckAt: minutes(-1), params: { machine: 'avel' } });
+  patchFile(root, 'default', (run) => ({ ...run, holds: { x: before } }));
+  const t = ticked(tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+  assert.equal(t.claim.change, 'a');
+  assert.deepEqual(fileOf(root).holds, { x: before });
+});
+
+test('unreadable-line AC-2 a tick whose only ready line cannot be read claims nothing and says why', () => {
+  const root = openLines('x');
+  const r = tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const t = ticked(r);
+  assert.deepEqual([t.claim, t.lines], [null, [leftLine('en')]]);
+  assert.deepEqual([fileOf(root).claims, fileOf(root).holds], [{}, {}]);
+});
+
+test('unreadable-line AC-3 a tick stops with another error of the line it is about to claim, with no claim', () => {
+  const root = openLines('x', 'a');
+  const r = tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new TypeError('injected openspec failure')) });
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.match(r.stderr + r.stdout, /injected openspec failure/);
+  assert.deepEqual(fileOf(root).claims, {});
+});
+
+test('unreadable-line AC-1 a tick leaves a line it has just taken over from its pushed branch and cannot read', () => {
+  const { root } = conducted(['[ ] x', '[ ] b']);
+  const origin = bareOrigin(root);
+  const other = pushedBranch(origin, 'x', CHANGE_LOOP_MODULE.thisMachine());
+  // A requirements file with no stage header reads as the previous script, with no openspec read: the fixture's one is removed.
+  git(other, 'rm', '-q', 'openspec/changes/x/requirements.md');
+  git(other, 'commit', '-q', '-m', 'no requirements yet');
+  git(other, 'push', '-q', 'origin', 'x');
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD));
+  const t = ticked(tick(root, 'T1', [], { openspec }));
+  assert.equal(existsSync(join(root, '.claude', 'worktrees', 'x')), true, 'precondition: x was taken over');
+  assert.ok(openspec.calls > 0, 'the injected openspec was never called for x');
+  assert.equal(t.claim.change, 'b');
+  assert.deepEqual(t.lines, [leftLine('en')]);
+  assert.deepEqual([Object.keys(fileOf(root).claims), Object.keys(fileOf(root).holds)], [['b'], []]);
+});
+
+test('unreadable-line AC-1 status --board and the tick give the same reason for the same unreadable line', () => {
+  const root = openLines('x', 'a');
+  const openspec = openspecFailingFor(root, 'x', new LoopUsageError(UNREAD));
+  const shown = cmd(root, ['status', '--board', '--lang', 'pt-BR'], { openspec });
+  assert.equal(shown.code, 0, shown.stdout + shown.stderr);
+  const stuck = JSON.parse(shown.stdout).roadmaps[0].groups.stuck;
+  const t = ticked(tick(root, 'T1', ['--lang', 'pt-BR'], { openspec }));
+  assert.deepEqual(stuck.map((x) => x.id), ['x']);
+  assert.deepEqual(t.lines, [stuck[0].reason]);
 });
 
 test('conductor AC-9 tick: alpha done while the default run records the task ends alpha with no @run line, and the default\'s later end writes it', () => {
@@ -2015,6 +2100,15 @@ const roadmapPart = () => sectionOf(skillMd(), '## Roadmap', '\n## Status');
 const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### A tick');
 const tickPart = () => sectionOf(roadmapPart(), '### A tick', '### What stays');
 const staysPart = () => sectionOf(roadmapPart(), '### What stays', '\n## ');
+
+// Invariant (tick-skips-unreadable-line AC-5): step 1 of a tick shows each entry of `lines` as printed. Layer: the devkit skill's `## Roadmap` part
+// (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (marks, not sentences)
+test('unreadable-line AC-5 step 1 of a tick shows each entry of lines as printed', () => {
+  const step = sectionOf(tickPart(), '\n1. Run the note', '\n2. ');
+  const rule = step.split('\n').find((l) => l.includes('`lines`'));
+  assert.ok(rule, 'step 1 names `lines`');
+  for (const mark of ['each entry', 'as printed']) assert.ok(rule.includes(mark), mark);
+});
 
 test('conductor skill typed: the typed command loads the session tools, starts the sessions, watches the owner list and says the @run line once', () => {
   const part = typedPart();

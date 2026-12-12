@@ -47,7 +47,7 @@
 
 ## Round 49: follow-ups of request-file-write-race
 - [ ] pr-ready-before-owed-steps (after: request-file-write-race) — found by request-file-write-race's retro (2026-12-06): the session reported PR 274 ready before running `next` to its end, so the owed `edit-pr-body` step (the body lacked AC-1 to AC-6) surfaced afterwards and the train's `depart` saw nothing boarded; make the open-pr step print every step still owed, or have the delivery brief name `next` to the `end` as the only "ready".
-- [ ] request-file-test-barrier-bound (after: request-file-write-race) — review nit of request-file-write-race (2026-12-06): the race tests' barrier child spins on `existsSync(theirs)` with no ceiling; add a 10 second bound so a sibling that dies before writing its ready file fails the test at once, and assert both exit codes.
+- [x] request-file-test-barrier-bound (after: request-file-write-race) — review nit of request-file-write-race (2026-12-06): the race tests' barrier child spins on `existsSync(theirs)` with no ceiling; add a 10 second bound so a sibling that dies before writing its ready file fails the test at once, and assert both exit codes.
 
 ## Round 50: follow-ups of roadmap-named-nits
 
@@ -58,7 +58,7 @@
 
 ## Round 52: follow-ups of board-survives-unreadable-line
 - [ ] tick-skips-unreadable-line (after: board-survives-unreadable-line) — found by board-survives-unreadable-line's plan and retro (2026-12-06): a tick does not go through collectRoadmap, so it may still claim an open own line whose next action this checkout cannot read, while the board and the decision now show that line blocked; make the tick leave such a line unclaimed and print why.
-- [ ] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
+- [x] fixtures-test-map-importers (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the test-map entry of plugins/openspec/hooks/roadmap-loop-fixtures.mjs lists neither roadmap-board.test.mjs nor roadmap-loop-conductor.test.mjs, so a change to the fixtures does not select them; add both importers to the entry.
 - [ ] merge-unreadable-messages (after: board-survives-unreadable-line) — review nit of board-survives-unreadable-line (2026-12-06): the message key line.unreadable nearly duplicates blocked-why.unreadable in plugins/openspec/hooks/change-loop.mjs; decide whether one text can serve both and keep a test for each place it is shown.
 
 ## Round 53: follow-ups of tick-firing-in-another-folder
@@ -113,3 +113,22 @@
 
 ## Round 72: follow-ups of sweep-absence-phrase-test
 - [ ] removed-reader-prose-nits (after: sweep-absence-phrase-test) — review nits of sweep-absence-phrase-test (2026-12-12), none blocking: in plugins/openspec/hooks/removed-reader-prose.test.mjs the excuse of "the conductor's tick" has no word boundary, no case covers the backslash skip of trailingComment nor a mixed block for "conductor reads", and the header's limits omit a trailing comment with no space before it and a template line that starts a block comment; no test goes red when the files of docs/openspec-flow.md in scripts/test-map.json drop the new test.
+
+## Round 75: follow-ups of split-parts-guard-reach
+- [ ] review-round-limit-record (after: split-parts-guard-reach) — found by split-parts-guard-reach (2026-12-12): `declare review-round` is accepted only while the loop is at the review deadlock, so a fix committed after the second round failed stales the verdicts, the declare is refused and the loop hands the next round as round 1 of 2 again, with no record of the limit or of the owner's allowance; make the loop keep the round count across such a fix, hand no further round without the owner's words and record them.
+
+## Round 77: follow-ups of rewrite-citations-wrapped-adr
+- [ ] wrapped-citation-one-added-line (after: rewrite-citations-wrapped-adr) — declared by the retro of rewrite-citations-wrapped-adr (2026-12-12): `citationsOf` in plugins/openspec/hooks/deliver-check.mjs reads only the added lines, so a citation of another change's ADR that wraps after `ADR` with only one of its two lines added is neither refused nor numbered (when the branch cites that ADR nowhere else); read the neighbouring line, or keep the limit and state it that narrowly in the spec, with a test for the half that adds only the `ADR` line.
+- [ ] citation-scan-inter-hunk-context (after: rewrite-citations-wrapped-adr) — declared by the retro of rewrite-citations-wrapped-adr (2026-12-12): with the git setting `diff.interHunkContext`, `git diff -U0` joins nearby hunks and `addedLinesOf` in plugins/openspec/hooks/deliver-check.mjs drops the context lines with no separator, so two added lines can read as one wrapped citation and refuse the change; pin `--inter-hunk-context=0` on that diff, with a test that sets the config.
+
+## Round 78: follow-ups of unsent-wake-redo
+- [ ] unsent-order-redo (after: unsent-wake-redo) — left out by unsent-wake-redo (2026-12-12): an `orders` entry that `conduct` recorded and the run's session did not send is never ordered again, and `wakeDue` gives it no wake while `claimedAt` is null and its session is the current one; give the order again after `WAKE_REDO_MS`, with a test for each side of the bound.
+- [ ] wake-redo-review-nits (after: unsent-wake-redo) — review nits of unsent-wake-redo (2026-12-12), none blocking: in plugins/openspec/hooks/roadmap-loop-sessions.test.mjs no `sessions T-43` test holds a repeat with a ready-hold key or a record dated in the future; the requirement "A message carries only an order or a wake-up" says the run session's next call sends the repeat, though a `conduct` that returns before its wake-ups sends none.
+- [ ] evidence-writer-isolated-worktree (after: unsent-wake-redo) — found by unsent-wake-redo (2026-12-12): from a session isolated in another worktree the Write tool refused `pr-verifier`'s `evidence.md`, and only the verdict writers' prompt carries a shell route (review-writer-isolated-worktree); give the evidence writer's brief the same route to that one path, with a test.
+- [ ] delta-strict-canonical-length (after: unsent-wake-redo) — found by the archive of unsent-wake-redo (2026-12-12): `openspec validate <change> --strict` passed on the delta, and the archive then left the canonical requirement "A message carries only an order or a wake-up" over the strict length limit, which only plugins/openspec/hooks/specs-strict.test.mjs saw, on the archive PR; check at the change's own gate that each requirement the delta modifies stays within the strict limits once applied to the canonical spec, with a test.
+
+## Round 79: follow-ups of stage-marker-missing-reply
+- [ ] slice-archive-lost-marker (after: stage-marker-missing-reply) — found by stage-marker-missing-reply's retro (2026-12-12): archiveCommand in plugins/openspec/hooks/project-loop.mjs reads a slice's open stages from report.stages, which is empty when the checker ends marker-missing (as it was for previous-script), so from the code such a slice is not refused; prove it with a run and refuse it with the reason the checker gives.
+
+## Round 82: follow-ups of tick-skips-unreadable-line
+- [ ] item-claim-skips-unreadable-line (after: tick-skips-unreadable-line) — found by tick-skips-unreadable-line's review round 1 (2026-12-12): a typed run never ticks (ADR 0054), and there `conduct` still orders, and `item-turn` still claims, an open line whose next action this checkout cannot read, while the board shows it blocked; make both leave such a line and print why, through `readAction` in plugins/openspec/hooks/roadmap-loop.mjs, with a test for each path.
