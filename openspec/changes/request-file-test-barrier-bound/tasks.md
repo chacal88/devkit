@@ -24,8 +24,10 @@ starts only while `sysctl -n vm.loadavg` shows a 1-minute load under 12; the `--
 starts only on a slot the coordinator grants. Each run is one `env` command with a plain redirect, as a
 background command of the tool, never with a shell `&`, after `mkdir -p /private/tmp/rfb`, in the form
 `env TMPDIR=/private/tmp/rfb node scripts/test-suite.mjs <arguments>`, and the gate adds `--concurrency=3`
-(a short folder of this change's own; `--own-files` selects only `request-file.test.mjs` here, which needs
-no nested run root). A
+(a short folder of this change's own). `--own-files` selects seven test files here, all by
+`request-file.test.mjs`: `git-seam`, `guard`, `request-file`, `test-map-documents`, `test-suite`, `test-tmp` and
+`unnumbered-adr-citations` (each `.test.mjs`); since `test-suite.test.mjs` is one of them, the run prints a
+`nested run root:` line for this 16-byte `TMPDIR`, over its 11. A
 gate's command is written below without the `env` prefix and `--concurrency=3`; its `evidence.md` row copies
 the literal command and names the prefix and the flag in its result column. Record `sysctl -n vm.loadavg` as
 the first line of each proof file. Save under `openspec/changes/request-file-test-barrier-bound/proof/` only the
