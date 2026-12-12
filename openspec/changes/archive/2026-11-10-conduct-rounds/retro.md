@@ -37,7 +37,7 @@ Under "How changes are made here", after the line about updating an ADR in the s
 - Applied: yes
 
 ### user memory (memory-only)
-The owner (kauemsc) runs one change at a time and picks which one; never build or propose automation that runs several changes together.
+The owner runs one change at a time and picks which one; never build or propose automation that runs several changes together.
 - Answer: approved
 - Applied: yes
 

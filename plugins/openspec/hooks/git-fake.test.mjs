@@ -920,6 +920,34 @@ test('git-seam-tests F-1 reads: cat-file --batch, diff --diff-filter, rev-list -
   w.git(['-C', '$R', 'remote', 'set-url', 'nope', '/nowhere/two'], { stderr: true });
 });
 
+// train-citation-scan-added-lines AC-2: the invariant is "the fake answers the flags of the citation scan's diff as git does"; the layer
+// that owns it is scripts/git-fake.mjs; its suite is this file.
+test('train-citation-scan-added-lines F-1 reads: diff -U0 with --no-ext-diff, --no-textconv, --text and --literal-pathspecs answers as git does', () => {
+  const w = world();
+  init(w);
+  w.write('$R/a.txt', 'Keep.\n');
+  w.write('$R/bin.md', 'x\0y\n');
+  w.write('$R/:x.md', 'k\n');
+  w.write('$R/a[1].md', 'k\n');
+  w.write('$R/a1.md', 'k\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'one']);
+  w.tick();
+  w.write('$R/a.txt', 'Keep.\nAmends.\n');
+  w.write('$R/bin.md', 'text\nAmends.\n');
+  w.write('$R/new.bin', 'Amends.\0\x01');
+  w.write('$R/:x.md', 'k\nAmends.\n');
+  w.write('$R/a[1].md', 'k\nAmends.\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'two']);
+  const scan = (path, ...text) => ['-C', '$R', '--literal-pathspecs', '-c', 'color.diff=false', 'diff', '-U0', '--no-ext-diff', '--no-textconv', ...text, '--no-renames', 'HEAD~1', 'HEAD', '--', path];
+  for (const path of ['a.txt', 'bin.md', 'new.bin', ':x.md', 'a[1].md']) w.git(scan(path, '--text'));
+  w.git(scan('a.txt'));
+  const refused = w.fakeOnly(['-C', '$R', 'diff', '--numstat', '--text', 'HEAD~1', 'HEAD']);
+  assert.equal(refused.status, 129);
+  assert.match(refused.stderr, /\[--text other than with a patch\]/);
+});
+
 test('git-seam-tests F-1 worktree: add of a name only a remote-tracking branch has makes a local branch that tracks it', () => {
   const w = world();
   w.folder('origin');

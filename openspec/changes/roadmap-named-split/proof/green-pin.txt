@@ -1,4 +1,5 @@
 command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^(roadmap-named-split|test-map-hub-links|fast-suite AC-8|selective-tests-by-map-2 AC-9)" plugins/openspec/hooks/test-suite.test.mjs
+after the merge of origin/main 5d51b1f9
 ✔ selective-tests-by-map-2 AC-9 T-10 M1 a key, value, shared key, shared link or slow item that names a missing path is a problem naming it; a folder key on a file is one; existing paths are none
 ✔ selective-tests-by-map-2 AC-9 T-11 M2 a value, a shared link or a slow item that is no test file of the suite is a problem; a suite file is none
 ✔ selective-tests-by-map-2 AC-9 T-12 M3 a suite test as a key and M4 one path as a file entry and a shared helper are problems; apart they are none
@@ -29,5 +30,5 @@ command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --tes
 ✔ fast-suite AC-8 the repository's map gives each hook script its direct entry
 ✔ roadmap-named-split AC-4 roadmapNamedPlacementProblems names a part in slow, a part in no list, a kept part a key misses, a part a key lists beyond its decision, a direct entry off its decision and a key with no decision
 ✔ roadmap-named-split AC-3 AC-4 the map places each part of roadmap-named.test.mjs as decided: none slow, each files key the parts that use its script, each direct entry the parts written for it
-suite: 1 files, 30 tests, 30 pass, 0 fail, 6.1s, concurrency 3
+suite: 1 files, 30 tests, 30 pass, 0 fail, 5.8s, concurrency 3
 exit 0

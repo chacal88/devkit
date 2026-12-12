@@ -1,0 +1,24 @@
+# env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --own-files --concurrency=3 at 54e3c510adb0bfa4aed3fb41f75844284a18c933
+selected plugins/openspec/hooks/check-home-path.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/forced-failure-recipe.test.mjs by CONTRIBUTING.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by CONTRIBUTING.md, plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
+selected plugins/openspec/hooks/release-note.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by CONTRIBUTING.md, plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs
+selected plugins/openspec/hooks/validate-type.test.mjs by scripts/check.py
+selected plugins/openspec/hooks/version-pin.test.mjs by scripts/check.py
+suite: 21 files, 1523 tests, 1523 pass, 0 fail, 440.6s, concurrency 3
+# exit 0

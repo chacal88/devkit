@@ -1,0 +1,50 @@
+Red runs of H-7 (env TMPDIR=/var/tmp/d before each command); scripts/check.py restored after each, cmp exit 0.
+
+## no mutation (gate 2.4)
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at fa9ca04d3e35b862f18245fd3bb02318ccc8a20a
+suite: 1 files, 52 tests, 52 pass, 0 fail, 2.8s, concurrency 3
+# exit 0
+
+## M1: " or HOME_SLUG.search(text_line)" removed
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at fa9ca04d3e35b862f18245fd3bb02318ccc8a20a
+✖ archive-project-slug-scrub D-1 a Users project slug in an archived change fails the check
+✖ archive-project-slug-scrub D-2 a home project slug in an archived change fails the check
+✖ archive-project-slug-scrub S-1 a lower-case users slug fails the check
+✖ archive-project-slug-scrub B-1 a dashed slug at the line start fails the check
+✖ archive-project-slug-scrub B-2 a dashed slug after a space fails the check
+✖ archive-project-slug-scrub B-3 a dashed slug after a tab fails the check
+✖ archive-project-slug-scrub B-4 a dashed slug after a double quote fails the check
+✖ archive-project-slug-scrub B-5 a dashed slug after a single quote fails the check
+✖ archive-project-slug-scrub B-6 a dashed slug after a backtick fails the check
+✖ archive-project-slug-scrub B-7 a dashed slug after an equals sign fails the check
+✖ archive-project-slug-scrub B-8 a dashed slug after a colon fails the check
+✖ archive-project-slug-scrub B-9 a dashed slug after an opening parenthesis fails the check
+✖ archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check
+suite: 1 files, 52 tests, 39 pass, 13 fail, 2.7s, concurrency 3
+# exit 1
+
+## M2: the boundary group removed from HOME_SLUG
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at fa9ca04d3e35b862f18245fd3bb02318ccc8a20a
+✖ archive-project-slug-scrub N-1 a word holding home passes the check
+✖ archive-project-slug-scrub N-2 a home-dir flag passes the check
+suite: 1 files, 52 tests, 50 pass, 2 fail, 2.7s, concurrency 3
+# exit 1
+
+## M3: the slug-inside-a-slug alternative removed from HOME_SLUG
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at fa9ca04d3e35b862f18245fd3bb02318ccc8a20a
+✖ archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check
+suite: 1 files, 52 tests, 51 pass, 1 fail, 2.7s, concurrency 3
+# exit 1
+
+Review fix (round 1): B-10 also asserts a digit before the dash. Same prefix and restore (cmp exit 0).
+
+## no mutation
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at 4b2442381611c5a0eb929bbe83bb5908fb8ebaf6
+suite: 1 files, 52 tests, 52 pass, 0 fail, 2.8s, concurrency 3
+# exit 0
+
+## M4: the digit range removed from the slug-inside-a-slug branch of HOME_SLUG
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at 4b2442381611c5a0eb929bbe83bb5908fb8ebaf6
+✖ archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check
+suite: 1 files, 52 tests, 51 pass, 1 fail, 2.8s, concurrency 3
+# exit 1

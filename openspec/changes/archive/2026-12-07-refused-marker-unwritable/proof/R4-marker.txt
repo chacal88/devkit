@@ -4,9 +4,9 @@
 -- /var/tmp/devkit-rmu-proof.4aF7ZZ/R4/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
 755 /var/tmp/devkit-rmu-proof.4aF7ZZ/R4/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
 total 12
-drwxr-xr-x 2 kaue kaue 4096 Dec  7 13:14 .
-drwxr-xr-x 3 kaue kaue 4096 Dec  7 13:14 ..
--rw-r--r-- 1 kaue kaue   62 Dec  7 13:14 a9f8b50eb9c1bc3f61d6507e92d1b875715900a9
+drwxr-xr-x 2 user user 4096 Dec  7 13:14 .
+drwxr-xr-x 3 user user 4096 Dec  7 13:14 ..
+-rw-r--r-- 1 user user   62 Dec  7 13:14 a9f8b50eb9c1bc3f61d6507e92d1b875715900a9
 [/var/tmp/devkit-rmu-proof.4aF7ZZ/R4/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused/a9f8b50eb9c1bc3f61d6507e92d1b875715900a9] 644
 Co-Authored-By: Conductor Written <conductor@example.invalid>
 == after the agent
@@ -15,8 +15,8 @@ Co-Authored-By: Conductor Written <conductor@example.invalid>
 -- /var/tmp/devkit-rmu-proof.4aF7ZZ/R4/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
 755 /var/tmp/devkit-rmu-proof.4aF7ZZ/R4/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused
 total 12
-drwxr-xr-x 2 kaue kaue 4096 Dec  7 13:14 .
-drwxr-xr-x 3 kaue kaue 4096 Dec  7 13:14 ..
--rw-r--r-- 1 kaue kaue   62 Dec  7 13:14 a9f8b50eb9c1bc3f61d6507e92d1b875715900a9
+drwxr-xr-x 2 user user 4096 Dec  7 13:14 .
+drwxr-xr-x 3 user user 4096 Dec  7 13:14 ..
+-rw-r--r-- 1 user user   62 Dec  7 13:14 a9f8b50eb9c1bc3f61d6507e92d1b875715900a9
 [/var/tmp/devkit-rmu-proof.4aF7ZZ/R4/main/.claude/worktrees/refused-marker-unwritable/.claude/devkit-refused/a9f8b50eb9c1bc3f61d6507e92d1b875715900a9] 644
 Co-Authored-By: Conductor Written <conductor@example.invalid>
