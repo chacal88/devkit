@@ -697,6 +697,22 @@ export function stageTitleOf(found, stage, lang) {
 // The rounds a run reads: all of the roadmap's, or the one whose label is `round`; null when the roadmap does not exist.
 const roundsOfRun = (mine, round) => (mine === null ? null : round === null ? mine.rounds : mine.rounds.filter((r) => roundLabelOf(r.title) === round));
 
+// The next step of a change, or `{ error }`, its message, when this checkout cannot read it: a usage error of the change loop or of the stage
+// checker. Any other error is thrown. `readNext` is the change loop's action; `readAction` puts the blocked stand-in of an unplaced change first.
+function readNext(start, id, opts) {
+  try {
+    return { action: nextAction(start, id, opts) };
+  } catch (e) {
+    if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
+    return { error: e.message };
+  }
+}
+
+function readAction(start, id, opts) {
+  const unplaced = unplacedAction(start, id);
+  return unplaced ? { action: unplaced } : readNext(start, id, opts);
+}
+
 // Every fact `decideRoadmap` and `boardOf` need, read from the roadmap, the checkouts, the run file and the load. `after` is
 // { <id>: <progress key> }; `wheres` is `new` (the open changes never announced), `open` (every open change) or `board` (the
 // unfinished changes that are not on the roadmap); `readFlying` also reads the action of a change in flight (the board shows it).
@@ -794,16 +810,8 @@ export function collectRoadmap(cwd, {
     if (line.cls !== 'open' || run.declared[line.id]) continue;
     if (run.inflight[line.id] && !(line.id in after) && !readFlying) continue;
     const progress = after[line.id] ?? null;
-    let action = unplacedAction(start, line.id);
-    if (!action) {
-      try {
-        action = nextAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
-      } catch (e) {
-        if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
-        unreadable[line.id] = e.message;
-        continue;
-      }
-    }
+    const { action, error } = readAction(start, line.id, { env, lang: l, after: progress, openspec, gh, ...(handOffs ? { handOffs } : {}), fetchBase, ...(stages ? { stages } : {}) });
+    if (error !== undefined) { unreadable[line.id] = error; continue; }
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
   // The run facts of each open line with an action, from the run file that records the change, as the state command reads them (D-22).
@@ -835,8 +843,7 @@ export function collectRoadmap(cwd, {
       const found = byId.get(id);
       if (!found) continue;
       const name = all.find((r) => r.name !== roadmap && idsOf(r).includes(id))?.name;
-      let action = null;
-      try { action = nextAction(start, id, { env, lang: l, openspec, gh }); } catch (e) { if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e; }
+      const { action } = readNext(start, id, { env, lang: l, openspec, gh });
       // No owner, no readable action (LoopUsageError, or FlowUsageError for a change this clone cannot read, as one open in a worktree whose
       // branch is not its id: AC-18) or the previous script: the row stays outside.
       if (!name || !action || isPrevious(action)) continue;
@@ -857,16 +864,8 @@ export function collectRoadmap(cwd, {
     const roadmapIds = new Set(all.flatMap(idsOf));
     for (const u of list) {
       if (roadmapIds.has(u.id)) continue;
-      let action = unplacedAction(start, u.id);
-      if (!action) {
-        try {
-          action = nextAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
-        } catch (e) {
-          if (!(e instanceof LoopUsageError) && !(e instanceof FlowUsageError)) throw e;
-          continue;
-        }
-      }
-      if (isPrevious(action)) continue;
+      const { action, error } = readAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
+      if (error !== undefined || isPrevious(action)) continue;
       outsideFacts.actions[u.id] = action;
       outsideFacts.stateFacts[u.id] = stateFactsOf(start, u.id, { roadmapIds });
       try {
@@ -1655,7 +1654,8 @@ function tickCmd(args, ctx) {
   const at = Date.parse(now);
   const read = () => runFiles(start).map(({ name, file }) => ({ name, file, run: readRun(file) }));
   let runs = read();
-  const print = (r, body) => ({ code: 0, stdout: `${spent(r)}${json({ version: 1, ...body })}`, stderr: '' });
+  const lines = []; // why each line the claim loop left unread was left; the key is printed only when there is one
+  const print = (r, body) => ({ code: 0, stdout: `${spent(r)}${json({ version: 1, ...body, ...(lines.length ? { lines } : {}) })}`, stderr: '' });
   if (!runs.some((r) => r.run.task)) return print(runs[0], { end: { reply: say('roadmap-no-run') } }); // rule 1
   const archived = new Set([...archivedOnDefault(start, { env: ctx.env, gh: ctx.gh })]);
   const factsOf = (run) => { const f = localFacts(start, run, ctx.env); for (const id of archived) f.archived.add(id); return { ...f, load, limit }; };
@@ -1713,13 +1713,22 @@ function tickCmd(args, ctx) {
     for (const id of readyIds(r.run, factsOf(r.run), at)) {
       if (r.run.holds[id]?.kind === 'delegated') continue; // a delegated item waits for its gate to be recorded: the sweep's, never a claim (D-28)
       if (!CLAIMABLE_CLASSES.includes(classes.get(id))) continue;
-      if (!open.has(id)) { // no folder here: a change claimed by another machine is left to it, one it released is taken over from its pushed branch (D-13)
+      let here = open.has(id);
+      if (!here) { // no folder here: a change claimed by another machine is left to it, one it released is taken over from its pushed branch (D-13)
         const where = remoteVerdict(start, id, ctx);
         if (where.kind === 'elsewhere') {
           updateRun(r.file, (cur) => { cur.holds[id] = { kind: 'elsewhere', at: now, recheckAt: plus(now, ELSEWHERE_RECHECK_MS), params: { machine: where.machine } }; return cur; }, { sleep: ctx.lockSleep });
           continue;
         }
-        if (where.kind === 'take' && !takeOver(start, id, ctx)) continue;
+        if (where.kind === 'take') {
+          if (!takeOver(start, id, ctx)) continue;
+          here = true;
+        }
+      }
+      // A line whose change is here and cannot be read is not claimed: its drive would fail on the same error.
+      if (here) {
+        const { error } = readAction(start, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh });
+        if (error !== undefined) { lines.push(say('line.unreadable', { id, error })); continue; }
       }
       let claimed = false;
       updateRun(r.file, (cur) => {

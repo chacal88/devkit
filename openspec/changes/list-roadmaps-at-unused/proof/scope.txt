@@ -1,0 +1,16 @@
+$ git grep -n listRoadmapsAt -- plugins scripts
+exit 1
+$ git diff --name-only origin/main
+openspec/changes/list-roadmaps-at-unused/.openspec.yaml
+openspec/changes/list-roadmaps-at-unused/approval.md
+openspec/changes/list-roadmaps-at-unused/proposal.md
+openspec/changes/list-roadmaps-at-unused/release.md
+openspec/changes/list-roadmaps-at-unused/requirements.md
+openspec/changes/list-roadmaps-at-unused/tasks.md
+plugins/openspec/hooks/guard.mjs
+plugins/openspec/hooks/roadmap-named.test.mjs
+$ git status --short
+ M openspec/changes/list-roadmaps-at-unused/tasks.md
+ M plugins/openspec/hooks/guard.mjs
+ M plugins/openspec/hooks/roadmap-named.test.mjs
+?? openspec/changes/list-roadmaps-at-unused/proof/
