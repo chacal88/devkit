@@ -531,6 +531,27 @@ test('field-fixes 2 change-loop: next on the old devkit-lite form with no requir
   assert.notEqual(action.kind, 'grill');
 });
 
+// stage-marker-missing-reply AC-2: a pinned change whose earliest stage file lost its marker ends blocked, names the file and hands to nobody.
+test('stage-marker-missing change-loop: next on a pinned change that lost its requirements marker ends blocked, and goes on after the restore', () => {
+  const root = planChange({ have: ['requirements', 'decisions'] });
+  const rel = 'openspec/changes/feat/requirements.md';
+  put(root, { 'openspec/changes/feat/.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' });
+  commitAll(root, 'pinned');
+  const headed = readFileSync(join(root, rel), 'utf8');
+  put(root, { [rel]: '# requirements\n' });
+  const r = next(root);
+  assert.equal(r.code, 2, r.stderr);
+  const { action } = parsed(r);
+  assert.deepEqual([action.kind, action.end.state, action.end.why, action.stage], ['end', 'blocked', 'marker-missing', 'requirements']);
+  assert.equal(action.agent, undefined, 'no agent is dispatched');
+  assert.ok(action.reply.includes(rel), action.reply);
+  put(root, { [rel]: headed });
+  const again = next(root);
+  assert.equal(again.code, 0, again.stdout + again.stderr);
+  const restored = parsed(again).action;
+  assert.deepEqual([restored.kind, restored.agent, restored.stage], ['agent', 'devkit-core:change-planner', 'proposal']);
+});
+
 // roadmap-coordinator: the request is read even when the writer of the pipe is slow (the read of an empty pipe waits, it does not give up).
 const lateChild = (script, args, cwd, text, delayMs) => new Promise((resolve, reject) => {
   const child = spawnNode(process.execPath, [script, ...args], { cwd, env: cleanEnv, stdio: ['pipe', 'pipe', 'pipe'] });

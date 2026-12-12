@@ -1,0 +1,18 @@
+# Green: the touched test files, one at a time
+# Command per file: TMPDIR=/var/tmp node scripts/test-suite.mjs plugins/openspec/hooks/<file>
+# flow-check.test.mjs was run again after the last edit (the wording of its two messages); the other six ran just before that edit.
+
+flow-check.test.mjs
+suite: 1 files, 235 tests, 235 pass, 0 fail, 64.1s, concurrency 6
+change-loop-compozy.test.mjs
+suite: 1 files, 153 tests, 153 pass, 0 fail, 97.2s, concurrency 6
+change-loop-next.test.mjs
+suite: 1 files, 124 tests, 124 pass, 0 fail, 64.1s, concurrency 6
+roadmap-loop.test.mjs
+suite: 1 files, 124 tests, 124 pass, 0 fail, 233.5s, concurrency 6
+project-loop-rounds.test.mjs
+suite: 1 files, 35 tests, 35 pass, 0 fail, 64.4s, concurrency 6
+change-loop-remote-state-budget.test.mjs
+suite: 1 files, 167 tests, 167 pass, 0 fail, 67.5s, concurrency 6
+version-pin.test.mjs
+suite: 1 files, 74 tests, 74 pass, 0 fail, 63.0s, concurrency 6

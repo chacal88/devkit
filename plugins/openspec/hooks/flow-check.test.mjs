@@ -1536,6 +1536,7 @@ test('flow-check readout: both languages cover every reason code', () => {
     // The five codes of stage-roles (T-4): every reason code is said in both languages.
     'past-point': { after: 'proposal' }, 'flag-absent': { flag: 'ui' }, 'setting-absent': { setting: 'tests.unit' }, 'changes-asked': { attempt: 2 },
     'owner-changes': { stage: 'mockup', attempt: 2 }, archive: {}, archived: {}, 'previous-script': {}, 'schema-without-declaration': {},
+    'marker-missing': { file: 'x.md' },
     'undeclared-stage': { stage: 'retro', why: 'every stage passed' },
     'ship-plan': {}, 'gh-error': { error: 'gh exited 1' }, 'no-pr': {}, 'not-pushed': { number: 12 }, 'checks-unreadable': { error: 'HTTP 502' }, 'gh-too-old': { installed: '2.46.0', minimum: '2.50.0' },
     'check-failing': { checks: 'build (https://ci/build)' }, 'checks-pending': { checks: 'e2e' }, 'owner-merges': { number: 12 },
@@ -2023,6 +2024,56 @@ test('field-fixes 2 previous-script: isPreviousScript reads only the earliest st
   assert.equal(FC.isPreviousScript({ a: file(headed), b: file(null) }, flow), false);
   assert.equal(FC.isPreviousScript({ a: [], b: file(null) }, flow), true, 'the first stage with a file decides');
   assert.equal(FC.isPreviousScript({ a: [], b: [] }, flow), false, 'no file at all is a change being opened');
+});
+
+// ---------------------------------------------------------------- a stage file that lost its marker (stage-marker-missing-reply)
+
+// Invariant (AC-1, AC-3): only a change that records no flow version reads as the previous script; a pinned one whose earliest stage file has
+// no header ends blocked naming that file; layer: the flow readout (`collectFlow`, `computeFlow`, `renderText`); suite: flow-check.
+const PINNED_YAML = 'schema: devkit\nx-devkit-flow: 2\n';
+
+test('stage-marker-missing flow-check: a pinned change whose requirements.md lost its marker ends blocked, marker-missing, naming the file', () => {
+  const root = formChange({ '.openspec.yaml': PINNED_YAML, 'requirements.md': '# Requirements\n', 'proposal.md': { stage: 'proposal' } });
+  const { facts, flow } = collectFlow(root, 'feat', { openspec: fakeOpenspec(root) });
+  const r = computeFlow(facts, flow, {});
+  const file = 'openspec/changes/feat/requirements.md';
+  assert.equal(r.script, 'current');
+  assert.equal(r.previous, null);
+  assert.equal(r.next, null);
+  assert.deepEqual([r.end.state, r.end.stage, r.end.reasonCode, r.end.params], ['blocked', 'requirements', 'marker-missing', { file }]);
+  for (const [lang, words] of [['en', [/first line/, /devkit-stage comment/, /last commit/]], ['pt-BR', [/primeira linha/, /comentário devkit-stage/, /último commit/]]]) {
+    const shown = renderText(r, flow, lang);
+    for (const re of [...words, /\/ship-change/]) assert.match(shown, re, `${lang}: ${shown}`);
+    assert.ok(shown.includes(file), `${lang} names the file: ${shown}`);
+    assert.ok(!shown.includes(renderText({ ...r, script: 'previous' }, flow, lang).split('\n')[2]), `${lang} does not report the previous script`);
+  }
+});
+
+test('stage-marker-missing flow-check: the file named is the first one of the earliest stage that has a file', () => {
+  const root = formChange({ '.openspec.yaml': PINNED_YAML, 'proposal.md': '# Proposal\n', 'design.md': '# Design\n' });
+  const r = liveReport(root);
+  assert.deepEqual([r.end.stage, r.end.params.file], ['proposal', 'openspec/changes/feat/proposal.md']);
+});
+
+test('stage-marker-missing flow-check: a restored header reads the current stages again', () => {
+  const c = liteFlowChange();
+  const file = join(c.dir, 'requirements.md');
+  const headed = readFileSync(file, 'utf8');
+  writeFileSync(file, '# requirements\n');
+  assert.equal(c.report().r.end.reasonCode, 'marker-missing');
+  writeFileSync(file, headed);
+  const { r } = c.report();
+  assert.equal(r.script, 'current');
+  assert.equal(r.stages.find((s) => s.id === 'requirements').state, 'passed');
+  assert.notEqual(r.end?.reasonCode, 'marker-missing');
+});
+
+test('stage-marker-missing flow-check: an unpinned headerless change stays the previous script', () => {
+  const root = formChange({ 'requirements.md': '# Requirements\n', 'proposal.md': '# Proposal\n' });
+  const r = liveReport(root);
+  assert.equal(r.script, 'previous');
+  assert.equal(r.previous.reasonCode, 'previous-script');
+  assert.deepEqual([r.stages, r.next, r.end], [[], null, null]);
 });
 
 // ---------------------------------------------------------------- stage-roles: the declarations, the checker and the settings

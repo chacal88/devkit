@@ -407,6 +407,7 @@ export const TEXT = {
     archive: () => 'every stage passed; the change is archived with openspec archive',
     archived: () => 'the change is archived',
     'previous-script': () => 'the change began under the previous script: its files carry no stage header',
+    'marker-missing': (p) => `the file ${p.file} lost its stage marker: restore its first line, the devkit-stage comment, from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change`,
     'schema-without-declaration': () => 'the schema has no flow.json: the project has not re-run /devkit setup',
     'ship-plan': () => 'the owner opens and merges the pull request',
     'gh-error': (p) => `GitHub cannot be read: ${p.error}`,
@@ -466,6 +467,7 @@ export const TEXT = {
     archive: () => 'todas as etapas passaram; a change é arquivada com openspec archive',
     archived: () => 'a change está arquivada',
     'previous-script': () => 'a change começou no roteiro anterior: os arquivos dela não têm o cabeçalho de etapa',
+    'marker-missing': (p) => `o arquivo ${p.file} perdeu o marcador de etapa: restaure a primeira linha dele, o comentário devkit-stage, a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change`,
     'schema-without-declaration': () => 'o schema não tem flow.json: o projeto ainda não rodou /devkit setup de novo',
     'ship-plan': () => 'o dono abre e mescla o pull request',
     'gh-error': (p) => `não foi possível ler o GitHub: ${p.error}`,
@@ -645,7 +647,15 @@ export function computeFlow(facts, flow, { after = null } = {}) {
   }
   const previous = (code) => ({ ...report, script: 'previous', previous: { finishedBy: 'ship-change', ...note(code, {}) } });
   if (!flow) return previous('schema-without-declaration');
-  if (isPreviousScript(facts.files, flow)) return previous('previous-script');
+  if (isPreviousScript(facts.files, flow)) {
+    if (!facts.flowVersion?.pinned) return previous('previous-script');
+    // A change that records its flow version began on this script: the header it lacks was lost, and the file is named.
+    const lost = flow.stages.find((s) => s.source === 'artifact' && (facts.files[s.id] ?? []).length > 0);
+    const file = `openspec/changes/${facts.id}/${facts.files[lost.id][0].path}`;
+    report.flow = facts.flowVersion;
+    report.end = { state: 'blocked', stage: lost.id, ...note('marker-missing', { file }) };
+    return report;
+  }
   report.flow = facts.flowVersion ?? null;
 
   const stages = flow.stages;
