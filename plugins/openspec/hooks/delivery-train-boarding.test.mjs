@@ -1425,6 +1425,25 @@ test('session-titles T13 AC-2 next: a boarded change\'s title is 🚂, its machi
   assert.equal(action.sessionTitle, `🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`);
 });
 
+test('session-titles T30 AC-2 next: a change on an open train, or waiting for one, is 🚂 with its own pull request number', (t) => {
+  realGit(t);
+  const fixtures = [
+    ['on the train', (p) => ({ boarded: [boardedOf(p, 'feat')] })],
+    ['waiting for the train that left it', (p, number) => ({
+      boarded: [{ id: 'x', number: 1, head: H('1') }], left: [{ id: 'feat', number, head: headOf(p, 'feat'), why: 'red' }], failures: { feat: 'boom' },
+    })],
+  ];
+  for (const [name, record] of fixtures) {
+    const p = project();
+    const { number } = addChange(p, 'feat', { staged: true });
+    const train = launchTrain(p, 4, record(p, number));
+    const action = changeLoopModule.nextAction(p.t.main, 'feat', { env: p.env, lang: 'en' });
+    assert.deepEqual([action.end?.state, action.params?.what, action.params?.number], ['waiting-on-github', 'train', undefined], name);
+    assert.notEqual(train.number, number, name);
+    assert.equal(action.sessionTitle, `🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`, name);
+  }
+});
+
 test('delivery-train AC-3: a sibling\'s merge into main leaves the boarded change\'s evidence, reviews and action as they were', (t) => {
   realGit(t);
   const p = project();

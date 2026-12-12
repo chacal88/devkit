@@ -1458,6 +1458,20 @@ test('session-titles T14 AC-3 next: a change opened from a task shows its key an
   assert.equal(parsed(r).action.sessionTitle, `🏃 ${changeLoopModule.thisMachine()} · plan · PROJ-482 · add-login`);
 });
 
+test('session-titles T31 AC-2 next: a change on its archive branch is 🏁 before its retro and its release tag', () => {
+  const c = taskDelivery();
+  const read = () => parsed(next(c.t.main, [], c.env)).action;
+  assert.equal(read().sessionTitle.startsWith('🏁'), false, 'on its own branch');
+  git(c.wt, 'branch', '-m', 'chore/archive-feat');
+  const action = read();
+  // Only the archive branch can give 🏁 here.
+  assert.notEqual(action.state.stage, 'retro');
+  assert.notEqual(action.step, 'tag-release');
+  assert.notEqual(action.state.state, 'archived');
+  assert.ok(action.sessionTitle.startsWith('🏁 '), action.sessionTitle);
+  assert.ok(action.sessionTitle.endsWith(' · PROJ-482 · feat'), action.sessionTitle);
+});
+
 // ---------------------------------------------------------------- change-state: phase 2, the state command (design D-3, D-9)
 
 const noMarker = /devkit-(run|end):/;
