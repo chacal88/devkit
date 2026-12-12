@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=dffcd01190d9d0cd9d578838e244a19ff668296c -->
+<!-- devkit-stage specs result=passed attempt=2 commit=8e37d42c612ee0e5a87a08f0e51a3e63a32da69d -->
 ## MODIFIED Requirements
 
 ### Requirement: A change begun under the previous script is recognised
@@ -11,7 +11,8 @@ later stage file SHALL NOT change that reading.
 When that earliest stage file carries no header and the change records a flow version, the checker
 SHALL NOT report the previous script: it SHALL end blocked with `marker-missing`, naming the file and
 that its first line, the stage marker, is to be restored, and the loop SHALL end blocked with the same
-reason and dispatch no agent.
+reason and dispatch no agent. No stage walk runs on such a change: the report SHALL list no stage and
+offer no next stage, and the readout prints no stage line.
 
 The command that moves a change to the installed flow SHALL NOT record a flow version on a change of
 the previous script.
@@ -30,7 +31,7 @@ the previous script.
 
 #### Scenario: A stage file that lost its marker
 - **WHEN** a change with `x-devkit-flow: 3` has a `requirements.md` whose first line is not a stage header
-- **THEN** the checker ends blocked with `marker-missing`, names `openspec/changes/<id>/requirements.md`, and the loop ends blocked with that reason
+- **THEN** the checker ends blocked with `marker-missing`, names `openspec/changes/<id>/requirements.md`, lists no stage and offers no next stage, and the loop ends blocked with that reason
 
 #### Scenario: The marker is restored
 - **WHEN** the header line is put back as the file's first line

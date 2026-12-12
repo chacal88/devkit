@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=1 commit=c9238d528a27cf282d4bfbb4fb9a5f296920f052 -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=8e37d42c612ee0e5a87a08f0e51a3e63a32da69d -->
 # Proposal: name the stage file that lost its marker
 
 ## Why
@@ -31,9 +31,15 @@ was rewritten by hand and lost its first line reads the same, and `next` answers
 `changes-under-way.mjs`, `appliedStages`, `switchScript` (it only runs before `proposal.md`, on a
 change the owner is switching by hand).
 
+## Documentation
+
+`docs/openspec-flow.md` says which headerless change is a previous-script one and what `marker-missing`
+is (review round 1).
+
 ## Capabilities
 
-- Modified: `change-stages`.
+- Modified: `change-stages`; `change-state` (the `stages` and `stageResults` of a `marker-missing`
+  change are `null`, as `appliedStages` already answers).
 
 ## Impact
 
