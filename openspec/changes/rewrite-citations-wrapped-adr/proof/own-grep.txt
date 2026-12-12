@@ -1,0 +1,2 @@
+# git diff -U0 origin/main -- deliver-check.mjs release-merge.mjs release.md, added lines holding a citation token, at 4cbd7b08856d95591c0cbe5aaebdc91fcf94ccb3
+# exit 1 (1: nothing printed)

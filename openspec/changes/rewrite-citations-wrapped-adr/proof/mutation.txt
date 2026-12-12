@@ -1,0 +1,56 @@
+# mutations M1 to M7 (tasks.md H-5) at 4cbd7b08856d95591c0cbe5aaebdc91fcf94ccb3, each: TMPDIR=/var/tmp/rcwa node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=<the expected red tests> <their file>; each file restored and its sha256 compared
+## M1: expected red T2, T3, T10 in release-note.test.mjs
+# load 4.43 5.06 3.53
+# sha256 deliver-check.mjs 8b4f2dd146447b618b5dbc3e294053b3c3a34aa7e0ccaf4b3e083f657645434a restored=equal
+✖ rewrite-citations-wrapped-adr AC-1 rewrite (anchors): a blank line, two spaces or two prefixes leave the text unchanged
+✖ rewrite-citations-wrapped-adr AC-3 mask: a wrapped number masks back to the wrapped slug form, and another number or a blank line does not
+✖ rewrite-citations-wrapped-adr AC-4 citation (guard): halves on two hunks or across a blank line are no citation
+suite: 1 files, 3 tests, 0 pass, 3 fail, 0.4s, concurrency 3
+# exit 1
+
+## M2: expected red T14, P, RE in release-note.test.mjs
+# load 4.43 5.06 3.53
+# sha256 deliver-check.mjs 8b4f2dd146447b618b5dbc3e294053b3c3a34aa7e0ccaf4b3e083f657645434a restored=equal
+✖ release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token, global, and escapes the number
+✖ release-note AC-5 mask: no hook builds the ADR number pattern except adrNumberRe
+✖ rewrite-citations-wrapped-adr AC-1 rewrite (boundary): ADR glued to a letter or a digit is left as written, after anything else it is numbered
+suite: 1 files, 3 tests, 0 pass, 3 fail, 0.3s, concurrency 3
+# exit 1
+
+## M3: expected red T10 in release-note.test.mjs
+# load 4.40 5.04 3.53
+# sha256 deliver-check.mjs 8b4f2dd146447b618b5dbc3e294053b3c3a34aa7e0ccaf4b3e083f657645434a restored=equal
+✖ rewrite-citations-wrapped-adr AC-4 citation (guard): halves on two hunks or across a blank line are no citation
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+# exit 1
+
+## M4: expected red T5, OWN in release-note.test.mjs
+# load 4.40 5.04 3.53
+# sha256 release-merge.mjs fe40d06e36831856cc10cedc22614afeb7e3721ac6eb1fb28aefd5c0ec19918f restored=equal
+✖ release-note AC-5 rewrite: the own folder keeps the - ADR: lines of decisions.md and release.md as written, and rewrites the other lines
+✖ rewrite-citations-wrapped-adr AC-2 step: a file whose only citation is wrapped is numbered, in docs and in the change's own folder, where the - ADR: line stays
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.6s, concurrency 3
+# exit 1
+
+## M5: expected red T12 in delivery-train-after-citations.test.mjs
+# load 4.40 5.04 3.53
+# sha256 deliver-check.mjs 8b4f2dd146447b618b5dbc3e294053b3c3a34aa7e0ccaf4b3e083f657645434a restored=equal
+✖ rewrite-citations-wrapped-adr AC-3 join check: the join's rewrite of a wrapped citation passes the line rule
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+## M6: expected red T11 in release-note.test.mjs
+# load 4.40 5.04 3.53
+# sha256 deliver-check.mjs 8b4f2dd146447b618b5dbc3e294053b3c3a34aa7e0ccaf4b3e083f657645434a restored=equal
+✖ rewrite-citations-wrapped-adr AC-5 state: a numbered head that still holds a wrapped citation of the ADR is hand naming the record
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+## M7: expected red T5, T8 in release-note.test.mjs
+# load 4.40 5.04 3.53
+# sha256 release-merge.mjs fe40d06e36831856cc10cedc22614afeb7e3721ac6eb1fb28aefd5c0ec19918f restored=equal
+✖ rewrite-citations-wrapped-adr AC-2 step: a file whose only citation is wrapped is numbered, in docs and in the change's own folder, where the - ADR: line stays
+✖ rewrite-citations-wrapped-adr AC-4 citation: a wrapped citation of another change's ADR the base numbered is numbered too
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.7s, concurrency 3
+# exit 1
+

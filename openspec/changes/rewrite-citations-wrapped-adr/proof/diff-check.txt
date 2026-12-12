@@ -1,0 +1,17 @@
+# git diff --name-status origin/main, at 4cbd7b08856d95591c0cbe5aaebdc91fcf94ccb3
+A	openspec/changes/rewrite-citations-wrapped-adr/.openspec.yaml
+A	openspec/changes/rewrite-citations-wrapped-adr/approval.md
+A	openspec/changes/rewrite-citations-wrapped-adr/proof/green-two-files-real.txt
+A	openspec/changes/rewrite-citations-wrapped-adr/proof/green-two-files.txt
+A	openspec/changes/rewrite-citations-wrapped-adr/proof/red-new-tests.txt
+A	openspec/changes/rewrite-citations-wrapped-adr/proposal.md
+A	openspec/changes/rewrite-citations-wrapped-adr/release.md
+A	openspec/changes/rewrite-citations-wrapped-adr/requirements.md
+A	openspec/changes/rewrite-citations-wrapped-adr/specs/change-delivery/spec.md
+A	openspec/changes/rewrite-citations-wrapped-adr/tasks.md
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+M	plugins/openspec/hooks/release-merge.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+# git grep -nE '[A-Za-z0-9]ADR \[' -- . ':(exclude)openspec/changes' ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*-fixtures.*' ':(exclude,glob)**/test/**' ':(exclude,glob)**/tests/**'
+# exit 1 (1: nothing printed)
