@@ -1,6 +1,7 @@
-head f34d9832; TMPDIR under /var/tmp; node v26; load at end 11.19 8.81 5.17
+head 25b1c480; TMPDIR under /var/tmp; node v26; another gate ran on the machine; load at end 7.03 7.26 6.85
 node scripts/test-suite.mjs --own-files --concurrency=3 (exit 0)
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
@@ -33,13 +34,15 @@ selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/opensp
 selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/flow-check.test.mjs
 selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
-selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
 selected plugins/openspec/hooks/jira-task.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs
 selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
+selected plugins/openspec/hooks/removed-reader-prose.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
@@ -54,13 +57,13 @@ selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/
 selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
-selected plugins/openspec/hooks/status-line.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
 selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
 selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
-selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs
 selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/change-loop-compozy.test.mjs, plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/project-loop-rounds.test.mjs, plugins/openspec/hooks/roadmap-loop.test.mjs, plugins/openspec/hooks/version-pin.test.mjs
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs, plugins/openspec/hooks/version-pin.test.mjs
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/flow-check.mjs
-suite: 63 files, 4083 tests, 4083 pass, 0 fail, 1213.3s, concurrency 3
+suite: 66 files, 4303 tests, 4303 pass, 0 fail, 1416.7s, concurrency 3
