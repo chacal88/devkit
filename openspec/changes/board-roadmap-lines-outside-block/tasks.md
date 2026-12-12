@@ -148,14 +148,14 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   lines L-4 ...` and M-2 fails both `outside lines L-1 ...` tests, as the table expects;
   `proof/mutations.md` holds, per run, the scratch edit, the failing test names, the `suite:` line and
   the exit line.
-- [ ] 1.7 Conductor: merge `origin/main` into `board-roadmap-lines-outside-block` before the final
+- [x] 1.7 Conductor: merge `origin/main` into `board-roadmap-lines-outside-block` before the final
   verify, after a fetch and, with siblings in flight, after asking the coordinator for a pause of the
   base merges. When the merge moves or renames a file, test or helper this plan names, the same merge
   commit edits `proposal.md`, `design.md` and `tasks.md` to the new path; when it joins a condition of
   this change and one of the base, a test for each side lands before the next review round; when it
   changes a world of `roadmap-board.test.mjs` the L tests read, 1.6 runs again. Check: `git merge-base
   --is-ancestor origin/main HEAD` exits 0 and `git status --short` is clean after the merge commit.
-- [ ] 1.8 Conductor (runs the hooks, no test file): the real run (AC-1, AC-2, AC-3, AC-4, AC-6), after
+- [x] 1.8 Conductor (runs the hooks, no test file): the real run (AC-1, AC-2, AC-3, AC-4, AC-6), after
   1.7. In a scratch folder `<scratch>` outside the repository: `git clone -q <this worktree>
   <scratch>/clone`; in the clone add and commit, staged by name, `openspec/roadmaps/probe.md` holding
   one round with `[x] probe-ticked`, `[ ] probe-archived`, `[ ] probe-previous` and `[ ] probe-ready`,
@@ -190,7 +190,7 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   AC-6), after 1.7, under the run rule: `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs
   plugins/openspec/hooks/roadmap-board.test.mjs`, as one `env` command. Check: it passes, and
   `proof/real-git.md` holds its `ℹ` lines, its `suite:` line and `# exit 0`.
-- [ ] 1.10 The plan and the packs validate (AC-1 to AC-6): `openspec validate
+- [x] 1.10 The plan and the packs validate (AC-1 to AC-6): `openspec validate
   board-roadmap-lines-outside-block --type change --strict` and `claude plugin validate .` (runs no
   test). Check: each prints that it is valid.
 - [ ] 1.11 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel` green, after 1.7 (AC-5); P-1 and P-2 among its passing tests.
