@@ -1,40 +1,36 @@
-Verdict: rejected
-Commit: 2923d8cad7ead2c63dad691cb999e1b6e263fe54
+Verdict: approved
+Commit: 0174420d6c11023dc83c78db043440a18d2ffba1
 
 ## Coverage analysis — session-titles-show-stage (origin/main...HEAD)
 
 ### Findings
-- [blocking] plugins/openspec/hooks/roadmap-loop.mjs:2193 — [8] helper-next on an end or a hold: T18 only drives `kind: 'agent'`, so moving `const mine` after `helperEnd` (which releases the claim), or reading `title` from `printed` instead of `gated` (line 2211, helperEnd strips it from held actions), leaves every test green while the item's session keeps 🏃 when it now waits for the owner (🙋), is blocked or is held (💤) - write in: plugins/openspec/hooks/roadmap-loop-sessions.test.mjs beside T18 (node:test, `session-titles T<n>`, itemsRoot + cmd helper-next): one case ending waiting-for-owner and one held, each asserting the printed sessionTitle and titles.a
-- [important] plugins/openspec/hooks/roadmap-loop.mjs:1891 — [7] titlesOf row 6 (ordered, no hold, no live claim gives no rename) has no case: every ordered item in T19 and T20 has a hold or a claim, so dropping `|| Object.hasOwn(run.orders, id)` stays green while a train-merged item recorded `🚂 <machine> - delivery #12 - <id>` is renamed to `💤 <machine> - request - <id>` - write in: roadmap-loop-sessions.test.mjs, add to T20 an ordered item with no hold and no claim whose recorded title differs from the waiting one
-- [important] plugins/openspec/hooks/change-loop.mjs:1946 — [6] the `deliveredPr?.number` half of the number argument is unprotected: T13 is a boarded end, whose `params.number` alone satisfies it, and T5 passes the number by hand, so dropping it leaves an on-train or wait-train change (params only `what: 'train'`) titled `🚂 <machine> - delivery - <id>` with no `#<n>` - write in: delivery-train-boarding.test.mjs beside T13, nextAction on a change carried by a train, asserting `delivery #<n>`
-- [important] plugins/openspec/hooks/change-loop.mjs:1946 — [5] the `archiving` argument is only tested by hand in T6; no test reads sessionTitle from nextAction on a `chore/archive-<id>` branch, so dropping it leaves every test green while a change waiting on its archive merge shows 🏃 instead of 🏁 - write in: change-loop-remote-state-budget.test.mjs, `next` on the archive-branch fixture used near line 95, asserting the 🏁 title
-- [important] plugins/openspec/hooks/run-file.mjs:264 — [5] giveTitle's `last?.session === session` half has no case: comparing the title alone stays green, and a restarted item (lost session, new one started with the same waiting title) is then not recorded under its new session, so renamesDue never renames it until its own helper-next records one - write in: roadmap-loop-sessions.test.mjs beside T24, a second giveTitle with another session and the same title returns true and rewrites the record
-- [nit] plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:1447 — fragile: exact titles built with the real `thisMachine()` pass only while the hostname is short, since the 59-code-point cut reaches them (T14's title is 32 code points plus the name, so a name over 27 turns it red; T13, T19 have the same limit at larger sizes)
+- [blocking] plugins/openspec/hooks/roadmap-loop.mjs:2193 — [8] helper-next on an end or a hold: T18 only drove `kind: 'agent'`, so reading `mine` after `helperEnd`, or `title` from `printed` instead of `gated`, left every test green while the item's session kept 🏃 on a 🙋 or 💤 end. Now T27 (plan approval end) and T28 (load hold) assert the printed title and `titles.a`; M-27 and M-28 are recorded red. · fixed in 39868d15
+- [important] plugins/openspec/hooks/roadmap-loop.mjs:1891 — [7] `titlesOf` row 6 (ordered, no hold, no live claim gives no rename) had no case. Now T29 asserts that such an item keeps its 🚂 record and only the unordered control item is renamed; M-29 is recorded red. · fixed in 39868d15
+- [important] plugins/openspec/hooks/change-loop.mjs:1946 — [6] The `deliveredPr?.number` half of the number argument was unprotected. Now T30 asserts `delivery #<n>` for a change on an open train and for one waiting for a train, with `params.number` asserted absent; M-30 is recorded red. · fixed in 39868d15
+- [important] plugins/openspec/hooks/change-loop.mjs:1946 — [5] The `archiving` argument was only tested by hand. Now T31 reads `sessionTitle` from `next` on a `chore/archive-feat` branch and excludes the other sources of 🏁; M-31 is recorded red. · fixed in 39868d15
+- [important] plugins/openspec/hooks/run-file.mjs:264 — [5] `giveTitle`'s `last?.session === session` half had no case. Now T32 records the same title for another session once and refuses the repeat; M-32 is recorded red. · fixed in 39868d15
+- [nit] plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:1448 — Fragile: exact titles built with the real `thisMachine()` hold only while the hostname is short, because of the 59-code-point cut: T14 turns red with a name over 27 code points, and the new T33 (`roadmap-loop-sessions.test.mjs`, `🏁 <machine> - archiving - PROJ-482 - add-login`) with a name over 22.
+- [nit] plugins/openspec/hooks/change-loop.mjs:3839 — [4] No test reaches the two fallbacks of a `reply`'s title (`catch { return null }` in `declaredTitle`, `catch { return ''; }` at line 3857 around `writeRun`): without them, a `nextAction` that throws or a held run file lock would make `reply blocked` fail with no `devkit-end:` line and the suite would stay green. Write in: `change-loop-declared-ends.test.mjs` beside T34, or `roadmap-loop-sessions.test.mjs` beside T36 with the lock file held, asserting exit 0 and the end line with no title line.
 
-In-scope surfaces: plugins/openspec hooks (change-loop, roadmap-loop, run-file), the devkit skill, docs/openspec-flow.md and ADR notes. Runner: node:test through scripts/test-suite.mjs; no test was run in this stage (round rule), the recorded gate results are relied on. Mutation runs: 0; every gap below was judged by reading the tests.
+In-scope surfaces: plugins/openspec hooks (change-loop, roadmap-loop, run-file), the devkit skill, docs/openspec-flow.md and the ADR notes. Runner: node:test through scripts/test-suite.mjs. No test was run in this stage (round rule); the red run, the mutation runs and the gate results recorded in evidence.md and proof/ are relied on. Mutation runs by this reviewer: 0.
 
-Blocking gaps (8-10 without a plan): 1
+Blocking gaps (8-10 without a plan): 0
 
-Seams checked (seam: test that catches it, or gap):
-- nextAction machine from the claim: T12
-- nextAction task key: T14
-- nextAction call language: T11
-- nextAction pull request number: boarded by T13; on-train and wait-train: gap (F3)
-- nextAction archiving flag: gap (F4)
-- sessionDecide held title: T23, E-5, E-8
-- startInputOf and startedCmd start title: T16, T17, E-4
-- helperNext item-session rule (claim, order, lost session, once per title): T18; on an end or a hold: gap (F1)
-- helperNext gives no title to a session that is not the item's: T18 and the existing tick tests in roadmap-loop-followups and roadmap-loop-conductor
-- conduct titlesOf rows 1 to 5: T19, T20; row 6: gap (F2)
-- conduct order against the delegated action and the end: T22, T21
-- giveTitle session condition: gap (F5)
-- run-file titles read, write and OUTLIVES: T15, T24, E-6, E-7, E-9
+Seams added or altered since round 1 (seam: test that catches it, or gap):
+- `reply` of a lone change, each declared end, pt-BR, the stop still allowed, no folder: T34
+- `reply` of `change-loop.mjs` for an item, recorded before printed and once; a change with no order records nothing: T36
+- `owner-wait`, `request` (undelegated and delegated) and `roadmap-loop.mjs reply` titles; none for no order, a lost session or the same title: T35
+- `helper-next` on both stopping branches, own session and another: T37, T38
+- `conduct` task key of an archived item, with and without a task: T33
+- the failure fallbacks of the `reply` title: gap (F7, nit)
+- skill text, loop and item parts: T25 (literal sentences), with the R4 real run for the `/devkit change` reply
+
+Merge `c5677629`: the three conflicts kept both sides; the opening branch of `helperNext` now holds the base's `helperEnd` call for a start and this change's `return settle()`, which are independent, not one joined condition.
 
 ### Well covered
-- The pure title form, stage words in both languages, mark precedence, task-key shapes and the 59 and 60 code-point boundaries: T1 to T9 assert literal strings.
-- The merged lost-session condition: a lost case on each side (T18 for helperNext, T20 for renamesDue).
-- The holds that must not rename, with and without an order, with a control item that proves the call does rename: T20.
-- Renames recorded and not repeated on a second conduct: T19.
+- Title of an end through `helper-next`: T27 and T28 assert the printed title and the recorded one.
+- The stop seen only under the run file lock: T38 drives it through the lock wait and checks another session gets nothing.
+- Commands that end an item's drive: T35 asserts each command, and the three no-title cases against the untouched record.
 
 ### Summary
-- 6 findings (1 blocking, 4 important, 1 nit) + 0 praise; open: F1, F2, F3, F4, F5, F6; fixed: none; refuted: none
+- 7 findings (1 blocking, 4 important, 2 nit) + 0 praise; open: F6, F7; fixed: F1, F2, F3, F4, F5; refuted: none
