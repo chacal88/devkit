@@ -21,3 +21,25 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+# Review: stop-with-train-claim, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | f321191 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | f321191 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
