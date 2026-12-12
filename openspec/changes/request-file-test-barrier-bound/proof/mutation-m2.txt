@@ -1,0 +1,18 @@
+# load: { 4.96 3.97 4.95 }
+# M2: " process.exitCode = 1;" appended to the barrier script else line; --test-name-pattern="two processes writing"
+✖ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (30.702333ms)
+✖ request write race: two processes writing requests of different gates at once never share a number (29.091459ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+✖ failing tests:
+✖ request write race: two processes writing a request of the same gate at once keep both, numbered 1 and 2 (30.702333ms)
+      at TestContext.<anonymous> (file://~/Documents/devkit/.claude/worktrees/request-file-test-barrier-bound/plugins/openspec/hooks/request-file.test.mjs:271:12)
+    actual: [ 1, 1 ],
+    expected: [ 0, 0 ],
+✖ request write race: two processes writing requests of different gates at once never share a number (29.091459ms)
+      at TestContext.<anonymous> (file://~/Documents/devkit/.claude/worktrees/request-file-test-barrier-bound/plugins/openspec/hooks/request-file.test.mjs:288:12)
+    actual: [ 1, 1 ],
+    expected: [ 0, 0 ],
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.1s, concurrency 10
+# exit 1

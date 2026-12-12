@@ -229,8 +229,8 @@ folder and the main checkout holds no folder of the change, else the main checko
 
 ### Requirement: Each entry lists the stages that apply to the change
 Each entry of the state command SHALL carry `stages`: the ids of the stages of the change's own flow
-that apply to it, in the flow's order, or `null` when the change's flow is not read (an archived
-change, a start with no folder, a change begun under the previous script). A stage applies unless the
+that apply to it, in the flow's order, or `null` when the flow is not read (an archived change, a
+start with no folder, a change of the previous script or one ended `marker-missing`). A stage applies unless the
 stage walk reports it not applicable by a rule (a missing flag or setting, a skipped artifact, a point
 already passed, a role not shipped). Every other field keeps its meaning.
 
@@ -251,7 +251,7 @@ already passed, a role not shipped). Every other field keeps its meaning.
 - **THEN** `decisions` is still listed
 
 #### Scenario: No flow read
-- **WHEN** the entry is an archived change, a start the run file names with no folder, or a change begun under the previous script
+- **WHEN** the entry is an archived change, a start the run file names with no folder, a change begun under the previous script, or a change that ends blocked as `marker-missing`
 - **THEN** its `stages` is `null`
 
 #### Scenario: The other fields and next are unchanged
@@ -410,7 +410,7 @@ carry it.
 - **THEN** `decisions` is listed in `stages` and its object in `stageResults` has the state `not-applicable`
 
 #### Scenario: No flow read
-- **WHEN** the entry is an archived change, a start the run file names with no folder, or a change begun under the previous script
+- **WHEN** the entry is an archived change, a start the run file names with no folder, a change begun under the previous script, or a change that ends blocked as `marker-missing`
 - **THEN** its `stageResults` is `null`, as its `stages` is
 
 #### Scenario: The listing

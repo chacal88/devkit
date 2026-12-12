@@ -1,0 +1,33 @@
+# node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-test-map-importers" plugins/openspec/hooks/guard.test.mjs
+# run with env TMPDIR=/var/tmp/d, fake git, before the map edit
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, guard.test.mjs edited, scripts/test-map.json unchanged
+✖ fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fixtures.mjs selects roadmap-board.test.mjs and roadmap-loop-conductor.test.mjs in the full and the direct tier (113.816667ms)
+✔ fixtures-test-map-importers AC-2 fixturesModules: every -fixtures.mjs name that is no shared helper is a module, and no other name is (0.400708ms)
+✔ fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with a key that misses a user names the key and the test, and a key that lists more than its users passes (0.136375ms)
+✖ fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and may list more (53.385833ms)
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2
+✖ failing tests:
+✖ fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fixtures.mjs selects roadmap-board.test.mjs and roadmap-loop-conductor.test.mjs in the full and the direct tier (113.816667ms)
+  AssertionError [ERR_ASSERTION]: the full tier selects plugins/openspec/hooks/roadmap-board.test.mjs
+✖ fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and may list more (53.385833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +   'plugins/openspec/hooks/change-loop-fixtures.mjs misses plugins/openspec/hooks/change-state-listing.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/change-loop-fixtures.mjs misses plugins/openspec/hooks/compozy-driver.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/change-loop-fixtures.mjs misses plugins/openspec/hooks/git-seam.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/deliver-check-archive-fixtures.mjs misses plugins/openspec/hooks/refused-commit.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/deliver-check-fixtures.mjs misses plugins/openspec/hooks/change-loop-post-merge.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/deliver-check-fixtures.mjs misses plugins/openspec/hooks/refused-commit.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/deliver-check-fixtures.mjs misses plugins/openspec/hooks/train-head-gate.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/delivery-models-fixtures.mjs misses plugins/openspec/hooks/refused-commit.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/delivery-models-fixtures.mjs misses plugins/openspec/hooks/train-head-gate.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/delivery-train-fixtures.mjs misses plugins/openspec/hooks/train-head.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/roadmap-loop-fixtures.mjs misses plugins/openspec/hooks/guard.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/roadmap-loop-fixtures.mjs misses plugins/openspec/hooks/roadmap-board.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/roadmap-loop-fixtures.mjs misses plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/roadmap-loop-fixtures.mjs misses plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/roadmap-loop-fixtures.mjs misses plugins/openspec/hooks/roadmap-overlaps.test.mjs, which uses it',
+  +   'plugins/openspec/hooks/stage-models-fixtures.mjs misses plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs, which uses it'
+suite: 1 files, 4 tests, 2 pass, 2 fail, 0.3s, concurrency 3
+# exit 1

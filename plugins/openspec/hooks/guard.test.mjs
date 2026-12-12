@@ -12,6 +12,7 @@ import * as GUARD from './guard.mjs';
 import * as FC from './flow-check.mjs';
 import { readDevkitSettings } from './change-loop.mjs';
 import { isConducted, readRun } from './run-file.mjs';
+import { selectTests, sharedUses, suiteFiles } from '../../../scripts/test-suite.mjs';
 import { gitRepo, put, commitAll, git as gitIn, openspecStub, typedLine, toolResultLine, transcriptOf, roundRepo } from './test-fixtures.mjs'; // ship-modes tests ride on the same command
 import { startRun, openRun, body as startBody } from './change-loop-fixtures.mjs'; // setup AC-8: an old project opens a change
 import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, envelopeOf } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
@@ -2857,6 +2858,77 @@ test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in t
     part('own-root'),
     part('second-module'),
   ]);
+});
+
+// Invariant: the map key of every fixtures module of plugins/openspec/hooks/ (a *-fixtures.mjs file that is no shared helper) lists every suite test that uses it by the runner's own closure (sharedUses: an import, direct or through another fixtures module), and may list more (fixtures-test-map-importers AC-1 to AC-3).
+// Layer: scripts/test-map.json `files`, against sharedUses and suiteFiles of scripts/test-suite.mjs. Suite: guard.
+const fixturesModules = (names, shared) => names.filter((name) => FIXTURES_MODULE.test(name))
+  .map((name) => `plugins/openspec/hooks/${name}`).filter((path) => !Object.hasOwn(shared, path)).sort();
+function fixturesKeyFloor(files, users) {
+  const problems = [];
+  for (const [key, tests] of users) {
+    for (const test of tests) {
+      if (!Object.hasOwn(files, key)) problems.push(`${key} has no map key, and ${test} uses it`);
+      else if (!files[key].includes(test)) problems.push(`${key} misses ${test}, which uses it`);
+    }
+  }
+  return problems.sort();
+}
+test('fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fixtures.mjs selects roadmap-board.test.mjs and roadmap-loop-conductor.test.mjs in the full and the direct tier', () => {
+  const at = (name) => `plugins/openspec/hooks/${name}`;
+  const module = at('roadmap-loop-fixtures.mjs');
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const suite = suiteFiles(repoRoot);
+  for (const tier of ['full', 'direct']) {
+    const selection = selectTests({ own: [module], map, suite, exists: (path) => existsSync(join(repoRoot, path)), uses: sharedUses(repoRoot, map, suite), tier });
+    assert.equal(selection.kind, 'files', `${tier} tier`);
+    const selected = selection.files.map((entry) => entry.file);
+    for (const test of [at('roadmap-board.test.mjs'), at('roadmap-loop-conductor.test.mjs')]) {
+      assert.ok(selected.includes(test), `the ${tier} tier selects ${test}`);
+    }
+  }
+});
+test('fixtures-test-map-importers AC-2 fixturesModules: every -fixtures.mjs name that is no shared helper is a module, and no other name is', () => {
+  const at = (name) => `plugins/openspec/hooks/${name}`;
+  const names = ['roadmap-loop-fixtures.mjs', 'test-fixtures.mjs', 'change-loop-compozy-fixtures.mjs', 'guard.test.mjs', 'testfixtures.mjs', 'roadmap-loop-fixtures.mjs.orig', 'roadmap-loop.mjs'];
+  assert.deepEqual(fixturesModules(names, { [at('test-fixtures.mjs')]: [] }),
+    [at('change-loop-compozy-fixtures.mjs'), at('roadmap-loop-fixtures.mjs')]);
+  assert.deepEqual(fixturesModules(names, {}),
+    [at('change-loop-compozy-fixtures.mjs'), at('roadmap-loop-fixtures.mjs'), at('test-fixtures.mjs')]);
+});
+test('fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with a key that misses a user names the key and the test, and a key that lists more than its users passes', () => {
+  const at = (name) => `plugins/openspec/hooks/${name}`;
+  const key = at('m-fixtures.mjs');
+  const [a, b, c] = [at('a.test.mjs'), at('b.test.mjs'), at('c.test.mjs')];
+  const users = new Map([[key, [a, b]]]);
+  assert.deepEqual(fixturesKeyFloor({}, users), [`${key} has no map key, and ${a} uses it`, `${key} has no map key, and ${b} uses it`]);
+  assert.deepEqual(fixturesKeyFloor({ [key]: [a] }, users), [`${key} misses ${b}, which uses it`]);
+  assert.deepEqual(fixturesKeyFloor({ [key]: [a, b] }, users), []);
+  assert.deepEqual(fixturesKeyFloor({ [key]: [a, b, c] }, users), []);
+  assert.deepEqual(fixturesKeyFloor({}, new Map([[key, []]])), []);
+});
+test('fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and may list more', () => {
+  const at = (name) => `plugins/openspec/hooks/${name}`;
+  const module = at('roadmap-loop-fixtures.mjs');
+  const [board, conductor] = [at('roadmap-board.test.mjs'), at('roadmap-loop-conductor.test.mjs')];
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const suite = suiteFiles(repoRoot);
+  const modules = fixturesModules(readdirSync(here), map.shared);
+  assert.ok(modules.includes(module), `${module} is a fixtures module`);
+  assert.ok(!modules.includes(at('test-fixtures.mjs')), 'the shared helper is no fixtures module');
+  const users = sharedUses(repoRoot, { shared: Object.fromEntries(modules.map((name) => [name, []])) }, suite);
+  for (const test of [board, conductor]) assert.ok(users.get(module).includes(test), `${test} uses ${module}`);
+  const through = at('deliver-check-fixtures.mjs');
+  const indirect = at('delivery-row.test.mjs');
+  assert.ok(users.get(through).includes(indirect), `${indirect} uses ${through}`);
+  assert.ok(!importedPaths(indirect, readFileSync(join(repoRoot, indirect), 'utf8')).includes(through), `${indirect} does not import ${through} itself`);
+  assert.deepEqual(fixturesKeyFloor(map.files, users), []);
+  const short = { ...map.files, [module]: map.files[module].filter((test) => test !== board) };
+  assert.deepEqual(fixturesKeyFloor(short, users), [`${module} misses ${board}, which uses it`]);
+  const { [module]: dropped, ...unkeyed } = map.files;
+  assert.deepEqual(fixturesKeyFloor(unkeyed, users), users.get(module).map((test) => `${module} has no map key, and ${test} uses it`).sort());
+  const extra = suite.find((test) => !users.get(module).includes(test));
+  assert.deepEqual(fixturesKeyFloor({ ...map.files, [module]: [...map.files[module], extra] }, users), []);
 });
 
 test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {
