@@ -1,0 +1,44 @@
+# mutations M8 to M13 (tasks.md H-8) at 7b2a4ece8dbf00c4846ed846e33c445941498944, each: TMPDIR=/var/tmp/rcwa node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=<the expected tests> <their file>; each file restored and its sha256 compared
+## M8: expected red T15 in release-note.test.mjs
+# load 2.99 2.76 2.09
+# sha256 deliver-check.mjs 9c50b7915d69d5584d2ae56fe383b7acd50f4a6f9f48d10f58e9e8fe4235d118 restored=equal
+✖ rewrite-citations-wrapped-adr review-1 AC-3 shared number: after a merge by hand that gives two records one number, the step's renumbering of a wrapped citation of the record that sorts second stales no evidence
+suite: 1 files, 1 tests, 0 pass, 1 fail, 1.7s, concurrency 3
+# exit 1
+
+## M9: expected red T16 in release-note.test.mjs
+# load 2.99 2.76 2.09
+# sha256 deliver-check.mjs 9c50b7915d69d5584d2ae56fe383b7acd50f4a6f9f48d10f58e9e8fe4235d118 restored=equal
+✖ rewrite-citations-wrapped-adr review-1 AC-5 state: a bracketed slug with no ADR before it is no citation still standing
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 3
+# exit 1
+
+## M10: expected red T17 in delivery-train-after-citations.test.mjs
+# load 2.99 2.76 2.09
+# sha256 deliver-check.mjs 9c50b7915d69d5584d2ae56fe383b7acd50f4a6f9f48d10f58e9e8fe4235d118 restored=equal
+✖ rewrite-citations-wrapped-adr review-1 AC-3 join check: a wrapped landed citation left standing beside a numbered one passes
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+## M11: expected red P in release-note.test.mjs
+# load 2.99 2.76 2.09
+# sha256 release-merge.mjs fe40d06e36831856cc10cedc22614afeb7e3721ac6eb1fb28aefd5c0ec19918f restored=equal
+✖ release-note AC-5 mask: no hook builds the ADR number pattern except adrNumberRe
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+## M12: expected red T18, green T19 in release-note.test.mjs
+# load 3.15 2.80 2.10
+# sha256 deliver-check.mjs 9c50b7915d69d5584d2ae56fe383b7acd50f4a6f9f48d10f58e9e8fe4235d118 restored=equal
+✖ rewrite-citations-wrapped-adr review-1 AC-4 note: a title ending in the word ADR and a body starting with a bracketed slug are no citation
+✔ rewrite-citations-wrapped-adr review-1 AC-4 note (guard): a wrapped citation inside the note's body is still read
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+## M13: expected red U1 in unnumbered-adr-citations.test.mjs
+# load 3.15 2.80 2.10
+# sha256 unnumbered-adr-citations.test.mjs 5a8a9cea11967097c6a589326f9643416af10c48f55f3f2e28fadb8d54645006 restored=equal
+✖ unnumbered-adr-citation-tests rewrite-citations-wrapped-adr review-1 (AC-2) a test naming a document whose only citation is wrapped and holding only the slug form is listed
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
