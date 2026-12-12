@@ -1,0 +1,18 @@
+# Red run of the swallowed-reader cases of review finding F9, helpers as at 1bcfd95d
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --test-name-pattern='split-parts-' plugins/openspec/hooks/guard.test.mjs
+✖ split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not (0.632375ms)
+✖ split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not (0.164292ms)
+ℹ tests 18
+ℹ pass 16
+ℹ fail 2
+✖ failing tests:
+✖ split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not (0.632375ms)
+  + actual - expected
+    actual: [ 'tmp' ],
+    expected: [ 'tmp', 'readLive' ],
+✖ split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not (0.164292ms)
+  + actual - expected
+    actual: [ 'tmp' ],
+    expected: [ 'tmp', 'readLive' ],
+suite: 1 files, 18 tests, 16 pass, 2 fail, 0.2s, concurrency 10
+exit 1

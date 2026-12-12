@@ -76,8 +76,10 @@ const SAMPLE = {
   total: 15, all: 6, running: 3, waiting: 2, blocked: 1, blockedWord: 'blocked', done: 12, task: 'devkit-roadmap-tick-repo-1a2b3c4d',
   command: '/devkit roadmap alpha',
 };
-// The one reply that names a file: the budget stop names the change's settings file, where the owner raises the cap.
-const NAMES_ITS_FILE = ['waiting-budget'];
+// The replies that name a file: the budget stop names the change's settings file, where the owner raises the cap, and the lost stage
+// marker names the stage file whose first line is restored, also as the reason inside the keys that hold `{why}`.
+const NAMES_ITS_FILE = ['waiting-budget', 'blocked-why.marker-missing'];
+const WHY_NAMES_ITS_FILE = ['marker-missing'];
 const STAGE_SAMPLE = { en: 'Code review', 'pt-BR': 'Revisão de código' };
 const tokensOf = (template) => [...new Set([...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))];
 const codes = (lang, prefix) => Object.keys(MESSAGES[lang]).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
@@ -98,7 +100,7 @@ function renderings(lang) {
             : tokens.includes('gate') ? codes(lang, 'gate.')
               : tokens.includes('script') ? codes(lang, 'script.') : [null];
     const slot = ['why', 'what', 'driver', 'setting', 'gate', 'script'].find((t) => tokens.includes(t));
-    for (const code of family) out.push({ key, text: render(lang, key, slot && code ? { ...base, [slot]: code } : base) });
+    for (const code of family) out.push({ key, code: slot === 'why' ? code : null, text: render(lang, key, slot && code ? { ...base, [slot]: code } : base) });
   }
   return out;
 }
@@ -111,16 +113,18 @@ test('change-loop replies: no internal term in either language', () => {
   const deliverSteps = [...read('deliver-check.mjs').matchAll(/\bstep\('([a-z][a-z-]*)'/g)].map((m) => m[1]);
   // One-word ids, steps and reason codes (review, retro, archived) are English words the owner uses and stay allowed.
   const refusedIds = [...new Set([...hyphenated(ids), ...hyphenated(deliverSteps), ...hyphenated(Object.keys(TEXT.en))])];
+  assert.ok(codes('en', 'blocked-why.').includes('marker-missing'), 'the lost marker is a blocked reason');
   const refusedWords = ['flow-check', 'deliver-check', 'conduct-check', 'change-loop', 'roadmap-loop', 'load_limit', 'devkit-core', 'devkit-openspec', 'devkit-lite', 'subagent', 'progressKey', 'reasonCode', 'onFail'];
   assert.ok(refusedIds.length > 20 && refusedIds.includes('code-quality-reviewer') && refusedIds.includes('stop-branch') && refusedIds.includes('no-progress'));
   assert.deepEqual(Object.keys(MESSAGES.en).sort(), Object.keys(MESSAGES['pt-BR']).sort(), 'the same keys in both languages');
   // Parameter texts the design table gives identically in both languages (a product name and a word that is the same).
   const EXEMPT_EQUAL = ['driver.compozy', 'setting.driver', 'roadmap-stayed', 'need.owner', 'running.stage', 'setting.budget'];
   for (const lang of ['en', 'pt-BR']) {
-    for (const { key, text } of renderings(lang)) {
+    for (const { key, code, text } of renderings(lang)) {
       assert.ok(typeof text === 'string' && text.length > 0 && !/undefined|NaN|\[object|\{\w+\}/.test(text), `${lang} ${key}: ${text}`);
       assert.ok(!text.includes('`'), `${lang} ${key} has a backtick: ${text}`);
-      if (!NAMES_ITS_FILE.includes(key)) assert.ok(!/[\w.-]+\.(md|json|mjs|js|ts|ya?ml)\b/.test(text), `${lang} ${key} names a file: ${text}`);
+      if (NAMES_ITS_FILE.includes(key) || WHY_NAMES_ITS_FILE.includes(code)) assert.ok(text.includes(SAMPLE.file), `${lang} ${key} does not name the file: ${text}`);
+      else assert.ok(!/[\w.-]+\.(md|json|mjs|js|ts|ya?ml)\b/.test(text), `${lang} ${key} names a file: ${text}`);
       assert.ok(!/\b[a-z][\w-]*=\S/i.test(text), `${lang} ${key} has a name=value shape: ${text}`);
       for (const name of [...refusedIds, ...refusedWords]) assert.ok(!wordRe(name).test(text), `${lang} ${key} holds ${name}: ${text}`);
       assert.ok(!/(^|\s)--[a-z]/i.test(text), `${lang} ${key} holds an option: ${text}`);

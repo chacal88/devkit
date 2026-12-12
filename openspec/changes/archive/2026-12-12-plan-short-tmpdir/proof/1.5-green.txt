@@ -1,0 +1,7 @@
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --test-name-pattern="^plan-short-tmpdir" plugins/openspec/hooks/deliver-check-records.test.mjs   (after the sentence)
+✔ plan-short-tmpdir AC-1 AC-2 T1 change-planner and its copies name a short TMPDIR and no change-id prefix (1.567833ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 10
+exit=0

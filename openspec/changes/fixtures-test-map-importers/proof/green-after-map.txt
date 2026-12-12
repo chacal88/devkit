@@ -1,0 +1,12 @@
+# node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-test-map-importers" plugins/openspec/hooks/guard.test.mjs
+# run with env TMPDIR=/var/tmp/d, fake git, after the map edit
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, guard.test.mjs and scripts/test-map.json edited
+✔ fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fixtures.mjs selects roadmap-board.test.mjs and roadmap-loop-conductor.test.mjs in the full and the direct tier (224.341375ms)
+✔ fixtures-test-map-importers AC-2 fixturesModules: every -fixtures.mjs name that is no shared helper is a module, and no other name is (0.4685ms)
+✔ fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with a key that misses a user names the key and the test, and a key that lists more than its users passes (0.156375ms)
+✔ fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and may list more (53.156ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+suite: 1 files, 4 tests, 4 pass, 0 fail, 0.4s, concurrency 3
+# exit 0

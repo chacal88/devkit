@@ -1,0 +1,10 @@
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --test-name-pattern="^plan-short-tmpdir" plugins/openspec/hooks/deliver-check-records.test.mjs   (with a /var/tmp/devkit-mutation line appended to each of the three copies)
+  +   '.compozy/agents/change-planner/AGENT.md holds /var/tmp/devkit-'
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md holds /var/tmp/devkit-',
+  +   'plugins/core/agents/change-planner.md holds /var/tmp/devkit-',
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 10
+ℹ fail 1
+ℹ pass 0
+ℹ tests 1
+✖ plan-short-tmpdir AC-1 AC-2 T1 change-planner and its copies name a short TMPDIR and no change-id prefix (1.878917ms)
+exit=1

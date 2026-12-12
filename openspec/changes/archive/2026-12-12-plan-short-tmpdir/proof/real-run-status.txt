@@ -1,0 +1,3 @@
+ M openspec/changes/label-kinds/.openspec.yaml
+?? openspec/changes/label-kinds/proposal.md
+?? openspec/changes/label-kinds/tasks.md

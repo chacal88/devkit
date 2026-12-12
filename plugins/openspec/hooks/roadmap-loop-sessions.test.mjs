@@ -714,6 +714,58 @@ test('sessions T-18 wakeDue: an archived item, a lost session and an item with n
   assert.deepEqual(WOKEN(ordRun({ items: { a: ITEM({ session: null }) } })), []);
 });
 
+// The wake-up bound. `BOUND` is a literal, not the module's constant, so these tests fail for the behaviour and not for a missing export.
+const BOUND = 30 * 60_000;
+
+// Invariant (AC-2): under 30 minutes a recorded wake-up is not repeated for the same state. Layer: `wakeDue`. Suite: this file.
+test('sessions T-43 wake bound: wakeDue gives nothing for the same key under 30 minutes old', () => {
+  const key = `local_a|free@${minutes(-20)}`;
+  for (const at of [new Date(NOW - BOUND + 1000).toISOString(), minutes(-1)]) assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at, key } } })), [], at);
+});
+
+// Invariant (AC-1): at and past 30 minutes the same state is woken again. Layer: `wakeDue`. Suite: this file.
+test('sessions T-43 wake bound: wakeDue gives the same key again at 30 minutes old and after', () => {
+  const key = `local_a|free@${minutes(-20)}`;
+  for (const at of [new Date(NOW - BOUND).toISOString(), minutes(-90)]) assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at, key } } })), [{ id: 'a', key }], at);
+});
+
+// Invariant (AC-1): a record whose time cannot be read counts as past the bound. Layer: `wakeDue`. Suite: this file.
+test('sessions T-43 wake bound: wakeDue counts a recorded time that does not parse as past the bound', () => {
+  const key = `local_a|free@${minutes(-20)}`;
+  for (const at of ['not-a-time', '']) assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at, key } } })), [{ id: 'a', key }], JSON.stringify(at));
+});
+
+// Invariant (AC-3): a changed state wakes at once, whatever the record's age. Layer: `wakeDue`. Suite: this file.
+test('sessions T-43 wake bound: wakeDue gives a new key at once, from a fresh record or an old one', () => {
+  const key = `local_a|free@${minutes(-20)}`;
+  for (const at of [minutes(-1), minutes(-90)]) assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at, key: 'other' } } })), [{ id: 'a', key }], at);
+});
+
+// Invariant (AC-4): an item no longer due is never woken again. Layer: `wakeDue`. Suite: this file.
+test('sessions T-43 wake bound: wakeDue gives no wake to an item no longer due, however old or unreadable its record', () => {
+  const free = `local_a|free@${minutes(-20)}`;
+  const github = hold('github', { recheckAt: minutes(30) });
+  const blocked = hold('blocked');
+  const variants = [
+    ['a live claim', { claims: { a: { session: 'other', at: minutes(-1), heartbeat: minutes(-1) } } }],
+    ['a github hold not due', { holds: { a: github } }, `local_a|github@${github.at}`],
+    ['a blocked hold', { holds: { a: blocked } }, `local_a|blocked@${blocked.at}`],
+    ['no order', { orders: {} }],
+    ['a lost session', { items: { a: ITEM({ lost: minutes(-1) }) } }],
+    ['no session', { items: { a: ITEM({ session: null }) } }],
+    ['archived', {}, free, factsWith({ archived: new Set(['a']) })],
+    ['no longer queued', { queue: [] }],
+  ];
+  for (const [name, over, key = free, facts = factsWith()] of variants) {
+    for (const at of [minutes(-90), 'not-a-time']) assert.deepEqual(WOKEN(ordRun({ ...over, wakes: { a: { at, key } } }), facts), [], `${name}, at ${at}`);
+  }
+});
+
+// Invariant (AC-1): the bound is 30 minutes. Layer: `run-file.mjs`. Suite: this file.
+test('sessions T-43 wake bound: WAKE_REDO_MS is thirty minutes', () => {
+  assert.equal(RUN_FILE.WAKE_REDO_MS, 30 * 60_000);
+});
+
 // ---------------------------------------------------------------- conduct, lost and the shared sweep (D-6, D-7)
 
 const conduct = (root, { session = 'S1', roadmap = 'default', load } = {}) => cmd(root, ['conduct', '--roadmap', roadmap, '--session', session, ...FLAGS], load === undefined ? {} : { load });
@@ -909,6 +961,70 @@ test('sessions T-24 lost: a --change that is no change id is a usage error and w
   const before = rawOf(root);
   assert.equal(lost(root, '../x').code, 3);
   assert.equal(rawOf(root), before);
+});
+
+// The wake-up bound through `conduct`, which reads the real clock, so these records follow it.
+const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
+// Invariant (AC-2): under 30 minutes `conduct` prints no wake and leaves the record. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-43 wake bound: conduct prints no wake for the same key recorded under 30 minutes ago and leaves wakes.a as it was', () => {
+  const claimedAt = ago(40);
+  const key = `local_a|free@${claimedAt}`;
+  const record = { at: ago(29), key };
+  const root = itemsRoot(['a'], { orders: { a: ORDER({ claimedAt }) }, wakes: { a: record } });
+  assert.deepEqual(conducted(conduct(root)).actions, []);
+  assert.deepEqual(fileOf(root).wakes.a, record);
+});
+
+// Invariant (AC-1): at or past the bound `conduct` prints the wake again and records its time. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-43 wake bound: conduct prints the wake again for the same key recorded 30 minutes ago or more, rewrites wakes.a.at, and a next call prints none', () => {
+  const claimedAt = ago(40);
+  const key = `local_a|free@${claimedAt}`;
+  const record = { at: ago(31), key };
+  const root = itemsRoot(['a'], { orders: { a: ORDER({ claimedAt }) }, wakes: { a: record } });
+  assert.deepEqual(conducted(conduct(root)).actions, [{ kind: 'wake', change: 'a', to: 'local_a', message: messageOf('a'), summary: 'devkit: a may go on' }]);
+  const written = fileOf(root).wakes.a;
+  assert.equal(written.key, key);
+  assert.ok(Date.parse(written.at) > Date.parse(record.at), written.at);
+  assert.ok(Math.abs(Date.now() - Date.parse(written.at)) < 60_000, written.at);
+  assert.deepEqual(conducted(conduct(root)).actions, [], 'a next call gives none');
+  assert.deepEqual(fileOf(root).wakes.a, written);
+});
+
+// Invariant (AC-3): a changed state wakes at once through `conduct`. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-43 wake bound: conduct wakes a new key at once, from a record a minute old or ninety minutes old', () => {
+  for (const age of [1, 90]) {
+    const claimedAt = ago(40);
+    const key = `local_a|free@${claimedAt}`;
+    const root = itemsRoot(['a'], { orders: { a: ORDER({ claimedAt }) }, wakes: { a: { at: ago(age), key: 'k' } } });
+    assert.deepEqual(conducted(conduct(root)).actions.map((a) => [a.kind, a.change, a.to]), [['wake', 'a', 'local_a']], `${age} minutes`);
+    assert.equal(fileOf(root).wakes.a.key, key, `${age} minutes`);
+  }
+});
+
+// Invariant (AC-4): `conduct` never repeats a wake-up for an item no longer due. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-43 wake bound: conduct prints no wake for an item with a live claim, a hold not ready, no order, a lost session or an archived change, however old its record', () => {
+  const claimedAt = ago(40);
+  const free = `local_a|free@${claimedAt}`;
+  // One root per variant: the ordered and once claimed item `a`, with a 90-minute-old record of `key`.
+  const check = (name, { ids = ['a'], key = free, over = {}, arrange = () => {} } = {}) => {
+    const record = { at: ago(90), key };
+    const root = itemsRoot(ids, { orders: { a: ORDER({ claimedAt }) }, wakes: { a: record }, ...over });
+    arrange(root);
+    const { actions } = conducted(conduct(root));
+    assert.deepEqual(actions.filter((a) => a.kind === 'wake' && a.change === 'a'), [], name);
+    assert.deepEqual(fileOf(root).wakes.a, record, name);
+    return { root, actions: actions.map((a) => [a.kind, a.change]) };
+  };
+
+  check('a live claim', { over: { claims: { a: fresh('local_a') } } });
+
+  const blocked = hold('blocked');
+  const held = check('a hold not ready', { key: `local_a|blocked@${blocked.at}`, over: { holds: { a: blocked } } });
+  assert.equal(fileOf(held.root).holds.a.kind, 'blocked', 'the sweep kept the hold');
+
+  assert.deepEqual(check('no order', { over: { orders: {} } }).actions, [['order', 'a']], 'no order');
+  assert.deepEqual(check('a lost session', { over: { items: { a: ITEM({ session: 'local_a', lost: ago(5) }) } } }).actions, [], 'a lost session');
+  assert.deepEqual(check('archived', { ids: ['a', 'b'], arrange: (root) => archive(root, 'a') }).actions, [['order', 'b']], 'archived');
 });
 
 // Invariant (AC-5): a conduct call acts on its own roadmap's run file. Layer: `conductCmd`. Suite: this file.

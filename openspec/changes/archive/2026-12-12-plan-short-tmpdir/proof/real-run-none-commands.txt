@@ -1,0 +1,3 @@
+19:- [ ] 1.1 Write `src/label.test.mjs` with `node:test` and `node:assert/strict`, importing `label` from `./label.mjs`, with the two tests of the test table (`label gives P for a published item`, `label still gives D for a draft`); verify the red half: `node --test src/label.test.mjs` exits non-zero, and its output reports the published test failing and the draft test passing.
+20:- [ ] 1.2 In `src/label.mjs`, make `label` return `P` for `'published'`, keeping `D` for `'draft'` and `?` for any other kind, with no change to its export or signature; verify `node --test src/label.test.mjs` exits 0 with both tests passing.
+22:- [ ] 1.9 Gate: `node --test` exits 0; covers AC-1 (published and draft variants).

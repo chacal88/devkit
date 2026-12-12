@@ -1,0 +1,108 @@
+head: 69f66bc1258e6c92d85e1e6b127d7dd20327a6bf
+$ git grep -n scripts/test-map.json -- plugins/openspec/hooks/*.test.mjs
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:540:// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:562:// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:573:// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:589:// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:617:// Layer: change-loop.mjs#closeRequirementsHeader, pure. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:641:// Layer: change-loop.mjs#recordAnswer and USAGE through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:659:// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:686:// Layer: change-loop.mjs#recordAnswer through main, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:702:// Layer: change-loop.mjs#recordAnswer called directly, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:722:// Layer: change-loop.mjs#recordAnswer called directly, on the fake git. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+plugins/openspec/hooks/git-fake.test.mjs:1378:  w.write('$R/scripts/test-map.json', '{"files":{}}\n');
+plugins/openspec/hooks/git-fake.test.mjs:1383:  w.git(['-C', '$R', 'show', 'refs/remotes/origin/main:scripts/test-map.json']);
+plugins/openspec/hooks/git-fake.test.mjs:1929:    'scripts/test-map.json': JSON.stringify({
+plugins/openspec/hooks/git-seam.test.mjs:505:// Layer: the data of scripts/test-map.json (its `files` key). Suite: this file.
+plugins/openspec/hooks/guard.test.mjs:2527:test('conductor AC-22 live-check: every file of this repository\'s delivery.live command exists and is mapped in scripts/test-map.json', () => {
+plugins/openspec/hooks/guard.test.mjs:2539:  assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
+plugins/openspec/hooks/guard.test.mjs:2543:// Layer: scripts/test-map.json `files`, against the import specifiers of the test files. Suite: guard.
+plugins/openspec/hooks/guard.test.mjs:2638:test('split-parts-guard-reach AC-1 the map key of scripts/test-map.json lists guard.test.mjs, which is no slow test', () => {
+plugins/openspec/hooks/guard.test.mjs:2641:  assert.ok(map.files['scripts/test-map.json'].includes(guard), 'the key lists guard.test.mjs');
+plugins/openspec/hooks/release-note.test.mjs:665:// entry of deliver-check.mjs in scripts/test-map.json. R1 to R3 fail on the one-sided mask (their positive case); R4 to R7 and F1 to F4
+plugins/openspec/hooks/test-map-documents.test.mjs:2:// test-map-documents: every document under docs/ that a test reads is an exact key of `files` in scripts/test-map.json listing a suite test, or an entry of EXCLUDED w
+plugins/openspec/hooks/test-map-documents.test.mjs:4:// Layer: the data of scripts/test-map.json (its `files` and `slow` keys), read against the test files and the documents on disk. Suite: this file, in a process of its
+plugins/openspec/hooks/test-map-documents.test.mjs:221:  assert.ok(read.map, `scripts/test-map.json: ${read.error}`);
+plugins/openspec/hooks/test-map-documents.test.mjs:229:    `unkeyed: ${describe(unkeyed)}; stale: ${describe(stale)}: add an exact key to scripts/test-map.json listing the fast tests that read the document, else an EXCLU
+plugins/openspec/hooks/test-map-skills.test.mjs:2:// test-map-skills: every SKILL.md under plugins/ is an exact key of `files` in scripts/test-map.json, listing at least one suite test.
+plugins/openspec/hooks/test-map-skills.test.mjs:4:// Layer: the data of scripts/test-map.json (its `files` key), read against the skill files on disk. Suite: this file, in a process of its own.
+plugins/openspec/hooks/test-map-skills.test.mjs:56:  assert.ok(read.map, `scripts/test-map.json: ${read.error}`);
+plugins/openspec/hooks/test-map-skills.test.mjs:85:    `${refused.map(({ path, why }) => `${path} (${why})`).join('; ')}: add an exact key to scripts/test-map.json listing the tests that read the file, else ${THIS_FILE}`
+plugins/openspec/hooks/test-suite.test.mjs:942:  files['scripts/test-map.json'] = JSON.stringify({ slow: [], shared: {}, files: { [NEST_MOD]: [NEST], [A_MOD]: [A], [FILL_MOD]: fillers, [CHECK]: [A] } });
+plugins/openspec/hooks/test-suite.test.mjs:1027:const noCover = (...paths) => `no entry of scripts/test-map.json covers ${paths.join(', ')}`;
+plugins/openspec/hooks/test-suite.test.mjs:1427:  assert.match(read({ 'scripts/test-map.json': '' }).error, /^not JSON: /);
+plugins/openspec/hooks/test-suite.test.mjs:1428:  assert.match(read({ 'scripts/test-map.json': '{' }).error, /^not JSON: /);
+plugins/openspec/hooks/test-suite.test.mjs:1429:  assert.deepEqual(read({ 'scripts/test-map.json': JSON.stringify(goodMap()) }), { map: goodMap() });
+plugins/openspec/hooks/test-suite.test.mjs:1462:// Layer: the data of scripts/test-map.json. Suite: test-suite (train-head-selection-nits T-2).
+plugins/openspec/hooks/test-suite.test.mjs:1472:// files key has an empty list. Layer: the data of scripts/test-map.json (design D-1 to D-4 of test-map-hub-links). Suite: test-suite.
+plugins/openspec/hooks/test-suite.test.mjs:1632:// not in it, and each hub keeps its own test files. Layer: the data of scripts/test-map.json. Suite: test-suite.
+plugins/openspec/hooks/test-suite.test.mjs:1774:  'scripts/test-map.json': JSON.stringify(map),
+plugins/openspec/hooks/test-suite.test.mjs:1806:  assert.deepEqual(selectedLines(out), ['selected the whole suite: no entry of scripts/test-map.json covers scripts/x.py']);
+plugins/openspec/hooks/test-suite.test.mjs:1889:  assert.ok(out.stderr.includes(`scripts/test-map.json: ${ghost}: names ${ghost}, which does not exist`), out.stderr);
+plugins/openspec/hooks/test-suite.test.mjs:1900:  assert.ok(out.stderr.includes('scripts/test-map.json: cannot read: ENOENT'), out.stderr);
+plugins/openspec/hooks/test-suite.test.mjs:1903:  const broken = tree(eFiles(undefined, { 'scripts/test-map.json': '{' }));
+plugins/openspec/hooks/test-suite.test.mjs:1924:  const root = tree(eFiles(undefined, { 'scripts/test-map.json': '{' }), { link: false });
+plugins/openspec/hooks/test-suite.test.mjs:1975:  assert.deepEqual(selectedLines(whole), [`selected the whole suite: no entry of scripts/test-map.json covers ${HOOKS}/stray.tmp`]);
+plugins/openspec/hooks/test-suite.test.mjs:1983:  assert.ok(refused.stderr.includes(`scripts/test-map.json: ${HOOKS}/orphan.mjs: ${NOT_COVERED}`), refused.stderr);
+plugins/openspec/hooks/test-suite.test.mjs:2051:  assert.ok(claude[selective].includes('scripts/test-map.json'), 'the selective row does not name the map');
+plugins/openspec/hooks/test-suite.test.mjs:2052:  assert.ok(claude.some((l, i) => i > selective && l.startsWith('- ') && l.includes('scripts/test-map.json')), 'CLAUDE.md has no working rule on the map upkeep');
+plugins/openspec/hooks/test-suite.test.mjs:2055:  assert.ok(contributing.includes('scripts/test-map.json'), 'CONTRIBUTING.md does not name scripts/test-map.json');
+plugins/openspec/hooks/test-suite.test.mjs:2373:// the whole suite. Layer: the data of scripts/test-map.json. Suite: test-suite.
+plugins/openspec/hooks/test-suite.test.mjs:2521:// Layer: the data of scripts/test-map.json. Suite: test-suite.
+plugins/openspec/hooks/test-suite.test.mjs:2592:// scripts/test-map.json, read through the pure functions selectTests and sharedUses of scripts/test-suite.mjs. Suite: test-suite.
+plugins/openspec/hooks/test-suite.test.mjs:2764:// none. Layer: the data of scripts/test-map.json, read through the pure selectTests and sharedUses of scripts/test-suite.mjs.
+plugins/openspec/hooks/test-suite.test.mjs:3100:const DP_MAP = 'scripts/test-map.json';
+plugins/openspec/hooks/test-suite.test.mjs:3183:const entryLine = (path, key = path) => `deleted ${path}: the entry ${key} of scripts/test-map.json at origin/main`;
+plugins/openspec/hooks/test-suite.test.mjs:3237:  assert.deepEqual(selectedLines(out), ['selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and no entry or test at origin/main na
+plugins/openspec/hooks/test-suite.test.mjs:3250:  const head = 'selected the whole suite: no entry of scripts/test-map.json covers scripts/gone.py (deleted, and git failed searching origin/main for scripts/gone.py: ';
+# exit 0
+
+$ git grep -n test-map-documents.test.mjs\|test-map-skills.test.mjs -- plugins/openspec/hooks/*.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs:1:// node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs:19:const THIS_FILE = 'plugins/openspec/hooks/test-map-documents.test.mjs';
+plugins/openspec/hooks/test-map-skills.test.mjs:1:// node scripts/test-suite.mjs plugins/openspec/hooks/test-map-skills.test.mjs
+plugins/openspec/hooks/test-map-skills.test.mjs:17:const THIS_FILE = 'plugins/openspec/hooks/test-map-skills.test.mjs';
+# exit 0
+
+$ git grep -n guard.test\|'guard' -- plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/git-seam.test.mjs plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/test-map-skills.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs:179:    'change-loop', 'compozy-driver', 'deliver-check', 'delivery-models', 'delivery-train', 'flow-check', 'guard', 'jira-task', 'merge-setup',
+plugins/openspec/hooks/test-suite.test.mjs:577:const GUARD = 'guard' + '\\.test\\.mjs';
+plugins/openspec/hooks/test-suite.test.mjs:1530:    'openspec/roadmap.md': ['guard', 'change-loop-remote-state-budget'],
+plugins/openspec/hooks/test-suite.test.mjs:1532:      'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary',
+plugins/openspec/hooks/test-suite.test.mjs:1536:    'CHANGELOG.md': ['guard'],
+plugins/openspec/hooks/test-suite.test.mjs:1537:    'CONTRIBUTING.md': ['guard', 'test-suite'],
+plugins/openspec/hooks/test-suite.test.mjs:1538:    'README.md': ['guard', 'test-suite'],
+plugins/openspec/hooks/test-suite.test.mjs:1539:    'docs/openspec-flow.md': ['guard', 'review-round', 'status-line'],
+plugins/openspec/hooks/test-suite.test.mjs:1540:    'docs/catalog.md': ['guard'],
+plugins/openspec/hooks/test-suite.test.mjs:1541:    '.claude-plugin/marketplace.json': ['guard', 'project-settings'],
+plugins/openspec/hooks/test-suite.test.mjs:1570:    'delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-boarding', 'delivery-train-depart'
+plugins/openspec/hooks/test-suite.test.mjs:1583:    'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next',
+plugins/openspec/hooks/test-suite.test.mjs:1650:    'flow-check', 'guard', 'merge-setup', 'project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start',
+plugins/openspec/hooks/test-suite.test.mjs:1668:  'plugins/openspec/hooks/guard.mjs': ['guard'],
+plugins/openspec/hooks/test-suite.test.mjs:2378:  'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
+plugins/openspec/hooks/test-suite.test.mjs:2388:  for (const name of ['change-loop-remote-state-budget', 'guard']) {
+plugins/openspec/hooks/test-suite.test.mjs:2548:  'guard.mjs': ['git-seam', 'guard', 'stage-models-spend', 'train-head-gate', 'roadmap-named', 'roadmap-named-readers'],
+# exit 0
+
+$ git grep -n split-parts-guard-reach AC- -- plugins scripts
+plugins/openspec/hooks/guard.test.mjs:2542:// Invariant: the map key of each fixtures module of the split families, the change-loop-<family>-fixtures.mjs files on disk, lists exactly the test files of plugins/openspec/ho
+plugins/openspec/hooks/guard.test.mjs:2585:// Invariant: every part of the split families (change-loop-<family>(-<topic>)?.test.mjs, the families from the fixtures modules on disk) that reads a live document (openspec/ro
+plugins/openspec/hooks/guard.test.mjs:2636:// Invariant: each derivation of the split guards finds what it names and nothing else (split-parts-guard-reach AC-1 to AC-4).
+plugins/openspec/hooks/guard.test.mjs:2638:test('split-parts-guard-reach AC-1 the map key of scripts/test-map.json lists guard.test.mjs, which is no slow test', () => {
+plugins/openspec/hooks/guard.test.mjs:2645:test('split-parts-guard-reach AC-2 splitFamilies: a change-loop-<family>-fixtures.mjs name is a family, and no other name is', () => {
+plugins/openspec/hooks/guard.test.mjs:2653:test('split-parts-guard-reach AC-2 a family module with no map key, or with a key that lists a test that does not import it, is a problem, and its exact key is none', () => {
+plugins/openspec/hooks/guard.test.mjs:2667:test('split-parts-guard-reach AC-3 importedPaths: a from clause in either quote, on one line or after a multi-line list, names the module, and a mismatched quote or a package na
+plugins/openspec/hooks/guard.test.mjs:2677:test('split-parts-guard-reach AC-3 importedPaths: a bare import in either quote names the module, and the same path in a plain string does not', () => {
+plugins/openspec/hooks/guard.test.mjs:2685:test('split-parts-guard-reach AC-3 importedPaths: an import() in either quote names the module, and a call of another function does not', () => {
+plugins/openspec/hooks/guard.test.mjs:2693:test('split-parts-guard-reach AC-3 importedPaths: a ../ specifier resolves against the folder of the test, and one that resolves elsewhere does not name the module', () => {
+plugins/openspec/hooks/guard.test.mjs:2700:test('split-parts-guard-reach AC-4 splitParts: a part is a family\'s name alone or with a topic, and no other file is', () => {
+plugins/openspec/hooks/guard.test.mjs:2712:test('split-parts-guard-reach AC-4 rootConstants: a constant joined three folders up is a root, and one joined fewer folders up or on another folder is not', () => {
+plugins/openspec/hooks/guard.test.mjs:2719:test('split-parts-guard-reach AC-4 rootConstants: a constant made from a new URL three folders up is a root, and one two folders up is not', () => {
+plugins/openspec/hooks/guard.test.mjs:2725:test('split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not', () => {
+plugins/openspec/hooks/guard.test.mjs:2735:test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not', () => {
+plugins/openspec/hooks/guard.test.mjs:2745:test('split-parts-guard-reach AC-4 readsLiveDocument: a join on a root naming a live document as segments or as one slash path is a live read, and a join on a temporary project 
+plugins/openspec/hooks/guard.test.mjs:2761:test('split-parts-guard-reach AC-4 readsLiveDocument: a reader called with a live document as segments or as one slash path is a live read, and a call of a non-reader is not', (
+plugins/openspec/hooks/guard.test.mjs:2774:test('split-parts-guard-reach AC-4 readsLiveDocument: an object key, a source string, another document and a longer name are no live read', () => {
+plugins/openspec/hooks/guard.test.mjs:2794:test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in the part or in a fixtures module it imports, directly or through another, counts, and one declared
+# exit 0
+

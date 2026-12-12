@@ -1,0 +1,32 @@
+# git diff --name-status origin/main, at 4cbd7b08856d95591c0cbe5aaebdc91fcf94ccb3
+A	openspec/changes/rewrite-citations-wrapped-adr/.openspec.yaml
+A	openspec/changes/rewrite-citations-wrapped-adr/approval.md
+A	openspec/changes/rewrite-citations-wrapped-adr/proof/green-two-files-real.txt
+A	openspec/changes/rewrite-citations-wrapped-adr/proof/green-two-files.txt
+A	openspec/changes/rewrite-citations-wrapped-adr/proof/red-new-tests.txt
+A	openspec/changes/rewrite-citations-wrapped-adr/proposal.md
+A	openspec/changes/rewrite-citations-wrapped-adr/release.md
+A	openspec/changes/rewrite-citations-wrapped-adr/requirements.md
+A	openspec/changes/rewrite-citations-wrapped-adr/specs/change-delivery/spec.md
+A	openspec/changes/rewrite-citations-wrapped-adr/tasks.md
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+M	plugins/openspec/hooks/release-merge.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+# git grep -nE '[A-Za-z0-9]ADR \[' -- . ':(exclude)openspec/changes' ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*-fixtures.*' ':(exclude,glob)**/test/**' ':(exclude,glob)**/tests/**'
+# exit 1 (1: nothing printed)
+# after the merge of task 1.13 (origin/main had nothing new): git diff --name-status origin/main outside openspec/changes, at fb70999cefeefa70eb8423f59b575a870c159582
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+M	plugins/openspec/hooks/release-merge.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+# the git grep of the glued citation again
+# exit 1 (1: nothing printed)
+# after the merge of 2.7 (719ab3d5): git diff --name-status origin/main outside openspec/changes, at 503fac141d25c03d538f2e95930c5264beea226c
+M	plugins/openspec/hooks/deliver-check.mjs
+M	plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+M	plugins/openspec/hooks/release-merge.mjs
+M	plugins/openspec/hooks/release-note.test.mjs
+M	plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+# the git grep of the glued citation
+# exit 1 (1: nothing printed)

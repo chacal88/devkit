@@ -2576,11 +2576,22 @@ export function adrFileRe(name, path = '') {
   return new RegExp(`${inAdrFolder ? `(?:${folder}|(?<![A-Za-z0-9_/-]))` : folder}${esc(name)}\\.md(?![A-Za-z0-9_-])`, 'g');
 }
 
-// The number form of a citation of the record numbered `number`: the global RegExp of `ADR <number>` not preceded by a letter or a digit
-// and not followed by a digit (`ADR 0034`, not `xADR 0034` or `ADR 00345`). The one builder of maskCitations, sharedNumberMatch and
-// release-merge's givenBackBySpan.
+// The opening of a citation, as the source of a RegExp, in two parts: the word, not preceded by a letter or a digit, and the separator
+// (group 1) before what it cites, which is one space or a wrap: a line break with the next line's indentation and, at most, one comment or
+// quote prefix (`//`, `#`, `*`, `>`). A blank line is no separator. Read by the two builders below and by nothing else.
+const ADR_WORD = '(?<![A-Za-z0-9])ADR( |[ \\t]*\\r?\\n[ \\t]*(?:(?://|#|\\*|>)[ \\t]*)?)';
+
+// The number form of a citation of the record numbered `number`, on one line or wrapped: the global RegExp of ADR_WORD (group 1 the
+// separator) and the number, not followed by a digit (`ADR 0034`, not `xADR 0034` or `ADR 00345`). The one builder of maskCitations,
+// sharedNumberMatch and release-merge's givenBackBySpan.
 export function adrNumberRe(number) {
-  return new RegExp(`(?<![A-Za-z0-9])ADR ${esc(number)}(?![0-9])`, 'g');
+  return new RegExp(`${ADR_WORD}${esc(number)}(?![0-9])`, 'g');
+}
+
+// The unnumbered form of a citation, on one line or wrapped: the global RegExp of ADR_WORD (group 1 the separator) and the bracketed slug
+// (group 2), of the record `slug` alone or, with none, of any slug.
+export function adrCitationRe(slug = null) {
+  return new RegExp(`${ADR_WORD}\\[(${slug === null ? '[A-Za-z0-9][A-Za-z0-9._-]*' : esc(slug)})\\]`, 'g');
 }
 
 // The number of the ADR `slug` in the folders of ADR_DIRS at `rev`, or null.
@@ -2593,9 +2604,10 @@ export function landedNumber(reader, rev, slug) {
 }
 
 // The two citation forms of the ADR `slug` once it is numbered `number`, in the text of the file `path` (D-4, D-19): `ADR [<slug>]` becomes
-// `ADR <number>`, and `<slug>.md` becomes `<number>-<slug>.md` only where it names a file of an ADR folder (adrFileRe).
+// `ADR <number>`, and `<slug>.md` becomes `<number>-<slug>.md` only where it names a file of an ADR folder (adrFileRe). The first form is
+// also read where the line wraps between the word and the bracket (adrCitationRe); the break, the indentation and the prefix stay.
 export function rewriteCitations(text, slug, number, path = '') {
-  return text.split(`ADR [${slug}]`).join(`ADR ${number}`)
+  return text.replace(adrCitationRe(slug), (_, sep) => `ADR${sep}${number}`)
     .replace(adrFileRe(slug, path), (_, dir = '') => `${dir}${number}-${slug}.md`);
 }
 
@@ -2666,11 +2678,12 @@ export function maskCitations(text, path, adrs, change = null) {
 }
 
 // The loop of maskCitations with no scope check, for a caller that has settled the scope itself (the plan digest, whose files are the
-// change's own): `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to `<slug>.md`.
+// change's own): `ADR <NNNN>` back to `ADR [<slug>]` and, where adrFileRe matches, `<NNNN>-<slug>.md` back to `<slug>.md`. A number
+// wrapped onto the next line is given back too, with its break, indentation and prefix as written.
 export function maskNumbers(text, path, numbers) {
   let out = text;
   for (const { number, slug } of numbers) {
-    out = out.replace(adrNumberRe(number), `ADR [${slug}]`);
+    out = out.replace(adrNumberRe(number), (_, sep) => `ADR${sep}[${slug}]`);
     out = out.replace(adrFileRe(`${number}-${slug}`, path), (_, dir = '') => `${dir}${slug}.md`);
   }
   return out;
@@ -2741,16 +2754,18 @@ export function citationLinesNumbered(beforeText, afterText, path, records, chan
   if (was.length !== now.length) return false;
   const adrLine = new RegExp(ADR_LINES.source);
   const through = (rs, row) => rs.reduce((acc, r) => rewriteCitations(acc, r.slug, r.number, path), row);
+  // A citation may open on the line before, which the rewrite keeps as written: a line is rewritten together with it and read back alone.
+  const inContext = (rs, prev, row) => (prev === undefined ? through(rs, row) : through(rs, `${prev}\n${row}`).split('\n').pop());
   let earlier = null;
   return was.every((line, i) => {
     if (line === now[i]) return true;
     if (own !== null && adrLine.test(line)) return false;
-    const byRecords = through(records, line);
+    const byRecords = inContext(records, was[i - 1], line);
     if (now[i] === byRecords) return true;
     if (own !== null) return false;
     earlier ??= typeof landed === 'function' ? landed() : landed;
-    const chosen = earlier.filter((r) => rewriteCitations(now[i], r.slug, r.number, path) === now[i]);
-    return now[i] === through(chosen, byRecords);
+    const chosen = earlier.filter((r) => inContext([r], now[i - 1], now[i]) === now[i]);
+    return now[i] === inContext(chosen, was[i - 1], byRecords);
   });
 }
 
@@ -2805,10 +2820,10 @@ function sharedNumberMatch(raw, path, map, nowText) {
   const alts = [];
   let text = raw;
   for (const [number, slugs] of shared) {
-    text = text.replace(adrNumberRe(number), () => `\u0001${alts.push(slugs) - 1}\u0001`);
+    text = text.replace(adrNumberRe(number), (_, sep) => `ADR${sep}\u0001${alts.push(slugs) - 1}\u0001`);
   }
   const parts = maskRelease(text, path, map).split(/\u0001(\d+)\u0001/);
-  const pattern = parts.map((p, i) => (i % 2 ? `ADR \\[(?:${alts[Number(p)].map(esc).join('|')})\\]` : esc(p))).join('');
+  const pattern = parts.map((p, i) => (i % 2 ? `\\[(?:${alts[Number(p)].map(esc).join('|')})\\]` : esc(p))).join('');
   return new RegExp(`^${pattern}$`).test(nowText);
 }
 
@@ -2862,10 +2877,15 @@ function linesOf(read, packPaths, file) {
   return out;
 }
 
-// Whether `ADR [<slug>]` remains in a file that holds citations (CITATION_PATHSPEC) at `rev`.
+// Whether `ADR [<slug>]`, on one line or wrapped between the word and the bracket, remains in a file that holds citations
+// (CITATION_PATHSPEC) at `rev`. `git grep` reads one line at a time, so it lists the files holding the bracketed slug and their text is
+// then tested.
 function citedAt(root, rev, slug) {
-  const r = spawnGit(['-C', root, 'grep', '-I', '-q', '-F', '-e', `ADR [${slug}]`, rev, '--', ...CITATION_PATHSPEC], { stdio: 'ignore' });
-  return r.status === 0;
+  const hits = spawnGit(['-C', root, 'grep', '-I', '-l', '-z', '-F', '-e', `[${slug}]`, rev, '--', ...CITATION_PATHSPEC], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
+  if (hits.status !== 0) return false;
+  const reader = repoReader(root);
+  return hits.stdout.split('\0').filter(Boolean)
+    .some((hit) => adrCitationRe(slug).test(reader.file(rev, hit.slice(rev.length + 1)) ?? ''));
 }
 
 // The head's value of an ADR the note numbers: 'unnumbered', `numbered:<path>`, or a description that is neither (D-3).
@@ -2930,20 +2950,22 @@ export function stepRecord(root, { head, tip, id }) {
   return { commit: recorded[0].commit, lines, adrs, citations };
 }
 
-// The added lines of a `-U0` patch, without their `+`: only lines inside a hunk, so the `+++` header is never one of them.
+// The added lines of a `-U0` patch, without their `+`: only lines inside a hunk, so the `+++` header is never one of them. Each hunk
+// header gives an empty line, so no citation is read as wrapped across two hunks.
 function addedLinesOf(patch) {
   const added = [];
   let inHunk = false;
   for (const line of patch.split('\n')) {
     if (line.startsWith('diff --git ')) inHunk = false;
-    else if (line.startsWith('@@')) inHunk = true;
+    else if (line.startsWith('@@')) { inHunk = true; added.push(''); }
     else if (inHunk && line.startsWith('+')) added.push(line.slice(1));
   }
   return added;
 }
 
 // The `ADR [<x>]` citations on the added lines of each changed file that holds citations (holdsCitations) and in the note's changelog title
-// and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`: { cited, unlanded }; a citation is unlanded when no
+// and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`, on one line or wrapped between the word and the
+// bracket: { cited, unlanded }; a citation is unlanded when no
 // `<dir>/<NNNN>-<x>.md` is on `tip`. The lines are read with flags that keep a diff setting of the repository or the environment from hiding
 // one; a file whose head text holds a NUL byte is skipped; a `git diff` that fails is thrown as a ReleaseError.
 function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' }) {
@@ -2960,7 +2982,7 @@ function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' })
     .filter((path) => { const text = reader.file(head, path); return text !== null && !text.includes('\0'); })
     .map((path) => addedLinesOf(diff(['-U0', '--no-ext-diff', '--no-textconv', '--text', '--no-renames', mergeBase, head, '--', path])).join('\n'));
   const texts = [...added, noteText];
-  for (const text of texts) for (const m of text.matchAll(/ADR \[([A-Za-z0-9][A-Za-z0-9._-]*)\]/g)) if (!own.has(m[1]) && !cited.includes(m[1])) cited.push(m[1]);
+  for (const text of texts) for (const m of text.matchAll(adrCitationRe())) if (!own.has(m[2]) && !cited.includes(m[2])) cited.push(m[2]);
   const landed = (slug) => ADR_DIRS.some((dir) => reader.dir(tip, dir).some((n) => new RegExp(`^\\d{4}-${esc(slug)}\\.md$`).test(n)));
   return { cited, unlanded: cited.filter((slug) => !landed(slug)) };
 }
@@ -3027,7 +3049,7 @@ export function releaseStateAt(root, { head: headRev, tip, base, note, file, adr
   const reassign = kind === 'unassigned' ? keys.filter((k) => recorded(k) && !eq(head, before, k)) : [];
   const current = kind === 'assigned' && gitOk(root, ['merge-base', '--is-ancestor', tip, headRev]);
   let citations;
-  try { citations = citationsOf(root, reader, { mergeBase, head: headRev, tip, own: new Set(computed.adrs.map((a) => a.slug)), noteText: `${note.title ?? ''}\n${note.body ?? ''}` }); } catch (e) {
+  try { citations = citationsOf(root, reader, { mergeBase, head: headRev, tip, own: new Set(computed.adrs.map((a) => a.slug)), noteText: `${note.title ?? ''}\n\n${note.body ?? ''}` }); } catch (e) {
     if (e instanceof ReleaseError) return fail('release', e.message);
     throw e;
   }

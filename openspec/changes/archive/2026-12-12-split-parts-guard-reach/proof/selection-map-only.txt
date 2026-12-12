@@ -1,0 +1,9 @@
+# base map
+head: b296a5c7b2d64e684ade740027f2820c0a747407
+full: files plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/test-map-skills.test.mjs plugins/openspec/hooks/test-suite.test.mjs
+direct: files plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/test-map-skills.test.mjs plugins/openspec/hooks/test-suite.test.mjs
+
+# planned map
+head: f0533494bf99dac5a0d7577c851ec912c3d29ee3
+full: files plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/test-map-skills.test.mjs plugins/openspec/hooks/test-suite.test.mjs
+direct: files plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/test-map-skills.test.mjs plugins/openspec/hooks/test-suite.test.mjs

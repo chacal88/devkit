@@ -1,0 +1,9 @@
+# Verifier probe: anchors that proof/derivations.txt does not mutate. No test file was run.
+# Method: each pattern read from plugins/openspec/hooks/guard.test.mjs, one anchor changed in memory, its matches compared on the input strings of T-2 and T-4 to T-7.
+head: 8f4558183d66d596491a60a039a0c6c62c21ea37
+FAMILY_MODULE ^ -> (dropped) same result on every test input (not pinned)
+FAMILY_MODULE \.mjs -> .mjs same result on every test input (not pinned)
+FAMILY_MODULE mjs$ -> mjs differs (pinned)
+RELATIVE_SPECIFIER \bfrom -> from same result on every test input (not pinned)
+RELATIVE_SPECIFIER ^\s*import -> \s*import same result on every test input (not pinned)
+RELATIVE_SPECIFIER \bimport -> import same result on every test input (not pinned)

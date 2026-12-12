@@ -919,6 +919,7 @@ test('change-state AC-3 state: each blocked reason decide gives is the reason, w
     'pr-closed': run({ rep: { end: endOf('blocked', 'delivery', 'pr-closed', { number: 12 }) } }),
     'previous-script': run({ report: { ...reportOf(FLOWS.devkit, {}), script: 'previous', stages: [], previous: { finishedBy: 'ship-change' } } }),
     'not-opened': run({ rep: { next: nextOf(FLOWS.devkit, 'open', 'no-file', { file: '.openspec.yaml' }), stages: { open: { state: 'pending', reasonCode: 'no-file' } } } }),
+    'marker-missing': run({ rep: { end: endOf('blocked', 'requirements', 'marker-missing', { file: 'openspec/changes/feat/requirements.md' }) } }),
     'wrong-branch': build(rowOf('stop-branch')),
     'merge-setup': build(rowOf('stop-merge-setup')),
     'archive-failed': build(rowOf('stop-archive')),

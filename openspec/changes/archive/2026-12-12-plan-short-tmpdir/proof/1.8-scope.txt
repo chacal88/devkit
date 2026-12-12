@@ -1,0 +1,21 @@
+$ git diff --name-only origin/main
+.compozy/agents/change-planner/AGENT.md
+.compozy/kit-manifest.json
+openspec/changes/plan-short-tmpdir/.openspec.yaml
+openspec/changes/plan-short-tmpdir/requirements.md
+plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+plugins/core/agents/change-planner.md
+plugins/openspec/hooks/deliver-check-records.test.mjs
+$ git status --short
+ M .compozy/agents/change-planner/AGENT.md
+ M .compozy/kit-manifest.json
+ M openspec/changes/plan-short-tmpdir/requirements.md
+ M plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+ M plugins/core/agents/change-planner.md
+ M plugins/openspec/hooks/deliver-check-records.test.mjs
+?? openspec/changes/plan-short-tmpdir/approval.md
+?? openspec/changes/plan-short-tmpdir/proof/
+?? openspec/changes/plan-short-tmpdir/proposal.md
+?? openspec/changes/plan-short-tmpdir/release.md
+?? openspec/changes/plan-short-tmpdir/specs/
+?? openspec/changes/plan-short-tmpdir/tasks.md

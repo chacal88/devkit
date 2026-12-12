@@ -1,0 +1,27 @@
+head: 69f66bc1258e6c92d85e1e6b127d7dd20327a6bf
+$ git diff --name-only origin/main
+openspec/changes/split-parts-guard-reach/.openspec.yaml
+openspec/changes/split-parts-guard-reach/approval.md
+openspec/changes/split-parts-guard-reach/proof/before-counts.txt
+openspec/changes/split-parts-guard-reach/proof/red.txt
+openspec/changes/split-parts-guard-reach/proof/selection-map-only.txt
+openspec/changes/split-parts-guard-reach/proposal.md
+openspec/changes/split-parts-guard-reach/release.md
+openspec/changes/split-parts-guard-reach/requirements.md
+openspec/changes/split-parts-guard-reach/tasks.md
+plugins/openspec/hooks/guard.test.mjs
+scripts/test-map.json
+# exit 0
+
+$ git status --short
+ M plugins/openspec/hooks/guard.test.mjs
+ M scripts/test-map.json
+?? openspec/changes/split-parts-guard-reach/proof/after-counts.txt
+?? openspec/changes/split-parts-guard-reach/proof/derivations.txt
+?? openspec/changes/split-parts-guard-reach/proof/greps.txt
+?? openspec/changes/split-parts-guard-reach/proof/guards-by-name.txt
+?? openspec/changes/split-parts-guard-reach/proof/mutations.txt
+?? openspec/changes/split-parts-guard-reach/proof/new-family-on-disk.txt
+?? openspec/changes/split-parts-guard-reach/proof/scope.txt
+# exit 0
+
