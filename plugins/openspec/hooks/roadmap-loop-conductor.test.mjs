@@ -2452,6 +2452,30 @@ test('hold-since AC-1 tick: a load hold recorded again across ticks keeps its fi
   }
 });
 
+// Invariant (AC-1, joined with tick-skips-unreadable-line AC-1): the tick reads a line before it claims it, so an unreadable held line keeps its hold and
+// `since` as written, and a readable one is claimed with that time as its mark. Layer: `tick` through `#main`. Suite: roadmap-loop-conductor.
+const hsHeldLine = () => {
+  const root = openLines('x', 'a');
+  const before = hold('load', { since: HS_FIRST });
+  patchFile(root, 'default', (run) => ({ ...run, holds: { x: before } }));
+  return { root, before };
+};
+
+test('tick-join hold-since: a held line that cannot be read gets no claim and keeps its hold and since', () => {
+  const { root, before } = hsHeldLine();
+  const t = ticked(tick(root, 'T1', [], { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+  assert.equal(t.claim.change, 'a');
+  assert.deepEqual(fileOf(root).holds, { x: before });
+  assert.equal(Object.hasOwn(fileOf(root).claims, 'x'), false);
+});
+
+test('tick-join hold-since: the same held line, read, is claimed with the hold\'s since as its mark', () => {
+  const { root } = hsHeldLine();
+  assert.equal(ticked(tick(root, 'T1')).claim.change, 'x');
+  assert.deepEqual(fileOf(root).claims.x.held, { kind: 'load', since: HS_FIRST, after: null });
+  assert.equal(Object.hasOwn(fileOf(root).holds, 'x'), false);
+});
+
 // Invariant (design D-1): a claim the sweep drops takes its mark with it. Layer: `sweepRun`, then `helperEnd`. Suite: roadmap-loop-conductor.
 test('hold-since D-1 sweepRun: a stale claim goes with its mark, and the next record writes no since', () => {
   const r = run0({ claims: { a: { session: 's1', at: minutes(-600), heartbeat: minutes(-600), held: hsMark('load') } } });
