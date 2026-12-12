@@ -23,3 +23,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: merge-setup-release-note, round 2
+
+Path: agents · range `fd358cef43208f259078d53f5c1143aa355c18d0..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 8160cb6 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 8160cb6 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 8160cb6 |
+| test-coverage-reviewer | rejected | 0 | 1 | 1 | 0 | 8160cb6 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- test-coverage-reviewer — [important] plugins/openspec/hooks/deliver-check.mjs:3720 — [6] Nothing pins that the new assign-release line comes after the verify, review and fix-review rows (D-10): moved up to just after the `state.dirty` commit row, a noted change with the PR open at the local head and missing or stale evidence or reviews gets `assign-release` in place of `verify`, `review` or `fix-review`, and no test goes red by reading (T1 has items 1 to 4 met, T8 opens only a phase, ahead and uncommitted, T10 is held by `five.ahead` until the push); write in: T8 of deliver-check-merge-mode.test.mjs (node:test), with `over` add `withItem(2, 'open', { missing: ['code-quality-reviewer'] }, over)` expecting `review` and `withItem(4, 'open', { ids: ['AC-1'], missing: ['AC-1'] }, over)` expecting `verify`.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.
