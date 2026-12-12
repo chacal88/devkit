@@ -1,0 +1,170 @@
+# One mutation per derivation and regex anchor; each applied alone, then restored.
+# Command per case: node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
+# Tree: 69f66bc1 plus the uncommitted helpers and map line of step B. Expected: every case exits 1.
+
+## map: importer jira dropped from the remote fixtures key
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-loose-ends AC-3 fixtures keys
+# exit 1
+
+## delivery.live: the reader change-loop-compozy left out
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-loose-ends AC-4 live readers
+# exit 1
+
+## splitParts: no ^
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 splitParts
+# exit 1
+
+## splitParts: no $
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 splitParts
+# exit 1
+
+## splitParts: any character before test
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 splitParts
+# exit 1
+
+## splitParts: any character before mjs
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 splitParts
+# exit 1
+
+## splitParts: topic hyphen optional
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 splitParts
+# exit 1
+
+## splitParts: no group around the families
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 splitParts
+# exit 1
+
+## readerFunctions arrow: no \b before const
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readerFunctions arrow: no \b before join
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readerFunctions arrow: no \b after the root
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readerFunctions arrow: body may cross lines
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-loose-ends AC-4 live readers
+# exit 1
+
+## readerFunctions declaration: no \b before function
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readerFunctions declaration: no \b before join
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readerFunctions declaration: no \b after the root
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readerFunctions declaration: does not stop at the closing brace
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readerFunctions
+# exit 1
+
+## readsLiveDocument: no \b before join
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## readsLiveDocument: comma after the root optional
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## readsLiveDocument: no \b before the reader
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## readsLiveDocument: ( after the reader optional
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: no \1
+suite: 1 files, 18 tests, 14 pass, 4 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+✖ split-parts-guard-reach AC-4 liveReaders
+# exit 1
+
+## LIVE_ARGS: \1 any quote
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: no \2
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: \2 any quote
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: no \3
+suite: 1 files, 18 tests, 15 pass, 3 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+✖ split-parts-guard-reach AC-4 liveReaders
+# exit 1
+
+## LIVE_ARGS: \3 any quote
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: no \4
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: \4 any quote
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: no \5
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: \5 any quote
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## LIVE_ARGS: no / after docs/adr
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## escapeRegExp: returns its input
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-guard-reach AC-4 readsLiveDocument
+# exit 1
+
+## part file removed from its family: plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+suite: 1 files, 18 tests, 17 pass, 1 fail, concurrency 3
+✖ split-parts-loose-ends AC-3 fixtures keys
+# exit 1

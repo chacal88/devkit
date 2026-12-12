@@ -1,0 +1,5 @@
+# the named run
+$ node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
+head: 69f66bc1258e6c92d85e1e6b127d7dd20327a6bf
+suite: 1 files, 18 tests, 18 pass, 0 fail, 0.2s, concurrency 3
+# exit 0
