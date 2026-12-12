@@ -1,18 +1,24 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=695e38970a316dd6a15e78e7874030de12bd4d1a -->
-Commit: 695e38970a316dd6a15e78e7874030de12bd4d1a
+<!-- devkit-stage evidence result=passed attempt=2 commit=bc8369f6ac1262a2421a3ea7eaee145930e31344 -->
+Commit: bc8369f6ac1262a2421a3ea7eaee145930e31344
 # Evidence
 
 ## Verification
 
-The gate ran at `f34d9832` (the merge of origin/main `719ab3d5` into the branch). Between that commit and the verified one only
-`proof/own-files.txt` and `merge-check.json` were added, so the product code is the same. `merge-check.json` records `green` for the
-merge `f34d9832`. No test file or suite was run while this file was written; the real run below was.
+The gate ran at `25b1c480` (the review round 1 fixes). Between that commit and the verified one only `proof/own-files.txt` changed
+(`git diff 25b1c480 HEAD --stat`). origin/main is still `719ab3d5`, already merged into the branch; `merge-check.json` is unchanged
+and records `green` for the merge `f34d9832`. No test file or suite was run while this file was written.
+
+The product code is byte-identical to the one of the real run. `git diff f34d9832 HEAD --stat -- plugins` lists only three test files
+(`change-loop-compozy.test.mjs`, `flow-check.test.mjs`, `version-pin.test.mjs`); outside `openspec/` the only other file changed is
+`docs/openspec-flow.md`. So `proof/real-run.txt` (product code at `695e3897`) still stands for AC-1 to AC-4 and was not run again.
 
 ### Gates
 
 | Gate | Command | Result |
 |---|---|---|
-| own-files | `node scripts/test-suite.mjs --own-files` | pass: run with `--concurrency=3`, exit 0; `suite: 63 files, 4083 tests, 4083 pass, 0 fail, 1213.3s, concurrency 3`; its 63 `selected` lines are in `proof/own-files.txt`. This is the selection of the change's own files, not the whole suite |
+| own-files | `node scripts/test-suite.mjs --own-files` | pass: run with `--concurrency=3` at `25b1c480`, exit 0; `suite: 66 files, 4303 tests, 4303 pass, 0 fail, 1416.7s, concurrency 3`; its 66 `selected` lines are in `proof/own-files.txt`, which also records that another gate ran on the machine (load at end 7.03 7.26 6.85). This is the selection of the change's own files, not the whole suite |
+
+`python3 scripts/check.py` was also run at the verified commit: `all checks passed`.
 
 ### Acceptance criteria
 
@@ -29,8 +35,18 @@ worktree's `change-loop.mjs` and `flow-check.mjs`. Its full output is in `proof/
 
 Every case asked for was produced; none is left as "no proof".
 
+### Review round 1 fixes (tasks 2.1 to 2.3)
+
+- 2.1: `docs/openspec-flow.md` limits the previous-script sentence to a change with no `x-devkit-flow`, states the `marker-missing`
+  end of a pinned one and that `flow <id>` does not pin a previous-script change, and names `marker-missing` in the sentence on
+  `stages` being `null` (both sentences read; `check.py` passed, above).
+- 2.2: one new test in `version-pin.test.mjs`, `flow <id>` on an unpinned change with stage headers moves and pins it. Mutation M5
+  in `proof/mutations.txt` (the guard reduced to the unpinned side) turns it red: 75 tests, 74 pass, 1 fail.
+- 2.3: assertions added for the `null` `stages` and `stageResults` of the `state` entry (`change-loop-compozy.test.mjs`) and for the
+  empty `stages` list and `null` `next` of the report (`flow-check.test.mjs`).
+
 ### Tests first and mutations
 
-`proof/red.txt` (the new and changed tests before the product code), `proof/green.txt` (the touched files after it) and
-`proof/mutations.txt` (M1 to M4, one per new condition, each failing its test file) are the implementation's own runs, read and not
-run again here.
+`proof/red.txt` (the new and changed tests before the product code), `proof/green.txt` (the touched files after it, and the three
+touched test files and `check.py` after the review fixes: 235, 153 and 75 tests, 0 fail) and `proof/mutations.txt` (M1 to M5, each
+failing its test file) are the implementation's own runs, read and not run again here.
