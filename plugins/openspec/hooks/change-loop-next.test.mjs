@@ -1022,28 +1022,28 @@ test('change-loop brief: names the role, the change and the stage and holds no s
 // ---------------------------------------------------------------- reply (the endings the session decides)
 
 test('change-loop reply: renders a key in both languages and an unknown key exits 3', () => {
-  const en = main(['reply', 'waiting-merge', '--lang', 'en', '--param', 'id=add-csv-export', '--param', 'number=12'], { env: cleanEnv });
+  const en = main(['reply', 'waiting-merge', '--lang', 'en', '--param', 'id=add-csv-export', '--param', 'number=12'], { env: cleanEnv, cwd: tmpRoot() });
   assert.deepEqual([en.code, en.stdout], [0, 'Pull request #12 of add-csv-export is ready: in this project, merging it is up to you.\n']);
-  const pt = main(['reply', 'blocked', '--lang', 'pt-BR', '--param', 'id=x', '--param', 'why=tests-red', '--param', 'phase=2'], { env: cleanEnv });
+  const pt = main(['reply', 'blocked', '--lang', 'pt-BR', '--param', 'id=x', '--param', 'why=tests-red', '--param', 'phase=2'], { env: cleanEnv, cwd: tmpRoot() });
   assert.deepEqual([pt.code, pt.stdout], [0, 'devkit-end: x blocked\nA change x parou: os testes da fase 2 falharam. Nada mais roda até isso ser resolvido.\n'], 'a key that ends the run starts with its end line');
-  const odd = main(['reply', 'waiting-merge', '--lang', '${user_config.language}', '--param', 'id=x', '--param', 'number=1'], { env: cleanEnv });
+  const odd = main(['reply', 'waiting-merge', '--lang', '${user_config.language}', '--param', 'id=x', '--param', 'number=1'], { env: cleanEnv, cwd: tmpRoot() });
   assert.match(odd.stdout, /^O pull request #1 de x está pronto/);
-  const unknown = main(['reply', 'no-such-key', '--lang', 'en'], { env: cleanEnv });
+  const unknown = main(['reply', 'no-such-key', '--lang', 'en'], { env: cleanEnv, cwd: tmpRoot() });
   assert.equal(unknown.code, 3);
   assert.match(unknown.stderr, /no-such-key/);
-  assert.equal(main(['reply', 'waiting-merge', '--lang', 'en', '--param', 'id=x'], { env: cleanEnv }).code, 3, 'a missing parameter is a usage error');
-  assert.equal(main(['reply'], { env: cleanEnv }).code, 3);
-  assert.equal(main(['teleport'], { env: cleanEnv }).code, 3);
+  assert.equal(main(['reply', 'waiting-merge', '--lang', 'en', '--param', 'id=x'], { env: cleanEnv, cwd: tmpRoot() }).code, 3, 'a missing parameter is a usage error');
+  assert.equal(main(['reply'], { env: cleanEnv, cwd: tmpRoot() }).code, 3);
+  assert.equal(main(['teleport'], { env: cleanEnv, cwd: tmpRoot() }).code, 3);
   assert.throws(() => render('en', 'waiting-merge', { id: 'x' }), LoopUsageError);
 });
 
 test('change-loop reply: the keys that end the run print the end line first, every other key the reply alone', () => {
-  const blocked = main(['reply', 'blocked', '--lang', 'en', '--param', 'id=feat', '--param', 'why=role-failed', '--param', 'stage=Code review'], { env: cleanEnv });
+  const blocked = main(['reply', 'blocked', '--lang', 'en', '--param', 'id=feat', '--param', 'why=role-failed', '--param', 'stage=Code review'], { env: cleanEnv, cwd: tmpRoot() });
   assert.equal(blocked.stdout, `devkit-end: feat blocked\n${render('en', 'blocked', { id: 'feat', why: 'role-failed', stage: 'Code review' })}\n`);
-  const decision = main(['reply', 'waiting-pr-decision', '--lang', 'pt-BR', '--param', 'id=feat', '--param', 'url=https://github.com/o/r/pull/1'], { env: cleanEnv });
+  const decision = main(['reply', 'waiting-pr-decision', '--lang', 'pt-BR', '--param', 'id=feat', '--param', 'url=https://github.com/o/r/pull/1'], { env: cleanEnv, cwd: tmpRoot() });
   assert.equal(decision.stdout, `devkit-end: feat waiting-for-owner\n${render('pt-BR', 'waiting-pr-decision', { id: 'feat', url: 'https://github.com/o/r/pull/1' })}\n`);
   for (const [key, params] of [['waiting-merge', ['id=feat', 'number=3']], ['script-locked', ['id=feat']], ['nothing-to-resume', []]]) {
-    const r = main(['reply', key, '--lang', 'en', ...params.flatMap((p) => ['--param', p])], { env: cleanEnv });
+    const r = main(['reply', key, '--lang', 'en', ...params.flatMap((p) => ['--param', p])], { env: cleanEnv, cwd: tmpRoot() });
     assert.doesNotMatch(r.stdout, /devkit-(run|end):/, key);
   }
   // The other commands print no end line unless the action is an end: open, start, a stage hand-off.
