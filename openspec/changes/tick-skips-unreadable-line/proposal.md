@@ -12,9 +12,11 @@ the run's places for work that cannot start.
 - `tick` reads the next step of an open line, in a change folder of this clone, before it claims it.
   On a usage error of the change loop or of the stage checker it claims nothing for the line, writes
   no hold, goes on to the next ready item and prints why in `lines`.
-- The read and its error rule move into one function of `roadmap-loop.mjs` that the boards' read and
-  the tick both call.
-- The `### A tick` part of the devkit skill says to show each entry of `lines`.
+- The read and its error rule move into `readNext` of `roadmap-loop.mjs`, the one place that states
+  the rule. `readAction`, which answers for an unplaced change first and calls `readNext` otherwise,
+  is what the boards' read and the tick both call.
+- The `### A tick` part of the devkit skill says to show each entry of `lines` character for
+  character, never translated or rephrased.
 
 ## Capabilities
 
@@ -30,8 +32,8 @@ None.
 
 ## Impact
 
-- **`devkit-openspec`**: `plugins/openspec/hooks/roadmap-loop.mjs` (`collectRoadmap`, `tickCmd`, one new
-  function) and `plugins/openspec/skills/devkit/SKILL.md`. No new message key: the tick prints the
+- **`devkit-openspec`**: `plugins/openspec/hooks/roadmap-loop.mjs` (`collectRoadmap`, `tickCmd`, two new
+  functions, `readNext` and `readAction`) and `plugins/openspec/skills/devkit/SKILL.md`. No new message key: the tick prints the
   existing `line.unreadable`.
 - **Cost**: a tick reads one change's next step more for each open line it is about to claim.
 - **Limit**: `tick-gate.mjs` reads run files only, so a run whose only ready item is such a line still

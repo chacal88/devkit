@@ -14,12 +14,14 @@ Change: `tick-skips-unreadable-line` ([proposal.md](proposal.md), [requirements.
   `lines` (AC-2); another error: exit 3, no claim (AC-3); a line taken over from a pushed branch and
   unreadable is left too (AC-1); extend `unreadable-line AC-5` to assert no `lines` key and reword its
   comment (AC-4).
-- [x] 1.2 In `plugins/openspec/hooks/roadmap-loop.mjs` add `readAction(start, id, opts)`
-  (`unplacedAction`, else `nextAction`; `{ error }` on `LoopUsageError` or `FlowUsageError`), call it
-  from `collectRoadmap`, and in `tickCmd` call it before the claim of an item whose folder is in this
-  clone, collecting `lines` that `print` adds only when not empty (AC-1 to AC-4).
+- [x] 1.2 In `plugins/openspec/hooks/roadmap-loop.mjs` add `readNext(start, id, opts)` (`nextAction`;
+  `{ error }` on `LoopUsageError` or `FlowUsageError`) and `readAction(start, id, opts)` over it
+  (`unplacedAction`, else `readNext`); call `readAction` from `collectRoadmap`, and in `tickCmd` before
+  the claim of an item whose folder is in this clone, collecting `lines` that `print` adds only when not
+  empty (AC-1 to AC-4).
 - [x] 1.3 Add to step 1 of `### A tick` in `plugins/openspec/skills/devkit/SKILL.md` that each entry of
-  `lines` is shown as printed, with a mark-based test in the same suite (AC-5).
+  `lines` is shown as printed, character for character (never translated, shortened or rephrased), with
+  a mark-based test in the same suite (AC-5).
 - [x] 1.4 Run alone, one at a time, each through `node scripts/test-suite.mjs <file>`, the test files
   of `plugins/openspec/hooks/` that run `tick` (`roadmap-loop-conductor`, `roadmap-loop-sessions`,
   `tick-gate`, `request-file`, `roadmap-named`, `deliver-check-archive-review-fix`) and
