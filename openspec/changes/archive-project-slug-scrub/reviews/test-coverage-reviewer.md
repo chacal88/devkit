@@ -5,7 +5,7 @@ Commit: bdc82e1e72898f57f8342626a910078e0c4869df
 
 ### Findings
 - [important] scripts/check.py:46 — [6] The digit half of the slug-inside-a-slug boundary `(?<=[a-z0-9]-)` has no test: narrowed to `[a-z]-`, all 18 new inputs keep their result, yet `-var-tmp-claude-1000--home-<name>-x` would pass the check (23 of the 432 pre-scrub slug lines are caught only through a digit) - write in: plugins/openspec/hooks/check-home-path.test.mjs, next to B-10, `assertRefusedLine` with a digit and a dash before `-home-${NAME}-x`
-- [nit] scripts/check.py:46 — [3] No test has a dashed name starting with a digit: narrowing the trailing `[a-z0-9]` of HOME_SLUG to `[a-z]` leaves the new inputs' results unchanged, and `-Users-1user-x` would pass the check - write in: plugins/openspec/hooks/check-home-path.test.mjs, one `assertRefusedLine`
+- [nit] scripts/check.py:46 — [3] No test has a dashed name starting with a digit: narrowing the trailing `[a-z0-9]` of HOME_SLUG to `[a-z]` leaves the new inputs' results unchanged, and `-Users-<digit>user-x` would pass the check - write in: plugins/openspec/hooks/check-home-path.test.mjs, one `assertRefusedLine`
 - [praise] plugins/openspec/hooks/check-home-path.test.mjs (archive-project-slug-scrub block) — The callsite and each listed boundary are pinned by their own process-level test with exact file and line, and proof/red.txt records them red when the condition, the boundary group or the slug-in-slug alternative is removed
 
 In-scope surfaces: repository check (`scripts/check.py`), its test file, `CONTRIBUTING.md`, the one-off scrub `proof/scrub.py` and the archive rewrite.
