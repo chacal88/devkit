@@ -164,14 +164,11 @@ attribution line of trailer form SHALL take neither check.
 - **WHEN** the call writes no commit message (a push of commits already made, `push-support`, the cherry-picks of a test-branch archive call)
 - **THEN** the agent runs no trailer check
 
-### Requirement: A refusal after the commit leaves a marker the loop reads
-When the confirmation after its own commit misses an expected attribution line, the commit agent SHALL
-write the file `devkit-refused/<full sha of the commit>` in the git common directory that
-`git rev-parse --path-format=absolute --git-common-dir` prints, holding each missing line, one per line,
-before it returns `refused`; it SHALL neither push nor amend. When that file cannot be written, it SHALL
-write the same file under `<git rev-parse --show-toplevel>/.claude/devkit-refused/`. Only when neither
-can be written SHALL its reply say so after the refusal's reason. A call that runs no confirmation
-writes no marker.
+### Requirement: A refusal after the commit writes a marker in the git common directory
+When the confirmation after its own commit misses an expected attribution line, the commit agent
+SHALL write the file `devkit-refused/<full sha of the commit>` in the git common directory that `git
+rev-parse --path-format=absolute --git-common-dir` prints, holding each missing line, one per line,
+before it returns `refused`; it SHALL neither push nor amend.
 
 #### Scenario: The agent's text gives the command
 - **WHEN** the commit agent's Method step 3 and its Escalate section are read
@@ -185,9 +182,10 @@ writes no marker.
 - **WHEN** the confirmation after the commit reads every expected line
 - **THEN** no marker is written and the call goes on as before this change
 
-#### Scenario: None writes no marker
-- **WHEN** the caller's block is `Attribution (from the caller): none`, in a scratch clone whose commit-msg hook joins the message's last two paragraphs
-- **THEN** no confirmation runs, no marker is written and the call ships as before this change
+### Requirement: A marker the common directory cannot hold goes to the working tree
+When the marker of a refusal cannot be written in the git common directory, the commit agent SHALL
+write the same file under `<git rev-parse --show-toplevel>/.claude/devkit-refused/`. Only when
+neither can be written SHALL its reply say so after the refusal's reason.
 
 #### Scenario: The common directory's marker cannot be written
 - **WHEN** the confirmation misses a line and the folder `devkit-refused` in the common directory is not writable
@@ -196,6 +194,13 @@ writes no marker.
 #### Scenario: The marker cannot be written
 - **WHEN** the confirmation misses a line, the folder `devkit-refused` in the common directory is not writable and neither is `.claude/devkit-refused` in the working tree
 - **THEN** the agent neither pushes nor amends, no marker exists, and its `refused` reason ends with `(marker not written: ` and the error
+
+### Requirement: A call that runs no confirmation writes no marker
+A call of the commit agent that runs no confirmation SHALL write no marker.
+
+#### Scenario: None writes no marker
+- **WHEN** the caller's block is `Attribution (from the caller): none`, in a scratch clone whose commit-msg hook joins the message's last two paragraphs
+- **THEN** no confirmation runs, no marker is written and the call ships as before this change
 
 ### Requirement: The commit agent's reply names no pull request it did not open
 The `PR:` line of the commit agent's reply SHALL be the URL `gh` printed for the pull request it opened

@@ -1,0 +1,6 @@
+# npx --no-install openspec archive specs-strict-validation -y, in a scratch git copy of openspec/, at e43496de6c85855e620758b51d6ff28f92594c74
+treating it as already removed warnings: 44
+Totals: + 0, ~ 0, - 0, → 0
+Specs already in sync; no files changed.
+git diff --stat -- openspec/specs: (empty)
+# exit 0

@@ -1,0 +1,6 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/specs-strict.test.mjs at 4ec9c98ce2b2350395bd0ff76d552469c7c77c37
+failing test: specs-strict-validation AC-3 the canonical specs pass openspec validate --specs --strict
+warning lines 'Requirement text is very long (>500 characters)': 44
+Totals: 14 passed, 15 failed (29 items)
+suite: 1 files, 1 tests, 0 pass, 1 fail, 1.0s, concurrency 3
+# exit 1

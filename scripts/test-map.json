@@ -211,6 +211,51 @@
       "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs"
     ],
+    "openspec/specs/change-coordination/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/change-delivery/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/change-stages/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/change-state/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/commit-attribution/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/compozy-driver/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/coordination-locks/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/delivery-train/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/devkit-panel/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/project-definition/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/project-setup/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/reviews-check/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/roadmap-conductor/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/roadmap-coordination/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
+    "openspec/specs/verdict-files/spec.md": [
+      "plugins/openspec/hooks/specs-strict.test.mjs"
+    ],
     "plugins/ai-engineering/skills/agent-friendly-cli/SKILL.md": [
       "plugins/openspec/hooks/test-map-skills.test.mjs"
     ],
