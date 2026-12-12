@@ -1,0 +1,8 @@
+# review-fix red run: the new cases, helpers unchanged
+$ node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
+head: 68e1bcca14569907eba3e0dad3c1dd44ff87ac20
+suite: 1 files, 18 tests, 16 pass, 2 fail, 0.2s, concurrency 3
+✖ failing tests:
+✖ split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not (0.14775ms)
+✖ split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not (0.580584ms)
+# exit 1

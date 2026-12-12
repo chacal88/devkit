@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, cpSync, symlinkSync, readFileSync, existsSync, readdirSync, realpathSync, renameSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join, dirname, posix } from 'node:path';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -2539,9 +2539,21 @@ test('conductor AC-22 live-check: every file of this repository\'s delivery.live
   assert.deepEqual(unmapped, [], 'every file of delivery.live is in scripts/test-map.json');
 });
 
-// Invariant: the map key of each fixtures module of the slow-files-split-2 families lists exactly the test files of plugins/openspec/hooks/ that import it, so an edit of the module selects every part that uses it and no other (split-parts-loose-ends AC-1, AC-3).
-// Layer: scripts/test-map.json `files`, against the import lines of the test files. Suite: guard.
-const SPLIT_FIXTURES = ['change-loop-compozy-fixtures.mjs', 'change-loop-declared-fixtures.mjs', 'change-loop-remote-fixtures.mjs', 'change-loop-remote-state-fixtures.mjs'];
+// Invariant: the map key of each fixtures module of the split families, the change-loop-<family>-fixtures.mjs files on disk, lists exactly the test files of plugins/openspec/hooks/ that import it by a relative specifier in any import form, so an edit of the module selects every part that uses it and no other (split-parts-loose-ends AC-1, AC-3; split-parts-guard-reach AC-2, AC-3).
+// Layer: scripts/test-map.json `files`, against the import specifiers of the test files. Suite: guard.
+const FAMILY_MODULE = /^change-loop-([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-fixtures\.mjs$/;
+const RELATIVE_SPECIFIER = /(?:\bfrom\s*|^\s*import\s*|\bimport\s*\(\s*)(['"])(\.{1,2}\/[^'"\n]+)\1/gm;
+const FIXTURES_MODULE = /(?:^|-)fixtures\.mjs$/;
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const splitFamilies = (names) => names.map((name) => FAMILY_MODULE.exec(name)?.[1]).filter(Boolean).sort();
+function splitParts(families, names) {
+  if (families.length === 0) return [];
+  const part = new RegExp(`^change-loop-(?:${families.map(escapeRegExp).join('|')})(?:-[a-z0-9]+)*\\.test\\.mjs$`);
+  return names.filter((name) => part.test(name)).sort();
+}
+const importedPaths = (file, text) => [...text.matchAll(RELATIVE_SPECIFIER)].map((hit) => posix.join(posix.dirname(file), hit[2]));
+const fixturesImporters = (modules, tests) => Object.fromEntries(modules.map((module) => [module,
+  Object.keys(tests).filter((path) => importedPaths(path, tests[path]).includes(`plugins/openspec/hooks/${module}`)).sort()]));
 function fixturesKeyProblems(files, importers) {
   const problems = [];
   for (const [module, tests] of Object.entries(importers)) {
@@ -2554,13 +2566,12 @@ function fixturesKeyProblems(files, importers) {
 }
 test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it', () => {
   const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
-  const names = readdirSync(here).filter((name) => name.endsWith('.test.mjs')).sort();
-  const importers = {};
-  for (const module of SPLIT_FIXTURES) {
-    const needle = `from './${module}'`;
-    importers[module] = names.filter((name) => readFileSync(join(here, name), 'utf8').includes(needle)).map((name) => `plugins/openspec/hooks/${name}`);
-    assert.ok(importers[module].length > 0, `${module} has an importer`);
-  }
+  const modules = splitFamilies(readdirSync(here)).map((family) => `change-loop-${family}-fixtures.mjs`);
+  assert.ok(modules.length > 0, 'the split families are found');
+  const tests = Object.fromEntries(readdirSync(here).filter((name) => name.endsWith('.test.mjs'))
+    .map((name) => [`plugins/openspec/hooks/${name}`, readFileSync(join(here, name), 'utf8')]));
+  const importers = fixturesImporters(modules, tests);
+  for (const module of modules) assert.ok(importers[module].length > 0, `${module} has an importer`);
   assert.deepEqual(fixturesKeyProblems(map.files, importers), []);
   const remoteKey = 'plugins/openspec/hooks/change-loop-remote-fixtures.mjs';
   const worker = 'plugins/openspec/hooks/change-loop-remote-worker.test.mjs';
@@ -2571,10 +2582,42 @@ test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtu
   assert.deepEqual(fixturesKeyProblems(short, importers), [`${remoteKey} misses ${jira}, which imports it`]);
 });
 
-// Invariant: every part of the families change-loop-compozy*, change-loop-declared* and change-loop-remote* that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr/) is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4).
-// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' source text. Suite: guard.
-const SPLIT_PART = /^change-loop-(?:compozy|declared|remote)(?:-[a-z-]+)?\.test\.mjs$/;
-const LIVE_READ = /readRepo\('(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')|join\(REPO_ROOT, '(?:openspec', '(?:roadmap\.md|config\.yaml)'|docs', 'adr')/;
+// Invariant: every part of the split families (change-loop-<family>(-<topic>)?.test.mjs, the families from the fixtures modules on disk) that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr), through a root constant or a reader function of the part or of a fixtures module it imports, is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4; split-parts-guard-reach AC-4). The set derived from the files on disk is pinned to the four that read a live document today, so a derivation that finds more or fewer is a red test.
+// Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' and fixtures modules' source text. Suite: guard.
+const ROOT_CONSTANT = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:join|resolve)\([^\n]*?(?:,\s*(['"])\.\.\2){3}\s*\)|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:fileURLToPath\()?new URL\((['"])\.\.\/\.\.\/\.\.\/?\4/g;
+const LIVE_ARGS = String.raw`(?:(['"])openspec\1\s*,\s*(['"])(?:roadmap\.md|config\.yaml)\2|(['"])docs\3\s*,\s*(['"])adr\4|(['"])(?:openspec\/(?:roadmap\.md|config\.yaml)|docs\/adr(?:\/[^'"\n]*)?)\5)`;
+const rootConstants = (text) => [...text.matchAll(ROOT_CONSTANT)].map((hit) => hit[1] ?? hit[3]);
+function readerFunctions(text, roots) {
+  if (roots.length === 0) return [];
+  const R = roots.map(escapeRegExp).join('|');
+  // A parameter list may hold one level of parentheses (a call as a default); a `{` that ends its line opens a block, read up to the first line that starts with `}`. Only the name is consumed: what follows is a lookahead, so a run-on never hides a later declaration.
+  const params = '\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)';
+  const block = '[ \\t]*(?=\\n)(?:(?!\\n\\}).)*?';
+  const arrow = `(?:${params}|[A-Za-z_$][\\w$]*)\\s*=>(?:[ \\t]*\\{${block}|(?:[ \\t]*\\n)?[^\\n]*)`;
+  const expression = `function\\s*${params}\\s*\\{(?:${block}|[^\\n]*)`;
+  const assigned = new RegExp(`\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)(?=\\s*=\\s*(?:async\\s*)?(?:${arrow}|${expression})\\bjoin\\(\\s*(?:${R})\\b)`, 'gs');
+  const declared = new RegExp(`\\bfunction\\s+([A-Za-z_$][\\w$]*)(?=\\s*\\([^()]*\\)\\s*\\{(?:(?!\\n\\}).)*?\\bjoin\\(\\s*(?:${R})\\b)`, 'gs');
+  return [assigned, declared].flatMap((pattern) => [...text.matchAll(pattern)].map((hit) => hit[1]));
+}
+function readsLiveDocument(text, roots, readers) {
+  const calls = [
+    ...roots.map((root) => `\\bjoin\\(\\s*${escapeRegExp(root)}\\s*,\\s*`),
+    ...readers.map((reader) => `\\b${escapeRegExp(reader)}\\(\\s*`),
+  ];
+  return calls.length > 0 && new RegExp(`(?:${calls.join('|')})${LIVE_ARGS}`).test(text);
+}
+function liveReaders(sources, parts) {
+  return parts.filter((part) => {
+    const reached = new Set([part]);
+    for (const file of reached) {
+      for (const path of importedPaths(file, sources[file])) if (FIXTURES_MODULE.test(path) && path in sources) reached.add(path);
+    }
+    const texts = [...reached].map((file) => sources[file]);
+    const roots = [...new Set(texts.flatMap(rootConstants))];
+    const readers = [...new Set(texts.flatMap((text) => readerFunctions(text, roots)))];
+    return readsLiveDocument(sources[part], roots, readers);
+  }).sort();
+}
 function unlistedLiveReaders(liveFiles, readers) {
   return readers.filter((reader) => !liveFiles.includes(reader)).sort();
 }
@@ -2583,15 +2626,237 @@ test('split-parts-loose-ends AC-4 live readers: every split part that reads a li
   assert.equal(problem, null);
   assert.ok(command, 'this repository sets delivery.live');
   const live = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
-  const readers = readdirSync(here)
-    .filter((name) => SPLIT_PART.test(name) && LIVE_READ.test(readFileSync(join(here, name), 'utf8')))
-    .sort()
-    .map((name) => `plugins/openspec/hooks/${name}`);
+  const names = readdirSync(here);
+  const parts = splitParts(splitFamilies(names), names);
+  const sources = Object.fromEntries([...parts, ...names.filter((name) => FIXTURES_MODULE.test(name))]
+    .map((name) => [`plugins/openspec/hooks/${name}`, readFileSync(join(here, name), 'utf8')]));
+  const readers = liveReaders(sources, parts.map((name) => `plugins/openspec/hooks/${name}`));
   assert.ok(readers.includes('plugins/openspec/hooks/change-loop-compozy.test.mjs'), 'the readRepo form is read');
   assert.ok(readers.includes('plugins/openspec/hooks/change-loop-declared-ends.test.mjs'), 'the join(REPO_ROOT form is read');
+  assert.deepEqual(readers, [
+    'plugins/openspec/hooks/change-loop-compozy.test.mjs',
+    'plugins/openspec/hooks/change-loop-declared-ends.test.mjs',
+    'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs',
+    'plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs',
+  ]);
   assert.deepEqual(unlistedLiveReaders(live, readers), []);
   const budget = 'plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs';
   assert.deepEqual(unlistedLiveReaders(live.filter((file) => file !== budget), readers), [budget]);
+});
+
+// Invariant: each derivation of the split guards finds what it names and nothing else (split-parts-guard-reach AC-1 to AC-4).
+// Layer: the pure helpers above, on fixed names and texts. Suite: guard.
+test('split-parts-guard-reach AC-1 the map key of scripts/test-map.json lists guard.test.mjs, which is no slow test', () => {
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const guard = 'plugins/openspec/hooks/guard.test.mjs';
+  assert.ok(map.files['scripts/test-map.json'].includes(guard), 'the key lists guard.test.mjs');
+  assert.ok(!map.slow.includes(guard), 'guard.test.mjs is not slow');
+});
+
+test('split-parts-guard-reach AC-2 splitFamilies: a change-loop-<family>-fixtures.mjs name is a family, and no other name is', () => {
+  const names = [
+    'change-loop-remote-state-fixtures.mjs', 'change-loop-compozy-fixtures.mjs', 'change-loop-fixtures.mjs',
+    'deliver-check-fixtures.mjs', 'change-loop-compozy.test.mjs', 'change-loop-zeta-fixtures.mjs.orig',
+    'old-change-loop-zeta-fixtures.mjs', 'change-loop-zeta-fixtures-mjs',
+  ];
+  assert.deepEqual(splitFamilies(names), ['compozy', 'remote-state']);
+});
+
+test('split-parts-guard-reach AC-2 a family module with no map key, or with a key that lists a test that does not import it, is a problem, and its exact key is none', () => {
+  const module = 'change-loop-zeta-fixtures.mjs';
+  const key = `plugins/openspec/hooks/${module}`;
+  const importer = 'plugins/openspec/hooks/change-loop-zeta.test.mjs';
+  const other = 'plugins/openspec/hooks/change-loop-next.test.mjs';
+  const importers = fixturesImporters([module], { [importer]: `import { zeta } from './${module}';`, [other]: '' });
+  assert.deepEqual(fixturesKeyProblems({}, importers), [`${key} misses ${importer}, which imports it`]);
+  assert.deepEqual(fixturesKeyProblems({ [key]: [other] }, importers), [
+    `${key} lists ${other}, which does not import it`,
+    `${key} misses ${importer}, which imports it`,
+  ]);
+  assert.deepEqual(fixturesKeyProblems({ [key]: [importer] }, importers), []);
+});
+
+test('split-parts-guard-reach AC-3 importedPaths: a from clause in either quote, on one line or after a multi-line list, names the module, and a mismatched quote or a package name does not', () => {
+  const file = 'plugins/openspec/hooks/change-loop-zeta.test.mjs';
+  const module = 'plugins/openspec/hooks/m-fixtures.mjs';
+  assert.deepEqual(importedPaths(file, "from './m-fixtures.mjs'"), [module]);
+  assert.deepEqual(importedPaths(file, 'from "./m-fixtures.mjs"'), [module]);
+  assert.deepEqual(importedPaths(file, "import {\n  a,\n} from './m-fixtures.mjs'"), [module]);
+  assert.deepEqual(importedPaths(file, "from './m-fixtures.mjs\""), []);
+  assert.deepEqual(importedPaths(file, "from 'node:fs'"), []);
+});
+
+test('split-parts-guard-reach AC-3 importedPaths: a bare import in either quote names the module, and the same path in a plain string does not', () => {
+  const file = 'plugins/openspec/hooks/change-loop-zeta.test.mjs';
+  const module = 'plugins/openspec/hooks/m-fixtures.mjs';
+  assert.deepEqual(importedPaths(file, "import './m-fixtures.mjs';"), [module]);
+  assert.deepEqual(importedPaths(file, 'import "./m-fixtures.mjs";'), [module]);
+  assert.deepEqual(importedPaths(file, "const a = 1;\nimport './m-fixtures.mjs';"), [module]);
+  assert.deepEqual(importedPaths(file, "const name = './m-fixtures.mjs';"), []);
+});
+
+test('split-parts-guard-reach AC-3 importedPaths: an import() in either quote names the module, and a call of another function does not', () => {
+  const file = 'plugins/openspec/hooks/change-loop-zeta.test.mjs';
+  const module = 'plugins/openspec/hooks/m-fixtures.mjs';
+  assert.deepEqual(importedPaths(file, "await import('./m-fixtures.mjs')"), [module]);
+  assert.deepEqual(importedPaths(file, 'await import("./m-fixtures.mjs")'), [module]);
+  assert.deepEqual(importedPaths(file, "important('./m-fixtures.mjs')"), []);
+});
+
+test('split-parts-guard-reach AC-3 importedPaths: a ../ specifier resolves against the folder of the test, and one that resolves elsewhere does not name the module', () => {
+  const file = 'plugins/openspec/hooks/change-loop-zeta.test.mjs';
+  assert.deepEqual(importedPaths(file, "from '../hooks/m-fixtures.mjs'"), ['plugins/openspec/hooks/m-fixtures.mjs']);
+  assert.deepEqual(importedPaths(file, "from './sub/m-fixtures.mjs'"), ['plugins/openspec/hooks/sub/m-fixtures.mjs']);
+  assert.deepEqual(importedPaths(file, "from '../m-fixtures.mjs'"), ['plugins/openspec/m-fixtures.mjs']);
+});
+
+test('split-parts-guard-reach AC-4 splitParts: a part is a family\'s name alone or with a topic, and no other file is', () => {
+  const names = [
+    'change-loop-remote-state-budget.test.mjs', 'change-loop-compozy.test.mjs', 'change-loop-compozy-record.test.mjs',
+    'change-loop-next.test.mjs', 'change-loop-compozyx.test.mjs', 'change-loop-compozy-fixtures.mjs',
+    'old-change-loop-compozy.test.mjs', 'change-loop-compozy.test.mjs.orig', 'change-loop-compozy-test.mjs', 'change-loop-compozy.test-mjs',
+  ];
+  assert.deepEqual(splitParts(['compozy', 'remote-state'], names), [
+    'change-loop-compozy-record.test.mjs', 'change-loop-compozy.test.mjs', 'change-loop-remote-state-budget.test.mjs',
+  ]);
+  assert.deepEqual(splitParts([], names), []);
+});
+
+test('split-parts-guard-reach AC-4 rootConstants: a constant joined three folders up is a root, and one joined fewer folders up or on another folder is not', () => {
+  assert.deepEqual(rootConstants("export const REPO_ROOT = join(HERE, '..', '..', '..');"), ['REPO_ROOT']);
+  assert.deepEqual(rootConstants('const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");'), ['ROOT']);
+  assert.deepEqual(rootConstants("const ROOT = resolve(HERE, '..', '..', '..');"), ['ROOT']);
+  assert.deepEqual(rootConstants("const TWO = join(HERE, '..', '..');"), []);
+  assert.deepEqual(rootConstants("const WT = join(pt.root, 'wt');"), []);
+});
+
+test('split-parts-guard-reach AC-4 rootConstants: a constant made from a new URL three folders up is a root, and one two folders up is not', () => {
+  assert.deepEqual(rootConstants("const ROOT = fileURLToPath(new URL('../../../', import.meta.url));"), ['ROOT']);
+  assert.deepEqual(rootConstants('const BASE = new URL("../../../", import.meta.url);'), ['BASE']);
+  assert.deepEqual(rootConstants("const TWO = new URL('../../', import.meta.url);"), []);
+});
+
+test('split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not', () => {
+  const reader = "export const readRepo = (...p) => readFileSync(join(REPO_ROOT, ...p), 'utf8');";
+  assert.deepEqual(readerFunctions(reader, ['REPO_ROOT']), ['readRepo']);
+  assert.deepEqual(readerFunctions("const tasksOf = (root) => readFileSync(join(root, 'x'), 'utf8');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions(reader, []), []);
+  assert.deepEqual(readerFunctions('myconst early = (p) => join(REPO_ROOT, p);', ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const other = (p) => pathjoin(REPO_ROOT, p);', ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const longer = (p) => join(REPO_ROOT_DIR, p);', ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const later = async (p) => join(REPO_ROOT, p);', ['REPO_ROOT']), ['later']);
+  assert.deepEqual(readerFunctions('const bare = p => join(REPO_ROOT, p);', ['REPO_ROOT']), ['bare']);
+  const block = (folder) => `const readBlock = (p) => {\n  return readFileSync(join(${folder}, p), 'utf8');\n};`;
+  assert.deepEqual(readerFunctions(block('REPO_ROOT'), ['REPO_ROOT']), ['readBlock']);
+  assert.deepEqual(readerFunctions(block('root'), ['REPO_ROOT']), []);
+  const wrapped = (folder) => `const readWrapped = (p) =>\n  readFileSync(join(${folder}, p), 'utf8');`;
+  assert.deepEqual(readerFunctions(wrapped('REPO_ROOT'), ['REPO_ROOT']), ['readWrapped']);
+  assert.deepEqual(readerFunctions(wrapped('root'), ['REPO_ROOT']), []);
+  const defaulted = (folder) => `const readDefault = (p = fallback()) => readFileSync(join(${folder}, p), 'utf8');`;
+  assert.deepEqual(readerFunctions(defaulted('REPO_ROOT'), ['REPO_ROOT']), ['readDefault']);
+  assert.deepEqual(readerFunctions(defaulted('root'), ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const padded = (p) => { \n  return join(REPO_ROOT, p);\n};', ['REPO_ROOT']), ['padded']);
+  assert.deepEqual(readerFunctions('const spaced = (p) => \n  join(REPO_ROOT, p);', ['REPO_ROOT']), ['spaced']);
+  assert.deepEqual(readerFunctions("const ended = (p) => {\n  return p;\n};\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("const oneLine = (p) => { return p; };\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("const nextLine = (p) =>\n  p;\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  // An indented block runs on to the later join, so it is reported too; the reader declared after it is still found.
+  assert.deepEqual(readerFunctions("test('x', () => {\n  const tmp = (p) => {\n    return p;\n  };\n  const readLive = (p) => join(REPO_ROOT, p);\n});", ['REPO_ROOT']), ['tmp', 'readLive']);
+});
+
+test('split-parts-guard-reach AC-4 readerFunctions: a function declaration that joins a root is a reader, and one that joins another folder is not', () => {
+  const declared = (folder) => `function readLive(name) {\n  return readFileSync(join(${folder}, name), 'utf8');\n}`;
+  assert.deepEqual(readerFunctions(declared('REPO_ROOT'), ['REPO_ROOT']), ['readLive']);
+  assert.deepEqual(readerFunctions(declared('root'), ['REPO_ROOT']), []);
+  const expressed = (folder) => `const readExpressed = function (p) {\n  return readFileSync(join(${folder}, p), 'utf8');\n};`;
+  assert.deepEqual(readerFunctions(expressed('REPO_ROOT'), ['REPO_ROOT']), ['readExpressed']);
+  assert.deepEqual(readerFunctions(expressed('root'), ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('const inline = function (p) { return join(REPO_ROOT, p); };', ['REPO_ROOT']), ['inline']);
+  assert.deepEqual(readerFunctions("const done = function (p) {\n  return p;\n};\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("const flat = function (p) { return p; };\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions(`my${declared('REPO_ROOT')}`, ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('function other(p) {\n  return pathjoin(REPO_ROOT, p);\n}', ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions(declared('REPO_ROOT_DIR'), ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions("function short(p) {\n  return p;\n}\njoin(REPO_ROOT, 'x');", ['REPO_ROOT']), []);
+  assert.deepEqual(readerFunctions('function tmp(p) { return p; }\nfunction readLive(p) { return join(REPO_ROOT, p); }', ['REPO_ROOT']), ['tmp', 'readLive']);
+});
+
+test('split-parts-guard-reach AC-4 readsLiveDocument: a join on a root naming a live document as segments or as one slash path is a live read, and a join on a temporary project is not', () => {
+  const live = [
+    "join(REPO_ROOT, 'openspec', 'config.yaml')",
+    'join(REPO_ROOT, "openspec", "roadmap.md")',
+    "join(REPO_ROOT, 'docs', 'adr')",
+    "join(REPO_ROOT, 'openspec/roadmap.md')",
+    "join(REPO_ROOT, 'docs/adr/0001.md')",
+  ];
+  for (const text of live) assert.equal(readsLiveDocument(text, ['REPO_ROOT'], []), true, text);
+  assert.equal(readsLiveDocument("join($ROOT, 'docs', 'adr')", ['$ROOT'], []), true, 'a root name is escaped');
+  assert.equal(readsLiveDocument("join(pt.wt, 'openspec', 'config.yaml')", ['REPO_ROOT'], []), false);
+  assert.equal(readsLiveDocument(live[0], [], []), false, 'no root and no reader');
+  assert.equal(readsLiveDocument("pathjoin(REPO_ROOT, 'docs', 'adr')", ['REPO_ROOT'], []), false, 'another function that ends in join');
+  assert.equal(readsLiveDocument("join(REPO_ROOT 'docs', 'adr')", ['REPO_ROOT'], []), false, 'no comma after the root');
+});
+
+test('split-parts-guard-reach AC-4 readsLiveDocument: a reader called with a live document as segments or as one slash path is a live read, and a call of a non-reader is not', () => {
+  const live = [
+    "readRepo('openspec', 'roadmap.md')",
+    "readRepo('docs', 'adr', '0001.md')",
+    "readRepo('openspec/config.yaml')",
+    'readRepo("docs/adr")',
+  ];
+  for (const text of live) assert.equal(readsLiveDocument(text, [], ['readRepo']), true, text);
+  assert.equal(readsLiveDocument("tasksOf('openspec', 'config.yaml')", [], ['readRepo']), false);
+  assert.equal(readsLiveDocument("myreadRepo('docs', 'adr')", [], ['readRepo']), false, 'a longer function name');
+  assert.equal(readsLiveDocument("readRepo'docs/adr'", [], ['readRepo']), false, 'no call of the reader');
+});
+
+test('split-parts-guard-reach AC-4 readsLiveDocument: an object key, a source string, another document and a longer name are no live read', () => {
+  const reads = (text) => readsLiveDocument(text, ['REPO_ROOT'], ['readRepo']);
+  assert.equal(reads("join(REPO_ROOT, 'openspec', 'roadmap.md')"), true);
+  assert.equal(reads("readRepo('docs/adr')"), true);
+  const none = [
+    "put(root, { 'openspec/config.yaml': x })",
+    "{ source: 'docs/adr/0001.md:3' }",
+    "readRepo('openspec', 'changes')",
+    "join(REPO_ROOT, 'docs', 'openspec-flow.md')",
+    "join(REPO_ROOT, 'openspec', 'roadmap.mdx')",
+    "join(REPO_ROOT, 'openspec\", 'config.yaml')",
+    "join(REPO_ROOT, 'openspec', 'config.yaml\")",
+    "join(REPO_ROOT, 'docs\", 'adr')",
+    "join(REPO_ROOT, 'docs', 'adr\")",
+    "readRepo('openspec/roadmap.md\")",
+    "readRepo('docs/adr-notes')",
+  ];
+  for (const text of none) assert.equal(reads(text), false, text);
+});
+
+test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in the part or in a fixtures module it imports, directly or through another, counts, and one declared in a module it does not import does not', () => {
+  const at = (name) => `plugins/openspec/hooks/${name}`;
+  const part = (variant) => at(`change-loop-zeta-${variant}.test.mjs`);
+  const importM = "import { REPO_ROOT, readRepo } from './m-fixtures.mjs';";
+  const parts = {
+    [part('own-root')]: "const ROOT = join(HERE, '..', '..', '..');\njoin(ROOT, 'openspec', 'roadmap.md');",
+    [part('own-reader')]: `${importM}\nconst live = (p) => readFileSync(join(REPO_ROOT, p), 'utf8');\nlive('openspec/roadmap.md');`,
+    [part('imported-reader')]: `${importM}\nreadRepo('openspec', 'config.yaml');`,
+    [part('imported-root')]: `${importM}\njoin(REPO_ROOT, 'docs/adr');`,
+    [part('second-module')]: "import { readRepo } from './n-fixtures.mjs';\nreadRepo('docs', 'adr');",
+    [part('no-import')]: "readRepo('openspec', 'roadmap.md');",
+    [part('helper-import')]: "import { readHelper } from './m-helpers.mjs';\nreadHelper('openspec', 'roadmap.md');",
+    [part('absent-import')]: "import { readRepo } from './o-fixtures.mjs';\nreadRepo('openspec', 'roadmap.md');",
+  };
+  const sources = {
+    ...parts,
+    [at('m-fixtures.mjs')]: "export const REPO_ROOT = join(HERE, '..', '..', '..');\nexport const readRepo = (...p) => readFileSync(join(REPO_ROOT, ...p), 'utf8');",
+    [at('n-fixtures.mjs')]: "export { readRepo } from './m-fixtures.mjs';",
+    [at('m-helpers.mjs')]: "const ROOT = join(HERE, '..', '..', '..');\nexport const readHelper = (...p) => readFileSync(join(ROOT, ...p), 'utf8');",
+  };
+  assert.deepEqual(liveReaders(sources, Object.keys(parts)), [
+    part('imported-reader'),
+    part('imported-root'),
+    part('own-reader'),
+    part('own-root'),
+    part('second-module'),
+  ]);
 });
 
 test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {

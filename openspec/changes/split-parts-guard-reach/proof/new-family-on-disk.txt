@@ -1,0 +1,8 @@
+# with a scratch change-loop-zeta-fixtures.mjs
+$ node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts-loose-ends AC-3 plugins/openspec/hooks/guard.test.mjs
+head: 69f66bc1258e6c92d85e1e6b127d7dd20327a6bf
+  AssertionError [ERR_ASSERTION]: change-loop-zeta-fixtures.mjs has an importer
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3
+✖ failing tests:
+✖ split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtures module lists exactly the test files that import it (37.403125ms)
+# exit 1

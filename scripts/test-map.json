@@ -2069,6 +2069,7 @@
       "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "scripts/test-map.json": [
+      "plugins/openspec/hooks/guard.test.mjs",
       "plugins/openspec/hooks/test-map-documents.test.mjs",
       "plugins/openspec/hooks/test-map-skills.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs"
