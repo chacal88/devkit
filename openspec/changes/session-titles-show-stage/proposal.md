@@ -31,6 +31,13 @@ state, the machine, the stage and the change, and that the run keeps current by 
   session its title when it changed; the run's session's `conduct` prints a `rename` action for each
   idle item session whose title moved (no order yet, held for GitHub or boarded, archived). The run
   file gains `titles`, the last title given to each item's session.
+- Review round 1: an end a session declares (`change-loop.mjs reply`) prints the session's title with the
+  end's mark on a last line `devkit-title: <title>`, recorded in the run file first for an item's change; the commands that end an item's drive (`request`,
+  `owner-wait`, `roadmap-loop.mjs reply`) give the item's session its title with the mark of the state they
+  record, recorded in the run file; a drive the stopping run ends gives the item's session its title with
+  💤; an archived item's rename keeps its Jira key; the skill's title rule
+  names only the `/devkit change` session and the item's session, and an item's session sets every title
+  printed for it (`design.md` D-11, D-13 to D-16).
 - `docs/openspec-flow.md` says the new form and the new field; ADR 0013, 0014, 0017, 0020 and 0054 get
   a Note and a `- Amended by` line, their decisions untouched.
 
@@ -49,8 +56,8 @@ machine label would need one); `openspec/config.yaml`'s ADR line is not edited.
 - AC-7 `tick-renames-idle` — A tick of a roadmap run gives its session a rename for each known item session whose title changed since the last one it gave.
 - AC-8 `state-title-unchanged` — `state.title`, the board, the state command and the panel keep their current form.
 
-Proven on this branch: AC-1 to AC-5 and AC-8 by tests; AC-6 by the skill's prose test and two real
-runs in the app (a session renaming itself; the tool absent); AC-7 by tests and one real run of a
+Proven on this branch: AC-1 to AC-5 and AC-8 by tests; AC-6 by the skill's prose test and three real
+runs in the app (a session renaming itself; the tool absent; the title of an end it declares, R4); AC-7 by tests and one real run of a
 `rename` action on a `local_...` session id. Proven only by the next roadmap round's real use: an item
 session renaming itself through `helper-next`, and the run's session renaming an item session that
 sat idle while a train merged its change or its archive landed.
@@ -73,13 +80,17 @@ None.
 ## Impact
 
 - `plugins/openspec/hooks/change-loop.mjs`: the title helpers, seven message keys in both languages,
-  `nextAction`'s `sessionTitle`, `OUTLIVES`.
+  `nextAction`'s `sessionTitle`, `OUTLIVES`; in round 1 `markedTitle`, `declaredOf`, `titleLine`,
+  `declaredTitle`, `declaredTitleLine`, `declaredStep`'s reply branch and the export of `readRequirements`.
 - `plugins/openspec/hooks/roadmap-loop.mjs`: `startInputOf`, `startedCmd`, `sessionDecide`,
-  `helperNext`, `conductCmd`.
-- `plugins/openspec/hooks/run-file.mjs`: `emptyRun`, `readSessions`, two helpers for the titles.
+  `helperNext`, `conductCmd`; in round 1 `endTitleForItem`, `replyCmd`, `ownerWaitCmd`, `requestCmd`.
+- `plugins/openspec/hooks/run-file.mjs`: `emptyRun`, `readSessions`, two helpers for the titles; in round 1
+  `itemSessionOf`, and the run file's writer moved here (`writeRun`, `RUN_LOCK`) with `updateRun` of
+  `roadmap-loop.mjs` kept as its wrapper.
 - `plugins/openspec/skills/devkit/SKILL.md`, `docs/openspec-flow.md`, five ADR Notes, the new record.
-- Tests: eight existing test files edited (design.md, "Existing tests the design alters"); no test file
-  added, so `scripts/test-map.json` is not edited.
+- Tests: nine existing test files edited (design.md, "Existing tests the design alters"; the ninth,
+  `change-loop-declared-ends.test.mjs`, in round 1); no test file added, so `scripts/test-map.json` is not
+  edited.
 - Packs: devkit-openspec, minor (`release.md`). No manifest field beyond the version the delivery writes.
 
 Dependencies and inherited open decisions: none open. A sibling, `board-next-tick-wording`, edits

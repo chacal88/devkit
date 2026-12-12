@@ -4,7 +4,8 @@
 Change: `session-titles-show-stage` · Date: 2026-12-12 · Owner: the coordinator, for the owner · PRD / tech spec: n/a
 ([proposal.md](proposal.md), [design.md](design.md), [requirements.md](requirements.md), [decisions.md](decisions.md),
 [release.md](release.md)). Plan base: the branch at `24de934c` (`main` at `5728575d`). Script: `devkit-lite`.
-D-n, T-n, E-n and R-n are the ids of `design.md`.
+D-n, T-n, E-n, R-n and M-n are the ids of `design.md`. Revised after review round 1 at `e0588342`: phase 4
+and the rows of the test table it adds; phases 1 to 3 are done and stay ticked.
 
 The plan files, this `tasks.md` included, are not edited after the plan approval but for ticks: each task's
 box is ticked in `tasks.md` when the task is done, the loop reads the ticks here, and a tick does not make
@@ -23,8 +24,10 @@ or `proof/`, never onto a task line.
   header lines only), and the eight test files `change-loop-remote-state-budget.test.mjs`,
   `delivery-train-boarding.test.mjs`, `change-loop-compozy.test.mjs`, `change-loop-remote-worker.test.mjs`,
   `roadmap-loop-sessions.test.mjs`, `roadmap-loop-upfront-board.test.mjs`, `roadmap-overlaps.test.mjs`,
-  `roadmap-loop-followups.test.mjs` (all under `plugins/openspec/hooks/`). No test file is created or
-  moved, so `scripts/test-map.json` is not edited. The record `docs/adr/session-titles-show-stage.md` is the
+  `roadmap-loop-followups.test.mjs` (all under `plugins/openspec/hooks/`), and in phase 4 also
+  `change-loop-declared-ends.test.mjs`. No test file is created or moved, so `scripts/test-map.json` is not
+  edited. In phase 4, `decide`, `moveFlow`, `runGate`, `nextAction` and the `MESSAGES` table of
+  `change-loop.mjs` are not edited (another change edits the first three and the table). The record `docs/adr/session-titles-show-stage.md` is the
   adr-author's, written before the approval; no task edits it.
 - No task bumps a version, edits a `CHANGELOG.md` line, a pack manifest or a CI pin, or numbers an ADR:
   `release.md` carries the release (ADR 0034). The `train head` row before the pull request (ADR 0046) is
@@ -94,6 +97,18 @@ One row per variant of each acceptance criterion; `design.md`'s test table says 
 | AC-7 | the end turn | T21 |
 | AC-7 | a rename with a `local_` id carried out | R2 |
 | AC-7 | idle sessions renamed in a live run (boarded, train merge, archive) | the next roadmap round only |
+| AC-2 | 🙋 on each end a `/devkit change` session declares (`waiting-pause`, `waiting-owner-decision`, `waiting-pr-decision`, `blocked` for a red gate and for a hold), en and pt-BR; the stop still allowed; no title for a change with no folder | T34 (asserts each), R4 |
+| AC-2 | the end of an item's drive: `owner-wait` 🙋, `request` 🙋, a delegated `request` 💤, `roadmap-loop.mjs reply blocked` 🙋; none with no order, a lost session or the same title | T35 (asserts each) |
+| AC-2 | an item's end through `change-loop.mjs reply` (`base-conflict`): 🙋 recorded and printed once; a change that is no item with a session prints it and records nothing | T36 (asserts each) |
+| AC-2 | the title of a `helper-next` end (🙋) and of a `helper-next` hold (💤) | T27, T28 |
+| AC-2 | `#<n>` through `next` on the train and waiting for it | T30 (asserts each) |
+| AC-2 | 🏁 through `next` on the archive branch | T31 |
+| AC-3 | the key on an archived item's rename, none without a key | T33 (asserts each) |
+| AC-6 | the item's session sets each title printed for it, with no comparison of its own | T25 (S-2 of round 1) |
+| AC-6 | the run's, a tick's and the train's sessions and a CompozyOS run never set their own title | T25 (S-1 of round 1) |
+| AC-2 | a drive the stopping run ends, on each of `helper-next`'s two stopping branches: 💤 for the item's own session, none for another | T37, T38 (each asserts both sides) |
+| AC-7 | an ordered item with no hold and no live claim gets no rename | T29 |
+| AC-7 | the same title recorded again for another session | T32 |
 | AC-8 | `state.title` unchanged in `next` | T10, E-1, E-2, E-3, T23 |
 | AC-8 | the board, the state command, the status line, the panels | their tests, unedited, selected by gate 3.10 (`design.md`, "Existing tests the design alters", last paragraph) |
 
@@ -136,10 +151,35 @@ One row per variant of each acceptance criterion; `design.md`'s test table says 
 - [x] 3.12 Gate: `claude plugin validate .` exits 0, after 3.9; its own `pass` row in `evidence.md`.
 - [x] 3.13 Conductor: the public-repo check, after 3.12. Check: `grep -rlF "$HOME" openspec/changes/session-titles-show-stage/proof/` prints nothing, `grep -rliF "$(hostname -s)" openspec/changes/session-titles-show-stage/proof/` prints nothing, and `git diff origin/main -- plugins docs | grep -ciF "$(hostname -s)"` prints 0.
 
+## 4. Review round 1: the ends' titles, the archived key, the skill's scope (phase 4)
+
+The fixes of `review.md` round 1 (`design.md` D-11 round 1, D-13 to D-16, T27 to T38, E-13 to E-17, the
+mutations M-n, R4). Each fix's condition has a test on each side and a named mutation (`design.md`,
+"Mutations").
+
+- [ ] 4.1 Tests first: T27, T28, T29, T32, T33 and T35 to T38 into `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` after T26; T30 into `plugins/openspec/hooks/delivery-train-boarding.test.mjs` after T13; T31 into `plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs` after T14; T34 into `plugins/openspec/hooks/change-loop-declared-ends.test.mjs` after the test `blocked-why-held AC-4 ...`; each reading the modules through the namespace imports its file has (`RUN_FILE`, `changeLoopModule`, `CL`), never a named import; and E-13, the constants `TITLE_LOOP` and `TITLE_ITEM` of T25 set to round 1's S-1 and S-2 of `design.md` D-11 word for word. Check: `grep -c "^test('session-titles T" plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` prints 21, the same on `delivery-train-boarding.test.mjs` prints 2, on `change-loop-remote-state-budget.test.mjs` prints 14 and on `change-loop-declared-ends.test.mjs` prints 1; `grep -c "never set their own, whatever an action they read carries" plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` prints 1 (AC-2, AC-3, AC-6, AC-7).
+- [ ] 4.2 Conductor: the red run of 4.1, under the slot, before any product edit of this phase: `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs`. Check: it exits 1, its failing tests are exactly T25, T33 to T38 (the mutations M-25, M-33, M-34, M-35, M-36, M-37 and M-38 are the code as it is), and T27 to T32 pass (they pin code already there; their red proof is 4.8). Saved as `proof/red-phase-4.txt` (the first line, the failing test names, the `suite:` line, `# exit 1`).
+- [ ] 4.3 D-15 in `plugins/openspec/hooks/run-file.mjs`: `#RUN_LOCK`, `#writeRun` (the body of `updateRun` moved unchanged) and `#itemSessionOf` after `#sessionOfItem`; and in `plugins/openspec/hooks/roadmap-loop.mjs` `#LOCK` set to `RUN_LOCK` and `#updateRun` a wrapper of `writeRun` with `RunFileBusy`, its name and its callers unchanged. Check: `grep -cF "writeFileSync(temporary" plugins/openspec/hooks/roadmap-loop.mjs` prints 0, `grep -c "^export function writeRun" plugins/openspec/hooks/run-file.mjs` prints 1 and `node -e "import('./plugins/openspec/hooks/roadmap-loop.mjs').then(m=>console.log(JSON.stringify(m.LOCK),typeof m.updateRun,typeof m.RunFileBusy))"` prints `{"stepMs":100,"waitMs":3000,"staleMs":60000} function function` (AC-2, AC-6).
+- [ ] 4.4 D-13, D-14 and D-15 in `plugins/openspec/hooks/change-loop.mjs`: `#markedTitle` after `#withMark`, `#declaredOf` after `#DECLARED`, `#titleLine` after `#loopOutput`, `#declaredTitle` before `#declaredStep` and `#declaredTitleLine` after it, the reply branch of `#declaredStep`, and `export` on `#readRequirements`; `#decide`, `#moveFlow`, `#runGate`, `#nextAction` and `#MESSAGES` not edited. Check: `node -e "import('./plugins/openspec/hooks/change-loop.mjs').then(m=>console.log(m.markedTitle('🏃 box-a · plan · feat',{state:'waiting-for-owner',reason:{code:'waiting-pause'}}),JSON.stringify(m.titleLine(null)),typeof m.readRequirements))"` prints `🙋 box-a · plan · feat "" function`, and `git diff -U0 -- plugins/openspec/hooks/change-loop.mjs | grep -c "^[-+] *'"` prints 0 (no message line edited) (AC-2, AC-3).
+- [ ] 4.5 D-13 and D-16 in `plugins/openspec/hooks/roadmap-loop.mjs`: `#ownItemSession` before `#helperNext` (D-9's `mine`, moved unchanged) and the two stopping branches of `#helperNext` with the waiting title; `#endTitleForItem` after `#titledForItem`, its condition `itemSessionOf` of `run-file.mjs`, and `#replyCmd` (its record from `declaredOf`, its title line), `#ownerWaitCmd` and `#requestCmd` (their `sessionTitle`). Check: `grep -cF "= endTitleForItem(run, id, " plugins/openspec/hooks/roadmap-loop.mjs` prints 3, `grep -cF "declaredOf(key, params, at)" plugins/openspec/hooks/roadmap-loop.mjs` prints 1 and `grep -cF "params: { ...rest, gate: row.gate }" plugins/openspec/hooks/roadmap-loop.mjs` prints 0, and `grep -cF "= ownItemSession(run, id, session, now)" plugins/openspec/hooks/roadmap-loop.mjs` prints 2 (AC-2, AC-6).
+- [ ] 4.6 D-14 in `plugins/openspec/hooks/roadmap-loop.mjs#conductCmd`: `keyOf` and row 1 of `titlesOf` with `key: keyOf(id)`, `recordedTask` imported from `./jira-task.mjs` and `readRequirements` from `./change-loop.mjs`. Check: `grep -c "key: keyOf(id)" plugins/openspec/hooks/roadmap-loop.mjs` prints 1 (AC-3, AC-7).
+- [ ] 4.7 D-11 round 1 in `plugins/openspec/skills/devkit/SKILL.md`: S-1 in place of the round-0 paragraph and S-2 in place of the round-0 last sentence of the `claim` bullet, word for word; nothing else edited. Check: `grep -o "set_session_title" plugins/openspec/skills/devkit/SKILL.md | wc -l` prints 4, `grep -c "The session's title: when an action carries" plugins/openspec/skills/devkit/SKILL.md` prints 0, `grep -c "and only when the title changed\." plugins/openspec/skills/devkit/SKILL.md` prints 0 and `grep -c "never set their own, whatever an action they read carries" plugins/openspec/skills/devkit/SKILL.md` prints 1 (AC-6).
+- [ ] 4.8 Conductor: the mutation runs of `design.md` "Mutations" whose last column is 4.8 (M-27, M-28, M-29, M-30, M-31, M-32, M-34b, M-35b, M-36b, M-37b, M-37c), under the slot, after 4.3 to 4.7 are committed, one at a time: the one product line edited as the row says, its test file run alone with `node scripts/test-suite.mjs <that test file>`, the edit reverted. Check: each run exits 1 with the row's test among its failing tests, and after the last revert `git status --porcelain -- plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/run-file.mjs` prints nothing. Saved as `proof/mutations-phase-4.txt` (per mutation: a line `# M-<n> <the product file> <the test file>`, the failing test names, the `suite:` line, `# exit 1`; then the `git status` line, `# exit 0`). A mutation that leaves its test green stops the task and goes to the coordinator.
+- [ ] 4.9 Gate: `node scripts/test-suite.mjs --own-files --direct` green, under the slot as the working rules say, after 4.8: the phase 4 gate. Saved as `proof/gate-phase-4.txt` (the first line, the `selected` lines, the `suite:` line, `# exit 0`); its own `pass` row in `evidence.md`.
+- [ ] 4.10 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0; its own `pass` row in `evidence.md`.
+- [ ] 4.11 Conductor: R4 in the conducting session in the app, as `design.md` says, in the scratch project of R0 made again (outside the repository under `/var/tmp`, the change `feat` at its proposal): the reply's last line, one `set_session_title` with `self` and that title, then the title set back; the scratch project removed after it. Check: the reply's first line is `devkit-end: feat waiting-for-owner`, its last line starts `devkit-title: 🙋 ` and ends ` · plan · feat`, and the host's answer to the call is a success. Saved as `proof/r4-reply-title.txt` (the two lines, the call's input and the host's answer, `# exit 0`) (AC-6).
+- [ ] 4.12 Conductor: right before the evidence gate, merge `origin/main` when it moved since `e0588342`, correcting `proposal.md`, `design.md` and `tasks.md` in the same commit when the merge supersedes a claim they make; then run 4.9 again only when the merge touched `change-loop.mjs`, `roadmap-loop.mjs`, `run-file.mjs` or `SKILL.md`. Check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [ ] 4.13 Gate: `node scripts/test-suite.mjs --own-files` green, under the slot as the working rules say, after 4.12: the evidence gate of round 1, in place of 3.10's. Saved as `proof/gate-own-files-phase-4.txt` (the first line, the `selected` lines, the `suite:` line, `# exit 0`); its own `pass` row in `evidence.md`, made again after any later merge of the base (AC-1 to AC-8).
+- [ ] 4.14 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0, after 4.12; its own `pass` row in `evidence.md`.
+- [ ] 4.15 Gate: `claude plugin validate .` exits 0, after 4.12; its own `pass` row in `evidence.md`.
+- [ ] 4.16 Conductor: the public-repo check, after 4.15. Check: `grep -rlF "$HOME" openspec/changes/session-titles-show-stage/proof/` prints nothing, `grep -rliF "$(hostname -s)" openspec/changes/session-titles-show-stage/proof/` prints nothing, and `git diff origin/main -- plugins docs | grep -ciF "$(hostname -s)"` prints 0.
+
 ## Workflow follow-up
 
 - The next roadmap round, after this change ships: an item's session renames itself through `helper-next`
   (AC-6, item variant), and the run's session renames an item's session that sat idle while its change was
   boarded, merged by a train and archived (AC-7, live variant); the coordinator records both in that round's
-  notes.
+  notes. The same round shows an item's session setting the title an `owner-wait` or a `request` of its drive
+  prints (D-13, item variant), and the run's session leaving its own title as it is after step 6's
+  `change-loop.mjs next` (S-1, the run's session).
 - A shorter label for this machine would need a setting; not in this change (`requirements.md` answer 9).

@@ -4,15 +4,11 @@
 ## ADDED Requirements
 
 ### Requirement: A change session sets its own title
-The `devkit` skill SHALL tell a `/devkit change` session and an item's session, the main session only, to set its title with the app's `mcp__ccd_session_mgmt__set_session_title` and `session_id` `self` when an action carries a `sessionTitle` other than the last one it set or tried, once per title, saying nothing when the tool does not load, errs or is refused; and the run's session to carry out each `rename` action with its `to`. No other part SHALL name the tool.
+The `devkit` skill SHALL tell a `/devkit change` session and an item's session, the main session only, to set its title with `mcp__ccd_session_mgmt__set_session_title` and `session_id` `self`, once per title, silently when the tool fails, a `/devkit change` session when a `sessionTitle` or a declared end's `devkit-title:` line differs from its last. The run's session SHALL carry out each `rename` with its `to`. No other part SHALL name the tool.
 
 #### Scenario: The loop part
 - **WHEN** the skill's `## Loop` part is read
-- **THEN** it says to set a new `sessionTitle` once with that tool and `session_id` `self`, loading it with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`, to say nothing when it does not load, errs or is refused, and that only the main session sets it
-
-#### Scenario: The item's session
-- **WHEN** the skill's part for an item's session is read
-- **THEN** it says the session sets each `sessionTitle` that `helper-next` prints as the `## Loop` part says
+- **THEN** it says that a `/devkit change` session sets a new `sessionTitle`, or the title of a declared end's `devkit-title:` line, once with that tool and `session_id` `self`, loading it with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`, to say nothing when it does not load, errs or is refused, and that only the main session sets it
 
 #### Scenario: The run's session
 - **WHEN** the skill's step for the actions `conduct` prints is read
@@ -21,6 +17,28 @@ The `devkit` skill SHALL tell a `/devkit change` session and an item's session, 
 #### Scenario: No other session
 - **WHEN** the skill's tick, train, CompozyOS and project parts are read
 - **THEN** none of them names `set_session_title`
+
+### Requirement: An item's session sets every title printed for it
+The skill SHALL tell an item's session to set, as the `## Loop` part says, every `sessionTitle` that `helper-next`, `request` or `owner-wait` prints and every `devkit-title:` line a `reply` prints, each time one is printed, with no comparison with its own last title, since the run file records each of those titles and prints it only when it is new for that session.
+
+#### Scenario: The item's session
+- **WHEN** the skill's part for an item's session is read
+- **THEN** it says the session sets every `sessionTitle` that `helper-next`, `request` or `owner-wait` prints and every `devkit-title:` line a `reply` prints, each time one is printed and with no comparison with its own last title
+
+#### Scenario: After the run renamed the session
+- **WHEN** the run's session renamed an idle item's session and the item's next `helper-next` prints the title the session itself set before
+- **THEN** by the skill's rule the session sets that title again
+
+### Requirement: Only a change's own sessions set their title
+The skill's rule for a session's own title SHALL name only a `/devkit change` session and an item's session: the run's session, a tick's session, the train's session and a CompozyOS run SHALL NOT set their own title, whatever an action they read carries.
+
+#### Scenario: The sessions the rule names
+- **WHEN** the skill's `## Loop` part is read
+- **THEN** its title rule names a `/devkit change` session and an item's session, and says that the run's session, a tick's session, the train's session and a CompozyOS run never set their own title, whatever an action they read carries
+
+#### Scenario: The run's session reads a change's action
+- **WHEN** the run's session runs `change-loop.mjs next --change <id>` to record an owner's gate, and the action carries a `sessionTitle`
+- **THEN** by the skill's rule it does not set its own title
 
 ## MODIFIED Requirements
 

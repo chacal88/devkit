@@ -25,6 +25,33 @@ The action `change-loop.mjs next` prints SHALL carry `sessionTitle`, the session
 ### Requirement: The title's mark follows the change's state
 The mark SHALL be the first that applies: 🏁 archived; 🚂 boarded or on a train, its stage part ending ` #<n>` of the change's pull request when known; 💤 held for a place, the load or a dependency, waiting for its order, ready for a session to go on, or blocked waiting for a place; 🙋 any other wait for the owner or block; 🏁 its pull request merged (the retro, the archive, the release tag, the archive branch); 🏃 otherwise, a wait on the checks, the merge or a silent GitHub included.
 
+#### Scenario: A change on a train or waiting for one
+- **WHEN** `next` ends a change carried by an open train, or one waiting for the train that left it, whose own pull request is number 12
+- **THEN** its `sessionTitle` is `🚂 <machine> · delivery #12 · <id>`
+
+#### Scenario: A change on its archive branch
+- **WHEN** `next` runs on a change whose worktree is on the branch `chore/archive-<id>`, before its retro and its release tag
+- **THEN** its `sessionTitle` starts with 🏁
+
+### Requirement: An end the session declares carries its title
+The marks SHALL reach an end the session declares through `change-loop.mjs reply` (the keys `blocked`, `waiting-pr-decision`, `waiting-pause`, `waiting-owner-decision`): for a change with a folder in a checkout the reply SHALL end with the line `devkit-title: <title>`, the change's title with the mark of the declared end's state; for a change with no folder it SHALL print no such line. Its first line SHALL stay `devkit-end: <id> <state>`.
+
+#### Scenario: A pause the session declares
+- **WHEN** `change-loop.mjs reply waiting-pause --param id=feat --lang en` runs on a change at its proposal
+- **THEN** the first line is `devkit-end: feat waiting-for-owner`, the reply follows, and the last line is `devkit-title: 🙋 <machine> · plan · feat`, with `plano` under `--lang pt-BR`
+
+#### Scenario: Each end a session declares
+- **WHEN** the same change's session runs `reply` with `waiting-owner-decision`, `waiting-pr-decision`, `blocked` for a red gate or `blocked` for a hold
+- **THEN** each output's last line is `devkit-title: 🙋 <machine> · plan · feat`
+
+#### Scenario: The stop after a declared end with its title
+- **WHEN** the record's last output is such a reply
+- **THEN** the stop hook lets the turn end at the first attempt
+
+#### Scenario: A change with no folder
+- **WHEN** `reply waiting-pause` runs for an id no checkout holds a folder of
+- **THEN** it prints the end line and the reply only, with no `devkit-title:` line
+
 #### Scenario: A boarded change
 - **WHEN** `next` ends a change boarded on the delivery train whose pull request is number 12
 - **THEN** its `sessionTitle` is `🚂 <machine> · delivery #12 · <id>`
