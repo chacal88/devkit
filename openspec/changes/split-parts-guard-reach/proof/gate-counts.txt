@@ -1,0 +1,13 @@
+# per-file test counts of the gate run at 54f33767 (from its '=== ' blocks)
+plugins/openspec/hooks/git-seam.test.mjs: 18 tests
+plugins/openspec/hooks/test-map-documents.test.mjs: 10 tests
+plugins/openspec/hooks/unnumbered-adr-citations.test.mjs: 10 tests
+plugins/openspec/hooks/test-tmp.test.mjs: 12 tests
+plugins/openspec/hooks/test-map-skills.test.mjs: 3 tests
+plugins/openspec/hooks/test-suite.test.mjs: 156 tests
+plugins/openspec/hooks/guard.test.mjs: 337 tests
+
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs
+head: 54f337674065169d2c7eb99f4a03d60277a06b56
+suite: 1 files, 337 tests, 337 pass, 0 fail, 80.8s, concurrency 3
+# exit 0

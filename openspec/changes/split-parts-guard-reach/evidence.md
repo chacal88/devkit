@@ -1,14 +1,15 @@
-<!-- devkit-stage evidence result=pending attempt=2 commit=0c78908bf1d2aee15a2d85571f8aa45dc0500fdf -->
-Commit: 0c78908bf1d2aee15a2d85571f8aa45dc0500fdf
+<!-- devkit-stage evidence result=passed attempt=5 commit=54f337674065169d2c7eb99f4a03d60277a06b56 -->
+Commit: 54f337674065169d2c7eb99f4a03d60277a06b56
 
 # Evidence: split-parts-guard-reach
 
 ## Verification
 
-Date: 2026-12-12. State: updated for the review fix of round 1; the gate run is pending, so this
-verification is not complete. The verifier ran no test file and no suite. The test runs below were saved
-under `proof/` by the conducting session and are cited from there. `origin/main` as fetched in the
-worktree is `719ab3d5`, the plan base (no fetch was made here).
+Date: 2026-12-12. State: updated for the review fix of round 1 and its new gate run. The verifier ran no
+test file and no suite. The test runs below were saved under `proof/` by the conducting session and are
+cited from there. The code is that of `0c78908b`; the only commit after it, `54f33767`, changes
+`evidence.md` alone. `origin/main` as fetched in the worktree is `719ab3d5`, the plan base (no fetch was
+made here).
 
 Run by the verifier at this commit: `python3 scripts/check.py` (`all checks passed`),
 `node --check plugins/openspec/hooks/guard.test.mjs` (exit 0),
@@ -37,8 +38,8 @@ Both round 1 verdicts were `rejected` at `0234d827` (`reviews/`, `review.md`). N
 
 | Gate | Command | Result |
 |---|---|---|
-| 1.11 own files | `node scripts/test-suite.mjs --own-files --concurrency=3` | pending: not run at this commit; a new run follows under a slot. The run saved in `proof/gate-evidence.txt` was at `21ceedd8`, before the review fix, and is stale: it proves nothing about the current code |
-| 1.11 check | `python3 scripts/check.py` | train: proven by the train record (`devkit.delivery.train` on `origin/main` names this part and the change does not edit the key); it also printed `all checks passed` in the verifier's own run at this commit |
+| 1.11 own files | `node scripts/test-suite.mjs --own-files --concurrency=3` | pass: exit 0 at `54f33767`, run with the prefix `env TMPDIR=/var/tmp/f` (`tasks.md` says `/var/tmp/d`). `suite: 7 files, 546 tests, 546 pass, 0 fail, 81.5s, concurrency 3`. The 7 `selected` lines, under `plugins/openspec/hooks/`: `git-seam.test.mjs` by `guard.test.mjs`; `guard.test.mjs`, `test-map-documents.test.mjs` and `test-suite.test.mjs` by `guard.test.mjs, scripts/test-map.json`; `test-map-skills.test.mjs` by `scripts/test-map.json`; `test-tmp.test.mjs` and `unnumbered-adr-citations.test.mjs` by `guard.test.mjs`. The run printed a `nested run root:` notice (that TMPDIR resolves to 18 bytes, over 11, for the run roots `test-suite.test.mjs` makes); no test failed. Full lines in `proof/gate-evidence.txt`. Count per file, from the run's `=== ` blocks (`proof/gate-counts.txt`): `git-seam` 18, `test-map-documents` 10, `unnumbered-adr-citations` 10, `test-tmp` 12, `test-map-skills` 3, `test-suite` 156, `guard` 337, total 546 |
+| 1.11 check | `python3 scripts/check.py` | train: proven by the train record (`devkit.delivery.train` on `origin/main` names this part and the change does not edit the key); it also printed `all checks passed` in `proof/gate-evidence.txt` and in the verifier's own run at this commit |
 
 ### Acceptance criteria
 
@@ -58,7 +59,10 @@ and no map line) had 18 of 18 failing.
 
 - Counts: `guard.test.mjs` had 321 tests before (`proof/before-counts.txt`, head `b296a5c7`) and 337
   after the first implementation (`proof/after-counts.txt`), 16 more; `test-map-documents.test.mjs` 10
-  and 10. The review fix adds no test name.
+  and 10. The review fix adds no test name: its cases are inside existing tests, so `guard.test.mjs` has
+  337 tests before and after it and both gate runs total 546. The 18 tests of the `^split-parts-` pattern
+  are the 16 new ones plus the 2 `split-parts-loose-ends` tests this change edits. A lone run of `guard.test.mjs` at `54f33767` after the gate had
+  `suite: 1 files, 337 tests, 337 pass, 0 fail, 80.8s, concurrency 3`, exit 0 (`proof/gate-counts.txt`).
 - Mutations of task 1.6 (`proof/mutations.txt`): M-1, M-2 and M-3 applied together failed exactly
   three tests, T-4, T-9 and T-15, exit 1.
 - Earlier one-at-a-time mutations (`proof/derivations.txt`): 33 cases, each `# exit 1`, on the helpers
@@ -87,7 +91,7 @@ against the stubs; its proof that it can fail is `proof/derivations.txt`.
 
 ### Known limits
 
-Read from the helpers at this commit and probed in memory on fixed strings (no test file run). No test
+Read from the helpers at this code and probed in memory on fixed strings (no test file run). No test
 states these.
 
 - `readerFunctions` does not find: a parameter list with two levels of parentheses; a `function`
@@ -108,7 +112,7 @@ states these.
 - Unpinned anchors: of those `proof/anchor-probe.txt` lists, the `^` and `\.` of `FAMILY_MODULE` are now
   pinned (`proof/derivations-review-fix.txt`, with the `m` flag of `RELATIVE_SPECIFIER`). The `\b` of
   `from`, the `^` of the bare `import` and the `\b` of `import` in `RELATIVE_SPECIFIER` still change no
-  result on the 15 inputs of T-4 to T-7 at this commit (verifier probe, not saved under `proof/`).
+  result on the 15 inputs of T-4 to T-7 at this code (verifier probe, not saved under `proof/`).
 - Round 1 nits with no new case, by reading the tests: two roots at once in `readerFunctions`, a part
   that calls no live read while a fixtures module it imports does, and a module named plain
   `fixtures.mjs`.
