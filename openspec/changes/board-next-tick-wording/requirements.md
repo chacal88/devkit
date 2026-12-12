@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
 # Requirements
 
 ## Request
@@ -7,14 +7,20 @@
 
 ## Assumptions
 
-<!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- 
+<!-- Settled from the files, no question to the owner (the coordinator's rule). Each names its source. -->
+- The only printer of `running.next-tick` is the placed row of the status board (`plugins/openspec/hooks/roadmap-loop.mjs`, the `ready` row of a conducted run); its two texts live in the message table of `plugins/openspec/hooks/change-loop.mjs`.
+- `isConducted` (`plugins/openspec/hooks/run-file.mjs`) is true for a run that records its scheduled task and for an items run still under way; only the first has a tick, so the first keeps `running.next-tick` unchanged.
+- An items run records `items[id].session` and `items[id].lost`; a change has its own session only when `session` is a string and `lost` is null (D-6 of `roadmap-run-preopens-sessions`). Without one the change goes on only after a typed `/devkit roadmap` starts a session (`needs` `start`).
+- The JSON board and the `state` entry keep their `ready` reason and text: they never used this key.
 
 ## Acceptance criteria
 
 <!-- Stable ids, observable and testable. -->
-- AC-1: 
+- AC-1: on the status board of an items run, a ready open change whose item holds a live session reads, in `en` and `pt-BR`, that it goes on in its own session, and nothing about a tick.
+- AC-2: on the same board, a ready open change with no live session (lost, refused, not started yet, or not an item of the run) reads that it has no session and that typing `/devkit roadmap` again starts one.
+- AC-3: on the status board of a run that records its scheduled task, the same change still reads `running.next-tick`, byte for byte.
 
 ## Out of scope
 
-- 
+- The other "next tick" texts of the specs, the skill and code comments, the legacy loop, and the tick's own removal.
+- Any change to what a run does: orders, wakes and session starts stay as they are.
