@@ -220,6 +220,16 @@ test('unnumbered-adr-citation-tests T10 (AC-1) a slug-only pin of a record under
   assert.deepEqual(slugOnlyCitations(escaped), [{ test: TEST_FILE, slug: SLUG, document: PAGE }]);
 });
 
+// Invariant: a document whose only citation of the record wraps after ADR cites it, so a slug-only pin of it is listed; layer: the
+// text of the test files and documents (slugOnlyCitations); suite: this file.
+test('unnumbered-adr-citation-tests rewrite-citations-wrapped-adr review-1 (AC-2) a test naming a document whose only citation is wrapped and holding only the slug form is listed', () => {
+  const root = tree({
+    [PAGE]: '# Page\n\nAs ADR\n[' + SLUG + '] decides.\n',
+    [TEST_FILE]: reader(`assert.ok(text.includes('ADR [${SLUG}]'));`),
+  });
+  assert.deepEqual(slugOnlyCitations(root), [{ test: TEST_FILE, slug: SLUG, document: PAGE }]);
+});
+
 test('unnumbered-adr-citation-tests T6 (AC-4) no test file of the repository pins only the slug citation of an unnumbered ADR', () => {
   const entries = slugOnlyCitations(REPO_ROOT);
   assert.deepEqual(entries, [], entries.map(lineOf).join('\n'));

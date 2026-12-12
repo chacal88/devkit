@@ -221,6 +221,12 @@ test('rewrite-citations-wrapped-adr AC-3 join check (guard): a wrapped citation 
   assert.equal(judged('See ADR\n[alpha].\n', 'See ADR\n0001!\n'), false, 'a changed word');
 });
 
+// Invariant: the landed filter reads a changed line with the line before it, so a wrapped landed citation left standing keeps its
+// record out of the line's rewrite; layer: citationLinesNumbered, pure; suite: this file.
+test('rewrite-citations-wrapped-adr review-1 AC-3 join check: a wrapped landed citation left standing beside a numbered one passes', () => {
+  assert.equal(deliver.citationLinesNumbered('ADR\n[beta] and ADR [gamma].\n', 'ADR\n[beta] and ADR 0013.\n', 'docs/x.md', [ALPHA], ['alpha'], [BETA, { number: '0013', slug: 'gamma' }]), true);
+});
+
 const joinItem = (root) => deliver.trainOwnAccepts(root, { record: 'openspec/trains/1.md', releaseFile: null, changes: [] }).find((i) => i.id === 'join-citations');
 // Two commits of a scratch repository: `held` and `holds` are the files of each side, { path: text }; the join-citations item judges `path`.
 function acceptsFiles(held, holds, path) {
