@@ -1,0 +1,29 @@
+# HEAD ae23f3767637933ae07dbece020e712ec0f6b447, the working tree holding the edits committed as f2c1c6db
+# mutations of the new guard, one per condition, each applied to the working tree and restored by copy
+# each run: node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-test-map-importers" plugins/openspec/hooks/guard.test.mjs (env TMPDIR=/var/tmp/d, fake git)
+## M1 map: roadmap-board.test.mjs dropped from the roadmap-loop-fixtures key
+  red: fixtures-test-map-importers AC-1 a change whose only own file is roadmap-loop-fi
+  red: fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtur
+  suite: 1 files, 4 tests, 2 pass, 2 fail, 0.3s, concurrency 3 exit 1
+## M2 fixturesModules: the shared-helper exclusion removed
+  red: fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtur
+  red: fixtures-test-map-importers AC-2 fixturesModules: every -fixtures.mjs name that 
+  suite: 1 files, 4 tests, 2 pass, 2 fail, 0.4s, concurrency 3 exit 1
+## M3 fixturesModules: roadmap-loop-fixtures.mjs left out
+  red: fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtur
+  red: fixtures-test-map-importers AC-2 fixturesModules: every -fixtures.mjs name that 
+  suite: 1 files, 4 tests, 2 pass, 2 fail, 0.3s, concurrency 3 exit 1
+## M4 fixturesKeyFloor: the no-key branch removed
+  red: fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtur
+  red: fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with 
+  suite: 1 files, 4 tests, 2 pass, 2 fail, 0.4s, concurrency 3 exit 1
+## M5 fixturesKeyFloor: the missing-user branch removed
+  red: fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtur
+  red: fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with 
+  suite: 1 files, 4 tests, 2 pass, 2 fail, 0.4s, concurrency 3 exit 1
+## M6 fixturesKeyFloor: made exact (an extra entry reported)
+  red: fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtur
+  red: fixtures-test-map-importers AC-3 fixturesKeyFloor: a module with no key or with 
+  suite: 1 files, 4 tests, 2 pass, 2 fail, 0.4s, concurrency 3 exit 1
+
+# a key that lists more than its users passes: the AC-3 test and the live-map test assert it (green run); M6 shows both go red without that freedom
