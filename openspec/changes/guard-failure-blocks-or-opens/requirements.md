@@ -13,6 +13,10 @@ The owner's answer of 2026-12-12, relayed by the coordinator: the guard fails cl
 
 2026-12-12, by the conservative reading of the owner's decision, to the question how the decision meets ADR 0004: the guard blocks (exit 2) on a crash when the session's project adopted devkit or adoption cannot be told; in a project that clearly did not adopt it stays exit 1. ADR 0004 stands and is not amended. The narrow gap is a declared limit. The message stays the single line `devkit guard: <err>`.
 
+## Plan approval, in full
+
+`approval.md` cuts the recorded words short, so they are kept here. On 2026-12-12 the owner was asked, through the coordinator, `aceita o ADR do guarda com as cinco decisões acima?` (a crash blocks in a project that adopted devkit; it blocks when adoption cannot be told; it still lets the command through in a project that clearly did not adopt, ADR 0004 unchanged; message and bypass unchanged; declared limit: a session outside devkit writing into a devkit project, with a crash, is not blocked). He typed `aceito`. The approval was recorded a second time after a wording-only correction of the plan files (the record's status, `proposed` to accepted), made on the coordinator's instruction; no decision, code or test changed and the owner was not asked again.
+
 ## Assumptions
 
 - The only code that changes behaviour is the `.catch` of the `else if (mode === 'bash')` dispatch at the end of `plugins/openspec/hooks/guard.mjs`.
