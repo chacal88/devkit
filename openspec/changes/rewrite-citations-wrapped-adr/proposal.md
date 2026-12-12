@@ -40,7 +40,7 @@ The functions touched, by file (the coordinator orders this change after the sib
   - `numberRelease`: the two `git grep -F` lists search the bracketed slug alone (a superset; a file the
     rewrite leaves equal is skipped as today), and the own-folder rewrite runs on the whole text, then puts
     back every line that `ADR_LINES` matches in the text before.
-- Tests: 14 new tests (T1 to T13, T7 in two cases) in two existing files and one changed literal (the pin of the one builder); no new
+- Tests: 15 new tests (T1 to T14, T7 in two cases) in two existing files and one changed literal (the pin of the one builder); no new
   test file, so `scripts/test-map.json` is not edited (`tasks.md`, H-2).
 - Spec delta: `change-delivery` gains one requirement (ADDED); the sibling's MODIFIED requirement is not
   touched.
@@ -56,7 +56,7 @@ titles, not citations; any doc (no document says a citation is on one line).
 
 ## Acceptance criteria
 
-- AC-1 `rewrite-wrapped-forms` — `rewriteCitations` turns a citation that wraps after `ADR` into `ADR` and the number, with the break, indentation and prefix unchanged, for each form: plain newline, newline with indentation, `\r\n`, and each of the prefixes `//`, `#`, `*`, `>`; a blank line between `ADR` and `[<slug>]` leaves the text unchanged.
+- AC-1 `rewrite-wrapped-forms` — `rewriteCitations` turns a citation that wraps after `ADR` into `ADR` and the number, with the break, indentation and prefix unchanged, for each form: plain newline, newline with indentation, `\r\n`, and each of the prefixes `//`, `#`, `*`, `>`; a blank line between `ADR` and `[<slug>]` leaves the text unchanged. `ADR` glued to a letter or a digit on its left is left as written, on one line or wrapped, while `ADR` after any other character is numbered.
 - AC-2 `numbering-opens-wrapped-only` — the delivery step numbers a file whose only citation of the slug is wrapped, both outside `openspec/changes/` and in the change's own folder, where a `- ADR:` line stays as written.
 - AC-3 `wrapped-number-reads-back` — after the numbering, a wrapped numbered citation stales no evidence, passes the train's join check and is given back as `ADR [<slug>]` with its break kept.
 - AC-4 `wrapped-foreign-citation` — a wrapped citation of another change's ADR that the base numbered is numbered too, and a wrapped citation of an ADR that has not landed is refused as the one-line form is.

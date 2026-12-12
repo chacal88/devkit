@@ -11,4 +11,4 @@ packs:
   they read the one-line form. The number takes the slug's place and the break, indentation and prefix stay, so
   no line is added or removed; a blank line between the two parts is no citation. A one-line citation glued to a
   letter or digit before the word is no longer numbered, the boundary the number mask already applied.
-- Repository: 14 tests in `release-note.test.mjs` and `delivery-train-after-citations.test.mjs`.
+- Repository: 15 tests in `release-note.test.mjs` and `delivery-train-after-citations.test.mjs`.
