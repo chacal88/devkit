@@ -1,22 +1,26 @@
-Verdict: rejected
-Commit: 858b698c617207ee87bb4034206442319d441ba9
+Verdict: approved
+Commit: 59a14e97ff3f3840991f133cf967c302650261e9
 
-## Quality review — rewrite-citations-wrapped-adr (round 1)
+## Quality review — rewrite-citations-wrapped-adr (round 2)
 
 ### Findings
-- [important] plugins/openspec/hooks/deliver-check.mjs:2983 — A wrapped citation with only one of its two lines added by the branch is not read (`citationsOf` matches inside the `-U0` added lines only): changing `see ADR` / `TBD.` to `see ADR` / `[other].` gives cited [] (also when only the `ADR` line changes), and a real `--assign` with `other` already numbered 0002 on the base exits 0 leaving `[other]` unnumbered, against AC-4 ('as the one-line form is'), the spec delta ('every reader') and ADR 0034 decision 3 - fix: match on the head text and keep the matches whose line range holds an added line (from the `@@ +start,count` headers), with a test per half; it changes which lines are read, so it may need a plan revision
-- [important] plugins/openspec/hooks/deliver-check.mjs:2823 — The wrapped form of `sharedNumberMatch` has no test and no mutation: on a scratch copy with this hunk reverted, `releaseOnlyEdit` for a wrapped citation of the second of two records sharing a number turns from true to false, while every new test cites only the first record (`feat`) and one-line behaviour is identical - fix: add a `releaseOnlyEdit` case in release-note.test.mjs with `0002-feat` and `0002-other` and a wrapped citation of `other`
-- [nit] plugins/openspec/hooks/deliver-check.mjs:2767 — The landed filter's new line-before context is not pinned: with `inContext([r], now[i - 1], now[i])` replaced by the old one-line rewrite, `'ADR\n[beta] and ADR [gamma].'` to `'ADR\n[beta] and ADR 0013.'` is refused instead of accepted, and T12's landed case passes either way - fix: add that pair to T12
-- [nit] plugins/openspec/hooks/deliver-check.mjs:3052 — `noteText` joins title and body with one newline, so a title ending in the word `ADR` and a body starting `[core] ...` is now read as a wrapped citation and reported unlanded (reproduced: cited ['core']), although release.md has a blank line there - fix: join them with a blank line
-- [nit] openspec/changes/rewrite-citations-wrapped-adr/tasks.md:327 — Task 1.5 is ticked but names T2 among the tests red on the base, and T2 passed there; the test table of the same file says T2 is green on the base and evidence.md states the difference, so this is a slip in the task text rather than a false delivery claim - fix: drop T2 from the list only if the plan is revised for another reason
-- [praise] plugins/openspec/hooks/deliver-check.mjs:2582 — One definition (`ADR_WORD`) builds both the number and the slug form, and every replace hands the captured separator back, so the rewrite, mask, give-back and scan agree on the break, indentation and prefix and the line count holds
+- [important] plugins/openspec/hooks/deliver-check.mjs:2985 — A wrapped citation with only one of its two lines added by the branch is not read by `citationsOf`, so it is neither refused while its ADR has not landed nor numbered once it has, unlike the one-line form. · refuted: the behaviour stays and is now a declared limit, not a contradiction: the spec delta says another change's citation counts only when the branch adds both lines, release.md and proposal.md AC-4 say the same (13425482, coordinator's decision under the owner's delegation), the statement matches the code and T20 pins the slug-line half
+- [important] plugins/openspec/hooks/deliver-check.mjs:2823 — The wrapped form of `sharedNumberMatch` had no test and no mutation; T15 now cites the record that sorts second and M8 turns it red. · fixed in bdb54609
+- [nit] plugins/openspec/hooks/deliver-check.mjs:2767 — The landed filter's line-before context was not pinned; T17 now asserts the standing wrapped landed citation and M10 turns it red. · fixed in bdb54609
+- [nit] plugins/openspec/hooks/deliver-check.mjs:3052 — `noteText` joined title and body with one newline, giving a false wrapped citation; it now joins them with a blank line (T18 red before and under M12, T19 guards the body). · fixed in 67ac63c7
+- [nit] openspec/changes/rewrite-citations-wrapped-adr/tasks.md:269 — Task 1.5 was ticked while naming T2 among the tests red on the base; the revised task text no longer names T2. · fixed in 13425482
+- [nit] plugins/openspec/hooks/deliver-check.mjs:2955 — With `diff.interHunkContext` set, `git diff -U0` fuses near hunks and `addedLinesOf` drops the context lines with no separator, so an added line ending in `ADR` and a later added line starting with `[slug]` read as one citation (false refusal; reproduced the fused hunk in a scratch repository); the plan approval left it out as a roadmap line - fix: pass `--inter-hunk-context=0` to that diff.
+- [nit] openspec/changes/rewrite-citations-wrapped-adr/evidence.md:65 — The sentence saying the text of task 1.5 names T2 among the failing tests is stale since 13425482 removed T2 from that task - fix: drop or date the sentence when the evidence is next written.
+- [praise] plugins/openspec/hooks/release-note.test.mjs — The declared limit is pinned by a test that says it pins it (T20), with the own-ADR case beside the two foreign ones, so reading the neighbouring line later has to change the test on purpose.
 
-### Real output observed in scratch repositories
+### What was verified in this round
 
-- AC-1 and AC-2, real `release-merge.mjs --assign`: exit 0, `docs/z.md` went from `Read (ADR` / `[feat]).` to `Read (ADR` / `0003).`, trailer `Release-citation: docs/z.md`.
-- AC-3, `releaseOnlyEdit` over a renumbered wrapped citation with two records sharing the number: true.
-- AC-4, `releaseStateAt`: both halves added gives unlanded ['other'] (as the one-line control); one half added gives [] (F1).
-- AC-5, `releaseStateAt`: `assigned []` after the step, then `hand ["docs/adr/feat.md"]` once a wrapped citation of `feat` was committed.
+- The declared limit against the code: `citationsOf` matches `adrCitationRe` over `addedLinesOf`, so of a two-line citation with one line added it sees only `see ADR` or only `[other].`, and neither matches (checked with the exported builder). T20 covers the added slug line; the other half (only the line ending in the word added) has no test, as `evidence.md` says, and follows from the same code. The statement in the spec delta and `release.md` is accurate for the half alone. A slug the branch also cites in full elsewhere is still refused or numbered through that other citation, which the statement does not deny. The wrapped form read across context lines under `diff.interHunkContext` is the separate case in F6.
+- The one-builder pin now also counts the shared prefix, and M11 turns it red.
+- `changelogEntry` writes the title and the body into `CHANGELOG.md` with a blank line between them, so the joined text of `releaseStateAt` and the written entry read alike.
+- The merge `503fac14` shows no combined diff under `plugins/openspec/hooks/`, so it resolved no hunk by hand there.
+- Saved runs read, none repeated: red run of round 1 (exactly T18 and U1), green run (258 of 258), mutations M8 to M13 (each red as planned, files restored), own-files gate (4732 of 4732), `check.py` and `openspec validate`. `git diff --name-only 6c7069d8 HEAD` lists nothing outside `openspec/`. The round 1 green run used the fake git only, as `evidence.md` says.
+- Scratch checks only: a throwaway git repository for `-U0` with `diff.interHunkContext`, and a script importing `adrCitationRe`. No test file was run.
 
 ### Summary
-- 5 findings (0 blocking, 2 important, 3 nit) + 1 praise; open: F1, F2, F3, F4, F5; fixed: none; refuted: none
+- 7 findings (0 blocking, 2 important, 5 nit) + 1 praise; open: F6, F7; fixed: F2, F3, F4, F5; refuted: F1

@@ -27,3 +27,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: rewrite-citations-wrapped-adr, round 2
+
+Path: agents · range `858b698c617207ee87bb4034206442319d441ba9..HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 59a14e9 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 59a14e9 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 59a14e9 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 59a14e9 |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
