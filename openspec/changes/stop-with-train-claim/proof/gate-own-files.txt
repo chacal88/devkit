@@ -1,4 +1,4 @@
-# node scripts/test-suite.mjs --own-files at b559a33a183f740089855675acceaad2d6e067eb
+# node scripts/test-suite.mjs --own-files at a70b0e702083f2c13323a633e7ce68cc870697cb
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
@@ -77,5 +77,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
-suite: 78 files, 5518 tests, 5518 pass, 0 fail, 1511.1s, concurrency 3
+suite: 78 files, 5527 tests, 5527 pass, 0 fail, 1514.5s, concurrency 3
 # exit 0
