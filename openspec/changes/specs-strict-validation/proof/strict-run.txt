@@ -1,0 +1,4 @@
+# npx --no-install openspec validate --specs --strict at e43496de6c85855e620758b51d6ff28f92594c74
+Totals: 29 passed, 0 failed (29 items)
+warning lines: 0
+# exit 0

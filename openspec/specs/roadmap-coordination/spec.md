@@ -128,16 +128,20 @@ stopped by the load.
 - **WHEN** the machines setting lists `avel`, `avel` answers, a line is ready at a tick, and the load reads 92 with the limit 80
 - **THEN** the change is not opened for `avel`, and the hold is said once
 
-### Requirement: Stopping a run lets each stage end
+### Requirement: Stopping a run orders nothing new and records its end once none is in flight
 `/devkit roadmap stop` SHALL claim and order nothing new and let each helper or item's session in
 flight finish the step it is in and record its wait; once none is in flight the run SHALL record its
 end, as "A run's end is recorded with no task to delete" (`roadmap-conductor`) says, or, for a run
-that still records an earlier task, as "A task an earlier run left is blocked and named once" says. The reply SHALL say where each open change stays. `/devkit roadmap` SHALL then go on from those
-places.
+that still records an earlier task, as "A task an earlier run left is blocked and named once" says.
+The reply SHALL say where each open change stays.
 
 #### Scenario: Stop with two stages under way
 - **WHEN** the person types `/devkit roadmap stop` while two helpers or item sessions drive a stage each and a third change waits for the owner
 - **THEN** the reply says the run is stopping and where each of the three stays, no claim or order is recorded after the two drives end, and the run's end is recorded once both released their claims
+
+### Requirement: The roadmap command goes on from where a stop left each change
+After `/devkit roadmap stop`, `/devkit roadmap` SHALL go on from the places where the stop's reply
+said each open change stays.
 
 #### Scenario: The run after a stop
 - **WHEN** the two drives ended and the person types `/devkit roadmap`
@@ -623,15 +627,10 @@ roadmap run SHALL treat that line as any blocked change.
 - **WHEN** the session of a tick that claimed `a` ends its turn with `a`'s claim live, no wait recorded and no stage of `a` under way, or a tick that found nothing to claim ends its turn
 - **THEN** the stop is refused once naming `a`'s drive, or let through because nothing was claimed
 
-### Requirement: The roadmap's decisions are judged from a freshly fetched base
+### Requirement: The roadmap's delivery decisions are judged from a freshly fetched base
 The roadmap command's `run`, `next`, `tick`, `helper-next` and `wait` SHALL fetch the base, as the
-change command's `next` does, before they decide the action of a change in its delivery part: at most
-once per base in one call, and again at each poll of a wait. `helper-next` SHALL also fetch it before
-it judges whether its change is open or done, and SHALL count a change as open or done when any
-checkout of the clone holds its folder, active or archived, or when the fetched base holds its folder
-or its archive. A failed fetch SHALL NOT stop the decision. The status
-command, its machine-readable form, the draft, the run's stop lock and the tick's prompt hook SHALL
-never fetch.
+change command's `next` does, before they decide the action of a change in its delivery part: at
+most once per base in one call, and again at each poll of a wait.
 
 #### Scenario: Three changes in delivery
 - **WHEN** `next` decides a roadmap whose three open changes are in delivery against the same base
@@ -641,9 +640,10 @@ never fetch.
 - **WHEN** the roadmap's wait for a change in delivery polls twice
 - **THEN** the base is fetched before each poll
 
-#### Scenario: The status board on a stale base
-- **WHEN** the status command reads a change in delivery whose base's tracking ref is behind the remote
-- **THEN** no fetch runs and the tracking ref stays where it was
+### Requirement: The helper's next judges whether its change is open or done from the fetched base
+`helper-next` SHALL also fetch the base before it judges whether its change is open or done, and
+SHALL count a change as open or done when any checkout of the clone holds its folder, active or
+archived, or when the fetched base holds its folder or its archive.
 
 #### Scenario: A change archived in its worktree after its merge
 - **WHEN** `a`'s pull request merged, its worktree on `chore/archive-a` moved its folder under the archive with nothing committed, the main checkout is behind `origin`, and the tick's session calls `helper-next --change a`
@@ -657,6 +657,9 @@ never fetch.
 - **WHEN** no checkout of the clone holds `a`'s folder, the fetched `origin/<base>` holds its archive, and the tick's session calls `helper-next --change a`
 - **THEN** the base is fetched once, `a` is not opened again, it ends archived, and the same write records the hold and releases its claim
 
+### Requirement: A failed fetch of the base does not stop a roadmap decision
+A failed fetch of the base SHALL NOT stop the roadmap command's decision.
+
 #### Scenario: `helper-next` cannot fetch the base
 - **WHEN** the tick's session calls `helper-next --change a` and the base cannot be fetched
 - **THEN** whether `a` is open or done is judged from the local copy, and the action carries the failed fetch as `next`'s does
@@ -664,6 +667,14 @@ never fetch.
 #### Scenario: The remote cannot be reached during a run
 - **WHEN** `next` runs and the base cannot be fetched
 - **THEN** the decision is made from the local copy, and each change in delivery records the failed fetch
+
+### Requirement: The roadmap's readers never fetch the base
+The status command, its machine-readable form, the draft, the run's stop lock and the tick's prompt
+hook SHALL never fetch.
+
+#### Scenario: The status board on a stale base
+- **WHEN** the status command reads a change in delivery whose base's tracking ref is behind the remote
+- **THEN** no fetch runs and the tracking ref stays where it was
 
 #### Scenario: The prompt hook
 - **WHEN** the tick's prompt hook decides on a run with a change in delivery
@@ -1132,18 +1143,11 @@ SHALL start anything on it. Any other error SHALL still stop the command.
 - **WHEN** the session of a run that records no task ends its turn while `x` cannot be read and `b` has a stage ready
 - **THEN** the stop is refused once, naming `b`'s ready stage
 
-### Requirement: The JSON board lists the unfinished changes no roadmap lists
+### Requirement: The JSON board's outside array lists the unfinished changes no roadmap lists
 `roadmap-loop.mjs status --board` SHALL print a top-level `outside` array beside `roadmaps` and
-`invalid`, `version` still 1: one row per change unfinished in this clone, or open on another machine by
-its claim on `origin`, that no valid roadmap lists, with the keys `id`, `machine`, `phases` and `state` of
-an in-progress row. A row of this clone SHALL carry the state command's entry for the change. A row open
-on another machine SHALL take its `state` by the rule of an in-progress row open on another machine: the
-entry its machine's probe answered for the change less its `stageResults` and with `root` null, or null
-when that machine was not asked, did not answer, did not list the change or answered with no `state`.
-
-#### Scenario: A change no roadmap lists
-- **WHEN** the change `loose` is unfinished in this clone with three phases in its `tasks.md`, the roadmaps `default` and `alpha` do not list it, and `status --board --lang en` runs
-- **THEN** it exits 0 and `outside` is `[{ "id": "loose", "machine": null, "phases": 3, "state": <entry> }]`, `<entry>` the object `change-loop.mjs state --change loose --lang en` prints for `loose` less its `stageResults`
+`invalid`, `version` still 1: one row per change unfinished in this clone, or open on another
+machine by its claim on `origin`, that no valid roadmap lists, with the keys `id`, `machine`,
+`phases` and `state` of an in-progress row.
 
 #### Scenario: Every unfinished change is listed
 - **WHEN** every unfinished change of the project is a line of some roadmap
@@ -1161,6 +1165,24 @@ when that machine was not asked, did not answer, did not list the change or answ
 - **WHEN** a roadmap holds a line ticked but not archived, a line archived with its line unticked and a line whose change began under the previous script
 - **THEN** none of the three is under `outside`
 
+#### Scenario: A claim this clone cannot read
+- **WHEN** a branch on `origin` that no roadmap lists has a remote-tracking ref that is missing or not current here
+- **THEN** it is not under `outside`, and no GitHub call is made to read it
+
+### Requirement: An outside row of this clone carries the state command's entry
+A row of the JSON board's `outside` array for a change of this clone SHALL carry the state command's
+entry for the change.
+
+#### Scenario: A change no roadmap lists
+- **WHEN** the change `loose` is unfinished in this clone with three phases in its `tasks.md`, the roadmaps `default` and `alpha` do not list it, and `status --board --lang en` runs
+- **THEN** it exits 0 and `outside` is `[{ "id": "loose", "machine": null, "phases": 3, "state": <entry> }]`, `<entry>` the object `change-loop.mjs state --change loose --lang en` prints for `loose` less its `stageResults`
+
+### Requirement: An outside row open on another machine takes its state from that machine's probe
+A row of the JSON board's `outside` array open on another machine SHALL take its `state` by the rule
+of an in-progress row open on another machine: the entry its machine's probe answered for the change
+less its `stageResults` and with `root` null, or null when that machine was not asked, did not
+answer, did not list the change or answered with no `state`.
+
 #### Scenario: A change open only on another machine
 - **WHEN** a change no roadmap lists is not unfinished here and its branch on `origin`, current in this clone's remote-tracking refs, holds a claim naming the machine `avell`, and no machine answers with its state
 - **THEN** `outside` holds `{ "id": <id>, "machine": "avell", "phases": null, "state": null }`, after the rows of this clone
@@ -1168,10 +1190,6 @@ when that machine was not asked, did not answer, did not list the change or answ
 #### Scenario: A change open only on a machine that answered with its state
 - **WHEN** the machines setting lists `avel`, `zzz` is on no roadmap and open only on `avel` by its claim on `origin`, and `avel`'s probe answers with `zzz`'s `state`
 - **THEN** `outside`'s row of `zzz` is `{ "id": "zzz", "machine": "avel", "phases": null, "state": <entry> }`, `<entry>` that answer's entry less its `stageResults` with `root` null, and `avel` was asked once for the whole board
-
-#### Scenario: A claim this clone cannot read
-- **WHEN** a branch on `origin` that no roadmap lists has a remote-tracking ref that is missing or not current here
-- **THEN** it is not under `outside`, and no GitHub call is made to read it
 
 ### Requirement: The JSON board survives an outside change it cannot read
 When the next step of an unfinished change that no roadmap lists cannot be read because of a usage error

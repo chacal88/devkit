@@ -601,7 +601,7 @@ test('helper-conductor D-37 the four schemas\' tasks instruction: checks on the 
 
 // ---------------------------------------------------------------- helper-conductor D-37 (b): a re-hand whose open task reads a commit
 // Invariant: an implement re-hand that changed nothing, whose only open task reads a commit the implementer cannot make, hands the
-// commit when product files are uncommitted (change-coordination, "The loop does not repeat a stage that made no progress").
+// commit when product files are uncommitted (change-coordination, "An unchanged re-hand whose tasks read a commit hands the commit").
 // Layer: `next --after` of the change loop as a process-level call on a `devkit-lite` git fixture. Suite: change-loop-declared-ends.
 
 test('helper-conductor D-37 next --after on a phase whose one open task reads origin/main...HEAD, with an untracked product file, hands the commit', () => {
@@ -895,7 +895,7 @@ const UNION = 'read as the union of every source that can be read (GitHub\'s def
 test('coordinator-loop-fixes AC-14 T87 the change-coordination requirement words the archive sources as their union', () => {
   const delta = join(REPO_ROOT, 'openspec', 'changes', 'coordinator-loop-fixes', 'specs', 'change-coordination', 'spec.md');
   const file = existsSync(delta) ? delta : join(REPO_ROOT, 'openspec', 'specs', 'change-coordination', 'spec.md');
-  const requirement = section(readFileSync(file, 'utf8'), '### Requirement: A change archived on the default branch is not unfinished', '#### Scenario:').replace(/\s+/g, ' ');
+  const requirement = section(readFileSync(file, 'utf8'), '### Requirement: Whether a change is archived on the default branch is read from every source', '#### Scenario:').replace(/\s+/g, ' ');
   assert.ok(requirement.includes(UNION), requirement);
 });
 

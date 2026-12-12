@@ -874,7 +874,7 @@ test('change-loop decide: K1 the same action back with nothing changed ends bloc
 });
 
 // helper-conductor D-37 (b), task 7.18. Invariant: an implement re-hand that changed nothing is read by the open tasks it handed
-// (change-coordination, "The loop does not repeat a stage that made no progress"). Layer: `decide`'s guard, through `facts.handed`
+// (change-coordination, "An unchanged re-hand whose tasks read a commit hands the commit"). Layer: `decide`'s guard, through `facts.handed`
 // ({ tasks: [{ id, text }], dirty }). Suite: change-loop-next.
 const IMPLEMENT_AGAIN = 'implementation/implement@abc123';
 const READS_A_COMMIT = [{ id: '1.1', text: 'Check that `git diff origin/main...HEAD --name-only` lists the file' }];

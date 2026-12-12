@@ -1,0 +1,11 @@
+# TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 <the six reader files of design.md R-3> at e43496de6c85855e620758b51d6ff28f92594c74
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs: pass 29.5s
+plugins/openspec/hooks/train-head-gate.test.mjs: pass 3.2s
+plugins/openspec/hooks/guard.test.mjs: pass 77.3s
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs: pass 85.6s
+plugins/openspec/hooks/delivery-train-next.test.mjs: pass 66.4s
+plugins/openspec/hooks/project-loop-documents.test.mjs: pass 34.7s
+✔ setup AC-2 tree: no file outside the history names the removed setup skills, and neither skill folder exists
+✔ coordinator-loop-fixes AC-14 T87 the change-coordination requirement words the archive sources as their union
+suite: 6 files, 649 tests, 649 pass, 0 fail, 112.1s, concurrency 3
+# exit 0

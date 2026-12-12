@@ -451,17 +451,20 @@ count), in line (Ready to start) and waiting on another change. With no roadmap 
 - **WHEN** the board lists no roadmap
 - **THEN** no counts line is drawn
 
-### Requirement: The roadmap panel ends with who owes the next action
-After the last board and the block of the changes outside the roadmaps, and before the help link, the
-roadmap panel SHALL draw one line `quem deve: você (n) · agentes (m)` (`who owes: you (n) · agents (m)`),
-where n is the Now box's count of the changes waiting for the owner plus the outside changes of this
-clone waiting for the owner, and m the working count of the counts line plus the other outside changes
-in progress, a change open on another machine among them whatever its row's state says. With no
-roadmap it SHALL draw none.
+### Requirement: The roadmap panel draws who owes the next action before its help link
+After the last board and the block of the changes outside the roadmaps, and before the help link,
+the roadmap panel SHALL draw one line `quem deve: você (n) · agentes (m)` (`who owes: you (n) ·
+agents (m)`). With no roadmap it SHALL draw none.
 
 #### Scenario: The figures of the counts line
 - **WHEN** the boards are those of the scenario "Two boards"
 - **THEN** after `alpha`'s last line the panel reads `quem deve: você (2) · agentes (3)`, in English `who owes: you (2) · agents (3)`, then the help link's space, then the help link
+
+### Requirement: The who-owes line counts the owner's waits and the agents' work
+In the who-owes line of the roadmap panel, n SHALL be the Now box's count of the changes waiting for
+the owner plus the outside changes of this clone waiting for the owner, and m the working count of
+the counts line plus the other outside changes in progress, a change open on another machine among
+them whatever its row's state says.
 
 #### Scenario: Nothing waits
 - **WHEN** one board holds `a` and `b` in progress, both running, and nothing stuck

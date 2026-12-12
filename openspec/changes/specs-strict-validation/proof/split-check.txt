@@ -1,0 +1,18 @@
+# split check R-5 of design.md D-10 (python3, reads files, runs no test), base origin/main 88c6e65b, at e43496de6c85855e620758b51d6ff28f92594c74
+change-coordination blocks 30 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added ['#### Scenario: A conflict only in the lines the masked merge resolves']
+change-delivery blocks 21 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+change-stages blocks 14 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+change-state blocks 2 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+commit-attribution blocks 3 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+compozy-driver blocks 4 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+coordination-locks blocks 15 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added ['#### Scenario: A run whose file records its task, its item sessions or its end']
+delivery-train blocks 21 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+devkit-panel blocks 2 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+project-definition blocks 2 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+project-setup blocks 5 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+reviews-check blocks 2 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+roadmap-conductor blocks 2 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+roadmap-coordination blocks 9 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+verdict-files blocks 4 blocks-missing 0 removed-left 0 scenarios-missing 0 scenarios-added []
+blocks sum: 136
+# exit 0
