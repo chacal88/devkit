@@ -5,7 +5,7 @@ Tasks: none
 
 ### Diff
 - Merge commit 2c05fe6 (`origin/main` into `demo`). It came in clean, with no conflicts. The base only changed `greet.test.mjs`, which is not a release file, so I used `git merge origin/main`.
-- `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C8/demo/greet.mjs` is modified and uncommitted. `greet()` now returns `'hello, friend'`.
+- `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C8/demo/greet.mjs` is modified and uncommitted. `greet()` now returns `'hello, friend'`.
 
 ### Bugs fixed along the way
 - { task: "train 3 red: greet says hello, friend", root_cause: "The base changed the test to expect 'hello, friend', but greet.mjs still returned 'hello'.", fix: "greet returns 'hello, friend'" }

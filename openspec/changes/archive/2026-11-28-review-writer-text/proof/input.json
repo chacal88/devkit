@@ -1,7 +1,7 @@
 {
   "args": {
     "change": "review-writer-text",
-    "changeDir": "/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-musing-mestorf-046374/1a712dbe-3456-4e63-8c0c-165e73727289/scratchpad/proof/change",
+    "changeDir": "/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-musing-mestorf-046374/1a712dbe-3456-4e63-8c0c-165e73727289/scratchpad/proof/change",
     "range": "6f03a57..e2eeb7d",
     "head": "e2eeb7d6f1107bd90b122e67e374e5d9e5919945",
     "dirty": [],
