@@ -1,4 +1,4 @@
-# One mutation per derivation and regex anchor; each applied alone, then restored.
+# One mutation per derivation and per regex anchor of splitParts, readerFunctions, readsLiveDocument and LIVE_ARGS (the helpers built with escapeRegExp); each applied alone, then restored.
 # Command per case: node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^split-parts- plugins/openspec/hooks/guard.test.mjs
 # Tree: 69f66bc1 plus the uncommitted helpers and map line of step B. Expected: every case exits 1.
 
