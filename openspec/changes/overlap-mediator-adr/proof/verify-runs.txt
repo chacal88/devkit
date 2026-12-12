@@ -84,3 +84,16 @@ exit 0
 ## No behaviour change
 $ git diff origin/main...HEAD --name-only | grep -v '^openspec/changes/overlap-mediator-adr/'
 docs/adr/overlap-mediator-adr.md
+
+## The checks of AC-4 again at commit b5e7d072d623213a1d4b016f316096c60a6c0ad8
+$ python3 scripts/check.py
+all checks passed
+exit 0
+$ python3 scripts/gen-catalog.py --check
+exit 0
+$ openspec validate overlap-mediator-adr --strict
+Change 'overlap-mediator-adr' is valid
+exit 0
+$ claude plugin validate .   (binary by its path)
+Validation passed
+exit 0

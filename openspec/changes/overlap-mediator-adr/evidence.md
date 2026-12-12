@@ -1,11 +1,11 @@
-<!-- devkit-stage evidence result=passed attempt=1 commit=421a563e8110f61877699309c930228644c645c4 -->
-Commit: 421a563e8110f61877699309c930228644c645c4
+<!-- devkit-stage evidence result=passed attempt=2 commit=b5e7d072d623213a1d4b016f316096c60a6c0ad8 -->
+Commit: b5e7d072d623213a1d4b016f316096c60a6c0ad8
 
 # Evidence: overlap-mediator-adr
 
 ## Verification
 
-No test file, no `scripts/test-suite.mjs` and no `plugins/openspec/hooks/train-head.mjs` was run by this verification (the machine's test slot belongs to another session). The runs of this verification are in `proof/verify-runs.txt`.
+No test file, no `scripts/test-suite.mjs` and no `plugins/openspec/hooks/train-head.mjs` was run by this verification. The simulated train head ran separately under a granted slot; its row below is read from `proof/train-head.txt`. The runs of this verification are in `proof/verify-runs.txt`: made at `421a563e`, with the four checks of AC-4 run again at `b5e7d072`, which adds only `evidence.md` and `proof/verify-runs.txt`.
 
 ### Gates
 
@@ -13,6 +13,7 @@ No test file, no `scripts/test-suite.mjs` and no `plugins/openspec/hooks/train-h
 | --- | --- | --- |
 | 1.9 own files' tests | `node scripts/test-suite.mjs --own-files` | pass: selected no test file (12 own files). Run earlier under a granted slot as `env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --own-files --concurrency=3`, not rerun here; its line reads `selected no test file: 12 own files, none maps to a test`, exit 0, with no `suite:` line, in `proof/gate-own-files.txt` |
 | 1.9 names, links, language | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, in `proof/gate-own-files.txt`, and again at this commit in `proof/verify-runs.txt` |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: passed, exit 0, `selected no test file: 15 own files, none maps to a test`, with no `suite:` line, in `proof/train-head.txt`; head `a3227b1f`, where the record is numbered `docs/adr/0057-overlap-mediator-adr.md` (read from that head's diff against the base) (base 5728575, branch b5e7d07) |
 
 ### Acceptance criteria
 
@@ -26,7 +27,3 @@ No test file, no `scripts/test-suite.mjs` and no `plugins/openspec/hooks/train-h
 ### Note for the reviewer: decision 4, one sentence
 
 The record says `An entry's members and fingerprints decide only whether a member's next drive starts a mediator again.` Read alone, this is wider than the code in two ways. Members also decide which entry is pruned (`staleOverlaps`, `roadmap-loop.mjs:2542`: in the run above an entry `a+b` is kept for a group `a+b+c`, and `d+e` is pruned) and which older map is handed on as `prior` (`overlapsCmd`). And the skill repeats the overlap check after a `change-planner` notice (`plugins/openspec/skills/devkit/SKILL.md:321`), so a mediator can also start again within the same drive. AC-2 is marked `pass` on the record read as a whole: decision 5 states the pruning, the `prior` choice is part of starting the next mediator, and neither lets an entry decide an approval, a gate or a landing order. The record was not edited.
-
-## Still owed
-
-The simulated train head of this change (it adds an ADR, ADR 0046) has not run: `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/overlap-mediator-adr/proof/train-head.txt`. The Gates table holds no row for it until it runs.
