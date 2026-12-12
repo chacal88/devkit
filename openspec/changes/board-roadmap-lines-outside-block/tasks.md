@@ -186,16 +186,16 @@ of each criterion and their proofs are its second table; the mutations M-1 and M
   one-line `node -e` script, and a `diff` of each pair that prints nothing. Check: the file holds (a) to
   (c), every row of (a) meets the rule and no line the rule names lacks its row, the four `diff`s
   empty, and `grep -nE '/Users/|/home/'` on it prints nothing.
-- [ ] 1.9 Conductor (runs a test): the touched suite test file once alone on real git (AC-1 to AC-4,
+- [x] 1.9 Conductor (runs a test): the touched suite test file once alone on real git (AC-1 to AC-4,
   AC-6), after 1.7, under the run rule: `DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs
   plugins/openspec/hooks/roadmap-board.test.mjs`, as one `env` command. Check: it passes, and
   `proof/real-git.md` holds its `ℹ` lines, its `suite:` line and `# exit 0`.
 - [x] 1.10 The plan and the packs validate (AC-1 to AC-6): `openspec validate
   board-roadmap-lines-outside-block --type change --strict` and `claude plugin validate .` (runs no
   test). Check: each prints that it is valid.
-- [ ] 1.11 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel` green, after 1.7 (AC-5); P-1 and P-2 among its passing tests.
-- [ ] 1.12 Gate: `node scripts/test-suite.mjs --own-files` green, under the run rule after 1.7 (AC-1, AC-2, AC-3, AC-4, AC-6); its own `pass` row with its `selected` lines and its `suite:` line, again after any later base merge that stales the evidence.
-- [ ] 1.13 Gate: `python3 scripts/check.py` green, after 1.7 (AC-1 to AC-6).
+- [x] 1.11 Gate: `"$(for c in "$HOME/Library/Application Support/Claude/claude-code/"*/*/claude.app/Contents/MacOS/claude; do :; done; echo "$c")" plugin test plugins/panel` green, after 1.7 (AC-5); P-1 and P-2 among its passing tests.
+- [x] 1.12 Gate: `node scripts/test-suite.mjs --own-files` green, under the run rule after 1.7 (AC-1, AC-2, AC-3, AC-4, AC-6); its own `pass` row with its `selected` lines and its `suite:` line, again after any later base merge that stales the evidence.
+- [x] 1.13 Gate: `python3 scripts/check.py` green, after 1.7 (AC-1 to AC-6).
 
 ## Workflow follow-up
 
