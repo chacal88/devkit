@@ -1,4 +1,4 @@
-# node scripts/test-suite.mjs --own-files at c5677629a3fcd7f27339763f01595f69e0e322ad, after the merge of origin/main fa8008fd, TMPDIR shortened, --concurrency=3
+# node scripts/test-suite.mjs --own-files at 634561d48d61295baf355d2cbeaade9dd8ef87c5, after the merge of origin/main d628bd47 (train 129), TMPDIR shortened, --concurrency=3
 nested run root: TMPDIR /private/var/tmp/d takes 18 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/openspec/skills/devkit/SKILL.md
@@ -88,5 +88,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
-suite: 88 files, 5887 tests, 5887 pass, 0 fail, 1444.0s, concurrency 3
+suite: 88 files, 5897 tests, 5897 pass, 0 fail, 1585.8s, concurrency 3
 # exit 0
