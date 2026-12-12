@@ -1,0 +1,12 @@
+env TMPDIR=/var/tmp/hs node scripts/test-suite.mjs <change-state-since, roadmap-loop-conductor, roadmap-loop-sessions> --test-name-pattern="^hold-since " --concurrency=3 (plan base, tests only)
+✖ hold-since AC-1 changeState: a place, load or after hold whose since is earlier than its at gives since equal to its since
+✖ hold-since D-1 heldMarkOf: only a place, load or after hold leaves a mark, the kinds HELD_TEXT names
+✖ hold-since AC-1 item-turn: a ready load hold's claim carries its time, and the next record keeps it in state --change
+✖ hold-since D-1 item-turn: this session's own live claim taken again keeps its mark, and a claim with no hold carries none
+✖ hold-since D-2 readRun keeps a hold's since and a claim's whole held mark, and drops either when it is not whole
+✖ hold-since AC-1 AC-4 helperEnd: the same place, load or dependency hold keeps the claim's since and writes at as now
+✖ hold-since AC-2 helperEnd: work handed to the session drops the mark, and the next held record writes no since
+✖ hold-since AC-1 tick: a load hold recorded again across ticks keeps its first time in state --change
+✖ hold-since AC-1 helper-next: the same pair of load records with no start in between keeps the first record's time
+suite: 3 files, 16 tests, 7 pass, 9 fail, 4.0s, concurrency 3
+exit 1

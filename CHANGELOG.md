@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.76.39 — A held change's state keeps the time its hold began
+
+- **devkit-openspec** 0.70.29: in a conducted roadmap run, a change held for a place, the load or a dependency
+  no longer shows its state beginning at the last tick. When a tick or the item's own turn claims the
+  change and its drive records the same hold again (the same reason, and for a dependency the same
+  one, with no work handed to the session in between), the hold keeps the time it began, and
+  `state --change <id>`, the board and the panels give that time as `since`. Another hold, another
+  dependency or work handed in between starts a new time. A run file written before this release reads
+  as it did: its hold began at its last record. The hold's own record time, the wake-ups, the text
+  outputs and when a change is claimed do not change.
+
+## 0.76.38 — a change with a release note assigns its release when only the base holds the reviews workflow
+
+- **devkit-openspec** 0.70.28: in `merge` mode with no delivery train, when the reviews workflow
+  (`.github/workflows/devkit-reviews.yml`) is the only fact the merge setup misses at the branch's head
+  and the local `origin/<default branch>` holds it, a change with a release note no longer stops at
+  `stop-merge-setup`: it goes on to its work, its commits and its push, and then gets `assign-release`
+  (with `number`, `base`, `branch` and the `release-merge.mjs --assign` command, as for a branch behind its
+  base) at the place of the update of a branch behind its base, before any wait for checks and before the
+  merge: the release step merges the base, which brings the workflow, instead of the owner merging it by
+  hand. The stop stays, with its reason `the branch must merge origin/<base>, which holds
+  .github/workflows/devkit-reviews.yml`, when the pull request is not open, there is a conflict with the
+  base, or a release row blocks the release (a release that cannot be computed, a release line edited by
+  hand, an ADR cited before it landed). A change with no release note still gets `update-branch`, and the
+  archive phase is unchanged. `deliver-check.mjs` imports no new file.
+- Repository: `docs/openspec-flow.md` states the new case (the preflight table, the merge-mode steps, row
+  N5 and the `assign-release` step row); tests in `deliver-check-merge-mode.test.mjs`.
+
 ## 0.76.37 — The unused reader of the roadmaps at a revision is gone
 
 - **devkit-openspec** 0.70.27: `guard.mjs` no longer exports `listRoadmapsAt`, which read the roadmaps at a git revision and

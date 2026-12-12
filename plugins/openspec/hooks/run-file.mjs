@@ -161,7 +161,10 @@ export const HOLD_KINDS = ['github', 'place', 'load', 'after', 'owner', 'blocked
 const stringOrNull = (v) => (typeof v === 'string' ? v : null);
 
 function claimOf(v) {
-  return isObject(v) && typeof v.session === 'string' ? { session: v.session, at: stringOrNull(v.at), heartbeat: stringOrNull(v.heartbeat) } : null;
+  if (!isObject(v) || typeof v.session !== 'string') return null;
+  const h = v.held;
+  const held = isObject(h) && typeof h.kind === 'string' && typeof h.since === 'string' && (h.after === null || typeof h.after === 'string') ? { kind: h.kind, since: h.since, after: h.after } : null;
+  return { session: v.session, at: stringOrNull(v.at), heartbeat: stringOrNull(v.heartbeat), ...(held ? { held } : {}) };
 }
 
 // An overlap entry (overlap-mediator H-6) is kept only when its members are two or more distinct change ids, sorted, joined by `+` into its key; its fingerprints are 16 hexadecimal characters, one per member; its map is a text of at most 4000 characters.
@@ -219,6 +222,7 @@ export function updateOverlaps(file, change, { times, sleep } = {}) {
 
 // task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
 // ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
+// Two keys are optional: a claim's `held { kind, since, after }`, the mark of the hold it was taken from, and a hold's `since`, the time it began.
 function readConductor(parsed, run) {
   if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
   const e = parsed.ended;
@@ -227,7 +231,7 @@ function readConductor(parsed, run) {
   if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
   if (isObject(parsed.holds)) {
     for (const [id, v] of Object.entries(parsed.holds)) {
-      if (isChangeId(id) && isObject(v) && HOLD_KINDS.includes(v.kind)) run.holds[id] = { kind: v.kind, at: stringOrNull(v.at), recheckAt: stringOrNull(v.recheckAt), params: isObject(v.params) ? v.params : {} };
+      if (isChangeId(id) && isObject(v) && HOLD_KINDS.includes(v.kind)) run.holds[id] = { kind: v.kind, at: stringOrNull(v.at), recheckAt: stringOrNull(v.recheckAt), params: isObject(v.params) ? v.params : {}, ...(typeof v.since === 'string' ? { since: v.since } : {}) };
     }
   }
   if (isObject(parsed.ownerWaits)) {

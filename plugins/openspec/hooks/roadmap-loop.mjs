@@ -50,7 +50,7 @@ import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateEntries, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage, sessionTitleOf, withMark, TITLE_MARK, markedTitle, declaredOf, titleLine, readRequirements,
   HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, HELD_TEXT,
-  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange,
+  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange, sinceOf,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
@@ -1735,7 +1735,8 @@ function tickCmd(args, ctx) {
         pruneOccupied(cur, open);
         const live = Object.values(cur.claims).filter((c) => liveClaim(c, at)).length;
         if (liveClaim(cur.claims[id], at) || live >= cur.places) return cur;
-        cur.claims[id] = { session, at: now, heartbeat: now };
+        const held = heldMarkOf(cur.holds[id]);
+        cur.claims[id] = { session, at: now, heartbeat: now, ...(held ? { held } : {}) };
         delete cur.holds[id];
         clearHandedMarks(cur);
         claimed = true;
@@ -1789,7 +1790,8 @@ function itemTurnCmd(args, ctx) {
     current = cur;
     const other = cur.claims[id];
     if (liveClaim(other, at) && other.session !== session) return cur; // another session took it between the read and the lock
-    cur.claims[id] = { session, at: now, heartbeat: now };
+    const held = heldMarkOf(cur.holds[id]) ?? (liveClaim(other, at) && other.session === session ? other.held : null);
+    cur.claims[id] = { session, at: now, heartbeat: now, ...(held ? { held } : {}) };
     delete cur.holds[id];
     if (cur.orders[id]) cur.orders[id].claimedAt = now;
     taken = true;
@@ -1985,6 +1987,20 @@ const HELD_FOR_TRAIN = 'train';
 
 const safeGate = (action) => { try { return gateOf(action); } catch { return 'decision'; } };
 
+// The mark a claim keeps of the hold it is taken from: for a hold whose time `changeState` reads (`HELD_TEXT`'s kinds), the time it began and an `after` hold's dependency; else null.
+export function heldMarkOf(hold) {
+  if (!isObject(hold) || !Object.hasOwn(HELD_TEXT, `held-${hold.kind}`)) return null;
+  const since = sinceOf(hold.since) ?? sinceOf(hold.at);
+  return since === null ? null : { kind: hold.kind, since, after: hold.kind === 'after' ? hold.params?.after ?? null : null };
+}
+
+// The time a held action's hold keeps from the claim's mark: the mark's `since` when it is of the same reason and dependency and earlier than `now`; else null.
+export function keptSinceOf(mark, held, now) {
+  if (!isObject(mark) || mark.kind !== held.why || (mark.after ?? null) !== (held.after ?? null)) return null;
+  const since = sinceOf(mark.since);
+  return since !== null && Date.parse(since) < Date.parse(now) ? mark.since : null;
+}
+
 // What a conducted run records for the action a change's drive reached, in place on `run` (D-7's table), and what is printed: a wait or an end writes its hold
 // (and the owner's line when the owner is needed) and releases the claim; any other action is printed as the change loop gave it. `standing` is
 // `readStandingAnswers`' result: a gate it delegates is held `delegated` for a later tick's sweep, never recorded by this drive.
@@ -1992,7 +2008,8 @@ export function helperEnd(run, id, action, { now, standing }) {
   const hold = (kind, extra = {}) => { run.holds[id] = { kind, at: now, recheckAt: null, params: {}, ...extra }; delete run.claims[id]; };
   if (action.kind === 'held') {
     const why = action.held.why;
-    hold(why, why === 'after' ? { recheckAt: plus(now, AFTER_RECHECK_MS), params: { after: action.held.after } } : {});
+    const since = keptSinceOf(run.claims[id]?.held, action.held, now); // read before the hold releases the claim
+    hold(why, { ...(why === 'after' ? { recheckAt: plus(now, AFTER_RECHECK_MS), params: { after: action.held.after } } : {}), ...(since === null ? {} : { since }) });
     const { sessionTitle, ...kept } = action;
     return { ...kept, kind: 'end', end: { state: 'running', why } };
   }
@@ -2017,6 +2034,7 @@ export function helperEnd(run, id, action, { now, standing }) {
     delete run.claims[id];
     return action;
   }
+  if (run.claims[id]) delete run.claims[id].held; // work handed to the session: the hold's time ends here
   const { sessionTitle, ...kept } = action;
   return action.kind === 'grill' ? { ...kept, standing, conducted: true } : kept;
 }
@@ -2222,6 +2240,7 @@ export function helperNext(cwd, id, { env = process.env, lang = 'pt-BR', after =
       return settle();
     }
     if (opening) { // the change is not open yet: its opening, or the hold that says why not (D-13: always on this machine, never `--machine`)
+      if (!opening.hold) helperEnd(run, id, opening.action, { now, standing }); // a start is work handed: it drops the claim's mark
       printed = !opening.hold ? action : opening.hold.end?.why === 'cannot-open' ? recordNameInvalid(run, id, opening.hold, now) : helperEnd(run, id, opening.hold, { now, standing });
       return settle();
     }

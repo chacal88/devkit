@@ -24,6 +24,9 @@ const giveTitle = (run, id, session, title, now) => RUN_FILE.giveTitle(run, id, 
 const renamesDue = (run, titleOf, now) => RUN_FILE.renamesDue(run, titleOf, now);
 import * as changeLoopModule from './change-loop.mjs';
 import { OUTLIVES, MESSAGES, render, modelsOf, HOOKS_DIR, runFactsOf } from './change-loop.mjs';
+import { main as changeLoopMain } from './change-loop.mjs';
+import { helperNextOf } from './roadmap-loop-fixtures.mjs';
+import * as ROADMAP_LOOP from './roadmap-loop.mjs';
 
 const NOW = Date.parse('2026-12-06T12:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -2108,4 +2111,54 @@ test('session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping durin
   const other = call('local_a');
   assert.equal('sessionTitle' in other.out, false, 'another session than the claim\'s');
   assert.deepEqual(fileOf(other.root).titles.a, other.record);
+});
+
+// ---------------------------------------------------------------- the time a hold began (hold-since-keeps-first-at H-1)
+// Invariant: a `place`, `load` or `after` hold recorded again keeps the time it began, its `since`; anything else starts a new time; the
+// hold's `at` and the wake key stay the last record's.
+
+const hsAgo = (n) => new Date(Date.now() - n * 60_000).toISOString();
+const hsSinceOfState = (root, id) => {
+  const r = changeLoopMain(['state', '--change', id, '--lang', 'en'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return JSON.parse(r.stdout).changes[0].since;
+};
+// The ordered item `aa`, open in no checkout (`open` refuses a one-letter id); `starting` names it, so the state command reads it.
+const hsOrdered = (extra = {}) => ordered({ queue: ['aa'], items: { aa: ITEM() }, orders: { aa: ORDER() }, starting: ['aa'], ...extra }, ['[ ] aa']);
+const hsLoad = (at) => ({ kind: 'load', at, recheckAt: null, params: {} });
+
+// Invariant (AC-1): the claim an item's turn takes from a load hold carries its first time into the next record. Layer: `item-turn` and `helper-next`, read by `state`. Suite: roadmap-loop-sessions.
+test('hold-since AC-1 item-turn: a ready load hold\'s claim carries its time, and the next record keeps it in state --change', () => {
+  const first = hsAgo(5);
+  const root = hsOrdered({ holds: { aa: hsLoad(first) } });
+  assert.equal(turnOf(itemTurn(root, 'aa')).claim.change, 'aa');
+  assert.deepEqual(fileOf(root).claims.aa.held, { kind: 'load', since: first, after: null });
+  assert.deepEqual(helperNextOf(root, 'aa', { load: 95 }).end, { state: 'running', why: 'load' });
+  assert.equal(hsSinceOfState(root, 'aa'), first);
+});
+
+// Invariant (design D-1): a claim's mark comes from the hold it is taken from, else from this session's own live claim, else there is none. Layer: `itemTurnCmd`. Suite: roadmap-loop-sessions.
+test('hold-since D-1 item-turn: this session\'s own live claim taken again keeps its mark, and a claim with no hold carries none', () => {
+  const mark = { kind: 'load', since: hsAgo(30), after: null };
+  const turn = (extra) => {
+    const root = hsOrdered(extra);
+    assert.equal(turnOf(itemTurn(root, 'aa')).claim.change, 'aa');
+    return fileOf(root).claims.aa;
+  };
+  assert.deepEqual(turn({ claims: { aa: { ...fresh('local_a'), held: mark } } }).held, mark, 'this session\'s own live claim');
+  const first = hsAgo(5);
+  assert.deepEqual(turn({ claims: { aa: { ...fresh('local_a'), held: mark } }, holds: { aa: hsLoad(first) } }).held, { kind: 'load', since: first, after: null }, 'the hold\'s mark goes before the claim\'s');
+  assert.deepEqual(Object.keys(turn({})), ['session', 'at', 'heartbeat'], 'no claim and no hold');
+  assert.deepEqual(Object.keys(turn({ claims: { aa: fresh('local_a') } })), ['session', 'at', 'heartbeat'], 'its own claim with no mark');
+  assert.deepEqual(Object.keys(turn({ claims: { aa: { session: 'other', at: minutes(-600), heartbeat: minutes(-600), held: mark } } })), ['session', 'at', 'heartbeat'], 'a stale claim of another session');
+});
+
+// Invariant (AC-4): keeping the first time changes no wake-up: the key is the last record's `at`. Layer: `helperEnd`, then `wakeDue`. Suite: roadmap-loop-sessions.
+test('hold-since AC-4 wakeDue: a hold recorded again gives the key of its last record, the same as a hold with no since', () => {
+  const run = runWith({ orders: { a: ORDER({ claimedAt: minutes(-30) }) }, claims: { a: { ...LIVE, held: { kind: 'load', since: minutes(-30), after: null } } } });
+  ROADMAP_LOOP.helperEnd(run, 'a', { kind: 'held', held: { why: 'load' } }, { now: minutes(-1), standing: { answers: [], delegations: {} } });
+  const { since: _first, ...bare } = run.holds.a;
+  const due = [{ id: 'a', key: `local_a|load@${minutes(-1)}` }];
+  assert.deepEqual(wakeDue(run, factsWith(), NOW), due);
+  assert.deepEqual(wakeDue({ ...run, holds: { a: bare } }, factsWith(), NOW), due);
 });
