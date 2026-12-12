@@ -832,11 +832,14 @@ export function collectRoadmap(cwd, {
     if (error !== undefined) { unreadable[line.id] = error; continue; }
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
+  // The run files, read once for every state fact below (`stages` and `outside`), as `stateEntries` reads them, and only when one is asked.
+  let runIndex = null;
+  const indexOnce = () => (runIndex ??= runIndexOf(start));
   // The run facts of each open line with an action, from the run file that records the change, as the state command reads them (D-22).
   const stateFacts = {};
   if (stages) {
     const roadmapIds = new Set(all.flatMap(idsOf));
-    for (const id of Object.keys(actions)) stateFacts[id] = stateFactsOf(start, id, { roadmapIds });
+    for (const id of Object.keys(actions)) stateFacts[id] = stateFactsOf(start, id, { roadmapIds, index: indexOnce() });
   }
   const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved });
   const openLines = new Set(lines.filter((x) => x.cls === 'open').map((x) => x.id));
@@ -885,7 +888,7 @@ export function collectRoadmap(cwd, {
       const { action, error } = readAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
       if (error !== undefined || isPrevious(action)) continue;
       outsideFacts.actions[u.id] = action;
-      outsideFacts.stateFacts[u.id] = stateFactsOf(start, u.id, { roadmapIds });
+      outsideFacts.stateFacts[u.id] = stateFactsOf(start, u.id, { roadmapIds, index: indexOnce() });
       try {
         const dir = locateChange(u.root, u.id)?.dir;
         const total = dir ? readPhases(join(dir, 'tasks.md')).length : 0;

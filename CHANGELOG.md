@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.76.41 — the roadmap board reads each run file once for its state entries
+
+- **devkit-openspec** 0.70.31: the JSON board (`roadmap-loop.mjs status --board`, which the side panel reads) reads the
+  roadmap run files once per roadmap for the state entries of its rows, instead of once more for every change under way
+  and every change no roadmap lists. The rows and their state entries do not change.
+- Repository: tests of `runFileOfChange` with an index for a change on a roadmap line that no run file records, and of
+  a roadmap line with two malformed `after:` entries (the first is the one named); a comment on the run-file fallback
+  of `stateFactsOf` and a shorter header comment on `readRoadmap`.
+
 ## 0.76.40 — A session can take the machine's whole-suite or gate slot outside a roadmap run
 
 - **devkit-openspec** 0.70.30: `roadmap-loop.mjs test-run --kind suite|gate -- <command>`, given neither

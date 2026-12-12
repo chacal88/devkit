@@ -1,0 +1,6 @@
+✖ board-run-index-nits AC-2 R3 runFileOfChange with an index gives the roadmap's run file for an id on its line recorded in no run file, reading no run file (18.448959ms)
+✔ board-run-index-nits AC-3 N10 crossProblems names the first of two malformed after tokens on one line (0.707459ms)
+ℹ pass 1
+ℹ fail 1
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.2s, concurrency 10
+exit 1
