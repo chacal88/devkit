@@ -35,3 +35,16 @@ suite: 1 files, 52 tests, 50 pass, 2 fail, 2.7s, concurrency 3
 ✖ archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check
 suite: 1 files, 52 tests, 51 pass, 1 fail, 2.7s, concurrency 3
 # exit 1
+
+Review fix (round 1): B-10 also asserts a digit before the dash. Same prefix and restore (cmp exit 0).
+
+## no mutation
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at 4b2442381611c5a0eb929bbe83bb5908fb8ebaf6
+suite: 1 files, 52 tests, 52 pass, 0 fail, 2.8s, concurrency 3
+# exit 0
+
+## M4: the digit range removed from the slug-inside-a-slug branch of HOME_SLUG
+# node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-home-path.test.mjs at 4b2442381611c5a0eb929bbe83bb5908fb8ebaf6
+✖ archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check
+suite: 1 files, 52 tests, 51 pass, 1 fail, 2.8s, concurrency 3
+# exit 1

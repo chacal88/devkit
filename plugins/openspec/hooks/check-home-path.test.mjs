@@ -300,6 +300,7 @@ test('archive-project-slug-scrub B-9 a dashed slug after an opening parenthesis 
 
 test('archive-project-slug-scrub B-10 a dashed slug inside a slug fails the check', () => {
   assertRefusedLine(`repos-devkit--home-${NAME}-x`);
+  assertRefusedLine(`/var/tmp/claude-1000--home-${NAME}-x`);
 });
 
 // The negatives: a word, a flag, the written forms and a bare dashed word.
