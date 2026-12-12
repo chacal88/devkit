@@ -38,6 +38,8 @@ None.
 - **Cost**: a tick reads one change's next step more for each open line it is about to claim.
 - **Limit**: `tick-gate.mjs` reads run files only, so a run whose only ready item is such a line still
   lets each firing through, and each prints why.
+- **Reach**: only the tick. A run typed today never ticks (ADR 0054), so there `conduct` still orders
+  such a line and `item-turn` still claims it.
 - **Tests**: `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`; `scripts/test-map.json` is not
   edited (no test file is added or moved).
 
@@ -51,7 +53,11 @@ the first review round. No whole-suite run: the train runs it at the merge.
 
 ## Decisions cited
 
-ADR 0044 (`docs/adr/0044-helper-conductor.md`), decision 3: "A tick claims one item and conducts it
-from its own session", claiming "only an unclaimed item or one whose claim is stale"; the line left
-here is one more item it does not claim. ADR 0034 (the release note), ADR 0036 and ADR 0037 decision 5
-(the selective gates). No new ADR. Open decisions inherited: none.
+ADR 0054 (`docs/adr/0054-roadmap-run-preopens-sessions.md`), decision 1: a typed run creates no
+scheduled task; decision 10: "The tick verb, its hook and the task fields the typed run no longer uses
+are deleted by a later roadmap line; until then the typed run never reaches them." This change reaches
+only that leftover tick: a run that still has its scheduled task, and `/devkit roadmap tick` on it. The
+`conduct` orders and `item-turn` of a typed run are unchanged, and a follow-up line in
+`openspec/roadmaps/coordinator.md` carries them. ADR 0044 (`docs/adr/0044-helper-conductor.md`) is the
+record the tick was built on, reversed in part by ADR 0054 decision 9. ADR 0034 (the release note),
+ADR 0036 and ADR 0037 decision 5 (the selective gates). No new ADR. Open decisions inherited: none.
