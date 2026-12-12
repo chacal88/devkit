@@ -1299,6 +1299,70 @@ test('sessions T-37 board: an items run shows its owner line as a conducted run 
   assert.ok(!board({ items: {} }).includes(lineHere), 'no task and no item');
 });
 
+// How the board says a ready change goes on (board-next-tick-wording): the text board of `itemsProject`, and `a`'s row under its under-way heading.
+const boardRunningOf = (root, lang) => {
+  const r = cmd(root, ['status', '--lang', lang, '--load-limit', '80']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const lines = r.stdout.split('\n');
+  const from = lines.indexOf(render(lang, 'status-running'));
+  assert.ok(from >= 0, `${lang}: the board has no under-way block\n${r.stdout}`);
+  const to = lines.findIndex((line, i) => i > from && !line.startsWith('  '));
+  return lines.slice(from + 1, to < 0 ? lines.length : to).join('\n');
+};
+const rowOfA = (text) => new RegExp(`^ {2}a +${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm');
+
+// Invariant (AC-1): in an items run, a ready change whose item holds a live session reads that it goes on in that session, not at a tick; its state and reason stay as they were.
+// Layer: the board's `stateRow`. Suite: roadmap-loop-sessions.
+test('sessions board wording: an item with a live session reads that the change goes on in its own session, and its state is unchanged', () => {
+  const root = itemsProject();
+  for (const [lang, tickWord] of [['en', 'tick'], ['pt-BR', 'disparo']]) {
+    const running = boardRunningOf(root, lang);
+    assert.match(running, rowOfA(render(lang, 'running.item-session')), lang);
+    assert.ok(!running.split('\n').find((line) => /^ {2}a /.test(line)).includes(tickWord), `${lang}: ${running}`);
+    const r = cmd(root, ['status', '--board', '--lang', lang, '--load-limit', '80']);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    const row = JSON.parse(r.stdout).roadmaps.find((x) => x.name === 'default').groups.inProgress.find((x) => x.id === 'a');
+    assert.deepEqual([row.state.state, row.state.reason], ['running', { code: 'ready', text: render(lang, 'running.ready') }], lang);
+  }
+});
+
+// Invariant (AC-2): in an items run, a ready change with no live session (lost, refused, not started yet, or no item of the run) reads that it has none and what to type.
+// Layer: the board's `stateRow`. Suite: roadmap-loop-sessions.
+test('sessions board wording: an item with no live session reads that the change has no session and what to type', () => {
+  const variants = {
+    lost: { a: ITEM({ lost: minutes(-1) }) },
+    refused: { a: ITEM({ session: null, refused: 'too many open sessions' }) },
+    'not started yet': { a: ITEM({ session: null }) },
+    'no item of the run': { b: ITEM({ session: 'local_b' }) },
+  };
+  for (const [variant, items] of Object.entries(variants)) {
+    const root = itemsProject({ items });
+    for (const lang of ['en', 'pt-BR']) assert.match(boardRunningOf(root, lang), rowOfA(render(lang, 'running.item-no-session')), `${variant}, ${lang}`);
+  }
+});
+
+// Invariant (AC-3): a run that records its scheduled task keeps the tick's words, whatever items it also records.
+// Layer: the board's `stateRow`. Suite: roadmap-loop-sessions.
+test('sessions board wording: a task run whose item holds a live session still reads the tick row', () => {
+  const root = itemsProject({ task: TASK });
+  for (const lang of ['en', 'pt-BR']) assert.match(boardRunningOf(root, lang), rowOfA(render(lang, 'running.next-tick')), lang);
+});
+
+// Invariant (AC-1, AC-2, AC-3): the tick row keeps its bytes, and each new row has its own text in each language.
+// Layer: `MESSAGES`, through `render`. Suite: roadmap-loop-sessions.
+test('sessions board wording: the tick text is unchanged and the two session texts exist in both languages', () => {
+  assert.equal(render('en', 'running.next-tick'), 'goes on at the next tick of the run');
+  assert.equal(render('pt-BR', 'running.next-tick'), 'segue no próximo disparo da rodada');
+  const texts = {
+    'running.item-session': ['goes on in its own session', 'segue na própria sessão'],
+    'running.item-no-session': ['has no session: type /devkit roadmap again to start one', 'não tem sessão: digite /devkit roadmap de novo para abrir uma'],
+  };
+  for (const [key, [en, pt]] of Object.entries(texts)) {
+    assert.deepEqual([render('en', key), render('pt-BR', key)], [en, pt], key);
+    assert.notEqual(en, pt, key);
+  }
+});
+
 // Invariant (AC-5, AC-7): the tick's own readers keep reading the task: a run with items and no task is `no-task` to the tick and to its prompt hook. Layer: `tickReady`, `gate` of tick-gate.mjs. Suite: this file.
 test('sessions T-41 tickReady: an items run with no task, and an ended one with ended.task null, give no-task', () => {
   const facts = localFacts(itemsProject(), emptyRun(), cleanEnvLoop);
