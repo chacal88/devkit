@@ -322,7 +322,8 @@ the command with exit 3.
 Each entry of the state command SHALL carry `since`: the ISO UTC time of the roadmap run file's record
 that decided its state (a stage or a wait in flight, a declared end, a line for the owner, a hold for a
 place, the load or a dependency), or `null` when no such record decided it or the record holds no
-readable time. The time SHALL never come from the clock, file times, git or GitHub.
+readable time. A hold for a place, the load or a dependency SHALL keep its start time while the same
+hold is recorded again. The time SHALL never come from the clock, file times, git or GitHub.
 
 #### Scenario: A stage in flight
 - **WHEN** the run file holds a stage of `a` in flight recorded at `2026-12-06T09:48:00.000Z`
@@ -359,6 +360,22 @@ readable time. The time SHALL never come from the clock, file times, git or GitH
 #### Scenario: The board and next
 - **WHEN** `status --board` prints an in-progress row of this clone, and `next` prints an action outside a roadmap run
 - **THEN** the row's state entry carries the same `since` as the state command's entry for that change, and the action's `state` carries `since` `null`
+
+#### Scenario: The same hold recorded again
+- **WHEN** in a conducted run a hold of `c` for a place, the load or a dependency is recorded at `2026-12-06T10:00:00.000Z`, a tick or `c`'s own item turn claims `c`, and the drive records the same hold again at `2026-12-06T10:05:00.000Z` with no work handed to `c`'s session in between
+- **THEN** `c`'s `since` is `2026-12-06T10:00:00.000Z`, and the hold's own record time is `2026-12-06T10:05:00.000Z`, so a wake-up of `c`'s session is given exactly as it was before the hold kept its first time
+
+#### Scenario: Another hold, or work in between
+- **WHEN** the second record is a hold for another reason, or for another dependency, or `c`'s session was handed work between the claim and the second record
+- **THEN** `c`'s `since` is the second record's time
+
+#### Scenario: The change's opening is work handed
+- **WHEN** a hold of `c` for the load is recorded, a tick claims `c`, the drive gives the session `c`'s opening, and a later call of the same drive records the hold for the load again
+- **THEN** `c`'s `since` is the second record's time, and the same pair of records with no opening between them gives the first record's time
+
+#### Scenario: A hold that does not say when it began
+- **WHEN** a hold of `c` for a place, the load or a dependency holds only the time of its record, as every hold of a run file written before holds kept their first time does
+- **THEN** `c`'s `since` is that record's time
 
 ### Requirement: A declared end records when it was declared
 When a session declares an end of a change in a roadmap run (blocked, or waiting for the owner), or the
