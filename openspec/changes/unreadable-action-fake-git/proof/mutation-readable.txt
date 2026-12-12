@@ -1,0 +1,11 @@
+# H-4 scratch mutation on the fake git, lines extracted; exit 1
+# Removed for the run: unlinkSync(join(root, 'openspec/changes/a1/.openspec.yaml')); and the mkdirSync(...) line after it; restored by Edit afterwards
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+suite: 1 files, 1 tests, 0 pass, 1 fail, 4.1s, concurrency 3
+✖ round-29 AC-4 an alpha change whose action cannot be read stays under "Outside the roadmap" and the board still prints (3979.5735ms)
+    actual: 'Waiting for you',
+    expected: /^Outside the roadmap/,
+    d1   your answers about its request
+    a1   your answers about its request · roadmap alpha
