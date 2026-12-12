@@ -25,7 +25,8 @@ or `proof/`, never onto a task line.
   `delivery-train-boarding.test.mjs`, `change-loop-compozy.test.mjs`, `change-loop-remote-worker.test.mjs`,
   `roadmap-loop-sessions.test.mjs`, `roadmap-loop-upfront-board.test.mjs`, `roadmap-overlaps.test.mjs`,
   `roadmap-loop-followups.test.mjs` (all under `plugins/openspec/hooks/`), and in phase 4 also
-  `change-loop-declared-ends.test.mjs`. No test file is created or moved, so `scripts/test-map.json` is not
+  `change-loop-declared-ends.test.mjs` and
+  `change-loop-next.test.mjs` (only the folder its two reply tests run from, design.md E-15). No test file is created or moved, so `scripts/test-map.json` is not
   edited. In phase 4, `decide`, `moveFlow`, `runGate`, `nextAction` and the `MESSAGES` table of
   `change-loop.mjs` are not edited (another change edits the first three and the table). The record `docs/adr/session-titles-show-stage.md` is the
   adr-author's, written before the approval; no task edits it.

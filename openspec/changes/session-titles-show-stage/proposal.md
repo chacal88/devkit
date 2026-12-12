@@ -88,8 +88,9 @@ None.
   `itemSessionOf`, and the run file's writer moved here (`writeRun`, `RUN_LOCK`) with `updateRun` of
   `roadmap-loop.mjs` kept as its wrapper.
 - `plugins/openspec/skills/devkit/SKILL.md`, `docs/openspec-flow.md`, five ADR Notes, the new record.
-- Tests: nine existing test files edited (design.md, "Existing tests the design alters"; the ninth,
-  `change-loop-declared-ends.test.mjs`, in round 1); no test file added, so `scripts/test-map.json` is not
+- Tests: ten existing test files edited (design.md, "Existing tests the design alters"; the ninth,
+  `change-loop-declared-ends.test.mjs`, in round 1, and the tenth, `change-loop-next.test.mjs`, only the
+  folder two tests run from); no test file added, so `scripts/test-map.json` is not
   edited.
 - Packs: devkit-openspec, minor (`release.md`). No manifest field beyond the version the delivery writes.
 
