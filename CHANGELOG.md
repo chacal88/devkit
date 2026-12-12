@@ -1,5 +1,55 @@
 # Changelog
 
+## 0.76.30 — A test keeps the removed conductor out of the flow page and the delivery scripts' comments
+
+- **devkit-openspec** 0.70.21: the comment above `planApprovalReason` in `deliver-check.mjs` no longer names the removed
+  conductor as a reader of its reason. No behaviour changes.
+- Repository: `plugins/openspec/hooks/removed-reader-prose.test.mjs` fails when `docs/openspec-flow.md` or a comment
+  of `deliver-check.mjs`, `release-merge.mjs` or `delivery-row.mjs` holds "the conductor's" or "conductor reads", a
+  wrapped phrase included, and passes on the roadmap conductor of ADR 0044 ("the conductor's tick", "roadmap
+  conductor reads"). `scripts/test-map.json` selects it when any of those four files changes, and the hub pin of
+  `test-suite.test.mjs` lists it.
+
+## 0.76.29 — The status board says how a ready change of a session run goes on
+
+- **devkit-openspec** 0.70.20: on the `/devkit status` board of a roadmap run of item sessions (a typed run with
+  no scheduled task), a ready open change no longer reads "goes on at the next tick of the run", a tick
+  such a run does not have. Its row reads "goes on in its own session" when its item's session is live,
+  and "has no session: type /devkit roadmap again to start one" when the session was lost, refused, not
+  started yet, or the change is no item of the run; for a change of a named roadmap the command names
+  that roadmap ("type /devkit roadmap alpha again"), since the bare command runs only the default
+  roadmap. Both rows exist in English and in Brazilian Portuguese. A run that records its scheduled task keeps "goes on at the next tick of the run". The
+  change's state, its reason `ready` and the JSON board are unchanged.
+
+## 0.76.28 — The delivery reads a change's ADR citations on the lines its branch adds
+
+- **devkit-openspec** 0.70.19: the delivery checker, the `assign-release` step and the train's join read the ADR
+  citations of a change on the lines its branch adds to the files that hold citations, and in the note's
+  changelog title and body as before. A branch that edits a file already holding an illustrative citation on
+  the base, such as the examples in a canonical spec, is no longer refused for a citation it never wrote; a
+  citation on a line the branch adds is still refused while its ADR has not landed. The added lines come from a
+  `git diff -U0` of the merge base and the head that passes `--no-ext-diff`, `--no-textconv`, `--text` and
+  `--literal-pathspecs` with colour off, so an external diff tool (`diff.external`, `GIT_EXTERNAL_DIFF`), a
+  textconv driver, a colour setting, a `-diff` attribute or a file name that starts with `:` no longer hides an
+  added citation; a file whose head text holds a NUL byte is skipped, as before. A `git diff` of the scan that
+  fails is an error of the release state, so the checker blocks and the step and the join refuse, instead of
+  reading no citation. The check of a citation still standing, the rewrite and the numbers given back still
+  read whole files.
+- Repository: 22 tests in `deliver-check-own-files.test.mjs`, `delivery-train-boarding.test.mjs`,
+  `release-merge.test.mjs`, `release-note.test.mjs` and `git-fake.test.mjs`; the fake git
+  (`scripts/git-fake.mjs`) answers `git diff` with `--no-ext-diff`, `--no-textconv` and `--text` and the
+  global `--literal-pathspecs`; `docs/openspec-flow.md` says where citations are read.
+
+## 0.76.27 — A stopping roadmap session gives the train's claim back
+
+- **devkit-openspec** 0.70.18: when the session of a `/devkit roadmap stop` run holds the train's claim in the
+  default run file and stops with nothing in its background, the `Stop` hook now releases the claim
+  (`train.claim` set to `null`, the train's hold kept) before it lets the session stop, so the next
+  session can take the train at once instead of after the 15-minute idle bound. With a task in the
+  background the claim is kept until the next stop; a claim of another session is left alone; a run file
+  that is locked or cannot be read never refuses the stop. A tick's or an item's session, and a session
+  whose run is not stopping, stop as before.
+
 ## 0.76.26 — The guard's bash hook blocks the command it crashed on, in a devkit project
 
 - **devkit-openspec** 0.70.17: when the `bash` hook of `guard.mjs` fails on an error of its own while judging a

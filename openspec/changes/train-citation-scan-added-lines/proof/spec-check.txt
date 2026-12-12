@@ -1,0 +1,9 @@
+# task 2.12
+body characters: 498
+delta scenarios: 7 | first four byte-equal to canonical: True
+citation lines, base spec: 16 | with the delta put in: 16
+✓ spec/status-line
+✓ spec/test-suite
+✓ spec/verdict-files
+Totals: 29 passed, 0 failed (29 items)
+# exit 0

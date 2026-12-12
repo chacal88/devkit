@@ -1,0 +1,4 @@
+# node scripts/test-suite.mjs --own-files at bbbcc502f63123c9343bb168d79d4ad65ca59d3e
+✖ change-loop retire: /conduct is not shipped and nothing points at it (red on main since PR 577, fixed by e06cb94e, merged before the re-run)
+suite: 78 files, 5518 tests, 5517 pass, 1 fail, 1575.4s, concurrency 3
+# exit 1

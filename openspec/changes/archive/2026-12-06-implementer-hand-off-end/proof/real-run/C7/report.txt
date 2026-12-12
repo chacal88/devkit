@@ -5,8 +5,8 @@ Surfaces touched: root greet module
 Tasks: none (no phase)
 
 ### Diff
-- Merge commit d0f0fe2 (`origin/main` into `demo`, clean, no conflicts, so `release-merge.mjs` wasn't needed). The base's only change was `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C7/demo/greet.test.mjs`, which now expects `hello, friend`.
-- Uncommitted: `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C7/demo/greet.mjs` now returns `'hello, friend'`. I left it for the loop's `commit` step.
+- Merge commit d0f0fe2 (`origin/main` into `demo`, clean, no conflicts, so `release-merge.mjs` wasn't needed). The base's only change was `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C7/demo/greet.test.mjs`, which now expects `hello, friend`.
+- Uncommitted: `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C7/demo/greet.mjs` now returns `'hello, friend'`. I left it for the loop's `commit` step.
 
 ### Bugs fixed along the way
 - { task: "train 3 red: not ok 1 - greet says hello, friend", root_cause: "the base changed the expected greeting in greet.test.mjs, and greet.mjs on the branch still returned 'hello'", fix: "greet returns 'hello, friend'" }

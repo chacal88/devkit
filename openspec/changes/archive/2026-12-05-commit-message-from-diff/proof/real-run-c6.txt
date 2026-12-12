@@ -1,7 +1,7 @@
 # c6
 
 ## command
-claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
+claude -p '<prompt.txt>' --model sonnet --plugin-dir $HOME/repos/devkit/.claude/worktrees/commit-message-from-diff-35c53e/plugins/core --settings /var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/settings.json --output-format stream-json --verbose --allowedTools Agent,Read,Bash
 
 ## prompt
 Make exactly one Agent call with subagent_type devkit-core:commit-and-pr whose prompt is the text between the lines BEGIN AGENT PROMPT and END AGENT PROMPT, unchanged: add no line to it, neither marker line included. Then print the agent's report unchanged. Do nothing else.
@@ -46,7 +46,7 @@ none
   PR: none (commit only)
   Outcome: refused — commit body: empty
   
-  The two caller-body label lines have no line between them. I ran no commands, so the index, the files and the remote are unchanged. The file to ship is still `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c6/demo/src/greet.txt`. Resend the call with body text between the two lines, or leave out both label lines so that I write the body from the staged diff.
+  The two caller-body label lines have no line between them. I ran no commands, so the index, the files and the remote are unchanged. The file to ship is still `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c6/demo/src/greet.txt`. Resend the call with body text between the two lines, or leave out both label lines so that I write the body from the staged diff.
 agentId: aa02c9a39019bac0c (use SendMessage with to: 'aa02c9a39019bac0c', summary: '<5-10 word recap>' to continue this agent)
 <usage>subagent_tokens: 11083
 tool_uses: 0
@@ -57,7 +57,7 @@ Commit: none
 PR: none (commit only)
 Outcome: refused — commit body: empty
 
-The two caller-body label lines have no line between them. I ran no commands, so the index, the files and the remote are unchanged. The file to ship is still `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c6/demo/src/greet.txt`. Resend the call with body text between the two lines, or leave out both label lines so that I write the body from the staged diff.
+The two caller-body label lines have no line between them. I ran no commands, so the index, the files and the remote are unchanged. The file to ship is still `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-commit-message-from-diff-35c53e/635f12b3-818b-4308-8eb6-98803099336b/scratchpad/realrun2/cases/c6/demo/src/greet.txt`. Resend the call with body text between the two lines, or leave out both label lines so that I write the body from the staged diff.
 
 ## state before
 {

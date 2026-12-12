@@ -1,0 +1,8 @@
+# DEVKIT_SUITE_GIT=real TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-own-files.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/release-merge.test.mjs plugins/openspec/hooks/release-note.test.mjs at a556e6409ab7dfc071d8e6c9446ec625057cd14c
+# load 2.37, 1.53, 0.76
+pass 24.1s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 67.9s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 60.0s plugins/openspec/hooks/release-merge.test.mjs
+pass 42.4s plugins/openspec/hooks/release-note.test.mjs
+suite: 4 files, 368 tests, 368 pass, 0 fail, 67.9s, concurrency 3
+# exit 0

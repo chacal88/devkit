@@ -202,4 +202,4 @@
 19:06:55Z agent delivery commit commit-and-pr haiku delivery/commit@56266baaf3a9
 19:07:05Z agent evidence verify pr-verifier sonnet evidence/verify@fb08a233c1b8
 19:07:05Z CHMOD a-w + chflags uchg applied on openspec/changes/add-div (view above)
-dr-xr-xr-x@ 7 kauesantos  wheel  224 Nov 29 16:04 /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div/openspec/changes/add-div
+dr-xr-xr-x@ 7 user  wheel  224 Nov 29 16:04 /private/tmp/claude-501/proof29/devkit-proof29/.claude/worktrees/add-div/openspec/changes/add-div

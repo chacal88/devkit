@@ -1,0 +1,56 @@
+# task 2.10, git version 2.53.0; one repository per setting under /var/tmp, global and system config off; a branch adding one line "Amends ADR [other]."
+# guarded = git --literal-pathspecs -c color.diff=false diff -U0 --no-ext-diff --no-textconv --text --no-renames HEAD~1 HEAD -- <path>
+diff.external=true | guarded | added=1 exit=0
+diff.external=true | without --no-ext-diff | added=0 exit=0
+GIT_EXTERNAL_DIFF=true | guarded | added=1 exit=0
+GIT_EXTERNAL_DIFF=true | without --no-ext-diff | added=0 exit=0
+diff.x.command=true + diff=x | guarded | added=1 exit=0
+diff.x.command=true + diff=x | without --no-ext-diff | added=0 exit=0
+diff.x.textconv=head -n1 + diff=x | guarded | added=1 exit=0
+diff.x.textconv=head -n1 + diff=x | without --no-textconv | added=0 exit=0
+color.ui=always | guarded | added=1 exit=0
+color.ui=always | without -c color.diff=false | added=0 exit=0
+color.diff=always | guarded | added=1 exit=0
+color.diff=always | without -c color.diff=false | added=0 exit=0
+GIT_CONFIG_COUNT color.diff=always | guarded | added=1 exit=0
+GIT_CONFIG_COUNT color.diff=always | without -c color.diff=false | added=0 exit=0
+GIT_CONFIG_PARAMETERS color.diff=always | guarded | added=1 exit=0
+GIT_CONFIG_PARAMETERS color.diff=always | without -c color.diff=false | added=0 exit=0
+attribute -diff | guarded | added=1 exit=0
+attribute -diff | without --text | added=0 exit=0
+attribute binary | guarded | added=1 exit=0
+attribute binary | without --text | added=0 exit=0
+diff.x.binary=true + diff=x | guarded | added=1 exit=0
+diff.x.binary=true + diff=x | without --text | added=0 exit=0
+core.bigFileThreshold=1 | guarded | added=1 exit=0
+core.bigFileThreshold=1 | without --text | added=0 exit=0
+binary on the base, text on the head | guarded | added=2 exit=0
+binary on the base, text on the head | without --text | added=0 exit=0
+top-level name starting with a colon | guarded | added=1 exit=0
+top-level name starting with a colon | without --literal-pathspecs | added=0 exit=0
+GIT_GLOB_PATHSPECS=1 | guarded | added=0 exit=128
+GIT_ICASE_PATHSPECS=1 | guarded | added=0 exit=128
+diff.algorithm=nope | guarded | added=0 exit=128
+diff.indentHeuristic=nope | guarded | added=0 exit=128
+diff.ignoreSubmodules=nope | guarded | added=0 exit=128
+color.diff.meta=nope | guarded | added=0 exit=128
+diff.orderFile=/var/tmp/cs-missing | guarded | added=0 exit=128
+harmless: GIT_DIFF_OPTS=--unified=5 | guarded | added=1 exit=0
+harmless: diff.context=5 | guarded | added=1 exit=0
+harmless: diff.interHunkContext=5 | guarded | added=1 exit=0
+harmless: diff.noprefix | guarded | added=1 exit=0
+harmless: diff.mnemonicPrefix | guarded | added=1 exit=0
+harmless: diff.srcPrefix/dstPrefix | guarded | added=1 exit=0
+harmless: diff.algorithm=histogram | guarded | added=1 exit=0
+harmless: diff.submodule=log | guarded | added=1 exit=0
+harmless: diff.relative | guarded | added=1 exit=0
+harmless: diff.renames=copies | guarded | added=1 exit=0
+harmless: diff.wsErrorHighlight=all | guarded | added=1 exit=0
+harmless: diff.colorMoved | guarded | added=1 exit=0
+harmless: diff.suppressBlankEmpty | guarded | added=1 exit=0
+harmless: core.quotePath=false | guarded | added=1 exit=0
+harmless: diff.dirstat=nope | guarded | added=1 exit=0
+harmless: GIT_DIFF_PATH_COUNTER/TOTAL | guarded | added=1 exit=0
+harmless: GIT_PAGER=false | guarded | added=1 exit=0
+# not transcribed: the row "a patch beyond 64 MiB" is a failure of the node spawn (ENOBUFS), not of git
+# exit 0
