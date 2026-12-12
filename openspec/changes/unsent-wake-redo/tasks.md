@@ -198,9 +198,9 @@ read from the code, and task 1.2's run is their proof.
 
 ## 2. Validation (phase 2, the evidence gate)
 
-- [ ] 2.1 Check the changed paths; check: `git diff --name-only origin/main` and `git status --porcelain` name only `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` and files under `openspec/changes/unsent-wake-redo/`, and `git diff --stat origin/main -- scripts/test-map.json` prints nothing
-- [ ] 2.2 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/unsent-wake-redo/proof/` prints nothing, and `ls openspec/changes/unsent-wake-redo/proof/` lists `red.txt`, `green.txt` and `sessions-file.txt` (and `own-files.txt` after 2.3)
-- [ ] 2.3 Gate: `env TMPDIR=/var/tmp/uw node scripts/test-suite.mjs --own-files --concurrency=3` green, run by the session under a suite slot the coordinator grants, after the last merge of the base (the evidence gate; run again after any later merge that stales it), its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; `python3 scripts/check.py` exits 0, its own row; `openspec validate unsent-wake-redo --type change --strict` exits 0, its own row; covers AC-1, AC-2, AC-3, AC-4
+- [x] 2.1 Check the changed paths; check: `git diff --name-only origin/main` and `git status --porcelain` name only `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` and files under `openspec/changes/unsent-wake-redo/`, and `git diff --stat origin/main -- scripts/test-map.json` prints nothing
+- [x] 2.2 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/unsent-wake-redo/proof/` prints nothing, and `ls openspec/changes/unsent-wake-redo/proof/` lists `red.txt`, `green.txt` and `sessions-file.txt` (and `own-files.txt` after 2.3)
+- [x] 2.3 Gate: `env TMPDIR=/var/tmp/uw node scripts/test-suite.mjs --own-files --concurrency=3` green, run by the session under a suite slot the coordinator grants, after the last merge of the base (the evidence gate; run again after any later merge that stales it), its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; `python3 scripts/check.py` exits 0, its own row; `openspec validate unsent-wake-redo --type change --strict` exits 0, its own row; covers AC-1, AC-2, AC-3, AC-4
 
 ## Workflow follow-up
 
