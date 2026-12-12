@@ -1,4 +1,4 @@
-# per-file test counts of the gate run at 54f33767 (from its '=== ' blocks)
+# per-file test counts of the gate run at fb9341f0 (from its '=== ' blocks)
 plugins/openspec/hooks/git-seam.test.mjs: 18 tests
 plugins/openspec/hooks/test-map-documents.test.mjs: 10 tests
 plugins/openspec/hooks/unnumbered-adr-citations.test.mjs: 10 tests

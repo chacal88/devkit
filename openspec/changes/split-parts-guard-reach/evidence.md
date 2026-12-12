@@ -1,16 +1,15 @@
-<!-- devkit-stage evidence result=passed attempt=5 commit=54f337674065169d2c7eb99f4a03d60277a06b56 -->
-Commit: 54f337674065169d2c7eb99f4a03d60277a06b56
+<!-- devkit-stage evidence result=passed attempt=6 commit=fb9341f051b273fe22c3c3c3cd93cb26a369eba3 -->
+Commit: fb9341f051b273fe22c3c3c3cd93cb26a369eba3
 
 # Evidence: split-parts-guard-reach
 
 ## Verification
 
-Date: 2026-12-12. State: updated for the second review fix (round 2, F9), `cc27eb89`. **The stage header
-and the `Commit:` line above are stale**: they keep `54f33767`, the last code the evidence gate ran on. The
-gate has not been re-run at `cc27eb89`, so this file records no pass of the stage for that commit, and no
-review has run on it. The verifier ran no test file and no suite; the test runs cited here were saved under
-`proof/` by the conducting session. `origin/main` as fetched in the worktree is `719ab3d5`, the plan base
-(no fetch was made here).
+Date: 2026-12-12. State: the evidence gate was re-run at `fb9341f0` (the code of `cc27eb89`, the second
+review fix, round 2, F9; `fb9341f0` changed `evidence.md` only) and passed. **No review round has run on this
+code**: `review.md` records round 2 as FAIL (round 2/2) and a third round waits for the owner. The verifier
+ran no test file and no suite; the test runs cited here were saved under `proof/` by the conducting session.
+`origin/main` as fetched in the worktree is `719ab3d5`, the plan base (no fetch was made here).
 
 Run by the verifier at `54f33767`: `python3 scripts/check.py` (`all checks passed`),
 `node --check plugins/openspec/hooks/guard.test.mjs` (exit 0),
@@ -52,19 +51,18 @@ consumed the text after the captured name, so a run-on match swallowed a reader 
 
 ### Gates
 
-The rows below are as at `54f33767`. The evidence gate has **not** been re-run at `cc27eb89`, and no gate
-row is recorded for that commit.
+The rows below are the gate run at `fb9341f0`, saved by the conducting session.
 
 | Gate | Command | Result |
 |---|---|---|
-| 1.11 own files | `node scripts/test-suite.mjs --own-files --concurrency=3` | pass: exit 0 at `54f33767`, run with the prefix `env TMPDIR=/var/tmp/f` (`tasks.md` says `/var/tmp/d`). `suite: 7 files, 546 tests, 546 pass, 0 fail, 81.5s, concurrency 3`. The 7 `selected` lines, under `plugins/openspec/hooks/`: `git-seam.test.mjs` by `guard.test.mjs`; `guard.test.mjs`, `test-map-documents.test.mjs` and `test-suite.test.mjs` by `guard.test.mjs, scripts/test-map.json`; `test-map-skills.test.mjs` by `scripts/test-map.json`; `test-tmp.test.mjs` and `unnumbered-adr-citations.test.mjs` by `guard.test.mjs`. The run printed a `nested run root:` notice (that TMPDIR resolves to 18 bytes, over 11, for the run roots `test-suite.test.mjs` makes); no test failed. Full lines in `proof/gate-evidence.txt`. Count per file, from the run's `=== ` blocks (`proof/gate-counts.txt`): `git-seam` 18, `test-map-documents` 10, `unnumbered-adr-citations` 10, `test-tmp` 12, `test-map-skills` 3, `test-suite` 156, `guard` 337, total 546 |
-| 1.11 check | `python3 scripts/check.py` | train: proven by the train record (`devkit.delivery.train` on `origin/main` names this part and the change does not edit the key); it also printed `all checks passed` in `proof/gate-evidence.txt` and in the verifier's own run at `54f33767` |
+| 1.11 own files | `node scripts/test-suite.mjs --own-files --concurrency=3` | pass: exit 0 at `fb9341f0`, run with the prefix `env TMPDIR=/var/tmp/f` (`tasks.md` says `/var/tmp/d`). `suite: 7 files, 546 tests, 546 pass, 0 fail, 87.8s, concurrency 3`. The 7 `selected` lines, under `plugins/openspec/hooks/`: `git-seam.test.mjs` by `guard.test.mjs`; `guard.test.mjs`, `test-map-documents.test.mjs` and `test-suite.test.mjs` by `guard.test.mjs, scripts/test-map.json`; `test-map-skills.test.mjs` by `scripts/test-map.json`; `test-tmp.test.mjs` and `unnumbered-adr-citations.test.mjs` by `guard.test.mjs`. The run printed a `nested run root:` notice (that TMPDIR resolves to 18 bytes, over 11, for the run roots `test-suite.test.mjs` makes); no test failed. Full lines in `proof/gate-evidence.txt`. Count per file, from the run's `=== ` blocks (`proof/gate-counts.txt`): `git-seam` 18, `test-map-documents` 10, `unnumbered-adr-citations` 10, `test-tmp` 12, `test-map-skills` 3, `test-suite` 156, `guard` 337, total 546 |
+| 1.11 check | `python3 scripts/check.py` | train: proven by the train record (`devkit.delivery.train` on `origin/main` names this part and the change does not edit the key); it also printed `all checks passed` in `proof/gate-evidence.txt` |
 
 ### Acceptance criteria
 
 The names T-1 to T-16 are the tests of `tasks.md` H-5, in `plugins/openspec/hooks/guard.test.mjs`. The
 latest saved run of the `split-parts-` tests is the unmutated case of `proof/mutations-review-fix-2.txt`
-(18 tests, 18 pass, exit 0). The first red run (`proof/red.txt`, tests of `69f66bc1` on Cases were added inside existing tests after the first red run (`git diff 69f66bc1 cc27eb89 --
+(18 tests, 18 pass, exit 0). The first red run (`proof/red.txt`, tests of `69f66bc1` on stubbed helpers
 and no map line) had 18 of 18 failing.
 
 | AC | Criterion | Proof | Result |
@@ -79,8 +77,8 @@ and no map line) had 18 of 18 failing.
 - Counts: `guard.test.mjs` had 321 tests before (`proof/before-counts.txt`, head `b296a5c7`) and 337
   after the first implementation (`proof/after-counts.txt`), 16 more; `test-map-documents.test.mjs` 10
   and 10. The review fix adds no test name: its cases are inside existing tests, so `guard.test.mjs` has
-  337 tests before and after it and both gate runs total 546. The second fix adds no test name either (337 in its lone run). The 18 tests of the `^split-parts-` pattern
-  are the 16 new ones plus the 2 `split-parts-loose-ends` tests this change edits. A lone run of `guard.test.mjs` at `54f33767` after the gate had
+  337 tests before and after it and the gate runs total 546. The second fix adds no test name either (337 in its lone run). The 18 tests of the `^split-parts-` pattern
+  are the 16 new ones plus the 2 `split-parts-loose-ends` tests this change edits. A lone run of `guard.test.mjs` at `54f33767`, after the gate run there, had
   `suite: 1 files, 337 tests, 337 pass, 0 fail, 80.8s, concurrency 3`, exit 0 (`proof/gate-counts.txt`).
 - Mutations of task 1.6 (`proof/mutations.txt`): M-1, M-2 and M-3 applied together failed exactly
   three tests, T-4, T-9 and T-15, exit 1.
@@ -92,7 +90,7 @@ and no map line) had 18 of 18 failing.
 
 ### Beyond the plan text
 
-Cases were added inside existing tests after the first red run (`git diff 69f66bc1 0c78908b --
+Cases were added inside existing tests after the first red run (`git diff 69f66bc1 cc27eb89 --
 plugins/openspec/hooks/guard.test.mjs`). There is no new test name. The first batch was never run red
 against the stubs; its proof that it can fail is `proof/derivations.txt`.
 
