@@ -30,6 +30,9 @@ sibling worktree's change had no recorded plan approval. The coordinator deferre
 `guard-archive-branch-sibling-change` (`guard-shell-var-target-sibling-change` is about a target outside the
 repository, so it does not cover it).
 
+The four roadmap lines of this archive (Round 68: the two follow-ups and the two lines above) land with PR 594, the
+archive of `archive-project-slug-scrub`, so that the archives of one train do not conflict at the end of the file.
+
 ## Proposed updates
 
 ### `docs/conventions.md` (bug-class)
