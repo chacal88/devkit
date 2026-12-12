@@ -1309,7 +1309,8 @@ const boardRunningOf = (root, lang) => {
   const to = lines.findIndex((line, i) => i > from && !line.startsWith('  '));
   return lines.slice(from + 1, to < 0 ? lines.length : to).join('\n');
 };
-const rowOfA = (text) => new RegExp(`^ {2}a +${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm');
+const rowOf = (id, text) => new RegExp(`^ {2}${id} +${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'm');
+const rowOfA = (text) => rowOf('a', text);
 
 // Invariant (AC-1): in an items run, a ready change whose item holds a live session reads that it goes on in that session, not at a tick; its state and reason stay as they were.
 // Layer: the board's `stateRow`. Suite: roadmap-loop-sessions.
@@ -1337,7 +1338,7 @@ test('sessions board wording: an item with no live session reads that the change
   };
   for (const [variant, items] of Object.entries(variants)) {
     const root = itemsProject({ items });
-    for (const lang of ['en', 'pt-BR']) assert.match(boardRunningOf(root, lang), rowOfA(render(lang, 'running.item-no-session')), `${variant}, ${lang}`);
+    for (const lang of ['en', 'pt-BR']) assert.match(boardRunningOf(root, lang), rowOfA(render(lang, 'running.item-no-session', { command: '/devkit roadmap' })), `${variant}, ${lang}`);
   }
 });
 
@@ -1357,10 +1358,32 @@ test('sessions board wording: the tick text is unchanged and the two session tex
     'running.item-session': ['goes on in its own session', 'segue na própria sessão'],
     'running.item-no-session': ['has no session: type /devkit roadmap again to start one', 'não tem sessão: digite /devkit roadmap de novo para abrir uma'],
   };
+  // The default roadmap's command renders the default row byte for byte; `running.item-session` takes no parameter and ignores it.
+  const bare = { command: '/devkit roadmap' };
   for (const [key, [en, pt]] of Object.entries(texts)) {
-    assert.deepEqual([render('en', key), render('pt-BR', key)], [en, pt], key);
+    assert.deepEqual([render('en', key, bare), render('pt-BR', key, bare)], [en, pt], key);
     assert.notEqual(en, pt, key);
   }
+  const named = { command: '/devkit roadmap alpha' };
+  assert.deepEqual([render('en', 'running.item-no-session', named), render('pt-BR', 'running.item-no-session', named)],
+    ['has no session: type /devkit roadmap alpha again to start one', 'não tem sessão: digite /devkit roadmap alpha de novo para abrir uma']);
+});
+
+// Invariant (AC-2): a ready change of a named roadmap with no session reads the command that names its roadmap; the default roadmap's row on the same board stays byte for byte.
+// Layer: the board's `stateRow` and `boardPlaces`. Suite: roadmap-loop-sessions.
+test('sessions board wording: a change of a named roadmap with no session reads the command with its name, and the default row stays', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] a') });
+  addOpen(root, 'a');
+  addOpen(root, 'a1');
+  putRun(root, { ...emptyRun(), queue: ['a'], places: 1, items: { a: ITEM({ session: null }) } });
+  putRun(root, { ...emptyRun(), queue: ['a1'], places: 1, items: { a1: ITEM({ session: null }) } }, 'alpha');
+  for (const lang of ['en', 'pt-BR']) {
+    const where = render(lang, 'running.item-no-session', { command: '/devkit roadmap alpha' });
+    assert.match(boardRunningOf(root, lang), rowOf('a1', render(lang, 'status-roadmap-row', { where, name: 'alpha' })), lang);
+  }
+  const en = boardRunningOf(root, 'en');
+  assert.match(en, rowOf('a1', 'has no session: type /devkit roadmap alpha again to start one · roadmap alpha'));
+  assert.match(en, rowOfA('has no session: type /devkit roadmap again to start one'));
 });
 
 // Invariant (AC-5, AC-7): the tick's own readers keep reading the task: a run with items and no task is `no-task` to the tick and to its prompt hook. Layer: `tickReady`, `gate` of tick-gate.mjs. Suite: this file.
