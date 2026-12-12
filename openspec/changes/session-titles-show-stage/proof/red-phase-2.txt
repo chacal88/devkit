@@ -1,0 +1,2 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-overlaps.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs (one file per run) at b4601a1c0c896812f172c740ae2592e1c1737504
+# exit 1
