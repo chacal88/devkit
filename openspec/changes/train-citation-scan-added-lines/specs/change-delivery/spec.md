@@ -30,3 +30,11 @@ its `release.md`.
 #### Scenario: An illustrative citation the base already holds
 - **WHEN** a spec of `openspec/specs/` holds on the base an illustrative citation of the slug `feat`, the base has no `docs/adr/<NNNN>-feat.md`, and the branch adds only an unrelated line to that spec
 - **THEN** that citation is not read as the change's: the delivery checker does not answer `blocked` for it, and neither the step nor the join refuses the change
+
+#### Scenario: An added citation read whatever git's diff settings say
+- **WHEN** the repository or the environment sets `diff.external`, `GIT_EXTERNAL_DIFF`, a textconv driver, `color.ui=always` or a `-diff` attribute for a spec of `openspec/specs/`, and the branch adds to that spec a line citing the slug `other`, with no `docs/adr/<NNNN>-other.md` on the base
+- **THEN** that citation is read as the change's: the delivery checker of a project with no train answers `blocked` for it, and the step and the join refuse the change
+
+#### Scenario: A diff of the added lines that fails
+- **WHEN** the `git diff` that lists the changed files or reads their added lines exits non-zero, as it does with a `diff.orderFile` that names a missing file
+- **THEN** the release state is an error naming git's failure, not an empty list of citations: the delivery checker answers `blocked` with it, and the step and the join refuse the change
