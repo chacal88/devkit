@@ -16,6 +16,8 @@ import { planChange, cleanEnvLoop as cleanEnv, cmd, FLAGS, projectWith, roadmapT
 import { parsed, next as loopNext } from './change-loop-fixtures.mjs';
 import { inFlight, sd, implAct, AT } from './roadmap-loop-fixtures.mjs';
 import * as CL from './change-loop.mjs';
+import * as ROADMAP_LOOP from './roadmap-loop.mjs';
+import { HOLD_KINDS } from './run-file.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -202,4 +204,46 @@ test('change-state-time AC-2 the state command gives since null for a change wit
   const r = CL.main(['state', '--change', 'feat', '--lang', 'en'], { cwd: root, env: cleanEnv, gh: OFFLINE });
   assert.equal(r.code, 0, r.stdout + r.stderr);
   assert.equal(JSON.parse(r.stdout).changes[0].since, null);
+});
+
+// ---------------------------------------------------------------- the time a hold began (hold-since-keeps-first-at H-1, H-3)
+// Invariant: a `place`, `load` or `after` hold recorded again keeps the time it began, its `since`; anything else starts a new time; the
+// hold's `at` and the wake key stay the last record's.
+
+const HS_KINDS = ['place', 'load', 'after'];
+const hsParams = (kind) => (kind === 'after' ? { after: 'z' } : {});
+const hsSince = (kind, over) => CL.changeState(none, facts({ conducted: true, hold: { ...hold(kind, T3, hsParams(kind)), ...over } }), { lang: 'en', id: 'a' }).since;
+
+// Invariant (AC-3): a hold written before it kept its first time began at its record. Layer: `changeState`, pure. Suite: change-state-since.
+test('hold-since AC-3 changeState: a place, load or after hold with no since gives since equal to its at', () => {
+  for (const kind of HS_KINDS) assert.equal(hsSince(kind, {}), T3, kind);
+});
+
+// Invariant (AC-1): a hold's time is the time it began, not its last record's. Layer: `changeState`, pure. Suite: change-state-since.
+test('hold-since AC-1 changeState: a place, load or after hold whose since is earlier than its at gives since equal to its since', () => {
+  for (const kind of HS_KINDS) assert.equal(hsSince(kind, { since: T1 }), T1, kind);
+});
+
+// Invariant (AC-3): an unreadable first time is never invented: the record's `at` stands, and with neither there is no time. Layer: `changeState`, pure. Suite: change-state-since.
+test('hold-since AC-3 changeState: a since that does not parse gives the hold\'s at, and neither readable gives null', () => {
+  for (const kind of HS_KINDS) {
+    assert.equal(hsSince(kind, { since: 'not a time' }), T3, kind);
+    assert.equal(hsSince(kind, { since: 'not a time', at: 'nor this' }), null, kind);
+  }
+});
+
+// Invariant (design D-1): a claim takes a mark from the holds whose time the state reads (`HELD_TEXT`'s kinds) and from no other. Layer: `heldMarkOf`, pure. Suite: change-state-since.
+test('hold-since D-1 heldMarkOf: only a place, load or after hold leaves a mark, the kinds HELD_TEXT names', () => {
+  const marked = HOLD_KINDS.filter((kind) => ROADMAP_LOOP.heldMarkOf({ ...hold(kind, T3, { after: 'z' }), since: T1 }) !== null);
+  assert.deepEqual([...marked].sort(), [...HS_KINDS].sort());
+  assert.deepEqual([...marked].sort(), Object.keys(CL.HELD_TEXT).map((code) => code.replace(/^held-/, '')).sort());
+  for (const kind of HS_KINDS) {
+    const after = kind === 'after' ? 'z' : null;
+    const record = hold(kind, T3, { after: 'z' });
+    assert.deepEqual(ROADMAP_LOOP.heldMarkOf({ ...record, since: T1 }), { kind, since: T1, after }, `${kind}: its since`);
+    assert.deepEqual(ROADMAP_LOOP.heldMarkOf(record), { kind, since: T3, after }, `${kind}: no since, its at`);
+    assert.deepEqual(ROADMAP_LOOP.heldMarkOf({ ...record, since: 'not a time' }), { kind, since: T3, after }, `${kind}: an unreadable since, its at`);
+    assert.equal(ROADMAP_LOOP.heldMarkOf({ ...record, at: null }), null, `${kind}: neither readable`);
+  }
+  for (const absent of [undefined, null, 'load']) assert.equal(ROADMAP_LOOP.heldMarkOf(absent), null, String(absent));
 });
