@@ -711,6 +711,33 @@ test('merge-setup-release-note T10 the walk on a branch behind its base: commit 
   walkTo(t, 'enable-auto-merge');
 });
 
+// Invariant: a cited ADR keeps the stop only while it has not landed on the base, its citation wrapped over two lines too. Layer: collectState and
+// nextStep, change phase. Suite: deliver-check-merge-mode.
+test('merge-setup-release-note T11 a wrapped citation of an ADR not landed keeps the stop at the setup row, and of a landed one does not (AC-1, AC-2)', () => {
+  // The citation is built from parts so that no scan of this repository reads one in this file.
+  const wrapped = `> See ${['AD', 'R'].join('')}\n> [other].\n`;
+  const citing = ({ landed }) => {
+    const t = behindRepo();
+    if (landed) {
+      git(t.root, 'switch', '-q', 'main');
+      put(t.root, { 'docs/adr/0007-other.md': '# Other\n' });
+      commitAll(t.root, 'the cited record on main');
+      git(t.root, 'update-ref', 'refs/remotes/origin/main', 'main');
+      git(t.root, 'switch', '-q', 'ship/feat');
+    }
+    put(t.root, { 'docs/y.md': wrapped });
+    commitAll(t.root, 'cite');
+    setPrHead(t);
+    return t;
+  };
+  const stopped = walkTo(citing({ landed: false }), 'stop-merge-setup');
+  assert.deepEqual(stopped.taken, ['stop-merge-setup']);
+  assert.deepEqual(stopped.state.release.state.citations, { cited: ['other'], unlanded: ['other'] });
+  assert.ok(stopped.n.reason.endsWith(`; ${MUST_MERGE}`), stopped.n.reason);
+  const gone = walkTo(citing({ landed: true }), 'assign-release');
+  assert.deepEqual(gone.state.release.state.citations, { cited: ['other'], unlanded: [] });
+});
+
 // ---------------------------------------------------------------- jira-entry-followups: the round marks the Commit line from git (AC-1, AC-2)
 
 const ROUND_CLI = join(here, '..', '..', 'core', 'skills', 'review-change', 'scripts', 'review-round.mjs');
