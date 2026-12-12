@@ -3,9 +3,10 @@
 // The header of the file before the split: change-coordinator, part 2 of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-remote.test.mjs): the command and the wiring, the skill and the documents, the field-fixes, stage-roles, the compozy driver's view and record steps, and the triage as flow version 2. What the three parts share is in change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync, chmodSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, utimesSync, chmodSync, statSync, realpathSync, symlinkSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { tmpRoot } from './test-tmp.mjs';
+import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { gitRepo, put, commitAll, git, pm, writeRetro, retroMd, proposal, cleanEnvLoop as cleanEnv, head, planChange, actionOf } from './test-fixtures.mjs';
 import { approvalState } from './deliver-check.mjs';
 import { makeOpenspec } from './flow-check.mjs';
@@ -349,10 +350,11 @@ test('change-loop compozy run-step: switch-script runs the script subcommand and
 });
 
 // A change whose delivery checker hands the gate: a short-script change with its code done and its gate task open.
-function gateChange(command) {
+// `files` (an object, or a function of the worktree path) is committed with tasks.md: the scripts a gate part runs.
+function gateChange(command, files = {}) {
   const { t, wt, env } = deliveredChange({ checks: [check('build', 'pass')], mergeable: 'MERGEABLE' });
   const sha = git(wt, 'rev-parse', 'HEAD').trim();
-  put(wt, { 'openspec/changes/feat/tasks.md': `${head('tasks', sha)}# Tasks\n\n## 1. First\n- [x] 1.1 code\n- [ ] 1.2 Gate: \`${command}\` green\n` });
+  put(wt, { ...(typeof files === 'function' ? files(wt) : files), 'openspec/changes/feat/tasks.md': `${head('tasks', sha)}# Tasks\n\n## 1. First\n- [x] 1.1 code\n- [ ] 1.2 Gate: \`${command}\` green\n` });
   commitAll(wt, 'an open gate');
   return { t, wt, env };
 }
@@ -747,4 +749,224 @@ test('record-answer-close-write-order T4: a failing write-back rethrows the run 
   assert.equal(texts[1], before, 'the write-back writes the text read');
   assert.match(readFileSync(GACRH_REQ(root), 'utf8').split('\n')[0], /result=passed/);
   assert.equal(existsSync(recFile(root)), false, 'no run record');
+});
+
+// ---------------------------------------------------------------- run-gate-saves-output (H-6)
+
+// Invariant: run-gate writes proof/gate-<task>.txt with each part's header, its kept selected and suite: lines and its exit line, and no path of the machine; its reply and tick are unchanged.
+// Layer: change-loop.mjs#runGate through main on the fake git, and its exported helpers. Suite: change-loop-compozy-record (the `slow` list of scripts/test-map.json).
+
+const proofOf = (wt) => readFileSync(changeFile(wt, 'proof/gate-1.2.txt'), 'utf8');
+const headAt = (wt) => git(wt, 'rev-parse', 'HEAD').trim();
+const runGateOn = (wt, env) => step(wt, ['run-gate', '--change', 'feat'], { env });
+const linesOf = (...lines) => lines.map((l) => `${l}\n`).join('');
+const echoes = (...lines) => linesOf(...lines.map((l) => `echo '${l}'`));
+
+const A_SELECTED = 'selected plugins/a.test.mjs by plugins/a.mjs';
+const A_SUITE = 'suite: 1 files, 2 tests, 2 pass, 0 fail, 0.1s, concurrency 3';
+const B_SELECTED = 'selected plugins/b.test.mjs by plugins/b.mjs';
+const B_SUITE = 'suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 3';
+const A_SH = `${echoes(
+  'start plugins/a.test.mjs',
+  'tier: direct (the phase gates; the full --own-files runs at the evidence gate)',
+  'deleted plugins/gone.mjs: named by tests at origin/main',
+  A_SELECTED,
+  'the run selected 3 files',
+  '  suite: indented',
+  'pass 0.1s plugins/a.test.mjs',
+  A_SUITE,
+)}echo 'warning: noise' >&2
+`;
+const B_SH = echoes(B_SELECTED, B_SUITE);
+
+test('change-loop compozy run-gate proof: a green gate saves each part\'s header, selected and suite lines and exit 0, in order, and nothing else', () => {
+  const { wt, env } = gateChange('sh a.sh && sh b.sh', { 'a.sh': A_SH, 'b.sh': B_SH });
+  const H = headAt(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), { version: 1, change: 'feat', task: '1.2', green: true });
+  assert.match(tasksOf(wt), /- \[x\] 1\.2 Gate:/);
+  assert.equal(proofOf(wt), linesOf(`# sh a.sh at ${H}`, A_SELECTED, A_SUITE, '# exit 0', `# sh b.sh at ${H}`, B_SELECTED, B_SUITE, '# exit 0'));
+});
+
+test('change-loop compozy run-gate proof: a part that prints no selected or suite line keeps its header and exit line', () => {
+  const { wt, env } = gateChange('sh b.sh && echo all checks passed', { 'b.sh': B_SH });
+  const H = headAt(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(proofOf(wt), linesOf(`# sh b.sh at ${H}`, B_SELECTED, B_SUITE, '# exit 0', `# echo all checks passed at ${H}`, '# exit 0'));
+});
+
+test('change-loop compozy run-gate proof: a gate red at a middle part ends with that part\'s exit code, lists no later part, ticks nothing and keeps the reply', () => {
+  const selected = 'selected plugins/r.test.mjs by plugins/r.mjs';
+  const suite = 'suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3';
+  const { wt, env } = gateChange('sh a.sh && sh red.sh && sh b.sh', { 'a.sh': A_SH, 'red.sh': `${echoes(selected, suite)}exit 3\n`, 'b.sh': B_SH });
+  const H = headAt(wt);
+  const before = tasksOf(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.deepEqual(JSON.parse(r.stdout), { version: 1, change: 'feat', task: '1.2', green: false, failed: 'sh red.sh', output: `${selected}\n${suite}` });
+  assert.equal(tasksOf(wt), before, 'nothing ticked');
+  assert.equal(proofOf(wt), linesOf(`# sh a.sh at ${H}`, A_SELECTED, A_SUITE, '# exit 0', `# sh red.sh at ${H}`, selected, suite, '# exit 3'));
+  assert.doesNotMatch(proofOf(wt), /sh b\.sh/);
+});
+
+test('change-loop compozy run-gate proof: a gate red at its first part saves that part alone', () => {
+  const { wt, env } = gateChange('false && sh b.sh', { 'b.sh': B_SH });
+  const H = headAt(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.equal(proofOf(wt), linesOf(`# false at ${H}`, '# exit 1'));
+});
+
+test('change-loop compozy run-gate proof: a part ended by a signal ends the file with the signal\'s name', () => {
+  const { wt, env } = gateChange('kill -TERM $$');
+  const H = headAt(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 1, r.stdout + r.stderr);
+  assert.equal(JSON.parse(r.stdout).failed, 'kill -TERM $$');
+  assert.equal(proofOf(wt), linesOf(`# kill -TERM $$ at ${H}`, '# exit SIGTERM'));
+});
+
+test('change-loop compozy run-gate proof: a second run of the same task leaves only its own lines', () => {
+  const again = linesOf(
+    'if [ -e openspec/changes/feat/proof/gate-1.2.txt ]; then',
+    "  echo 'suite: second'",
+    'else',
+    "  echo 'selected only-first by x'",
+    "  echo 'suite: first'",
+    '  exit 1',
+    'fi',
+  );
+  const { wt, env } = gateChange('sh again.sh', { 'again.sh': again });
+  const H = headAt(wt);
+  const first = runGateOn(wt, env);
+  assert.equal(first.code, 1, first.stdout + first.stderr);
+  const second = runGateOn(wt, env);
+  assert.equal(second.code, 0, second.stdout + second.stderr);
+  assert.match(tasksOf(wt), /- \[x\] 1\.2 Gate:/);
+  assert.equal(proofOf(wt), linesOf(`# sh again.sh at ${H}`, 'suite: second', '# exit 0'));
+});
+
+test('change-loop compozy run-gate proof: lines inside a test file\'s === block are left out and lines after its closing line are kept', () => {
+  const after = 'suite: 1 files, 3 tests, 3 pass, 0 fail, 1.0s, concurrency 3';
+  const blocks = echoes(
+    A_SELECTED,
+    'start plugins/x.test.mjs',
+    '=== plugins/x.test.mjs',
+    'selected plugins/inner.test.mjs by plugins/inner.mjs',
+    '=== plugins/other.test.mjs: pass 0.1s',
+    'suite: 9 files, 9 tests, 9 pass, 0 fail, 1.0s, concurrency 1',
+    '=== plugins/x.test.mjs: pass 1.0s',
+    'pass 1.0s plugins/x.test.mjs',
+    after,
+  );
+  const { wt, env } = gateChange('sh blocks.sh', { 'blocks.sh': blocks });
+  const H = headAt(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(proofOf(wt), linesOf(`# sh blocks.sh at ${H}`, A_SELECTED, after, '# exit 0'));
+});
+
+test('change-loop compozy run-gate proof: a path under the root is written relative to it and a line naming a home or temporary folder is not written', () => {
+  const suite = 'suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 3';
+  const { wt, env } = gateChange('sh paths.sh', (root) => ({
+    'paths.sh': echoes(
+      `selected ${root}/plugins/a.test.mjs by ${realpathSync(root)}/plugins/a.mjs`,
+      `${suite}, root ${root}`,
+      `selected ${root}-other/plugins/z.test.mjs by plugins/z.mjs`,
+      `selected ${homedir()}/devkit-proof-probe/a.test.mjs by plugins/a.mjs`,
+      `selected plugins/b.test.mjs by ${root}/plugins/b.mjs and ${homedir()}/x`,
+      `suite: ${tmpRoot()}/devkit-proof-probe`,
+    ),
+  }));
+  const R = realpathSync(wt);
+  const H = headAt(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const proof = proofOf(wt);
+  assert.equal(proof, linesOf(`# sh paths.sh at ${H}`, A_SELECTED, `${suite}, root .`, '# exit 0'));
+  for (const path of [wt, R, homedir(), tmpRoot()]) assert.ok(!proof.includes(path), path);
+});
+
+// A guard: green before and after the change.
+test('change-loop compozy run-gate proof: a refused run-gate writes no proof file', () => {
+  const root = planChange({ have: ['requirements'] });
+  const r = step(root, ['run-gate', '--change', 'feat']);
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.equal(existsSync(changeFile(root, 'proof')), false);
+});
+
+test('change-loop compozy run-gate proof: a proof folder that cannot be made fails the step and ticks nothing', () => {
+  const { wt, env } = gateChange('true', { 'openspec/changes/feat/proof': 'not a folder\n' });
+  const before = tasksOf(wt);
+  const r = runGateOn(wt, env);
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.equal(tasksOf(wt), before, 'nothing ticked');
+  assert.equal(readFileSync(changeFile(wt, 'proof'), 'utf8'), 'not a folder\n');
+});
+
+test('change-loop compozy run-gate proof: gateLines keeps the selected and suite lines at a line start outside the === blocks, and a block that never closes drops the rest', () => {
+  const text = 'selected a by b\r\n=== plugins/x.test.mjs\nselected inner by x\n=== plugins/y.test.mjs: pass 0.1s\nsuite: inner\n=== plugins/x.test.mjs: FAIL 0.2s\nthe run selected 3 files\n suite: indented\nselected the whole suite: no map\nselected no test file: no own file\n=== \nsuite: 2 files\n=== plugins/z.test.mjs\nsuite: never closed\n';
+  assert.deepEqual(changeLoopModule.gateLines(text), ['selected a by b', 'selected the whole suite: no map', 'selected no test file: no own file', 'suite: 2 files']);
+  assert.deepEqual(changeLoopModule.gateLines(''), []);
+  assert.deepEqual(changeLoopModule.gateLines(undefined), []);
+});
+
+test('change-loop compozy run-gate proof: gateProof reads standard output and standard error each on its own and names an exit by code, signal or error', () => {
+  const runs = [
+    { part: 'p1', stdout: 'selected a by b\nselected /devkit-home/x by y\n=== plugins/x.test.mjs\n', stderr: 'suite: from stderr\n', status: 0, signal: null },
+    { part: 'p2', stdout: '', stderr: '', status: null, signal: 'SIGKILL' },
+    { part: 'p3', stdout: '', stderr: '', status: null, signal: null },
+  ];
+  assert.equal(changeLoopModule.gateProof(runs, { head: 'abc', machine: ['/devkit-home'] }),
+    '# p1 at abc\nselected a by b\nsuite: from stderr\n# exit 0\n# p2 at abc\n# exit SIGKILL\n# p3 at abc\n# exit error\n');
+});
+
+test('change-loop compozy run-gate proof: sharedLine makes a path under a root form relative, writes the root alone as a dot, and drops a line naming a machine folder', () => {
+  const where = { roots: ['/devkit-r/real/wt', '/devkit-r/wt'], machine: ['/devkit-home', '/devkit-tmp'] };
+  for (const [line, shared] of [
+    ['selected /devkit-r/wt/plugins/a.test.mjs by /devkit-r/real/wt/plugins/a.mjs', 'selected plugins/a.test.mjs by plugins/a.mjs'],
+    ['suite: at /devkit-r/wt', 'suite: at .'],
+    ['suite: at /devkit-r/wt/ end', 'suite: at . end'],
+    ['selected /devkit-r/wt-other/x by y', 'selected /devkit-r/wt-other/x by y'],
+    ['selected /devkit-home/x by y', null],
+    ['suite: TMPDIR=/devkit-tmp', null],
+    ['selected /devkit-tmpfoo/x by y', 'selected /devkit-tmpfoo/x by y'],
+    ['selected x/devkit-home/y by z', 'selected x/devkit-home/y by z'],
+    ['selected /devkit-r/wt/a by /devkit-home/b', null],
+  ]) {
+    assert.equal(changeLoopModule.sharedLine(line, where), shared, line);
+  }
+});
+
+test('change-loop compozy run-gate proof: machineFolders holds the home, the temporary folders and their private forms, without a trailing slash, never empty or the filesystem root', () => {
+  const bare = (path) => path.replace(/\/+$/, '');
+  const folders = changeLoopModule.machineFolders({ HOME: '/devkit-h/', TMPDIR: '/devkit-t' });
+  for (const folder of ['/devkit-h', '/devkit-t', '/tmp', '/var/tmp', '/var/folders', '/private/tmp', '/private/var/tmp', '/private/var/folders', bare(homedir()), bare(tmpRoot())]) {
+    assert.ok(folders.includes(folder), folder);
+  }
+  for (const folder of ['', '/', '/devkit-h/']) assert.equal(folders.includes(folder), false, `"${folder}"`);
+  folders.forEach((folder, i) => assert.ok(i === 0 || folders[i - 1].length >= folder.length, `the longest first: ${folder}`));
+  const none = changeLoopModule.machineFolders({ HOME: '/', TMPDIR: '' });
+  for (const folder of ['', '/']) assert.equal(none.includes(folder), false, `"${folder}"`);
+});
+
+test('change-loop compozy run-gate proof: pathForms gives a folder and its real path once each, without a trailing slash', () => {
+  const dir = tmpFolder('devkit-proof-forms-');
+  const link = join(tmpFolder('devkit-proof-links-'), 'link');
+  symlinkSync(dir, link);
+  assert.deepEqual([...changeLoopModule.pathForms(link)].sort(), [link, realpathSync(dir)].sort());
+  const slashed = changeLoopModule.pathForms(`${dir}/`);
+  assert.ok(slashed.includes(dir), dir);
+  assert.equal(slashed.some((form) => form.endsWith('/')), false, 'no trailing slash');
+  assert.deepEqual(changeLoopModule.pathForms('/devkit-missing'), ['/devkit-missing']);
+  assert.deepEqual(changeLoopModule.pathForms('/'), []);
+  assert.deepEqual(changeLoopModule.pathForms(undefined), []);
+});
+
+test('change-loop compozy run-gate proof: gateProofName keeps a task id of letters, digits, dots, dashes and underscores and turns any other character into a dash', () => {
+  for (const [task, name] of [['1.7', 'gate-1.7.txt'], ['a_b-2', 'gate-a_b-2.txt'], ['1/7', 'gate-1-7.txt'], ['a b', 'gate-a-b.txt'], ['..', 'gate-...txt']]) {
+    assert.equal(changeLoopModule.gateProofName(task), name, task);
+  }
 });
