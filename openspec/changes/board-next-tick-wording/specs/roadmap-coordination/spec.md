@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=f4880107604f47169f732f7eb45e2764f60a43bb -->
+<!-- devkit-stage specs result=passed attempt=2 commit=9dff8550081398f0a0bd1dbed83fceb058b0f106 -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -36,7 +36,8 @@ change goes on.
 On the board of a conducted run, the row of an open roadmap change with no claim, no wait and no line
 SHALL say how it goes on: at the next tick when the run records its scheduled task; in its own session
 when the run records no task and the change's item holds a session not marked lost; else that it has
-no session and that typing `/devkit roadmap` again starts one, in English and in Brazilian Portuguese.
+no session and that typing `/devkit roadmap` again, with the roadmap's name for a named roadmap,
+starts one, in English and in Brazilian Portuguese.
 
 #### Scenario: An item with a live session
 - **WHEN** a run of item sessions with no scheduled task records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
@@ -57,6 +58,10 @@ no session and that typing `/devkit roadmap` again starts one, in English and in
 #### Scenario: A change that is no item of the run
 - **WHEN** a run of item sessions records items for other changes only, and `a` is open on the roadmap with no claim, no wait and no line
 - **THEN** `a`'s row says that `a` has no session and that typing `/devkit roadmap` again starts one
+
+#### Scenario: A change of a named roadmap with no session
+- **WHEN** the named roadmap `alpha` lists `a1`, its run of item sessions records no session for `a1`'s item, and `a1` is open with no claim, no wait and no line
+- **THEN** `a1`'s row on the board says that `a1` has no session and that typing `/devkit roadmap alpha` again starts one, while a change of the default roadmap in the same case still reads, byte for byte, that typing `/devkit roadmap` again starts one
 
 #### Scenario: A run with its scheduled task
 - **WHEN** a run whose file records its scheduled task, with or without a live session recorded for `a`'s item, holds `a` open with no claim, no wait and no line
