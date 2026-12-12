@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -1278,7 +1278,7 @@ const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machin
   + '| request --change <id> --gate <g> --file <draft> | answer --change <id> --request <n> --by owner|delegated [--line <k>] --words <text> | owner-waits [--session <id>] | owner-watch --session <id> [--interval <seconds>] '
   + '| answered --change <id>|@train|@run --gate <g> [--roadmap <name>] | pushed --change <id>|@train|@run --gate <g> [--roadmap <name>] | record-delegated --change <id> --gate <g> | siblings --change <id> [--order <text>] | overlaps --change <id> [--lang <l>] [--load-limit <p>] | overlap-record --change <id> --group <key> --file <path> [--lang <l>] [--load-limit <p>] '
   + '| train-end --kind departed|merged|owner|base-red [--change <id> --why red|conflict]... | precheck --change <id> | skip --change <id> --source <file:line> | live-check --change <id> --head <sha> '
-  + '| test-run (--change <id> | --train) --kind suite|gate -- <command> | -- <program> <arg>... '
+  + '| test-run [--change <id> | --train] --kind suite|gate -- <command> | -- <program> <arg>... '
   + '| compozy-start --lang <l> --load-limit <p> (the owner\'s arguments on standard input) | compozy-tick --places <n> --load-limit <p> --lang <l> | compozy-state --lang <l>';
 
 function parseOpts(argv, { values = [], multi = [], flags = [] } = {}) {
@@ -2769,22 +2769,26 @@ function skipCmd(args, ctx) {
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1, SIGKILL: 9, SIGQUIT: 3 };
 const exitOf = (code, signal) => (code ?? 128 + (SIGNALS[signal] ?? 1));
 
-// `test-run (--change <id> | --train) --kind suite|gate -- <command>` (D-25): the one place a conducted run's test command waits for its slot. With no run recording a task the command
-// runs at once; otherwise it takes a slot of the machine's ledger (the whole suite alone, the train first, at most `gates` selective runs), runs one argument under `sh -c` and several words as that program with no shell, with
-// `DEVKIT_TEST_CONCURRENCY` set to the run's files-at-once cap, and gives the slot back when the child ends or on SIGINT and SIGTERM.
+// `test-run [--change <id> | --train] --kind suite|gate -- <command>` (D-25; suite-slot-outside-a-run): the one place a test command waits for its slot. A call with `--change` or `--train`
+// and no conducted run on the clone (no run recording a task) runs at once with no slot. A typed call, with neither, always takes its slot, owned by its worktree's folder name, at the
+// conducted run's caps when there is one, else at `DEFAULT_GATES` gates and no files cap. The slot is one of the machine's ledger (the whole suite alone, the train first, at most `gates`
+// selective runs); one argument runs under `sh -c` and several words as that program with no shell, with `DEVKIT_TEST_CONCURRENCY` set from the caps, and the slot is given back when the
+// child ends or on SIGINT and SIGTERM.
 async function testRunCmd(args, ctx) {
   const dash = args.indexOf('--');
   const words = dash < 0 ? [] : args.slice(dash + 1);
   const opts = parseOpts(dash < 0 ? args : args.slice(0, dash), { values: ['--change', '--kind', '--lang', '--load-limit'], flags: ['--train'] });
   if (words.length === 0 || words[0].trim() === '') throw new LoopUsageError(`test-run needs a command after --; ${USAGE}`);
   const kind = opts.value['--kind'];
-  if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] ? opts.value['--change'] !== undefined : !opts.value['--change'])) throw new LoopUsageError(`test-run takes --change <id> or --train, and --kind suite|gate; ${USAGE}`);
-  const owner = opts.flag['--train'] ? '@train' : changeIdOf('--change', opts.value['--change']);
+  const change = opts.value['--change'];
+  const typed = !opts.flag['--train'] && change === undefined;
+  if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] && change !== undefined) || (!typed && !opts.flag['--train'] && !change)) throw new LoopUsageError(`test-run takes --change <id>, --train or neither, and --kind suite|gate; ${USAGE}`);
+  const owner = opts.flag['--train'] ? '@train' : typed ? basename(rootOf(ctx.cwd)) : changeIdOf('--change', change);
   const start = rootOf(ctx.cwd);
   const runs = runFiles(start).map(({ file }) => ({ file, run: readRun(file) }));
   const conducted = runs.filter((r) => isConducted(r.run));
-  const slotted = conducted.length > 0;
-  const source = slotted ? (owner !== '@train' && conducted.find((r) => r.file === runFileOfChange(start, owner))) || conducted[0] : null;
+  const slotted = typed || conducted.length > 0;
+  const source = conducted.length > 0 ? (owner !== '@train' && conducted.find((r) => r.file === runFileOfChange(start, owner))) || conducted[0] : null;
   const caps = source ? capacityOf(source.run) : null;
   const pid = process.pid;
   let child = null;
@@ -2802,7 +2806,7 @@ async function testRunCmd(args, ctx) {
   const handlers = { SIGINT: onSignal('SIGINT'), SIGTERM: onSignal('SIGTERM') };
   for (const [signal, handler] of Object.entries(handlers)) process.on(signal, handler);
   try {
-    if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps.gates, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
+    if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps?.gates ?? DEFAULT_GATES, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
     beat();
     const code = await new Promise((resolve) => {
       const [program, programArgs] = words.length === 1 ? ['sh', ['-c', words[0].trim()]] : [words[0], words.slice(1)];

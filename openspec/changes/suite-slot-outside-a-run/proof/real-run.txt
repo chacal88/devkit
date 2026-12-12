@@ -1,0 +1,24 @@
+Real run of task 1.6 (AC-1), in the change's worktree, no run file, scratch ledger DEVKIT_STATE_DIR=/var/tmp/ss/real.
+Call A sleeps 25 s instead of the task's 5 s, so that B starts while A holds the slot.
+
+A (background command): env DEVKIT_STATE_DIR=/var/tmp/ss/real node plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sh -c 'date +%s; sleep 25; date +%s'
+stdout:
+1797107874
+1797107899
+stderr:
+exit 0
+
+B (started while the ledger showed A's suite entry, owner suite-slot-outside-a-run): env DEVKIT_STATE_DIR=/var/tmp/ss/real node plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sh -c 'date +%s'
+stdout:
+1797107906
+stderr:
+devkit-test: waiting for a whole-suite slot (suite-slot-outside-a-run)
+exit 0
+
+Ledger after both (cat /var/tmp/ss/real/test-slots.json):
+{
+  "version": 1,
+  "suite": null,
+  "trainWaiting": null,
+  "gates": []
+}
