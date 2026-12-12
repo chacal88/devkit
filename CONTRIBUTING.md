@@ -38,6 +38,8 @@ A plan that edits a file only when a measurement moves names every measurement t
 
 A plan that splits a test file at section headings lists the helpers each part uses and names where every shared one goes (a fixtures module the parts import), in the same plan, before the cut.
 
+A plan check on a record listed in the change's `decisions.md` expects `- Status: accepted`: the plan's approval marks it so, and a check for `proposed` cannot hold afterwards.
+
 A change that deletes a test file lists, for every kept symbol the file covered, the test that covers it afterwards, or the invariant it drops and why. A removal change merges the base before its first review round, because the removed names can return from it.
 
 ## Adding or changing an asset
