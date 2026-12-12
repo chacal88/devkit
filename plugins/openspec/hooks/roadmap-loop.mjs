@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, runLockPath, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem } from './run-file.mjs';
 import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -492,7 +492,7 @@ export function boardPlaces(f) {
     // A change a named roadmap lists is a row of its state's block, from that roadmap's own run file (round-29 D-5). It has no group here:
     // the JSON board of the roadmap that lists it carries it as one of its lines, so each change sits in one roadmap's groups.
     const own = { id: u.id };
-    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], run: f.otherRuns?.[name] ?? {}, actions: f.otherActions }, say, lang);
+    const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], run: f.otherRuns?.[name] ?? {}, actions: f.otherActions, roadmap: name }, say, lang);
     place(u.id, block, null, tagged(own, say('status-roadmap-row', { where: text, name })));
   }
   return out;
@@ -631,16 +631,24 @@ function remoteText(e, f, say) {
 // The gates the message table has no phrase of their own for say the nearest one (as `change-loop.mjs` does for a line).
 const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
+// The command that runs a roadmap: with no name it runs the default one only (ADR 0039 decision 2).
+const roadmapCommandOf = (name) => (!name || name === 'default' ? '/devkit roadmap' : `/devkit roadmap ${name}`);
 function stateRow(e, f, say, lang) {
   // A run that records its scheduled task is conducted (helper-conductor D-2): its claims, holds and lines are the run file's, not the machine claims `f.claims` holds.
-  const facts = runFactsOf(f.run && isConducted(f.run) ? { ...f, task: f.run.task, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f, e.id, { onRoadmap: true });
+  const run = f.run && isConducted(f.run) ? { ...f, task: f.run.task, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f;
+  const facts = runFactsOf(run, e.id, { onRoadmap: true });
   const s = changeState(f.actions?.[e.id] ?? null, facts, { lang, id: e.id });
   const block = BLOCK_OF_STATE[s.state];
   if (block === 'owner' && facts.conducted && facts.line) return [block, `${s.reason.text} · ${say('status-owner-here')}`]; // the line is answered in the session the run was typed in (D-8)
   if (block === 'owner' || block === 'blocked') return [block, s.reason.text];
   if (block === 'running' && Object.hasOwn(HELD_TEXT, s.reason?.code ?? '')) return ['queue', s.reason.text, s.reason.code];
   if (s.state === 'waiting-on-github') return [block, say('running.github', { what: s.reason.code })];
-  if (s.reason?.code === 'ready' && facts.conducted) return [block, say('running.next-tick')];
+  if (s.reason?.code === 'ready' && facts.conducted) {
+    // How the change goes on: the next tick of a run with its scheduled task, else the item's own session, else no session until the command is typed again.
+    if ((run.task ?? null) !== null) return [block, say('running.next-tick')];
+    if (sessionOfItem(run, e.id) !== null) return [block, say('running.item-session')];
+    return [block, say('running.item-no-session', { command: roadmapCommandOf(f.roadmap) })];
+  }
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
   if (s.phase !== null && total) return [block, say('running.phase', { title, phase: s.phase, phases: total })];
@@ -956,6 +964,22 @@ function trainStop(input, start) {
   return refuseOnce(input, `tick:@train:${claim.heartbeat}`, 'train-claim-open', '@train', reason);
 }
 
+// A stopping typed session releases its own train claim, keeping the hold, unless a task runs in its background (stop-with-train-claim); no error leaves here, so the stop is never trapped.
+function releaseTrainClaimOnStop(input) {
+  try {
+    if (hasTasks(input.background_tasks)) return;
+    const start = findRoot(input.cwd ?? process.cwd());
+    if (!start) return;
+    const file = runFilePath(start);
+    const mine = (run) => typeof input.session_id === 'string' && run.train?.claim?.session === input.session_id;
+    if (!mine(readRun(file))) return;
+    updateRun(file, (run) => {
+      if (mine(run)) run.train = { claim: null, hold: run.train.hold };
+      return run;
+    });
+  } catch { /* the claim stays and goes idle */ }
+}
+
 // `guard.mjs stop` (RS1 to RS5).
 export function roadmapStopDecision(input, { env = process.env, run, gh, openspec, load = () => readLoad(), ssh } = {}) {
   try {
@@ -963,7 +987,10 @@ export function roadmapStopDecision(input, { env = process.env, run, gh, openspe
     if (!current) return allow('no-run');
     const isItem = current.command === 'roadmap item'; // an item's session (D-10)
     const isDriver = current.command === 'roadmap tick' || isItem; // a tick's or an item's session (D-11); the typed run's session is any other
-    if (current.stopping && !isDriver) return allow('stopping'); // RS1
+    if (current.stopping && !isDriver) {
+      releaseTrainClaimOnStop(input);
+      return allow('stopping'); // RS1
+    }
     const cwd = input.cwd ?? process.cwd();
     const { roadmap = 'default', round = null } = current; // the roadmap and round the session's run names (D-10)
     const { start, file } = strictRunFile(cwd, null, roadmap);

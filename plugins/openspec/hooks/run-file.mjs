@@ -449,7 +449,7 @@ export function endRun(run, why, now, { line }) {
 // ---------------------------------------------------------------- the orders and the wake-ups of an items run (D-8, D-9)
 
 const queueIds = (run) => run.queue.filter(isChangeId);
-const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
+export const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 export function orderReady(run, facts, now = Date.now()) {

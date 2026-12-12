@@ -1,0 +1,56 @@
+$ grep -rln "roadmap-named" --include='*.test.mjs' --include='*-fixtures.mjs' plugins scripts
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/roadmap-named-status-runs.test.mjs
+plugins/openspec/hooks/roadmap-named-command.test.mjs
+plugins/openspec/hooks/roadmap-named-readers.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+plugins/openspec/hooks/roadmap-named-fixtures.mjs
+plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs
+plugins/openspec/hooks/roadmap-named.test.mjs
+plugins/openspec/hooks/roadmap-named-status.test.mjs
+(exit 0)
+
+$ grep -rn -E "map\.direct|DIRECT_ENTRIES|ROADMAP_NAMED_DIRECT" --include='*.test.mjs' plugins scripts | cut -c1-160
+plugins/openspec/hooks/test-suite.test.mjs:2533:const DIRECT_ENTRIES = {
+plugins/openspec/hooks/test-suite.test.mjs:2570:const OTHER_DIRECT_ENTRIES = { [TEMPLATE]: TEMPLATE_READERS, 'scripts/check.py': [`${HOOKS}/check-home-path${TES
+plugins/openspec/hooks/test-suite.test.mjs:2577:    ...Object.fromEntries(Object.entries(DIRECT_ENTRIES).map(([script, stems]) => [`${HOOKS}/${script}`, stems.m
+plugins/openspec/hooks/test-suite.test.mjs:2578:    ...OTHER_DIRECT_ENTRIES,
+plugins/openspec/hooks/test-suite.test.mjs:2580:  assert.deepEqual(map.direct, expected);
+plugins/openspec/hooks/test-suite.test.mjs:2582:    assert.ok((map.direct?.[`${HOOKS}/${hub}`] ?? []).length > 0, `${hub} has a direct entry`);
+plugins/openspec/hooks/test-suite.test.mjs:2585:  const undecided = scripts.filter((name) => !Object.hasOwn(DIRECT_ENTRIES, name) && !Object.hasOwn(NO_DIRECT, n
+plugins/openspec/hooks/test-suite.test.mjs:2616:  assert.deepEqual(map.direct[TEMPLATE], TEMPLATE_READERS);
+plugins/openspec/hooks/test-suite.test.mjs:2684:  for (const key of new Set([...Object.keys(written), ...Object.keys(map.direct)])) {
+plugins/openspec/hooks/test-suite.test.mjs:2685:    const listed = stems.filter((stem) => (map.direct[key] ?? []).includes(roadmapNamedPart(stem)));
+plugins/openspec/hooks/test-suite.test.mjs:2710:  assert.deepEqual(after((map) => { map.direct[direct] = []; }), [`direct ${direct} misses ${one}`]);
+plugins/openspec/hooks/test-suite.test.mjs:2711:  assert.deepEqual(after((map) => map.direct[direct].push(two)), [`direct ${direct} lists ${two}, which is not w
+(exit 0)
+
+$ grep -rln -E "test-map\.json|readTestMap|MAP_FILE" --include='*.test.mjs' plugins scripts
+plugins/openspec/hooks/test-map-documents.test.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/roadmap-board.test.mjs
+plugins/openspec/hooks/release-note.test.mjs
+plugins/openspec/hooks/git-seam.test.mjs
+plugins/openspec/hooks/git-fake.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+plugins/openspec/hooks/test-map-skills.test.mjs
+(exit 0)
+
+$ grep -rn -E "suiteFiles\([^)]*\)\.length|listed\.length|\.slow\.length|slow\.size|files\.length, [0-9]" --include='*.test.mjs' plugins scripts | cut -c1-160
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs:116:    ...(listed.length ? { [`${LITE_DIR}/decisions.md`]: `# Decisions\n\n${listed.map((p) => `- AD
+plugins/openspec/hooks/test-suite.test.mjs:872:  const fileCount = suiteFiles(REPO_ROOT).length;
+plugins/openspec/hooks/test-suite.test.mjs:947:    assert.equal(suiteScript.suiteFiles(root).length, 101, 'the tree holds 101 suite files');
+plugins/openspec/hooks/test-suite.test.mjs:1007:  assert.ok(paragraph.includes(`${suiteScript.nestedTmpLimit(suiteFiles(REPO_ROOT).length)} bytes`), 'the nested
+plugins/openspec/hooks/test-suite.test.mjs:1453:  assert.ok(found.map.slow.length > 0, 'slow is not empty');
+plugins/openspec/hooks/test-suite.test.mjs:2678:      if (listed.length > 0) problems.push(`${key} lists a part and has no decision`);
+plugins/openspec/hooks/deliver-check-records.test.mjs:1027:        } else if (listed.length) {
+(exit 0)
+
+$ grep -c "test-map-named-roadmaps AC-3" plugins/openspec/hooks/test-suite.test.mjs
+0
+(exit 1)
+
+$ grep -rn "slow file of scripts/test-map.json" plugins/openspec/hooks/roadmap-named*.test.mjs
+(exit 1)
+

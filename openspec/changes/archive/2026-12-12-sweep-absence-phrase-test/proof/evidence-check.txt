@@ -1,0 +1,3 @@
+command: python3 scripts/check.py
+all checks passed
+exit: 0

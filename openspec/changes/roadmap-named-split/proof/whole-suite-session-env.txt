@@ -1,0 +1,9 @@
+# whole suite, from a Claude Code session with its own settings left set (head d3a28dd96457ba3c534b78a827d03ff8030a6e8e, base 5d51b1f9ef1175e23a9df3455766aac058f02750)
+# cores: 14
+# uptime before: 10:53  up 8 days, 10:54, 1 user, load averages: 10.30 11.77 9.84
+# cmd: node scripts/test-suite.mjs
+# settings left set: DEVKIT_HOOK_LOG DEVKIT_STATE_DIR DEVKIT_CLAIM_STALE_MS=120000 CLAUDE_PLUGIN_OPTION_LOAD_LIMIT=400 CLAUDE_PLUGIN_OPTION_MACHINES=[] CLAUDE_PLUGIN_OPTION_LANGUAGE=pt-BR, plus the session's own CLAUDE_CODE_*
+run root: /private/tmp/devkit-suite-KOhSid (TMPDIR /private/var/folders/b1/774bgwmx7_dbxb8139455dkw0000gn/T: its run root would take 76 bytes, over 70, and a Unix socket path under it would pass 103 bytes)
+suite: 108 files, 6192 tests, 6188 pass, 0 fail, 582.8s, concurrency 10
+exit 0
+# uptime after: 11:02  up 8 days, 11:04, 1 user, load averages: 8.34 11.80 11.23

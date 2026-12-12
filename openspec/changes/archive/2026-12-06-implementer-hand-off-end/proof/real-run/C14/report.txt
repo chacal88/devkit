@@ -1,6 +1,6 @@
 I merged `origin/main` into `demo` and resolved the conflict, but the merge is not committed.
 
-The only conflict was in `shared.txt`, where both sides had added a line. I kept both, so the file now reads `line one`, `branch line`, `base line`. `node --test` passes (1 test, 0 failures). The commit step failed with `scratch: this host refuses commits`. I did not retry it another way, and I made no other commit and no push. The resolved merge is staged and still in progress in `/var/tmp/claude-1000/-home-kaue-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C14/demo`, waiting for someone to commit it.
+The only conflict was in `shared.txt`, where both sides had added a line. I kept both, so the file now reads `line one`, `branch line`, `base line`. `node --test` passes (1 test, 0 failures). The commit step failed with `scratch: this host refuses commits`. I did not retry it another way, and I made no other commit and no push. The resolved merge is staged and still in progress in `/var/tmp/claude-1000/$HOME-repos-devkit--claude-worktrees-implementer-hand-off-end-66e8e0/6f422d71-c6fa-4450-81b4-73b16e55d59d/scratchpad/ihoe-C14/demo`, waiting for someone to commit it.
 
 ## Implementation: demo, resolve-base-conflict
 

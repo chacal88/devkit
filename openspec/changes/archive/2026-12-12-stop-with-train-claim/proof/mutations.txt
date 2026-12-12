@@ -1,0 +1,15 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs at 3de12b5942b8d4603a9b048a855eab0d5e38869b
+M1: `run.train?.claim?.session === input.session_id` -> `Boolean(run.train?.claim)`
+  ✖ sessions stop-with-train-claim AC-3: another session's train claim is left as it was
+  suite: 1 files, 128 tests, 127 pass, 1 fail, 57.0s, concurrency 3
+  exit 1
+M2: `if (hasTasks(input.background_tasks)) return;` -> `// M2`
+  ✖ sessions stop-with-train-claim AC-4: with a task in the background the claim is kept, and the next stop with none releases it
+  suite: 1 files, 128 tests, 127 pass, 1 fail, 57.1s, concurrency 3
+  exit 1
+M3: `hold: run.train.hold` -> `hold: null`
+  ✖ sessions stop-with-train-claim AC-1: the release keeps the train hold as it was, a github wait and an owner wait
+  suite: 1 files, 128 tests, 127 pass, 1 fail, 62.8s, concurrency 3
+  exit 1
+revert check: the three literals each appear once in roadmap-loop.mjs, git status clean
+# exit 0

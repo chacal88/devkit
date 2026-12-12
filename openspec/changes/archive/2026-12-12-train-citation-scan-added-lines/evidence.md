@@ -1,0 +1,72 @@
+<!-- devkit-stage evidence result=passed attempt=2 commit=8395e384e16d6c74cee83fd3738522a3960cf994 -->
+Commit: 8395e384e16d6c74cee83fd3738522a3960cf994
+
+# Evidence: train-citation-scan-added-lines
+
+## Verification
+
+Phase 2. The verifier ran no test file, no suite and no train head. Test, check and validate results are read from the conducting session's saved outputs in `proof/`, which hold extracted lines, not raw logs. The verifier's own checks are marked "verifier": `git diff`, `git grep`, `sha256sum`, a comparison of the spec delta with the canonical spec, and one scratch probe of the scan (AC-6).
+
+Which code each run covers (verifier):
+
+- The three phase-2 gates and `five-after-merge` ran at `702b7f47`. `git diff --name-only 702b7f47 HEAD` lists only files under `openspec/changes/train-citation-scan-added-lines/`.
+- The green five-file runs and mutations M5 to M12 ran at `546056f9`, before the merge of `d38f61f0`. From `546056f9` to `HEAD`, the branch's own code and test files are unchanged except `docs/openspec-flow.md`, which the merge of the base changed. `deliver-check.mjs` has `sha256` `5810403b...af11754f` at both, the sum `proof/mutation-phase-2.txt` records before the mutations and after each restore.
+- The red run ran at `71df8dcc`, on the phase-1 code.
+
+### Gates
+
+| Gate | Command | Result |
+|---|---|---|
+| 2.14 own files (also the command of 1.15) | `node scripts/test-suite.mjs --own-files` | pass: run with `TMPDIR=/var/tmp/ds` and `--concurrency=3` on the fake git at `702b7f47`, load 2.58 1.42 0.92; `proof/gate-own-files-phase-2.txt` holds the 83 `selected` lines and 83 `pass` file lines, no `FAIL` or `LEFT`; `suite: 83 files, 5591 tests, 5591 pass, 0 fail, 1515.9s, concurrency 3`; exit 0 |
+| 2.15 check (also the command of 1.16) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, at `702b7f47` (`proof/gate-check-py-phase-2.txt`). The command is also a part of the train's command; the plan's task 2.15 asks for this local row |
+| 2.16 validate (also the command of 1.17) | `npx --no-install openspec validate train-citation-scan-added-lines --type change --strict` | pass: `Change 'train-citation-scan-added-lines' is valid`, exit 0, at `702b7f47` (`proof/gate-validate-phase-2.txt`) |
+
+### Phase 2 runs and checks
+
+| Run | What was run and observed | Result |
+|---|---|---|
+| 2.3 red run | The five test files (the four scanner files and `git-fake.test.mjs`) with the phase-2 tests and the phase-1 `deliver-check.mjs` and `git-fake.mjs`, at `71df8dcc`: `suite: 5 files, 451 tests, 442 pass, 9 fail, 134.9s, concurrency 1`, exit 1. By file: `deliver-check-own-files` and `delivery-train-boarding` `pass`; `git-fake`, `release-merge` and `release-note` `FAIL`. The nine names, each after the prefix `train-citation-scan-added-lines`: `AC-2 settings: an added citation is read in a file with the -diff attribute`; `AC-2 settings: an added citation is read through a textconv driver`; `AC-2 settings: an added citation is read with GIT_EXTERNAL_DIFF set`; `AC-2 settings: an added citation is read with diff.external set`; `AC-2 state: an added citation is read in a file binary on the base and text on the head`; `AC-2 state: an added citation is read in a top-level file whose name starts with a colon`; `AC-6 state: a git diff of the scan that fails makes the release state an error`; `AC-6 step and join: a git diff of the scan that fails refuses the step and the join`; `F-1 reads: diff -U0 with --no-ext-diff, --no-textconv, --text and --literal-pathspecs answers as git does` (`proof/red-phase-2.txt`) | pass: red on phase 1 as the plan expects, 9 of 451 |
+| 2.7 five files, fake git | At `546056f9`: all five files `pass`; `suite: 5 files, 451 tests, 451 pass, 0 fail, 139.6s, concurrency 1`, exit 0 (`proof/green-five-files.txt`) | pass |
+| 2.8 five files, real git | The same with `DEVKIT_SUITE_GIT=real` at `546056f9`: all five files `pass`; `suite: 5 files, 451 tests, 451 pass, 0 fail, 164.5s, concurrency 1`, exit 0 (`proof/green-five-files-real.txt`) | pass |
+| 2.9 mutations | Each turned the named tests red, exit 1, and the `sha256` after each restore equals the one before. M5 (`--no-ext-diff` removed): the `diff.external` and `GIT_EXTERNAL_DIFF` tests, 2 of 2. M6 (`--no-textconv` removed): textconv, 1 of 1. M7 (`color.diff=false` removed): `color.ui always`, 1 of 1. M8 (`--text` removed): `-diff` attribute and binary-on-base, 2 of 2. M9 (head-text NUL filter removed): `release-note AC-7 citation` in a source file, 1 of 1. M10 (status check removed): AC-6 state and AC-6 step and join, 2 of 2. M11 (diff from the tip): the test of base lines `main` removes or rewords, 1 of 1. M12 (`--literal-pathspecs` removed): the colon name, 1 of 1 (`proof/mutation-phase-2.txt`) | pass |
+| 2.10 plain-git transcript | git 2.53.0: 14 settings read the added line with the guard and 0 lines without it; 7 settings make the guarded `git diff` exit 128 (`GIT_GLOB_PATHSPECS`, `GIT_ICASE_PATHSPECS`, four invalid values, a missing `diff.orderFile`); 17 harmless settings read it. The 64 MiB row of the plan's table is not in it (`proof/diff-settings.txt`) | pass |
+| 2.11 scope | At `HEAD`, `git diff --name-status origin/main...HEAD` outside the change folder lists only `docs/openspec-flow.md`, `deliver-check.mjs`, `scripts/git-fake.mjs` and the five test files, all `M`; the diff of `release-merge.mjs` and `scripts/test-map.json` is empty; no line is deleted from any test file (verifier; `proof/diff-check.txt` records the same at `546056f9`). The phase-2 hunks of `deliver-check.mjs` and `git-fake.mjs` since `b0282647` are inside the ranges of tasks 2.4 and 2.5 (verifier) | pass |
+| 2.12 spec | Body 498 characters; 7 delta scenarios, the first four byte-equal to the canonical ones; 16 citation lines in the base spec and 16 with the delta put in; `openspec validate --specs --strict` on the scratch copy 29 passed, 0 failed (`proof/spec-check.txt`). The verifier compared again with `origin/main`: 4 canonical scenarios all present word for word, 7 in the delta, 498 characters | pass |
+| 2.6 and 2.13 own-files grep | No citation literal in `deliver-check.mjs`, `docs/openspec-flow.md`, `git-fake.mjs` or `release.md`, before the first phase-2 code commit, at `546056f9` and after the merge of `d38f61f0` (`proof/own-grep.txt`); the verifier's `git grep` at `HEAD` exits 1 (no match) | pass |
+| five files after the merge of `d38f61f0` | At `702b7f47`, fake git: all five files `pass`; `suite: 5 files, 451 tests, 451 pass, 0 fail, 75.9s, concurrency 3`, exit 0 (`proof/five-after-merge.txt`) | pass |
+
+### Acceptance criteria
+
+The phase-2 code passed these tests in runs 2.7 (fake git), 2.8 (real git), five-after-merge and gate 2.14. The diff adds 22 tests named `train-citation-scan-added-lines` (verifier).
+
+| AC | Criterion | Proof | Result |
+|---|---|---|---|
+| AC-1 | A branch that edits a file already holding `ADR [feat]` on the base, adding only an unrelated line, has no unlanded citation (the step does not block, the join does not refuse) | Checker does not block, and `unlanded` is empty: `AC-1 row N4` (`deliver-check-own-files.test.mjs`). Join does not refuse: `AC-1 join` (`delivery-train-boarding.test.mjs`). `--assign` step does not refuse: `AC-1 assign` (`release-merge.test.mjs`). Base lines that `main` removes or rewords after the branch point are not read as added: `AC-1 state` in `release-note.test.mjs`, red under M11. Green in 2.7, 2.8 and 2.14 | pass |
+| AC-2 | A branch that adds a line citing `ADR [other]`, with no record on the base, is still refused with `ADR [other] is cited but has not landed on main` | Checker, line added to a file the base holds: `AC-2 row N4`; added line starting with `++`: its row N4 test. Join, line added to a file the base holds: `AC-2 join` (the message says "on the train"). File the branch adds: the existing checker, step and join refusal tests (E1, E3, E7, E8 of `proposal.md`). Read with `diff.external`, with `GIT_EXTERNAL_DIFF`, through a textconv driver, with `color.ui=always`, with a `-diff` attribute, binary on the base and text on the head, and a top-level name starting with a colon: one `release-note.test.mjs` test each, red under M5, M6, M7, M8 and M12. These seven read `releaseState`, which the checker, the step and the join share; no test runs the three consumers once per setting. A head text holding a NUL byte holds none: E14, red under M9. The fake git answers the new flags as git does: the F-1 differential test. All green in 2.7, 2.8 and 2.14 | pass |
+| AC-3 | A citation only on a line the branch removes is not read | `AC-3 row N4` in `deliver-check-own-files.test.mjs`: not blocked, `unlanded` empty; green in 2.7, 2.8 and 2.14. Red under mutation M1, run on the phase-1 code; `addedLinesOf` is unchanged by phase 2 | pass |
+| AC-4 | `citedAt`, the rewrite and the numbers given back still read whole files; the existing scanner tests stay green (the four test files) | `citedAt`: `AC-4 state` in `release-note.test.mjs`. Rewrite: the two `AC-4 assign` tests in `release-merge.test.mjs`. Give-back: existing test `release-note AC-4 assign: a citation the base brought with the step's old number keeps its number when the step gives its own back`; `release-merge.mjs` is unchanged (verifier). Existing scanner tests: the four files pass whole in 2.7 (fake git), 2.8 (real git) and 2.14, with no line deleted from them (verifier) | pass |
+| AC-5 | The `change-delivery` requirement names the added lines and keeps every scenario, with new scenarios: the base's illustrative citation, the diff settings, a failing diff | Names the added lines: the body reads "They SHALL be read on the lines a branch adds for its citations, whole for a citation still standing". Keeps every scenario: the four canonical ones word for word. New: "An illustrative citation the base already holds", "An added citation read whatever git's diff settings say", "A diff of the added lines that fails". Checked by `proof/spec-check.txt` and again by the verifier; strict validate passes (2.16) | pass |
+| AC-6 | A `git diff` of the scan that fails is never read as no citation: the release state is an error naming git's failure, the delivery checker answers `blocked` with it, and the step and the join refuse | State: the AC-6 state test (a missing `diff.orderFile`, real git), red on phase 1 and under M10. Checker, with no train and in a train project: the AC-6 row N4 test, which gives `nextStep` the error state. Step and join: the AC-6 step and join test, red on phase 1 and under M10. Failure of the `-U0` read alone, and a diff whose spawn fails: no saved test isolates either, so the verifier ran both (probe below). Both gave kind `error`, why `release` and an empty citation list, with the errors `cannot read the ADR citations: git diff exited 128: fatal: probe: -U0 read failed` and `cannot read the ADR citations: git diff failed: ENOBUFS` | pass |
+
+The AC-6 probe (verifier, at `HEAD`): a script in the session's scratch folder built a repository with the fixtures' `noteRepo` (a branch adding `Amends ADR [other].` to a file the base holds) on real git, and called `releaseState` with a `git` wrapper first on `PATH`. The wrapper changes only a call holding both `-U0` and `--text`. Passing it through: kind `unassigned`, `unlanded` is `other` (the control). Exiting 128, and writing 70 MB to stdout: the two errors above. It imported the fixtures module and ran no test file. The script is not saved under `proof/`, and no suite test pins these two cases.
+
+### Limits and history of failures
+
+- A file whose head text is over 64 MiB is skipped by the scan, as before this change: `git show` overflows the 64 MiB buffer, `reader.file` returns `null`, and the file is filtered out (verifier, by reading the code; not run, not covered by a test). Follow-up for the coordinator. It differs from a patch over 64 MiB, which fails closed.
+- `contentTouched`, the other `-U0` reader of `deliver-check.mjs`, runs `git diff` without the new flags (the proposal's non-goal; follow-up).
+- The first phase-1 own-files run failed and is kept in `proof/gate-own-files-red.txt`: at `5271052c`, `suite: 68 files, 4842 tests, 4841 pass, 1 fail, 1136.1s, concurrency 3`, exit 1, in `change-loop-compozy.test.mjs` (`FAIL`). It was `main`'s own failure, fixed by PR 578 (`e06cb94e`), which was merged into this branch before the green phase-1 gate.
+
+### Phase 1 history (superseded where phase 2 changed the code)
+
+These rows are of the phase-1 code, which review round 1 rejected (`review.md`) because `git diff -U0` honoured diff settings. They are kept as history. The rows above are the current proof.
+
+| Phase 1 run | What was run and observed at the time | Result |
+|---|---|---|
+| 1.15 own files (superseded by 2.14) | At `6de821b2`: 68 `selected` lines in `proof/gate-own-files.txt`; `suite: 68 files, 4842 tests, 4842 pass, 0 fail, 1345.4s, concurrency 3`, exit 0 | pass at the time |
+| 1.16 and 1.17 (superseded by 2.15 and 2.16) | At `6de821b2`: `all checks passed`; `Change 'train-citation-scan-added-lines' is valid` (`proof/gate-check-py.txt`, `proof/gate-validate.txt`) | pass at the time |
+| 1.5 red run | The four files on the base's `deliver-check.mjs` at `6b460046`: `suite: 4 files, 368 tests, 365 pass, 3 fail, 61.3s, concurrency 3`; the three AC-1 tests failed (`proof/red-new-tests.txt`) | pass: red on the base as the plan expects, 3 of 368 |
+| 1.9 and 1.10 (superseded by 2.7 and 2.8) | At `a556e640`: `suite: 4 files, 368 tests, 368 pass, 0 fail`, 63.4s on the fake git and 67.9s on real git (`proof/green-four-files.txt`, `proof/green-four-files-real.txt`) | pass at the time |
+| 1.11 mutations (M3 and M4 superseded: phase 2 changed that code) | M1 turned the AC-3 test red, M2 the `++` test, M3 the three AC-1 tests, M4 the two binary-file tests (`proof/mutation.txt`) | pass at the time |
+| 1.8 and 1.14 own-files grep (repeated by 2.6 and 2.13) | No citation literal in the own files (`proof/own-grep.txt`) | pass at the time |
+| 1.12 base examples | Citations at `152509db` with no record: `reviews-check` spec 31, `change-delivery` spec 18, `change-stages` spec 3, `delivery-train` spec 2, `openspec/trains/70.md` 1 (`proof/base-examples.txt`) | pass at the time |
+| 1.13 diff scope (superseded by 2.11) | At `a556e640`: `git-fake.mjs` and `test-map.json` unchanged, four test files changed (first part of `proof/diff-check.txt`) | pass at the time |

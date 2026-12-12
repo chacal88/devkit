@@ -1,0 +1,12 @@
+# Scope and plan check (task 1.7)
+1
+0
+1	1	plugins/openspec/hooks/deliver-check.mjs
+1
+diff:
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+scripts/test-map.json
+untracked:
+plugins/openspec/hooks/removed-reader-prose.test.mjs
+Change 'sweep-absence-phrase-test' is valid

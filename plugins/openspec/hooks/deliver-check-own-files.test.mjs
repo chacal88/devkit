@@ -523,3 +523,66 @@ test('release-note AC-7 row N4: once the base numbers the cited ADR the checker 
   const n = relNext(t);
   assert.notEqual(n.step, 'blocked', n.reason);
 });
+
+// train-citation-scan-added-lines AC-1: the invariant is "the change's citations are those on the lines its branch adds, so an example the base
+// already holds in a file the branch edits blocks nothing"; the layer that owns it is collectState/nextStep; its suite is this file.
+test('train-citation-scan-added-lines AC-1 row N4: a citation the base already holds in a file the branch edits does not block the delivery', () => {
+  const t = noteShip({ adr: false, files: { ...releaseLayout(), 'docs/spec.md': 'Example: ADR [feat].\n' } });
+  put(t.root, { 'docs/spec.md': 'Example: ADR [feat].\nA new line.\n' });
+  commitAll(t.root, 'edit a file that holds an example');
+  tickAll(t);
+  const n = relNext(t);
+  assert.notEqual(n.step, 'blocked', n.reason);
+  assert.doesNotMatch(n.reason ?? '', /has not landed/);
+  assert.deepEqual(collectState(t.root, 'feat', { env: t.env }).release.state.citations.unlanded, []);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "a line the branch adds to a file the base holds, citing an ADR the base has not
+// numbered, blocks the delivery"; the layer that owns it is collectState/nextStep; its suite is this file.
+test('train-citation-scan-added-lines AC-2 row N4: a line the branch adds to a file the base holds, citing an ADR the base has not numbered, blocks the delivery', () => {
+  const t = noteShip({ files: { ...releaseLayout(), 'docs/spec.md': 'Keep.\n' } });
+  put(t.root, { 'docs/spec.md': 'Keep.\nThis amends ADR [other].\n' });
+  commitAll(t.root, 'cite another change');
+  tickAll(t);
+  const n = relNext(t);
+  assert.equal(n.step, 'blocked');
+  assert.match(n.reason, /^ADR \[other\] is cited but has not landed on main/);
+});
+
+// train-citation-scan-added-lines AC-3: the invariant is "a citation only on a line the branch removes is none of the change's"; the layer
+// that owns it is collectState/nextStep; its suite is this file.
+test('train-citation-scan-added-lines AC-3 row N4: a citation only on a line the branch removes is not read', () => {
+  const t = noteShip({ files: { ...releaseLayout(), 'docs/spec.md': 'Keep.\nThis amends ADR [other].\n' } });
+  put(t.root, { 'docs/spec.md': 'Keep.\n' });
+  commitAll(t.root, 'remove the citation');
+  tickAll(t);
+  const n = relNext(t);
+  assert.notEqual(n.step, 'blocked', n.reason);
+  assert.deepEqual(collectState(t.root, 'feat', { env: t.env }).release.state.citations.unlanded, []);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "an added line is read whatever its own text starts with, a patch header line never
+// being one"; the layer that owns it is collectState/nextStep; its suite is this file.
+test('train-citation-scan-added-lines AC-2 row N4: an added line whose text starts with ++ is read', () => {
+  const t = noteShip({ files: { ...releaseLayout(), 'docs/spec.md': 'Keep.\n' } });
+  put(t.root, { 'docs/spec.md': 'Keep.\n++ amends ADR [third]\n' });
+  commitAll(t.root, 'cite on a line that starts with ++');
+  tickAll(t);
+  const n = relNext(t);
+  assert.equal(n.step, 'blocked');
+  assert.match(n.reason, /^ADR \[third\] is cited but has not landed on main/);
+});
+
+// train-citation-scan-added-lines AC-6: the invariant is "an error state of the citation scan blocks the delivery with its message, with a
+// train or without"; the layer that owns it is nextStep over collectState; its suite is this file.
+test('train-citation-scan-added-lines AC-6 row N4: an error state of the citation scan blocks the delivery, with no train and in a train project', () => {
+  const error = 'cannot read the ADR citations: git diff exited 128: fatal: x';
+  for (const [opts, extra] of [[{}, {}], [{ train: 'node -e 0' }, { train: { error: null, left: null, onTrain: null } }]]) {
+    const t = noteShip(opts);
+    tickAll(t);
+    const s = collectState(t.root, 'feat', { env: t.env });
+    const n = nextStep({ ...s, ...extra, release: { ...s.release, state: { ...s.release.state, kind: 'error', why: 'release', error } } });
+    assert.equal(n.step, 'blocked', JSON.stringify(opts));
+    assert.equal(n.reason, error, JSON.stringify(opts));
+  }
+});

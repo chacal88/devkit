@@ -1017,10 +1017,10 @@ test('check.py panel parity: a deliver-check.mjs without the locateChange anchor
 });
 
 test('check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named', () => {
-  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else.
+  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else. V3: two line breaks and nothing else.
   const cut = (t) => t.slice(0, t.indexOf(PARITY_ANCHOR) + PARITY_ANCHOR.length);
   const named = /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/;
-  for (const edit of [cut, (t) => cut(t) + '\n']) {
+  for (const edit of [cut, (t) => cut(t) + '\n', (t) => cut(t) + '\n\n']) {
     const r = parityProblem({ [PARITY_DELIVER]: edit }, named);
     assert.doesNotMatch(r.out, /Traceback/);
     assert.doesNotMatch(r.out, /IndexError/);

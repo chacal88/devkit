@@ -1,0 +1,40 @@
+# verifier: scripts/check.py --root <scratch root>, one file per variant, the refused or passed text on line 2 (fixture name of the test file) at 7bb4c32f73dee030b6a9c045de2e5ceaa11694d9
+archive | Users after / | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | home after / | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | lower case | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | upper case | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | line start | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | space | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | tab | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | double quote | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | single quote | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | backtick | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | equals | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | colon | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | paren | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | slug in slug | exit 1 | ['openspec/changes/archive/2026-01-01-x/a.txt:2: absolute home path (write $HOME)']
+archive | word | exit 0 | all checks passed
+archive | flag | exit 0 | all checks passed
+archive | written | exit 0 | all checks passed
+active | Users after / | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | home after / | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | lower case | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | upper case | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | line start | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | space | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | tab | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | double quote | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | single quote | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | backtick | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | equals | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | colon | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | paren | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | slug in slug | exit 1 | ['openspec/changes/x/a.txt:2: absolute home path (write $HOME)']
+active | word | exit 0 | all checks passed
+active | flag | exit 0 | all checks passed
+active | written | exit 0 | all checks passed
+# verifier: python3 -I openspec/changes/archive-project-slug-scrub/proof/scrub.py --verify 7dfe0c46^ --login <login-a> --login <login-b> --handle <handle> --keep <keep-1> --keep <keep-2> at 7bb4c32f73dee030b6a9c045de2e5ceaa11694d9
+verify exit 0
+files=149 lines=495 slug-lines=432 slug-matches=700 ls-lines=60 handle-lines=2 pattern-lines=1 paths-differ=0 line-count-differ=0 mismatches=0 left-slug=0 left-ls=0 left-lower=0 left-capital=5
+word search outside archive, lines: 0
+paths holding a name: 0

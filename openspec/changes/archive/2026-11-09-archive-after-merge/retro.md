@@ -47,7 +47,7 @@ Under "Adding or changing an asset", step 4, after the `node --test` block.
 - Applied: yes
 
 ### user memory (memory-only)
-The owner (kauemsc) works in Portuguese and expects Claude to decide routine choices itself; ask only real owner decisions, in Portuguese.
+The owner works in Portuguese and expects Claude to decide routine choices itself; ask only real owner decisions, in Portuguese.
 - Answer: approved
 - Applied: yes
 

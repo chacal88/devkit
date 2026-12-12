@@ -20,7 +20,7 @@ When a change alters how the owner works (what runs, in which order, who starts 
 
 When a change's behaviour crosses seams the unit suite does not reach (a scheduled task's firing, a hook's payload or cwd, the guard against another session, GitHub's merge states), its plan puts a first real run right after the phase that makes one item go end to end, before the later phases are detailed: helper-conductor's real runs found 18 defects after a green unit suite. A real-run round ends with its whole defect table in `proof/`, and that table goes to the planner as one revision with one readiness round and one approval, not one per defect (helper-conductor took about 33 readiness rounds and 24 approvals). A criterion that needs the owner's own typed turn is proven only by a session the owner typed in; a stand-in answer is recorded as not proven, with its roadmap line.
 
-A file under a change's `proof/` holds extracted lines only: a first line `# <command> at <git rev-parse HEAD>`, the failing test names, the `selected` and `suite:` lines and a last line `# exit <code>`, with the home folder written `~`; never a raw transcript. Save the raw output outside the repository and extract from it. `scripts/check.py` refuses a home path that names a user (`/Users/`, `/home/` or `C:\Users\` followed by a name, in any letter case, at a path start) in any file under `openspec/changes/`, the archive included, naming the file and the line; write `$HOME` or `~`.
+A file under a change's `proof/` holds extracted lines only: a first line `# <command> at <git rev-parse HEAD>`, the failing test names, the `selected` and `suite:` lines and a last line `# exit <code>`, with the home folder written `~`; never a raw transcript. Save the raw output outside the repository and extract from it. `scripts/check.py` refuses a home path that names a user (`/Users/`, `/home/` or `C:\Users\` followed by a name, in any letter case, at a path start) or its dashed project-folder name (`-Users-` or `-home-` followed by a name, at a name start or right after a letter or a digit and a dash) in any file under `openspec/changes/`, the archive included, naming the file and the line; write `$HOME` or `~`.
 
 A refusal an agent must make before it changes anything is written as a numbered precondition of the agent, not as a description of its input; its real run starts from state the refusal could damage (a file the caller already staged, for a commit agent) and records the commands the agent ran, because an empty starting state cannot tell "never changed" from "changed and undone".
 
@@ -37,6 +37,8 @@ A change to a checker that judges what a script writes lists in its design every
 A plan that edits a file only when a measurement moves names every measurement that can fire that edit, in its "What Changes" text and its Impact list; when one fires, the commit that makes the edit restates both.
 
 A plan that splits a test file at section headings lists the helpers each part uses and names where every shared one goes (a fixtures module the parts import), in the same plan, before the cut.
+
+A plan check on a record listed in the change's `decisions.md` expects `- Status: accepted`: the plan's approval marks it so, and a check for `proposed` cannot hold afterwards.
 
 A change that deletes a test file lists, for every kept symbol the file covered, the test that covers it afterwards, or the invariant it drops and why. A removal change merges the base before its first review round, because the removed names can return from it.
 

@@ -659,6 +659,37 @@ test('release-note AC-7 join: a citation of an ADR neither the base nor an earli
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
+// train-citation-scan-added-lines AC-1: the invariant is "an example the base already holds in a file the head edits refuses no join"; the
+// layer that owns it is the join (release-merge.mjs --merge); its suite is this file.
+test('train-citation-scan-added-lines AC-1 join: a citation the base already holds in a file the head edits does not refuse the join', (t) => {
+  realGit(t);
+  const spec = 'Example: ADR [feat].\nA new line.\n';
+  const { root, heads } = notedJoinRepo(
+    { beta: { 'openspec/changes/beta/release.md': noteOf('beta'), 'docs/spec.md': spec } },
+    { initial: { 'docs/spec.md': 'Example: ADR [feat].\n' } },
+  );
+  const r = run(root, '--merge', heads.beta, '--json');
+  assert.equal(r.code, 0, r.stderr + r.stdout);
+  assert.equal(read(root, 'docs/spec.md'), spec);
+});
+
+// train-citation-scan-added-lines AC-2: the invariant is "a line the head adds to a file the base holds, citing an ADR the base has not
+// numbered, refuses the join and leaves the train as it was"; the layer that owns it is the join (release-merge.mjs --merge); its suite is
+// this file.
+test('train-citation-scan-added-lines AC-2 join: a line the head adds to a file the base holds, citing an ADR the base has not numbered, refuses the join', (t) => {
+  realGit(t);
+  const { root, heads } = notedJoinRepo(
+    { beta: { 'openspec/changes/beta/release.md': noteOf('beta'), 'docs/spec.md': 'Keep.\nAmends ADR [other].\n' } },
+    { initial: { 'docs/spec.md': 'Keep.\n' } },
+  );
+  const tip = git(root, 'rev-parse', 'HEAD');
+  const r = run(root, '--merge', heads.beta, '--json');
+  assert.equal(r.code, 2, r.stderr + r.stdout);
+  assert.match(r.out.error, /^ADR \[other\] is cited but has not landed on the train; it lands with its own change/);
+  assert.equal(git(root, 'rev-parse', 'HEAD'), tip);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
 test('release-note AC-7 join: a citation of an ADR an earlier join of the train numbered is rewritten to that number', (t) => {
   realGit(t);
   const { root, heads } = notedJoinRepo({

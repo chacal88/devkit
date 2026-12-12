@@ -27,7 +27,7 @@ its two stage subagents (field names and counts only, no content):
 - The Bash environment of a subagent holds the parent session's `CLAUDE_CODE_SESSION_ID`; the
   parent's transcript is `<config>/projects/<folder>/<id>.jsonl`, where `<folder>` is the session's
   working folder with every character outside `[A-Za-z0-9]` written as `-`
-  (`$HOME/repos/devkit/.claude/worktrees/stage-models` gives `-home-u-repos-devkit--claude-worktrees-stage-models`).
+  (`$HOME/repos/devkit/.claude/worktrees/stage-models` gives `$HOME-repos-devkit--claude-worktrees-stage-models`).
 - Each subagent has `<id>/subagents/agent-<n>.jsonl` and `agent-<n>.meta.json` (it may also have
   `agent-<n>.prefix.json`). Every line of the `.jsonl` has `isSidechain: true`; its first `user`
   line holds the Agent call's prompt as a string, starting with the loop's brief.

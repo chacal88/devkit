@@ -1,0 +1,25 @@
+# Green after the comment fix (task 1.5); one file per run, TMPDIR=/var/tmp/d
+
+uptime:  8:06  up 8 days,  8:08, 1 user, load averages: 10.26 9.40 10.56
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/removed-reader-prose.test.mjs
+exit: 0
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+suite: 1 files, 7 tests, 7 pass, 0 fail, 0.1s, concurrency 3
+
+uptime:  8:06  up 8 days,  8:08, 1 user, load averages: 10.26 9.40 10.56
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-map-documents.test.mjs
+exit: 0
+ℹ tests 10
+ℹ pass 10
+ℹ fail 0
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.2s, concurrency 3
+
+uptime:  8:06  up 8 days,  8:08, 1 user, load averages: 10.26 9.40 10.56
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=^test-map-hub-links plugins/openspec/hooks/test-suite.test.mjs
+exit: 0
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+suite: 1 files, 6 tests, 6 pass, 0 fail, 0.1s, concurrency 3

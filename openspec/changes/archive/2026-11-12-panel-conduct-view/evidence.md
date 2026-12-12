@@ -64,7 +64,7 @@ It lists no `$.prompt.submit`, `$.fs.write`, `$.store`, `$.clock.after` or `$.se
 
 ## Live check
 
-Source: the conducting session's record, `/private/tmp/claude-501/-Users-kauesantos-Documents-devkit--claude-worktrees-panel-conduct-view-404c57/6ffeea67-627a-41cd-b057-0a9201f88a1f/scratchpad/live-check-record.md`.
+Source: the conducting session's record, `/private/tmp/claude-501/$HOME-Documents-devkit--claude-worktrees-panel-conduct-view-404c57/6ffeea67-627a-41cd-b057-0a9201f88a1f/scratchpad/live-check-record.md`.
 The screenshots the owner and the session looked at are not in the repository: they were attached to the conversation.
 
 **Load route.** The first route, `.claude/settings.local.json` setting `CLAUDE_CODE_PLUGIN_DIRS`, did nothing

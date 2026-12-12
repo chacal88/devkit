@@ -1,0 +1,7 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs at bb2a304fc79d3e42d8087f6adac77ccf1d3d5255 (review round 1 fixes)
+green: suite: 1 files, 129 tests, 129 pass, 0 fail, 51.2s, concurrency 3
+M4 (scratch edit, reverted): the release call passes the run's roadmap and the helper reads that roadmap's run file
+  ✖ sessions stop-with-train-claim AC-1: the typed session of a stopping named run releases the train claim of the default run file
+  suite: 1 files, 129 tests, 128 pass, 1 fail, 51.5s, concurrency 3
+  exit 1
+# exit 0

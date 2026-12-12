@@ -13,7 +13,7 @@
   `flows/<n>.json` matches its digest in scripts/released-flows.json, so a flow change raises its version;
 - the ADRs of docs/adr and docs/decisions: no two records share a slug, an unnumbered record (`<slug>.md` titled
   `# ADR [`) is listed by an active change's decisions.md, and none is on the base branch (release-at-merge D-12);
-- no home path that names a user (`/Users/<name>`, `/home/<name>`, `C:\\Users\\<name>`, in any letter case, at a path start) in a file under
+- no home path that names a user (`/Users/<name>`, `/home/<name>`, `C:\\Users\\<name>`, in any letter case, at a path start) nor its dashed project-folder name (`-Users-<name>`, `-home-<name>`) in a file under
   `openspec/changes/`, the archive included: write `$HOME`.
 
     python3 scripts/check.py [--root <dir>]
@@ -40,6 +40,10 @@ SCOPE_SKIP_PREFIXES = (
 # letter case, followed by a name (a letter or a digit): `$HOME`, `~`, `/Users/<name>/`, a bare `/home/` word and a home
 # folder in the middle of a longer path do not match.
 HOME_PATH = re.compile(r"(?:^|[ \t\"'`=:]|file://)(?:/users/|/home/|c:[\\/]users[\\/])[a-z0-9]", re.I)
+# A Claude project-folder name of a home path (-Users-<name>, -home-<name>), in any letter case, at a
+# name start (the line's start, a space, a tab, a quote, a backtick, =, a colon, ( or /) or right after a
+# letter or a digit and a dash (a slug inside a slug): archive-home-path-scrub, --home-dir and $HOME-repos do not match.
+HOME_SLUG = re.compile(r"(?:(?:^|[ \t\"'`=:(/])|(?<=[a-z0-9]-))-(?:users|home)-[a-z0-9]", re.I)
 MIGRATION_DOC = ("docs", "migrate-to-project-scope.md")
 problems = []
 
@@ -440,7 +444,7 @@ def check_adrs():
 
 
 def check_changes_home_path():
-    """Every file of any extension under openspec/changes/, the archive included, holds no home path that names a user (public repository); a home folder is matched in any letter case and only at a path start (HOME_PATH)."""
+    """Every file of any extension under openspec/changes/, the archive included, holds no home path that names a user (public repository); a home folder is matched in any letter case and only at a path start (HOME_PATH), and a dashed project-folder name of one is refused too (HOME_SLUG)."""
     changes = ROOT / "openspec" / "changes"
     if not changes.is_dir():
         return
@@ -449,7 +453,7 @@ def check_changes_home_path():
             continue
         text = f.read_bytes().decode("utf-8", errors="replace")
         for n, text_line in enumerate(text.split("\n"), 1):
-            if HOME_PATH.search(text_line):
+            if HOME_PATH.search(text_line) or HOME_SLUG.search(text_line):
                 problems.append(f"{f.relative_to(ROOT).as_posix()}:{n}: absolute home path (write $HOME)")
 
 

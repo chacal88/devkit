@@ -1,0 +1,19 @@
+AC-2 red run (task 1.2).
+
+Temporary edit, undone after the run: scripts/check.py line 261,
+  'if not any(line.strip() for line in after):' replaced by 'if len(after) <= 1:'.
+
+Command: env TMPDIR=/var/tmp/ds node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^check\.py panel parity: a deliver-check\.mjs that ends at the locateChange anchor" plugins/openspec/hooks/guard.test.mjs
+Exit code: 1
+Failing test: check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named
+
+Assertion lines and suite line:
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/. Input:
+  
+  'plugins/panel/hooks/grammar.ts: copy of SECTION_RE differs from plugins/openspec/hooks/deliver-check.mjs\n' +
+    'plugins/panel/hooks/grammar.ts: copy of TASK_RE differs from plugins/openspec/hooks/deliver-check.mjs\n' +
+    'plugins/panel/hooks/grammar.ts: copy of NOT_IDS differs from plugins/openspec/hooks/deliver-check.mjs#locateChange\n'
+  
+      at parityProblem (file://~/repos/devkit/.claude/worktrees/check-py-anchor-blank-tail-test/plugins/openspec/hooks/guard.test.mjs:976:10)
+      at TestContext.<anonymous> (file://~/repos/devkit/.claude/worktrees/check-py-anchor-blank-tail-test/plugins/openspec/hooks/guard.test.mjs:1024:15)
+suite: 1 files, 1 tests, 0 pass, 1 fail, 1.0s, concurrency 3
