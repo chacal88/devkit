@@ -95,10 +95,10 @@ base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
 - H-2 The tests: 15 new ones (T1 to T14, T7 in two cases) and one changed literal, in two existing files (no new test file, so
   `scripts/test-map.json` is not edited). Each new test carries a header comment naming its invariant, its layer
   and its suite (the file), as its neighbours do. Names start `rewrite-citations-wrapped-adr AC-<n>`.
-  - `release-note.test.mjs` (fake git but T7; suite: this file). P, the test at line 452 ("no hook builds the ADR
+  - `release-note.test.mjs` (fake git but T7; suite: this file). P, the test ("no hook builds the ADR
     number pattern except adrNumberRe"): invariant, one builder of the ADR token pattern; layer, the hooks'
     source; its literal `(?<![A-Za-z0-9])ADR ` becomes `(?<![A-Za-z0-9])ADR(`, its expected list
-    `['deliver-check.mjs']` unchanged. After the test at line 449 (layer: the pure functions of `deliver-check.mjs`):
+    `['deliver-check.mjs']` unchanged. After the test `release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token, global, and escapes the number` (layer: the pure functions of `deliver-check.mjs`):
     - T1 `... AC-1 rewrite: a citation that wraps after ADR is numbered with its break, indentation and prefix kept`:
       for `feat`/`0002`, `see ADR` + each of `\n`, `\n   `, `\r\n`, `\n// `, `\n# `, `\n * `, `\n> ` + `[feat].`
       becomes `see ADR` + the same separator + `0002.`; the control `see ADR [feat].` becomes `see ADR 0002.`.
@@ -127,7 +127,7 @@ base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
       is true, `[stateOf(root).kind, stateOf(root).paths]` deep-equals `['assigned', []]`; a commit that then
       changes a word on the wrapped line makes `releaseOnlyEdit(root, oldHead, <that commit>, 'docs/z.md')` false.
     - T7 `... AC-3 renumber: a second assign after the base took the number gives the wrapped citations back and renumbers them, <with a merge | with no merge>`:
-      two cases in a loop over `merging`, as the test at line 538, `realGit(t)`; `noteRepo({ extra: { 'docs/z.md': 'Read the rule (ADR\n[feat]).\n', 'openspec/changes/feat/design.md': 'The rule is ADR\n  [feat].\n' } })`,
+      two cases in a loop over `merging`, as the test looped over `merging` for the second assign, `realGit(t)`; `noteRepo({ extra: { 'docs/z.md': 'Read the rule (ADR\n[feat]).\n', 'openspec/changes/feat/design.md': 'The rule is ADR\n  [feat].\n' } })`,
       `assignIn`, `baseReleases(root, { 'docs/adr/0002-other.md': '# ADR 0002: other\n' })`, `mergeByHand(root)`
       when not merging, `assignIn` again: exit 0, `docs/z.md` `'Read the rule (ADR\n0003).\n'`, `design.md`
       `'The rule is ADR\n  0003.\n'`, and `D.planDigest(dir)` equals the digest before the first run.
@@ -188,7 +188,7 @@ base after task 1.1 (run 1.5), green after the code tasks (run 1.8, gate 1.14).
 ## 1. The wrapped citation
 
 - [ ] 1.1 Conductor: once `origin/main` holds the merge of `train-citation-scan-added-lines`, `git fetch origin main` and merge `origin/main` (before the plan approval when it has landed by then, else before task 1.2). Check: `grep -c "^function addedLinesOf" plugins/openspec/hooks/deliver-check.mjs` prints `1`, `citationsOf` reads `addedLinesOf`, and `git grep -nE '[A-Za-z0-9]ADR \[' -- . ':(exclude)openspec/changes' ':(exclude,glob)**/*.test.*' ':(exclude,glob)**/*-fixtures.*' ':(exclude,glob)**/test/**' ':(exclude,glob)**/tests/**'` prints nothing (AC-4).
-- [ ] 1.2 Add T1 to T4 and T14 of H-2 after the test at line 449 of `plugins/openspec/hooks/release-note.test.mjs`, and T5 to T11 at the end of the file, each with its header comment. Check: `node --check plugins/openspec/hooks/release-note.test.mjs` exits 0 and `git diff origin/main -- plugins/openspec/hooks/release-note.test.mjs` removes only the line of task 1.3 (AC-1, AC-2, AC-3, AC-4, AC-5).
+- [ ] 1.2 Add T1 to T4 and T14 of H-2 after the test `release-note AC-5 mask: adrNumberRe matches ADR <number> as a whole token, global, and escapes the number` of `plugins/openspec/hooks/release-note.test.mjs`, and T5 to T11 at the end of the file, each with its header comment. Check: `node --check plugins/openspec/hooks/release-note.test.mjs` exits 0 and `git diff origin/main -- plugins/openspec/hooks/release-note.test.mjs` removes only the line of task 1.3 (AC-1, AC-2, AC-3, AC-4, AC-5).
 - [ ] 1.3 Change P of H-2 in `plugins/openspec/hooks/release-note.test.mjs`: its literal only, with a comment naming its invariant, layer and suite. Check: `grep -cF "const lookbehind = '(?<![A-Za-z0-9])ADR(';" plugins/openspec/hooks/release-note.test.mjs` prints `1` (AC-1).
 - [ ] 1.4 Add T12 and T13 of H-2 after the test at line 206 of `plugins/openspec/hooks/delivery-train-after-citations.test.mjs`. Check: `node --check` on the file exits 0 and the deleted column of `git diff --numstat origin/main -- plugins/openspec/hooks/delivery-train-after-citations.test.mjs` is `0` (AC-3).
 - [ ] 1.5 Conductor: the red run, `node scripts/test-suite.mjs` THE TWO (H-4) with the tests of 1.2 to 1.4 and the base's code: the tests that fail are exactly T1, T2, T3, T4, T5, T6, both cases of T7, T8, T9, T11, T12, T14 and P, by their names, and every other test of THE TWO passes; saved as `proof/red-new-tests.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the failing names (AC-1, AC-2, AC-3, AC-4, AC-5).
