@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.76.36 — a tick leaves a roadmap line whose change cannot be read
+
+- **devkit-openspec** 0.70.26: a roadmap tick, the scheduled task of an earlier run that is still installed or
+  a typed `/devkit roadmap tick` on such a run, no longer claims an open line whose change cannot be
+  read in this clone. It leaves the line with no claim, goes on to the next ready item and says which
+  line it left and why. A roadmap run typed today creates no scheduled task and never ticks: its
+  orders and item sessions are unchanged.
+
 ## 0.76.35 — A stage file that lost its marker is named, not read as the previous script
 
 - **devkit-openspec** 0.70.25: a change that records its flow version and whose first stage file lost its

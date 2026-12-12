@@ -1,0 +1,48 @@
+# Real run of the tick (task 1.5), scratch projects outside the repository, 2026-12-12
+# broken-change: .openspec.yaml names 'schema: nope'. The task of the run was written into the run file by the setup.
+
+== $ roadmap-loop.mjs tick --session cli-first --lang pt-BR   (queue: broken-change good-change)
+devkit-roadmap: 1
+{
+  "version": 1,
+  "claim": {
+    "change": "good-change",
+    "root": "<scratch>/cli-first"
+  },
+  "lines": [
+    "broken-change não pode ser lida aqui (schema nope has no flow.json and is not a devkit schema): fica bloqueada até poder ser lida"
+  ]
+}
+exit=0
+run file: claims=["good-change"] holds=[]
+
+== $ roadmap-loop.mjs tick --session cli-alone --lang en   (queue: broken-change)
+devkit-roadmap: 1
+{
+  "version": 1,
+  "claim": null,
+  "why": "ready",
+  "lines": [
+    "broken-change cannot be read here (schema nope has no flow.json and is not a devkit schema): it stays blocked until it can be read"
+  ]
+}
+exit=0
+run file: claims=[] holds=[]
+
+== Tick sessions: headless, scheduler envelope, this worktree's plugins, installed devkit disabled, model sonnet. Extracted lines only.
+
+== session alone (queue: broken-change)
+TOOL CALL: Bash {"command": "node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" tick --session 68fe6153-da68-4cc6-bc01-5394de6194dd"}
+ASSISTANT TEXT: Show the line verbatim, then claim null → end; run pushes step.
+ASSISTANT TEXT: broken-change não pode ser lida aqui (schema nope has no flow.json and is not a devkit schema): fica bloqueada até poder ser lida
+
+Nada está pronto para reivindicar, e não há avisos pendentes para enviar. Encerro o turno.
+RESULT: success turns 6
+
+== session first (queue: broken-change good-change; capped at 4 turns, the drive of good-change is not part of the run)
+TOOL CALL: Bash {"command": "node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" tick --session 0c4261e0-05aa-43d0-a10b-648c33956599"}
+ASSISTANT TEXT: broken-change não pode ser lida aqui (schema nope has no flow.json and is not a devkit schema): fica bloqueada até poder ser lida
+RESULT: error_max_turns turns 5
+
+== Before the skill sentence said 'character for character', the session with the lone line rewrote part of the entry:
+broken-change não pode ser lida aqui (o schema `nope` não tem `flow.json` e não é um schema devkit). Ela fica bloqueada até poder ser lida.

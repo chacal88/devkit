@@ -129,3 +129,6 @@
 
 ## Round 79: follow-ups of stage-marker-missing-reply
 - [ ] slice-archive-lost-marker (after: stage-marker-missing-reply) — found by stage-marker-missing-reply's retro (2026-12-12): archiveCommand in plugins/openspec/hooks/project-loop.mjs reads a slice's open stages from report.stages, which is empty when the checker ends marker-missing (as it was for previous-script), so from the code such a slice is not refused; prove it with a run and refuse it with the reason the checker gives.
+
+## Round 82: follow-ups of tick-skips-unreadable-line
+- [ ] item-claim-skips-unreadable-line (after: tick-skips-unreadable-line) — found by tick-skips-unreadable-line's review round 1 (2026-12-12): a typed run never ticks (ADR 0054), and there `conduct` still orders, and `item-turn` still claims, an open line whose next action this checkout cannot read, while the board shows it blocked; make both leave such a line and print why, through `readAction` in plugins/openspec/hooks/roadmap-loop.mjs, with a test for each path.
