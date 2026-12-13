@@ -78,8 +78,8 @@ const SAMPLE = {
 };
 // The replies that name a file: the budget stop names the change's settings file, where the owner raises the cap, and the lost stage
 // marker names the stage file whose first line is restored, also as the reason inside the keys that hold `{why}`.
-const NAMES_ITS_FILE = ['waiting-budget', 'blocked-why.marker-missing'];
-const WHY_NAMES_ITS_FILE = ['marker-missing'];
+const NAMES_ITS_FILE = ['waiting-budget', 'blocked-why.marker-missing', 'blocked-why.slice-marker-missing', 'slice-unreadable'];
+const WHY_NAMES_ITS_FILE = ['marker-missing', 'slice-marker-missing'];
 const STAGE_SAMPLE = { en: 'Code review', 'pt-BR': 'Revisão de código' };
 const tokensOf = (template) => [...new Set([...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))];
 const codes = (lang, prefix) => Object.keys(MESSAGES[lang]).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
