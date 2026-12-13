@@ -46,11 +46,11 @@ hold is recorded again. The time SHALL never come from the clock, file times, gi
 - **THEN** `b` is `waiting-on-github` and its `since` is `2026-12-06T08:00:00.000Z`
 
 #### Scenario: A line for the owner
-- **WHEN** in a run whose file records its task, the run file holds a line for `a`'s plan approval written at `2026-12-06T05:00:00.000Z`
+- **WHEN** in a run whose file records item sessions and no end, the run file holds a line for `a`'s plan approval written at `2026-12-06T05:00:00.000Z`
 - **THEN** `a` is `waiting-for-owner` and its `since` is `2026-12-06T05:00:00.000Z`
 
 #### Scenario: A held change
-- **WHEN** in a run whose file records its task, the run file holds a hold of `c` for a place, the load or a dependency recorded at `2026-12-06T10:00:00.000Z`
+- **WHEN** in a run whose file records item sessions and no end, the run file holds a hold of `c` for a place, the load or a dependency recorded at `2026-12-06T10:00:00.000Z`
 - **THEN** `c` is `running` with that hold's reason and its `since` is the hold's time
 
 #### Scenario: A declared end

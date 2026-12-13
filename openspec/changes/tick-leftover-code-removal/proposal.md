@@ -95,6 +95,12 @@ expect a tick.
 - `change-state`: "Each entry carries the time its state began" and "A declared end records when it was declared" are
   modified, because their scenarios named a tick as the one that claims or drives; no added reading rule covers this
   capability.
+- Requirements that said a run is conducted because its file records its task are modified to say what is true now,
+  that it records item sessions and no end (or its end): `coordination-locks` "A conducted roadmap run's stop is judged
+  by its sessions' rules", "In a conducted roadmap run only a claiming session hands work, for its claimed change", "A
+  tick's session does not stop while its claim's drive has no wait" and "The run's session holding the train's claim
+  stops as a tick's does"; `roadmap-coordination` "The board places each open change by its state"; and two scenarios
+  of `change-state` "Each entry carries the time its state began".
 - `change-state`: "A ready roadmap change with no claim is running with the reason ready" is replaced by "A ready
   roadmap change of a run of item sessions is running with the reason ready".
 - `stage-models`: "The 1M variant is an explicit opt-in" is replaced by "The 1M variant is an explicit opt-in on every

@@ -84,6 +84,103 @@ SHALL apply to the run's session that holds the train's claim. No session SHALL 
 
 ## MODIFIED Requirements
 
+### Requirement: The run's session holding the train's claim stops as a tick's does
+In a run whose file records its item sessions or its end, the session the owner
+typed the run in SHALL be allowed to stop, except while the run is not stopping and the session holds
+the live train claim with no train wait recorded and no train work in the background: then the stop
+SHALL be refused once, and allowed on a repeat with nothing changed. A run whose file records none of
+the three is judged as "The roadmap coordinator does not stop while a run's work is ready" says.
+
+#### Scenario: The typed session with no train claim
+- **WHEN** the run's session tries to stop while `a` is ready for its order
+- **THEN** the stop is allowed, and no stop is refused for a change to start, as it would be in a run with no item session
+
+#### Scenario: The typed session holding the train
+- **WHEN** the run's session holds the live train claim, no train wait is recorded, nothing runs in the background, and it tries to stop
+- **THEN** the stop is refused once, naming the train loop's next call and the call that records the train's end
+
+#### Scenario: The stopping run's typed session holding the train
+- **WHEN** the run is stopping (its run word is `stop`) and the typed run's session holds the live train claim of the default run file, nothing runs in its background, and it tries to stop
+- **THEN** the stop is allowed at once and the claim is released first: the default run file's train claim is empty and its train wait is kept as it was, so a train that is ready can be claimed at once, without waiting for the idle bound; a train claim of another session is left as it was
+
+#### Scenario: The stopping run's typed session holding the train with work in the background
+- **WHEN** the run is stopping, the typed run's session holds the live train claim, a task of the session runs in the background, and it tries to stop
+- **THEN** the stop is allowed and the claim is kept; the claim is released at the session's next stop with nothing in the background
+
+#### Scenario: The stopping run's typed session cannot release the train claim
+- **WHEN** the run is stopping, the typed run's session holds the live train claim, nothing runs in its background, and the default run file is locked by another call or cannot be read
+- **THEN** the stop is allowed, and the run file is left as it was
+
+### Requirement: A tick's session does not stop while its claim's drive has no wait
+In a run whose file records its item sessions or its end, a tick's session SHALL
+be refused once while it holds a live claim whose drive has recorded no wait and no stage of it runs
+in the background; it SHALL be allowed otherwise, while a stage agent or the review round of its
+claim runs in the background (its notice wakes the session), after a drive that ended at a delegated
+gate, and on a repeat with nothing changed.
+
+#### Scenario: A claim with no wait
+- **WHEN** a tick's session holds a live claim on `a`, `a`'s drive recorded no wait, no stage of `a` runs in the background, and the session tries to stop
+- **THEN** the stop is refused once, naming `a` and the loop call that records its wait or releases its claim
+
+#### Scenario: A stage in the background
+- **WHEN** a tick's session handed `a`'s implementation to its agent in the background and tries to end its turn
+- **THEN** the stop is allowed, and the agent's completion notice resumes the drive
+
+#### Scenario: A stopping run
+- **WHEN** the run is stopping, a tick's session holds `a`'s claim with no wait, and it tries to stop
+- **THEN** the stop is refused once, naming the loop call that ends `a`'s drive at the stop and releases the claim
+
+#### Scenario: A drive that ended at a delegated gate
+- **WHEN** `a`'s drive ended at a plan approval the standing answers delegate, and the tick's session tries to stop with no `approval.md` written
+- **THEN** the stop is allowed, and a later tick's sweep records the approval
+
+#### Scenario: A tick that claimed nothing
+- **WHEN** a tick's session found nothing to claim and tries to stop
+- **THEN** the stop is allowed
+
+#### Scenario: The same state a second time
+- **WHEN** the stop is attempted again with nothing changed since the refusal
+- **THEN** the stop is allowed
+
+### Requirement: In a conducted roadmap run only a claiming session hands work, for its claimed change
+In a run whose file records its item sessions and no end, the typed session SHALL hand
+nothing, and a tick's session or an item's session SHALL hand only a role of its claimed change's
+script, or the read-only researcher of the check before its opening, with the brief naming that
+change; a tick's session or an item's session with no live claim SHALL hand nothing.
+
+#### Scenario: The grill's triage when every change has its own session
+- **WHEN** the run file records its item sessions and no end and the typed session hands `devkit-core:requirements-triage` the brief of open change `a`'s requirements
+- **THEN** the hand-off is refused, because the triage runs in `a`'s helper
+
+#### Scenario: The typed session of a conducted run
+- **WHEN** the run file records its item sessions and no end, and the typed session hands `devkit-core:change-planner` the brief of open change `a`
+- **THEN** the hand-off is refused, the reason says the ticks drive each change, and nothing is marked under way
+
+#### Scenario: A tick's stage hand-off
+- **WHEN** a tick's session that claimed `a` hands `devkit-core:change-planner` the brief of `a`
+- **THEN** the hand-off is allowed
+
+#### Scenario: A tick's check before an opening
+- **WHEN** a tick's session that claimed `a`, not yet opened, hands `devkit-core:codebase-researcher` the brief of `a`'s check
+- **THEN** the hand-off is allowed
+
+#### Scenario: A tick's hand-off for another change
+- **WHEN** a tick's session that claimed `a` hands a role the brief of `b`
+- **THEN** the hand-off is refused, naming `a` as the tick's claimed change
+
+#### Scenario: A tick's session with no claim
+- **WHEN** a tick's session that claimed nothing hands any role the brief of `a`
+- **THEN** the hand-off is refused
+
+### Requirement: A conducted roadmap run's stop is judged by its sessions' rules
+A roadmap run whose file records its item sessions or its end SHALL be judged as "The
+typed session of a conducted run may stop" and "A tick's session does not stop while its claim's
+drive has no wait" say.
+
+#### Scenario: A run whose file records its task, its item sessions or its end
+- **WHEN** a session of a roadmap run whose file records its item sessions or its end tries to end its turn
+- **THEN** the stop is judged as "The typed session of a conducted run may stop" and "A tick's session does not stop while its claim's drive has no wait" say
+
 ### Requirement: A roadmap run is known from the typed roadmap command and the loop's line
 A session SHALL be in a roadmap run when the newest slash command typed in it, a typed `/devkit
 status` aside, is `/devkit roadmap` (bare or plugin-scoped, with any argument) and

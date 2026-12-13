@@ -116,6 +116,35 @@ item's session's next turn for a change's drive. No scheduled task SHALL be crea
 - **WHEN** a requirement of this capability says a change goes on at the next tick
 - **THEN** the change goes on at its item's session's next turn after an order or a wake-up of the run's session
 
+## MODIFIED Requirements
+
+### Requirement: The board places each open change by its state
+`/devkit status` SHALL place the row of each open change by the change's state as the state command
+gives it: `waiting-for-owner` in the block of changes waiting for the owner, `blocked` in the blocked
+block, `running` and `waiting-on-github` under way. Its blocks, its counts and the words of every row
+SHALL stay as they are, but for the row of a ready change of a conducted run, which says how the
+change goes on.
+
+#### Scenario: One change in each state
+- **WHEN** a run holds one change at the plan approval, one claimed and driven by its helper, one waiting on GitHub's checks, one blocked by red tests and one archived
+- **THEN** the board lists the first under "Waiting for you", the second and third under "Under way", the fourth under "Blocked", and the archived one in no block
+
+#### Scenario: A change with no session of its own
+- **WHEN** a run file written before the run had a task says its changes run in sessions of their own, and open change `a` has no session recorded
+- **THEN** that record is not read, and `a`'s row is the one its claim, its waits and its lines give
+
+#### Scenario: A change waiting for the next tick
+- **WHEN** in a run whose file records its item sessions and no end, an open roadmap change has no claim and no wait recorded
+- **THEN** its row is under "Under way" and says it goes on at the next tick
+
+#### Scenario: GitHub does not answer
+- **WHEN** an open roadmap change waits on GitHub because GitHub did not answer
+- **THEN** its row is under "Under way" and says it is waiting on GitHub, which did not answer
+
+#### Scenario: The board and the command agree
+- **WHEN** `/devkit status` and the state command run on the same project and run file
+- **THEN** every open roadmap change's block on the board is the block of its state in the command's output
+
 ## REMOVED Requirements
 
 ### Requirement: The roadmap command reads its number
