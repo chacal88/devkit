@@ -1,5 +1,5 @@
 # command: env TMPDIR=/var/tmp/sm node scripts/test-suite.mjs --own-files --concurrency=3
-# HEAD: 03dda0546ded4dd81857ba24de3db0e8fc623cb2
+# HEAD: 7aee3cba2f0c46ea2348d99bbba5dae987a4fd27
 nested run root: TMPDIR /private/var/tmp/sm takes 19 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
 selected plugins/compozy/kit/scripts/adoption.test.mjs by .compozy/kit-manifest.json, plugins/compozy/kit/templates/agents/change-planner/AGENT.md
 selected plugins/compozy/kit/scripts/devkit-kit.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
@@ -55,11 +55,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
 selected plugins/openspec/skills/devkit/scripts/kit-installer.test.mjs by .compozy/kit-manifest.json
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/compozy/kit/templates/agents/change-planner/AGENT.md
-suite: 54 files, 3563 tests, 3558 pass, 1 fail, 1004.5s, concurrency 3
-✖ fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and may list more (63.282042ms)
-✖ failing tests:
-✖ fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every fixtures module lists every test that uses it, directly or through another fixtures module, and may list more (63.282042ms)
-  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
-  +   'plugins/openspec/hooks/deliver-check-archive-fixtures.mjs misses plugins/openspec/hooks/test-map-documents.test.mjs, which uses it',
-  +   'plugins/openspec/hooks/deliver-check-fixtures.mjs misses plugins/openspec/hooks/test-map-documents.test.mjs, which uses it'
-# exit 1
+suite: 54 files, 3563 tests, 3559 pass, 0 fail, 766.2s, concurrency 3
+# exit 0
