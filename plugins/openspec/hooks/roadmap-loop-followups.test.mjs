@@ -76,7 +76,7 @@ test('roadmap-loop setting: the load_limit user setting', () => {
   assert.equal(limitOf(limit.default), 80, 'the default reads as the default limit');
   assert.deepEqual(plugin.userConfig.machines, {
     type: 'string', title: 'Machines',
-    description: 'Other machines /devkit roadmap may open changes on, as a JSON list: [{"host": "<the app\'s SSH connection name>", "folder": "<the repository folder there>", "places": <how many changes may implement there at once>}]. Empty runs every change on this machine',
+    description: 'Other machines /devkit status asks, as a JSON list: [{"host": "<the app\'s SSH connection name>", "folder": "<the repository folder there>", "places": <how many changes may implement there at once>}]. The list places no change: /devkit status lists what is open on each, and the checkout verb reaches a change claimed on one. Empty lists none',
     default: '[]',
   });
   assert.deepEqual(loopModule.parseMachines(plugin.userConfig.machines.default), { machines: [] }, 'the default reads as unset');
@@ -794,13 +794,62 @@ test('roadmap-loop compozy tick: a loaded machine starts none and prints the hel
   const held = czTick(p, 2, { load: 95 });
   assert.equal(held.code, 0);
   assert.equal(calls(p, 'run').length, 0);
-  assert.equal(held.stdout, `${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}\n`);
+  assert.equal(held.stdout, `${render('en', 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}\n`);
   const eased = czTick(p, 1, { load: 80 });
   assert.equal(eased.code, 0);
   assert.deepEqual(calls(p, 'run').map((a) => inputsIn(a).change_id), ['a'], 'the limit itself is not loaded');
   const idle = await czProject(t, { lines: ['[ ] a'] });
   addOpen(idle.root, 'a');
   assert.equal(czTick(idle, 1, { load: 99 }).stdout, '', 'nothing ready, so nothing is held');
+});
+
+// Invariant (load-and-machines-stale-texts AC-2): the held line of an item not yet ordered names the item, the load and the limit, and offers no start anyway. Layer: `change-loop.mjs#MESSAGES`. Suite: this file.
+test('load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR', () => {
+  const expected = {
+    en: 'a is ready to start, but the machine is loaded (processor at 95%, limit 80%): I hold the start until it eases, and then it starts by itself.',
+    'pt-BR': 'a está pronta para começar, mas a máquina está carregada (processador em 95%, limite 80%): seguro o começo até aliviar, e então ela começa sozinha.',
+  };
+  for (const lang of ['en', 'pt-BR']) {
+    const line = render(lang, 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 });
+    assert.equal(line, expected[lang], lang);
+    for (const part of ['a', '95%', '80%']) assert.ok(line.includes(part), `${lang} names ${part}`);
+    assert.doesNotMatch(line, /start anyway/i, lang);
+    assert.doesNotMatch(line, /mesmo assim/i, lang);
+    assert.notEqual(line, render(lang, 'roadmap-held', { id: 'a', load: 95, limit: 80 }), lang);
+  }
+});
+
+// Invariant (load-and-machines-stale-texts AC-3): the held line of a held change keeps its offer to start anyway. Layer: `change-loop.mjs#MESSAGES`. Suite: this file.
+test('load-and-machines-stale-texts AC-3 key: roadmap-held keeps its offer to start anyway, in en and pt-BR', () => {
+  assert.equal(MESSAGES.en['roadmap-held'], '{id} is ready to start, but the machine is loaded (processor at {load}%, limit {limit}%): I hold the start until it eases. Tell me to start anyway and it starts now.');
+  assert.equal(MESSAGES['pt-BR']['roadmap-held'], '{id} está pronta para começar, mas a máquina está carregada (processador em {load}%, limite {limit}%): seguro o começo até aliviar. Se quiser começar mesmo assim, é só dizer.');
+});
+
+// Invariant (load-and-machines-stale-texts AC-2): the CompozyOS tick, which has no start anyway, offers none. Layer: `roadmap-loop.mjs#compozyTickCmd`. Suite: this file.
+test('load-and-machines-stale-texts AC-2 compozy-tick: a loaded machine prints roadmap-held-unordered, with no offer to start anyway, in en and pt-BR', async (t) => {
+  for (const lang of ['en', 'pt-BR']) {
+    const p = await czProject(t);
+    const held = czCmd(p, ['compozy-tick', '--places', '2', '--load-limit', '80', '--lang', lang], { load: 95 });
+    assert.equal(held.code, 0, lang);
+    assert.equal(calls(p, 'run').length, 0, lang);
+    assert.equal(held.stdout, `${render(lang, 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}\n`, lang);
+    for (const part of ['a', '95%', '80%']) assert.ok(held.stdout.includes(part), `${lang} names ${part}`);
+    assert.doesNotMatch(held.stdout, /start anyway/i, lang);
+    assert.doesNotMatch(held.stdout, /mesmo assim/i, lang);
+  }
+});
+
+// Invariant (load-and-machines-stale-texts AC-3): the `next` decision, whose verb takes start anyway, keeps its offer. Layer: `roadmap-loop.mjs#decideRoadmap`. Suite: this file.
+test('load-and-machines-stale-texts AC-3 next: a loaded machine\'s next prints roadmap-held with its offer to start anyway, in en and pt-BR', () => {
+  const offer = { en: /Tell me to start anyway and it starts now\.$/, 'pt-BR': /Se quiser começar mesmo assim, é só dizer\.$/ };
+  for (const lang of ['en', 'pt-BR']) {
+    const root = projectWith(roadmapText('[ ] a'));
+    putRun(root, { places: 3, placed: {} });
+    const next = cmd(root, ['next', '--lang', lang, '--load-limit', '80'], { load: 95 });
+    const line = `▸ ${render(lang, 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`;
+    assert.ok(events(next.stdout).includes(line), lang);
+    assert.match(line, offer[lang], lang);
+  }
 });
 
 test('roadmap-loop compozy tick: a line whose run is live fills a place even with its folder absent', async (t) => {

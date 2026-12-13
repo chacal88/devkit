@@ -1,0 +1,13 @@
+Task 1.3, red run on the unchanged code (H-1 to H-3 not made), one file at a time.
+
+roadmap-loop-followups.test.mjs, --test-name-pattern of task 1.3, --concurrency=3, exit 1
+✖ roadmap-loop setting: the load_limit user setting
+✖ roadmap-loop compozy tick: a loaded machine starts none and prints the held line; at the limit it starts
+✖ load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR
+✖ load-and-machines-stale-texts AC-2 compozy-tick: a loaded machine prints roadmap-held-unordered, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 6 tests, 2 pass, 4 fail, 0.6s, concurrency 3
+
+roadmap-loop-sessions.test.mjs, --test-name-pattern of task 1.3, --concurrency=3, exit 1
+✖ sessions T-19 conduct: a ready item with the load at the limit gets no order and one held line naming the load and the limit
+✖ load-and-machines-stale-texts AC-2 conduct: a ready item not yet ordered with the load above the limit gets one roadmap-held-unordered line, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.4s, concurrency 3

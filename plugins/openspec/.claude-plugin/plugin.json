@@ -32,7 +32,7 @@
     "machines": {
       "type": "string",
       "title": "Machines",
-      "description": "Other machines /devkit roadmap may open changes on, as a JSON list: [{\"host\": \"<the app's SSH connection name>\", \"folder\": \"<the repository folder there>\", \"places\": <how many changes may implement there at once>}]. Empty runs every change on this machine",
+      "description": "Other machines /devkit status asks, as a JSON list: [{\"host\": \"<the app's SSH connection name>\", \"folder\": \"<the repository folder there>\", \"places\": <how many changes may implement there at once>}]. The list places no change: /devkit status lists what is open on each, and the checkout verb reaches a change claimed on one. Empty lists none",
       "default": "[]"
     },
     "test_gates": {
