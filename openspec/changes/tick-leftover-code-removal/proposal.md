@@ -92,6 +92,9 @@ expect a tick.
   session of a run of item sessions may stop". "A roadmap run is known from the typed roadmap command and the loop's
   line" is modified. Two are added: "A run file that records only a scheduled task is no conducted run" and "A tick a
   lock requirement names is an item's session".
+- `change-state`: "Each entry carries the time its state began" and "A declared end records when it was declared" are
+  modified, because their scenarios named a tick as the one that claims or drives; no added reading rule covers this
+  capability.
 - `change-state`: "A ready roadmap change with no claim is running with the reason ready" is replaced by "A ready
   roadmap change of a run of item sessions is running with the reason ready".
 - `stage-models`: "The 1M variant is an explicit opt-in" is replaced by "The 1M variant is an explicit opt-in on every
