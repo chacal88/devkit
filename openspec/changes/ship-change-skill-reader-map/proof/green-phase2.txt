@@ -45,3 +45,10 @@ $ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 plugins/opensp
 suite: 1 files, 15 tests, 15 pass, 0 fail, 0.5s, concurrency 3
 # exit 0
 
+## 2.10 after merging main b95450bf
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 66a67a9785edda64d9a2d0e0e3c08479470a3c36 (uncommitted edits in the tree)
+# load 0.78; other suite runs on the machine at start: 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.5s, concurrency 3
+# exit 0
+
