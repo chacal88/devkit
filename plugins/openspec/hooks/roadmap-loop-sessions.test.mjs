@@ -1049,6 +1049,21 @@ test('sessions T-25 conduct --roadmap alpha: orders only alpha\'s items and leav
   assert.equal(rawOf(root), before);
 });
 
+// roadmap-loop-sessions-nits T1. Invariant: `conduct` takes no `--machines`: a call that passes it, whatever its value, ends in the usage error and writes nothing, and the same call without the flag still runs. Layer: `roadmap-loop.mjs#main`, `conductCmd`, `parseOpts`, `failure`. Suite: this file.
+test('roadmap-loop-sessions-nits T1 conduct with --machines ends in the usage error and writes nothing', () => {
+  const root = itemsRoot(['a']);
+  const before = rawOf(root);
+  for (const value of ['', '[]', '${user_config.machines}', '[{"host":"other","folder":"/r","places":2}]']) {
+    const r = cmd(root, ['conduct', '--roadmap', 'default', '--session', 'S1', ...FLAGS, '--machines', value]);
+    assert.equal(r.code, 3, `code: ${value}`);
+    const out = JSON.parse(r.stdout);
+    assert.match(out.error, /^unknown option --machines; usage: roadmap-loop\.mjs /, `error: ${value}`);
+    assert.equal(out.reply, render('en', 'request-unreadable'), `reply: ${value}`);
+    assert.equal(rawOf(root), before, `run file: ${value}`);
+  }
+  assert.equal(conduct(root).code, 0);
+});
+
 test('sessions T-28 conduct: no output names install-task, a scheduled task or a cron', () => {
   const root = itemsRoot(['a']);
   assert.ok(!/install-task|create_scheduled_task|cronExpression|scheduled task/.test(conduct(root).stdout));
@@ -1341,6 +1356,15 @@ test('sessions T-27 skill: the frontmatter stays typed-only and the tick part is
   const md = skillMd();
   assert.equal((md.match(/disable-model-invocation: true/g) ?? []).length, 1);
   assert.match(sectionOf(roadmapPart(), '### A tick', '### What stays'), /^### A tick\n\nA tick is one firing of the run's scheduled task/);
+});
+
+// roadmap-loop-sessions-nits T2. Invariant: the skill holds exactly one `conduct` call, which carries the session, the language and the load limit and no `--machines`. Layer: skill text, `plugins/openspec/skills/devkit/SKILL.md`. Suite: this file.
+test('roadmap-loop-sessions-nits T2 skill: the conduct command carries the session, the language and the load limit and no --machines', () => {
+  const lines = skillMd().split('\n').filter((l) => l.includes('roadmap-loop.mjs conduct'));
+  assert.equal(lines.length, 1);
+  const call = lines[0].match(/`(node [^`]*roadmap-loop\.mjs conduct[^`]*)`/)?.[1];
+  assert.equal(call, 'node <skill-dir>/../../hooks/roadmap-loop.mjs conduct --roadmap <name, or default> --session ${CLAUDE_SESSION_ID} --lang ${user_config.language} --load-limit ${user_config.load_limit}');
+  assert.doesNotMatch(lines[0], /--machines/);
 });
 
 // ---------------------------------------------------------------- the message keys (D-13)

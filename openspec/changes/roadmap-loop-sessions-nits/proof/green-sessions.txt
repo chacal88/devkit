@@ -1,0 +1,4 @@
+command: TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+pass 142.7s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+suite: 1 files, 170 tests, 170 pass, 0 fail, 142.7s, concurrency 10
+exit: 0
