@@ -1,4 +1,4 @@
-<!-- devkit-stage readiness result=passed attempt=5 commit=64c3477538253e931843a0c7dd377ec3f0946eec -->
+<!-- devkit-stage readiness result=passed attempt=7 commit=65f0a0c9f1f7b953021f67420562be87f332904e -->
 # Readiness review: suite-lock-in-runner
 
 ## 1. Decision
@@ -6,35 +6,36 @@
 - Confidence: medium
 - Ready to implement: yes
 
-Round 5, checked at `64c34775`, with phase 1's product code uncommitted in the worktree and "the base" read as the local `origin/main` (`7f88c314`, not fetched, the same ref as round 4). `openspec validate suite-lock-in-runner --type change --strict`: valid. `python3 scripts/check.py`: all checks passed. `python3 scripts/gen-catalog.py --check`: exit 0. No test and no suite was run (the caller forbade it), so no gate was run on the base and the results under `proof/` were not reproduced. That is why confidence is medium.
+Round 7, checked at `65f0a0c9`, with phase 1's product code uncommitted in the worktree and "the base" read as the local `origin/main` (`7f88c314`, not fetched, the same ref as rounds 4 to 6). `openspec validate suite-lock-in-runner --type change --strict`: valid. `python3 scripts/check.py`: all checks passed. `python3 scripts/gen-catalog.py --check`: exit 0. No test file was run (the caller forbade it), so no gate was run on the base and the results under `proof/` were not reproduced. That is why confidence is medium.
 
-The blocker of round 4 is closed, and so are its three optional items. `64c34775` changes `design.md` and `tasks.md` only.
+Since round 6 (`2e331a7e`), one commit, `65f0a0c9`, changes one bullet of `proposal.md` (`git diff --stat 2e331a7e HEAD`: that file only). The bullet was the only finding of round 6.
 
 ## 2. Scope validation
-Classification: correct. No scope change since round 4; AC-1 to AC-8 keep their tasks and ways to be verified.
+Classification: correct. The edit adds no behaviour; AC-1 to AC-8 keep their tasks and ways to be verified.
 
 ## 3. Proposal review
-No findings.
+No findings. The `test-suite` entry now says six added requirements, and `specs/test-suite/spec.md` adds six. The two newly named match their requirements: "a checkout without the ledger module takes none" (spec lines 17-23) and "a whole run under its callers' gates takes the whole-suite slot" (spec lines 91-93).
 
 ## 4. Design review
-- D-6 step 5 now sets `asked` back to false after a ledger error, so step 7 makes no second release and prints no second line. This matches the one line the step names.
-- Real-run proof and the state folder: `tasks.md`, "How every test run is made", now names the real runs as the exception (`/var/tmp/sl/real-<n>`, runners beside each other), as task 2.10 does.
-- No other finding.
+No findings. `design.md` is unchanged since round 6. Claims about the base checked again on `origin/main`:
+
+- `plugins/openspec/hooks/test-slots.mjs`: `SLOTS_LOCK.waitMs` 5 s (line 15), `SLOT_STEP_MS` 15 s (16), `tryTakeSlot` (88), `releaseSlots` (120), `waitForSlot` (134); no `suiteWaiting`, `callerPlan` or `ancestorPids`.
+- `plugins/openspec/hooks/roadmap-loop.mjs`: `testRunCmd` (2881) handles SIGINT and SIGTERM only (2910).
+- `scripts/test-suite.mjs`: `selectOwn` loads `deliver-check.mjs` and `guard.mjs` (787-789), no SIGHUP, exit 130 or 143 (916), no use of `test-slots`.
+- `plugins/openspec/hooks/train-loop.mjs#runSuite` (89) and its three calls (723, 765, 837).
+- `run-file.mjs`: `DEFAULT_GATES` 2 (52), `trainAtWorkOf` (369); `deliver-check.mjs`: `TRAIN_BRANCH` (1445), `currentBranch` (3831).
+- The `CONTRIBUTING.md` sentence the proposal removes is at line 66.
 
 ## 5. Specs review
-No findings (specs unchanged since round 4).
+No findings. The delta is unchanged since round 6.
 
 ## 6. Tasks review
-No findings. Checked:
+No findings. `tasks.md` is unchanged since round 6.
 
-- Task 2.8, G-5: the grep's hits in the worktree are each passed or exempt by the task's text. The hit round 4 reported, `plugins/openspec/hooks/guard.test.mjs:3020`, belongs to the test at line 3019, `fixtures-key-floor-nits F-4 ...`, which only reads the text of `scripts/test-suite.mjs` and is now exempt. The other hits set their own state folder (`roadmap-loop-conductor.test.mjs:1716`, `roadmap-loop-sessions.test.mjs:1723`, `test-slots.test.mjs:200-205`) or are already exempt.
-- Task 2.8, G-6: 39 and 1 in the worktree's `plugins/openspec/hooks/roadmap-loop.mjs`, as named.
-- Task 2.2: "S-1 to S-11" now agrees with its own count of 11 tests. Its two comparisons with `origin/main` hold today: the base changed neither `delivery-train-depart-failures.test.mjs` nor a T-25 line of `test-suite.test.mjs`.
-- Task 2.5: `git diff --name-only --merge-base origin/main` leaves out the base's 37 commits `HEAD` lacks and keeps uncommitted edits.
-- Test counts: `test-suite.test.mjs` 156 now and on the base (166 after phase 2); `git-fake.test.mjs` 89; `test-slots.test.mjs` 53 and `roadmap-loop-conductor.test.mjs` 177 after phase 1's tests, as task 1.1 names.
+- For the conductor, not a plan defect: the red run of gate 1.9 (`specs-strict.test.mjs`, 1817 tests, 1 fail) is now `proof/gate-1-red.txt`, and `proof/gate-1.txt` was rewritten during this review with no `suite:` line yet. Gate 1.9's row reads `pass` only from a finished green run.
 
 ## 7. Omission detection
-- Ordering rules and their real runs: unchanged (R-8, R-9 a and b, R-10, R-11, each naming the winner). No findings.
+- Ordering rules and their real runs: R-8, R-9 a and b, R-10 and R-11 of `design.md` each hold both outcomes together. No findings.
 - Errors, signals, stale entries, older packs, rollback: no findings.
 
 ## 8. Execution risks (top 5 failures)
@@ -67,5 +68,5 @@ None.
 
 ## 13. Final conclusion
 - Can we start? Yes; implementation can continue.
-- What must be fixed? Nothing in the plan. `approval.md` records the plan at `d0cfa26e`, and plan files changed after it (`ae45d018`, `1df689c1`, `64c34775`), so the owner's plan approval has to be renewed.
+- What must be fixed? Nothing that blocks. `approval.md` records the plan at `d0cfa26e`, and plan files changed after it (`ae45d018`, `1df689c1`, `64c34775`, `2e331a7e`, `65f0a0c9`), so the owner's plan approval has to be renewed.
 - Main risk if ignored? Work continues on a plan the owner has not approved in its current text.
