@@ -9,7 +9,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import { spawnSync } from 'node:child_process';
 import {
   gitRepo, put, commitAll, git, sandbox, readCounter, roundRepo, cleanEnvLoop as cleanEnv, FLOWS, stageOf, nextOf, endOf, reportOf, rowOf, run,
-  planChange, actionOf, SESSION, stored, typedLine, toolResultLine, runLine, transcriptOf, stopInput,
+  planChange, actionOf, SESSION, stored, typedLine, toolResultLine, runLine, transcriptOf, stopInput, head,
 } from './test-fixtures.mjs';
 import * as guardModule from './guard.mjs';
 import * as changeLoopModule from './change-loop.mjs';
@@ -1269,23 +1269,207 @@ test('change-state AC-7 title: every form of a 70-character id is cut to 59 code
   }
 });
 
-test('change-state AC-7 next: every action carries its state and its sessionTitle is the state\'s title', () => {
+test('change-state AC-7 next: every action carries its state and its sessionTitle is the session\'s own title', () => {
   const read = (root, extra = [], env = cleanEnv, opts = {}) => parsed(next(root, extra, env, opts)).action;
   const archivedRoot = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
   const none = () => ({ status: 1, stdout: '', stderr: '' });
+  const M = changeLoopModule.thisMachine();
   const cases = [
-    ['the grill', read(planChange({ have: [] })), 'waiting-for-owner', '🙋 ❓ feat'],
-    ['a plan stage', read(planChange({ have: ['requirements'] })), 'running', '📝 feat'],
-    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), 'waiting-for-owner', '🙋 📝 feat'],
-    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), 'blocked', '⛔ feat'],
-    ['archived', read(archivedRoot, [], cleanEnv, { openspec: none, gh: none }), 'archived', '📦 feat'],
+    ['the grill', read(planChange({ have: [] })), 'waiting-for-owner', '🙋 ❓ feat', `🙋 ${M} · request · feat`],
+    ['a plan stage', read(planChange({ have: ['requirements'] })), 'running', '📝 feat', `🏃 ${M} · plan · feat`],
+    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), 'waiting-for-owner', '🙋 📝 feat', `🙋 ${M} · plan · feat`],
+    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), 'blocked', '⛔ feat', `🙋 ${M} · feat`],
+    ['archived', read(archivedRoot, [], cleanEnv, { openspec: none, gh: none }), 'archived', '📦 feat', `🏁 ${M} · archiving · feat`],
   ];
-  for (const [label, action, state, title] of cases) {
+  for (const [label, action, state, title, session] of cases) {
     assert.equal(action.state.state, state, `${label}: the state`);
     assert.equal(action.state.title, title, `${label}: the title`);
-    assert.equal(action.sessionTitle, title, `${label}: sessionTitle is the state's title`);
+    assert.equal(action.sessionTitle, session, `${label}: the session's title`);
     assert.equal(action.icon, changeLoopModule.stageIcon(action), `${label}: the icon stays`);
   }
+});
+
+// ---------------------------------------------------------------- session-titles: the title a session is given (design D-1 to D-5)
+
+// The helpers are read through the namespace import, never a named one: a missing export fails its test, not the file.
+const titleAt = (over = {}) => changeLoopModule.sessionTitleOf({
+  mark: changeLoopModule.TITLE_MARK.working, machine: 'box-a', stage: 'proposal', id: 'feat', lang: 'en', ...over,
+});
+const nextSessionTitle = (root) => parsed(next(root)).action.sessionTitle;
+// The plan-stage fixture, its change claimed by the `.openspec.yaml` lines `claim`.
+const claimedPlan = (claim) => {
+  const root = planChange({ have: ['requirements'] });
+  put(root, { 'openspec/changes/feat/.openspec.yaml': `schema: devkit\n${claim}` });
+  commitAll(root, 'claim');
+  return root;
+};
+
+test('session-titles T1 AC-1 title: the mark, the machine, the stage word and the id, joined by a middle dot, in both languages', () => {
+  assert.equal(titleAt(), '🏃 box-a · plan · feat');
+  assert.equal(titleAt({ lang: 'pt-BR' }), '🏃 box-a · plano · feat');
+  assert.equal(titleAt(), ['🏃 box-a', 'plan', 'feat'].join(' · '));
+});
+
+test('session-titles T2 AC-1 stage words: every stage of both scripts has its word in each language, a stage of no group has none', () => {
+  const WORD_OF = {
+    open: 'request', requirements: 'request',
+    mockup: 'plan', decisions: 'plan', proposal: 'plan', specs: 'plan', design: 'plan', tasks: 'plan', readiness: 'plan', approval: 'plan',
+    implementation: 'build', 'unit-tests': 'tests', 'e2e-tests': 'tests', evidence: 'tests', review: 'review', delivery: 'delivery', retro: 'archiving',
+  };
+  const TEXT = {
+    en: { request: 'request', plan: 'plan', build: 'build', tests: 'tests', review: 'review', delivery: 'delivery', archiving: 'archiving' },
+    'pt-BR': { request: 'pedido', plan: 'plano', build: 'implementação', tests: 'testes', review: 'revisão', delivery: 'entrega', archiving: 'arquivando' },
+  };
+  const ids = [...new Set([...FLOWS.devkit.stages, ...FLOWS['devkit-lite'].stages].map((s) => s.id))];
+  assert.deepEqual([...ids].sort(), Object.keys(WORD_OF).sort(), 'the table covers every stage of both scripts');
+  for (const stage of ids) {
+    assert.equal(changeLoopModule.stageWordOf(stage), WORD_OF[stage], stage);
+    for (const lang of ['en', 'pt-BR']) {
+      const word = TEXT[lang][WORD_OF[stage]];
+      assert.equal(render(lang, `title-stage.${WORD_OF[stage]}`), word, `${stage} ${lang}`);
+      assert.equal(titleAt({ stage, lang }), `🏃 box-a · ${word} · feat`, `${stage} ${lang}`);
+    }
+  }
+  for (const stage of ['nope', null, 'business']) {
+    assert.equal(changeLoopModule.stageWordOf(stage), null, String(stage));
+    assert.equal(titleAt({ stage }), '🏃 box-a · feat', String(stage));
+  }
+});
+
+test('session-titles T3 AC-2 mark: each state of a change has its mark', () => {
+  const rows = [
+    ['done', 'archived', [null]],
+    ['train', 'waiting-for-owner', ['waiting-train']],
+    ['train', 'waiting-on-github', ['train']],
+    ['waiting', 'running', ['held-place', 'held-load', 'held-after', 'ready']],
+    ['waiting', 'blocked', ['no-place']],
+    ['person', 'waiting-for-owner', ['grill', 'waiting-approval', 'waiting-budget', 'waiting-pause', 'waiting-merge', 'waiting-draft']],
+    ['person', 'blocked', ['tests-red', 'held']],
+    ['done', 'running', [null], { merged: true }],
+    ['working', 'running', [null]],
+    ['working', 'waiting-on-github', ['checks', 'merge', 'silent']],
+  ];
+  for (const [mark, state, codes, opts] of rows) {
+    for (const code of codes) {
+      const given = { state, reason: code === null ? null : { code } };
+      assert.equal(changeLoopModule.titleMarkOf(given, opts), mark, `${state} ${code}`);
+    }
+  }
+});
+
+test('session-titles T4 AC-2 mark: the first row that matches wins', () => {
+  const of = (state, code, merged) => changeLoopModule.titleMarkOf({ state, reason: code === null ? null : { code } }, { merged });
+  assert.equal(of('blocked', 'tests-red', true), 'person');
+  assert.equal(of('waiting-for-owner', 'waiting-train', true), 'train');
+  assert.equal(of('archived', null, false), 'done');
+  assert.equal(of('running', 'held-place', true), 'waiting');
+});
+
+test('session-titles T5 AC-2 title: the pull request number follows the stage on the train marks only', () => {
+  const titled = (action, number) => changeLoopModule.changeSessionTitle({ ...action, state: stateOf(action) }, { machine: 'box-a', number }, 'en');
+  const boarded = build(rowOf('boarded', { number: 12 }));
+  assert.equal(titled(boarded, 12), '🚂 box-a · delivery #12 · feat');
+  assert.equal(titled(build(rowOf('on-train', { number: 12 })), 12), '🚂 box-a · delivery #12 · feat');
+  assert.equal(titled(boarded, null), '🚂 box-a · delivery · feat');
+  assert.equal(titled(build(rowOf('enable-auto-merge', { number: 12 })), 12), '🏃 box-a · delivery · feat');
+});
+
+test('session-titles T6 AC-2 title: a merged or archived change is 🏁', () => {
+  const titled = (action, opts = {}) => changeLoopModule.changeSessionTitle({ ...action, state: stateOf(action) }, { machine: 'box-a', ...opts }, 'en');
+  assert.equal(titled(build(rowOf('retro'))), '🏁 box-a · archiving · feat');
+  assert.equal(titled(build(rowOf('tag-release'))), '🏁 box-a · delivery · feat');
+  assert.equal(titled(build(rowOf('enable-auto-merge', { number: 12 })), { archiving: true }), '🏁 box-a · delivery · feat');
+  const archived = run({ report: { ...reportOf(FLOWS.devkit, { end: endOf('archived', null, 'archived') }), stages: [] } });
+  assert.equal(titled(archived), '🏁 box-a · archiving · feat');
+});
+
+test('session-titles T7 AC-3 title: the task key is written once and the id loses its prefix', () => {
+  const keyed = titleAt({ key: 'PROJ-482', id: 'proj-482-add-login' });
+  assert.equal(keyed, '🏃 box-a · plan · PROJ-482 · add-login');
+  assert.equal(keyed.split('PROJ-482').length, 2, 'the key once');
+  assert.equal(keyed.includes('proj-482'), false, 'never the prefix');
+  assert.equal(titleAt({ key: 'MY_APP-7', id: 'my-app-7-fix' }), '🏃 box-a · plan · MY_APP-7 · fix');
+  assert.equal(titleAt({ key: 'PROJ-482', id: 'proj-482' }), '🏃 box-a · plan · PROJ-482');
+  assert.equal(titleAt({ key: 'PROJ-482', id: 'other-name' }), '🏃 box-a · plan · PROJ-482 · other-name');
+});
+
+test('session-titles T8 AC-4 title: at most 59 code points, the end cut and no separator left at it', () => {
+  const before = '🏃 box-a · plan · ';
+  const long = 'x'.repeat(70);
+  const cut = titleAt({ id: long });
+  assert.equal([...cut].length, 59);
+  assert.ok(cut.startsWith(`${before}x`), cut);
+  const room = 59 - [...before].length;
+  assert.equal(titleAt({ id: 'x'.repeat(room) }), `${before}${'x'.repeat(room)}`, 'exactly 59 is not cut');
+  assert.equal(titleAt({ id: 'x'.repeat(room + 1) }), `${before}${'x'.repeat(room)}`, '60 is cut to 59');
+  const full = titleAt({ mark: changeLoopModule.TITLE_MARK.train, stage: 'delivery', number: 12, key: 'PROJ-482', id: `proj-482-${long}` });
+  assert.equal([...full].length, 59);
+  assert.ok(full.startsWith('🚂 box-a · delivery #12 · PROJ-482 · x'), full);
+  assert.equal(titleAt({ machine: 'm'.repeat(50) }), `🏃 ${'m'.repeat(50)} · plan`);
+  // 54 characters put the cut right after the separator that follows the machine.
+  assert.equal(titleAt({ machine: 'm'.repeat(54) }), `🏃 ${'m'.repeat(54)}`);
+});
+
+test('session-titles T9 AC-2 title: a mark replaces the first one, and no title gives none', () => {
+  assert.equal(changeLoopModule.withMark('🏃 box-a · build · feat', '💤'), '💤 box-a · build · feat');
+  for (const none of [undefined, '', 3]) assert.equal(changeLoopModule.withMark(none, '💤'), null, String(none));
+});
+
+test('session-titles T10 AC-1 next: the session\'s title beside the state\'s title, which keeps its form', () => {
+  const read = (root, opts = {}) => parsed(next(root, [], cleanEnv, opts)).action;
+  const archivedRoot = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
+  const none = () => ({ status: 1, stdout: '', stderr: '' });
+  const M = changeLoopModule.thisMachine();
+  const cases = [
+    ['the grill', read(planChange({ have: [] })), `🙋 ${M} · request · feat`, '🙋 ❓ feat'],
+    ['a plan stage', read(planChange({ have: ['requirements'] })), `🏃 ${M} · plan · feat`, '📝 feat'],
+    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), `🙋 ${M} · plan · feat`, '🙋 📝 feat'],
+    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), `🙋 ${M} · feat`, '⛔ feat'],
+    ['archived', read(archivedRoot, { openspec: none, gh: none }), `🏁 ${M} · archiving · feat`, '📦 feat'],
+  ];
+  for (const [label, action, session, state] of cases) {
+    assert.equal(action.sessionTitle, session, `${label}: the session's title`);
+    assert.equal(action.state.title, state, `${label}: the state's title`);
+  }
+});
+
+test('session-titles T11 AC-1 next: the stage word is in the call\'s language', () => {
+  const root = planChange({ have: ['requirements'] });
+  const r = main(['next', '--change', 'feat', '--lang', 'pt-BR'], { cwd: root, env: cleanEnv });
+  assert.equal(parsed(r).action.sessionTitle, `🏃 ${changeLoopModule.thisMachine()} · plano · feat`);
+});
+
+test('session-titles T12 AC-5 next: the machine is the one the claim names, else this one', () => {
+  assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: box-a\n')), '🏃 box-a · plan · feat', 'claimed');
+  assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: box-b\nx-devkit-places: 1\n')), '🏃 box-b · plan · feat', 'placed on another machine');
+  assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: "bad name!"\n')), `🏃 ${changeLoopModule.thisMachine()} · plan · feat`, 'an unreadable claim');
+});
+
+test('session-titles T14 AC-3 next: a change opened from a task shows its key and the id less the prefix', () => {
+  const id = 'proj-482-add-login';
+  const root = gitRepo({ config: 'schema: devkit\n' });
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  put(root, {
+    [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit\n',
+    [`openspec/changes/${id}/requirements.md`]: `${head('requirements', c0)}# Requirements\n\n## Request\n\nJira: PROJ-482 https://example.atlassian.net/browse/PROJ-482\n`,
+  });
+  commitAll(root, 'change files');
+  const r = main(['next', '--change', id, '--lang', 'en'], { cwd: root, env: cleanEnv });
+  assert.equal(parsed(r).action.sessionTitle, `🏃 ${changeLoopModule.thisMachine()} · plan · PROJ-482 · add-login`);
+});
+
+test('session-titles T31 AC-2 next: a change on its archive branch is 🏁 before its retro and its release tag', () => {
+  const c = taskDelivery();
+  const read = () => parsed(next(c.t.main, [], c.env)).action;
+  assert.equal(read().sessionTitle.startsWith('🏁'), false, 'on its own branch');
+  git(c.wt, 'branch', '-m', 'chore/archive-feat');
+  const action = read();
+  // Only the archive branch can give 🏁 here.
+  assert.notEqual(action.state.stage, 'retro');
+  assert.notEqual(action.step, 'tag-release');
+  assert.notEqual(action.state.state, 'archived');
+  assert.ok(action.sessionTitle.startsWith('🏁 '), action.sessionTitle);
+  assert.ok(action.sessionTitle.endsWith(' · PROJ-482 · feat'), action.sessionTitle);
 });
 
 // ---------------------------------------------------------------- change-state: phase 2, the state command (design D-3, D-9)

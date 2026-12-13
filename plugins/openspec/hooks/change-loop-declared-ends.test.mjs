@@ -1210,6 +1210,35 @@ test('blocked-why-held AC-4 roadmap-loop reply blocked why=held records the hold
   }
 });
 
+test('session-titles T34 AC-2 reply: each end a session declares carries the title of a person\'s wait, and a change with no folder none', () => {
+  const root = readyChange();
+  const M = CL.thisMachine();
+  const declare = (argv, lang = 'en') => {
+    const r = CL.main(['reply', ...argv, '--lang', lang], { cwd: root, env: cleanEnv });
+    assert.equal(r.code, 0, `${argv.join(' ')}: ${r.stdout}`);
+    return r.stdout;
+  };
+  const title = `devkit-title: 🙋 ${M} · plan · feat`;
+  const paused = declare(['waiting-pause', '--param', 'id=feat']);
+  assert.equal(paused, `devkit-end: feat waiting-for-owner\n${CL.render('en', 'waiting-pause', { id: 'feat' })}\n${title}\n`);
+  const others = [
+    ['waiting-owner-decision', '--param', 'id=feat', '--param', `decision=${DECISION}`],
+    ['waiting-pr-decision', '--param', 'id=feat', '--param', 'url=https://example.test/pr/1'],
+    ['blocked', '--param', 'id=feat', '--param', 'why=tests-red', '--param', 'phase=1'],
+    ['blocked', '--param', 'id=feat', '--param', 'why=held'],
+  ];
+  for (const argv of others) {
+    const lines = declare(argv).trimEnd().split('\n');
+    assert.ok(lines[0].startsWith('devkit-end: feat '), `${argv.join(' ')}: ${lines[0]}`);
+    assert.equal(lines.at(-1), title, argv.join(' '));
+  }
+  assert.equal(declare(['waiting-pause', '--param', 'id=feat'], 'pt-BR').trimEnd().split('\n').at(-1), `devkit-title: 🙋 ${M} · plano · feat`);
+  const stopped = stopAfter(root, [toolResultLine(paused)]);
+  assert.equal(stopped.code, 0, stopped.err);
+  assert.equal(stopped.why, 'end-recorded');
+  assert.equal(declare(['waiting-pause', '--param', 'id=nope']), `devkit-end: nope waiting-for-owner\n${CL.render('en', 'waiting-pause', { id: 'nope' })}\n`, 'a change with no folder');
+});
+
 // The session skill's half of this test left with the skill (helper-conductor D-12); a tick's hold is the drive's own record.
 test('blocked-why-held AC-6 the devkit skill declares a hold with reply blocked why=held', () => {
   const command = 'change-loop.mjs reply blocked --param id=<id> --param why=held --lang ${user_config.language}';

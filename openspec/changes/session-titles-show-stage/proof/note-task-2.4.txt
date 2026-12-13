@@ -1,0 +1,3 @@
+# grep -n 'devkit: ${id}' plugins/openspec/hooks/roadmap-loop.mjs at 5d3162f24ed93b55b9644e7d18015be44795dd25
+task 2.4 expects 0 matches and gets 2: both are the summary of the order and wake messages (devkit: <id> may go on), not session titles; design.md keeps them and tests require them. The start title no longer holds the text.
+# exit 0

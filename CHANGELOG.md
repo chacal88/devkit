@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.78.0 — A change session's title shows what it is doing
+
+- `devkit-openspec`: the session of a change carries the title `<mark> <machine> · <stage> · <change id>`:
+  🏃 at work (a wait on the checks or the merge included), 💤 waiting for a place, the load, a dependency or
+  its order, 🙋 waiting for you or blocked, 🚂 boarded or on a train with ` #<pull request>` after the stage,
+  🏁 merged or archived. The machine is the one the change's claim names, the stage one of `request`,
+  `plan`, `build`, `tests`, `review`, `delivery` and `archiving` in your language, and a change opened from a
+  Jira task shows the key after the stage and the id less the key's prefix; at most 59 code points, the end
+  of the id cut first (ADR 0059).
+- `devkit-openspec`: a `/devkit change` session and a roadmap item's session set their own title with the
+  app's session tool when it changes, once per new title, and say nothing when the app has no such tool or
+  refuses it. The run's session renames an item's session that sits idle while its change is boarded, merged
+  by a train or archived (`conduct`'s new `rename` action, recorded in the run file's new `titles` field).
+  An item's session starts with its waiting title in place of `devkit: <id>`.
+- The board, `change-loop.mjs state`, the status line and the panels keep the state's own title, as before.
+
+## 0.77.0 — the JSON board lists the roadmap lines outside the roadmap
+
+- **devkit-openspec** 0.71.0: every roadmap's board in `roadmap-loop.mjs status --board`, named roadmaps
+  included, gains one key, `outsideLines`, beside `groups`: one row `{ id, kind, text }` per line of
+  that roadmap that is ticked but not archived (`ticked`), archived with its line not ticked
+  (`archived-unticked`) or begun under the previous script (`previous`), with the words the text
+  `/devkit status` prints under "Outside the roadmap" for that class, in the run's language, in file
+  order. The rows come from the same placing as the text board. An archived line not ticked stays in `groups.archived` too. With none the key is
+  `[]`; the board's `version` stays 1. The text board, the five groups and the top-level `outside`
+  key do not change.
+- **devkit-panel** 0.9.1: the board fixture carries the new key, and two tests prove the pane draws the
+  same rows with and without it. The pane does not read the key yet.
+- Repository: `docs/openspec-flow.md` names the key.
+
 ## 0.76.41 — the roadmap board reads each run file once for its state entries
 
 - **devkit-openspec** 0.70.31: the JSON board (`roadmap-loop.mjs status --board`, which the side panel reads) reads the
