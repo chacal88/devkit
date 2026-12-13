@@ -1,0 +1,14 @@
+# Each test file the change touches, run alone (--concurrency=1) on 5b05abab.
+plugins/core/skills/review-change/scripts/review-round.test.mjs rc=0 suite: 1 files, 165 tests, 165 pass, 0 fail, 8.1s, concurrency 1
+plugins/openspec/hooks/change-loop-compozy-record.test.mjs rc=0 suite: 1 files, 66 tests, 66 pass, 0 fail, 143.3s, concurrency 1
+plugins/openspec/hooks/change-loop-compozy.test.mjs rc=0 suite: 1 files, 160 tests, 160 pass, 0 fail, 86.4s, concurrency 1
+plugins/openspec/hooks/change-loop-guard-modes.test.mjs rc=0 suite: 1 files, 52 tests, 52 pass, 0 fail, 88.1s, concurrency 1
+plugins/openspec/hooks/change-loop-next.test.mjs rc=0 suite: 1 files, 128 tests, 128 pass, 0 fail, 51.9s, concurrency 1
+plugins/openspec/hooks/change-loop-release-note.test.mjs rc=0 suite: 1 files, 22 tests, 22 pass, 0 fail, 77.0s, concurrency 1
+plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs rc=0 suite: 1 files, 116 tests, 116 pass, 0 fail, 55.9s, concurrency 1
+plugins/openspec/hooks/deliver-check-merge-mode.test.mjs rc=0 suite: 1 files, 52 tests, 52 pass, 0 fail, 16.5s, concurrency 1
+plugins/openspec/hooks/deliver-check-update-step.test.mjs rc=0 suite: 1 files, 17 tests, 17 pass, 0 fail, 11.4s, concurrency 1
+plugins/openspec/hooks/delivery-models-rows.test.mjs rc=0 suite: 1 files, 166 tests, 166 pass, 0 fail, 85.5s, concurrency 1
+plugins/openspec/hooks/delivery-row-release.test.mjs rc=0 suite: 1 files, 16 tests, 16 pass, 0 fail, 5.3s, concurrency 1
+plugins/openspec/hooks/guard-pr-merge.test.mjs rc=0 suite: 1 files, 78 tests, 78 pass, 0 fail, 25.2s, concurrency 1
+plugins/openspec/hooks/project-loop-documents.test.mjs rc=0 suite: 1 files, 22 tests, 22 pass, 0 fail, 34.4s, concurrency 1

@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnGit } from './guard.mjs';
-import { nextStep, collectState } from './deliver-check.mjs';
-import { git, commitAll, GIT_ENV } from './test-fixtures.mjs';
-import { releaseLayout, stepCommit, baseReleases, noteReady, setPrHead, relNext, STEP_COMMAND } from './deliver-check-fixtures.mjs';
+import { nextStep, collectState, releaseFacts } from './deliver-check.mjs';
+import { git, put, commitAll, GIT_ENV } from './test-fixtures.mjs';
+import { releaseLayout, stepCommit, baseReleases, noteShip, noteReady, driveToReady, setPrHead, relNext, NOTE_TEXT, REL_FILE, STEP_COMMAND } from './deliver-check-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
@@ -134,4 +134,89 @@ test('release-note AC-4 row N5: the assign-release that stands in place of the c
   const behind = relNext(t);
   assert.equal(behind.step, 'assign-release');
   assert.equal('conflict' in behind, false, 'a branch only behind carries no conflict key');
+});
+
+// ---- delivered-change-release-asked-again: a delivered change's release
+// Invariant: a change whose release note the merge base of the head and origin/<base> holds was delivered, and no release rule reads it
+// again (AC-1). Layer: releaseDelivery, through collectState and nextStep. Suite: deliver-check-update-step.
+const NOTE_PATH = 'openspec/changes/feat/release.md';
+// A change whose release note `main` already holds, driven until nothing stands before the last step, its pull request open at the head.
+// `before(t)` commits more on the branch ahead of the drive.
+function deliveredReady({ before = null, ...opts } = {}) {
+  const t = noteShip({ ...opts, files: { ...releaseLayout(), [NOTE_PATH]: NOTE_TEXT }, note: null });
+  if (before) { before(t); commitAll(t.root, 'a further change of the delivered change'); }
+  driveToReady(t);
+  setPrHead(t);
+  return t;
+}
+// A note on the tip of origin/main only, as after a squash merge the branch has not merged.
+function tipOnly() {
+  const t = noteReady();
+  baseReleases(t.root, { [NOTE_PATH]: NOTE_TEXT }, 'ship/feat');
+  return t;
+}
+const stateOf = (t) => collectState(t.root, 'feat', { env: t.env });
+
+test('delivered-change-release-asked-again AC-1 state: a change whose release note the merge base holds records no release rule, and releaseFacts still reads its note', () => {
+  const t = deliveredReady();
+  assert.deepEqual(stateOf(t).release, { applies: false, delivered: true });
+  const facts = releaseFacts(t.root, 'feat', {});
+  assert.deepEqual([facts.applies, facts.noted], [true, true]);
+});
+
+test('delivered-change-release-asked-again AC-1 state (negative): a note on the tip of origin/main only, as after a squash merge, is judged as a noted change and assigned', () => {
+  const t = tipOnly();
+  const { release } = stateOf(t);
+  assert.deepEqual([release.applies, release.noted, release.delivered], [true, true, undefined]);
+  assert.equal(relNext(t).step, 'assign-release');
+});
+
+test('delivered-change-release-asked-again AC-1 state (negative): without origin/main the delivered rule is not read and row N7 blocks as before', () => {
+  const t = deliveredReady();
+  git(t.root, 'update-ref', '-d', 'refs/remotes/origin/main');
+  const { release } = stateOf(t);
+  assert.deepEqual([release.applies, release.noted, release.state.kind], [true, true, 'error']);
+  const n = relNext(t);
+  assert.equal(n.step, 'blocked', n.reason);
+  assert.match(n.reason, /origin\/main is missing/);
+});
+
+test('delivered-change-release-asked-again AC-1 row N6: a further pull request of a delivered change gets enable-auto-merge in merge mode and ready in pr mode, not assign-release', () => {
+  const merge = relNext(deliveredReady());
+  assert.equal(merge.step, 'enable-auto-merge', merge.reason);
+  const pr = relNext(deliveredReady({ ship: 'pr' }));
+  assert.equal(pr.step, 'ready', pr.reason);
+});
+
+test('delivered-change-release-asked-again AC-1 row N6: a delivered change in a two-prs project gets ready-base, not assign-release', () => {
+  const t = deliveredReady({ ship: 'pr' });
+  const n = nextStep({ ...stateOf(t), twoPrs: TWO_PRS_MERGED });
+  assert.deepEqual([n.step, n.number, n.base], ['ready-base', 12, 'main'], n.reason);
+});
+
+test('delivered-change-release-asked-again AC-1 row N5: a delivered change behind its base gets update-branch, not assign-release', () => {
+  const t = deliveredReady();
+  setPrHead(t, { mergeStateStatus: 'BEHIND' });
+  const n = relNext(t);
+  assert.equal(n.step, 'update-branch', n.reason);
+});
+
+test('delivered-change-release-asked-again AC-1 row N5: a delivered change in conflict gets the item-5 stop with conflict true, not assign-release', () => {
+  const t = deliveredReady();
+  setPrHead(t, { mergeable: 'CONFLICTING' });
+  const n = relNext(t);
+  assert.deepEqual([n.step, n.item, n.conflict], ['blocked', 5, true], n.reason);
+});
+
+test('delivered-change-release-asked-again AC-1 rows N1 to N4: a delivered change that changes a pack file with no bump, edits a release line or cites an ADR the base lacks is not stopped by the release rule', () => {
+  const cases = {
+    'a pack file with no bump': { 'plugins/openspec/notes.md': 'a note\n' },
+    'a release line edited by hand': { [REL_FILE]: releaseLayout({ openspec: '1.0.7' })[REL_FILE] },
+    'a citation of an ADR the base lacks': { 'docs/y.md': 'This amends ADR [other].\n' },
+  };
+  for (const [label, files] of Object.entries(cases)) {
+    const t = deliveredReady({ before: (u) => put(u.root, files) });
+    const n = relNext(t);
+    assert.equal(n.step, 'enable-auto-merge', `${label}: ${n.reason}`);
+  }
 });

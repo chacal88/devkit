@@ -12,7 +12,7 @@ import { git, put, commitAll, SET, TWO_PRS, BODY, REVIEWS, prove, scenario, roun
 import * as guard from './guard.mjs';
 import * as deliver from './deliver-check.mjs';
 import { makeGh } from './merge-setup.mjs';
-import { main, render, readDevkitSettings, MESSAGES, exitCodeOf } from './change-loop.mjs';
+import { main, render, readDevkitSettings, MESSAGES, exitCodeOf, ATTRIBUTION_ASK } from './change-loop.mjs';
 import { deliveryStep, actorOf } from './delivery-row.mjs';
 import { collectFlow, reasonText } from './flow-check.mjs';
 import {
@@ -835,6 +835,43 @@ test('delivery-models decide: the agent steps of the two-pull-request delivery g
     assert.deepEqual([a.kind, a.stage, a.agent], ['agent', 'implementation', 'devkit-core:tdd-implementer'], step);
     assert.equal(a.agent, actorOf(step).agent, step);
   }
+});
+
+// ---- delivered-change-release-asked-again: the two-pull-request hand-offs are not ready until an end, and their rows ask for the ids
+// Invariant (AC-3, D-4): each of the four steps names the two-prs ends, and only those four do. Layer: the briefs of decide and the
+// ship-change rows. Suite: this file.
+const CHANGE_ONLY_END_IS_READY = 'The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
+const TWO_PRS_ONLY_END_IS_READY = 'The change is not ready when this agent returns: nobody calls a pull request of the change ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready-test-branch` while the pull request to the test branch waits for the owner\'s merge, `ready-base` once only the pull request to the base branch does).';
+const timesIn = (text, part) => text.split(part).length - 1;
+
+test('delivered-change-release-asked-again AC-3 each of open-prs, open-test-pr, push-support and move-test-pr carries the two-prs sentence once, before the attribution request, and not the one-pull-request sentence', () => {
+  for (const step of ['open-prs', 'open-test-pr', 'push-support', 'move-test-pr']) {
+    const { brief } = decideRow(step);
+    assert.equal(timesIn(brief, TWO_PRS_ONLY_END_IS_READY), 1, `${step}: ${brief}`);
+    assert.ok(brief.endsWith(ATTRIBUTION_ASK), `${step}: ${brief}`);
+    assert.ok(brief.indexOf(TWO_PRS_ONLY_END_IS_READY) < brief.indexOf(ATTRIBUTION_ASK), `${step}: ${brief}`);
+    assert.ok(!brief.includes(CHANGE_ONLY_END_IS_READY), `${step}: ${brief}`);
+  }
+});
+
+test('delivered-change-release-asked-again AC-3 (negative) open-pr and push carry the one-pull-request sentence and not the two-prs one', () => {
+  for (const step of ['open-pr', 'push']) {
+    const { brief } = decideRow(step);
+    assert.equal(timesIn(brief, CHANGE_ONLY_END_IS_READY), 1, `${step}: ${brief}`);
+    assert.ok(!brief.includes(TWO_PRS_ONLY_END_IS_READY), `${step}: ${brief}`);
+  }
+});
+
+test('delivered-change-release-asked-again AC-3 the ship-change rows of open-prs, open-test-pr and move-test-pr ask for each AC-<n> id, and the push-support row asks for none and pushes only', () => {
+  const lines = readFileSync(join(HERE, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n');
+  const dispatchOf = (step) => /"([^"]*)"/.exec(lines.find((l) => l.startsWith(`| \`${step}\` |`)) ?? '')?.[1] ?? '';
+  const ids = 'each `AC-<n>` id of the change\'s acceptance criteria';
+  assert.ok(dispatchOf('open-prs').includes(`the same body naming the change, ${ids} with its text, and the link to \`evidence.md\``), dispatchOf('open-prs'));
+  const carries = `with the body of the pull request to the base branch, which carries ${ids}`;
+  assert.ok(dispatchOf('open-test-pr').includes(carries), dispatchOf('open-test-pr'));
+  assert.ok(dispatchOf('move-test-pr').includes(carries), dispatchOf('move-test-pr'));
+  assert.match(dispatchOf('move-test-pr'), /plus `Replaces #<next\.replaces>\.`/);
+  assert.equal(dispatchOf('push-support'), 'Push branch <next.branch> from <next.root> to origin; nothing else.');
 });
 
 test('delivery-models decide: running the failed check again, and the support branch steps, stay in the session', () => {

@@ -1,0 +1,33 @@
+# Red run on the base code (tests written, no product code). Exit 1. Extracted test lines only, one per test.
+✔ delivered-change-release-asked-again AC-7 delivery: a record left proposed holds no step: after the implementation next hands the delivery's own step
+✖ release-note AC-12 accept: accept-decisions refuses a note changed after the approval
+✖ stage-roles loop: accept-decisions sets every proposed record accepted with the approval's date, and says what it did
+✖ stage-roles loop: accept-decisions keeps the letter case and the prefix of the status line
+✖ stage-roles loop: accept-decisions leaves an accepted record alone and lists it as already accepted
+✖ stage-roles loop: accept-decisions with no listed record succeeds and writes nothing
+✖ stage-roles loop: accept-decisions refuses while the approval is missing, naming it, and changes nothing
+✖ stage-roles loop: accept-decisions refuses an approval of an earlier readiness
+✖ stage-roles loop: accept-decisions refuses a path outside the repository, an absolute one and a file that does not exist
+✖ stage-roles loop: accept-decisions refuses a listed record that is a symlink to a file outside the repository, and leaves the target alone
+✖ stage-roles loop: accept-decisions refuses a file that is not Markdown and a folder that is not an ADR folder
+✖ stage-roles loop: accept-decisions refuses a record with no status line or a status that is neither proposed nor accepted
+✖ stage-roles loop: accept-decisions with a good record and a bad one changes neither (every check runs before a write)
+✖ stage-roles loop: accept-decisions names itself in the usage line and needs a change id
+✖ delivered-change-release-asked-again AC-7 owner: --approved-by owner accepts every proposed record with the approval's date and appends "- Approved by: the owner" once
+✖ delivered-change-release-asked-again AC-7 delegate: --approved-by delegate changes no record, appends "- Approved by: a delegate" and one "- Left proposed:" line per record, and the approval stays current
+✖ delivered-change-release-asked-again AC-7 standing answer: an approval holding the sweep's delegated words, run with --approved-by delegate, does what a delegation does
+✖ delivered-change-release-asked-again AC-7 loop: after a delegate's run no accept-decisions step is offered for the records left proposed, a record the note does not name still is, and a new approval asks again
+✖ delivered-change-release-asked-again AC-7 loop: the accept-decisions step carries the delegate's form as detail.command and the owner's form as detail.ownerCommand
+✖ delivered-change-release-asked-again AC-7 later: --approved-by owner --words accepts the proposed records with the owner's words and the date, with no current approval, on an active change, an archived change and a record the release step numbered
+✖ delivered-change-release-asked-again AC-7 refusals: no --approved-by, another value, --words with delegate, empty words, and the owner's form with no current approval and no words each exit 3 and change no file
+✔ lite-plan-approval T9 record-approval: a flow 3 lite change gets approval.md with the plan digest and no readiness line, read back as ok by plan
+✔ lite-plan-approval T9 record-approval: a project that names a release note gets its hash recorded beside the plan, and a replaced approval raises the attempt
+✔ lite-plan-approval T9 record-answer: the owner's notes on a flow 3 lite plan are recorded and the planner revises from them
+✖ lite-plan-approval T9 accept-decisions: a current plan approval accepts the listed records; no approval or a stale one refuses with the plan's reason and changes no file
+✔ change-loop compozy run-step: a command step runs the checker's argv in the root, and a success clears a recorded failure
+✔ change-loop compozy run-step: a refused command changes no file, records its own reply as the failure and exits 1
+✔ change-loop compozy run-step: refused while the view is not a command, running nothing
+✔ change-loop compozy run-step: a command with no JSON on a non-zero exit records the role-failed reply
+✔ change-loop compozy run-step: switch-script runs the script subcommand and exits 0
+✔ change-loop compozy handed key: run-step runs the command of the step the record holds the key of
+✖ delivered-change-release-asked-again AC-7 CompozyOS: run-step on accept-decisions runs the owner's form and approval.md gains "- Approved by: the owner"

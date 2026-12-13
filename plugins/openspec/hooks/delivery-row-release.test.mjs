@@ -150,6 +150,16 @@ test('release-note AC-10 conduct: an old-rule change, and a numbered ADR a noted
   }
 });
 
+// Invariant: a delivered change has no release rule, so its conflict in release files is the implementer's release conflict, as for a
+// change with no note (AC-1). Layer: delivery-row.mjs's deliveryRow. Suite: delivery-row-release.
+test('delivered-change-release-asked-again AC-1 delivery row: a delivered change\'s conflict in release files only goes to resolve-release-conflict, not assign-release', () => {
+  const { t, b } = conflictRepo(['CHANGELOG.md']);
+  const state = { id: 'b', branch: 'b', ship: 'pr', release: { applies: false, delivered: true }, pr: { number: 12, state: 'OPEN', headRefOid: headOf(b) } };
+  const next = { step: 'blocked', reason: 'PR #12 conflicts with main', item: 5, conflict: true };
+  const row = deliveryRow({ root: t.main, ref: 'origin/main', base: 'main' }, { id: 'b', worktree: b }, { state, report: { summary: 'blocked: item 5', met: 4, next } });
+  assert.deepEqual([row.next.step, row.next.actor], ['resolve-release-conflict', 'subagent'], row.state);
+});
+
 // ---------------------------------------------------------------- coordinator-loop-fixes: a conflict outside the release files (D-5)
 
 test('coordinator-loop-fixes AC-13 T45 a pull request conflicting outside the release files is resolve-base-conflict for the implementer', () => {

@@ -1,0 +1,10 @@
+# Mutation of the line the delivery row test guards. Each edit undone by editing it back.
+
+## M4 (not in the plan, asked by the coordinator): deliveryRow reads a release state with no rule as noted
+exit 1
+✔=10 ✖=1
+✖ delivered-change-release-asked-again AC-1 delivery row: a delivered change's conflict in release files only goes to resolve-release-conflict, not assign-relea
+
+## after the undo
+exit 0
+✔=11 ✖=0
