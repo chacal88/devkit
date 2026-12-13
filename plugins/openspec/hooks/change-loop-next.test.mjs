@@ -431,7 +431,9 @@ test('pr-ready skills: the open-pr row asks for the criterion ids and both skill
   };
   const row = skill('ship-change').split('\n').find((l) => l.startsWith('| `open-pr`, `push` |'));
   const dispatch = /"([^"]*)"/.exec(row ?? '')?.[1] ?? '';
-  assert.ok(dispatch.includes('The pull request body carries each `AC-<n>` id of the change\'s acceptance criteria.'), row);
+  assert.ok(dispatch.includes('When it opens the pull request, the body carries each `AC-<n>` id of the change\'s acceptance criteria.'), row);
+  const asksForIds = dispatch.split(/(?<=\.) /).find((sentence) => sentence.includes('`AC-<n>`')) ?? '';
+  assert.ok(asksForIds.startsWith('When it opens the pull request'), `a push to an open pull request must be asked for no body edit: ${asksForIds}`);
   const never = 'Never report a pull request ready before an action of kind `end`';
   assert.ok(section(skill('ship-change'), 'Report').includes(never), 'ship-change, Report');
   assert.ok(section(skill('devkit'), 'Loop').includes(never), 'devkit, Loop');
