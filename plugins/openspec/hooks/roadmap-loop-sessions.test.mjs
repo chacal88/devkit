@@ -940,7 +940,7 @@ test('sessions T-24 lost: marks the session lost, keeps the order and the wake, 
   const root = itemsRoot(['a'], { orders: { a: ORDER({ claimedAt: null }) }, wakes: { a: { at: minutes(-1), key: 'k' } } });
   const r = lost(root, 'a');
   assert.equal(r.code, 0, r.stdout);
-  assert.deepEqual(jsonOf(r.stdout), { version: 1, lost: 'a', lines: [render('en', 'roadmap-no-session-lost', { id: 'a' })] });
+  assert.deepEqual(jsonOf(r.stdout), { version: 1, lost: 'a', lines: [render('en', 'roadmap-no-session-lost', { id: 'a', command: '/devkit roadmap' })] });
   const run = fileOf(root);
   assert.equal(typeof run.items.a.lost, 'string');
   assert.deepEqual([Object.keys(run.orders), Object.keys(run.wakes)], [['a'], ['a']]);
@@ -1385,7 +1385,7 @@ const NEW_KEYS = {
   'roadmap-session-replaced': 'This session is no longer the session of {id}: it does nothing more.',
   'roadmap-no-session-refused': '{id} has no session: the app refused to start it ({error}).',
   'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
-  'roadmap-no-session-lost': '{id} lost its session: type /devkit roadmap again to start a new one.',
+  'roadmap-no-session-lost': '{id} lost its session: type {command} again to start a new one.',
   'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
 };
 
@@ -2193,4 +2193,198 @@ test('hold-since AC-4 wakeDue: a hold recorded again gives the key of its last r
   const due = [{ id: 'a', key: `local_a|load@${minutes(-1)}` }];
   assert.deepEqual(wakeDue(run, factsWith(), NOW), due);
   assert.deepEqual(wakeDue({ ...run, holds: { a: bare } }, factsWith(), NOW), due);
+});
+
+// ---------------------------------------------------------------- the command to type again, and the stopping row (no-session-lost-names-roadmap)
+
+// The lines `lost` prints for item `id` in en then pt-BR; the lost mark is taken off after each call, so the next one marks it again.
+const lostLinesIn = (root, id, roadmap = 'default') => ['en', 'pt-BR'].map((lang) => {
+  const r = cmd(root, ['lost', '--roadmap', roadmap, '--change', id, '--lang', lang, '--load-limit', '80']);
+  assert.equal(r.code, 0, r.stdout);
+  const { lines } = jsonOf(r.stdout);
+  patchFile(root, roadmap, (run) => { run.items[id].lost = null; return run; });
+  return lines;
+});
+const rowTextOf = (root, lang, id) => boardRunningOf(root, lang).match(new RegExp(`^ {2}${id} +(.*)$`, 'm'))?.[1];
+const noSessionRow = (lang, command) => render(lang, 'running.item-no-session', { command });
+const namedRow = (lang, where, name = 'alpha') => render(lang, 'status-roadmap-row', { where, name });
+// A round run of round 1 whose item `a` was reported, ordered and claimed, then stopped: the claim keeps the run from ending.
+const stopRoundRun = (root) => {
+  assert.equal(doRun(root, 'round 1').code, 0);
+  started(root, [{ change: 'a', session: 'local_a' }]);
+  conduct(root);
+  assert.ok(fileOf(root).orders.a, 'a is ordered');
+  assert.equal(turnOf(itemTurn(root, 'a', { marker: fileOf(root).items.a.marker })).claim.change, 'a');
+  const r = doRun(root, 'stop');
+  assert.equal(r.code, 0, r.stdout);
+  assert.equal(fileOf(root).ended, null, 'the live claim keeps the run going');
+};
+const typedWithNoRound = (root) => assert.equal(doRun(root, '', { extra: ['--live', 'local_a'] }).code, 0);
+
+// Invariant (AC-1): the lost line of a named roadmap's item names the command that runs that roadmap. Layer: `lostCmd`. Suite: this file.
+test('lost-names AC-1 lost: an item of the named roadmap alpha names /devkit roadmap alpha, in en and pt-BR', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) });
+  putRun(root, { queue: ['a1'], items: { a1: ITEM({ session: 'local_a1' }) } }, 'alpha');
+  assert.deepEqual(lostLinesIn(root, 'a1', 'alpha'), [
+    ['a1 lost its session: type /devkit roadmap alpha again to start a new one.'],
+    ['a1 perdeu a sessão: digite /devkit roadmap alpha de novo para abrir uma nova.'],
+  ]);
+});
+
+// Invariant (AC-1): the default roadmap's lost line stays byte for byte, with no `default` in the command. Layer: `lostCmd`. Suite: this file.
+test('lost-names AC-1 lost: an item of the default roadmap names /devkit roadmap, byte for byte, in en and pt-BR', () => {
+  const root = itemsRoot(['a']);
+  assert.deepEqual(lostLinesIn(root, 'a'), [
+    ['a lost its session: type /devkit roadmap again to start a new one.'],
+    ['a perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova.'],
+  ]);
+});
+
+// Invariant (AC-2): the lost line of an item a round run kept names that round, after the roadmap's name when it has one. Layer: `runCmd`, `lostCmd`. Suite: this file.
+test('lost-names AC-2 lost: an item kept by a round run names its round, on the default and on a named roadmap', () => {
+  const root = projectWith(ROUNDS(['Round 1: a', '[ ] a'], ['Round 2: b', '[ ] b']));
+  assert.equal(doRun(root, 'round 1').code, 0);
+  started(root, [{ change: 'a', session: 'local_a' }]);
+  assert.deepEqual(lostLinesIn(root, 'a'), [
+    ['a lost its session: type /devkit roadmap round 1 again to start a new one.'],
+    ['a perdeu a sessão: digite /devkit roadmap round 1 de novo para abrir uma nova.'],
+  ]);
+  const named = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1'], ['Round 2: b', '[ ] a2']) });
+  assert.equal(doRun(named, 'alpha round 2').code, 0);
+  started(named, [{ change: 'a2', session: 'local_a2' }], 'alpha');
+  assert.deepEqual(lostLinesIn(named, 'a2', 'alpha'), [
+    ['a2 lost its session: type /devkit roadmap alpha round 2 again to start a new one.'],
+    ['a2 perdeu a sessão: digite /devkit roadmap alpha round 2 de novo para abrir uma nova.'],
+  ]);
+});
+
+// Invariant (AC-2): a round run records its round, lowercased, on each queued item that has a record, the started and the kept; an id held elsewhere gets no record. Layer: `runCmd`.
+// Suite: this file.
+test('lost-names AC-2 run: a round run records its round on each item of its queue, started and kept', () => {
+  const root = projectWith(ROUNDS(['Round 1: a', '[ ] a']));
+  assert.equal(doRun(root, 'round 1').code, 0);
+  assert.equal(fileOf(root).items.a.round, '1', 'started');
+  started(root, [{ change: 'a', session: 'local_a' }]);
+  const again = doRun(root, 'round 1', { extra: ['--live', 'local_a'] });
+  assert.equal(again.code, 0, again.stdout);
+  assert.deepEqual(startsOf(again), [], 'the item is kept');
+  assert.deepEqual([fileOf(root).items.a.round, fileOf(root).items.a.session], ['1', 'local_a'], 'kept');
+  const lettered = projectWith(ROUNDS(['Round A: x', '[ ] a']));
+  assert.equal(doRun(lettered, 'ROUND A').code, 0);
+  assert.equal(fileOf(lettered).items.a.round, 'a');
+  const far = projectWith(ROUNDS(['Round 1: a', '[ ] a', '[ ] b']));
+  putRun(far, { placed: { b: { machine: 'other-box', at: minutes(-5) } } });
+  const r = doRun(far, 'round 1');
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(jsonOf(r.stdout).noSession, [{ change: 'b', why: 'elsewhere' }]);
+  assert.equal(fileOf(far).items.a.round, '1');
+  assert.equal(Object.hasOwn(fileOf(far).items, 'b'), false, 'no record is written for an id held elsewhere');
+});
+
+// Invariant (AC-2): the run file's item keeps a round only when it is a round label; any other value is dropped and the item stays. Layer: `readSessions`. Suite: this file.
+test('lost-names AC-2 readRun: an item keeps a round that is a round label and drops any other, the item kept', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  putRun(root, { items: { a: ITEM({ round: '2' }), b: ITEM({ round: 7 }), c: ITEM({ round: '' }), d: ITEM({ round: 'x y' }) } });
+  const { items } = fileOf(root);
+  assert.deepEqual(items.a, ITEM({ round: '2' }));
+  for (const id of ['b', 'c', 'd']) assert.deepEqual(items[id], ITEM(), id);
+});
+
+// Invariant (AC-3): after a round run the board's row of an item with no session names the command with the round, on its own roadmap's row and on a named roadmap's row.
+// Layer: `stateRow`, `boardPlaces`. Suite: this file.
+test('lost-names AC-3 board: after a round run an item with no session names the command with its round, on the default roadmap\'s row and on a named roadmap\'s row', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a0'], ['Round 2: b', '[ ] a1']) }, { roadmap: ROUNDS(['Round 1: a', '[ ] a'], ['Round 2: b', '[ ] b']) });
+  addOpen(root, 'a');
+  addOpen(root, 'a1');
+  assert.equal(doRun(root, 'round 1').code, 0);
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(root, lang, 'a'), noSessionRow(lang, '/devkit roadmap round 1'), lang);
+  assert.equal(doRun(root, 'alpha round 2').code, 0);
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(root, lang, 'a1'), namedRow(lang, noSessionRow(lang, '/devkit roadmap alpha round 2')), lang);
+  assert.equal(rowTextOf(root, 'en', 'a1'), 'has no session: type /devkit roadmap alpha round 2 again to start one · roadmap alpha');
+});
+
+// Invariant (AC-4): a typed run with no round takes the round off each item it keeps; a stop is no new run and leaves it. Layer: `runCmd`. Suite: this file.
+test('lost-names AC-4 run: a typed run with no round removes the round of each item it keeps, and a stop leaves it', () => {
+  const root = projectWith(ROUNDS(['Round 1: a', '[ ] a']));
+  stopRoundRun(root);
+  assert.equal(fileOf(root).items.a.round, '1', 'the stop leaves it');
+  typedWithNoRound(root);
+  assert.equal(fileOf(root).items.a.session, 'local_a', 'the item is kept');
+  assert.equal(Object.hasOwn(fileOf(root).items.a, 'round'), false);
+});
+
+// Invariant (AC-4): with no round recorded for the item, both messages name the command with no round. Layer: `lostCmd`, `stateRow`. Suite: this file.
+test('lost-names AC-4 lost and board: a run typed after a round run, a run file with no round and a change that is no item name no round', () => {
+  // (a) a run typed with no round after a round run
+  const typed = projectWith(ROUNDS(['Round 1: a', '[ ] a', '[ ] b']));
+  addOpen(typed, 'b');
+  stopRoundRun(typed);
+  typedWithNoRound(typed);
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(typed, lang, 'b'), noSessionRow(lang, '/devkit roadmap'), lang);
+  assert.deepEqual(lostLinesIn(typed, 'a'), [
+    ['a lost its session: type /devkit roadmap again to start a new one.'],
+    ['a perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova.'],
+  ]);
+  // (b) a run file that records no round
+  const bare = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] a') });
+  addOpen(bare, 'a1');
+  putRun(bare, { ...emptyRun(), queue: ['a1'], places: 1, items: { a1: ITEM({ session: null }) } }, 'alpha');
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(bare, lang, 'a1'), namedRow(lang, noSessionRow(lang, '/devkit roadmap alpha')), lang);
+  patchFile(bare, 'alpha', (run) => ({ ...run, items: { a1: ITEM() } }));
+  assert.deepEqual(lostLinesIn(bare, 'a1', 'alpha'), [
+    ['a1 lost its session: type /devkit roadmap alpha again to start a new one.'],
+    ['a1 perdeu a sessão: digite /devkit roadmap alpha de novo para abrir uma nova.'],
+  ]);
+  // (c) an open change that is no item of the run
+  const outside = projectWith(ROUNDS(['Round 1: a', '[ ] a'], ['Round 2: b', '[ ] b']));
+  addOpen(outside, 'b');
+  assert.equal(doRun(outside, 'round 1').code, 0);
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(outside, lang, 'b'), noSessionRow(lang, '/devkit roadmap'), lang);
+  assert.deepEqual(jsonOf(lost(outside, 'b').stdout).lines, []);
+});
+
+// Invariant (AC-5): while an items run stops, a ready item with a live session reads that the run is stopping, by the run file its row reads; every other row keeps its words.
+// Layer: `stateRow`. Suite: this file.
+test('lost-names AC-5 board: a ready item with a live session of a stopping items run reads that the run is stopping, and the other rows keep their words', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b', '[ ] c'));
+  addOpen(root, 'a');
+  addOpen(root, 'b');
+  putRun(root, { ...emptyRun(), queue: ['a', 'b', 'c'], places: 2, stopping: true, items: { a: ITEM(), b: ITEM({ session: null }) }, claims: { c: fresh('local_c') } });
+  for (const lang of ['en', 'pt-BR']) {
+    const row = rowTextOf(root, lang, 'a');
+    assert.ok(row, `${lang}: a has an under-way row`);
+    assert.doesNotMatch(row, /own session|própria sessão/, lang);
+    assert.equal(row, render(lang, 'running.item-stopping'), lang);
+    assert.equal(rowTextOf(root, lang, 'b'), noSessionRow(lang, '/devkit roadmap'), lang);
+  }
+  const board = JSON.parse(cmd(root, ['status', '--board', '--lang', 'en', '--load-limit', '80']).stdout);
+  const { state } = board.roadmaps.find((r) => r.name === 'default').groups.inProgress.find((e) => e.id === 'a');
+  assert.deepEqual([state.state, state.reason.code], ['running', 'ready']);
+  patchFile(root, 'default', (run) => ({ ...run, stopping: false }));
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(root, lang, 'a'), render(lang, 'running.item-session'), `not stopping, ${lang}`);
+  patchFile(root, 'default', (run) => ({ ...run, stopping: true, task: TASK }));
+  for (const lang of ['en', 'pt-BR']) assert.equal(rowTextOf(root, lang, 'a'), render(lang, 'running.next-tick'), `with a task, ${lang}`);
+  // `stopping` is read from the row's own run file
+  const two = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1', '[ ] c1']) }, { roadmap: roadmapText('[ ] a', '[ ] c') });
+  addOpen(two, 'a');
+  addOpen(two, 'a1');
+  putRun(two, { ...emptyRun(), queue: ['a', 'c'], places: 2, items: { a: ITEM() }, claims: { c: fresh('local_c') } });
+  putRun(two, { ...emptyRun(), queue: ['a1', 'c1'], places: 2, stopping: true, items: { a1: ITEM({ session: 'local_a1' }) }, claims: { c1: fresh('local_c1') } }, 'alpha');
+  for (const lang of ['en', 'pt-BR']) {
+    assert.equal(rowTextOf(two, lang, 'a1'), namedRow(lang, render(lang, 'running.item-stopping')), `alpha stopping, ${lang}`);
+    assert.equal(rowTextOf(two, lang, 'a'), render(lang, 'running.item-session'), `the default not stopping, ${lang}`);
+  }
+  patchFile(two, 'default', (run) => ({ ...run, stopping: true }));
+  patchFile(two, 'alpha', (run) => ({ ...run, stopping: false }));
+  for (const lang of ['en', 'pt-BR']) {
+    assert.equal(rowTextOf(two, lang, 'a'), render(lang, 'running.item-stopping'), `the default stopping, ${lang}`);
+    assert.equal(rowTextOf(two, lang, 'a1'), namedRow(lang, render(lang, 'running.item-session')), `alpha not stopping, ${lang}`);
+  }
+});
+
+// Invariant (AC-5): the stopping row's text exists in both languages. Layer: `MESSAGES`. Suite: this file.
+test('lost-names AC-5 texts: running.item-stopping renders its text in en and pt-BR, and the two differ', () => {
+  assert.equal(render('en', 'running.item-stopping'), 'waits: the run is stopping');
+  assert.equal(render('pt-BR', 'running.item-stopping'), 'espera: a rodada está parando');
+  assert.notEqual(render('en', 'running.item-stopping'), render('pt-BR', 'running.item-stopping'));
 });

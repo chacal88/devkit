@@ -638,8 +638,8 @@ function remoteText(e, f, say) {
 // The gates the message table has no phrase of their own for say the nearest one (as `change-loop.mjs` does for a line).
 const GATE_PHRASE_OF = { 'review-round': 'dispute', 'pr-decision': 'decision' };
 const BLOCK_OF_STATE = { 'waiting-for-owner': 'owner', blocked: 'blocked', running: 'running', 'waiting-on-github': 'running' };
-// The command that runs a roadmap: with no name it runs the default one only (ADR 0039 decision 2).
-const roadmapCommandOf = (name) => (!name || name === 'default' ? '/devkit roadmap' : `/devkit roadmap ${name}`);
+// The command that runs a roadmap: with no name it runs the default one only, and a round run names its round (ADR 0039 decisions 2 and 3).
+const roadmapCommandOf = (name, round = null) => `/devkit roadmap${!name || name === 'default' ? '' : ` ${name}`}${round ? ` round ${round}` : ''}`;
 function stateRow(e, f, say, lang) {
   // A run that records its scheduled task is conducted (helper-conductor D-2): its claims, holds and lines are the run file's, not the machine claims `f.claims` holds.
   const run = f.run && isConducted(f.run) ? { ...f, task: f.run.task, items: f.run.items, ended: f.run.ended, claims: f.run.claims, holds: f.run.holds, ownerWaits: f.run.ownerWaits } : f;
@@ -653,8 +653,8 @@ function stateRow(e, f, say, lang) {
   if (s.reason?.code === 'ready' && facts.conducted) {
     // How the change goes on: the next tick of a run with its scheduled task, else the item's own session, else no session until the command is typed again.
     if ((run.task ?? null) !== null) return [block, say('running.next-tick')];
-    if (sessionOfItem(run, e.id) !== null) return [block, say('running.item-session')];
-    return [block, say('running.item-no-session', { command: roadmapCommandOf(f.roadmap) })];
+    if (sessionOfItem(run, e.id) !== null) return [block, say(f.run.stopping ? 'running.item-stopping' : 'running.item-session')];
+    return [block, say('running.item-no-session', { command: roadmapCommandOf(f.roadmap, run.items?.[e.id]?.round ?? null) })];
   }
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
@@ -1555,6 +1555,12 @@ function runCmd(args, ctx) {
     taskLeft = run.task?.id ?? null;
     run.task = null; // a typed run records no task (D-2); another run file's task is left alone
     for (const id of queue) if (needs.get(id) === 'start') run.items[id] = { session: null, marker: markers.get(id), at: now, refused: null, lost: null };
+    // Each item keeps the round of the run that kept it, so the command to type again can name it; a run with no round takes it off.
+    for (const id of queue) {
+      if (!run.items[id]) continue;
+      if (round !== null) run.items[id].round = round;
+      else delete run.items[id].round;
+    }
     for (const key of ['items', 'orders', 'wakes']) for (const id of Object.keys(run[key])) if (!queue.includes(id)) delete run[key][id];
     return run;
   }, { sleep: ctx.lockSleep });
@@ -1828,7 +1834,8 @@ function lostCmd(args, ctx) {
     }, { sleep: ctx.lockSleep });
   }
   if (!marked) return { code: 0, stdout: json({ version: 1, lost: null, ignored: id, lines: [] }), stderr: '' };
-  return { code: 0, stdout: json({ version: 1, lost: id, lines: [render(lang, 'roadmap-no-session-lost', { id })] }), stderr: '' };
+  const command = roadmapCommandOf(roadmap, readRun(runFilePath(start, roadmap)).items[id]?.round ?? null);
+  return { code: 0, stdout: json({ version: 1, lost: id, lines: [render(lang, 'roadmap-no-session-lost', { id, command })] }), stderr: '' };
 }
 
 // The sweep of one run file, written only when it changes something (D-18), shared by the tick and by `conduct`.
