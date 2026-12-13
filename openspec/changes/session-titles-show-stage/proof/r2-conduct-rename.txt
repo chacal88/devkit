@@ -1,0 +1,9 @@
+# roadmap-loop.mjs conduct --roadmap default --session S1 --lang en (scratch items run, item x, session = this session's local_ id) at f589abe1221a8c6f0f060873e33ed7cb69ff1a0c
+conduct 1 action kinds: rename
+conduct 1 rename: {"kind":"rename","change":"x","to":"local_<this-session>","title":"💤 <this-machine> · request · x"}
+run file titles.x before the call: "💤 <this-machine> · request · x"
+call: set_session_title {"session_id":"local_<this-session>","title":"💤 <this-machine> · request · x"}
+answer: Renamed this session to "💤 <this-machine> · request · x" (was "🏃 Mac · implementação · session-titles-show-stage").
+conduct 2 action kinds: (none)
+set back: set_session_title self to "🏃 Mac · implementação · session-titles-show-stage": Renamed.
+# exit 0

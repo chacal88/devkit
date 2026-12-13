@@ -16,6 +16,7 @@ import * as guard from './guard.mjs';
 import * as deliver from './deliver-check.mjs';
 import * as release from './release-merge.mjs';
 import { readDevkitSettings, MESSAGES, render } from './change-loop.mjs';
+import * as changeLoopModule from './change-loop.mjs';
 import {
   GIT_ENV, git, SUITE, block, trunkAuto, configRepo, startRun, optedIn, pluginJson, marketplace, entry, CL, H, CHECK, PENDING, PARTS, recordText,
   project, addChange, headOf, launchTrain, boardedOf, RELEASE_BASE, bumpFiles,
@@ -1410,6 +1411,37 @@ test('delivery-train AC-2: a change approved at its head is boarded behind main,
   assert.deepEqual([flow.next.step, flow.next.actor], ['boarded', 'owner']);
   assert.equal(flow.next.askable, false);
   assert.equal(flow.state, 'waiting for the owner: boarded');
+});
+
+test('session-titles T13 AC-2 next: a boarded change\'s title is 🚂, its machine, delivery #<n> and its id', (t) => {
+  realGit(t);
+  const p = project();
+  // `staged`: the loop, unlike the delivery checker, reads the stage files before it reaches the delivery.
+  const { number } = addChange(p, 'feat', { staged: true });
+  p.sim.setChecks(number, PENDING);
+  p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
+  const action = changeLoopModule.nextAction(p.t.main, 'feat', { env: p.env, lang: 'en' });
+  assert.deepEqual([action.end?.state, action.end?.why], ['waiting-for-owner', 'waiting-train']);
+  assert.equal(action.sessionTitle, `🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`);
+});
+
+test('session-titles T30 AC-2 next: a change on an open train, or waiting for one, is 🚂 with its own pull request number', (t) => {
+  realGit(t);
+  const fixtures = [
+    ['on the train', (p) => ({ boarded: [boardedOf(p, 'feat')] })],
+    ['waiting for the train that left it', (p, number) => ({
+      boarded: [{ id: 'x', number: 1, head: H('1') }], left: [{ id: 'feat', number, head: headOf(p, 'feat'), why: 'red' }], failures: { feat: 'boom' },
+    })],
+  ];
+  for (const [name, record] of fixtures) {
+    const p = project();
+    const { number } = addChange(p, 'feat', { staged: true });
+    const train = launchTrain(p, 4, record(p, number));
+    const action = changeLoopModule.nextAction(p.t.main, 'feat', { env: p.env, lang: 'en' });
+    assert.deepEqual([action.end?.state, action.params?.what, action.params?.number], ['waiting-on-github', 'train', undefined], name);
+    assert.notEqual(train.number, number, name);
+    assert.equal(action.sessionTitle, `🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`, name);
+  }
 });
 
 test('delivery-train AC-3: a sibling\'s merge into main leaves the boarded change\'s evidence, reviews and action as they were', (t) => {

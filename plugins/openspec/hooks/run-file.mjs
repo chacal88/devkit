@@ -21,8 +21,8 @@ export const emptyRun = () => ({
   occupied: {}, queued: {}, anyway: [], waits: {},
   // The conductor's fields (helper-conductor D-2): the scheduled task, the end, the queue, the claims, the holds, the owner's lines and the train.
   task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
-  // The item sessions of a roadmap run (roadmap-run-preopens-sessions D-1): the session each item waits in, the orders given and the wake-ups sent.
-  items: {}, orders: {}, wakes: {},
+  // The item sessions of a roadmap run (roadmap-run-preopens-sessions D-1): the session each item waits in, the orders given, the wake-ups sent and `titles`, the last title given to each item's session.
+  items: {}, orders: {}, wakes: {}, titles: {},
   // The machine's test caps the run recorded (D-25), and the pull request heads whose live documents' tests passed (D-25).
   capacity: null, liveChecked: {},
 });
@@ -252,7 +252,7 @@ function readConductor(parsed, run) {
   }
 }
 
-// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt } }, wakes { <id>: { at, key } }: an entry is kept only when whole.
+// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt } }, wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
 const isNullOrString = (v) => v === null || typeof v === 'string';
 function readSessions(parsed, run) {
   const entries = (value) => (isObject(value) ? Object.entries(value).filter(([id, e]) => isChangeId(id) && isObject(e)) : []);
@@ -263,6 +263,28 @@ function readSessions(parsed, run) {
   }
   for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt };
   for (const [id, e] of entries(parsed.wakes)) if (typeof e.at === 'string' && typeof e.key === 'string') run.wakes[id] = { at: e.at, key: e.key };
+  for (const [id, e] of entries(parsed.titles)) if (typeof e.session === 'string' && typeof e.title === 'string' && typeof e.at === 'string') run.titles[id] = { session: e.session, title: e.title, at: e.at };
+}
+
+// Records in `run` the title given to the session of item `id` (session-titles-show-stage D-6): false, nothing written, when there is none to give or that session already holds it.
+export function giveTitle(run, id, session, title, now) {
+  const last = run.titles[id];
+  if (typeof session !== 'string' || typeof title !== 'string' || (last?.session === session && last.title === title)) return false;
+  run.titles[id] = { session, title, at: now };
+  return true;
+}
+
+// The idle item sessions whose recorded title moved: a live session with no live claim, whose record names it and differs from `titleOf(id)`.
+export function renamesDue(run, titleOf, now = Date.now()) {
+  const due = [];
+  for (const id of Object.keys(run.items)) {
+    const record = run.titles[id];
+    const session = sessionOfItem(run, id);
+    if (session === null || record?.session !== session || liveClaim(run.claims[id], now)) continue;
+    const title = titleOf(id);
+    if (typeof title === 'string' && title !== record.title) due.push({ id, to: session, title });
+  }
+  return due;
 }
 
 // The one predicate for "a conducted run" (D-1): it records a task, or it holds items and has not ended.
@@ -458,6 +480,32 @@ export function endRun(run, why, now, { line }) {
 
 const queueIds = (run) => run.queue.filter(isChangeId);
 export const sessionOfItem = (run, id) => { const item = run.items[id]; return item && typeof item.session === 'string' && item.lost === null ? item.session : null; };
+
+// The timings of the run file's lock. The wait is at most half the `agent` hook's timeout in hooks.json (10 s), so a hand-off answers before the host gives up (D-8).
+export const RUN_LOCK = { stepMs: 100, waitMs: 3_000, staleMs: 60_000 };
+
+// Read, change and write the run file under its lock (created with `wx`, retried, taken over when old), through a temporary file and a rename. `change` receives the run
+// and may return a new one; the run written is returned. `times` is the lock's timings and `timeout` makes the caller's error for a lock that stays held.
+export function writeRun(file, change, { times, sleep, timeout } = {}) {
+  mkdirSync(dirname(file), { recursive: true });
+  return withLockFile({ ...times, lock: runLockPath(file), sleep, timeout }, () => {
+    const run = readRun(file);
+    const next = change(run) ?? run;
+    next.updatedAt = new Date().toISOString();
+    const temporary = `${file}.${process.pid}.tmp`;
+    try {
+      writeFileSync(temporary, `${JSON.stringify(next, null, 2)}\n`);
+      renameSync(temporary, file);
+    } catch (e) {
+      rmSync(temporary, { force: true }); // the bookkeeping is written whole or not at all (D-10)
+      throw e;
+    }
+    return next;
+  });
+}
+
+// The item's own session for the titles of its drive (session-titles-show-stage D-13, D-15): the live session of an ordered item; a tick's run holds no orders (ADR 0044).
+export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessionOfItem(run, id) : null);
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 export function orderReady(run, facts, now = Date.now()) {
