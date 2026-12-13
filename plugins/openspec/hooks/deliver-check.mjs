@@ -533,8 +533,8 @@ export function contentTouched(root, merge, path) {
     }
     if (git(root, ['rev-parse', `${merge}:${path}`]).trim() !== git(root, ['rev-parse', `${auto}:${path}`]).trim()) return true;
     const mergeBase = git(root, ['merge-base', first, second]).split('\n')[0].trim();
-    const branchDiff = git(root, ['diff', '-U0', '--no-renames', mergeBase, first, '--', path]);
-    const mergeDiff = git(root, ['diff', '-U0', '--no-renames', first, merge, '--', path]);
+    const branchDiff = git(root, [...DIFF_SETTINGS, 'diff', '-U0', ...DIFF_PLAIN, '--no-renames', mergeBase, first, '--', path]);
+    const mergeDiff = git(root, [...DIFF_SETTINGS, 'diff', '-U0', ...DIFF_PLAIN, '--no-renames', first, merge, '--', path]);
     if (/^-\t-\t/m.test(git(root, ['diff', '--numstat', '--no-renames', mergeBase, first, '--', path]) + git(root, ['diff', '--numstat', '--no-renames', first, merge, '--', path]))) return true;
     const moved = git(root, ['diff', '--find-renames', '--name-status', first, merge]).split('\n').map((line) => line.split('\t'));
     if (moved.some(([status, from, to]) => status.startsWith('R') && (from === path || to === path))) return true;
@@ -2950,39 +2950,67 @@ export function stepRecord(root, { head, tip, id }) {
   return { commit: recorded[0].commit, lines, adrs, citations };
 }
 
-// The added lines of a `-U0` patch, without their `+`: only lines inside a hunk, so the `+++` header is never one of them. Each hunk
-// header gives an empty line, so no citation is read as wrapped across two hunks.
-function addedLinesOf(patch) {
-  const added = [];
-  let inHunk = false;
-  for (const line of patch.split('\n')) {
-    if (line.startsWith('diff --git ')) inHunk = false;
-    else if (line.startsWith('@@')) { inHunk = true; added.push(''); }
-    else if (inHunk && line.startsWith('+')) added.push(line.slice(1));
+// How a diff read as data is run (docs/conventions.md): DIFF_SETTINGS, the global options, turn colour and the inter-hunk context off
+// whatever the config says, and DIFF_PLAIN, the diff flags, run no external diff and no textconv. Read by citationsOf and contentTouched.
+const DIFF_SETTINGS = ['-c', 'color.diff=false', '-c', 'diff.interHunkContext=0'];
+const DIFF_PLAIN = ['--no-ext-diff', '--no-textconv'];
+
+// The hunks of a patch, one { text, added } each: `text` is the hunk's new side, its context and added lines without their first character,
+// joined by line breaks, and `added` the [start, end) spans of the added lines in `text`. Only lines inside a hunk are read, so the `+++`
+// header is never one of them. An empty line inside a hunk is an empty context line, which git prints so with diff.suppressBlankEmpty; the
+// newline that ends the patch is none. No text joins two hunks, so no citation is read as wrapped across them.
+function hunksOf(patch) {
+  const hunks = [];
+  let lines = null;
+  for (const line of patch.replace(/\n$/, '').split('\n')) {
+    if (line.startsWith('diff --git ')) lines = null;
+    else if (line.startsWith('@@')) { lines = []; hunks.push(lines); }
+    else if (lines && (line === '' || line.startsWith(' ') || line.startsWith('+'))) lines.push(line || ' ');
   }
-  return added;
+  return hunks.map((hunk) => {
+    const added = [];
+    let at = 0;
+    for (const line of hunk) {
+      const end = at + line.length - 1;
+      if (line.startsWith('+')) added.push([at, end]);
+      at = end + 1;
+    }
+    return { text: hunk.map((line) => line.slice(1)).join('\n'), added };
+  });
 }
 
-// The `ADR [<x>]` citations on the added lines of each changed file that holds citations (holdsCitations) and in the note's changelog title
-// and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`, on one line or wrapped between the word and the
-// bracket: { cited, unlanded }; a citation is unlanded when no
-// `<dir>/<NNNN>-<x>.md` is on `tip`. The lines are read with flags that keep a diff setting of the repository or the environment from hiding
-// one; a file whose head text holds a NUL byte is skipped; a `git diff` that fails is thrown as a ReleaseError.
+// The `ADR [<x>]` citations the branch adds in each changed file that holds citations (holdsCitations) and those in the note's changelog
+// title and body (the step writes them into CHANGELOG.md) for a slug `x` that is not `own`, on one line or wrapped between the word and the
+// bracket: { cited, unlanded }; a citation is unlanded when no `<dir>/<NNNN>-<x>.md` is on `tip`. Each file is read with one context line,
+// and a citation counts when it overlaps an added line, so a wrapped one counts with either of its lines added. A changed file the head
+// does not hold and a gitlink are skipped, as is a file whose head text holds a NUL byte; any other file that cannot be read at the head,
+// and a git command that fails, are thrown as a ReleaseError.
 function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' }) {
-  const diff = (args) => {
-    const r = spawnGit(['-C', root, '--literal-pathspecs', '-c', 'color.diff=false', 'diff', ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const read = (sub, args) => {
+    const r = spawnGit(['-C', root, '--literal-pathspecs', ...DIFF_SETTINGS, sub, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (!r.error && r.status === 0) return r.stdout;
     const line = String(r.stderr ?? '').split('\n').find(Boolean);
-    const why = r.error ? `git diff failed: ${r.error.code ?? r.error.message}` : `git diff exited ${r.status}${line ? `: ${line}` : ''}`;
+    const why = r.error ? `git ${sub} failed: ${r.error.code ?? r.error.message}` : `git ${sub} exited ${r.status}${line ? `: ${line}` : ''}`;
     throw new ReleaseError(`cannot read the ADR citations: ${why}`);
   };
-  const changed = diff(['--name-only', '-z', '--no-renames', mergeBase, head]).split('\0').filter((p) => p && holdsCitations(p));
+  const changed = read('diff', ['--name-only', '-z', '--no-renames', mergeBase, head]).split('\0').filter((p) => p && holdsCitations(p));
+  const hunks = changed
+    .filter((path) => {
+      const text = reader.file(head, path);
+      if (text !== null) return !text.includes('\0');
+      // An entry reads `<mode> <type> <object>\t<path>`; no entry at all is a deleted path or the old name of a rename.
+      const entry = read('ls-tree', ['-z', head, '--', path]);
+      if (entry === '' || entry.split(' ')[1] === 'commit') return false;
+      throw new ReleaseError(`cannot read the ADR citations: git show cannot read ${path} at the head`);
+    })
+    .flatMap((path) => hunksOf(read('diff', ['-U1', ...DIFF_PLAIN, '--text', '--no-renames', mergeBase, head, '--', path])));
   const cited = [];
-  const added = changed
-    .filter((path) => { const text = reader.file(head, path); return text !== null && !text.includes('\0'); })
-    .map((path) => addedLinesOf(diff(['-U0', '--no-ext-diff', '--no-textconv', '--text', '--no-renames', mergeBase, head, '--', path])).join('\n'));
-  const texts = [...added, noteText];
-  for (const text of texts) for (const m of text.matchAll(adrCitationRe())) if (!own.has(m[2]) && !cited.includes(m[2])) cited.push(m[2]);
+  for (const { text, added } of [...hunks, { text: noteText, added: [[0, noteText.length]] }]) {
+    for (const m of text.matchAll(adrCitationRe())) {
+      const onAdded = added.some(([start, end]) => m.index < end && start < m.index + m[0].length);
+      if (onAdded && !own.has(m[2]) && !cited.includes(m[2])) cited.push(m[2]);
+    }
+  }
   const landed = (slug) => ADR_DIRS.some((dir) => reader.dir(tip, dir).some((n) => new RegExp(`^\\d{4}-${esc(slug)}\\.md$`).test(n)));
   return { cited, unlanded: cited.filter((slug) => !landed(slug)) };
 }
