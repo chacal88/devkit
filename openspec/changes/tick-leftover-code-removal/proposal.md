@@ -76,7 +76,8 @@ expect a tick.
   run's session and the item's session do the tick's work" by "A tick a requirement names is the work of the run's
   session or the item's session". Two are modified, because they name a driver's session "a tick's or an item's":
   "One read-only mediator per overlapping group" and "The mediator's proposal decides nothing" now name the item's
-  session, in their text and in the scenarios that named a tick.
+  session, in their text and in the scenarios that named a tick. A third, "The overlap map is kept in a file beside the
+  run file, one entry per group", is modified in its two scenarios that an archive on `main` reworded the same way.
 - `roadmap-coordination`: removed are "A change claimed by another machine is driven here only from its pushed branch"
   and "A tick leaves a line it cannot read unclaimed". Four are replaced under new headers: "The roadmap command reads
   its number" by "The roadmap command reads its number, a name or stop", "A typed command or a tick resumes from the
@@ -134,7 +135,7 @@ None.
 
 - `roadmap-conductor`: the tick, its prompt hook, its firing and its takeover requirements go. The machines, places
   and tick-wording requirements are replaced, and the two
-  mediator requirements are modified.
+  mediator requirements and the two scenarios of the overlap map are modified.
 - `roadmap-coordination`: the reserved `tick` word, the tick's resume and end, the takeover, the unreadable-line tick
   and the next-tick row go or are replaced.
 - `coordination-locks`: the envelope's reading goes. A task-only run file is no conducted run, and the log records no
