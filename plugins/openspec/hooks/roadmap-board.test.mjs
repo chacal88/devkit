@@ -5,7 +5,7 @@
 // rounds, the five groups under `groups` and the roadmap lines the text board files outside under `outsideLines`, each key once. Layer: roadmap-loop.mjs#boardPlaces and #boardJsonOf (pure, on the facts of
 // `world` and `conductedWorld`) and `status --board` through roadmap-loop.mjs#main (on `roundRepo` repositories). Suite: roadmap-board.
 // An own open line whose next step the read cannot read (a usage error of the change loop or of the stage checker) is filed blocked, in `stuck`, with
-// the reason `line.unreadable`, and every other line and board stays as without it (board-survives-unreadable-line).
+// the reason `roadmap-blocked` gives for `unreadable`, and every other line and board stays as without it (board-survives-unreadable-line).
 // The module is read as a namespace so a missing export fails its own test and not the whole file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -1002,7 +1002,7 @@ test('AC-18 status stops with an error of nextAction that is neither LoopUsageEr
 // ---------------------------------------------------------------- an own line whose next step cannot be read (board-survives-unreadable-line)
 
 // Invariant: an open line of the roadmap whose next action throws a LoopUsageError or a FlowUsageError does not stop the read: it fills its place,
-// is filed blocked (text) and in `stuck` (JSON) with the reason `line.unreadable` carrying the error text, and no other line or board changes; any
+// is filed blocked (text) and in `stuck` (JSON) with the reason `roadmap-blocked` gives for `unreadable`, carrying the error text, and no other line or board changes; any
 // other error still stops the command. Layer: roadmap-loop.mjs#collectRoadmap, #entriesOf and #boardPlaces, through #main for the commands. Suite: roadmap-board.
 const UNREAD = 'injected loop failure';
 // The default roadmap holds a (open, readable), x (open) and r (ready, no folder); alpha holds a1.
@@ -1012,7 +1012,7 @@ const unreadLinesRepo = (xSchema = 'devkit') => {
   commitAll(t.main, 'open a and x');
   return t;
 };
-const reasonOf = (lang, error) => render(lang, 'line.unreadable', { id: 'x', error });
+const reasonOf = (lang, error) => render(lang, 'roadmap-blocked', { id: 'x', why: 'unreadable', error });
 const stuckOf = (b, name = 'default') => roadmapOf(b, name).groups.stuck;
 const timesGrouped = (r, id) => groupedIds(r).filter((x) => x === id).length;
 // The error the second example's fixture raises: `x` says a script nobody has a flow for, so collectFlow throws a FlowUsageError in the own read.
@@ -1118,13 +1118,23 @@ const unreadWorld = (over = {}) => world({ lines: UNREAD_LINES, openExtra: ['x']
 
 test('unreadable-line AC-1 boardPlaces files a recorded unreadable line in blocked and stuck, its row tagged when machines show and its reason not', () => {
   const p = placeOf(unreadWorld(), 'x');
-  const reason = render('en', 'line.unreadable', { id: 'x', error: 'boom' });
+  const reason = reasonOf('en', 'boom');
   assert.deepEqual([p.block, p.group, p.reason, p.text], ['blocked', 'stuck', reason, reason]);
   const m = { ...machinesWorld(), unreadable: { aaa: 'boom' }, actions: {} };
   const tagged = placeOf(m, 'aaa');
   assert.deepEqual([tagged.block, tagged.group], ['blocked', 'stuck']);
   assert.ok(tagged.text.endsWith(' · mac'), tagged.text);
-  assert.equal(tagged.reason, render('en', 'line.unreadable', { id: 'aaa', error: 'boom' }));
+  assert.equal(tagged.reason, render('en', 'roadmap-blocked', { id: 'aaa', why: 'unreadable', error: 'boom' }));
+});
+
+// Invariant (merge-unreadable-messages AC-1 to AC-3): an own line that cannot be read is shown by `roadmap-blocked` with the reason `unreadable`, the
+// sentence a run that records no task prints for it, on the board and in a tick's `lines`; the table holds no message of its own for that line, and
+// `blocked-why.unreadable` reads as before. Layer: change-loop.mjs#MESSAGES and #render, as roadmap-loop.mjs#boardPlaces and #tickCmd call them. Suite: roadmap-board.
+test('merge-unreadable AC-1 an unreadable line has no message of its own, the blocked reason reads as before and the blocked sentence carries it, in en and pt-BR', () => {
+  for (const lang of ['en', 'pt-BR']) assert.equal(Object.hasOwn(CL.MESSAGES[lang], 'line.unreadable'), false, lang);
+  assert.deepEqual([CL.MESSAGES.en['blocked-why.unreadable'], CL.MESSAGES['pt-BR']['blocked-why.unreadable']], ['the change cannot be read ({error})', 'não foi possível ler a change ({error})']);
+  assert.equal(reasonOf('en', 'boom'), 'x stopped: the change cannot be read (boom). The changes after it wait.');
+  assert.equal(reasonOf('pt-BR', 'boom'), 'x parou: não foi possível ler a change (boom). As que dependem dela esperam.');
 });
 
 test('unreadable-line AC-5 decideRoadmap gives a recorded unreadable line its place, no action and one blocked line', () => {
