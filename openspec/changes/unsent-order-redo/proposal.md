@@ -12,7 +12,7 @@ Three small defects of a roadmap run of item sessions, grouped by area on the ow
 `wakeDue` gives it no wake-up either, so the item waits for ever (line `unsent-order-redo`). `conduct`
 orders, wakes, and `item-turn` claims, an open line whose next step this checkout cannot read, while
 the board shows it blocked (line `item-claim-skips-unreadable-line`). And a `review-round` delegation
-of `openspec/standing-answers.md` never applies to a review's deadlock, whose gate id is `dispute`
+of `openspec/standing-answers.md` never applies to `stop-review-deadlock`, whose gate id is `dispute`
 (line `dispute-end-review-round-delegation`).
 
 ## What Changes

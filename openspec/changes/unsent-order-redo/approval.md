@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=b2483400ba677eb8d80f29c59cb2712f7cd07ffd -->
+<!-- devkit-stage approval result=passed attempt=2 commit=0a89c411fdc50eb299771ba2b827f954407e09b3 -->
 # Plan approval: unsent-order-redo
 
 - Status: APPROVED
-- Plan: sha256:746d886ab122
-- Release note: sha256:aa7e0dba95d7
+- Plan: sha256:20017b5d4594
+- Release note: sha256:4e84dbdd884e
 - Date: 2026-12-13
-- Owner's words: "`plan approved by the coordinator for the package of three lines`"
+- Owner's words: "`plan re-approved by the coordinator after narrowing the delegation to stop-review-deadlock`"

@@ -115,7 +115,7 @@ whose change is not open yet SHALL be ordered and claimed as before.
 - **THEN** `a` gets its order, and `a`'s session gets the claim
 
 ### Requirement: A review-round delegation answers a review's dispute
-When the standing answers delegate `review-round` and an item's drive ends at a review's deadlock,
+When the standing answers delegate `review-round` and an item's drive ends `stop-review-deadlock`,
 the item SHALL be held delegated with the quoted standing answer, with no line for the owner; the
 request of that deadlock SHALL keep the hold; and the run's session SHALL record one more round in
 its sweep with the delegated words, never in the drive that reached the deadlock. With no such

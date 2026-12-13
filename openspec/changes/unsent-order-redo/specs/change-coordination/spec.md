@@ -4,9 +4,9 @@
 ## MODIFIED Requirements
 
 ### Requirement: The owner authorizes one more review round after the limit
-At a review's deadlock, one more round SHALL run only when the owner's own typed message, or a
-delegated `review-round`, asks for it and the main session records it with `change-loop.mjs declare
-<id> review-round --stdin words`. Each record SHALL name the review in dispute and hand exactly one
+At a review's deadlock, one more round SHALL run only when the owner's typed message, or at
+`stop-review-deadlock` of a conducted run a delegated `review-round`, asks for it and the main
+session records it with `change-loop.mjs declare <id> review-round --stdin words`. Each record SHALL name the review in dispute and hand exactly one
 more round of it; the loop SHALL leave the deadlock by its own steps, with no header edited by hand.
 The code review's deadlock is the blocked end of its stage's ceiling, or `stop-review-deadlock`.
 
