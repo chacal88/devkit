@@ -1,0 +1,26 @@
+Green on real git (DEVKIT_SUITE_GIT=real): plugins/openspec/hooks/{release-note,release-merge,deliver-check-own-files,deliver-check-merge-mode,git-fake}.test.mjs, --concurrency=3.
+exit 0
+
+✔ citation-scan-oversized-file F-1 reads: diff -U1 with diff.interHunkContext pinned, and ls-tree -z of one path, answer as git does
+✔ citation-scan-oversized-file AC-2 assign: a changed file over the read buffer refuses --assign, which commits nothing
+✔ citation-scan-oversized-file AC-2 join: a changed file over the read buffer refuses the train's join, which commits nothing
+✔ citation-scan-oversized-file AC-1 state: a changed head file over the read buffer makes the release state an error naming it
+✔ citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status
+✔ citation-scan-oversized-file AC-3 state: a binary head file over the read buffer makes the release state an error naming it
+✔ citation-scan-oversized-file AC-4 state: a deleted path, the old name of a rename and a binary file under the buffer do not block
+✔ citation-scan-oversized-file AC-4 state: a changed gitlink does not block
+✔ citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the ADR line is refused
+✔ citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the bracket line is refused while its ADR has not landed, and numbered once it has
+✔ citation-scan-oversized-file AC-6 citation (guard): a wrapped citation the base holds whole, between two added lines, is not refused
+✔ citation-scan-oversized-file AC-7 citation: with diff.interHunkContext set, two added lines of different hunks are no wrapped citation
+✔ citation-scan-oversized-file AC-7 citation: with diff.suppressBlankEmpty set, a blank context line still separates ADR from a bracket
+✔ citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read
+✔ citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused
+✔ citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused
+✔ citation-scan-oversized-file AC-9 a noted change whose pull request head is not in local history keeps stop-merge-setup
+✔ citation-scan-oversized-file AC-1 row N4: a changed head file over the read buffer blocks the delivery naming it
+✔ citation-scan-oversized-file AC-5 contentTouched: a merge that changes the branch's lines is touched whatever diff.external, a textconv driver or color.diff say
+✔ citation-scan-oversized-file AC-5 contentTouched: a git diff of the comparison that fails answers touched
+✔ citation-scan-oversized-file AC-5 contentTouched: with diff.interHunkContext set, a merge between two of the branch's hunks is not touched
+✔ citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch's hunks is not touched
+suite: 5 files, 447 tests, 447 pass, 0 fail, 249.6s, concurrency 3

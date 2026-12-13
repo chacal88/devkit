@@ -2391,7 +2391,7 @@ export function releaseNoteHash(dir) {
 export function repoReader(root) {
   const run = (args) => spawnGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
   return {
-    file(rev, path) { const r = run(['show', `${rev}:${path}`]); return r.status === 0 ? r.stdout : null; },
+    file(rev, path) { const r = run(['show', `${rev}:${path}`]); return r.status === 0 && !r.error ? r.stdout : null; },
     dir(rev, path) {
       const r = run(['ls-tree', '--name-only', rev, `${path}/`]);
       return r.status === 0 ? r.stdout.split('\n').filter(Boolean).map((p) => p.slice(path.length + 1)) : [];

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import * as D from './deliver-check.mjs';
 import * as R from './release-merge.mjs';
 import * as C from './delivery-row.mjs';
+import { useGit } from './guard.mjs';
 import { git, put, commitAll, shipRepo, GIT_ENV } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -1662,6 +1663,18 @@ test('citation-scan-oversized-file AC-1 state: a changed head file over the read
   realGit(t);
   const s = stateOf(overBuffer('docs/spec.md'));
   assert.deepEqual([s.kind, s.why, s.error], ['error', 'release', unreadable('docs/spec.md')]);
+});
+
+// Invariant: a `git show` result that carries an error is no file text, whatever its status; layer: `repoReader.file`; suite: this file.
+// The runner is injected, so the case is the same on every platform: over `maxBuffer`, git can answer status 0 with `ENOBUFS`.
+test('citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status', () => {
+  const read = (result) => {
+    const restore = useGit({ spawnSync: () => result });
+    try { return D.repoReader(here).file('HEAD', 'docs/spec.md'); } finally { restore(); }
+  };
+  const error = Object.assign(new Error('spawnSync git ENOBUFS'), { code: 'ENOBUFS' });
+  assert.equal(read({ status: 0, error, stdout: 'Keep.\n' }), null, 'status 0 with ENOBUFS is no text');
+  assert.equal(read({ status: 0, stdout: 'Keep.\n' }), 'Keep.\n', 'status 0 with no error is the text');
 });
 
 // Invariant: a binary head file over the read buffer is as unreadable as a text one, since the scan cannot see its NUL byte; layer:

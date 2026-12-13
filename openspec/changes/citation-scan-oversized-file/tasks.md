@@ -326,14 +326,14 @@ The criteria and their variants:
 - [x] 1.9 Conductor: the mutations M1 to M6 of H-5. The implementer applies and puts back each edit, and the
   session runs the named file. Check: each named test is red under its mutation, and green again with the
   `sha256sum` back to its recorded value. The extracted lines go to `proof/mutations.txt`.
-- [ ] 1.13 T22, red first: the test in `release-note.test.mjs`, then, under the slot, that file alone. Check: T22 is
+- [x] 1.13 T22, red first: the test in `release-note.test.mjs`, then, under the slot, that file alone. Check: T22 is
   red on the reader as it is and every other test of the file is green. The extracted lines go to
   `proof/reader-red-before.txt`. (AC-1, AC-3)
-- [ ] 1.14 The one line of `repoReader.file` (H-1). Check:
+- [x] 1.14 The one line of `repoReader.file` (H-1). Check:
   `grep -c -F 'r.status === 0 && !r.error ? r.stdout : null' plugins/openspec/hooks/deliver-check.mjs` prints 1, and,
   under the slot, the command of task 1.8 exits 0. The extracted lines go to `proof/reader-real-git.txt`, and the
   run of the same five files on the fake git to `proof/reader-green.txt`. (AC-1 to AC-3)
-- [ ] 1.15 Conductor: the mutation M11 of H-5, by the rule of task 1.9. The extracted lines go to
+- [x] 1.15 Conductor: the mutation M11 of H-5, by the rule of task 1.9. The extracted lines go to
   `proof/reader-mutation.txt`. (AC-1, AC-3)
 - [ ] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
   under the slot after the last merge of the base. The 72 files of H-3 are selected unless a merge moved the map.
