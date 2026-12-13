@@ -821,6 +821,46 @@ test('conductor AC-14 request: a missing heading is refused naming it, and a gat
   assert.deepEqual([run.ownerWaits.a, run.holds.a.kind, run.holds.a.params], [undefined, 'delegated', { gate: 'approval', quote: 'approve plans', line: 2, who: 'Kaue', request: '1-approval' }]);
 });
 
+test('owner-line-by-hand AC-1 request: a by-hand request on the line helper-next left exits 0, writes requests/1-by-hand.md and names it on the owner line', () => {
+  const root = claimedChange();
+  const seeded = lineOf({ gate: 'by-hand' });
+  patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { a: seeded } }));
+  const r = requestOf(root, 'by-hand', draftOf(REQUEST()));
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(jsonOf(r.stdout), { version: 1, change: 'a', gate: 'by-hand', request: '1-by-hand', delegated: false });
+  const file = join(root, 'openspec', 'changes', 'a', 'requests', '1-by-hand.md');
+  assert.match(readFileSync(file, 'utf8'), /^<!-- devkit-request gate=by-hand at=\S+ -->\n# Request 1: which cache\?/);
+  const run = fileOf(root);
+  const line = run.ownerWaits.a;
+  assert.deepEqual([line.gate, line.request, line.questions, line.at], ['by-hand', '1-by-hand', ['Redis or memory?', 'Keep it for how long?'], seeded.at]);
+  assert.deepEqual([run.holds.a.kind, run.claims.a], ['owner', undefined]);
+});
+
+test('owner-line-by-hand AC-3 request: dispute, stage, by-hand, pause and draft stay lines for the owner when the standing answers list each under Delegations', () => {
+  const gates = ['dispute', 'stage', 'by-hand', 'pause', 'draft'];
+  const standing = `## Delegations\n${gates.map((g) => `- ${g}: delegated to Kaue: "settle ${g}"`).join('\n')}\n`;
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': standing } });
+  gates.forEach((gate, i) => {
+    const request = `${i + 1}-${gate}`;
+    const r = requestOf(root, gate, draftOf(REQUEST()));
+    assert.equal(r.code, 0, `${gate}: ${r.stdout}`);
+    assert.deepEqual(jsonOf(r.stdout), { version: 1, change: 'a', gate, request, delegated: false });
+    const run = fileOf(root);
+    assert.deepEqual([run.ownerWaits.a?.gate, run.ownerWaits.a?.request, run.holds.a.kind], [gate, request, 'owner'], gate);
+  });
+});
+
+test('owner-line-by-hand AC-4 request: train exits 3 naming every gate a request accepts, and writes no request and no line', () => {
+  const root = claimedChange();
+  const r = requestOf(root, 'train', draftOf(REQUEST()));
+  assert.equal(r.code, 3, r.stdout);
+  assert.ok(r.stdout.includes('unknown-gate: train is not a gate id (grill, mockup, approval, retro, review-round, pr-decision, merge, decision, budget, task-left, dispute, stage, by-hand, pause, draft)'), r.stdout);
+  assert.equal(existsSync(join(root, 'openspec', 'changes', 'a', 'requests')), false);
+  const run = fileOf(root);
+  assert.equal(run.ownerWaits?.a, undefined);
+  assert.ok(run.claims.a);
+});
+
 test('conductor AC-14 answer: writes the answer file once, cuts an approval\'s words at 200 characters and refuses a second answer', () => {
   const root = claimedChange();
   requestOf(root, 'approval', draftOf(REQUEST(['## Summary', 'One line.'])));
