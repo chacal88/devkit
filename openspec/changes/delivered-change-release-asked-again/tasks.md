@@ -490,17 +490,17 @@ first review round.
     accepts the record and writes `- Approved by: the owner`.
 
   Check: `proof/real-runs.md` holds R11 to R14. (AC-7)
-- [ ] 5.5 Conductor: ask the coordinator for a pause of merges to main. Fetch and merge `origin/main`
+- [x] 5.5 Conductor: ask the coordinator for a pause of merges to main. Fetch and merge `origin/main`
   into the branch, keeping both sides of a joined condition, and run each touched test file alone. When
   the merge moves a file or a helper this plan names, edit `proposal.md` and `tasks.md` in the same
   commit, and send the new plan digest with the merge report. Check: `git merge-base --is-ancestor origin/main HEAD`
   exits 0 after the merge commit. (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
-- [ ] 5.6 Conductor: `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0, its own
+- [x] 5.6 Conductor: `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0, its own
   `evidence.md` row. (AC-5)
-- [ ] 5.7 Conductor: `python3 scripts/gen-catalog.py --check` exits 0, its own `evidence.md` row.
+- [x] 5.7 Conductor: `python3 scripts/gen-catalog.py --check` exits 0, its own `evidence.md` row.
   (AC-2, AC-3, AC-6, AC-7)
-- [ ] 5.8 Conductor: `python3 scripts/check.py` exits 0, its own `evidence.md` row, run after every file
+- [x] 5.8 Conductor: `python3 scripts/check.py` exits 0, its own `evidence.md` row, run after every file
   this change writes, verdict files included. (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
-- [ ] 5.9 Conductor: `openspec validate delivered-change-release-asked-again --type change --strict` exits 0.
+- [x] 5.9 Conductor: `openspec validate delivered-change-release-asked-again --type change --strict` exits 0.
   (AC-1, AC-7)
-- [ ] 5.19 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --concurrency=3` (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
+- [x] 5.19 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --concurrency=3` (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
