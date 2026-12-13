@@ -39,7 +39,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
-import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
+import { readStandingAnswers, delegationOf, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
@@ -1793,6 +1793,11 @@ function itemTurnCmd(args, ctx) {
   if (liveClaim(claim, at) && !mine) return print(run, { wait: 'claimed' });
   const hold = run.holds[id];
   if (hold && !mine && !holdReady(id, hold, run, { ...localFacts(start, run, ctx.env), load, limit }, at)) return print(run, { wait: 'held', hold: hold.kind, reply: say('roadmap-session-paused', { id }) });
+  // A line whose change is here and cannot be read is not claimed; a session that holds its live claim goes on with it.
+  if (!mine && localFacts(start, run, ctx.env).open.has(id)) {
+    const { error } = readAction(start, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh });
+    if (error !== undefined) return print(run, { wait: 'unreadable', reply: say('roadmap-blocked', { id, why: 'unreadable', error }) });
+  }
   let taken = false;
   let current = run;
   updateRun(file, (cur) => {
@@ -1871,7 +1876,17 @@ function conductCmd(args, ctx) {
   const finish = (end = null) => ({ code: 0, stdout: `${runLineOf(roadmap, readRun(file))}${json({ version: 1, actions, lines, end })}`, stderr: '' });
   if (!isConducted(readRun(file))) return finish();
   const archived = new Set([...archivedOnDefault(start, { env: ctx.env, gh: ctx.gh })]);
-  const factsOf = (run) => { const f = localFacts(start, run, ctx.env); for (const id of archived) f.archived.add(id); return { ...f, load, limit }; };
+  // An open line that cannot be read gets no order and no wake-up. Its error, read once per call, is kept to be said at the end.
+  const unreadable = new Map();
+  const readErrorOf = (id) => {
+    if (!unreadable.has(id)) unreadable.set(id, readAction(start, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh }).error);
+    return unreadable.get(id);
+  };
+  const factsOf = (run) => {
+    const f = localFacts(start, run, ctx.env);
+    for (const id of archived) f.archived.add(id);
+    return { ...f, load, limit, readError: (id) => (f.open.has(id) ? readErrorOf(id) : undefined) };
+  };
   // Each change's action is read once per call, for the sweep and for the titles; null when the change cannot be read.
   const read = new Map();
   const actionOf = (id) => {
@@ -1969,6 +1984,7 @@ function conductCmd(args, ctx) {
     const [held] = orderReady(run, withWaiting({ ...factsOf(run), load: 0 }), at);
     if (held !== undefined) lines.push(`▸ ${say('roadmap-held', { id: held, load, limit })}`);
   }
+  for (const [id, error] of unreadable) if (typeof error === 'string') lines.push(say('roadmap-blocked', { id, why: 'unreadable', error }));
   return finish();
 }
 
@@ -2031,7 +2047,7 @@ export function helperEnd(run, id, action, { now, standing }) {
     if (state === 'waiting-for-owner') {
       if (why === OWNER_STEP.boarded) { hold('boarded'); return action; }
       const gate = safeGate(action);
-      const delegation = standing?.delegations?.[gate];
+      const delegation = delegationOf(standing, gate);
       if (delegation) {
         hold('delegated', { params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who } });
         return { ...action, delegated: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who } };
@@ -2311,7 +2327,7 @@ function requestCmd(args, ctx) {
   const parsed = parseRequest(readFileSync(written.file, 'utf8'));
   const slug = `${written.n}-${gate}`;
   const now = new Date().toISOString();
-  const delegation = readStandingAnswers(mainRoot(start)).delegations[gate];
+  const delegation = delegationOf(readStandingAnswers(mainRoot(start)), gate);
   let title = null;
   updateRun(runFileOfChange(start, id), (run) => {
     if (delegation) {

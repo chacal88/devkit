@@ -7,6 +7,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { readStandingAnswers } from './standing-answers.mjs';
+// The names added later are read through the module, so a missing one fails its own test only.
+import * as STANDING from './standing-answers.mjs';
 
 function projectWith(text) {
   const root = tmpFolder('devkit-standing-');
@@ -95,4 +97,17 @@ test('standing AC-8 a delegation under Answers is no delegation, and an answer u
 test('standing AC-8 two delegations of one gate: the first one stands', () => {
   const root = projectWith('## Delegations\n- merge: delegated to a: "first"\n- merge: delegated to b: "second"\n');
   assert.deepEqual(readStandingAnswers(root).delegations, { merge: { line: 2, who: 'a', quote: 'first' } });
+});
+
+// Invariant (AC-4): the gate `dispute` is answered by the `review-round` delegation, any other gate by its own name. Layer: `delegationOf`. Suite: standing-answers.
+test('dispute-delegation AC-4 delegationOf reads the review-round delegation for the gate dispute, any other gate by its own name, and null when none', () => {
+  const of = (text) => readStandingAnswers(projectWith(`## Delegations\n${text}`));
+  const both = of('- review-round: delegated to a: "round"\n- approval: delegated to b: "plan"\n');
+  const round = { line: 2, who: 'a', quote: 'round' };
+  assert.deepEqual(STANDING.delegationOf(both, 'dispute'), round);
+  assert.deepEqual(STANDING.delegationOf(both, 'approval'), { line: 3, who: 'b', quote: 'plan' });
+  assert.deepEqual(STANDING.delegationOf(both, 'review-round'), round);
+  assert.equal(STANDING.delegationOf(of('- approval: delegated to b: "plan"\n'), 'dispute'), null);
+  assert.equal(STANDING.delegationOf(of('- pr-decision: delegated to c: "pr"\n'), 'decision'), null, 'pr-decision against decision is out of scope');
+  assert.equal(STANDING.delegationOf(undefined, 'dispute'), null);
 });

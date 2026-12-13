@@ -23,6 +23,7 @@ import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures
 import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
 import { promptOf, rootOfPrompt } from './tick-gate.mjs';
 import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
+import { readAnswer } from './request-file.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -859,6 +860,64 @@ test('owner-line-by-hand AC-4 request: train exits 3 naming every gate a request
   const run = fileOf(root);
   assert.equal(run.ownerWaits?.a, undefined);
   assert.ok(run.claims.a);
+});
+
+// The review dispute's gate is answered by the `review-round` delegation of the standing answers.
+const disputeEnd = () => decided(rowOf('stop-review-deadlock', { reviewers: ['code-quality-reviewer'] }));
+const ROUND_DELEGATION = '## Delegations\n- review-round: delegated to Kaue: "one more round at a deadlock"\n';
+const APPROVAL_DELEGATION = '## Delegations\n- approval: delegated to Kaue: "approve plans"\n';
+
+// Invariant (AC-4): a delegated dispute is the delegated hold, never an owner line. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 helperEnd: a review dispute with a review-round delegation is the delegated hold of gate dispute and no owner line', () => {
+  const standing = { answers: [], delegations: { 'review-round': { line: 2, who: 'Kaue', quote: 'q' } } };
+  const { run: r, printed } = endOf(disputeEnd(), { standing });
+  assert.deepEqual(r.holds.a, { kind: 'delegated', at: AT, recheckAt: null, params: { gate: 'dispute', quote: 'q', line: 2, who: 'Kaue' } });
+  assert.equal(r.ownerWaits.a, undefined);
+  assert.equal(printed.delegated?.gate, 'dispute');
+  assert.equal(r.claims.a, undefined);
+});
+
+// Invariant (AC-4): without a review-round delegation the dispute stays the owner's line. Layer: `helperEnd`. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 helperEnd: a review dispute with no review-round delegation is the owner\'s line of gate dispute, as before', () => {
+  const approvalOnly = { answers: [], delegations: { approval: { line: 2, who: 'Kaue', quote: 'approve plans' } } };
+  for (const standing of [noStanding, approvalOnly]) {
+    const { run: r, printed } = endOf(disputeEnd(), { standing });
+    assert.equal(r.ownerWaits.a.gate, 'dispute');
+    assert.equal(r.holds.a.kind, 'owner');
+    assert.equal(printed.gate, 'dispute');
+  }
+});
+
+// Invariant (AC-4): a delegated dispute request keeps the delegated hold and writes no owner line. Layer: `requestCmd`. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, names the request and writes no owner line', () => {
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': ROUND_DELEGATION } });
+  const r = requestOf(root, 'dispute', draftOf(REQUEST()));
+  assert.equal(r.code, 0, r.stdout);
+  const out = jsonOf(r.stdout);
+  assert.deepEqual([out.delegated, out.request], [true, '1-dispute']);
+  const run = fileOf(root);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params], ['delegated', { gate: 'dispute', quote: 'one more round at a deadlock', line: 2, who: 'Kaue', request: '1-dispute' }]);
+  assert.deepEqual([run.ownerWaits.a, run.claims.a], [undefined, undefined]);
+
+  const other = claimedChange({ files: { 'openspec/standing-answers.md': APPROVAL_DELEGATION } });
+  assert.equal(jsonOf(requestOf(other, 'dispute', draftOf(REQUEST())).stdout).delegated, false);
+  assert.deepEqual([fileOf(other).holds.a.kind, fileOf(other).ownerWaits.a.gate], ['owner', 'dispute']);
+});
+
+// Invariant (AC-4): the delegated dispute is recorded like any delegated gate, and the tick's record clears its hold. Layer: `recordDelegatedCmd`, `tickRecordedCmd`. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes the request\'s answer, and tick-recorded clears the hold', () => {
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': ROUND_DELEGATION } });
+  requestOf(root, 'dispute', draftOf(REQUEST()));
+  const words = 'delegated to Kaue in openspec/standing-answers.md:2: "one more round at a deadlock"';
+  const r = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'dispute', ...FLAGS]);
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual([jsonOf(r.stdout).words, jsonOf(r.stdout).request], [words, 1]);
+  const answer = readAnswer({ change: join(root, 'openspec', 'changes', 'a'), n: 1 });
+  assert.deepEqual([answer?.by, answer?.words], ['delegated', words]);
+  const t = cmd(root, ['tick-recorded', '--change', 'a', '--gate', 'dispute', ...FLAGS]);
+  assert.equal(t.code, 0, t.stdout);
+  assert.equal(jsonOf(t.stdout).cleared, true);
+  assert.equal(fileOf(root).holds.a, undefined);
 });
 
 test('conductor AC-14 answer: writes the answer file once, cuts an approval\'s words at 200 characters and refuses a second answer', () => {

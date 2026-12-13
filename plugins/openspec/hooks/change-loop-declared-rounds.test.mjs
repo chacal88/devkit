@@ -272,3 +272,14 @@ test('coordinator-loop-fixes AC-7 T44 the skills name declare review-round from 
   assert.match(args, /\blimit\b/, 'review-change\'s args name limit');
   assert.match(review, /Consensus: PASS \| FAIL \(round N\/<limit>\)/);
 });
+
+// Invariant (AC-4): both skills say a delegated review round is recorded by the run's session in its sweep, never in the drive that reached the deadlock. Layer: the skills' text. Suite: change-loop-declared-rounds.
+test('dispute-delegation AC-4 the skills: the stop-review-deadlock row and the Owner gates record a delegated review round in a conducted run\'s sweep, never in the drive that reached it', () => {
+  const ship = readFileSync(join(REPO_ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n');
+  const row = ship.find((l) => l.startsWith('| `stop-review-deadlock` |'));
+  const gates = section(skillText(), '## Owner gates', '## Waiting on GitHub');
+  const exception = 'The one exception is a conducted roadmap run whose standing answers delegate `review-round`';
+  const never = 'never in the drive that reached the deadlock';
+  for (const phrase of [exception, 'after its `record-delegated` action of the gate `dispute`', never, 'delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"']) assert.ok(row.includes(phrase), `the row: ${phrase}`);
+  for (const phrase of [exception, never, 'after the `record-delegated` action of the gate `dispute`']) assert.ok(gates.includes(phrase), `the Owner gates: ${phrase}`);
+});

@@ -42,6 +42,11 @@ export const TRAIN_LOCK_STALE_MS = 6 * 60 * 60 * 1000;
 // A wake-up recorded for a state is given again, by the run session's next `conduct`, once its record is this old or its time does not parse: it may have been recorded
 // and never sent. Nothing runs on a timer.
 export const WAKE_REDO_MS = 30 * 60 * 1000;
+// True when a record written at `recordedAt` may be written again at `at`: its time does not parse, or it is `WAKE_REDO_MS` old or more.
+function pastRedo(recordedAt, at) {
+  const then = Date.parse(recordedAt ?? '');
+  return !Number.isFinite(then) || at - then >= WAKE_REDO_MS;
+}
 
 export const DEFAULT_LIMIT = 80;
 export const DEFAULT_GATES = 2;
@@ -508,27 +513,36 @@ export function writeRun(file, change, { times, sleep, timeout } = {}) {
 export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessionOfItem(run, id) : null);
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
+// An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
+// `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called last, and such an id is left out and takes no place.
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (facts.trainFirst === true || run.stopping) return [];
   const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
-  let pending = Object.entries(run.orders).filter(([id, o]) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at)).length;
+  const counted = (id, o) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
+  let pending = Object.entries(run.orders).filter(([id, o]) => counted(id, o)).length;
   const out = [];
   for (const id of queueIds(run)) {
     if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
     const hold = run.holds[id];
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
-    if (sessionOfItem(run, id) === null || Object.hasOwn(run.orders, id)) continue;
+    const session = sessionOfItem(run, id);
+    if (session === null) continue;
+    const order = Object.hasOwn(run.orders, id) ? run.orders[id] : null;
+    if (order && !(order.claimedAt === null && order.session === session && pastRedo(order.at, at))) continue;
     if (facts.waiting?.has(id)) continue;
     if (!(facts.load < facts.limit || run.anyway.includes(id))) continue;
-    if (live + pending >= run.places) continue;
+    const own = order && counted(id, order) ? 1 : 0;
+    if (live + pending - own >= run.places) continue;
+    if (facts.readError?.(id) !== undefined) continue;
     out.push(id);
-    pending += 1;
+    pending += 1 - own;
   }
   return out;
 }
 
 // The ids that get a wake-up now (D-9): `[{ id, key }]`. A key already recorded is given again when its record is `WAKE_REDO_MS` old or more, or its `at` does not parse.
+// `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called only for an id that would be woken, which is then left out.
 export function wakeDue(run, facts, now = Date.now()) {
   const at = timeOf(now);
   const out = [];
@@ -541,8 +555,9 @@ export function wakeDue(run, facts, now = Date.now()) {
     if (order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
     const key = hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`;
     const wake = run.wakes[id];
-    const sentAt = Date.parse(wake?.at);
-    if (key !== wake?.key || !Number.isFinite(sentAt) || at - sentAt >= WAKE_REDO_MS) out.push({ id, key });
+    if (!(key !== wake?.key || pastRedo(wake?.at, at))) continue;
+    if (facts.readError?.(id) !== undefined) continue;
+    out.push({ id, key });
   }
   return out;
 }

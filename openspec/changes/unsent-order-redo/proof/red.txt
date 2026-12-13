@@ -1,0 +1,22 @@
+command: env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs <4 files> --test-name-pattern="^(sessions T-4[45] |dispute-delegation AC-4 )" --concurrency=3
+base: d44af8c9 plus the tests of task 1.1, product files as on origin/main
+✖ dispute-delegation AC-4 delegationOf reads the review-round delegation for the gate dispute, any other gate by its own name, and null when none
+✖ dispute-delegation AC-4 helperEnd: a review dispute with a review-round delegation is the delegated hold of gate dispute and no owner line
+✖ dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes the request's answer, and tick-recorded clears the hold
+✖ dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, names the request and writes no owner line
+✖ dispute-delegation AC-4 the skills: the stop-review-deadlock row and the Owner gates record a delegated review round in a conducted run's sweep, never in the drive that reached it
+✖ sessions T-44 order redo: an order given again meets every condition of a first order
+✖ sessions T-44 order redo: conduct gives the order again when its recorded time does not parse
+✖ sessions T-44 order redo: conduct gives the same order again 30 minutes or more after it, records its time, and a next call gives none
+✖ sessions T-44 order redo: orderReady counts an order time that does not parse as past the bound
+✖ sessions T-44 order redo: orderReady gives the unclaimed order to the current session again at 30 minutes and after
+✖ sessions T-44 order redo: the order's own entry takes no place from it, another pending order does
+✖ sessions T-45 unreadable line: conduct gives an open line it cannot read no order, says why and orders the next
+✖ sessions T-45 unreadable line: conduct gives an open line it cannot read no wake-up and leaves its wakes entry
+✖ sessions T-45 unreadable line: conduct stops with exit 3 and records no order on another error of a line it reads
+✖ sessions T-45 unreadable line: item-turn of an open line it cannot read waits, says why and writes nothing
+✖ sessions T-45 unreadable line: orderReady leaves an id its read gives an error for, takes no place for it and orders the next
+✖ sessions T-45 unreadable line: orderReady reads only an id that passed every other check, the place count included
+✖ sessions T-45 unreadable line: wakeDue gives no wake to an id its read gives an error for, and reads only an id whose wake is due
+suite: 4 files, 27 tests, 9 pass, 18 fail, 2.8s, concurrency 3
+exit 1

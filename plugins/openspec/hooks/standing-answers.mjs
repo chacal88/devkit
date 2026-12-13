@@ -9,6 +9,10 @@ import { join } from 'node:path';
 // The gate ids of the owner's lines (D-2 `ownerWaits[id].gate`): the only gates a delegation may name.
 export const GATE_IDS = ['grill', 'mockup', 'approval', 'retro', 'review-round', 'pr-decision', 'merge', 'decision', 'budget', 'task-left'];
 
+// The review dispute's gate is answered by the `review-round` delegation; any other gate by its own name. `pr-decision` against `decision` is out of scope.
+const DELEGATION_OF_GATE = { dispute: 'review-round' };
+export const delegationOf = (standing, gate) => standing?.delegations?.[DELEGATION_OF_GATE[gate] ?? gate] ?? null;
+
 const ANSWER = /^-\s+([^:]+?)\s*:\s*(\S.*?)\s*$/;
 const DELEGATION = /^-\s+([\w-]+)\s*:\s+delegated to\s+(\S.*?)\s*:\s+"([^"]+)"\s*$/;
 

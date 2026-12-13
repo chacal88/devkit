@@ -10,9 +10,9 @@ import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFil
 import { runCommand, updateRun } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { gate } from './tick-gate.mjs';
-import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
-import { isRoadmapName } from './guard.mjs';
+import { isRoadmapName, FlowUsageError } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { emptyRun, readRun, runFilePath, runLockPath, endRun, localFacts } from './run-file.mjs';
@@ -23,7 +23,7 @@ const wakeDue = (run, facts, now) => RUN_FILE.wakeDue(run, facts, now);
 const giveTitle = (run, id, session, title, now) => RUN_FILE.giveTitle(run, id, session, title, now);
 const renamesDue = (run, titleOf, now) => RUN_FILE.renamesDue(run, titleOf, now);
 import * as changeLoopModule from './change-loop.mjs';
-import { OUTLIVES, MESSAGES, render, modelsOf, HOOKS_DIR, runFactsOf } from './change-loop.mjs';
+import { OUTLIVES, MESSAGES, render, modelsOf, HOOKS_DIR, runFactsOf, LoopUsageError } from './change-loop.mjs';
 import { main as changeLoopMain } from './change-loop.mjs';
 import { helperNextOf } from './roadmap-loop-fixtures.mjs';
 import * as ROADMAP_LOOP from './roadmap-loop.mjs';
@@ -472,7 +472,7 @@ test('sessions T-29 run --recorded: needs no --session, and --live or --live-unk
 
 // ---------------------------------------------------------------- the item's turn (D-5)
 
-const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default' } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS]);
+const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default', openspec } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS], { openspec });
 const turnOf = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
 const ORDER = (over = {}) => ({ at: new Date().toISOString(), session: 'local_a', claimedAt: null, ...over });
 const fresh = (session = 'other') => ({ session, at: new Date().toISOString(), heartbeat: new Date().toISOString() });
@@ -481,6 +481,8 @@ const ordered = (extra = {}, lines = ['[ ] a']) => {
   putRun(root, { queue: ['a'], items: { a: ITEM() }, orders: { a: ORDER() }, ...extra });
   return root;
 };
+
+const UNREAD = 'injected read failure';
 
 // Invariant (AC-2): a session that is not the recorded one does nothing. Layer: `itemTurnCmd`. Suite: this file.
 test('sessions T-11 item-turn: another marker, or no item, is replaced and the run file is byte-equal', () => {
@@ -586,6 +588,38 @@ test('sessions T-16 item-turn: a stopping run gives stopping and no claim; a sto
   assert.equal(rawOf(root), before);
   putRun(root, { queue: ['a'], stopping: true, items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh('local_a') } });
   assert.equal(turnOf(itemTurn(root, 'a')).claim.change, 'a');
+});
+
+// Invariant (AC-3): a session whose line cannot be read waits, says why and writes nothing. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-45 unreadable line: item-turn of an open line it cannot read waits, says why and writes nothing', () => {
+  for (const Failure of [LoopUsageError, FlowUsageError]) {
+    const root = ordered();
+    addOpen(root, 'a');
+    const before = rawOf(root);
+    const out = turnOf(itemTurn(root, 'a', { openspec: openspecFailingFor(root, 'a', new Failure(UNREAD)) }));
+    assert.deepEqual([out.wait, out.reply, out.claim], ['unreadable', render('en', 'roadmap-blocked', { id: 'a', why: 'unreadable', error: UNREAD }), undefined], Failure.name);
+    assert.equal(rawOf(root), before, Failure.name);
+  }
+});
+
+// Invariant (AC-3): a readable open line is claimed as before. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-45 unreadable line: item-turn of an open line it can read gives the claim', () => {
+  const root = ordered();
+  addOpen(root, 'a');
+  assert.equal(turnOf(itemTurn(root, 'a')).claim.change, 'a');
+});
+
+// Invariant (AC-3): a session holding the item's live claim goes on with it, whatever the read says. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-45 unreadable line: item-turn of a session holding its own live claim goes on without reading the line', () => {
+  const root = ordered({ claims: { a: fresh('local_a') } });
+  addOpen(root, 'a');
+  assert.equal(turnOf(itemTurn(root, 'a', { openspec: openspecFailingFor(root, 'a', new LoopUsageError(UNREAD)) })).claim.change, 'a');
+});
+
+// Invariant (AC-3): a change that is not open yet is never read. Layer: `itemTurnCmd`. Suite: this file.
+test('sessions T-45 unreadable line: item-turn of a line whose change is not open gives the claim without reading it', () => {
+  const root = ordered();
+  assert.equal(turnOf(itemTurn(root, 'a', { openspec: openspecFailingFor(root, 'a', new LoopUsageError(UNREAD)) })).claim.change, 'a');
 });
 
 // ---------------------------------------------------------------- orderReady and wakeDue (D-8, D-9)
@@ -775,9 +809,106 @@ test('sessions T-43 wake bound: WAKE_REDO_MS is thirty minutes', () => {
   assert.equal(RUN_FILE.WAKE_REDO_MS, 30 * 60_000);
 });
 
+// The order given again (AC-1): an order no session took up is given again once it is `BOUND` old. `UNTAKEN` is that order of `a`.
+const UNTAKEN = (at, over = {}) => ({ a: { at, session: 'local_a', claimedAt: null, ...over } });
+
+// Invariant (AC-1): under 30 minutes an order is not given again. Layer: `orderReady`. Suite: this file.
+test('sessions T-44 order redo: orderReady gives no order again under 30 minutes', () => {
+  for (const at of [new Date(NOW - BOUND + 1000).toISOString(), minutes(-1)]) assert.deepEqual(READY(runWith({ orders: UNTAKEN(at) })), [], at);
+});
+
+// Invariant (AC-1): at and past 30 minutes an unclaimed order to the current session is given again. Layer: `orderReady`. Suite: this file.
+test('sessions T-44 order redo: orderReady gives the unclaimed order to the current session again at 30 minutes and after', () => {
+  for (const at of [new Date(NOW - BOUND).toISOString(), minutes(-90)]) assert.deepEqual(READY(runWith({ orders: UNTAKEN(at) })), ['a'], at);
+});
+
+// Invariant (AC-1): an order time that cannot be read counts as past the bound. Layer: `orderReady`. Suite: this file.
+test('sessions T-44 order redo: orderReady counts an order time that does not parse as past the bound', () => {
+  for (const at of ['not-a-time', '']) assert.deepEqual(READY(runWith({ orders: UNTAKEN(at) })), ['a'], JSON.stringify(at));
+});
+
+// Invariant (AC-1): an order a session took up is never given again. Layer: `orderReady`. Suite: this file.
+test('sessions T-44 order redo: orderReady gives no order again once a session took it up', () => {
+  assert.deepEqual(READY(runWith({ orders: UNTAKEN(minutes(-90), { claimedAt: minutes(-80) }) })), []);
+});
+
+// Invariant (AC-1): an order to an earlier session is not given again; `wakeDue` wakes that item. Layer: `orderReady`, `wakeDue`. Suite: this file.
+test('sessions T-44 order redo: orderReady gives no order again to an item whose order went to an earlier session, which wakeDue still wakes', () => {
+  const run = runWith({ orders: UNTAKEN(minutes(-90), { session: 'local_old' }) });
+  assert.deepEqual(READY(run), []);
+  assert.deepEqual(WOKEN(run), [{ id: 'a', key: 'local_a|free@null' }]);
+});
+
+// Invariant (AC-1): the order given again does not take a place from itself; every other pending order still does. Layer: `orderReady`. Suite: this file.
+test('sessions T-44 order redo: the order\'s own entry takes no place from it, another pending order does', () => {
+  const items = { a: ITEM(), b: ITEM({ session: 'local_b' }) };
+  const late = minutes(-40);
+  const b = (at) => ({ b: { at, session: 'local_b', claimedAt: null } });
+  assert.deepEqual(READY(runWith({ places: 1, orders: UNTAKEN(late) })), ['a'], 'its own entry alone, one place');
+  const two = (places, atOfB) => READY(runWith({ queue: ['a', 'b'], items, places, orders: { ...UNTAKEN(late), ...b(atOfB) } }));
+  assert.deepEqual(two(1, minutes(-1)), [], 'b\'s pending order fills the one place');
+  assert.deepEqual(two(2, minutes(-1)), ['a'], 'a second place');
+  assert.deepEqual(two(2, late), ['a', 'b'], 'each entry is left out of its own count only');
+});
+
+// Invariant (AC-1): the order given again meets every condition of a first order. Layer: `orderReady`. Suite: this file.
+test('sessions T-44 order redo: an order given again meets every condition of a first order', () => {
+  const variants = [
+    ['load at the limit', {}, { load: 80, limit: 80 }],
+    ['waiting', {}, { waiting: new Set(['a']) }],
+    ['a github hold not due', { holds: { a: hold('github', { recheckAt: minutes(30) }) } }],
+    ['a blocked hold', { holds: { a: hold('blocked') } }],
+    ['stopping', { stopping: true }],
+    ['the train first', {}, { trainFirst: true }],
+    ['archived', {}, { archived: new Set(['a']) }],
+    ['a live claim', { claims: { a: LIVE } }],
+    ['a lost session', { items: { a: ITEM({ lost: minutes(-1) }) } }],
+  ];
+  for (const [name, over, facts = {}] of variants) assert.deepEqual(READY(runWith({ orders: UNTAKEN(minutes(-40)), ...over }), factsWith(facts)), [], name);
+  assert.deepEqual(READY(runWith({ orders: UNTAKEN(minutes(-40)), anyway: ['a'] }), factsWith({ load: 200 })), ['a'], 'start anyway');
+});
+
+// Invariant (AC-2): a line that cannot be read gets no order and takes no place. Layer: `orderReady`. Suite: this file.
+test('sessions T-45 unreadable line: orderReady leaves an id its read gives an error for, takes no place for it and orders the next', () => {
+  const run = runWith({ queue: ['x', 'a'], places: 1, items: { x: ITEM({ session: 'local_x' }), a: ITEM() } });
+  assert.deepEqual(READY(run, factsWith({ readError: (id) => (id === 'x' ? UNREAD : undefined) })), ['a']);
+  assert.deepEqual(READY(run, factsWith({ readError: () => undefined })), ['x']);
+});
+
+// Invariant (AC-2): only a candidate that passed every other check is read. Layer: `orderReady`. Suite: this file.
+test('sessions T-45 unreadable line: orderReady reads only an id that passed every other check, the place count included', () => {
+  const read = [];
+  const readError = (id) => { read.push(id); return undefined; };
+  assert.deepEqual(READY(runWith(), factsWith({ readError })), ['a']);
+  assert.deepEqual(read, ['a'], 'the ready item is read once');
+  const variants = [
+    ['archived', {}, { archived: new Set(['a']) }],
+    ['a hold not ready', { holds: { a: hold('github', { recheckAt: minutes(30) }) } }],
+    ['no session', { items: { a: ITEM({ session: null }) } }],
+    ['ordered a minute ago', { orders: UNTAKEN(minutes(-1)) }],
+    ['held by the load', {}, { load: 80, limit: 80 }],
+    ['the place is full', { places: 1, claims: { b: LIVE } }],
+  ];
+  for (const [name, over, facts = {}] of variants) {
+    read.length = 0;
+    assert.deepEqual(READY(runWith(over), factsWith({ ...facts, readError })), [], name);
+    assert.deepEqual(read, [], name);
+  }
+});
+
+// Invariant (AC-2): a line that cannot be read gets no wake-up, and only a due wake reads. Layer: `wakeDue`. Suite: this file.
+test('sessions T-45 unreadable line: wakeDue gives no wake to an id its read gives an error for, and reads only an id whose wake is due', () => {
+  const key = `local_a|free@${minutes(-20)}`;
+  assert.deepEqual(WOKEN(ordRun(), factsWith({ readError: () => UNREAD })), []);
+  assert.deepEqual(WOKEN(ordRun(), factsWith({ readError: () => undefined })), [{ id: 'a', key }]);
+  const read = [];
+  assert.deepEqual(WOKEN(ordRun({ wakes: { a: { at: minutes(-1), key } } }), factsWith({ readError: (id) => { read.push(id); return undefined; } })), []);
+  assert.deepEqual(read, []);
+});
+
 // ---------------------------------------------------------------- conduct, lost and the shared sweep (D-6, D-7)
 
-const conduct = (root, { session = 'S1', roadmap = 'default', load } = {}) => cmd(root, ['conduct', '--roadmap', roadmap, '--session', session, ...FLAGS], load === undefined ? {} : { load });
+const conduct = (root, { session = 'S1', roadmap = 'default', load, openspec } = {}) => cmd(root, ['conduct', '--roadmap', roadmap, '--session', session, ...FLAGS], { load, openspec });
 const conducted = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
 const tick = (root, session = 'T1') => cmd(root, ['tick', '--session', session, ...FLAGS]);
 const sessionOf = (id) => `local_${id}`;
@@ -1034,6 +1165,80 @@ test('sessions T-43 wake bound: conduct prints no wake for an item with a live c
   assert.deepEqual(check('no order', { over: { orders: {} } }).actions, [['order', 'a']], 'no order');
   assert.deepEqual(check('a lost session', { over: { items: { a: ITEM({ session: 'local_a', lost: ago(5) }) } } }).actions, [], 'a lost session');
   assert.deepEqual(check('archived', { ids: ['a', 'b'], arrange: (root) => archive(root, 'a') }).actions, [['order', 'b']], 'archived');
+});
+
+// Invariant (AC-1): `conduct` gives an order no session took up again after 30 minutes, once, in the same record. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-44 order redo: conduct gives the same order again 30 minutes or more after it, records its time, and a next call gives none', () => {
+  const at = ago(31);
+  const root = itemsRoot(['a'], { orders: { a: ORDER({ at }) } });
+  assert.deepEqual(conducted(conduct(root)).actions, [{ kind: 'order', change: 'a', to: 'local_a', message: messageOf('a'), summary: 'devkit: a may go on' }]);
+  const { orders } = fileOf(root);
+  assert.deepEqual(Object.keys(orders), ['a'], 'one record for the item');
+  assert.deepEqual([orders.a.session, orders.a.claimedAt], ['local_a', null]);
+  assert.ok(Date.parse(orders.a.at) > Date.parse(at), orders.a.at);
+  assert.ok(Math.abs(Date.now() - Date.parse(orders.a.at)) < 60_000, orders.a.at);
+  assert.deepEqual(conducted(conduct(root)).actions, [], 'a next call gives none');
+  assert.deepEqual(fileOf(root).orders.a, orders.a);
+});
+
+// Invariant (AC-1): under 30 minutes `conduct` gives no order and leaves the record. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-44 order redo: conduct gives no order again under 30 minutes and leaves orders.a as it was', () => {
+  const record = ORDER({ at: ago(29) });
+  const root = itemsRoot(['a'], { orders: { a: record } });
+  assert.deepEqual(conducted(conduct(root)).actions, []);
+  assert.deepEqual(fileOf(root).orders.a, record);
+});
+
+// Invariant (AC-1): an order time that cannot be read counts as past the bound through `conduct`. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-44 order redo: conduct gives the order again when its recorded time does not parse', () => {
+  const root = itemsRoot(['a'], { orders: { a: ORDER({ at: 'not-a-time' }) } });
+  assert.deepEqual(conducted(conduct(root)).actions.map((a) => [a.kind, a.change]), [['order', 'a']]);
+});
+
+// The order and wake actions of a `conduct` call; a rename is not compared.
+const sentBy = (actions) => actions.filter((a) => a.kind === 'order' || a.kind === 'wake').map((a) => [a.kind, a.change]);
+const unreadLine = (id) => render('en', 'roadmap-blocked', { id, why: 'unreadable', error: UNREAD });
+
+// Invariant (AC-2): an open line that cannot be read gets no order and no place, says why, and the next line is ordered. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-45 unreadable line: conduct gives an open line it cannot read no order, says why and orders the next', () => {
+  for (const Failure of [LoopUsageError, FlowUsageError]) {
+    const root = itemsRoot(['x', 'a'], { places: 1 });
+    addOpen(root, 'x');
+    addOpen(root, 'a');
+    const openspec = openspecFailingFor(root, 'x', new Failure(UNREAD));
+    const r = conducted(conduct(root, { openspec }));
+    assert.ok(openspec.calls > 0, Failure.name);
+    assert.deepEqual(sentBy(r.actions), [['order', 'a']], Failure.name);
+    assert.deepEqual(r.lines, [unreadLine('x')], Failure.name);
+    assert.equal(fileOf(root).orders.x, undefined, Failure.name);
+  }
+});
+
+// Invariant (AC-2): an open line that cannot be read gets no wake-up and no wake record. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-45 unreadable line: conduct gives an open line it cannot read no wake-up and leaves its wakes entry', () => {
+  const root = itemsRoot(['x'], { orders: { x: ORDER({ session: 'local_x', claimedAt: ago(40) }) } });
+  addOpen(root, 'x');
+  const r = conducted(conduct(root, { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+  assert.deepEqual(r.actions.filter((a) => a.kind === 'wake'), []);
+  assert.equal(fileOf(root).wakes.x, undefined);
+  assert.deepEqual(r.lines, [unreadLine('x')]);
+});
+
+// Invariant (AC-2): a line whose change is not open is ordered without being read. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-45 unreadable line: conduct orders a line whose change is not open without reading it', () => {
+  const root = itemsRoot(['a']);
+  const r = conducted(conduct(root, { openspec: openspecFailingFor(root, 'a', new LoopUsageError(UNREAD)) }));
+  assert.deepEqual(sentBy(r.actions), [['order', 'a']]);
+  assert.deepEqual(r.lines, []);
+});
+
+// Invariant (AC-2): another error of a read stops the call with nothing recorded. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-45 unreadable line: conduct stops with exit 3 and records no order on another error of a line it reads', () => {
+  const root = itemsRoot(['x']);
+  addOpen(root, 'x');
+  const r = conduct(root, { openspec: openspecFailingFor(root, 'x', new TypeError('injected openspec failure')) });
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  assert.deepEqual(fileOf(root).orders, {});
 });
 
 // Invariant (AC-5): a conduct call acts on its own roadmap's run file. Layer: `conductCmd`. Suite: this file.
