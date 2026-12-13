@@ -1,0 +1,13 @@
+$ git diff origin/main --numstat -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/skills/devkit/SKILL.md plugins/openspec/hooks/guard.mjs
+1	2	plugins/openspec/hooks/roadmap-loop.mjs
+2	2	plugins/openspec/skills/devkit/SKILL.md
+$ git diff origin/main --name-only
+openspec/changes/roadmap-loop-sessions-nits/.openspec.yaml
+openspec/changes/roadmap-loop-sessions-nits/proposal.md
+openspec/changes/roadmap-loop-sessions-nits/release.md
+openspec/changes/roadmap-loop-sessions-nits/requirements.md
+openspec/changes/roadmap-loop-sessions-nits/tasks.md
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/skills/devkit/SKILL.md

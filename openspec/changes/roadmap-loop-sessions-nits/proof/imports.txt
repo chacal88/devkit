@@ -1,0 +1,4 @@
+$ git grep -n -e tick-gate -e taskIdOf -e promptOf -e isTaskIdOf -- plugins/openspec/hooks/roadmap-loop.mjs
+(no output) exit: 1
+$ node --input-type=module -e "await import('./plugins/openspec/hooks/roadmap-loop.mjs')"
+exit: 0

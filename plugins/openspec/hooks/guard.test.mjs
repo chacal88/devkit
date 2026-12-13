@@ -2979,12 +2979,21 @@ test('roadmap-run-preopens-sessions T-36 conductedOf: a run file that holds item
   assert.equal(GUARD.conductedOf(root), true, 'a named run with items and a default with none');
 });
 
-// roadmap-run-preopens-sessions T-36. Invariant: the guard's file-only predicate and the loop's `isConducted` agree on the same run files. Layer: `conductedOf`, `isConducted`. Suite: guard.
-test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a task, items with and without an end, neither and a broken file', () => {
+// Writes each case's run file in one repository and holds the guard's `conductedOf` and the loop's `isConducted` to the case's expected value.
+function agreeOnRunFiles(cases) {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
   mkdirSync(dir, { recursive: true });
   const file = join(dir, 'roadmap-run.json');
+  for (const [what, body, want] of cases) {
+    writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
+    assert.equal(GUARD.conductedOf(root), want, `conductedOf: ${what}`);
+    assert.equal(isConducted(readRun(file)), want, `isConducted: ${what}`);
+  }
+}
+
+// roadmap-run-preopens-sessions T-36. Invariant: the guard's file-only predicate and the loop's `isConducted` agree on the same run files. Layer: `conductedOf`, `isConducted`. Suite: guard.
+test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a task, items with and without an end, neither and a broken file', () => {
   const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
   const ended = { why: 'stopped', at: '2026-12-06T11:00:00.000Z', task: null };
   const cases = [
@@ -2997,11 +3006,17 @@ test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a 
     ['a task and an ended items run', { task: { id: 'devkit-roadmap-tick-x-1' }, items: { a: entry }, ended }, true],
     ['a broken file', 'not json', false],
   ];
-  for (const [what, body, want] of cases) {
-    writeFileSync(file, typeof body === 'string' ? body : JSON.stringify(body));
-    assert.equal(GUARD.conductedOf(root), want, `conductedOf: ${what}`);
-    assert.equal(isConducted(readRun(file)), want, `isConducted: ${what}`);
-  }
+  agreeOnRunFiles(cases);
+});
+
+// roadmap-loop-sessions-nits T3. Invariant: the guard's file-only `conductedOf` and the loop's `isConducted(readRun(file))` agree with the expected value on each shape. Layer: `guard.mjs#conductedOf` (`wholeItem`), `run-file.mjs#isConducted`, `readRun`. Suite: guard.
+test('roadmap-loop-sessions-nits T3 conductedOf and isConducted agree on an item that is no object, a key that is no change id and a malformed item beside a whole one', () => {
+  const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
+  agreeOnRunFiles([
+    ['an item that is no object', { items: { a: 'local_a' } }, false],
+    ['an item key that is no change id', { items: { '-a': entry } }, false],
+    ['a malformed item beside a whole one', { items: { a: entry, b: { ...entry, marker: 'abc' } } }, true],
+  ]);
 });
 
 // multi-roadmaps D-13. Invariant: the delivery skill's tick and archive-PR rows name the roadmap file the step reports, and in both config files the archive guidance names both places a roadmap lives and no guidance item names the default file alone. Layer: skill text and config text. Suite: guard. (roadmap-named-nits AC-3: keys, not sentences)

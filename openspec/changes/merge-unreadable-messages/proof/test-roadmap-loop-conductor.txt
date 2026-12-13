@@ -1,0 +1,23 @@
+# load before the run: 20:43  up 8 days, 20:44, 1 user, load averages: 8.59 8.60 7.73
+# command: env TMPDIR=/var/tmp/m node --test plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+# extracted lines only: the unreadable-line tests and the run's totals
+✔ unreadable-line AC-5 a conducted run and its tick with an unreadable line work as with it readable (4391.901375ms)
+✔ unreadable-line AC-1 a tick leaves a line that fails with LoopUsageError and claims the next one, the reason in en (3234.242334ms)
+✔ unreadable-line AC-1 a tick leaves a line that fails with LoopUsageError and claims the next one, the reason in pt-BR (2630.630292ms)
+✔ unreadable-line AC-1 a tick leaves a line that fails with FlowUsageError and claims the next one, the reason in en (2516.703625ms)
+✔ unreadable-line AC-1 a tick leaves a line that fails with FlowUsageError and claims the next one, the reason in pt-BR (2526.05725ms)
+✔ unreadable-line AC-1 a tick keeps the hold a line it leaves already had (2535.834791ms)
+✔ unreadable-line AC-2 a tick whose only ready line cannot be read claims nothing and says why (905.844667ms)
+✔ unreadable-line AC-3 a tick stops with another error of the line it is about to claim, with no claim (1004.932042ms)
+✔ unreadable-line AC-1 a tick leaves a line it has just taken over from its pushed branch and cannot read (1896.361875ms)
+✔ unreadable-line AC-1 status --board and the tick give the same reason for the same unreadable line (4491.28625ms)
+✔ unreadable-line AC-5 step 1 of a tick shows each entry of lines as printed (0.911625ms)
+ℹ tests 176
+ℹ suites 0
+ℹ pass 176
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175723.57475
+# exit 0
