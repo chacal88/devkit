@@ -700,10 +700,11 @@ count a marked task done only when it is ticked.
 - **THEN** the task is an ordinary task
 
 ### Requirement: The review round limit is two plus the rounds the owner authorized
-The delivery checker SHALL stop at `stop-review-deadlock` when a current review rejects and
-`review.md`'s last consensus is a failure at the round limit: 2 plus the code-review rounds the
-owner authorized, a round authorized for a conflict resolution's review not counted. Below the
-limit, a re-review after a failed round SHALL be the next round, carrying the limit when above 2.
+The delivery checker SHALL stop at `stop-review-deadlock` when a review rejects, at the current commit or
+gone stale after a later commit, and `review.md`'s last consensus is a failure at the round limit: 2 plus
+the code-review rounds the owner authorized, a round authorized for a conflict resolution's review not
+counted. Below the limit, a re-review after a failed round SHALL be the next round, carrying the limit
+when above 2.
 
 #### Scenario: No authorization
 - **WHEN** nothing is recorded and `review.md` ends at `Consensus: FAIL (round 2/2)` with a current rejected review
@@ -724,6 +725,14 @@ limit, a re-review after a failed round SHALL be the next round, carrying the li
 #### Scenario: A record that cannot be read
 - **WHEN** the record of declared steps cannot be read
 - **THEN** the limit is 2
+
+#### Scenario: A fix committed after the last round failed
+- **WHEN** nothing is recorded, `review.md` ends at `Consensus: FAIL (round 2/2)`, and a later product commit makes the rejected review stale
+- **THEN** the next step is `stop-review-deadlock` naming that reviewer, and no `review` step is given until the owner's words for one more round are recorded
+
+#### Scenario: Stale approvals after the last round failed
+- **WHEN** `review.md` ends at `Consensus: FAIL (round 2/2)` and every verdict, now stale, approves or declines
+- **THEN** the next step is `review` at round 1, as before
 
 ### Requirement: A change states its release in a note when its project names a release file
 In a project that names `devkit.release_tag`, a change SHALL state its release in
