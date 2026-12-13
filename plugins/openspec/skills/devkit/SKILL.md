@@ -126,7 +126,7 @@ An action whose `baseFetch.ok` is false ends its `reply` with one line saying th
 
 The session's own title is set only by a `/devkit change` session and by an item's session: the run's session, a tick's session, the train's session and a CompozyOS run never set their own, whatever an action they read carries (the run's session renames item sessions only through `rename` actions). A `/devkit change` session sets it when an action carries a `sessionTitle`, or the `reply` of an end it declares prints a last line `devkit-title: <title>` (a line never shown to the owner), that differs from the last title this session set or tried to set; an item's session sets the titles its own part names. It is set once with the app's `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "self", "title": "<the title, exactly>" }`, loading the tool first with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`. When the tool does not load, errs or is refused (the person renamed the session by hand), say nothing about it and do not call it again for that title. Only the main session sets it, never a subagent; an action with no `sessionTitle` changes nothing.
 
-Then run `next` again. The session never chooses the order, never runs two stages at once and never dispatches a subagent for a whole change.
+Then run `next` again. The session never chooses the order, never runs two stages at once and never dispatches a subagent for a whole change. Never report a pull request ready before an action of kind `end`: an agent that returned, even with the pull request open, can leave steps the loop still owes.
 
 ### Writing back to the task
 

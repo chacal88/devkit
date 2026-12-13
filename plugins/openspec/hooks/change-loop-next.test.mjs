@@ -400,6 +400,43 @@ test('release-merge-conflict 14: a push row with a plain command goes to the com
   assert.deepEqual(a.detail.command, command);
 });
 
+// pr-ready-before-owed-steps: the hand-offs that open or update the pull request say when the change is ready.
+const ONLY_END_IS_READY = 'The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
+
+const saysOnlyEndIsReady = (step) => {
+  const a = build(rowOf(step, { paths: ['src/a.ts'] }));
+  assert.equal(a.brief.split(ONLY_END_IS_READY).length - 1, 1, a.brief);
+  assert.ok(a.brief.endsWith(changeLoopModule.ATTRIBUTION_ASK), a.brief);
+  for (const other of ['commit', 'open-archive-pr']) {
+    const b = build(rowOf(other, { paths: ['src/a.ts'] }));
+    assert.ok(!b.brief.includes(ONLY_END_IS_READY), b.brief);
+  }
+};
+
+test('change-loop brief: the open-pr hand-off says only an end of next is ready', () => {
+  saysOnlyEndIsReady('open-pr');
+});
+
+test('change-loop brief: the push hand-off says only an end of next is ready', () => {
+  saysOnlyEndIsReady('push');
+});
+
+test('pr-ready skills: the open-pr row asks for the criterion ids and both skills forbid an early ready', () => {
+  const skill = (name) => readFileSync(join(HERE, '..', 'skills', name, 'SKILL.md'), 'utf8');
+  const section = (text, title) => {
+    const start = text.indexOf(`\n## ${title}\n`);
+    assert.ok(start >= 0, `no section ${title}`);
+    const end = text.indexOf('\n## ', start + 1);
+    return text.slice(start, end < 0 ? text.length : end);
+  };
+  const row = skill('ship-change').split('\n').find((l) => l.startsWith('| `open-pr`, `push` |'));
+  const dispatch = /"([^"]*)"/.exec(row ?? '')?.[1] ?? '';
+  assert.ok(dispatch.includes('The pull request body carries each `AC-<n>` id of the change\'s acceptance criteria.'), row);
+  const never = 'Never report a pull request ready before an action of kind `end`';
+  assert.ok(section(skill('ship-change'), 'Report').includes(never), 'ship-change, Report');
+  assert.ok(section(skill('devkit'), 'Loop').includes(never), 'devkit, Loop');
+});
+
 test('change-loop decide: B3 the demonstration goes to the verifier', () => {
   const a = build(rowOf('verify'));
   assert.deepEqual([a.kind, a.agent, a.step, a.stage, a.role], ['agent', VERIFIER, 'verify', 'evidence', 'pr-verifier']);

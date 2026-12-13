@@ -1194,6 +1194,11 @@ export const ATTRIBUTION_HEADER = 'Attribution (from the caller):';
 export const ATTRIBUTION_ASK = ' Attribution: the session handing this off appends below this brief, verbatim, the lines it ends its own commit messages and pull-request descriptions with, as the block `Attribution (from the caller):` with one `Commit trailer: <line>` per commit line and one `PR footer: <line>` per pull-request line, or the line `Attribution (from the caller): none` when it ends them with none.';
 export const withAttribution = (agent, text) => (agent === COMMIT_AGENT ? `${text}${ATTRIBUTION_ASK}` : text);
 
+// pr-ready-before-owed-steps: the hand-offs that open or update the pull request return before the loop is done with it, so
+// their briefs say what alone says the change is ready.
+const PULL_REQUEST_STEPS = ['open-pr', 'push'];
+const ONLY_END_IS_READY = ' The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
+
 // The devkit pack that ships the agent of each role and helper that has one (`<pack>:<role>`), as docs/roles.md names
 // them in its "Played today by" lines; a test holds the two together. A role with no agent (`shipped: false`) has none.
 export const PACKS = {
@@ -1524,7 +1529,7 @@ export function decide(facts) {
     const id = named ?? AGENT[role];
     const action = {
       ...base, kind: 'agent', ...stageFields(stage), agent: id, ...(step ? { step } : {}), ...(detail ? { detail } : {}),
-      brief: withAttribution(id, brief(stage, what, detail)), progressKey: key(stage, step),
+      brief: withAttribution(id, `${brief(stage, what, detail)}${PULL_REQUEST_STEPS.includes(step) ? ONLY_END_IS_READY : ''}`), progressKey: key(stage, step),
     };
     const again = retried(action);
     return again ? hold(again) : hold(guard(action));
