@@ -163,13 +163,13 @@ test('lite-plan-approval T9 record-answer: the owner\'s notes on a flow 3 lite p
 test('lite-plan-approval T9 accept-decisions: a current plan approval accepts the listed records; no approval or a stale one refuses with the plan\'s reason and changes no file', () => {
   const records = { [ADR_PATH]: adrRecord('Status: proposed') };
   const ok = liteApprovalPlan({ approval: 'current', records });
-  const done = step(ok.root, ['accept-decisions', 'feat']);
+  const done = step(ok.root, ['accept-decisions', 'feat', '--approved-by', 'owner']);
   assert.equal(done.code, 0, done.stdout + done.stderr);
   assert.match(readFileSync(join(ok.root, ADR_PATH), 'utf8'), /Status: accepted/i);
   for (const [label, approval, reason] of [['none', null, 'no recorded owner approval'], ['stale', 'stale', 'plan changed after approval']]) {
     const t = liteApprovalPlan({ approval, records });
     const before = treeOf(t.root);
-    const r = step(t.root, ['accept-decisions', 'feat']);
+    const r = step(t.root, ['accept-decisions', 'feat', '--approved-by', 'owner']);
     assert.equal(r.code, 3, label);
     assert.match(r.stdout + r.stderr, new RegExp(reason), label);
     assert.equal(treeOf(t.root), before, `${label}: no file changed`);
@@ -434,6 +434,19 @@ test('change-loop compozy handed key: run-step runs the command of the step the 
   handedAs(root, view);
   const r = stepChild(root, ['run-step', '--change', 'feat']);
   assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.match(readFileSync(join(root, ADR_FOLDER, '0001-a.md'), 'utf8'), /Status: accepted/i);
+});
+
+// Invariant (AC-7, D-6): the only CompozyOS writer of approval.md is the owner's answer, so run-step takes the owner's form.
+test('delivered-change-release-asked-again AC-7 CompozyOS: run-step on accept-decisions runs the owner\'s form and approval.md gains "- Approved by: the owner"', () => {
+  const root = proposedRecords();
+  const view = JSON.parse(viewOf(root).stdout);
+  assert.deepEqual([view.kind, view.step], ['command', 'accept-decisions']);
+  handedAs(root, view);
+  const r = stepChild(root, ['run-step', '--change', 'feat']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const approval = readFileSync(changeFile(root, 'approval.md'), 'utf8');
+  assert.equal(approval.split('\n').filter((l) => l === '- Approved by: the owner').length, 1, approval);
   assert.match(readFileSync(join(root, ADR_FOLDER, '0001-a.md'), 'utf8'), /Status: accepted/i);
 });
 

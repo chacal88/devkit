@@ -101,6 +101,9 @@ const cmdOf = (slice, lang, ...args) => ['node', LOOP, ...args.slice(0, 1), slic
 
 // ---------------------------------------------------------------- the decision (D-6), pure
 
+// The hand-offs that open or update the slice's pull request return before the loop is done with it, so their briefs name the slice's ends.
+const SLICE_ONLY_END_IS_READY = ' The slice is not ready when this agent returns: nobody calls its pull request ready until `project-loop.mjs next` returns an action of kind `end`, and that action says where the slice stands (`waiting-for-owner` for the owner\'s merge in `pr` mode, `waiting-on-github` while the checks or the auto-merge run, `delivered` once it merged).';
+
 // facts: { ctx: { slice, root, branch, lang, filesLanguage, base, ship, method }, flow, after, fingerprint, kind: 'default' | 'active' | 'archived',
 // noRounds, notOpened, report, dirty, docs, flat, adrFolder, nextRound, rounds: { passed, ids, missing }, verdict, reviewMd, archived }.
 // Returns the action of D-6; pure.
@@ -230,13 +233,13 @@ export function decideSlice(facts) {
     if (fetched.error) return blocked('github-unreadable', { error: fetched.error }, 'delivery');
     if (fetched.none) {
       return agent('delivery', 'commit-and-pr', 'open-pr', `commit by name the archive move and anything uncommitted of the slice, push the branch, and open one pull request to ${ctx.base} `
-        + `titled \`docs(design): ${ctx.slice}\`, whose body lists the slice's documents, its new ADRs, the appended rounds (or that the roadmap is unchanged) and the archived folder; never merge`, COMMIT_RULE);
+        + `titled \`docs(design): ${ctx.slice}\`, whose body lists the slice's documents, its new ADRs, the appended rounds (or that the roadmap is unchanged) and the archived folder; never merge`, COMMIT_RULE + SLICE_ONLY_END_IS_READY);
     }
     const pr = fetched.pr;
     if (pr.state === 'MERGED') return delivered();
     if (pr.state !== 'OPEN') return blocked('pr-closed', { number: pr.number }, 'delivery');
     if (pr.headRefOid !== a.head || a.uncommitted) {
-      return agent('delivery', 'commit-and-pr', 'push', `commit by name anything uncommitted of the slice and push the branch so that pull request #${pr.number} holds the local head`, COMMIT_RULE);
+      return agent('delivery', 'commit-and-pr', 'push', `commit by name anything uncommitted of the slice and push the branch so that pull request #${pr.number} holds the local head`, COMMIT_RULE + SLICE_ONLY_END_IS_READY);
     }
     const checks = a.checks(fetched);
     if (checks.status === 'blocked') {

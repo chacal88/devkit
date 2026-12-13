@@ -1,0 +1,13 @@
+# Red run on the base code (tests written, no product code). Exit 1. Extracted test lines only, one per test.
+✖ delivered-change-release-asked-again AC-5 the commit agent takes the criteria from requirements.md on devkit-lite and proposal.md on devkit, in Method step 5 and in the open-prs call, and no longer from proposal.md alone
+✔ delivered-change-release-asked-again AC-4 the commit-agent steps of the row table are the nine the not-ready rule classifies
+✔ change-loop brief: the open-pr hand-off says only an end of next is ready
+✔ change-loop brief: the push hand-off says only an end of next is ready
+✔ pr-ready skills: the open-pr row asks for the criterion ids and both skills forbid an early ready
+✔ change-loop brief: names the role, the change and the stage and holds no skill text
+✖ delivered-change-release-asked-again AC-3 each of open-prs, open-test-pr, push-support and move-test-pr carries the two-prs sentence once, before the attribution request, and not the one-pull-request sentence
+✔ delivered-change-release-asked-again AC-3 (negative) open-pr and push carry the one-pull-request sentence and not the two-prs one
+✖ delivered-change-release-asked-again AC-3 the ship-change rows of open-prs, open-test-pr and move-test-pr ask for each AC-<n> id, and the push-support row asks for none and pushes only
+✖ delivered-change-release-asked-again AC-2 the S16 open-pr brief says the slice is not ready until an end of project-loop.mjs next, once, before the attribution request
+✖ delivered-change-release-asked-again AC-2 the S17 push brief says the same, once, before the attribution request
+✔ delivered-change-release-asked-again AC-2 (negative) the S8 and S13 commit briefs and the S10 ADR reviewer brief hold neither the slice sentence nor the change loop's

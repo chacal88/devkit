@@ -1,0 +1,18 @@
+# Mutation M2. Each edit undone by editing it back.
+
+## M2a: a second unscoped sentence naming AC-<n> in the open-pr, push row
+exit 1
+✔=11 ✖=1
+✖ pr-ready skills: the open-pr row asks for the criterion ids and both skills forbid an early ready
+
+## M2b: open-archive-pr added to PULL_REQUEST_STEPS
+exit 1
+✔=10 ✖=2
+✖ change-loop brief: the open-pr hand-off says only an end of next is ready
+✖ change-loop brief: the push hand-off says only an end of next is ready
+
+## after the undo
+exit 0
+✔=12 ✖=0
+
+Note: task 2.11 expected the AC-4 classification test to turn red in M2b. It stays green: it pins the set of commit-agent steps of the row table, which M2b does not change; the two brief tests are the ones that catch it.
