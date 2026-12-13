@@ -85,6 +85,12 @@ below are read from the code, and task 1.2's run is their proof.
   own lookups. The hold's `params.gate`, the request's gate and `record-delegated`'s `--gate` stay
   `dispute`; `GATE_IDS`, `REQUEST_GATE_IDS`, `declareCmd`/`runDeclare` and `guard.mjs` are unchanged
   (the guard refuses `declare` only to a subagent; the run's session is a main session).
+  Found by the first real run of 2.1: a request file of the dispute is an uncommitted change-folder
+  file, so the loop hands `push` in place of the deadlock and `declare review-round` is refused
+  (`declare-not-at-deadlock`). So `requestCmd`, when the gate is `dispute` and it is delegated, keeps
+  the `delegated` hold, releases the claim, writes NO request file and prints `request: null`; the
+  hold's `params` then have no `request`, and `record-delegated` writes no answer file. Every other
+  gate and the not-delegated dispute write their request as before; `deliver-check` is unchanged.
 - **H-4 The skills and the doc.** Each text is written as given in the blocks below, each block one
   run of text in its file (the blocks wrap here only for reading; the row stays one line).
   - `plugins/openspec/skills/ship-change/SKILL.md`, row `stop-review-deadlock`: appended after its
@@ -223,18 +229,17 @@ below are read from the code, and task 1.2's run is their proof.
     - D3 `dispute-delegation AC-4 helperEnd: a review dispute with no review-round delegation is the owner's line of gate dispute, as before`:
       `noStanding`, and again with only an `approval` delegation: `ownerWaits.a.gate` `'dispute'`,
       hold `owner`, `printed.gate` `'dispute'`. Green.
-    - D4 `dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, names the request and writes no owner line`:
+    - D4 `dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, writes no request file and no owner line`:
       `claimedChange({ files: { 'openspec/standing-answers.md': <the file> } })`, `requestOf(root,
-      'dispute', draftOf(REQUEST()))`: JSON `delegated: true`, `request: '1-dispute'`, hold
-      `delegated` with `params` `{ gate: 'dispute', quote: 'one more round at a deadlock', line: 2, who: 'Kaue', request: '1-dispute' }`,
-      no `ownerWaits.a`, no claim; a second root whose file delegates only `approval` gives
-      `delegated: false`, the owner hold and `ownerWaits.a.gate` `'dispute'`. Red.
-    - D5 `dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes the request's answer, and tick-recorded clears the hold`:
+      'dispute', draftOf(REQUEST()))`: JSON `delegated: true`, `request: null`, hold
+      `delegated` with `params` `{ gate: 'dispute', quote: 'one more round at a deadlock', line: 2, who: 'Kaue' }`,
+      no `requests/` folder, no `ownerWaits.a`, no claim; a second root whose file delegates only `approval` gives
+      `delegated: false`, the owner hold, `ownerWaits.a.gate` `'dispute'` and `requests/1-dispute.md`
+      written, as before. Red.
+    - D5 `dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes no answer file, and tick-recorded clears the hold`:
       after D4's call, `record-delegated --change a --gate dispute` exits 0 with `words`
       `delegated to Kaue in openspec/standing-answers.md:2: "one more round at a deadlock"` and
-      `request` 1, the request's answer read back by `readAnswer` (added to the file's import from
-      `./request-file.mjs`) is by `delegated` with those words,
-      and `tick-recorded --change a --gate dispute` prints `cleared: true` and the hold is gone. Red.
+      `request` null, no `requests/` folder exists, and `tick-recorded --change a --gate dispute` prints `cleared: true` and the hold is gone. Red.
   - `change-loop-declared-rounds.test.mjs`, after `coordinator-loop-fixes AC-7 T44 ...`:
     - D6 `dispute-delegation AC-4 the skills: the stop-review-deadlock row and the Owner gates record a delegated review round in a conducted run's sweep, never in the drive that reached it`:
       the row (found as T44 finds it) includes each of the four phrases below, and the `## Owner
@@ -249,8 +254,9 @@ below are read from the code, and task 1.2's run is their proof.
       ```
 
       Red.
+    - D7 `dispute-delegation AC-4 a delegated dispute request writes no file and declare review-round passes right after` (same file, on `resolutionDeadlock()`, real git): the main checkout's standing answers delegate `review-round`, a run file records `feat`; the spawned `roadmap-loop.mjs request --change feat --gate dispute` prints `delegated: true`, `request: null`, no `requests/` folder exists, and `declare(..., 'review-round', ...)` exits 0 and records a round 3 of scope `resolution`. Red before the fix.
   - Counts after H-5 (`grep -c "^test(" <file>`): sessions 192 (171 at the plan base), conductor 179
-    (175), standing-answers 12 (11), declared-rounds 13 (12). Red at the base: R2, R3, R6, R7, R8,
+    (175), standing-answers 12 (11), declared-rounds 14 (12; 13 before D7, which task 1.10 adds). Red at the base: R2, R3, R6, R7, R8,
     R10, U1, U2, U3, U4, U5, U7, U8, D1, D2, D4, D5, D6 (18); green: R1, R4, R5, R9, U6, U9, U10, U11,
     D3 (9).
 - **H-6 Existing tests, test table, decisions, effort.**
@@ -302,7 +308,8 @@ below are read from the code, and task 1.2's run is their proof.
     | AC-3 | waits, says why, writes no claim | U8 (asserts both failures) |
     | AC-3 | a readable open line, an own live claim, a change not open | U9; U10; U11 |
     | AC-4 | delegated: the `delegated` hold at `stop-review-deadlock` | D2; D1 |
-    | AC-4 | delegated: `request` keeps the hold | D4 |
+    | AC-4 | delegated: `request` keeps the hold and writes no file | D4; D5 |
+    | AC-4 | delegated: `declare review-round` passes right after the request | D7; real run 2.1 case `delegated` |
     | AC-4 | delegated: `record-delegated` prints the words (and the round is declared in the sweep) | D5; real run 2.1 case `delegated`; D6 |
     | AC-4 | not delegated: the owner's line as before | D3; D4 (second root); `owner-line-by-hand AC-3`; real run 2.1 case `not-delegated` |
 
@@ -347,12 +354,13 @@ below are read from the code, and task 1.2's run is their proof.
 - [x] 1.7 Conductor: run the command of 1.2 again; check: it exits 0 with the 27 tests passing, extracted lines in `proof/green.txt` (AC-1, AC-2, AC-3, AC-4)
 - [x] 1.8 Gate: `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --direct --concurrency=3` green, run by the session under a suite slot, its `selected` lines, `suite:` line and exit line in `proof/direct.txt` and copied into its own `pass` row of `evidence.md`; and `python3 scripts/check.py` exits 0, its own row; each run again after any later merge of the base that stales it; covers AC-1, AC-2, AC-3, AC-4
 - [ ] 1.9 After the merge of `origin/main` that brings `approval-words-cut` (approved, lands first): its change makes the `stop-review-deadlock` row also hold for a rejection gone stale after a fix, until `declare review-round`. Make `helperEnd`, `requestCmd` and H-4's row text agree with that row, and add one test of the joined condition to `roadmap-loop-conductor.test.mjs`, named `dispute-delegation AC-4 joined: ...`: with a `review-round` delegation, that stale rejection's deadlock is the `delegated` hold of gate `dispute`, and after the sweep's `declare review-round` the deadlock is left; check: the test passes under a suite slot, its extracted lines in `proof/joined.txt` (AC-4)
+- [ ] 1.10 The real run's fix (H-3, last paragraph): change D4 and D5 and add D7 as H-5 states, run the three red under a suite slot (extracted lines in `proof/fix-red.txt`), then make `requestCmd` write no request file for a delegated dispute, and run them green (`proof/fix-green.txt`); check: `grep -c "^test(" plugins/openspec/hooks/change-loop-declared-rounds.test.mjs` prints 14 (more once 1.9 lands, if 1.9 adds to this file) and the three pass (AC-4)
 
 ## 2. The real run and validation (phase 2, the evidence gate)
 
-- [ ] 2.1 Conductor: the real run of the run's session at the resolution review's deadlock, the one `stop-review-deadlock` a run reaches today, two cases, `delegated` and `not-delegated`. Each case is a scratch project outside the repository (`/var/tmp/uo-real/<case>`), built by a script in the session's scratch folder with this worktree's fixtures and real git: a two-prs change `feat` whose conflict resolution's review still rejects after round 2 (as `resolutionDeadlock()` of `change-loop-declared-rounds.test.mjs` builds it from `scenario()`), with a `[ ] feat` roadmap line, an items run recording `feat` with an item session id, and `openspec/standing-answers.md` holding `- review-round: delegated to the coordinator session: "one more round at a deadlock"` (case `delegated`) or no delegation (case `not-delegated`). The script runs, from the project, this worktree's `roadmap-loop.mjs` `item-turn`, `helper-next` (ending `waiting-review-dispute` with `detail.resolution`) and `request --gate dispute` with a drafted request; then, after one short login probe, one `claude -p` run per case (the binary by path, `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra`, this worktree's `plugins/openspec` and `plugins/core` loaded with `--plugin-dir`) whose prompt is the owner's typed `/devkit roadmap`. Check, case `delegated`: the transcript shows `record-delegated --change feat --gate dispute` and then `change-loop.mjs declare feat review-round --stdin words` with the printed words, `declared.json` of `feat` holds one `review-round` step with those words, and the hold is gone; case `not-delegated`: the run file holds one line for the owner of gate `dispute` naming `1-dispute`, no `declared.json` exists, and the transcript shows no `declare`. Extracted lines, home paths redacted, in `proof/real-delegated.txt` and `proof/real-not-delegated.txt`; cost about 1.5 h of the session and two Sonnet runs of about 10 minutes (AC-4)
+- [ ] 2.1 Conductor: the real run of the run's session at the resolution review's deadlock, the one `stop-review-deadlock` a run reaches today, two cases, `delegated` and `not-delegated`. Each case is a scratch project outside the repository (`/var/tmp/uo-real/<case>`), built by a script in the session's scratch folder with this worktree's fixtures and real git: a two-prs change `feat` whose conflict resolution's review still rejects after round 2 (as `resolutionDeadlock()` of `change-loop-declared-rounds.test.mjs` builds it from `scenario()`), with a `[ ] feat` roadmap line, an items run recording `feat` with an item session id, and `openspec/standing-answers.md` holding `- review-round: delegated to the coordinator session: "one more round at a deadlock"` (case `delegated`) or no delegation (case `not-delegated`). The script runs, from the project, this worktree's `roadmap-loop.mjs` `item-turn`, `helper-next` (ending `waiting-review-dispute` with `detail.resolution`) and `request --gate dispute` with a drafted request; then, after one short login probe, one `claude -p` run per case (the binary by path, `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra`, this worktree's `plugins/openspec` and `plugins/core` loaded with `--plugin-dir`) whose prompt is a later turn of the run's session (read the devkit skill's `/devkit roadmap` step 5 and do it, from the project folder): a typed `/devkit roadmap` in `claude -p` ends at `roadmap-no-session-tool`, since the host has no session tools there. Check, case `delegated`: `request` printed `request: null` and no `requests/` folder exists; the transcript shows `record-delegated --change feat --gate dispute` and then `change-loop.mjs declare feat review-round --stdin words` with the printed words, `declared.json` of `feat` holds one `review-round` step with those words, and the hold is gone; case `not-delegated`: the run file holds one line for the owner of gate `dispute` naming `1-dispute`, no `declared.json` exists, and the transcript shows no `declare`. The first delegated run, on the code before 1.10, stays in the proof as the recorded failure (`proof/real-delegated-first.txt`). Extracted lines, home paths redacted, in `proof/real-delegated.txt` and `proof/real-not-delegated.txt`; cost about 1.5 h of the session and two Sonnet runs of about 10 minutes (AC-4)
 - [ ] 2.2 Check the changed paths; check: `git diff --name-only origin/main` and `git status --porcelain` name only the files of the preamble and files under `openspec/changes/unsent-order-redo/`, and `git diff --stat origin/main -- scripts/test-map.json plugins/openspec/hooks/guard.mjs openspec/standing-answers.md` prints nothing
-- [ ] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/unsent-order-redo/proof/` prints nothing, and `ls openspec/changes/unsent-order-redo/proof/` lists `red.txt`, `green.txt`, `direct.txt`, `real-delegated.txt` and `real-not-delegated.txt` (and `own-files.txt` after 2.4)
+- [ ] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/unsent-order-redo/proof/` prints nothing, and `ls openspec/changes/unsent-order-redo/proof/` lists `red.txt`, `green.txt`, `direct.txt`, `fix-red.txt`, `fix-green.txt`, `real-delegated-first.txt`, `real-delegated.txt` and `real-not-delegated.txt` (and `own-files.txt` after 2.4)
 - [ ] 2.4 Gate: `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --concurrency=3` green, run by the session under a suite slot the coordinator grants, after the last merge of the base (the evidence gate; run again after any later merge that stales it), its `selected` lines, `suite:` line and exit line in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; `python3 scripts/check.py` exits 0, its own row; `openspec validate unsent-order-redo --type change --strict` exits 0, its own row; covers AC-1, AC-2, AC-3, AC-4
 
 ## Workflow follow-up

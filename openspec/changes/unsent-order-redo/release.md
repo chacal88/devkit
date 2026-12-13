@@ -16,6 +16,6 @@ packs:
   item's live claim. A change not open yet is unaffected.
 - **devkit-openspec**: a `review-round` delegation of `openspec/standing-answers.md` now applies to a
   `stop-review-deadlock` (gate `dispute`): the drive holds the item `delegated`, its request keeps the
-  hold, and the run's session records one more round in its sweep with `change-loop.mjs declare
+  hold and writes no request file, and the run's session records one more round in its sweep with `change-loop.mjs declare
   <id> review-round` and the delegated words. With no delegation the deadlock is still the owner's
   line.

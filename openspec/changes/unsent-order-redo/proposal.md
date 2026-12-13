@@ -51,7 +51,7 @@ the review stage (a `decision` line, as today); the `tick` verb and its tests
 - AC-1 `unsent-order-given-again` — a `conduct` 30 minutes or more after an order no session claimed gives the same order again and records its time; a `conduct` under 30 minutes gives none.
 - AC-2 `unreadable-line-not-ordered` — `conduct` gives an open line whose next step this checkout cannot read no order and no wake-up, prints why, and orders the next ready line.
 - AC-3 `unreadable-line-not-claimed` — `item-turn` of such a line answers that it waits and why, and writes no claim.
-- AC-4 `delegated-review-dispute` — with a `review-round` delegation, a drive that ends `stop-review-deadlock` holds the item `delegated`, its `request` keeps that hold, and `record-delegated` prints the delegated words; with no delegation the owner's line is as before.
+- AC-4 `delegated-review-dispute` — with a `review-round` delegation, a drive that ends `stop-review-deadlock` holds the item `delegated`, its `request` keeps that hold and writes no request file, and `record-delegated` prints the delegated words; with no delegation the owner's line is as before.
 
 Exit criteria (tasks.md gates, each command its own `evidence.md` row):
 `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --direct --concurrency=3` (phase 1),
