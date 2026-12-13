@@ -190,7 +190,8 @@ removes the run root (so no `await` comes before an exit 2 of `makeRunRoot`):
    lock held past `SLOTS_LOCK.waitMs`, a state folder that cannot be made or written) ends the run
    before any test file: the runner prints one line on stderr,
    `devkit-test: the test-slot ledger cannot be used: <the error's first line>`, tries `releaseSlots`
-   for its pid (an error there is ignored), removes the run root and exits 1 (ADR decision 4; S-11).
+   for its pid (an error there is ignored), sets `asked` back to false (step 7 tries no second release and
+   prints no second line), removes the run root and exits 1 (ADR decision 4; S-11).
 6. Signals: the handlers are installed before step 4 (moved up from where they are today), for SIGINT,
    SIGTERM and now SIGHUP. `interrupt` also aborts an `AbortController` whose signal the step's `sleep`
    (`setTimeout` of `node:timers/promises` with `{ signal }`) is given, so a wait ends at once; the
