@@ -1,0 +1,8 @@
+# Red run on the base code (tests written, no product code). Exit 1. Extracted test lines only, one per test.
+✖ review round: the rules section loads and exports every name
+✖ delivered-change-release-asked-again AC-6 review-md writes a new review.md with the stage header on line 1, passed on PASS, then the round's section
+✖ delivered-change-release-asked-again AC-6 review-md on FAIL writes result=failed with the round as attempt and the head as commit
+✖ delivered-change-release-asked-again AC-6 review-md replaces a header on line 1, inserts one over a file with none, a malformed one or an empty file, and keeps every earlier section
+✖ delivered-change-release-asked-again AC-6 the reader: parseStageHeader reads what review-md writes from the Workflow result's reviewMd and from the agents path's consolidate text as stage review with the round's result, attempt and commit
+✖ delivered-change-release-asked-again AC-6 review-md refuses a consensus other than PASS or FAIL, a text that is not a string and invalid args, and writes nothing
+✖ delivered-change-release-asked-again AC-6 review-change names review-md on both paths and the ship-change review row leaves the header to it

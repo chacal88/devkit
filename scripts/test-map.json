@@ -846,6 +846,7 @@
       "plugins/openspec/hooks/refused-commit.test.mjs"
     ],
     "plugins/openspec/hooks/deliver-check-fixtures.mjs": [
+      "plugins/openspec/hooks/change-loop-guard-modes.test.mjs",
       "plugins/openspec/hooks/change-loop-post-merge.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
@@ -1119,6 +1120,7 @@
       "plugins/openspec/skills/devkit/scripts/setup-block.test.mjs"
     ],
     "plugins/openspec/hooks/guard.mjs": [
+      "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -1925,6 +1927,7 @@
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",
       "plugins/openspec/hooks/deliver-check-cli.test.mjs",
       "plugins/openspec/hooks/delivery-models-archive.test.mjs",
+      "plugins/openspec/hooks/delivery-models-rows.test.mjs",
       "plugins/openspec/hooks/delivery-train-after.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/guard.test.mjs",

@@ -1,0 +1,17 @@
+# Mutation M3. Each edit undone by editing it back.
+
+## M3a: decide ignores facts.leftProposed
+exit 1
+✔=31 ✖=1
+✖ delivered-change-release-asked-again AC-7 loop: after a delegate's run no accept-decisions step is offered for the records left proposed, a record the note do
+
+## M3b: the delegate branch writes the records as accepted
+exit 1
+✔=29 ✖=3
+✖ delivered-change-release-asked-again AC-7 delegate: --approved-by delegate changes no record, appends "- Approved by: a delegate" and one "- Left proposed:" l
+✖ delivered-change-release-asked-again AC-7 standing answer: an approval holding the sweep's delegated words, run with --approved-by delegate, does what a deleg
+✖ delivered-change-release-asked-again AC-7 loop: after a delegate's run no accept-decisions step is offered for the records left proposed, a record the note do
+
+## after the undo
+exit 0
+✔=32 ✖=0

@@ -1,0 +1,6 @@
+T22 red: release-note.test.mjs alone, repoReader.file judging by status only (the line before the fix, put back by an edit).
+exit 1
+
+✖ citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status
+  AssertionError [ERR_ASSERTION]: status 0 with ENOBUFS is no text
+suite: 1 files, 158 tests, 157 pass, 1 fail, 52.5s, concurrency 10

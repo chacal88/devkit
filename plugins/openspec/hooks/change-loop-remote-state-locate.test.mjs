@@ -892,6 +892,18 @@ test('commit-message-loose-ends AC-6 K11 the skill keeps a timing remark out of 
   assert.ok(!without(cmSkill(), CM_SK).includes("the call's timing"));
 });
 
+// Invariant (AC-5): the criteria of a pull request body come from the file that owns them in the
+// change's script. Layer: plugins/core/agents/commit-and-pr.md. Suite: change-loop-remote-state-locate.
+test('delivered-change-release-asked-again AC-5 the commit agent takes the criteria from requirements.md on devkit-lite and proposal.md on devkit, in Method step 5 and in the open-prs call, and no longer from proposal.md alone', () => {
+  const agent = cmAgent();
+  const bySchema = /requirements\.md[\s\S]*devkit-lite[\s\S]*proposal\.md[\s\S]*`devkit`/;
+  const bullet = agent.split('\n').find((line) => line.includes('"Closes change `<id>`"')) ?? '';
+  assert.match(bullet, bySchema, 'Method step 5');
+  assert.match(cmLine(agent, '- `open-prs`:'), bySchema, 'the Two-PR call');
+  assert.ok(!agent.includes('(from `proposal.md`)'), '(from `proposal.md`)');
+  cmHolds(cmStep3(), "Read the change's `proposal.md` for the why only");
+});
+
 // ---------------------------------------------------------------- roadmap-sessions-upfront, phase 5: the held state through changeState (design D-6, D-11)
 
 // Class M (helper-conductor D-15, D-3): a held change's reason is the hold the drive recorded in the run file (S13); the queue entry, the place and the dependency that the

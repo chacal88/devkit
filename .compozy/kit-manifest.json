@@ -15,7 +15,7 @@
     "agents/change-planner/AGENT.md": "sha256:b2847f49b0b5231a6da11f5090ff7575fb91d927bf9e2b5b8b9d746d3f07fe6a",
     "agents/code-quality-reviewer/AGENT.md": "sha256:883c3fe0cca20bd05feabe01479c4b4d4362284e910508f172568f855b40d383",
     "agents/codebase-researcher/AGENT.md": "sha256:b01fcb0b696bbea9c00093edfd1983b40e6f269ea1fa7ba9f9fc71756ffbf89c",
-    "agents/commit-and-pr/AGENT.md": "sha256:fcc20f20d95dc514bb0f45ef1a41a7f63d16e6a23fea178d5f61a90410399c51",
+    "agents/commit-and-pr/AGENT.md": "sha256:a2cc4fa68379764be23d3a32c6b85c0b8fc27856e9840ba2a06b584f1ddd3e6a",
     "agents/e2e-tester/AGENT.md": "sha256:c9ccfa9290d2a071032ea95e0562dc658e26b3fa4e344633e5fbd0ac423e7460",
     "agents/finding-verifier/AGENT.md": "sha256:19e7bdca59e68395ec12a69d13852f53a90758f4cb5a3bb6b441e1af68a3f486",
     "agents/openspec-validator/AGENT.md": "sha256:c871dad0e13ab4efdc2ab8f2954d493c4a638750c76374e6468b4c764e87ee27",
