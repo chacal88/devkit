@@ -6,13 +6,8 @@
 ### Requirement: One whole suite at a time on a machine, the train's first
 At most one whole-suite run SHALL be in flight on one machine at a time, across every clone of that
 machine, whether a run is conducted or not, and whether the run was asked through the run's test
-command or started directly as the repository's test runner. A whole-suite run and a gate SHALL never
-be in flight together on one machine: a gate SHALL wait while a whole suite runs or waits for the
-gates to end, and a change's whole suite SHALL wait for the gates in flight, holding back every new
-gate while it waits. While the train's suite runs or waits to run, no other test run SHALL start on
-the machine: a change's whole suite and every new gate SHALL wait for the train's end; the train's
-SHALL wait only for the runs already started, and SHALL start before a change's whole suite that
-waits. A test run whose process is gone SHALL hold no slot.
+command or started directly as the repository's test runner. A test run whose process is gone SHALL
+hold no slot.
 
 #### Scenario: Two whole suites
 - **WHEN** `a`'s whole suite runs and `b`'s evidence starts its whole suite on the same machine
@@ -54,10 +49,7 @@ waits. A test run whose process is gone SHALL hold no slot.
 In a conducted run, the gates in flight at once on a machine and each test run's files at once SHALL
 be capped by the values the run file records: 2 gates and 4 files unless the owner's pack settings
 say otherwise. A typed `/devkit roadmap` SHALL record them again from the settings. Every brief a
-helper hands to a stage agent SHALL carry the cap. The repository's test runner started directly,
-not through the run's test command, SHALL count 2 gate slots whether a run is conducted on the clone
-or not, and SHALL cap no files. Outside a conducted run no other test command SHALL be capped but a
-call of the run's test command that names neither a change nor the train.
+helper hands to a stage agent SHALL carry the cap.
 
 #### Scenario: The gates' cap
 - **WHEN** the run file records 2 gates and three changes' gates ask to start at once
@@ -119,6 +111,34 @@ as it is; with one, that run's caps SHALL apply.
 - **THEN** the train's run says once `devkit-test: waiting for a whole-suite slot (w)`, the gate says once `devkit-test: waiting for the train's suite`, the train's run starts when `w`'s ends, and the gate only after the train's run
 
 ## ADDED Requirements
+
+### Requirement: A whole suite and a gate never run together
+A whole-suite run and a gate SHALL never be in flight together on one machine: a gate SHALL wait
+while a whole suite runs or waits for the gates to end, and a change's whole suite SHALL wait for
+the gates in flight, holding back every new gate while it waits.
+
+#### Scenario: A gate beside a whole suite
+- **WHEN** `a`'s whole suite runs and `b`'s gate asks to start
+- **THEN** `b`'s gate starts only after `a`'s whole suite ends
+
+### Requirement: No test run starts while the train's suite runs or waits
+While the train's suite runs or waits to run, no other test run SHALL start on the machine: a
+change's whole suite and every new gate SHALL wait for the train's end; the train's SHALL wait only
+for the runs already started, and SHALL start before a change's whole suite that waits.
+
+#### Scenario: A gate beside the train's suite
+- **WHEN** the train's suite runs and `b`'s gate asks to start
+- **THEN** `b`'s gate starts only after the train's suite ends
+
+### Requirement: A direct start of the test runner counts gate slots
+The repository's test runner started directly, not through the run's test command, SHALL count 2
+gate slots whether a run is conducted on the clone or not, and SHALL cap no files. Outside a
+conducted run no other test command SHALL be capped but a call of the run's test command that names
+neither a change nor the train.
+
+#### Scenario: A direct run with both gate slots taken
+- **WHEN** no run is conducted on the clone, two gates hold slots and the repository's test runner is started directly on a named test file
+- **THEN** it starts that file only after one of the two gates ends
 
 ### Requirement: A nested test run runs under its caller's slot
 A call of the run's test command, or a run of the repository's test runner, whose ancestor process

@@ -85,13 +85,13 @@ None.
 ### Modified Capabilities
 
 - `roadmap-conductor`: "One whole suite at a time on a machine, the train's first" holds outside a
-  conducted run, gains the rule that a whole suite and a gate never run together, and a scenario of a
-  departure outside the run's test command; "The gates and the files at once are capped by the run
-  file" says a direct start of the runner counts 2 gate slots (its scenario "A plain suite run"
-  reverses); "A typed test run takes the machine's slot outside a run" keeps its rule and its wait
-  lines and gains the scenario of the train going first outside a run; two added requirements: a
-  nested test run runs under its caller's slot, and the run's test command gives its slot back on a
-  hang-up.
+  conducted run and gains a scenario of a departure outside the run's test command; "The gates and
+  the files at once are capped by the run file" has its scenario "A plain suite run" reversed; "A
+  typed test run takes the machine's slot outside a run" keeps its rule and its wait lines and gains
+  the scenario of the train going first outside a run; five added requirements: a whole suite and a
+  gate never run together, no test run starts while the train's suite runs or waits, a direct start
+  of the runner counts 2 gate slots, a nested test run runs under its caller's slot, and the run's
+  test command gives its slot back on a hang-up.
 - `test-suite`: four added requirements: the runner takes the machine's test slot itself, it waits
   for a taken slot and names its holder (a ledger it cannot use fails the run), a runner does not wait
   for its own caller, and it gives its slot back.
