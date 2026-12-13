@@ -1,0 +1,25 @@
+command: env TMPDIR=/var/tmp/uo node --test --test-concurrency=3 plugins/openspec/hooks/roadmap-loop-conductor.test.mjs (the file alone)
+base: 8c080534 (origin/main 9a7d7a6d merged) plus the test of task 1.9
+✔ dispute-delegation AC-4 joined: the stale code rejection's deadlock is the delegated hold of gate dispute, and declare review-round leaves it
+ℹ tests 185
+ℹ pass 185
+ℹ fail 0
+exit=0
+
+Other touched files, each alone, at 8c080534:
+roadmap-loop-sessions exit=0
+ℹ tests 193
+ℹ pass 193
+ℹ fail 0
+standing-answers exit=0
+ℹ tests 12
+ℹ pass 12
+ℹ fail 0
+change-loop-declared-rounds exit=0
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+
+The joined test red under one mutation for each half (file put back by the script afterwards):
+M1 no dispute to review-round mapping: exit=1 tests 1 pass 0 fail 1
+M2 the deadlock row counts only current rejections: exit=1 tests 1 pass 0 fail 1

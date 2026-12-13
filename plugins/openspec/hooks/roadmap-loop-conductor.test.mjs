@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, realpathSync, chmodSync, existsSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen, run as decideRun, rowOf, nextOf, reportOf, endOf as reportEnd, FLOWS } from './test-fixtures.mjs';
+import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen, run as decideRun, rowOf, nextOf, reportOf, endOf as reportEnd, FLOWS, putRun, commitAll, head as stageHead } from './test-fixtures.mjs';
 import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct, skillMd, sectionOf } from './roadmap-loop-fixtures.mjs';
 import { render, nextAction, LoopUsageError } from './change-loop.mjs';
 import * as CHANGE_LOOP_MODULE from './change-loop.mjs';
@@ -23,6 +23,8 @@ import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures
 import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
 import { promptOf, rootOfPrompt } from './tick-gate.mjs';
 import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
+import { deliveredChange, check, next as loopNext, parsed } from './change-loop-fixtures.mjs';
+import { stepsOf } from './change-loop-declared-fixtures.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -918,6 +920,41 @@ test('dispute-delegation AC-4 record-delegated: the delegated dispute prints the
   assert.equal(t.code, 0, t.stdout);
   assert.equal(jsonOf(t.stdout).cleared, true);
   assert.equal(fileOf(root).holds.a, undefined);
+});
+
+// A delivered change whose code review failed at round 2 with `code-quality-reviewer` rejecting, then a product fix committed, so that rejection has gone stale.
+function staleRejectionDeadlock() {
+  const d = deliveredChange({ checks: [check('build', 'pass')] });
+  const sha = git(d.wt, 'rev-parse', 'HEAD');
+  putFiles(d.wt, {
+    'openspec/changes/feat/reviews/code-quality-reviewer.md': `Verdict: rejected\nCommit: ${sha}\n\n# Review\n\n### Findings\n- [blocking] F1 src/feat.ts:1 a thing is wrong\n`,
+    'openspec/changes/feat/review.md': `${stageHead('review', sha, 'failed', 2)}Consensus: FAIL (round 1/2)\n\nConsensus: FAIL (round 2/2)\n`,
+  });
+  commitAll(d.wt, 'review round 2');
+  putFiles(d.wt, { 'src/fix.ts': 'fixed\n' });
+  commitAll(d.wt, 'fix');
+  return d;
+}
+
+// Invariant (AC-4): the stale code rejection's deadlock, which the delivery row holds, is delegated like any dispute and left by the delegated round. Layer: `requestCmd` (spawned), then `declare` and `next` of change-loop.mjs. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 joined: the stale code rejection\'s deadlock is the delegated hold of gate dispute, and declare review-round leaves it', () => {
+  const { t, wt, env } = staleRejectionDeadlock();
+  putFiles(t.main, { 'openspec/standing-answers.md': ROUND_DELEGATION });
+  putRun(t.main, { queue: ['feat'] });
+  const stuck = parsed(loopNext(t.main, [], env)).action;
+  assert.deepEqual([stuck.end?.state, stuck.end?.why, stuck.detail], ['waiting-for-owner', 'waiting-review-dispute', undefined], JSON.stringify(stuck));
+  const r = spawnSync(process.execPath, [LOOP, 'request', '--change', 'feat', '--gate', 'dispute', '--file', draftOf(REQUEST()), '--lang', 'en'], { cwd: t.main, encoding: 'utf8', env });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual([out.delegated, out.request], [true, null]);
+  const run = fileOf(t.main);
+  assert.deepEqual([run.holds.feat.kind, run.holds.feat.params.gate, run.ownerWaits.feat], ['delegated', 'dispute', undefined]);
+  const words = 'delegated to Kaue in openspec/standing-answers.md:2: "one more round at a deadlock"';
+  const declared = CHANGE_LOOP_MODULE.main(['declare', 'feat', 'review-round', '--lang', 'en', '--stdin', 'words'], { cwd: t.main, env, stdin: `${words}\n` });
+  assert.equal(declared.code, 0, declared.stdout + declared.stderr);
+  assert.deepEqual(stepsOf(wt).map((x) => [x.key, x.scope, x.round, x.words]), [['review-round', 'review', 3, words]]);
+  const after = parsed(loopNext(t.main, [], env)).action;
+  assert.notEqual(after.end?.why, 'waiting-review-dispute', JSON.stringify(after));
 });
 
 test('conductor AC-14 answer: writes the answer file once, cuts an approval\'s words at 200 characters and refuses a second answer', () => {
