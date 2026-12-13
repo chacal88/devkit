@@ -421,7 +421,7 @@ test('stage-models AC-5 the skill Loop agent item sets the Agent call model from
 });
 
 test('stage-models AC-5 the skill step 2 agent item of a session of its own says the same', () => {
-  const section = SKILL.slice(SKILL.indexOf('\n### A tick'), SKILL.indexOf('\n### What stays')); // helper-conductor D-9 (class E): the tick's drive
+  const section = SKILL.slice(SKILL.indexOf('\n### The drive'), SKILL.indexOf('\n### What stays')); // helper-conductor D-9 (class E): the drive's part
   const item = section.split('\n').find((l) => l.trimStart().startsWith('- `agent`:'));
   assert.ok(item, 'the section has an agent item');
   assert.match(item, /its `model` set to the action's `model` with any `\[1m\]` suffix removed/);

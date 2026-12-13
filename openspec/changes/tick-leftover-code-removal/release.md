@@ -3,6 +3,7 @@
 packs:
 - devkit-openspec: minor
 - devkit-core: patch
+- devkit-compozy: patch
 
 ## The roadmap tick's leftover code is removed
 
@@ -29,3 +30,5 @@ packs:
   printed are removed, in both languages.
 - **devkit-core**: the `review-change` skill's `workflow` path no longer has an exception for a roadmap tick's
   scheduled prompt, and the `requirements-grill` skill names a roadmap item's session where it named a tick's.
+- **devkit-compozy**: the kit's `pr-verifier` agent template no longer names a roadmap tick's session, as the agent of
+  devkit-core no longer does.

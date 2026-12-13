@@ -37,6 +37,11 @@ expect a tick.
   `docs/roles.md`, `docs/coordination-design.md`, `docs/catalog.md`, `ship-change`, `review-change`,
   `requirements-grill` and the overlap mediator's description no longer name a tick of the roadmap. The paragraph
   "A session per change." of `docs/openspec-flow.md` is left to `session-per-change-doc`.
+- The `pr-verifier` agent (`plugins/core/agents/pr-verifier.md`) names a roadmap item's session where it named a
+  tick's. The CompozyOS kit's template `plugins/compozy/kit/templates/agents/pr-verifier/AGENT.md` follows it, with
+  the generated `.compozy/agents/pr-verifier/AGENT.md` and `.compozy/kit-manifest.json`
+  (`node plugins/compozy/kit/scripts/gen-agents.mjs`); `train-head-gate.test.mjs` pins the sentence in each copy.
+  The release note adds `devkit-compozy: patch`.
 - The message keys `roadmap-no-run`, `roadmap-no-task`, `roadmap-task-id-unread`, `roadmap-no-scheduler`,
   `roadmap-task-installed`, `running.next-tick` and `gate.task-left` are deleted, in English and in Brazilian
   Portuguese. `roadmap-task-left`, `waiting-train` and `boarded` are reworded in both languages.

@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=f38b1e1377ada5d5ac40b991d81753685a3aa94d -->
+<!-- devkit-stage approval result=passed attempt=2 commit=de5ab387d2623b97fcf81e2cf7cda56f29beb36c -->
 # Plan approval: tick-leftover-code-removal
 
 - Status: APPROVED
-- Plan: sha256:5b663d767eb7
-- Release note: sha256:58cb12cdb513
+- Plan: sha256:9d2fa84de501
+- Release note: sha256:a1639c266190
 - Date: 2026-12-13
-- Owner's words: "`plan approved by the coordinator for the removal of the tick's code and its five lines. Plan sha256:5b663d767eb7 (release sha256:58cb12cdb513), delegated by the coordinator.`"
+- Owner's words: "`plan re-approved by the coordinator, the kit's pr-verifier template and its generated copies named in What Changes. Plan sha256:9d2fa84de501 (release sha256:a1639c266190), delegated by the coordinator`"

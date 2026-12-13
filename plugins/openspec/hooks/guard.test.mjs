@@ -2296,7 +2296,7 @@ function skillPart(from, to) {
 // section whatever the driver, so a re-run on the compozy driver runs the setup. Layer: skill text. Suite: guard.
 test('setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver', () => {
   const fm = skillPart('---\n', '\n---\n').split('\n');
-  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | roadmap tick | status | setup | train | project [<name>]"'), 'the hint'); // helper-conductor D-9: the tick joins the hint (class E)
+  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | status | setup | train | project [<name>]"'), 'the hint'); // the hint names no tick word
   assert.ok(fm.includes('disable-model-invocation: true'), 'typed only');
   const description = /^description: "(.*)"$/m.exec(fm.join('\n'))?.[1] ?? '';
   assert.ok(description.includes('/devkit train departs the boarded changes of a project with a delivery train, together on one train. /devkit setup sets the project up for the devkit flow, or updates its setup.'), 'the setup sentence right after the train sentence');
@@ -3094,17 +3094,6 @@ test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags,
   for (const key of ['`roadmap-unknown`', '`roadmap-round-unknown`', 'end the turn']) assert.ok(replies.includes(key), `${key} in ${replies}`);
   for (const key of ['`devkit-roadmap: <n>`', '`devkit-roadmap: alpha round 2 3`']) assert.ok(roadmap.includes(key), key);
   assert.ok(skillPart('\n## Status\n', '\n## Project\n').includes('roadmaps lines come first'));
-});
-
-// Invariant (helper-conductor D-30): the conductor paragraph says where the tick's options are read and that a project-scope install sets them in the project's settings env,
-// and that a note which used a default says so. Layer: docs text. Suite: guard.
-test('conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick\'s options are read and that a project-scope install sets them in the project\'s settings env', () => {
-  const para = namedRead('docs', 'openspec-flow.md').split('\n').find((l) => l.startsWith('**The conductor'));
-  assert.ok(para, 'the paragraph "The conductor"');
-  for (const name of ['CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_MACHINES']) assert.ok(para.includes(`\`${name}\``), name);
-  assert.match(para, /The tick's options come from the pack's settings as the prompt hook's process gets them/);
-  assert.match(para, /with a project-scope install the host may pass none, so set them in the `env` of the project's `\.claude\/settings\.json` \(or `\.claude\/settings\.local\.json`\)/);
-  assert.match(para, /a note that used a default says so in its second line/);
 });
 
 // Invariant: the flow page says what a named roadmap is (its file, its own run file, the round word, the shared pool) and its rows name the roadmap files; the pack README names the command form.
@@ -4460,4 +4449,18 @@ test('implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed
 test('implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure', () => {
   assert.equal(runEndingIn('Done.\n\nOutcome: success — the merge is committed').failed, false);
   assert.equal(runEndingIn('Done.\n\nOutcome: success — no Outcome: failure was needed').failed, false, 'the word mid-line');
+});
+
+// tick-leftover-code-removal T2 (AC-1). Invariant: the plugin registers no `UserPromptSubmit` hook, and every hook command names a script that exists in the hooks folder. Layer: hooks.json.
+// Suite: guard.
+test('tick-leftover-code-removal T2 hooks.json: no UserPromptSubmit hook, and every command names a script of the hooks folder that exists', () => {
+  const { hooks } = JSON.parse(readFileSync(join(here, 'hooks.json'), 'utf8'));
+  assert.equal('UserPromptSubmit' in hooks, false);
+  const commands = Object.values(hooks).flat().flatMap((group) => group.hooks.map((h) => h.command));
+  assert.ok(commands.length > 0);
+  for (const command of commands) {
+    const script = /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/([a-z0-9-]+\.mjs)\b/.exec(command)?.[1];
+    assert.ok(script, command);
+    assert.ok(existsSync(join(here, script)), `${script} exists`);
+  }
 });

@@ -381,7 +381,7 @@ test('upfront AC-5 skill: the grill skill and the devkit skill hand the triage o
     assert.match(text, /the action `next` printed/, `${name}: the action a lone change reads`);
     assert.doesNotMatch(text, /session-next|ask\.action/, `${name}: names no removed reader`);
   }
-  assert.match(step, /`helper-next` printed, in a roadmap tick/, 'step 2b: a tick reads the action helper-next printed');
+  assert.match(step, /`helper-next` printed, in a roadmap item\'s session/, 'step 2b: an item\'s session reads the action helper-next printed');
   assert.doesNotMatch(devkit, /^- `triage`:/m, 'the check\'s triage item is gone');
 });
 

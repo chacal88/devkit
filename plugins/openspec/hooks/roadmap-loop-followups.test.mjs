@@ -34,7 +34,7 @@ const SK_MACHINES = "--machines '${user_config.machines}'";
 
 test('roadmap-loop skill: every roadmap-loop command carries the person\'s language and the load limit', () => {
   const md = skillMd();
-  // helper-conductor (class E): the typed command's verbs replace the coordinator's `wait` and `hold`; the tick's own calls name `<pack>` and take their settings from the note.
+  // helper-conductor (class E): the typed command's verbs replace the coordinator's `wait` and `hold`; the drive's own calls name `<pack>` and carry the settings of the message's call.
   const calls = md.slice(0, md.indexOf('\n## Never')).split('\n').filter((l) => /roadmap-loop\.mjs (run|next|status|draft|reply|owner-watch|owner-waits|answered)\b/.test(l));
   for (const sub of ['run', 'next', 'status', 'draft', 'reply', 'owner-watch', 'owner-waits', 'answered']) assert.ok(calls.some((l) => l.includes(`roadmap-loop.mjs ${sub}`)), `the body runs ${sub}`);
   for (const l of calls) {
@@ -55,7 +55,7 @@ test('roadmap-loop skill: every roadmap-loop command carries the person\'s langu
 test('roadmap-loop skill: the frontmatter and the start modes name the roadmap and the status', () => {
   const md = skillMd();
   const fm = md.split('---')[1];
-  assert.match(fm, /^argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| roadmap tick \| status \| setup \| train \| project \[<name>\]"$/m); // project-setup T-29: setup right after status
+  assert.match(fm, /^argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"$/m); // project-setup T-29: setup right after status
   const desc = /^description: (.*)$/m.exec(fm)[1];
   assert.match(desc, /\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\] runs a roadmap's ready changes, several at once, and \/devkit status shows where everything is/);
   assert.match(desc, /Use when the owner types \/devkit.*\/devkit roadmap.*\/devkit status/);
@@ -578,14 +578,14 @@ test('followups AC-13 skill: the typed command part names the one place the owne
   const md = skillMd();
   const roadmap = sectionOf(md, '## Roadmap', '## Status');
   assert.ok(!roadmap.includes('### A session per change') && !roadmap.includes('### Every change in this session'), 'the two old parts are gone');
-  const typed = sectionOf(roadmap, '### The typed command', '### A tick');
+  const typed = sectionOf(roadmap, '### The typed command', '### The drive');
   assert.match(typed, /The session never starts a change itself, hands no stage/);
   assert.match(typed, /Ask the head line \(the roadmap's order\) as the owner's gate, one change at a time/);
-  // roadmap-run-preopens-sessions: the typed part and the item's part start and message sessions now; the tick part still names no message tool and no session start.
-  const tick = sectionOf(roadmap, '### A tick', '### What stays');
-  assert.doesNotMatch(tick, /wake_when_done|SendMessage|session-start|start_session/, 'the tick part: no message tool and no session start');
+  // roadmap-run-preopens-sessions: the typed part and the item's part start and message sessions now; the drive part names no message tool and no session start.
+  const drive = sectionOf(roadmap, '### The drive', '### What stays');
+  assert.doesNotMatch(drive, /wake_when_done|SendMessage|session-start|start_session/, 'the drive part: no message tool and no session start');
   const never = md.slice(md.indexOf('## Never'));
-  assert.ok(never.includes('In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the tick');
+  assert.ok(never.includes('In a drive: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the drive');
 });
 
 // ================================================================ roadmap-coordinator-followups: phase 4 (the ADRs and the documents)

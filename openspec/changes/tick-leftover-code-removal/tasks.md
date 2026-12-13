@@ -663,16 +663,16 @@ Line numbers are those of the plan base; the test name identifies each.
 
 ## 2. The tick verb and its prompt hook (phase 2)
 
-- [ ] 2.1 AC-1, AC-3: T1, T3 and T4, red. Add them to `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, and T2 to
+- [x] 2.1 AC-1, AC-3: T1, T3 and T4, red. Add them to `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, and T2 to
   `guard.test.mjs`. Check:
   `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^tick-leftover-code-removal T[134]"`
   fails on each, and the same with `guard.test.mjs` and `T2` fails. Save them as `proof/2-1-red.txt` (both runs); each
   run is its own evidence row reading `pass: red on the base as the plan expects`.
-- [ ] 2.2 AC-4: the verb's code goes (H-7 phase 2, H-8 phase 2) and its tests follow the inventory. That covers the
+- [x] 2.2 AC-4: the verb's code goes (H-7 phase 2, H-8 phase 2) and its tests follow the inventory. That covers the
   tick tests of `roadmap-loop-conductor.test.mjs`, now deleted or moved to `itemTurn` and `conduct` (H-4), the
   `tickReady` tests of `roadmap-loop-sessions.test.mjs`, and the `elsewhere` tests. Check: each touched test file passes
   whole, one at a time, saved as `proof/2-2-<file stem>.txt`.
-- [ ] 2.3 AC-1: the prompt hook goes. Delete `plugins/openspec/hooks/tick-gate.mjs` and
+- [x] 2.3 AC-1: the prompt hook goes. Delete `plugins/openspec/hooks/tick-gate.mjs` and
   `plugins/openspec/hooks/tick-gate.test.mjs`, and remove the `UserPromptSubmit` block of
   `plugins/openspec/hooks/hooks.json`. Add `plugins/openspec/hooks/run-file.test.mjs` with the moved cases of the
   inventory (`liveClaim`, `commonDirOf`, `localRunFilePath`, `localRunFiles`, `localFacts`, `holdReady`,
@@ -681,26 +681,26 @@ Line numbers are those of the plan base; the test name identifies each.
   file's `import { gate }`. Check: `git grep -n tick-gate -- plugins scripts` prints nothing, and the T2 command of 2.1
   passes; `run-file.test.mjs` and `test-suite.test.mjs` pass whole, one at a time (`proof/2-3-run-file.txt`,
   `proof/2-3-test-suite.txt`).
-- [ ] 2.4 AC-1: T1 passes. Check: the 2.1 sessions command with `T1` passes (`proof/2-4-t1.txt`).
-- [ ] 2.5 AC-3: `helperNextCmd` refuses `--machines` (H-7). Check: the 2.1 sessions command with `T3` passes
+- [x] 2.4 AC-1: T1 passes. Check: the 2.1 sessions command with `T1` passes (`proof/2-4-t1.txt`).
+- [x] 2.5 AC-3: `helperNextCmd` refuses `--machines` (H-7). Check: the 2.1 sessions command with `T3` passes
   (`proof/2-5-t3.txt`), and the `helperNextOf` fixture and every `helper-next` call of the tests pass no `--machines`
   (`git grep -n "helper-next.*--machines" -- plugins/openspec/hooks` prints only T3's lines).
-- [ ] 2.6 AC-3, AC-6: the skill (H-10). Edit `plugins/openspec/skills/devkit/SKILL.md` and the skill-slicing tests of
+- [x] 2.6 AC-3, AC-6: the skill (H-10). Edit `plugins/openspec/skills/devkit/SKILL.md` and the skill-slicing tests of
   the inventory. Check: the 2.1 sessions command with `T4` passes (`proof/2-6-t4.txt`); `grep -c "^### The drive$"
   plugins/openspec/skills/devkit/SKILL.md` prints 1, and `grep -c "^### A tick$"` prints 0; the title line `# Request:`
   that `session-per-change-doc` added is in "The drive" step 2 when that change is on the base.
-- [ ] 2.7 AC-6: the texts of H-11 that name the verb or the hook: `plugins/openspec/README.md`,
+- [x] 2.7 AC-6: the texts of H-11 that name the verb or the hook: `plugins/openspec/README.md`,
   `plugins/openspec/agents/overlap-mediator.md`, the two `ship-change` rows, `review-change` and its test
   (`review-round.test.mjs`, line 2054), `requirements-grill`, and the `docs/openspec-flow.md`, `docs/roles.md` and
   `docs/coordination-design.md` passages. Then run `python3 scripts/gen-catalog.py`. Check:
   `python3 scripts/gen-catalog.py --check` and `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exit 0, and
   `review-round.test.mjs` passes whole (`proof/2-7-review-round.txt`).
-- [ ] 2.8 AC-7: `tick-why-unreadable-only`, `tick-task-id-unread-elsewhere` and the tick half of
+- [x] 2.8 AC-7: `tick-why-unreadable-only`, `tick-task-id-unread-elsewhere` and the tick half of
   `tick-machines-flag-unread` have nothing left. Check: `git grep -n -e tickCmd -e TICK_CRON -e takeOver -e readyIds
   -e tickReady -e "'elsewhere'" -e unreadTaskOf -- plugins/openspec/hooks/*.mjs` prints only `deliver-check.mjs`'s
   release states (`state: 'elsewhere'`), which are another reader, and `remoteVerdict`'s and `run`'s classes. Save it as
   `proof/2-8-grep.txt`.
-- [ ] 2.9 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --direct --concurrency=3` green (AC-1, AC-3, AC-4, AC-6). The run's `selected` lines and `suite:` line go under `proof/gate-2.txt`.
+- [x] 2.9 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --direct --concurrency=3` green (AC-1, AC-3, AC-4, AC-6). The run's `selected` lines and `suite:` line go under `proof/gate-2.txt`.
 
 ## 3. The task field, the texts, and the proof (phase 3, the evidence gate)
 

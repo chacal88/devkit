@@ -9,8 +9,7 @@ import { createHash } from 'node:crypto';
 import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFiles, addOpen, cleanEnvLoop, commitAll, head, agentAct } from './test-fixtures.mjs';
 import { runCommand, updateRun } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
-import { gate } from './tick-gate.mjs';
-import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve, MARKER, ITEM, itemTurn } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve, MARKER, ITEM, itemTurn } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { isRoadmapName } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
@@ -776,7 +775,6 @@ test('sessions T-43 wake bound: WAKE_REDO_MS is thirty minutes', () => {
 
 const conduct = (root, { session = 'S1', roadmap = 'default', load } = {}) => cmd(root, ['conduct', '--roadmap', roadmap, '--session', session, ...FLAGS], load === undefined ? {} : { load });
 const conducted = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
-const tick = (root, session = 'T1') => cmd(root, ['tick', '--session', session, ...FLAGS]);
 const sessionOf = (id) => `local_${id}`;
 // A project whose roadmap holds `lines` and whose default run file is an items run with one recorded session per id.
 function itemsRoot(ids, over = {}, { roadmap = null } = {}) {
@@ -858,8 +856,8 @@ test('sessions T-20 conduct: with no boarded change there is no train action', (
   assert.deepEqual(conducted(conduct(itemsRoot(['a']))).actions.map((a) => a.kind), ['order']);
 });
 
-// Invariant (AC-5): a delegated gate is recorded by the run's session, once per claim; the tick's own record-delegated is unchanged. Layer: `sweepAndDelegate`. Suite: this file.
-test('sessions T-21 conduct: a delegated hold gives the record-delegated action of the tick\'s shape and the handedAt mark; the tick gives it for a task run', () => {
+// Invariant (AC-5): a delegated gate is recorded by the run's session, once per claim. Layer: `sweepAndDelegate`. Suite: this file.
+test('sessions T-21 conduct: a delegated hold gives the record-delegated action and the handedAt mark, once', () => {
   const delegated = hold('delegated', { params: { gate: 'plan', quote: 'ok', line: 'k', who: 'owner' } });
   const root = itemsRoot(['a'], { holds: { a: delegated } });
   const r = conducted(conduct(root));
@@ -867,10 +865,6 @@ test('sessions T-21 conduct: a delegated hold gives the record-delegated action 
   assert.ok(typeof fileOf(root).holds.a.params.handedAt === 'string');
   const again = conducted(conduct(root));
   assert.ok(!again.actions.some((a) => a.kind === 'record-delegated'), 'handed once');
-  const taskRoot = projectWith(roadmapText('[ ] a'));
-  putRun(taskRoot, { task: TASK, queue: ['a'], holds: { a: delegated } });
-  const t = JSON.parse(tick(taskRoot).stdout.split('\n').slice(1).join('\n'));
-  assert.deepEqual(t.action, { kind: 'record-delegated', change: 'a', gate: 'plan', quote: 'ok', line: 'k', who: 'owner' });
 });
 
 // Invariant (AC-3): the run ends when every item is archived or when a stop has nothing left to wait for. Layer: `conductCmd`, `runCmd`, `endRun`. Suite: this file.
@@ -918,7 +912,7 @@ test('sessions T-22 run stop: an items run with a live claim stays stopping and 
   assert.equal(fileOf(root).ended, null);
 });
 
-// Invariant (AC-3): the sweep of the tick is the sweep of `conduct`. Layer: `sweepAndDelegate`. Suite: this file.
+// Invariant (AC-3): the sweep of `conduct` marks, renews and drops the holds and claims. Layer: `sweepAndDelegate`. Suite: this file.
 test('sessions T-23 conduct: an archived change gets the archived hold, a stale claim is deleted, a due github hold of a change that does not wait is dropped', () => {
   const root = itemsRoot(['a', 'b', 'c']);
   archive(root, 'a');
@@ -1175,9 +1169,9 @@ test('session-titles T19 AC-7 conduct: each idle item whose title moved is renam
 test('session-titles T20 AC-6 AC-7 conduct: an item with no record, a lost or another session, a live claim or a hold of its own drive is not renamed', () => {
   const M = thisBox();
   const delegated = { gate: 'plan', quote: 'ok', line: 'k', who: 'owner' };
-  const kinds = [['owner'], ['place'], ['load'], ['after', { after: 'ctl' }], ['delegated', delegated], ['escalated'], ['elsewhere'], ['blocked', { why: 'tests-red' }]];
+  const kinds = [['owner'], ['place'], ['load'], ['after', { after: 'ctl' }], ['delegated', delegated], ['escalated'], ['blocked', { why: 'tests-red' }]];
   const held = kinds.flatMap(([kind, params = {}]) => [true, false].map((ordered) => ({ id: `${kind}-${ordered ? 'on' : 'off'}`, kind, params, ordered })));
-  assert.equal(held.length, 16);
+  assert.equal(held.length, 14);
   // `ctl` is the control: idle with a moved title, so the run does rename in this call.
   const ids = ['ctl', 'norecord', 'lost', 'moved', 'claimed', 'shown', ...held.map((h) => h.id)];
   const root = itemsRoot(ids, {
@@ -1254,7 +1248,7 @@ test('session-titles T24 AC-7 run file: a written run keeps its titles, and a re
 // ---------------------------------------------------------------- the skill (D-12)
 
 const roadmapPart = () => sectionOf(skillMd(), '## Roadmap', '\n## Status');
-const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### A tick');
+const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### The drive');
 const itemPart = () => sectionOf(roadmapPart(), '### An item\'s session', '\n## Status');
 const staysPart = () => sectionOf(roadmapPart(), '### What stays', '### An item\'s session');
 const trainPart = () => sectionOf(skillMd(), '## Train', '\n## Setup');
@@ -1305,7 +1299,7 @@ test('sessions T-27 skill typed: starts each session with its input exactly, onl
   assert.match(part, /`order` and `wake` with `SendMessage`/);
   assert.match(part, /a send that errs runs `node [^`]*roadmap-loop\.mjs lost --roadmap/);
   assert.match(part, /`record-delegated` action/);
-  assert.match(part, /`train` as "A tick" step 3, in this session/);
+  assert.match(part, /`train` as "The drive" step 3, in this session/);
   assert.match(part, /Every later turn of this session while its run is under way[^]*starts with `conduct`/);
   assert.match(part, /A turn that is not the owner's typed `\/devkit roadmap` starts no session/);
 });
@@ -1330,7 +1324,7 @@ test('sessions T-27 skill item part: runs item-turn, says the wait reply, drives
   assert.match(part, /first message begins `devkit-roadmap-item:`/);
   assert.match(part, /`item-turn` call of its latest message/);
   assert.match(part, /`wait`: say `reply` and end the turn, nothing else/);
-  assert.match(part, /`claim`: drive the change as "A tick" step 2/);
+  assert.match(part, /`claim`: drive the change as "The drive" step 2/);
   assert.match(part, /`"\$CLAUDE_CODE_SESSION_ID"`/);
   assert.match(part, /a `start` action's `open` is the go-ahead\s+of the owner's typed `\/devkit roadmap`/);
   assert.match(part, /a `review` step runs `review-change` on its `agents` path/);
@@ -1338,9 +1332,9 @@ test('sessions T-27 skill item part: runs item-turn, says the wait reply, drives
   assert.match(part, /Never: ask the owner, call AskUserQuestion, start a session, create a cron or a\s+task, open the change or create a worktree, branch or file before `item-turn` gives a claim, or\s+write a gate file or a request's answer/);
 });
 
-// Invariant (mediator-from-item-session AC-1): the claim bullet of an item's session names the overlap check of "A tick" step 2 and the mediator it hands, before the title sentence. Layer: the text of the devkit skill. Suite: this file.
-const ITEM_MEDIATOR = 'The overlap check of "A tick" step 2 runs in this session too: it hands `devkit-openspec:overlap-mediator` for its claimed change, one group at a time, as that step says.';
-test('mediator-from-item-session AC-1 skill item part: the claim bullet runs the overlap check of A tick step 2 and hands the overlap mediator for its claimed change', () => {
+// Invariant (mediator-from-item-session AC-1): the claim bullet of an item's session names the overlap check of "The drive" step 2 and the mediator it hands, before the title sentence. Layer: the text of the devkit skill. Suite: this file.
+const ITEM_MEDIATOR = 'The overlap check of "The drive" step 2 runs in this session too: it hands `devkit-openspec:overlap-mediator` for its claimed change, one group at a time, as that step says.';
+test('mediator-from-item-session AC-1 skill item part: the claim bullet runs the overlap check of The drive step 2 and hands the overlap mediator for its claimed change', () => {
   const bullet = itemPart().split('\n').find((l) => l.startsWith('- `claim`:'));
   assert.ok(bullet.includes(ITEM_MEDIATOR), ITEM_MEDIATOR);
   assert.ok(bullet.indexOf(ITEM_MEDIATOR) < bullet.indexOf('The session\'s title is set'));
@@ -1354,13 +1348,12 @@ test('sessions T-27 skill: What stays counts places by claims and orders, Train 
   assert.ok(never.includes('- Create a cron, a scheduled task or any scheduled wake-up; never delete, pause or run a task: a task an earlier roadmap run left is deleted by the owner in the app.'));
   assert.ok(never.includes('- In an item\'s session: ask the owner, call AskUserQuestion, start a session, act before `item-turn` gives a claim, write a gate file or a request answer, write product code, or run a test command outside `test-run`.'));
   assert.match(never, /start a session on a turn that is not the owner's typed \/devkit roadmap/);
-  assert.match(never, /- In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep, write product code, or run a test command outside `test-run`\./);
+  assert.match(never, /- In a drive: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep, write product code, or run a test command outside `test-run`\./);
 });
 
-test('sessions T-27 skill: the frontmatter stays typed-only and the tick part is not edited by this change', () => {
+test('sessions T-27 skill: the frontmatter stays typed-only', () => {
   const md = skillMd();
   assert.equal((md.match(/disable-model-invocation: true/g) ?? []).length, 1);
-  assert.match(sectionOf(roadmapPart(), '### A tick', '### What stays'), /^### A tick\n\nA tick is one firing of the run's scheduled task/);
 });
 
 // roadmap-loop-sessions-nits T2. Invariant: the skill holds exactly one `conduct` call, which carries the session, the language and the load limit and no `--machines`. Layer: skill text, `plugins/openspec/skills/devkit/SKILL.md`. Suite: this file.
@@ -1833,21 +1826,6 @@ test('sessions board wording: a change of a named roadmap with no session reads 
   assert.match(en, rowOfA('has no session: type /devkit roadmap again to start one'));
 });
 
-// Invariant (AC-5, AC-7): the tick's own readers keep reading the task: a run with items and no task is `no-task` to the tick and to its prompt hook. Layer: `tickReady`, `gate` of tick-gate.mjs. Suite: this file.
-test('sessions T-41 tickReady: an items run with no task, and an ended one with ended.task null, give no-task', () => {
-  const facts = localFacts(itemsProject(), emptyRun(), cleanEnvLoop);
-  assert.deepEqual(RUN_FILE.tickReady({ ...emptyRun(), queue: ['a'], items: { a: ITEM() } }, facts), { ready: null, why: 'no-task' });
-  assert.deepEqual(RUN_FILE.tickReady({ ...emptyRun(), queue: ['a'], items: { a: ITEM() }, ended: ENDED }, facts), { ready: null, why: 'no-task' });
-});
-
-test('sessions T-41 gate: the prompt hook blocks a firing of the project\'s task whose only run file is an items run, ended or not, with no model call', async () => {
-  const fire = (root) => gate(JSON.stringify({ prompt: firingOf(root), cwd: root, session_id: 'S-fire' }), {});
-  const open = await fire(itemsProject());
-  assert.deepEqual([open.decision, open.reason], ['block', 'devkit roadmap: nothing is ready (no-task)']);
-  const over = await fire(itemsProject({ ended: ENDED }));
-  assert.deepEqual([over.decision, over.reason], ['block', 'devkit roadmap: the run is over; delete its scheduled task in the app']);
-});
-
 // Invariant (T-40, D-14, AC-8): the documents say that a typed run starts one waiting session per item and orders each, and that the scheduled task is left only by an earlier run.
 // Layer: documents. The ADR's status and the owner's acceptance are not read here.
 const REPO = join(HOOKS_DIR, '..', '..', '..');
@@ -1856,7 +1834,7 @@ const docOf = (...parts) => readFileSync(join(REPO, ...parts), 'utf8');
 // is read with or without the four-digit number.
 const ADR_LINK = /\]\(adr\/(\d{4}-)?roadmap-run-preopens-sessions\.md\)/;
 
-test('sessions T-40 flow page: the roadmap section cites the new ADR, has the item sessions paragraph and says a typed run holds no scheduled task; the conductor paragraph stays', () => {
+test('sessions T-40 flow page: the roadmap section cites the new ADR, has the item sessions paragraph and says a typed run holds no scheduled task; the conductor paragraph is gone', () => {
   const flow = docOf('docs', 'openspec-flow.md');
   const start = flow.indexOf('## The roadmap coordinator');
   const section = flow.slice(start, flow.indexOf('\n## ', start + 3));
@@ -1870,8 +1848,8 @@ test('sessions T-40 flow page: the roadmap section cites the new ADR, has the it
   for (const word of ['start_session', 'list_sessions', 'get_session', 'SendMessage', 'wake_when_done', 'deleted in the app']) assert.ok(sessions.includes(word), `it names ${word}`);
   const end = paragraphs.find((p) => p.startsWith('**The end of the run and the cleanup.**'));
   assert.match(end, /typed run holds no scheduled task/);
-  assert.ok(section.includes('**The conductor ([ADR 0044]'), 'the conductor paragraph is kept');
-  assert.ok(flow.includes("a train's pull request (head `train/<n>`) is opened only by the session that holds the train's live claim (a tick's, or in a run of item sessions the run's session)"));
+  assert.ok(!section.includes('**The conductor ('), 'no paragraph describes a scheduled task that fires');
+  assert.ok(flow.includes("a train's pull request (head `train/<n>`) is opened only by the session that holds the train's live claim (in a run of item sessions, the run's session)"));
 });
 
 test('sessions T-40 roles, README and the capability Purpose name the item sessions', () => {
@@ -1890,7 +1868,7 @@ test('sessions T-40 roles, README and the capability Purpose name the item sessi
 
 // ---------------------------------------------------------------- session-titles: the skill and the documents (design D-11, D-12)
 
-const TITLE_LOOP = 'The session\'s own title is set only by a `/devkit change` session and by an item\'s session: the run\'s session, a tick\'s session, the train\'s session and a CompozyOS run never set their own, whatever an action they read carries (the run\'s session renames item sessions only through `rename` actions). A `/devkit change` session sets it when an action carries a `sessionTitle`, or the `reply` of an end it declares prints a last line `devkit-title: <title>` (a line never shown to the owner), that differs from the last title this session set or tried to set; an item\'s session sets the titles its own part names. It is set once with the app\'s `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "self", "title": "<the title, exactly>" }`, loading the tool first with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`. When the tool does not load, errs or is refused (the person renamed the session by hand), say nothing about it and do not call it again for that title. Only the main session sets it, never a subagent; an action with no `sessionTitle` changes nothing.';
+const TITLE_LOOP = 'The session\'s own title is set only by a `/devkit change` session and by an item\'s session: the run\'s session, the train\'s session and a CompozyOS run never set their own, whatever an action they read carries (the run\'s session renames item sessions only through `rename` actions). A `/devkit change` session sets it when an action carries a `sessionTitle`, or the `reply` of an end it declares prints a last line `devkit-title: <title>` (a line never shown to the owner), that differs from the last title this session set or tried to set; an item\'s session sets the titles its own part names. It is set once with the app\'s `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "self", "title": "<the title, exactly>" }`, loading the tool first with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`. When the tool does not load, errs or is refused (the person renamed the session by hand), say nothing about it and do not call it again for that title. Only the main session sets it, never a subagent; an action with no `sessionTitle` changes nothing.';
 const TITLE_ITEM = 'The session\'s title is set as the `## Loop` part of this file says, for every `sessionTitle` that `helper-next`, `request` or `owner-wait` prints and every last line `devkit-title: <title>` that a `reply` prints, each time one is printed and with no comparison with the last title this session set: the run file gives one only to the item\'s own session, and only when it differs from the last title the run gave that session.';
 const TITLE_RENAME = '`rename` with `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "<to>", "title": "<title>" }` exactly as given, loaded with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`, one call per action, saying nothing and calling nothing again for that action when the tool does not load, errs or is refused;';
 const TITLE_KEPT = 'the run does not close them (no host tool closes a session) and renames them only through `rename` actions';
@@ -2190,4 +2168,52 @@ test('hold-since AC-4 wakeDue: a hold recorded again gives the key of its last r
   const due = [{ id: 'a', key: `local_a|load@${minutes(-1)}` }];
   assert.deepEqual(wakeDue(run, factsWith(), NOW), due);
   assert.deepEqual(wakeDue({ ...run, holds: { a: bare } }, factsWith(), NOW), due);
+});
+
+// ---------------------------------------------------------------- tick-leftover-code-removal: the `tick` verb and `helper-next`'s machines flag leave
+
+// tick-leftover-code-removal T1 (AC-1). Invariant: the command has no `tick` verb: a call to it ends in the usage error and writes no run file, and `tick` typed as the run's words is read
+// as a roadmap name, so it is answered as unknown. Layer: `roadmap-loop.mjs#main`, `parseWords`. Suite: this file.
+test('tick-leftover-code-removal T1 tick is no verb of the command and the word tick is an unknown roadmap name', () => {
+  const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] d1') });
+  const written = () => ['default', 'alpha'].filter((name) => existsSync(runFilePath(root, name)));
+  const verb = cmd(root, ['tick', '--session', 'T1', ...FLAGS]);
+  assert.equal(verb.code, 3);
+  assert.match(JSON.parse(verb.stdout).error, /^usage: roadmap-loop\.mjs /);
+  assert.deepEqual(written(), []);
+  const words = doRun(root, 'tick');
+  assert.deepEqual([words.code, words.stdout], [0, `${render('en', 'roadmap-unknown', { word: 'tick', list: 'default, alpha' })}\n`]);
+  assert.deepEqual(written(), []);
+});
+
+// tick-leftover-code-removal T3 (AC-3). Invariant: `helper-next` takes no `--machines`: a call that passes it, whatever its value, ends in the usage error and writes nothing, and the same
+// call without the flag still runs. Layer: `helperNextCmd`, `parseOpts`. Suite: this file.
+test('tick-leftover-code-removal T3 helper-next with --machines ends in the usage error and writes nothing', () => {
+  const root = itemsRoot(['a'], { claims: { a: fresh('T1') } });
+  atPlan(root, 'a');
+  const before = rawOf(root);
+  const argv = ['helper-next', '--change', 'a', '--session', 'T1', ...FLAGS];
+  for (const value of ['', '[]', '${user_config.machines}', '[{"host":"other","folder":"/r","places":2}]']) {
+    const r = cmd(root, [...argv, '--machines', value]);
+    assert.equal(r.code, 3, `code: ${value}`);
+    const out = JSON.parse(r.stdout);
+    assert.match(out.error, /^unknown option --machines; usage: roadmap-loop\.mjs /, `error: ${value}`);
+    assert.equal(out.reply, render('en', 'request-unreadable'), `reply: ${value}`);
+    assert.equal(rawOf(root), before, `run file: ${value}`);
+  }
+  assert.equal(cmd(root, argv).code, 0);
+});
+
+// tick-leftover-code-removal T4 (AC-3). Invariant: the devkit skill passes `--machines` only to `run`, `next`, `status` and `checkout`, never to `helper-next` or `conduct`, and its part
+// "The drive" names neither the flag nor its placeholder. Layer: the skill's text. Suite: this file.
+test('tick-leftover-code-removal T4 skill: --machines goes only to run, next, status and checkout, and The drive names none', () => {
+  const md = skillMd();
+  const lines = md.split('\n').filter((l) => l.includes('--machines') || l.includes('<machines>'));
+  assert.ok(lines.length > 0);
+  for (const line of lines) {
+    assert.match(line, /\b(run|next|status|checkout)\b/, line);
+    assert.doesNotMatch(line, /roadmap-loop\.mjs"? (helper-next|conduct)\b/, line);
+  }
+  const drive = sectionOf(md, '\n### The drive\n', '\n### What stays\n');
+  assert.doesNotMatch(drive, /--machines|<machines>/);
 });

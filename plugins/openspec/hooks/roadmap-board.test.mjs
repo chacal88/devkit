@@ -792,7 +792,7 @@ test('joined usage: a wrong word to roadmap-loop names the board flag of the bas
   const r = cmd(t.main, ['status', 'extra', '--lang', 'en']);
   assert.equal(r.code, 3, r.stdout + r.stderr);
   const usage = JSON.parse(r.stdout).error;
-  for (const part of ['[--json] [--board]', 'tick --session <id>', 'helper-next --change <id> --session <id>', 'compozy-start']) assert.ok(usage.includes(part), part);
+  for (const part of ['[--json] [--board]', 'helper-next --change <id> --session <id>', 'compozy-start']) assert.ok(usage.includes(part), part);
   assert.equal(usage.includes('session-next'), false, 'the session-per-change verbs are gone');
 });
 

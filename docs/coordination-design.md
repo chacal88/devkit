@@ -456,9 +456,10 @@ All decided by the owner.
 All proposed. The three drivers are to be built in rounds 15, 21 and 22.
 
 - **Claude (round 15).** The owner types `/devkit` in the session. For one task the session is the
-  change coordinator and each stage is a subagent. Since ADR 0044
-  ([ADR 0044](adr/0044-helper-conductor.md)) a roadmap run is conducted by one scheduled task of the
-  app, with no session per change: each of its ticks drives one change from its own session. The
+  change coordinator and each stage is a subagent. Since ADR 0054
+  ([ADR 0054](adr/0054-roadmap-run-preopens-sessions.md)) a roadmap run is one waiting session per
+  item, ordered by the run's session; ADR 0044
+  ([ADR 0044](adr/0044-helper-conductor.md)) stays the record of the run's conductor. The
   session per change of ADR 0014
   ([ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md)) and the run's ticket of
   ADR 0021 are removed. Either way each stage runs as a subagent in the
