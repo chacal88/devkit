@@ -138,6 +138,9 @@ new block). A read is a call prefix followed directly by a document part.
   boundary, then an argument run on one line. The run holds no parenthesis except up to two nested
   levels, as in `ROOT_CONSTANT`. It ends with three `'..'` segments, each in matching quotes of either
   kind and each after a comma, and then a comma and optional spaces.
+  (p4, review round 1) A reader function built on p3 and `(`: a `const`, `let` or `var` name given a
+  one-line arrow function, whose line holds `INLINE_ROOT_JOIN` followed by a parameter (a name or
+  `...name`, not a quoted part). It is found in the reached texts, as p2 is.
 - The document part (`LIVE_DOCUMENT`). Each quoted part is in single or double quotes, its opening and
   closing quotes match, and parts are joined by a comma and optional spaces. `<name>` holds no quote,
   no `/` and no line break. The part ends at its closing quote.
@@ -338,6 +341,16 @@ both on the base.
 - [x] 2.10 Conductor: tell the coordinator `WAITING SLOT`, wait for the slot, and merge `origin/main` right before the gate when the base moved (the siblings `tick-leftover-code-removal` and `guard-other-modes-crash` among it). A conflict in `guard.test.mjs` goes to the tdd-implementer at once and keeps both sides. After a merge, run the first command of 2.5 again into `proof/green-phase2.txt`. A gap that the merge brings is added to its key, and `proposal.md` and this file are edited in the same commit. Check: the slot is granted, `git status --short` shows no unmerged path, and the rerun shows `# exit 0`.
 - [x] 2.11 Gate: `env TMPDIR=/var/tmp node scripts/test-suite.mjs --own-files --concurrency=3` green, then its second part as its own literal command line, `python3 scripts/check.py`, which prints `all checks passed` (AC-1 to AC-4). This is the evidence gate. Each part is its own `pass` row in `evidence.md`. The first part's `selected` lines (the 8 files of H-8), its `suite:` line and its exit line are saved as `proof/gate-evidence.txt`. That file is made again after every base merge that stales the evidence.
 
+## 3. Review round 1 fixes
+
+Every run goes through the run rules above (slot, `--concurrency=3`, extracted lines only).
+
+- [ ] 3.1 Test rows first (AC-1, AC-2, AC-4). In `plugins/openspec/hooks/guard.test.mjs`, T-4 gains these sources. T-4a: `x-inline-reader` (`const repoFile = (path) => readFileSync(join(HERE, '..', '..', '..', path), 'utf8');` then a `repoFile('docs/adr/x-0001-a.md')` call, p4), `x-inline-resolve` (a `resolve(HERE, '..', '..', '..', ...)` read, p3) and `x-two-hop` (a reader declared two fixtures modules away). T-4b, each a static form that is not read and is stated as a limit: a `new URL('../../../openspec/config.yaml', ...)` read, a template string path, a `'../../..'` single segment, a folder constant and `'adr/<name>.md'` as one segment. In `plugins/openspec/hooks/test-map-documents.test.mjs`, the T-1 modules and expected list gain an `export let` reader, an `export function*` reader and an exported non-reader directly before an unexported reader. Check: `node --check` of both files exits 0.
+- [ ] 3.2 The red half: the 2.3 command and the 1.3 command, saved as `proof/red-phase3.txt`. Check: the guard run fails in T-4a on the `x-inline-reader` row only; the skill-test run passes, because its new rows pin behaviour the code already has (each is proved by its mutation in 3.4).
+- [ ] 3.3 Write p4 in `plugins/openspec/hooks/guard.test.mjs`, and state the new limits in both comments: the static forms of T-4b in the guard's comment; a local `export { name }` list, `export default`, a path held in an unexported constant and a caller through an import alias in the skill guard's comment. Check: the 2.3 and 1.3 commands exit 0, saved as `proof/green-phase3.txt`; `git diff --numstat -- scripts/test-map.json` against the branch prints nothing, so p4 finds no new gap.
+- [ ] 3.4 The mutations, saved as `proof/mutations-phase3.txt`, each red and each undone: MB-11 p4 left out (T-4a), MB-12 the `resolve` arm left out (T-4a), MB-13 the fixtures closure cut to direct imports (T-4a), MA-7 the `export let` arm left out (T-1), MA-8 the `function*` arm left out (T-1), MA-9 `const` left out of the statement starts (T-1).
+- [ ] 3.5 Conductor: the slot, then the evidence gate of 2.11 again, saved over `proof/gate-evidence.txt`, and `python3 scripts/check.py`.
+
 ## Workflow follow-up
 
 - The owner approves the plan (`approval.md`, ADR 0052) before the implementer starts.
@@ -349,5 +362,9 @@ both on the base.
   `ship-change-skill-reader-map` and `live-reader-guard-outside-families`.
 - The retro notes the possible cleanup of moving the live-read derivation out of `guard.test.mjs` into
   a module (requirements.md, assumption 2). It is not a roadmap line.
+- The retro also proposes a follow-up on `delivery.live`: 11 of the 18 readers of
+  `openspec/config.yaml` are outside it, which the Review trigger of ADR 0044 names (7 of 14 before
+  this change). It notes the review nits left open: a comment above a declaration belongs to the
+  statement before it, and `liveDocumentReads` repeats the walk of `liveReaders`.
 - No whole suite and no real-git run in this change: the train runs the whole suite on real git at the
   merge.

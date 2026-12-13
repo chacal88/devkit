@@ -56,9 +56,17 @@ suite test, its derivation finds 19 readers of a live document, and `files["open
   helper that reads the skill through an unexported function of its module, a re-export
   (`export { x } from`), and an exported constant that holds the skill's text or path. The live guard
   also misses a document named only inside a helper body of a fixtures module, and a call that spans
-  lines. Both new comments state these limits.
+  lines. Static forms outside the read forms are not seen either: a `new URL(...)` path, a template
+  string, `'../../..'` as one segment, a folder constant, and `'adr/<name>.md'` as one segment. The
+  skill guard does not see a local `export { name }` list, `export default`, a path held in an
+  unexported constant, or a caller through an import alias. Both new comments state these limits.
 
-Non-goals: `delivery.live` does not change and no module is added. The derivation is not moved out of
+Review round 1 added one read form: a reader function built on the inline join, such as `repoFile` of
+`refused-commit.test.mjs`. It adds two reads on the tree and no missing key entry.
+
+Non-goals: `delivery.live` does not change and no module is added. The Review trigger of ADR 0044 has
+fired: readers of a live document sit outside the conductor's list, as they did before this change;
+the retro proposes the follow-up. The derivation is not moved out of
 `guard.test.mjs`; that cleanup goes to the retro. A read built at run time stays unguarded. No other map
 key is edited. No ADR, no spec and no screen.
 

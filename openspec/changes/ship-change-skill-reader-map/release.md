@@ -10,6 +10,6 @@ packs: []
   must then be in the skill's key of `scripts/test-map.json`. A new test of
   `plugins/openspec/hooks/guard.test.mjs` finds every suite test that reads `openspec/roadmap.md`,
   `openspec/config.yaml` or an ADR file. It covers reads through a root constant, a reader function or
-  an inline join three folders up, and it fails when the document's key leaves a reader out. Slow
+  an inline join three folders up (directly or in a one-line reader function), and it fails when the document's key leaves a reader out. Slow
   readers of an ADR are not counted. The key `openspec/config.yaml` gains the four readers it missed:
   `compozy-driver`, `git-fake`, `roadmap-board` and `specs-strict` (each `.test.mjs`). No pack changes.
