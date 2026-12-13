@@ -28,3 +28,16 @@ Command per mutation: node scripts/test-suite.mjs <the named file> --concurrency
 == M7 exit=1 (release-note.test.mjs)
   red: citation-scan-oversized-file AC-7 citation: with diff.suppressBlankEmpty set, a blank context line still separates ADR from a bracket
   suite: 1 files, 154 tests, 153 pass, 1 fail, 72.5s, concurrency 3
+
+Mutations M8 to M10, after the review round 1 fixes, in a fresh scratch copy of the tree (worktree deliver-check.mjs sha256 175871c9d361865d18d489f7e1b69d47150a0fa85c496864f71990a00894aa7f, unchanged).
+
+== M8 exit=1 (release-note, deliver-check-own-files)
+  red: citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch's hunks is not touched
+  red: citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read
+  suite: 2 files, 209 tests, 207 pass, 2 fail, 56.1s, concurrency 3
+== M9 exit=1 (release-note)
+  red: citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused
+  suite: 1 files, 157 tests, 156 pass, 1 fail, 54.1s, concurrency 3
+== M10 exit=1 (release-note)
+  red: citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused
+  suite: 1 files, 157 tests, 156 pass, 1 fail, 53.3s, concurrency 3

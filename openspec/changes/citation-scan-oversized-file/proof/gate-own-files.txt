@@ -1,4 +1,4 @@
-Gate of task 1.10, after the merge of origin/main at af08db81.
+Gate of task 1.10, after the review round 1 fixes and the merge of origin/main at 31b0f12a.
 Command: node scripts/test-suite.mjs --own-files (TMPDIR=/var/tmp/co, --concurrency=3)
 
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
@@ -74,5 +74,5 @@ selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/d
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 
-suite: 72 files, 4990 tests, 4990 pass, 0 fail, 1788.4s, concurrency 3
+suite: 72 files, 5003 tests, 5003 pass, 0 fail, 1458.2s, concurrency 3
 exit=0
