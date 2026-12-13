@@ -890,7 +890,7 @@ the next mediator SHALL be given the recorded map; a member that merged or was a
 its group.
 
 #### Scenario: The map is recorded
-- **WHEN** the mediator of the group of `a` and `b` returns its map and the tick's session records it
+- **WHEN** the mediator of the group of `a` and `b` returns its map and the driver's session that started it (a tick's or an item's) records it
 - **THEN** the run's overlaps file holds one entry for `a` and `b` with that map
 
 #### Scenario: The run file holds no overlap field
@@ -906,7 +906,7 @@ its group.
 - **THEN** one mediator is started with the recorded map and the names of the members whose plan moved, and the entry holds its new map once recorded
 
 #### Scenario: A map for a group that does not exist
-- **WHEN** the tick's session records a map for a group key that is not a current group of the change it names
+- **WHEN** the driver's session (a tick's or an item's) records a map for a group key that is not a current group of the change it names
 - **THEN** the command exits 3 and the overlaps file and the run file are unchanged
 
 ### Requirement: A superseded overlap entry is kept until its group's new map is recorded
