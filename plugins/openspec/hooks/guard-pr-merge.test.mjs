@@ -669,3 +669,55 @@ for (const [what, words, selector, repo] of [
     assert.deepEqual(GUARD.prMergeCall(`gh pr merge ${words}`), { selector, repo, unreadable: null });
   });
 }
+
+// Invariant: a selector or a repository that is not plain text refuses the merge without asking GitHub. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+for (const [what, words, why] of [
+  ['a variable selector', '"$PR"', 'the selector "" is not plain text'],
+  ['a variable repository', '7 --repo "$R"', 'the repository "" is not plain text'],
+]) {
+  test(`own-pr-auto-merge-before-assign-release AC-6 ${what} is refused as unreadable with no gh call, and the number alone passes`, () => {
+    const t = opened();
+    assign(t);
+    refused(bash(t.gh, t.root, `gh pr merge ${words} --auto`), REASON.prView(why), what);
+    assert.deepEqual(t.gh.calls(), []);
+    passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'plain');
+  });
+}
+
+// Invariant: with no pull request named, shell syntax is not its name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-5 with no pull request named, a redirection, a pipe and a comment leave gh asked for the current branch, refused unassigned and passing assigned', () => {
+  const t = opened();
+  const commands = ['gh pr merge --auto 2>&1 | tail -5', 'gh pr merge --auto # a note'];
+  for (const command of commands) refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+  assign(t);
+  for (const command of commands) passes(bash(t.gh, t.root, command), command);
+  assert.deepEqual(t.gh.calls(), Array(4).fill(['pr', 'view', '--json', FIELDS]));
+});
+
+// Invariant: a --disable-auto the merge command does not itself carry does not count. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+for (const [where, command] of [
+  ['inside a command substitution', 'gh pr merge 7 --auto --match-head-commit $(echo --disable-auto)'],
+  ['as a redirection target', 'gh pr merge 7 --auto > --disable-auto'],
+]) {
+  test(`own-pr-auto-merge-before-assign-release AC-4 --disable-auto ${where} does not turn the rule off`, () => {
+    const t = opened();
+    refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), where);
+  });
+}
+
+// Invariant: the rule fetches nothing. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+// The fake git keeps one object store for all repositories, so a fetch is observed by the clone's remote-tracking refs.
+test('own-pr-auto-merge-before-assign-release AC-6 a head the clone lacks is refused as not fetched and the clone remote-tracking refs do not move', () => {
+  const t = opened();
+  const origin = git(t.root, 'remote', 'get-url', 'origin');
+  const moved = git(origin, 'commit-tree', git(origin, 'rev-parse', 'main^{tree}'), '-p', 'main', '-m', 'only on origin');
+  for (const branch of ['main', 'feat']) git(origin, 'update-ref', `refs/heads/${branch}`, moved);
+  const tracking = () => git(t.root, 'for-each-ref', '--format=%(refname) %(objectname)', 'refs/remotes');
+  const before = tracking();
+  const head = 'f'.repeat(40);
+  answer(t.gh, t.root, { headRefOid: head });
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.headNotFetched(head), 'not fetched');
+  assert.equal(tracking(), before);
+  git(t.root, 'fetch', '-q', 'origin');
+  assert.notEqual(tracking(), before, 'a fetch would have moved them');
+});
