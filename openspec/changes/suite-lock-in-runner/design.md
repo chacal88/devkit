@@ -80,7 +80,7 @@ ADR [suite-lock-in-runner] decision 2. Each round, under the lock, on the live l
 gives the line, so when two hold the earlier wins (R-9):
 
 - **A gate**: (1) a waiting train or a running `@train` suite: `devkit-test: waiting for the train's
-  suite` (unchanged); (2) a running suite of another owner: `devkit-test: waiting for a whole-suite slot
+  suite` (unchanged); (2) a running suite of any owner, the gate's own folder included (only a suite of the asker's own pid is exempt): `devkit-test: waiting for a whole-suite slot
   (<suite.owner>)` (the existing text, new for a gate); (3) a `suiteWaiting` entry: the same line with
   `<suiteWaiting.owner>`; (4) the gate cap: `devkit-test: waiting for a gate slot (<n> of <gates> in
   flight)` (unchanged); (5) else it takes a gate entry.
