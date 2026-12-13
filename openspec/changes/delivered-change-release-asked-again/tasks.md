@@ -525,4 +525,4 @@ first review round.
   as the `ship-change` `review` row says, from a finished `agents`-path round, writes the header with
   `review-md`; R17, a session given an owner's acceptance over 200 characters records nothing and asks for
   a shorter one. (AC-6, AC-7)
-- [ ] 6.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --concurrency=3` (AC-6, AC-7)
+- [x] 6.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --concurrency=3` (AC-6, AC-7)
