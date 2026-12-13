@@ -1,0 +1,9 @@
+Review round 1 fix: mutation proof and green run of plugins/openspec/hooks/check-local-identity.test.mjs
+Mutation A, scripts/check.py: (ROOT / ".git").exists() -> .is_dir()
+  not ok 5 - local-identity AC-3 a linked worktree, where .git is a file, is checked like the main checkout (the other 5 pass)
+Mutation B, scripts/check.py: git config without --local
+  not ok 6 - local-identity AC-3 an example address set only in the global config passes, since only the local identity is read (the other 5 pass)
+Restored, git diff origin/main -- scripts/check.py sha256: bea2d3a0ba0c07f66c5c2bbab7fc7c4473605be9e6bdeea2c42c07c27defefeb
+Green, env TMPDIR=/var/tmp/pn node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/check-local-identity.test.mjs:
+suite: 1 files, 6 tests, 6 pass, 0 fail, 3.7s, concurrency 3
+exit 0

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, GIT_ENV } from './test-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
@@ -32,8 +32,8 @@ function repo({ name, email } = {}) {
   return root;
 }
 
-// The repository check run on `root`, with the machine's global and system configuration out of reach.
-const check = (root) => spawnSync('python3', [CHECK_PY, '--root', root], { encoding: 'utf8', env: GIT_ENV });
+// The repository check run on `root`, with the machine's global and system configuration out of reach unless `env` says otherwise.
+const check = (root, env = GIT_ENV) => spawnSync('python3', [CHECK_PY, '--root', root], { encoding: 'utf8', env });
 
 const assertFails = (root, keys, label) => {
   const r = check(root);
@@ -41,8 +41,8 @@ const assertFails = (root, keys, label) => {
   assert.equal(r.stdout.trim(), line(keys), label);
 };
 
-const assertPasses = (root, label) => {
-  const r = check(root);
+const assertPasses = (root, label, env) => {
+  const r = check(root, env);
   assert.equal(r.status, 0, `${label}: ${r.stdout}${r.stderr}`);
   assert.match(r.stdout, PASSED, label);
 };
@@ -57,6 +57,7 @@ test('local-identity AC-3 an example address in user.email fails check.py with t
 test('local-identity AC-3 an example address in user.name fails too, and both keys give one line naming both', (t) => {
   realGit(t);
   assertFails(repo({ name: 'x@example.com', email: 'dev@acme.test' }), 'user.name', 'the name alone');
+  assertFails(repo({ name: 'Dev <dev@example.com>', email: 'dev@acme.test' }), 'user.name', 'an address in angle brackets');
   assertFails(repo({ name: 'proof@example.com', email: 'proof@example.com' }), 'user.name and user.email', 'both keys');
 });
 
@@ -75,4 +76,21 @@ test('local-identity AC-3 no local identity passes, and a root that is no reposi
   mkdirSync(join(root, '.git'));
   writeFileSync(join(root, '.git', 'devkit-git-fake'), '');
   assertPasses(root, 'a .git that is no repository');
+});
+
+test('local-identity AC-3 a linked worktree, where .git is a file, is checked like the main checkout', (t) => {
+  realGit(t);
+  const main = repo({ name: 'devkit test', email: 'proof@example.com' });
+  git(main, 'commit', '-q', '--allow-empty', '-m', 'init');
+  const linked = join(tmpFolder(PREFIX), 'linked');
+  git(main, 'worktree', 'add', '-q', '-b', 'linked', linked);
+  assert.ok(statSync(join(linked, '.git')).isFile(), 'the linked root has a .git file');
+  assertFails(linked, 'user.email', 'a linked worktree');
+});
+
+test('local-identity AC-3 an example address set only in the global config passes, since only the local identity is read', (t) => {
+  realGit(t);
+  const globalConfig = join(tmpFolder(PREFIX), 'gitconfig');
+  writeFileSync(globalConfig, '[user]\n\tname = proof@example.com\n\temail = proof@example.com\n');
+  assertPasses(repo(), 'a global example address', { ...GIT_ENV, GIT_CONFIG_GLOBAL: globalConfig });
 });
