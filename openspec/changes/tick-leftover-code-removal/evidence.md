@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=de08e81c7495e37b115314ad55e0227b79bc1d93 -->
-Commit: de08e81c7495e37b115314ad55e0227b79bc1d93
+<!-- devkit-stage evidence result=passed attempt=3 commit=4b504481593cd13a13d559abcb3861843aefb36f -->
+Commit: 4b504481593cd13a13d559abcb3861843aefb36f
 
 # Evidence
 
@@ -13,7 +13,7 @@ The pr-verifier ran no test file and no suite. Every test run below is the condu
 
 After the earlier merge `ffa8add8`, the 26 touched test files were run one by one, each with 0 failures (`proof/merge-files.txt`).
 
-The commit `de08e81c`, after the gate, changes only `approval.md`, `proposal.md` and `specs/change-state/spec.md` of this change (`git diff --name-only 9fffa742 de08e81c`). The conducting session reports `specs-strict` 8 of 8 after that edit; no proof file records that run.
+The commits `de08e81c` and `4b504481`, after the gate, change only files of this change: `approval.md`, `evidence.md`, `proposal.md` and the deltas `specs/change-state`, `specs/coordination-locks` and `specs/roadmap-coordination` (`git diff --name-only 9fffa742 4b504481`). The conducting session reports `specs-strict` 8 of 8 after each edit; no proof file records those runs.
 
 ### Gates
 
@@ -39,7 +39,7 @@ Phase 3 has no selective gate of its own: its gate is 3.12. Its touched test fil
 | AC-3 | `helper-next` refuses `--machines`, and the skill passes it to no verb that refuses it | Refusal: `proof/p2.txt`, exit 3, `unknown option --machines`, no run file; T3. Skill: T4 (`proof/2-6-t4.txt`); no `helper-next` or `conduct` line of the skill holds `--machines` | pass |
 | AC-4 | A typed run behaves as before: `run`, `conduct`, `item-turn`, `helper-next`, `tick-recorded` give the same replies | `proof/p5.txt`: the same sequence on `origin/main`'s hooks and on the branch's, with the same exit codes listed (`helper-next` 2, the rest 0); the only diff is in `run stop`. `claude -p` case A (`proof/claude-A.txt`) and case B (`proof/claude-B.txt`) | pass |
 | AC-5 | The guard holds an item's session and the run's session as before; an envelope gets no lock of its own | Held sessions: the `guard.test.mjs` item and run cases inside gate 3.12. Envelope: T7; `proof/p4.txt`, AskUserQuestion exit 2 on `origin/main`'s guard and exit 0 on the branch's; `claude -p` case C (`proof/claude-C.txt`), no tool call, no `prompt` log line, run files byte for byte | pass |
-| AC-6 | No skill, spec or document of the pack tells anyone to run or expect a tick; accepted ADRs are not edited | Skills and documents: T8; a grep here over `*.md` and `*.json` outside the specs, changes, ADRs, roadmaps, trains and changelog finds nothing. ADRs: `git diff origin/main --name-only -- docs/adr` prints nothing. Specs: `change-state` failed at `9fffa742` and is fixed at `de08e81c` (see Defect); with the deltas applied no `change-state` requirement names a tick as the actor. `roadmap-conductor`, `roadmap-coordination` and `coordination-locks` keep tick wording under an added reading rule, as the approved plan says (D-3) | pass |
+| AC-6 | No skill, spec or document of the pack tells anyone to run or expect a tick; accepted ADRs are not edited | Skills and documents: T8; a grep here over `*.md` and `*.json` outside the specs, changes, ADRs, roadmaps, trains and changelog finds nothing. ADRs: `git diff origin/main --name-only -- docs/adr` prints nothing. Specs: `change-state` failed at `9fffa742` and is fixed at `de08e81c` (see Defect). The requirements whose own text changed are tabled in `proof/modified-requirements.md`; the `SHALL` count of every MODIFIED requirement equals the main spec's (counted here); with the deltas applied no `change-state` requirement names a tick as the actor. `roadmap-conductor`, `roadmap-coordination` and `coordination-locks` keep tick wording under an added reading rule, as the approved plan says (D-3) | pass |
 | AC-7 | The four lines have nothing left to do, and `tick-machines-flag-unread` is done for `helper-next` | `tick-bare-prompt-guard-form`: the 1.4 grep prints nothing (`proof/1-4-grep.txt`, run again here). `tick-why-unreadable-only` and `tick-task-id-unread-elsewhere`: the 2.8 grep over non-test files (run again here) leaves only `deliver-check.mjs` release states and the `elsewhere` class of `run`; `tick-gate.mjs` is deleted. `tick-skips-review-nits`: clause by clause below. `tick-machines-flag-unread`: `proof/p2.txt`, T3 | pass |
 
 `tick-skips-review-nits` (task 3.11, `proof/3-11-grep.txt` prints nothing):
@@ -99,7 +99,7 @@ Not proven by a real run: the run session's own turn (`start_session` does not l
 - Task 2.8: as written the pathspec includes test files, so the grep also prints `elsewhere` lines of tests and one comment of `roadmap-board.test.mjs` that still names `#tickCmd`.
 - H-13, P5: the plan expects only the `roadmap-task-left` text to differ. The `end` of the `run stop` reply also loses its `task` field, which H-2 asks for.
 - Task 3.12: the gate ran before the last merge (above).
-- Plan approvals: the attempts and digests are in `approval.md` (attempt 6, plan `a1bc37b7eb03`, release note `a1639c266190`; the attempt 6 record was not yet committed when this was written). The delegations came from the coordinator.
+- Plan approvals: the attempts and digests are in `approval.md` (attempt 7, plan `72fcbd2ea6b3`, release note `a1639c266190`; the attempt 7 record was not yet committed when this was written). The delegations came from the coordinator.
 
 ### Removed tests
 
@@ -351,9 +351,9 @@ Found at `9fffa742`, fixed at `de08e81c`.
 ## Open observations
 
 - `run stop` on a run file that records only a task writes no end, because that run is not conducted; `stopping` stays true until the next typed run.
-- Two scenarios of the modified "Each entry carries the time its state began" ("A line for the owner", "A held change") still start "in a run whose file records its task". After this change a task alone makes no conducted run, and `change-loop.mjs` reads a line or a hold only for a conducted one, so those WHEN clauses no longer describe a run of item sessions. They name no tick, so AC-6 does not cover them; the text was carried unchanged from the main spec.
+- `proof/modified-requirements.md` says no test drives the `Stop` hook with a run file that records only a task; the predicate is pinned by T6 and `sessions T-2 isConducted`. The earlier note on `change-state` scenarios saying "records its task" is closed by `4b504481`.
 - `answered` and `pushed` still accept `--roadmap`, which nothing reads: `lineTarget` picks the file from `--change`.
 
 ## Outcome
 
-verified: AC-1 to AC-7 pass. The AC-6 spec defect found at `9fffa742` is fixed at `de08e81c`.
+verified: AC-1 to AC-7 pass. The AC-6 spec defect found at `9fffa742` is fixed at `de08e81c`; `4b504481` then reworded the requirements that tied a conducted run to the recorded task.
