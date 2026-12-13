@@ -205,6 +205,8 @@ export function classifyLines(rounds, { archived, open, previous, declared, else
 // ---------------------------------------------------------------- what each open change is doing (D-7 N1 to N8)
 
 const ARCHIVED_CLASSES = ['archived', 'archived-unticked'];
+// The classes of the lines the JSON board lists as `outsideLines`, filed by the text board in its outside block.
+const OUTSIDE_LINE_KINDS = ['ticked', 'archived-unticked', 'previous'];
 
 // One entry per line that fills a place (class open or blocked): { id, state, ... } with the state `running` (N1), `agent`,
 // `session`, `wait` (N3 to N5), `owner` (N6, with `gate`), `blocked` (N2 and N7, with `why` and `params`) or `archived` (N8). A line open on another
@@ -522,13 +524,18 @@ export function rowStateOf(f, p, lang, local = f) {
 // An in-progress row of this clone carries its change's state entry (D-22), built by `stateEntryOf` from the action and `f.stateFacts`,
 // the facts of the run file that records the change; null when the line has no action or no facts. A row open on another machine carries the
 // entry that machine's probe answered for the change, less `stageResults` and with `root` null (`rowStateOf`), null without one.
+// `outsideLines` lists, in file order, the lines of `OUTSIDE_LINE_KINDS` that `boardPlaces` files in the outside block, each `{ id, kind, text }`
+// with the line's class as `kind` and the text board's words as `text` (board-roadmap-lines-outside-block D-1 to D-3).
 export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
   const classOf = new Map(f.lines.map((l) => [l.id, l.cls]));
   const lang = normalizeLang(f.lang);
   const stateOf = (p) => rowStateOf(f, p, lang);
   const groups = { inProgress: [], ready: [], waiting: [], stuck: [], archived: [] };
   const archivedIds = [];
+  const outsideLines = [];
   for (const p of boardPlaces(f)) {
+    // Beside the group chain below: an `archived-unticked` place is also in `groups.archived`.
+    if (p.block === 'outside' && OUTSIDE_LINE_KINDS.includes(classOf.get(p.id))) outsideLines.push({ id: p.id, kind: classOf.get(p.id), text: p.text });
     if (p.group === 'inProgress') groups.inProgress.push({ id: p.id, machine: p.machine, phases: p.phases, state: stateOf(p) });
     else if (p.group === 'ready') groups.ready.push({ id: p.id });
     else if (p.group === 'waiting') groups.waiting.push({ id: p.id, waitsFor: p.waitsFor });
@@ -553,7 +560,7 @@ export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
   });
   return {
     name, file, archived: f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).length, total: f.lines.length,
-    places: runExists ? f.places : null, rounds: listed, groups,
+    places: runExists ? f.places : null, rounds: listed, groups, outsideLines,
   };
 }
 
