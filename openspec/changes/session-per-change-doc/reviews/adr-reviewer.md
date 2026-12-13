@@ -1,24 +1,26 @@
-Verdict: rejected
-Commit: 3aa8ec812815ae29dd0bae32509b99c7820eab49
+Verdict: approved
+Commit: 82c069296376256efab72c0fcf43cea13f2e16a4
 
 ## ADR review — session-per-change-doc
 
 ### Findings
-- [important] docs/openspec-flow.md:331 ("Other machines."); plugins/openspec/README.md:28 (`devkit` skill row, `machines`) — Drifts from ADR 0054 decision 8 and ADR 0044 decision 10, which decision 9 keeps (`docs/adr/0054-roadmap-run-preopens-sessions.md`, `docs/adr/0044-helper-conductor.md`): the paragraph still opens by saying a run opens changes on other machines, on the one with the fewest open changes, with a start held only when no machine can take it, which contradicts the sentence this change added below it (sessions only on the typed machine) and the code (`roadmap-loop.mjs` helper drive: always this machine); the README row repeats 'other machines ... a roadmap run may open changes on'. Fix: say a conducted run opens every item on this machine and places none on the `machines` list, keeping that setting's use to what still applies (a plan revision, since tasks.md H-1 left these sentences).
-- [nit] docs/openspec-flow.md:337 ("The locks.") — 'an item's session writes none' is absolute, but ADR 0044 decision 6, kept by ADR 0054 decision 9, lets the session holding the claim write the retro's proposals into `retro.md`, and `guard.mjs` `writerViolation` allows it (`docs/adr/0054-roadmap-run-preopens-sessions.md`). Fix: add 'but the retro's proposals'.
-- [nit] docs/openspec-flow.md:261 ("The model of each stage.") — The edited sentence says no session of a roadmap run is switched, item sessions included; this matches the `roadmap-conductor` scenario 'No switch', but ADR 0054's Amends line says ADR 0023 decision 4 (which steps a change session down) applies to an item's session again (`docs/adr/0054-roadmap-run-preopens-sessions.md`, `docs/adr/0023-the-model-is-chosen-by-stage.md`). Pre-existing tension between record and spec, not introduced here; fix: note it in the retro for the owner.
-- [nit] README.md:68 — The edited sentence lists ADR 0021 among the records of the roadmap decision beside 0044 and 0054 without saying it is superseded as a whole by ADR 0044 (`docs/adr/0044-helper-conductor.md`). Fix: drop it or mark it superseded.
-- [nit] openspec/changes/session-per-change-doc/approval.md:8 — The plan approval is recorded from the coordinator session's words, not the owner's, while `openspec/standing-answers.md` delegates only the retro by name (ADR 0044 decision 6 asks a delegation by name in a conducted run, `docs/adr/0044-helper-conductor.md`). The record says so openly and I cannot verify a delegation from the repository. Fix: the owner confirms the delegation before the merge.
+- [important] docs/openspec-flow.md:331 ("Other machines."); plugins/openspec/README.md:28 — Previous finding: the flow page and the pack README row still said a run places changes on the listed machines, against ADR 0044 decision 10 as ADR 0054 decision 9 keeps it (`docs/adr/0044-helper-conductor.md`, `docs/adr/0054-roadmap-run-preopens-sessions.md`); both now say every change opens on the typed machine and the list places none. · fixed in 862a94f6886ca427b35553ee9da26e5fa589f73b
+- [nit] docs/openspec-flow.md:337 ("The locks.") — 'an item's session writes none' is absolute, but ADR 0044 decision 6, kept by ADR 0054 decision 9, has the item's session that drives the change write the retro's proposals into `retro.md` (`docs/adr/0054-roadmap-run-preopens-sessions.md`); add 'but the retro's proposals'.
+- [nit] docs/openspec-flow.md:261 ("The model of each stage.") — 'no session is switched', item sessions included, matches the `roadmap-conductor` scenario 'No switch', but ADR 0054's Amends line says ADR 0023 decision 4 applies to an item's session again (`docs/adr/0054-roadmap-run-preopens-sessions.md`); pre-existing tension, now listed in the retro notes of `tasks.md` for the owner.
+- [nit] README.md:68 — ADR 0021 is listed beside 0044 and 0054 as a record of the roadmap decision without saying ADR 0044 superseded it as a whole (`docs/adr/0044-helper-conductor.md`); drop it or mark it superseded.
+- [nit] openspec/changes/session-per-change-doc/approval.md:8 — The plan approval, and now the re-approval, is recorded from the coordinator session's words while `openspec/standing-answers.md` delegates only the retro by name (ADR 0044 decision 6, `docs/adr/0044-helper-conductor.md`); I cannot verify a delegation from the repository, so the owner confirms it before the merge.
+- [nit] docs/openspec-flow.md:325 ("The load.") — The new words 'an item not yet ordered is not reached' by start anyway describe the code and break no ADR (ADR 0054 decision 4, `docs/adr/0054-roadmap-run-preopens-sessions.md`), but differ from the `roadmap-conductor` requirement that orders a ready item when the load is below the limit or the owner said to start anyway; the retro note in `tasks.md` names the held line's code gap, so add the spec text to it.
 
-ADRs reviewed: ADR 0054 (`docs/adr/0054-roadmap-run-preopens-sessions.md`), ADR 0044 (`docs/adr/0044-helper-conductor.md`), ADR 0059 (`docs/adr/0059-session-titles-show-stage.md`), read in full; the decision sections of ADR 0010, 0013, 0014, 0020, 0022, 0023, 0034 and 0052 under `docs/adr/`.
+ADRs reviewed: ADR 0054 (`docs/adr/0054-roadmap-run-preopens-sessions.md`, decisions 3 to 5, 8 to 10 and the consequences), ADR 0044 (`docs/adr/0044-helper-conductor.md`, decisions 6, 9 and 10), ADR 0020 (`docs/adr/0020-a-change-can-run-on-another-machine.md`, the decision section).
 
-### Conformance
+Re-review scope: the previous findings and `3aa8ec812815..HEAD` (the product fix is commit 862a94f6).
 
-- The code change is one comment and four refusal strings in `roadmap-loop.mjs`; no decision, `why` code or exit code changes. The strings name both driver sessions, consistent with ADR 0054 decisions 5 and 6.
-- The `ship-change` rows name the run's session as writer of a delegated gate, as ADR 0054 decisions 7 and 9 state; `guard.mjs` enforces it.
-- The flow page's statements on the train claim and the train pull request lock match ADR 0054 decision 7 and the guard.
-- ADR 0034: `release.md` is present and no version or ADR number is written by the branch in the files reviewed. No accepted record is edited.
-- No finding contradicts a record in code, and none requires a superseder.
+### Conformance of what changed
+
+- "Other machines." and the `devkit` skill row state what ADR 0044 decision 10, in the part ADR 0054 decision 9 keeps, and ADR 0054 decision 8 state: no change is placed on a listed machine, a loaded machine holds the item, sessions start only on the typed machine and nothing starts over SSH. The citation of ADR 0020 decision 1 for the claim on `origin` is correct.
+- "The load." keeps the readiness of ADR 0054 decision 4 (no order while the load is at or above the limit). The one remaining difference is with a spec, not with a record (F6).
+- The fix changes no code, no accepted record and no version or ADR number. Nothing requires a superseder and no open decision is touched.
+- No test suite was run, as the round asked; the gate evidence is `openspec/changes/session-per-change-doc/evidence.md`.
 
 ### Summary
-- 5 findings (0 blocking, 1 important, 4 nit) + 0 praise; open: F1, F2, F3, F4, F5; fixed: none; refuted: none
+- 6 findings (0 blocking, 1 important, 5 nit) + 0 praise; open: F2, F3, F4, F5, F6; fixed: F1; refuted: none

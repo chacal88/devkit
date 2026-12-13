@@ -1,27 +1,35 @@
-Verdict: rejected
-Commit: 3aa8ec812815ae29dd0bae32509b99c7820eab49
+Verdict: approved
+Commit: 82c069296376256efab72c0fcf43cea13f2e16a4
 
-## Quality review — session-per-change-doc (round 1)
+## Quality review — session-per-change-doc (round 2)
 
 ### Findings
 
-- [blocking] docs/openspec-flow.md:325 ("The load.") — The new claim that after start anyway the held changes "are ordered by its next `conduct` whatever the load" is false for a ready item never ordered: it has no `load` hold, so `next --start-anyway` records `anyway: []` and the next `conduct` still holds it (reproduced on a scratch project with --load-limit 1); fix: say start anyway reaches only a change whose drive recorded a `load` hold (the next `conduct` wakes it) and that an item not yet ordered waits for the load to fall.
-- [important] docs/openspec-flow.md:331 ("Other machines."); plugins/openspec/README.md:28 — The edited paragraph still says a loaded machine sends new changes elsewhere and a change opens on the machine with the fewest open changes, which is false for a typed run (ADR 0044 decision 10, ADR 0054 decision 8, `helperNext` opens always on this machine) and contradicts the new sentence after it; the same edited README row says a roadmap run may open changes on the listed machines; fix: state that a typed run opens nothing elsewhere and holds a loaded start, and scope the placement sentences to the path that still places.
-- [nit] docs/openspec-flow.md:337 ("The locks.") — After the split, "an item's session writes none, and never writes `openspec/standing-answers.md`" reads as if only the item's session is barred from that file, while the guard bars the tick's session too; say "neither ever writes".
-- [nit] docs/openspec-flow.md:319 ("Where you answer.") — "An item's session and a tick never ask: ... neither writes `approval.md` ..., except for a gate you delegated" reads as if an item's session may write a delegated gate, which "The locks." and the guard deny; name the run's session or the tick as the writer in the exception.
-- [praise] plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:1640 — The AC-5 test drives all four refusal paths of `conductedAgent` through the real decision function, asserts each `why` and both driver names, and was red before the strings changed.
+- [blocking] docs/openspec-flow.md:325 ("The load.") — Round 1: the claim that after start anyway the held changes are ordered whatever the load was false for a ready item never ordered; the paragraph now says start anyway reaches only changes that hold `load` and that an unordered item waits, which matches `recordStartAnyway`, `orderReady`, `wakeDue` and the replay in proof/start-anyway.txt. · fixed in 862a94f6
+- [important] docs/openspec-flow.md:331 ("Other machines."); plugins/openspec/README.md:28 — Round 1: the paragraph and the README row said a typed run places changes on other machines; both now say every change opens on the machine typed on and a loaded start is held, as `openingOf` does. · fixed in 862a94f6
+- [nit] docs/openspec-flow.md:337 ("The locks.") — "an item's session writes none, and never writes `openspec/standing-answers.md`" reads as if only the item's session is barred from that file; say neither ever writes it (left for the retro by the re-approved plan).
+- [nit] docs/openspec-flow.md:319 ("Where you answer.") — The delegated-gate exception reads as if an item's session may write a delegated gate; name the run's session or the tick as the writer (left for the retro by the re-approved plan).
+- [praise] plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:1640 — The AC-5 test drives the four refusal paths of `conductedAgent` through the real decision function, asserts each `why` and both driver names, and was red before the strings changed.
+- [nit] docs/openspec-flow.md:325 ("The load.") — "orders it on a later turn, once the load is below the limit" leaves out that `orderReady` also needs a free slot (`live + pending >= run.places` skips the item); add "and fewer than <n> changes are ordered or driven".
+- [nit] docs/openspec-flow.md:858 (troubleshooting row of the held line) — The row still says "tell the session to start anyway" for every held start, which "The load." now says does not reach an item not yet ordered; qualify it (the plan records this copy for the retro).
+- [praise] openspec/changes/session-per-change-doc/tasks.md (H-10, H-11, task 1.15) — Each rewritten sentence names the function it describes, and the one claim no test asserts has a replay with real output, which made the fix checkable sentence by sentence.
+
+### Scope of this round
+
+- Checked the previous findings and `3aa8ec812815..HEAD`; the product change there is commit 862a94f6 (`docs/openspec-flow.md`, two paragraphs, and the `devkit` skill row of `plugins/openspec/README.md`). The other paths are the change folder.
+- The sentences of "The load." and "Other machines." were read against `orderReady`, `wakeDue`, `holdReady` (`run-file.mjs`), `openingOf`, `sessionDecide`, `recordStartAnyway`, `runCmd` and `askMachines` (`roadmap-loop.mjs`). I found no false statement in them that changes the verdict.
+- `git diff --numstat af08db81` prints 14 14 for the flow page and 4 4 for the pack README; `proof/` holds no home-folder path; `git status --porcelain` was empty.
 
 ### Notes
 
-- F1 reproduction: scratch repository with one roadmap line `a`, `run` and `started`, then `conduct --load-limit 1` ("I hold the start until it eases"), `next --start-anyway --load-limit 1`, run file `orders: {}`, `holds: {}`, `queued: {}`, `anyway: []`, then `conduct` again gives no action and the same held line.
-- Behind F1 there is a code gap that predates this change and is out of its scope (no behaviour change): `recordStartAnyway` reads only `load` holds and `load` queue entries, while `conductCmd` holds an unordered item without recording either, and its line tells the owner to say start anyway. Note it in the retro.
-- The sentence of F1 is quoted by H-1 of `tasks.md`, so fixing it touches the plan as well as the page.
-- `approval.md` records a delegated approval by the coordinator session, stated as not typed by the owner in this session. I did not verify the delegation; the caller should confirm it.
+- The `machines` description in `plugins/openspec/.claude-plugin/plugin.json` still says "Other machines /devkit roadmap may open changes on", the same claim F2 removed from the two documents. The plan leaves it for the retro because a test pins the text; it is outside this round's lines.
+- Task 1.14 asks for `selected` lines in `proof/doc-pins.txt`; the file holds only the `suite:` and exit lines. `evidence.md` says so and the command names the 15 files.
+- The held line of `conductCmd` (`roadmap-held`) still offers start anyway for an item it does not reach. That is code, outside this change, and recorded for the retro.
 
 ### Acceptance
 
-- AC-4 to AC-8 are shown by `evidence.md` and `proof/` (red run, three mutation runs, `suite: 84 files, 5743 tests, 5743 pass, 0 fail`). AC-1 to AC-3 rest on greps and diff reads, which show that the phrases are present, not that they are true; F1 and F2 are where they are not.
+- AC-1: the fixed passages now have a replay with real output (`proof/start-anyway.txt`) and the gate of task 1.16 (`proof/own-files-round-2.txt`: `suite: 84 files, 5743 tests, 5743 pass, 0 fail`, exit 0). AC-2 and AC-4 to AC-8 are unchanged since round 1.
 - No test suite was run in this review.
 
 ### Summary
-- 4 findings (1 blocking, 1 important, 2 nit) + 1 praise; open: F1, F2, F3, F4; fixed: none; refuted: none
+- 6 findings (1 blocking, 1 important, 4 nit) + 2 praise; open: F3, F4, F6, F7; fixed: F1, F2; refuted: none
