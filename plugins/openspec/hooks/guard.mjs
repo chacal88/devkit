@@ -1230,6 +1230,21 @@ function ownWords(text) {
   return comment === -1 ? words : words.slice(0, comment);
 }
 
+// One word of the merge command as [name, attached value or null]. A group of short flags is read as `gh` reads it: the first
+// letter that takes a value takes the rest of the word (`-Ro/r`, `-R=o/r`), else the next word, and `=` gives the flag before it the rest.
+function optionOf(word) {
+  if (word.startsWith('--')) return /^(--[^=]+)=(.*)$/.exec(word)?.slice(1) ?? [word, null];
+  if (word.startsWith('-')) {
+    for (let at = 1; at < word.length; at++) {
+      const name = `-${word[at]}`;
+      const rest = word.slice(at + 1);
+      if (MERGE_VALUE_OPTIONS.has(name)) return [name, rest === '' ? null : rest.startsWith('=') ? rest.slice(1) : rest];
+      if (rest.startsWith('=')) break;
+    }
+  }
+  return [word, null];
+}
+
 // `gh pr merge` in one segment's text (quoted text blanked): { selector, repo, unreadable }, or null for any other command and for `--disable-auto`.
 // The first of its own words that is no flag and no option's value names the pull request.
 export function prMergeCall(text) {
@@ -1240,7 +1255,7 @@ export function prMergeCall(text) {
   let selector = null;
   let repo = null;
   for (let i = 0; i < words.length; i++) {
-    const [, name, attached] = /^(--[^=]+)=(.*)$/.exec(words[i]) ?? [null, words[i], null];
+    const [name, attached] = optionOf(words[i]);
     if (MERGE_VALUE_OPTIONS.has(name)) {
       const value = attached ?? words[++i] ?? null;
       if (name === '--repo' || name === '-R') repo = value;
@@ -1265,10 +1280,11 @@ function prMergeCalls(cmd, cwd) {
 const ghRunner = (dir, args) => spawnSync('gh', args, { cwd: dir, encoding: 'utf8', timeout: 6000, stdio: ['ignore', 'pipe', 'pipe'] });
 
 const mergeOf = ({ n, branch }) => `gh pr merge of pull request #${n} (${branch}): `;
-const thenAssign = ({ n, base }) => `; run node ${dirname(fileURLToPath(import.meta.url))}/release-merge.mjs --assign --base ${base} in the change's worktree, push, then merge. gh pr merge ${n} --disable-auto still runs.`;
+const BOARD_FIRST = 'a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: ';
+const thenAssign = ({ n, base, train }) => `; ${train ? BOARD_FIRST : ''}run node ${dirname(fileURLToPath(import.meta.url))}/release-merge.mjs --assign --base ${base} in the change's worktree, push, then merge. gh pr merge ${n} --disable-auto still runs.`;
 const stillDisables = ({ n }) => `. gh pr merge ${n} --disable-auto still runs.`;
 
-// Why `gh pr merge` is refused, by label. `pr` is { n, branch, base, head } of the pull request.
+// Why `gh pr merge` is refused, by label. `pr` is { n, branch, base, head } of the pull request, and `train` in a project with a delivery train.
 export const PR_MERGE_REASONS = {
   unassigned: (pr, id) => `${mergeOf(pr)}the release of change ${id} is unassigned at the pull request's head ${pr.head.slice(0, 7)}${thenAssign(pr)}`,
   stale: (pr, id) => `${mergeOf(pr)}the release of change ${id} is stale: it was assigned before origin/${pr.base} moved${thenAssign(pr)}`,
@@ -1286,9 +1302,22 @@ function releaseFileOf(root) {
   try { return releaseTagSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))).file; } catch { return null; }
 }
 
-// The pull request the call names, as GitHub has it: { pr: { n, branch, base, head } }, or { why } when it cannot be read.
+// A pull request's URL, and a remote's in the forms that name a repository (`git@`, `ssh://`, `https://`, `.git` cut): host, owner, name.
+const PULL_URL = /^https:\/\/([^/]+)\/([^/]+)\/([^/]+)\/pull\/\d+$/;
+const REMOTE_URL = /^(?:git@([^/:]+):|(?:ssh|https):\/\/(?:[^/@]*@)?([^/:]+)(?::\d+)?\/)([^/]+)\/([^/]+?)(?:\.git)?$/;
+const repositoryOf = (match) => match.slice(1).filter(Boolean).join('/').toLowerCase();
+
+// Whether `url` names a repository that no remote of the clone names. A URL that cannot be read, and a clone with no remote that names a repository, are not.
+function namesAnotherRepository(root, url) {
+  const pull = PULL_URL.exec(url);
+  if (!pull) return false;
+  const remotes = gitOut(root, ['remote', '-v']).split('\n').map((line) => REMOTE_URL.exec(line.split(/\s+/)[1] ?? '')).filter(Boolean);
+  return remotes.length > 0 && !remotes.some((remote) => repositoryOf(remote) === repositoryOf(pull));
+}
+
+// The pull request the call names, as GitHub has it: { pr: { n, branch, base, head }, url }, or { why } when it cannot be read.
 function viewPullRequest(gh, dir, { selector, repo }) {
-  const r = gh(dir, ['pr', 'view', ...(selector === null ? [] : [selector]), ...(repo === null ? [] : ['--repo', repo]), '--json', 'number,headRefName,headRefOid,baseRefName']);
+  const r = gh(dir, ['pr', 'view', ...(selector === null ? [] : [selector]), ...(repo === null ? [] : ['--repo', repo]), '--json', 'number,headRefName,headRefOid,baseRefName,url']);
   if (r.error?.code === 'ENOENT') return { why: 'gh is not installed' };
   if (r.error?.code === 'ETIMEDOUT') return { why: 'gh pr view timed out after 6 s' };
   if (r.error || r.status !== 0) {
@@ -1300,17 +1329,18 @@ function viewPullRequest(gh, dir, { selector, repo }) {
   const { number: n, headRefName: branch, baseRefName: base, headRefOid: head } = view ?? {};
   const named = [branch, base].every((name) => typeof name === 'string' && name !== '');
   if (!Number.isInteger(n) || !named || !/^[0-9a-f]{40}$/.test(head)) return { why: 'gh pr view printed no pull request' };
-  return { pr: { n, branch, base, head } };
+  return { pr: { n, branch, base, head }, url: view.url };
 }
 
 // Why the pull request `call` names may not merge yet, or null when the release rule adds no refusal: the one predicate is that each
-// noted change the head touches has its release assigned and current there. Nothing is fetched, and neither HEAD nor the working
+// noted change the head touches, and the merge base does not already hold, has its release assigned and current there. Nothing is fetched, and neither HEAD nor the working
 // tree's release.md is read.
 export async function releaseMergeProblem(root, dir, call, { gh = ghRunner, load = () => import('./deliver-check.mjs') } = {}) {
   if (call.unreadable) return PR_MERGE_REASONS['pr-view'](call.unreadable);
-  const { pr, why } = viewPullRequest(gh, dir, call);
+  const { pr, url, why } = viewPullRequest(gh, dir, call);
   if (why) return PR_MERGE_REASONS['pr-view'](why);
-  if (/^train\/\d+$/.test(pr.branch)) return null;
+  if (/^train\/\d+$/.test(pr.branch) || namesAnotherRepository(root, url)) return null;
+  pr.train = readTrainSetting(root).suite !== null;
   const { model, testBranch } = readDeliverySettings(root);
   if (model === 'two-prs' && pr.base === testBranch) return null;
   const tip = `refs/remotes/origin/${pr.base}`;
@@ -1318,10 +1348,12 @@ export async function releaseMergeProblem(root, dir, call, { gh = ghRunner, load
   if (!gitPasses(root, ['rev-parse', '--verify', '--quiet', `${tip}^{commit}`])) return PR_MERGE_REASONS['base-missing'](pr);
   let mergeBase;
   try { mergeBase = gitRead(root, ['merge-base', pr.head, tip]).trim(); } catch { return PR_MERGE_REASONS.error(pr, null, `the head and origin/${pr.base} have no merge base`); }
-  const noteOf = (id) => `${pr.head}:openspec/changes/${id}/release.md`;
+  const noteOf = (id, rev = pr.head) => `${rev}:openspec/changes/${id}/release.md`;
+  const holdsNote = (id, rev) => gitPasses(root, ['cat-file', '-e', noteOf(id, rev)]);
   const touched = gitRead(root, ['diff', '--name-only', '-z', '--no-renames', mergeBase, pr.head, '--', 'openspec/changes/']).split('\0').filter(Boolean)
     .map((path) => path.split('/')[2]);
-  const ids = [...new Set(touched)].filter((id) => id !== 'archive' && gitPasses(root, ['cat-file', '-e', noteOf(id)])).sort();
+  // A note the merge base already holds was delivered.
+  const ids = [...new Set(touched)].filter((id) => id !== 'archive' && holdsNote(id, pr.head) && !holdsNote(id, mergeBase)).sort();
   if (!ids.length) return null;
   let reader;
   try { reader = await load(); } catch (e) { return PR_MERGE_REASONS.load(e?.message ?? e); }

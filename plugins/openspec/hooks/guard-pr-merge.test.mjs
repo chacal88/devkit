@@ -1,4 +1,4 @@
-// The release rule of `gh pr merge` in the shell hook (own-pr-auto-merge-before-assign-release, T-1 to T-30, and the cases of review round 1). Run by
+// The release rule of `gh pr merge` in the shell hook (own-pr-auto-merge-before-assign-release, T-1 to T-34, and the cases of review round 1). Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { tmpFolder } from './test-tmp.mjs';
-import { noteRepo, stepCommit, baseReleases, releaseLayout, REL_FILE, REL_CONFIG } from './deliver-check-fixtures.mjs';
+import { noteRepo, stepCommit, baseReleases, releaseLayout, NOTE_TEXT, REL_FILE, REL_CONFIG } from './deliver-check-fixtures.mjs';
 import { fakeGh, git, put, commitAll } from './test-fixtures.mjs';
 import * as GUARD from './guard.mjs';
 
@@ -17,7 +17,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 const guard = join(here, 'guard.mjs');
 
 const clean = { DEVKIT_BYPASS: '', DEVKIT_CHANGE: '', DEVKIT_BRANCH: '', GITHUB_HEAD_REF: '', GITHUB_BASE_REF: '', GITHUB_EVENT_PATH: '', COMPOZY_SESSION_ID: '', CLAUDE_CODE_SESSION_ID: '' };
-const FIELDS = 'number,headRefName,headRefOid,baseRefName';
+const FIELDS = 'number,headRefName,headRefOid,baseRefName,url';
 const NOTHING_NOTE = '# Release note\n\npacks: []\n';
 
 const sha = (root, rev = 'HEAD') => git(root, 'rev-parse', rev);
@@ -376,6 +376,10 @@ test('own-pr-auto-merge-before-assign-release AC-2 releaseMergeProblem refuses a
   const judge = (head) => GUARD.releaseMergeProblem(root, root, CALL, { gh: () => ran({ stdout: JSON.stringify(viewOf({ headRefOid: head })) }) });
   assert.equal(await judge(orphan), REASON.errorNoId('the head and origin/main have no merge base'));
   assert.equal(await judge(sha(root)), REASON.unassigned(sha(root)));
+  const gh = fakeGh();
+  answer(gh, root, { headRefOid: orphan });
+  refused(bash(gh, root, 'gh pr merge 7 --auto'), REASON.errorNoId('the head and origin/main have no merge base'), 'the hook');
+  passes(bash(gh, root, 'gh pr merge 7 --disable-auto'), '--disable-auto');
 });
 
 // Invariant: the view is asked for the pull request the command names, in the segment folder. Layer: releaseMergeProblem of guard.mjs. Suite: guard-pr-merge.
@@ -473,3 +477,175 @@ test('own-pr-auto-merge-before-assign-release AC-6 a pull request view that take
   t.gh.set('pr-view', { stdout: viewOf({ headRefOid: sha(t.root) }), sleep: 7000 });
   refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.prView('gh pr view timed out after 6 s'), 'slow view');
 });
+
+// Invariant: turning auto-merge off passes whatever the rule cannot read. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 --disable-auto passes with a failed view, an unfetched head, an unparsable note and a missing base, each refused with --auto', () => {
+  const failed = opened();
+  failed.gh.set('pr-view', { exit: 1, stderr: 'no pull request\n' });
+  const unfetched = opened(undefined, { headRefOid: 'f'.repeat(40) });
+  const unparsable = opened({ note: '# Release note\n' });
+  const noBase = opened(undefined, { baseRefName: 'gone' });
+  for (const [what, t] of Object.entries({ failed, unfetched, unparsable, noBase })) {
+    assert.equal(bash(t.gh, t.root, 'gh pr merge 7 --auto').status, 2, what);
+    passes(bash(t.gh, t.root, 'gh pr merge 7 --disable-auto'), what);
+  }
+});
+
+const NOTE_PATH = 'openspec/changes/feat/release.md';
+// A repository whose main already holds the note of `feat`: the branch adds to its folder, as a tick after the delivery does.
+const delivered = (adr) => opened({ files: { ...releaseLayout(), [NOTE_PATH]: NOTE_TEXT }, note: null, adr });
+
+// Invariant: a change whose release note the merge base holds was delivered and is not judged. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a further pull request of a delivered change with an unnumbered ADR passes, and one whose note main does not hold is refused', () => {
+  const t = delivered(true);
+  passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'note on main');
+  const fresh = opened();
+  refused(bash(fresh.gh, fresh.root, 'gh pr merge 7 --auto'), REASON.unassigned(sha(fresh.root)), 'note only on the head');
+});
+
+// Invariant: a delivered change needs no ADR to be left alone. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a further pull request of a delivered change with no ADR passes, and one whose note main does not hold is refused', () => {
+  const t = delivered(false);
+  passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'note on main');
+  const fresh = opened({ adr: false });
+  refused(bash(fresh.gh, fresh.root, 'gh pr merge 7 --auto'), REASON.unassigned(sha(fresh.root)), 'note only on the head');
+});
+
+// Invariant: delivery is read at the merge base, not at the tip of the base. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a note that reached origin/main only after the branch left it is still judged', () => {
+  const t = opened();
+  baseReleases(t.root, { [NOTE_PATH]: NOTE_TEXT });
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.unassigned(sha(t.root)), 'note on the tip only');
+});
+
+const urlOf = (repository, n = 7) => `https://github.com/${repository}/pull/${n}`;
+// The change `feat`, unassigned, in a clone whose origin is `remote`, with pull request 7 at `url`.
+function cloneOf(remote, url) {
+  const t = opened();
+  git(t.root, 'remote', 'set-url', 'origin', remote);
+  answer(t.gh, t.root, url === undefined ? {} : { url });
+  return t;
+}
+const judged = (t, what) => refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.unassigned(sha(t.root)), what);
+const leftAlone = (t, what) => passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), what);
+const OWN = 'https://github.com/acme/widgets';
+
+// Invariant: a pull request of a repository no remote names is not judged. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 gh pr merge 5 -R other/repo with a head the clone lacks passes, and the own repository under the same command is refused', () => {
+  const t = cloneOf('git@github.com:acme/widgets.git');
+  answer(t.gh, t.root, { number: 5, headRefOid: 'f'.repeat(40), url: urlOf('other/repo', 5) });
+  passes(bash(t.gh, t.root, 'gh pr merge 5 -R other/repo'), 'other repository');
+  answer(t.gh, t.root, { number: 5, url: urlOf('acme/widgets', 5) });
+  refused(bash(t.gh, t.root, 'gh pr merge 5 -R acme/widgets'), REASON.unassigned(sha(t.root), { n: 5 }), 'own repository');
+});
+
+// Invariant: a repository is the same in any letter case. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a URL of the own repository in another letter case is judged', () => {
+  judged(cloneOf(OWN, 'https://GitHub.com/ACME/Widgets/pull/7'), 'letter case');
+});
+
+// Invariant: an answer with no URL is judged. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a pull request view with no url is judged', () => {
+  judged(cloneOf(OWN), 'no url');
+});
+
+// Invariant: a clone that names no repository cannot tell, so it judges. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a clone whose only remote is a folder judges a URL of any repository', () => {
+  const t = opened();
+  answer(t.gh, t.root, { url: urlOf('other/repo') });
+  judged(t, 'no repository remote');
+});
+
+// Invariant: each remote form names a repository by host, owner and name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+for (const [form, remote] of Object.entries({
+  'git@': 'git@github.com:acme/widgets',
+  'ssh://': 'ssh://git@github.com/acme/widgets',
+  'https://': 'https://github.com/acme/widgets',
+})) {
+  test(`own-pr-auto-merge-before-assign-release AC-4 a ${form} remote leaves another repository alone and judges its own`, () => {
+    const t = cloneOf(remote, urlOf('other/repo'));
+    leftAlone(t, 'other repository');
+    answer(t.gh, t.root, { url: urlOf('acme/widgets') });
+    judged(t, 'own repository');
+  });
+}
+
+// Invariant: the .git suffix of a remote is no part of the name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a remote ending in .git names the repository of the URL without it', () => {
+  judged(cloneOf(`${OWN}.git`, urlOf('acme/widgets')), '.git cut');
+});
+
+// Invariant: credentials written in a remote are no part of the host. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 an https remote with a user before the host still names its repository', () => {
+  const t = cloneOf('https://someone@github.com/acme/widgets.git', urlOf('other/repo'));
+  leftAlone(t, 'other repository');
+  answer(t.gh, t.root, { url: urlOf('acme/widgets') });
+  judged(t, 'own repository');
+});
+
+// Invariant: a port is no part of the host. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 an ssh remote with a port still names its repository', () => {
+  leftAlone(cloneOf('ssh://git@github.com:22/acme/widgets.git', urlOf('other/repo')), 'other repository');
+});
+
+// Invariant: a repository differs by its host, by its owner or by its name alone. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a URL differing only in the host, only in the owner or only in the name is left alone', () => {
+  for (const url of ['https://git.example.com/acme/widgets/pull/7', urlOf('other/widgets'), urlOf('acme/gadgets')]) leftAlone(cloneOf(OWN, url), url);
+});
+
+// Invariant: any remote of the clone may name the repository. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a fork clone judges the pull request its second remote names', () => {
+  const t = cloneOf('git@github.com:someone/widgets.git', urlOf('acme/widgets'));
+  git(t.root, 'remote', 'add', 'upstream', 'git@github.com:acme/widgets.git');
+  judged(t, 'upstream');
+});
+
+// Invariant: a remote that only contains a repository URL names none. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a folder remote that holds a repository URL in its path names no repository', () => {
+  judged(cloneOf('/srv/mirrors/https://github.com/acme/widgets', urlOf('other/repo')), 'not at the start');
+});
+
+// Invariant: a repository is exactly an owner and a name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a remote with a longer path than owner and name names no repository', () => {
+  judged(cloneOf('https://gitlab.example.com/group/team/widgets', urlOf('other/repo')), 'not to the end');
+});
+
+// Invariant: only a pull request URL names a repository, and one that cannot be read is judged. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+for (const [what, url] of Object.entries({
+  'text before https': `see ${urlOf('other/repo')}`,
+  'words after the number': `${urlOf('other/repo')}/files`,
+  'no number': 'https://github.com/other/repo/pull/new',
+})) {
+  test(`own-pr-auto-merge-before-assign-release AC-4 a URL with ${what} cannot be read and is judged`, () => {
+    judged(cloneOf(OWN, url), what);
+  });
+}
+
+// Invariant: a project with a train is told to board first. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+const TRAIN_CONFIG = `schema: devkit-lite\n${REL_CONFIG}  delivery:\n    model: trunk-auto\n    train: "node suite.mjs"\n`;
+test('own-pr-auto-merge-before-assign-release AC-1 in a project with a delivery train the reason says to board first, then the step for a change delivered alone', () => {
+  const t = opened({ config: TRAIN_CONFIG });
+  const reason = `${pr(7, 'feat')}the release of change feat is unassigned at the pull request's head ${sha(t.root).slice(0, 7)}; a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: run node ${here}/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.`;
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), reason, 'train project');
+});
+
+// Invariant: a project with no train keeps the reason it had. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-1 in a project with a delivery model and no train the reason does not speak of boarding', () => {
+  const t = opened({ config: `schema: devkit-lite\n${REL_CONFIG}  delivery:\n    model: trunk-auto\n` });
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.unassigned(sha(t.root)), 'no train');
+});
+
+// Invariant: a short option is read as gh reads it. Layer: prMergeCall of guard.mjs. Suite: guard-pr-merge.
+for (const [what, words, selector, repo] of [
+  ['-Ro/r carries its value', '-Ro/r', null, 'o/r'],
+  ['-R=o/r carries its value without the sign', '-R=o/r', null, 'o/r'],
+  ['-dR o/r takes the next word', '-dR o/r', null, 'o/r'],
+  ['-st "" takes the next word as the subject', '-st ""', null, null],
+  ['-sdt "title" 7 leaves 7 as the selector', '-sdt "title" 7', '7', null],
+  ['-s=t 7 gives the sign to the flag before it', '-s=t 7', '7', null],
+  ['a branch with a dash and a value letter is the selector', 'fix-typo', 'fix-typo', null],
+]) {
+  test(`own-pr-auto-merge-before-assign-release AC-5 prMergeCall: ${what}`, () => {
+    assert.deepEqual(GUARD.prMergeCall(`gh pr merge ${words}`), { selector, repo, unreadable: null });
+  });
+}
