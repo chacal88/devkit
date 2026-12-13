@@ -1,0 +1,8 @@
+M11: `&& !r.error` removed from repoReader.file by an edit, release-note.test.mjs alone, then put back by an edit.
+sha256 of deliver-check.mjs before: a5c6f267b74d4e1c92d555185a3e7fe01a1da0caebb6a96216bd3fc3399125f2
+sha256 after the put-back:        a5c6f267b74d4e1c92d555185a3e7fe01a1da0caebb6a96216bd3fc3399125f2
+exit 1
+
+✖ citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status
+  AssertionError [ERR_ASSERTION]: status 0 with ENOBUFS is no text
+suite: 1 files, 158 tests, 157 pass, 1 fail, 52.4s, concurrency 10
