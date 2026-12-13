@@ -1,4 +1,4 @@
-Gate of task 1.10, after the over-buffer read fix (2859db66), before any merge of train 139.
+Gate of task 1.10, at ba9d64b1: after the over-buffer read fix and the merge of origin/main at 9a7d7a6d (train 139).
 Command: node scripts/test-suite.mjs --own-files (TMPDIR=/var/tmp/co, --concurrency=3)
 
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
@@ -60,6 +60,7 @@ selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/o
 selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/hooks/roadmap-named-readers.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/deliver-check.mjs
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/citation-scan-oversized-file/.openspec.yaml, openspec/changes/citation-scan-oversized-file/approval.md, openspec/changes/citation-scan-oversized-file/evidence.md, openspec/changes/citation-scan-oversized-file/merge-check.json, openspec/changes/citation-scan-oversized-file/proof/gate-own-files.txt, openspec/changes/citation-scan-oversized-file/proof/mutations.txt, openspec/changes/citation-scan-oversized-file/proof/reader-green.txt, openspec/changes/citation-scan-oversized-file/proof/reader-mutation.txt, openspec/changes/citation-scan-oversized-file/proof/reader-real-git.txt, openspec/changes/citation-scan-oversized-file/proof/reader-red-before.txt, openspec/changes/citation-scan-oversized-file/proof/red-before-code.txt, openspec/changes/citation-scan-oversized-file/proof/tests-after-code.txt, openspec/changes/citation-scan-oversized-file/proof/tests-real-git.txt, openspec/changes/citation-scan-oversized-file/proof/verify-cli.txt, openspec/changes/citation-scan-oversized-file/proposal.md, openspec/changes/citation-scan-oversized-file/release.md, openspec/changes/citation-scan-oversized-file/requirements.md, openspec/changes/citation-scan-oversized-file/review.md, openspec/changes/citation-scan-oversized-file/reviews/code-quality-reviewer.md, openspec/changes/citation-scan-oversized-file/reviews/test-coverage-reviewer.md, openspec/changes/citation-scan-oversized-file/specs/change-delivery/spec.md, openspec/changes/citation-scan-oversized-file/tasks.md
 selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/hooks/deliver-check.mjs
@@ -73,5 +74,5 @@ selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/ope
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/deliver-check.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/deliver-check.mjs
-suite: 72 files, 5004 tests, 5004 pass, 0 fail, 1299.1s, concurrency 3
+suite: 73 files, 5028 tests, 5028 pass, 0 fail, 1375.0s, concurrency 3
 exit=0
