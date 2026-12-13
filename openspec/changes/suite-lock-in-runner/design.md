@@ -130,8 +130,8 @@ older than this change is a caller too. Two new exports of `test-slots.mjs`, bot
   itself excluded, a loop stopped). A read that throws or prints no line for `pid` gives an empty set:
   no caller is known and the run takes its own slot (ADR Consequences).
 - `callerPlan({ ledger, ancestors, kind })`, pure, `ledger` a `readSlots` result, `kind` `'suite'` or
-  `'gate'`: a `suite` entry whose pid is in `ancestors` gives `{ under: <pid>, drop: null }` for both
-  kinds; else a gate entry whose pid is in `ancestors` gives `{ under: <pid>, drop: null }` for a gate
+  `'gate'`: a `suite` entry whose pid is in `ancestors` gives `{ under: <pid>, drop: [] }` for both
+  kinds; else a gate entry whose pid is in `ancestors` gives `{ under: <pid>, drop: [] }` for a gate
   and `{ under: null, drop: [<every ancestor's gate pid>] }` for a whole suite (drop and take, D-3);
   else (no such entry, only a `trainWaiting` or `suiteWaiting` of an ancestor) `{ under: null, drop: [] }`.
   The `drop` of the first two outcomes is `[]`. An ancestor's suite wins over an ancestor's gate, which
@@ -219,7 +219,7 @@ already deletes `DEVKIT_TRAIN_REPORT_DIR`, so a test file's runner is not read a
 - The empty-change part of the usage check reads `change === ''` (the same set of calls: `--change`
   with no value is refused by `parseOpts`).
 - When `slotted`: `plan = callerPlan({ ledger: readSlots({ env: ctx.env }), ancestors: ancestorPids(),
-  kind })`. With `plan.under`, no wait and nothing to give back; else `waitForSlot({ ..., caller:
+  kind })`. With `plan.under`, no wait and nothing to give back; else `waitForSlot({ ..., callers:
   plan.drop })`, and `give` releases `pid` as today. `give` releases only when the call asked for its
   own slot. The child's environment is unchanged.
 - `handlers` gain `SIGHUP: onSignal('SIGHUP')`: it gives the slot back, sends SIGHUP to the command's
