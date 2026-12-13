@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.78.4 — A delivery hand-off no longer lets a pull request be called ready too early
+
+- **devkit-openspec** 0.72.4: the brief that opens or updates a change's pull request now says the change is
+  not ready until `next` returns an end, and the `ship-change` row asks for each acceptance criterion id
+  in the pull request body. No step or check of the delivery contract changes.
+
 ## 0.78.3 — The shell hook refuses a change's merge until its release is assigned
 
 - **devkit-openspec** 0.72.3: in a project that names `devkit.release_tag`, the `bash` hook of `guard.mjs` now

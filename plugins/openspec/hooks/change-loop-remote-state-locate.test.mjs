@@ -403,6 +403,8 @@ test('unlocated 3: the state paragraph of docs/openspec-flow.md names the unplac
 
 const ASK = () => changeLoopModule.ATTRIBUTION_ASK;
 const LANGUAGE_SENTENCE = "Write the change's files in English.";
+// The hand-offs that open or update the pull request add this between the complete brief and the request.
+const NOT_READY_SENTENCE = ' The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
 const COMMIT_ROWS = {
   commit: { paths: [] },
   'open-pr': { number: 12 },
@@ -419,7 +421,8 @@ for (const [n, step] of [[1, 'commit'], [2, 'open-pr'], [3, 'push'], [4, 'open-a
     assert.ok(ASK().length > 0, 'the request is exported');
     assert.ok(a.brief.endsWith(ASK()), a.brief);
     assert.equal(a.brief.split(ASK()).length - 1, 1, 'the request is there once');
-    assert.ok(a.brief.slice(0, -ASK().length).endsWith(LANGUAGE_SENTENCE), a.brief);
+    const tail = ['commit', 'open-archive-pr'].includes(step) ? LANGUAGE_SENTENCE : `${LANGUAGE_SENTENCE}${NOT_READY_SENTENCE}`;
+    assert.ok(a.brief.slice(0, -ASK().length).endsWith(tail), a.brief);
   });
 }
 
