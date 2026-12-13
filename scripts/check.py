@@ -43,9 +43,10 @@ SCOPE_SKIP_PREFIXES = (
 # folder in the middle of a longer path do not match.
 HOME_PATH = re.compile(r"(?:^|[ \t\"'`=:]|file://)(?:/users/|/home/|c:[\\/]users[\\/])[a-z0-9]", re.I)
 # A Claude project-folder name of a home path (-Users-<name>, -home-<name>), in any letter case, at a
-# name start (the line's start, a space, a tab, a quote, a backtick, =, a colon, ( or /) or right after a
-# letter or a digit and a dash (a slug inside a slug): archive-home-path-scrub, --home-dir and $HOME-repos do not match.
-HOME_SLUG = re.compile(r"(?:(?:^|[ \t\"'`=:(/])|(?<=[a-z0-9]-))-(?:users|home)-[a-z0-9]", re.I)
+# name start (the line's start, a literal backslash-n (a line break written inside a JSON or log string), a
+# space, a tab, a quote, a backtick, =, a colon, (, /, [, {, a comma, | or *) or right after a letter or a digit
+# and a dash (a slug inside a slug): archive-home-path-scrub, --home-dir and $HOME-repos do not match.
+HOME_SLUG = re.compile(r"(?:(?:^|\\n|[ \t\"'`=:(/\[{,|*])|(?<=[a-z0-9]-))-(?:users|home)-[a-z0-9]", re.I)
 # The domain of an example address: `example`, `example.<tld>` or a subdomain of either, in any letter case.
 EXAMPLE_DOMAIN = re.compile(r"(^|\.)example(\.[a-z]+)?$", re.I)
 MIGRATION_DOC = ("docs", "migrate-to-project-scope.md")

@@ -1,0 +1,7 @@
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^check\.py panel parity: a deliver-check\.mjs that ends at the locateChange anchor" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, check_panel_parity: not any(line.strip() for line in after) -> not any(line for line in after)
+fail: check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named
+AssertionError [ERR_ASSERTION]: The input did not match the regular expression /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/. Input:
+output: 'plugins/panel/hooks/grammar.ts: copy of NOT_IDS differs from plugins/openspec/hooks/deliver-check.mjs#locateChange\n'
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
