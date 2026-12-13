@@ -1514,6 +1514,12 @@ test('test-map-hub-links AC-1 slowDocumentLinks names each document key that lis
   assert.deepEqual(of({ 'openspec/b.md': [S], 'docs/a.md': [S] }), [`docs/a.md: ${S}`, `openspec/b.md: ${S}`]);
 });
 
+test('delta-strict-canonical-length AC-5 the repository\'s map selects specs-strict for a file of any change folder', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  assert.deepEqual(found.map.files['openspec/changes/'], [`${HOOKS}/specs-strict${TEST_EXT}`]);
+});
+
 test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow test to a document, keeps the named documents\' readers and the hubs\' dropped links out, and has no empty list', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);
   assert.equal(found.error, undefined, found.error);

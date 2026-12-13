@@ -3449,9 +3449,10 @@ const sameView = (given, view) => isObject(given) && Object.keys(given).length =
   && VIEW_FIELDS.every((f) => (f === 'helpers' ? JSON.stringify(given[f]) === JSON.stringify(view[f]) : given[f] === view[f]));
 const now = () => new Date().toISOString();
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const collapsedWords = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 // The owner's words as one line of at most 200 characters, with no backtick (the forms wrap them in quotes or backticks).
 const wordsOf = (value) => {
-  const words = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, WORDS_MAX).replace(/`/g, "'");
+  const words = collapsedWords(value).slice(0, WORDS_MAX).replace(/`/g, "'");
   if (!words) throw new LoopUsageError('the owner\'s words are empty');
   return words;
 };
@@ -3527,6 +3528,8 @@ const stateFor = (cwd, id, kind, ctx) => {
 };
 
 export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
+  const length = collapsedWords(words).length;
+  if (length > WORDS_MAX) throw refusal(`the owner's words hold ${length} characters, more than the ${WORDS_MAX} an approval keeps`);
   const st = stateFor(cwd, id, 'approval', { env, lang, openspec, gh });
   const dir = changeFolder(st.action, id);
   const approval = changeApproval(st.action.root, dir, { release: namesReleaseTag(st.action.root) }); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
@@ -3631,17 +3634,19 @@ export function gateLines(text) {
 const PATH_CHAR = /[A-Za-z0-9._~-]/;
 // What ends a path in running text: after a folder's `/` no name follows, and after a sentence's `.` the folder stood whole.
 const PATH_BREAK = /[\s"'`,:;)\]}>\/]/;
-const SENTENCE_DOT = /^\.(?:$|[\s"'`,:;)\]}>])/;
+const SENTENCE_DOT = /^\.+(?:$|[\s"'`,:;)\]}>])/;
 const TEMP_FOLDERS = ['/tmp', '/var/tmp', '/var/folders', '/private/tmp', '/private/var/tmp', '/private/var/folders'];
 
 // Where `folder` stands in `text` as a whole path: not right after a path character or a single `/` (the `//` of a URL
-// counts as a start), and followed by `/`, a character no path name holds, a sentence's `.`, or the end. The indexes, in order.
-function folderStarts(text, folder) {
+// counts as a start), and followed by `/`, a character no path name holds, a sentence's run of `.`, or the end. With
+// `urlHost`, a place right after the host of a `file://` URL counts as a start too. The indexes, in order.
+function folderStarts(text, folder, { urlHost = false } = {}) {
   const at = [];
   for (let i = text.indexOf(folder); i !== -1; i = text.indexOf(folder, i + 1)) {
     const before = i === 0 ? '' : text[i - 1];
     const after = text[i + folder.length] ?? '';
-    if ((before === '/' && !text.slice(0, i).endsWith('//')) || PATH_CHAR.test(before)) continue;
+    const afterHost = urlHost && /file:\/\/[^/\s]+$/i.test(text.slice(0, i));
+    if (!afterHost && ((before === '/' && !text.slice(0, i).endsWith('//')) || PATH_CHAR.test(before))) continue;
     if (PATH_CHAR.test(after) && !SENTENCE_DOT.test(text.slice(i + folder.length))) continue;
     at.push(i);
   }
@@ -3675,10 +3680,13 @@ export function sharedLine(line, { roots = [], machine = [] } = {}) {
     for (const i of folderStarts(out, root).reverse()) {
       const end = i + root.length;
       const rest = out[end] === '/' && end + 1 < out.length && !PATH_BREAK.test(out[end + 1]);
-      out = rest ? `${out.slice(0, i)}${out.slice(end + 1)}` : `${out.slice(0, i)}.${out.slice(out[end] === '/' ? end + 1 : end)}`;
+      // A `.` right after the root is a sentence's period run (folderStarts lets no other through): the dots stand for it.
+      if (rest) out = `${out.slice(0, i)}${out.slice(end + 1)}`;
+      else if (out[end] === '.') out = `${out.slice(0, i)}${out.slice(end)}`;
+      else out = `${out.slice(0, i)}.${out.slice(out[end] === '/' ? end + 1 : end)}`;
     }
   }
-  return machine.some((folder) => folderStarts(out, folder).length > 0) ? null : out;
+  return machine.some((folder) => folderStarts(out, folder, { urlHost: true }).length > 0) ? null : out;
 }
 
 // The text of proof/gate-<task>.txt for the parts run, in order: per part `# <part> at <head>`, its kept lines of standard
