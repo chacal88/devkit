@@ -460,7 +460,7 @@ export function boardPlaces(f) {
     const far = remote.find((r) => r.id === l.id);
     if (far) place(l.id, 'running', 'inProgress', tagged(far, remoteText(far, f, say)), { machine: far.machine ?? null, phases: phasesOf(l.id) });
     else if (e?.unreadable) {
-      const text = say('line.unreadable', { id: l.id, error: e.params.error });
+      const text = say('roadmap-blocked', { id: l.id, why: 'unreadable', error: e.params.error });
       place(l.id, 'blocked', 'stuck', tagged(e, text), { reason: text });
     } else if (e) {
       const [block, text, code] = stateRow(e, f, say, lang);
@@ -1738,7 +1738,7 @@ function tickCmd(args, ctx) {
       // A line whose change is here and cannot be read is not claimed: its drive would fail on the same error.
       if (here) {
         const { error } = readAction(start, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh });
-        if (error !== undefined) { lines.push(say('line.unreadable', { id, error })); continue; }
+        if (error !== undefined) { lines.push(say('roadmap-blocked', { id, why: 'unreadable', error })); continue; }
       }
       let claimed = false;
       updateRun(r.file, (cur) => {

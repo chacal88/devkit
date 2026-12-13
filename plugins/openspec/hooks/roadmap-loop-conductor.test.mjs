@@ -470,10 +470,10 @@ test('unreadable-line AC-5 a conducted run and its tick with an unreadable line 
 });
 
 // Invariant (tick-skips-unreadable-line AC-1 to AC-3): a tick claims no open line whose next step fails with a usage error of the change loop or of the
-// stage checker: it writes no claim and no hold for it, goes on to the next ready item and prints `line.unreadable` in `lines`, the board's own reason; any
+// stage checker: it writes no claim and no hold for it, goes on to the next ready item and prints in `lines` the board's own reason, `roadmap-blocked` for `unreadable`; any
 // other error stops the tick with exit 3 and no claim. Layer: roadmap-loop.mjs#tickCmd and #readAction through #main. Suite: roadmap-loop-conductor.
 const UNREAD = 'injected read failure';
-const leftLine = (lang, error = UNREAD) => render(lang, 'line.unreadable', { id: 'x', error });
+const leftLine = (lang, error = UNREAD) => render(lang, 'roadmap-blocked', { id: 'x', why: 'unreadable', error });
 function openLines(...ids) {
   const { root } = conducted(ids.map((id) => `[ ] ${id}`));
   for (const id of ids) addOpen(root, id);
