@@ -10,6 +10,7 @@ import { tmpFolder } from './test-tmp.mjs';
 import { noteRepo, stepCommit, baseReleases, releaseLayout, NOTE_TEXT, REL_FILE, REL_CONFIG } from './deliver-check-fixtures.mjs';
 import { fakeGh, git, put, commitAll } from './test-fixtures.mjs';
 import * as GUARD from './guard.mjs';
+import { collectState } from './deliver-check.mjs';
 
 fakeGitFile();
 
@@ -509,6 +510,26 @@ test('own-pr-auto-merge-before-assign-release AC-4 a further pull request of a d
   passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'note on main');
   const fresh = opened({ adr: false });
   refused(bash(fresh.gh, fresh.root, 'gh pr merge 7 --auto'), REASON.unassigned(sha(fresh.root)), 'note only on the head');
+});
+
+// Invariant: the loop and the guard read "delivered" from the same commit, the merge base of the head and origin/<base>
+// (AC-1). Layer: collectState of deliver-check.mjs beside releaseMergeProblem of guard.mjs. Suite: guard-pr-merge.
+test('delivered-change-release-asked-again AC-1 parity: the loop leaves a change alone exactly when the guard\'s merge rule passes it as delivered', async () => {
+  const onTip = opened();
+  baseReleases(onTip.root, { [NOTE_PATH]: NOTE_TEXT });
+  const cases = [
+    ['delivered', delivered(true), true],
+    ['note on the head only', opened(), false],
+    ['note on the tip only', onTip, false],
+  ];
+  for (const [label, t, left] of cases) {
+    answer(t.gh, t.root, { state: 'OPEN' });
+    const view = JSON.stringify(viewOf({ headRefOid: sha(t.root) }));
+    const problem = await GUARD.releaseMergeProblem(t.root, t.root, CALL, { gh: () => ran({ stdout: view }) });
+    const { release } = collectState(t.root, 'feat', { env: { ...t.gh.env, ...clean } });
+    assert.equal(problem === null, left, `${label}: the guard answered ${problem}`);
+    assert.equal(release.delivered === true, problem === null, `${label}: the loop read ${JSON.stringify(release)}`);
+  }
 });
 
 // Invariant: delivery is read at the merge base, not at the tip of the base. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.

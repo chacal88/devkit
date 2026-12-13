@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import * as D from './deliver-check.mjs';
 import * as R from './release-merge.mjs';
 import * as C from './delivery-row.mjs';
+import { useGit } from './guard.mjs';
 import { git, put, commitAll, shipRepo, GIT_ENV } from './test-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -1645,18 +1646,160 @@ test('rewrite-citations-wrapped-adr review-1 AC-4 note (guard): a wrapped citati
   assert.match(r.out.error, /^ADR \[other\] is cited but has not landed on main; it lands with its own change/);
 });
 
-// Pins the declared limit, so a change that reads the neighbouring line edits this test on purpose. Invariant: of a wrapped citation
-// the branch adds one line of, only the change's own ADR is read: another's is neither refused nor numbered; layer: the step
+// ---------------------------------------------------------------- citation-scan-oversized-file: what the scan cannot read and what it reads
+
+// One byte over the read buffer of `repoReader` in deliver-check.mjs, so `git show` cannot read a file that holds this many.
+const OVER_BUFFER = 64 * 1024 * 1024 + 1;
+const unreadable = (path) => `cannot read the ADR citations: git show cannot read ${path} at the head`;
+// The base holds `path` as one line; the head adds a citation of `other` and grows the text over the read buffer, with `bytes` before the filler.
+const overBuffer = (path, bytes = '') => noteRepo({
+  files: { ...releaseLayout(), [path]: 'Keep.\n' },
+  extra: { [path]: `Keep.\nAmends ADR [other].\n${bytes}${'x'.repeat(OVER_BUFFER)}` },
+});
+
+// Invariant: a changed head file the scan cannot read is an error naming it, never a file with no citations; layer: releaseState (the
+// state the checker, the step and the join build); suite: this file. Real git: the fake applies no `maxBuffer`.
+test('citation-scan-oversized-file AC-1 state: a changed head file over the read buffer makes the release state an error naming it', (t) => {
+  realGit(t);
+  const s = stateOf(overBuffer('docs/spec.md'));
+  assert.deepEqual([s.kind, s.why, s.error], ['error', 'release', unreadable('docs/spec.md')]);
+});
+
+// Invariant: a `git show` result that carries an error is no file text, whatever its status; layer: `repoReader.file`; suite: this file.
+// The runner is injected, so the case is the same on every platform: over `maxBuffer`, git can answer status 0 with `ENOBUFS`.
+test('citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status', () => {
+  const read = (result) => {
+    const restore = useGit({ spawnSync: () => result });
+    try { return D.repoReader(here).file('HEAD', 'docs/spec.md'); } finally { restore(); }
+  };
+  const error = Object.assign(new Error('spawnSync git ENOBUFS'), { code: 'ENOBUFS' });
+  assert.equal(read({ status: 0, error, stdout: 'Keep.\n' }), null, 'status 0 with ENOBUFS is no text');
+  assert.equal(read({ status: 0, stdout: 'Keep.\n' }), 'Keep.\n', 'status 0 with no error is the text');
+});
+
+// Invariant: a binary head file over the read buffer is as unreadable as a text one, since the scan cannot see its NUL byte; layer:
+// releaseState; suite: this file. Real git: the fake applies no `maxBuffer`.
+test('citation-scan-oversized-file AC-3 state: a binary head file over the read buffer makes the release state an error naming it', (t) => {
+  realGit(t);
+  const s = stateOf(overBuffer('docs/data.md', '\0'));
+  assert.deepEqual([s.kind, s.why, s.error], ['error', 'release', unreadable('docs/data.md')]);
+});
+
+// Invariant: a path the head does not hold, and a readable binary file, are skipped and block nothing; layer: releaseState; suite: this
+// file.
+test('citation-scan-oversized-file AC-4 state: a deleted path, the old name of a rename and a binary file under the buffer do not block', () => {
+  const held = (files, extra = {}) => noteRepo({ files: { ...releaseLayout(), ...files }, extra });
+  const deleted = held({ 'docs/old.md': 'Keep.\n' });
+  git(deleted, 'rm', '-q', 'docs/old.md');
+  commitAll(deleted, 'delete a file');
+  const renamed = held({ 'docs/a.md': 'Keep.\n' });
+  git(renamed, 'mv', 'docs/a.md', 'docs/b.md');
+  commitAll(renamed, 'rename a file');
+  const binary = held({ 'docs/c.md': 'Keep.\n' }, { 'docs/c.md': 'x\0y\nAmends ADR [other].\n' });
+  for (const [label, root] of [['a deleted path', deleted], ['the old name of a rename', renamed], ['a binary file under the buffer', binary]]) {
+    const s = stateOf(root);
+    assert.deepEqual([s.kind === 'error', s.citations?.unlanded], [false, []], `${label}: ${s.error}`);
+  }
+});
+
+// Invariant: a gitlink is no file to read, so a changed one blocks nothing; layer: releaseState; suite: this file. Real git: the fake
+// has no gitlink. The commit is made without `add -A`, which would stage the folder the gitlink lacks as a deletion.
+test('citation-scan-oversized-file AC-4 state: a changed gitlink does not block', (t) => {
+  realGit(t);
+  const root = noteRepo();
+  git(root, 'update-index', '--add', '--cacheinfo', `160000,${'1'.repeat(40)},vendor/lib`);
+  git(root, 'commit', '-q', '-m', 'add a gitlink');
+  const s = stateOf(root);
+  assert.notEqual(s.kind, 'error', s.error);
+});
+
+const NOT_LANDED = /^ADR \[other\] is cited but has not landed on main; it lands with its own change/;
+// The step refuses the change for `other`, and leaves the branch as it was.
+const refusesOther = (root) => {
+  const oldHead = headOf(root);
+  const r = assignIn(root);
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.out.error, NOT_LANDED);
+  assert.equal(headOf(root), oldHead);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+};
+// The step accepts the change, and `docs/y.md` then reads `written`.
+const assignsLeaving = (root, written) => {
+  const r = assignIn(root);
+  assert.equal(r.code, 0, r.text);
+  assert.equal(readIn(root, 'docs/y.md'), written);
+};
+// A branch that rewrites `docs/y.md`, which the base holds as `held`, to `written`.
+const rewritten = (held, written) => noteRepo({ files: { ...releaseLayout(), 'docs/y.md': held }, extra: { 'docs/y.md': written } });
+
+// Invariant: a wrapped citation counts when the branch adds only its ADR line; layer: the step release-merge.mjs --assign over the
+// added lines; suite: this file.
+test('citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the ADR line is refused', () => {
+  refusesOther(rewritten('Keep.\n[other].\n', 'Amends ADR\n[other].\n'));
+});
+
+// Invariant: a wrapped citation counts when the branch adds only its bracket line, whoever's ADR it cites; layer: the step
 // release-merge.mjs --assign over the added lines; suite: this file.
-test('rewrite-citations-wrapped-adr review-1 AC-4 limit: a wrapped citation of which the branch adds one line is read only for the change\'s own ADR', () => {
-  const half = (slug) => noteRepo({ files: { ...releaseLayout(), 'docs/y.md': 'Amends ADR\nTBD.\n' }, extra: { 'docs/y.md': `Amends ADR\n[${slug}].\n` } });
-  const unlanded = half('other');
+test('citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the bracket line is refused while its ADR has not landed, and numbered once it has', () => {
+  const half = (slug) => rewritten('Amends ADR\nTBD.\n', `Amends ADR\n[${slug}].\n`);
+  refusesOther(half('other'));
   const landed = half('other');
   baseReleases(landed, { 'docs/adr/0002-other.md': '# ADR 0002: other\n' });
-  const own = half('feat');
-  for (const [root, written] of [[unlanded, 'Amends ADR\n[other].\n'], [landed, 'Amends ADR\n[other].\n'], [own, 'Amends ADR\n0002.\n']]) {
-    const r = assignIn(root);
-    assert.equal(r.code, 0, r.text);
-    assert.equal(readIn(root, 'docs/y.md'), written);
-  }
+  assignsLeaving(landed, 'Amends ADR\n0002.\n');
+  assignsLeaving(half('feat'), 'Amends ADR\n0002.\n');
+});
+
+// Invariant: a wrapped citation the base holds whole is none of the change's, although the branch adds a line on each side of it and
+// both of its lines are context of the hunk; layer: the step release-merge.mjs --assign over the added lines; suite: this file.
+test('citation-scan-oversized-file AC-6 citation (guard): a wrapped citation the base holds whole, between two added lines, is not refused', () => {
+  const written = 'a\nX\nAmends ADR\n[other].\nY\nb\n';
+  assignsLeaving(rewritten('a\nAmends ADR\n[other].\nb\n', written), written);
+});
+
+// Invariant: no setting of the repository joins two hunks into one citation; layer: the step release-merge.mjs --assign over the added
+// lines; suite: this file. Real git: the fake reads no diff setting of the repository.
+test('citation-scan-oversized-file AC-7 citation: with diff.interHunkContext set, two added lines of different hunks are no wrapped citation', (t) => {
+  realGit(t);
+  const written = 'a\nsee ADR\nb\nc\nd\ne\n[other] here\n';
+  const root = rewritten('a\nb\nc\nd\ne\n', written);
+  git(root, 'config', 'diff.interHunkContext', '5');
+  assignsLeaving(root, written);
+});
+
+// Invariant: a blank line separates the word ADR from a bracket, whatever the repository says about printing an empty context line; layer:
+// the step release-merge.mjs --assign over the added lines; suite: this file. Real git: the fake reads no diff setting of the repository.
+// The branch changes `a` too, so that one hunk holds `see ADR`, the blank line and the bracket line.
+test('citation-scan-oversized-file AC-7 citation: with diff.suppressBlankEmpty set, a blank context line still separates ADR from a bracket', (t) => {
+  realGit(t);
+  const written = 'a changed\nsee ADR\n\n[other] here\nb\n';
+  const root = rewritten('a\nsee ADR\n\n[other]\nb\n', written);
+  git(root, 'config', 'diff.suppressBlankEmpty', 'true');
+  assignsLeaving(root, written);
+});
+
+// Invariant: a context width set in the environment never takes the context line a wrapped citation is read with; layer: releaseState,
+// read in this process so it inherits the variable; suite: this file. Real git: the fake refuses the variable.
+test('citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read', (t) => {
+  realGit(t);
+  const root = rewritten('Keep.\n[other].\n', 'Amends ADR\n[other].\n');
+  const before = process.env.GIT_DIFF_OPTS;
+  t.after(() => {
+    if (before === undefined) delete process.env.GIT_DIFF_OPTS;
+    else process.env.GIT_DIFF_OPTS = before;
+  });
+  process.env.GIT_DIFF_OPTS = '-u0';
+  const s = stateOf(root);
+  assert.deepEqual(s.citations?.unlanded, ['other'], s.error);
+});
+
+// Invariant: every hunk of a changed file is read, not only its first; layer: the step release-merge.mjs --assign over the added lines;
+// suite: this file. Four unchanged lines part the two added lines, so they are two hunks.
+test('citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused', () => {
+  refusesOther(rewritten('a\nb\nc\nd\ne\nf\n', 'A\nb\nc\nd\ne\nAmends ADR [other].\n'));
+});
+
+// Invariant: the marker git prints for a missing final newline is no line of the hunk's text, so it parts no wrapped citation; layer:
+// the step release-merge.mjs --assign over the added lines; suite: this file.
+test('citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused', () => {
+  refusesOther(rewritten('Amends ADR\nTBD.', 'Amends ADR\n[other].\n'));
 });

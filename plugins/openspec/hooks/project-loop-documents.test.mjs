@@ -115,6 +115,49 @@ test('commit-attribution AC-1 T25 the S10 ADR reviewer hand-off does not carry t
   assert.ok(!a.brief.includes(CL.ATTRIBUTION_ASK), a.brief);
 });
 
+// ---- delivered-change-release-asked-again: a slice's pull request is not ready until an end (AC-2, D-4)
+// Invariant: the hand-offs that open or update the slice's pull request name the slice's ends, and no other hand-off does. Layer: the
+// briefs of project-loop.mjs next. Suite: this file.
+const SLICE_ONLY_END_IS_READY = 'The slice is not ready when this agent returns: nobody calls its pull request ready until `project-loop.mjs next` returns an action of kind `end`, and that action says where the slice stands (`waiting-for-owner` for the owner\'s merge in `pr` mode, `waiting-on-github` while the checks or the auto-merge run, `delivered` once it merged).';
+const CHANGE_ONLY_END_IS_READY = 'The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
+function saysSliceNotReadyOnce(a) {
+  assert.equal(a.brief.split(SLICE_ONLY_END_IS_READY).length - 1, 1, a.brief);
+  assert.ok(a.brief.endsWith(CL.ATTRIBUTION_ASK), a.brief);
+  assert.ok(a.brief.indexOf(SLICE_ONLY_END_IS_READY) < a.brief.indexOf(CL.ATTRIBUTION_ASK), a.brief);
+}
+
+test('delivered-change-release-asked-again AC-2 the S16 open-pr brief says the slice is not ready until an end of project-loop.mjs next, once, before the attribution request', () => {
+  const t = loopProject();
+  archivedSlice(t, 'billing', { commit: true });
+  const a = act(t.main, 'billing', { gh: scriptedGh() });
+  assert.equal(a.step, 'open-pr');
+  saysSliceNotReadyOnce(a);
+});
+
+test('delivered-change-release-asked-again AC-2 the S17 push brief says the same, once, before the attribution request', () => {
+  const t = loopProject();
+  const { gh } = openPr(t, {}, { over: { headRefOid: '0'.repeat(40) } });
+  const a = act(t.main, 'billing', { gh });
+  assert.equal(a.step, 'push');
+  saysSliceNotReadyOnce(a);
+});
+
+test('delivered-change-release-asked-again AC-2 (negative) the S8 and S13 commit briefs and the S10 ADR reviewer brief hold neither the slice sentence nor the change loop\'s', () => {
+  const s8 = loopProject();
+  put(readySlice(s8), { 'docs/design/billing/2-domain-model.md': 'new\n' });
+  const s13 = loopProject({ ship: 'plan' });
+  archivedSlice(s13);
+  const s10 = loopProject();
+  readySlice(s10);
+  for (const [label, t, step] of [['S8', s8, 'commit'], ['S13', s13, 'commit'], ['S10', s10, null]]) {
+    const a = act(t.main, 'billing');
+    if (step) assert.equal(a.step, step, label);
+    else assert.equal(a.agent, 'devkit-core:adr-reviewer', label);
+    assert.ok(!a.brief.includes(SLICE_ONLY_END_IS_READY), `${label}: ${a.brief}`);
+    assert.ok(!a.brief.includes(CHANGE_ONLY_END_IS_READY), `${label}: ${a.brief}`);
+  }
+});
+
 // ---------------------------------------------------------------- project-slice-claim: the claim at a slice's open (phase 1)
 
 const claimSha = (t, id) => gitq(t.main, 'ls-remote', t.origin, `refs/heads/${id}`).split('\t')[0].trim();

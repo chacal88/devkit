@@ -948,6 +948,29 @@ test('train-citation-scan-added-lines F-1 reads: diff -U0 with --no-ext-diff, --
   assert.match(refused.stderr, /\[--text other than with a patch\]/);
 });
 
+// citation-scan-oversized-file: the invariant is "the fake answers the context-line diff of the citation scan and its read of one path of
+// a tree as git does"; the layer that owns it is scripts/git-fake.mjs; its suite is this file.
+test('citation-scan-oversized-file F-1 reads: diff -U1 with diff.interHunkContext pinned, and ls-tree -z of one path, answer as git does', () => {
+  const w = world();
+  init(w);
+  w.write('$R/near.txt', 'a\nb\nc\nd\ne\n');
+  w.write('$R/far.txt', 'a\nb\nc\nd\ne\n');
+  w.write('$R/dir/nested.txt', 'n\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'one']);
+  w.tick();
+  w.write('$R/near.txt', 'a\nX\nb\nc\nY\nd\ne\n');
+  w.write('$R/far.txt', 'a\nX\nb\nc\nd\nY\ne\n');
+  w.git(['-C', '$R', 'add', '-A']);
+  w.git(['-C', '$R', 'commit', '-q', '-m', 'two']);
+  const pinned = ['-C', '$R', '--literal-pathspecs', '-c', 'color.diff=false', '-c', 'diff.interHunkContext=0'];
+  const scan = (path) => [...pinned, 'diff', '-U1', '--no-ext-diff', '--no-textconv', '--text', '--no-renames', 'HEAD~1', 'HEAD', '--', path];
+  for (const path of ['near.txt', 'far.txt']) w.git(scan(path));
+  w.git(['-C', '$R', 'config', 'diff.interHunkContext', '5']);
+  for (const path of ['near.txt', 'far.txt']) w.git(scan(path));
+  for (const path of ['near.txt', 'dir/nested.txt', 'gone.txt']) w.git([...pinned, 'ls-tree', '-z', 'HEAD', '--', path]);
+});
+
 test('git-seam-tests F-1 worktree: add of a name only a remote-tracking branch has makes a local branch that tracks it', () => {
   const w = world();
   w.folder('origin');

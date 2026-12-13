@@ -8,8 +8,9 @@ import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import {
   gitRepo, put, commitAll, git, sandbox, readCounter, SET_LOOP as SET, cleanEnvLoop as cleanEnv, FLOWS, endOf, rowOf, run, PLAN_FILES, head,
-  planChange, SESSION, typedLine, toolResultLine, runLine, assistantLine, transcriptOf, stopInput,
+  planChange, SESSION, typedLine, toolResultLine, runLine, assistantLine, transcriptOf, stopInput, shipRepo,
 } from './test-fixtures.mjs';
+import { driveToReady } from './deliver-check-fixtures.mjs';
 import { actorOf } from './delivery-row.mjs';
 import { planDigest } from './deliver-check.mjs';
 import { fingerprint } from './flow-check.mjs';
@@ -599,6 +600,20 @@ test('release-note AC-5 decisions: a listed record the release step numbered is 
   assert.match(two.unreadable[0].why, /docs\/adr\/0003-feat\.md/);
   rmSync(join(root, 'docs', 'adr'), { recursive: true });
   assert.deepEqual(changeLoopModule.decisionRecords(root, dir).unreadable, [{ path: 'docs/adr/feat.md', why: 'the file does not exist' }], 'neither form: as before');
+});
+
+// Invariant (AC-7, D-6): no delivery reader blocks on a record's status. Layer: deliver-check's nextStep, driven to its last step.
+// Suite: change-loop-guard-modes.
+test('delivered-change-release-asked-again AC-7 delivery: a record left proposed holds no step: after the implementation next hands the delivery\'s own step', () => {
+  const t = shipRepo();
+  put(t.root, {
+    'openspec/changes/feat/decisions.md': '# Decisions\n\n- ADR: `docs/adr/a.md`\n',
+    'docs/adr/a.md': '# ADR 9: x\n\n- Status: proposed\n',
+  });
+  commitAll(t.root, 'a proposed record');
+  const taken = driveToReady(t);
+  assert.deepEqual([taken.includes('review'), taken.includes('verify'), taken.at(-1)], [true, true, 'ready'], taken.join(', '));
+  assert.deepEqual(changeLoopModule.decisionRecords(t.root, join(t.root, 'openspec', 'changes', 'feat')).proposed, ['docs/adr/a.md']);
 });
 
 test('release-note AC-12 approval: the waiting-approval details carry release beside readiness, and only with a note', () => {

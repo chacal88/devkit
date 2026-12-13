@@ -58,7 +58,7 @@ You ship work that was already written, reviewed and validated. Your job is to c
    - Summary (1–3 bullets).
    - Linked artifacts: the change plan, ADRs touched, specs changed.
    - Test plan: checked items for what was verified, unchecked for what the human still does.
-   - "Closes change `<id>`" when it closes one. Then the body also names the change id, lists each acceptance criterion id with its text (from `proposal.md`), and links the change's `evidence.md` (`openspec/changes/<id>/evidence.md`).
+   - "Closes change `<id>`" when it closes one. Then the body also names the change id, lists each acceptance criterion id with its text (from the change's `requirements.md` when its `.openspec.yaml` names `schema: devkit-lite`, from its `proposal.md` when it names `devkit`), and links the change's `evidence.md` (`openspec/changes/<id>/evidence.md`).
    - The attribution footer that Attribution below gives.
    In an archive call the title is `chore(openspec): archive <id> with its retro`, with ` (<version>)` appended when the commit bumps versions (the marketplace version). The body names the change and the change PR, links `openspec/changes/archive/<date>-<id>/retro.md` from the repository root, and lists the proposals approved and rejected. There is no "Closes change" block and no acceptance criterion list.
    If the repo has a PR template (`.github/pull_request_template.md`), follow it.
@@ -68,7 +68,7 @@ You ship work that was already written, reviewed and validated. Your job is to c
 
 In a `two-prs` project the change goes to two pull requests from one branch, opened together; the owner merges both, so you enable auto-merge on neither. The caller names the step:
 
-- `open-prs`: open both pull requests of the change from its branch, one to the base branch and one to the test branch, with the same body (the change id, every acceptance criterion with its text, the link to `evidence.md`). If one already exists, open only the other.
+- `open-prs`: open both pull requests of the change from its branch, one to the base branch and one to the test branch, with the same body (the change id, every acceptance criterion with its text, from the change's `requirements.md` when its `.openspec.yaml` names `schema: devkit-lite`, from its `proposal.md` when it names `devkit`, and the link to `evidence.md`). If one already exists, open only the other.
 - `open-test-pr`: open the pull request from the head the caller names (the task branch or the support branch) to the base the caller names, with the body of the pull request to the base branch.
 - `move-test-pr`: open the pull request from the support branch to the test branch with the body of the pull request to the base branch plus `Replaces #<n>.`, then close the old one with the comment `Moved to #<new>: the conflict with <test branch> is resolved on <support branch>.`. Do not touch the pull request to the base branch.
 - `push-support`: push the support branch `<change>-<test branch>` from its worktree and nothing else; no commit, no pull request.

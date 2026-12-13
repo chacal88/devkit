@@ -1,0 +1,13 @@
+# Red run on the base code (tests written, no product code). Exit 1. Extracted test lines only, one per test.
+✔ delivered-change-release-asked-again AC-1 merge setup: a change with no release rule whose one missing fact is the workflow gets stop-merge-setup, not assign-release
+✔ delivered-change-release-asked-again AC-1 delivery row: a delivered change's conflict in release files only goes to resolve-release-conflict, not assign-release
+✖ delivered-change-release-asked-again AC-1 parity: the loop leaves a change alone exactly when the guard's merge rule passes it as delivered
+✖ delivered-change-release-asked-again AC-1 state: a change whose release note the merge base holds records no release rule, and releaseFacts still reads its note
+✔ delivered-change-release-asked-again AC-1 state (negative): a note on the tip of origin/main only, as after a squash merge, is judged as a noted change and assigned
+✔ delivered-change-release-asked-again AC-1 state (negative): without origin/main the delivered rule is not read and row N7 blocks as before
+✖ delivered-change-release-asked-again AC-1 row N6: a further pull request of a delivered change gets enable-auto-merge in merge mode and ready in pr mode, not assign-release
+✖ delivered-change-release-asked-again AC-1 row N6: a delivered change in a two-prs project gets ready-base, not assign-release
+✖ delivered-change-release-asked-again AC-1 row N5: a delivered change behind its base gets update-branch, not assign-release
+✖ delivered-change-release-asked-again AC-1 row N5: a delivered change in conflict gets the item-5 stop with conflict true, not assign-release
+✖ delivered-change-release-asked-again AC-1 rows N1 to N4: a delivered change that changes a pack file with no bump, edits a release line or cites an ADR the base lacks is not stopped by the release rule
+Note: `delivery row` is green on the base code, not red as task 1.3 expected: the hand-built state of task 1.2 already reads `noted` false there.

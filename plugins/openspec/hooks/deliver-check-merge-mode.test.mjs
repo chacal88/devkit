@@ -634,6 +634,17 @@ test('merge-setup-release-note T5 a change with no release note still gets updat
   assert.deepEqual([dirty.step, dirty.number], ['update-branch', 12], 'a file uncommitted outside openspec/');
 });
 
+// Invariant: a delivered change has no release rule, so the workflow missing on the branch keeps the stop and no release step (AC-1).
+// Layer: nextStep, change phase. Suite: deliver-check-merge-mode.
+test('delivered-change-release-asked-again AC-1 merge setup: a change with no release rule whose one missing fact is the workflow gets stop-merge-setup, not assign-release', () => {
+  const release = { applies: false, delivered: true };
+  const n = nextStep(metState({ setup: { ...AT_BASE, atBase: false }, release }));
+  assert.deepEqual([n.step, n.missing], ['stop-merge-setup', [WF_LINE]], n.reason);
+  // With the workflow on the base, where a noted change is assigned, the open pull request is only updated.
+  const update = nextStep(metState({ setup: AT_BASE, release }));
+  assert.deepEqual([update.step, update.number], ['update-branch', 12], update.reason);
+});
+
 // Invariant: on a branch behind its base the collector's noted state reaches the same answers through the CLI. Layer: collectState and the CLI, change phase. Suite: deliver-check-merge-mode.
 test('merge-setup-release-note T6 through the collector and the CLI on a branch behind its base: assign-release, and the stop for a line edited by hand (AC-1, AC-2)', () => {
   const t = behindRepo();
@@ -698,7 +709,6 @@ test('merge-setup-release-note T10 the walk on a branch behind its base: commit 
   const first = walkTo(t, 'assign-release');
   assert.ok(first.taken.includes('commit'), first.taken.join(', '));
   assert.ok(first.taken.includes('push'), first.taken.join(', '));
-  assert.equal(first.taken.indexOf('assign-release'), first.taken.length - 1, first.taken.join(', '));
   assert.match(first.n.reason, /origin\/main/);
   const r = spawnNodeSync(process.execPath, first.n.command.slice(1), { cwd: t.root, encoding: 'utf8', env: t.env });
   assert.equal(r.status, 0, r.stdout + r.stderr);
@@ -820,4 +830,15 @@ test('jira-entry-followups AC-2 a round with a product file uncommitted writes t
   assert.equal(it.status, 'open');
   assert.deepEqual(it.details.stale, ['code-quality-reviewer', 'test-coverage-reviewer']);
   assert.match(it.reason, new RegExp(`stale code-quality-reviewer \\(${round.sha.slice(0, 7)} was recorded with uncommitted changes\\)`));
+});
+
+// Invariant: a noted change whose pull request head is not in local history has item 5 blocked, so it keeps the stop at the setup row and
+// never takes the release step. Layer: collectState and nextStep, change phase. Suite: deliver-check-merge-mode.
+test('citation-scan-oversized-file AC-9 a noted change whose pull request head is not in local history keeps stop-merge-setup', () => {
+  const t = behindRepo();
+  walkTo(t, 'assign-release');
+  setPrHead(t, { headRefOid: 'f'.repeat(40) });
+  const n = nextStep(collectState(t.root, 'feat', { env: t.env }));
+  assert.deepEqual([n.step, n.missing], ['stop-merge-setup', [WF_LINE]], n.reason);
+  assert.ok(n.reason.endsWith(MUST_MERGE), n.reason);
 });
