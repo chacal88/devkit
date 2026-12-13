@@ -1,0 +1,12 @@
+# tick-gate.test.mjs alone, run: mutation2
+✖ tick-gate folder-mismatch hook (envelope): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block (353.543384ms)
+✖ tick-gate folder-mismatch hook (real firing): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block (395.710174ms)
+✖ tick-gate folder-mismatch hook (stored prompt): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block (439.432497ms)
+✖ failing tests:
+✖ tick-gate folder-mismatch hook (envelope): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block (353.543384ms)
+    actual: null,
+✖ tick-gate folder-mismatch hook (real firing): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block (395.710174ms)
+    actual: null,
+✖ tick-gate folder-mismatch hook (stored prompt): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block (439.432497ms)
+    actual: null,
+suite: 1 files, 85 tests, 82 pass, 3 fail, 23.4s, concurrency 3
