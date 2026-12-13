@@ -1,0 +1,47 @@
+HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+origin/main: 9e941496e0ffaf606d1b2086b34f21643d05ce54 (not fetched)
+
+$ git diff --exit-code origin/main -- scripts/test-suite.mjs
+exit 0
+
+$ git diff --name-only origin/main
+.compozy/agents/change-planner/AGENT.md
+.compozy/kit-manifest.json
+CONTRIBUTING.md
+openspec/changes/specs-strict-map-every-spec/.openspec.yaml
+openspec/changes/specs-strict-map-every-spec/requirements.md
+openspec/config.yaml
+plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+plugins/core/agents/change-planner.md
+plugins/openspec/hooks/deliver-check-records.test.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs
+plugins/openspec/hooks/test-map-skills.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+plugins/openspec/skills/ship-change/SKILL.md
+scripts/test-map.json
+exit 0
+
+$ git status --short
+ M .compozy/agents/change-planner/AGENT.md
+ M .compozy/kit-manifest.json
+ M CONTRIBUTING.md
+ M openspec/changes/specs-strict-map-every-spec/requirements.md
+ M openspec/config.yaml
+ M plugins/compozy/kit/templates/agents/change-planner/AGENT.md
+ M plugins/core/agents/change-planner.md
+ M plugins/openspec/hooks/deliver-check-records.test.mjs
+ M plugins/openspec/hooks/guard.test.mjs
+ M plugins/openspec/hooks/test-map-documents.test.mjs
+ M plugins/openspec/hooks/test-map-skills.test.mjs
+ M plugins/openspec/hooks/test-suite.test.mjs
+ M plugins/openspec/skills/ship-change/SKILL.md
+ M scripts/test-map.json
+?? openspec/changes/specs-strict-map-every-spec/approval.md
+?? openspec/changes/specs-strict-map-every-spec/proof/
+?? openspec/changes/specs-strict-map-every-spec/proposal.md
+?? openspec/changes/specs-strict-map-every-spec/release.md
+?? openspec/changes/specs-strict-map-every-spec/specs/
+?? openspec/changes/specs-strict-map-every-spec/tasks.md
+exit 0
+
