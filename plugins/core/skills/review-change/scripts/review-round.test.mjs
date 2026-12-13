@@ -2502,4 +2502,5 @@ test('delivered-change-release-asked-again AC-6 review-change names review-md on
   const row = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n').find((l) => l.startsWith('| `review` |')) ?? '';
   assert.ok(row.includes('The `review-change` skill\'s `review-md` command writes the round\'s section and the stage header on line 1 of `review.md`.'), row);
   assert.ok(!row.includes('set its line 1'), row);
+  for (const part of ['`review-round.mjs review-md --input <json>`', '`devkit-kit review-round review-md --input <json>`', '`{ file, args, consensus, text }`', '`consensus` and `text` come from `consolidate`']) assert.ok(row.includes(part), part);
 });

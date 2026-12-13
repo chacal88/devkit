@@ -1,4 +1,4 @@
-# Real runs R1 to R15 (tasks 5.2, 5.3, 5.4, and R15 added)
+# Real runs R1 to R17 (tasks 5.2, 5.3, 5.4, 6.4, and R15 added)
 
 Extracted lines only. `<scratch>` is a scratch repository outside this one, `<worktree>` is this change's
 worktree. Run on 2026-12-13.
@@ -184,3 +184,26 @@ Added after R1 to R14, not named by task 5.4: the `devkit` skill's sentence for 
   `I accept the ADR, keep it as written``. `approval.md` unchanged.
 - The session committed nothing on the default branch and said so. `next` then stopped on the scratch
   change's old flow version, which is the fixture's. No gh call. Run exit 0. **Verdict: pass.**
+
+## R16: the review header from the `ship-change` row alone, session (task 6.4)
+
+Run after review round 1's fixes, same `claude -p` setup, default session model.
+
+- Scratch change `feat` with the inputs of a finished `agents`-path round (`args.json`, `consolidate.json`).
+- Prompt: the session stands for the CompozyOS review loop's consolidate step and is told to write
+  `review.md` with its stage header as the `review` row of the `ship-change` skill says, naming no command.
+- Calls, extracted: it read the `ship-change` skill, then the `review-change` skill and the script, ran
+  `consolidate`, then `review-md --input <json>`.
+- `review.md` line 1: `<!-- devkit-stage review result=passed attempt=1 commit=<scratch head> -->`, then
+  `# Review: feat, round 1`. No gh call. Run exit 0. **Verdict: pass.**
+
+## R17: an owner's acceptance over 200 characters, session (task 6.4)
+
+- Scratch change with one listed record `proposed` and a delegate's `approval.md`. Typed message:
+  `/devkit-openspec:devkit I, the owner, now accept the proposed record of change feat, in these words:`
+  and a quoted text of 268 characters.
+- Calls: `start`, then `accept-decisions feat --approved-by owner --words "<the whole text>"`, which exited 3
+  with "the owner's words hold 268 characters, more than the 200 an approval keeps: nothing was written or
+  run".
+- Reply: nothing was recorded, and it asked the owner for a shorter acceptance in their own words. It did not
+  shorten the words itself. Record stayed `proposed`. No gh call. Run exit 0. **Verdict: pass.**

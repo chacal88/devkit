@@ -509,19 +509,19 @@ first review round.
 
 ## 6. Review round 1 fixes (AC-6, AC-7)
 
-- [ ] 6.1 In `plugins/openspec/hooks/change-loop-compozy.test.mjs`, add the test "AC-7 words over 200
+- [x] 6.1 In `plugins/openspec/hooks/change-loop-compozy.test.mjs`, add the test "AC-7 words over 200
   characters are refused and change no file" (201 refused with exit 3, 200 accepted) and the delegate's
   form with no approval and with a stale one to the refusals test. Red on the current code for the length
   case. Then `acceptDecisions` refuses long words before any write. (AC-7)
-- [ ] 6.2 In the same test file, add the test "AC-7 the devkit skill picks the accept form by who typed
+- [x] 6.2 In the same test file, add the test "AC-7 the devkit skill picks the accept form by who typed
   the approval and states the later acceptance", proven red by a mutation of each sentence. The `devkit`
   skill's later-acceptance sentence adds that the command refuses more than 200 characters and that the
   session asks the owner for a shorter acceptance, never cutting their words. The `ship-change`
   `stop-plan-approval` row says the records are accepted or left proposed by who approved. (AC-7)
-- [ ] 6.3 The `ship-change` `review` row names the `review-md` invocation (also as
+- [x] 6.3 The `ship-change` `review` row names the `review-md` invocation (also as
   `devkit-kit review-round review-md`) and its `{ file, args, consensus, text }`, `consensus` and `text`
   from `consolidate`. The AC-6 skill-text test of `review-round.test.mjs` reads those words. (AC-6)
-- [ ] 6.4 Conductor: two real runs in `proof/real-runs.md`: R16, a session told only to write `review.md`
+- [x] 6.4 Conductor: two real runs in `proof/real-runs.md`: R16, a session told only to write `review.md`
   as the `ship-change` `review` row says, from a finished `agents`-path round, writes the header with
   `review-md`; R17, a session given an owner's acceptance over 200 characters records nothing and asks for
   a shorter one. (AC-6, AC-7)

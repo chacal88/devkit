@@ -1116,6 +1116,8 @@ test('delivered-change-release-asked-again AC-7 refusals: no --approved-by, anot
     ['--words with delegate', 'current', ['--approved-by', 'delegate', '--words', 'I accept']],
     ['empty words', 'current', ['--approved-by', 'owner', '--words', '']],
     ['the owner\'s form with no approval and no words', 'none', ['--approved-by', 'owner']],
+    ['the delegate\'s form with no approval', 'none', ['--approved-by', 'delegate']],
+    ['the delegate\'s form with a stale approval', 'earlier', ['--approved-by', 'delegate']],
   ];
   for (const [label, approval, flags] of cases) {
     const root = adrChange({ approval, records: TWO_RECORDS() });
@@ -1124,6 +1126,31 @@ test('delivered-change-release-asked-again AC-7 refusals: no --approved-by, anot
     assert.equal(r.code, 3, `${label}: ${r.stdout}`);
     assert.equal(treeOf(root), before, `${label}: a refusal changes no file`);
   }
+});
+
+test('delivered-change-release-asked-again AC-7 words over 200 characters are refused and change no file', () => {
+  const root = adrChange({ approval: 'none', records: TWO_RECORDS() });
+  const before = treeOf(root);
+  const long = acceptAs(root, '--approved-by', 'owner', '--words', 'x'.repeat(201));
+  assert.equal(long.code, 3, long.stdout);
+  assert.match(JSON.parse(long.stdout).error, /201 characters, more than the 200/);
+  assert.equal(treeOf(root), before, 'a refusal changes no file');
+  const fits = acceptAs(root, '--approved-by', 'owner', '--words', 'x'.repeat(200));
+  assert.equal(fits.code, 0, fits.stdout);
+  assert.ok(readFileSync(join(root, Object.keys(TWO_RECORDS())[0]), 'utf8').includes('x'.repeat(200)));
+});
+
+// Invariant (AC-7, D-6): the session takes the owner's form only for the owner's own words. Layer: the `devkit` skill's text.
+test('delivered-change-release-asked-again AC-7 the devkit skill picks the accept form by who typed the approval and states the later acceptance', () => {
+  const session = skillText().split('\n').find((l) => l.startsWith('- `session`')) ?? '';
+  assert.ok(session.includes('An `accept-decisions` step runs `detail.ownerCommand` only when this session recorded the current approval from the owner\'s own message typed in this session.'), session);
+  assert.ok(session.includes('Otherwise it runs `detail.command`, the delegate\'s form, which leaves the records proposed'), session);
+  const gates = section(skillText(), '## Owner gates', '## Waiting on GitHub');
+  for (const part of [
+    'When the owner\'s own words accept a proposed record of a change, typed in this session or quoted verbatim by a coordinator as the owner\'s, run',
+    'accept-decisions <id> --approved-by owner --words "<the words>"',
+    'The command refuses more than 200 characters: ask the owner for a shorter acceptance, never cut their words.',
+  ]) assert.ok(gates.includes(part), part);
 });
 
 test('stage-roles loop: setting-unknown a coverage target that is not a whole number from 0 to 100 stops the command like any unknown setting', () => {

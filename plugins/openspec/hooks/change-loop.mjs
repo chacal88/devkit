@@ -2268,6 +2268,7 @@ function appendMissingLines(file, lines) {
 export function acceptDecisions(cwd, id, { lang = 'pt-BR', approvedBy, words } = {}) {
   if (approvedBy !== 'owner' && approvedBy !== 'delegate') throw new LoopUsageError(`accept-decisions needs --approved-by owner or delegate; ${USAGE}`);
   if (approvedBy === 'delegate' && words !== undefined) throw new LoopUsageError('--words goes with --approved-by owner only');
+  if (words !== undefined) refuseLongWords(words);
   const told = words === undefined ? null : wordsOf(words);
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
@@ -3567,9 +3568,14 @@ const stateFor = (cwd, id, kind, ctx) => {
   return st;
 };
 
-export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
+// Words longer than an approval keeps are refused, never cut: `record-approval` and `accept-decisions --words` both call this.
+function refuseLongWords(words) {
   const length = collapsedWords(words).length;
   if (length > WORDS_MAX) throw refusal(`the owner's words hold ${length} characters, more than the ${WORDS_MAX} an approval keeps`);
+}
+
+export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
+  refuseLongWords(words);
   const st = stateFor(cwd, id, 'approval', { env, lang, openspec, gh });
   const dir = changeFolder(st.action, id);
   const approval = changeApproval(st.action.root, dir, { release: namesReleaseTag(st.action.root) }); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)

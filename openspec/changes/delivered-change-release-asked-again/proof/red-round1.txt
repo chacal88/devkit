@@ -1,0 +1,7 @@
+# Red run of the review round 1 tests on the code before the fixes (tasks 6.1 to 6.3), --test-name-pattern on change-loop-compozy.test.mjs and review-round.test.mjs. The refusals test passes there: its two delegate rows pin behaviour the code already had (mutation M4d).
+
+✖ delivered-change-release-asked-again AC-6 review-change names review-md on both paths and the ship-change review row leaves the header to it
+✔ delivered-change-release-asked-again AC-7 refusals: no --approved-by, another value, --words with delegate, empty words, and the owner's form with no current approval and no words each exit 3 and change no file
+✖ delivered-change-release-asked-again AC-7 words over 200 characters are refused and change no file
+✖ delivered-change-release-asked-again AC-7 the devkit skill picks the accept form by who typed the approval and states the later acceptance
+suite: 2 files, 4 tests, 1 pass, 3 fail, 0.3s, concurrency 2
