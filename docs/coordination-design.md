@@ -464,8 +464,8 @@ All proposed. The three drivers are to be built in rounds 15, 21 and 22.
   the item's session drives its change, with no scheduled task (a task an earlier run left still
   ticks until the owner deletes it). The session per change of ADR 0014
   ([ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md)) is back as those item
-  sessions; the run's ticket of ADR 0021 stays removed. Either way each stage runs as a subagent in
-  the background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)). When one
+  sessions; the run's ticket of ADR 0021 stays removed. Either way each stage runs as a subagent in the
+  background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)). When one
   change run with `/devkit change` needs the owner, its coordinator asks it; in a roadmap run each
   gate that needs the owner is a line of the run's file (ADR 0044).
   **Waiting on GitHub. Decided by the owner on 2026-11-20 (round 15 grill, question 1): wait with no
