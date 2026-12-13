@@ -5,10 +5,10 @@
 
 ### Requirement: The owner authorizes one more review round after the limit
 At a review's deadlock, one more round SHALL run only on the owner's typed message, or on a
-delegated `review-round` at a conducted run's `stop-review-deadlock`, recorded by the session
+delegated `review-round` at a conducted run's `stop-review-deadlock`, recorded by the main session
 with `declare <id> review-round --stdin words`. Each record SHALL name the review in dispute,
-hand one more round of it, and the loop SHALL leave the deadlock by its own steps, with no
-header edited by hand. The code review's deadlock is the blocked end of its stage's ceiling, or
+hand exactly one more round of it, and the loop SHALL leave the deadlock by its own steps, with no
+header edited by hand. The code review's deadlock is its stage's blocked ceiling, or
 `stop-review-deadlock`.
 
 #### Scenario: The owner authorizes a third round
