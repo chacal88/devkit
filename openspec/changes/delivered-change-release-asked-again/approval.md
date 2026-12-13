@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=d6484a47d879edc10ab5d5527a2d72c989890546 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=14ec0dd1a1657f68f811a366e21fc83dac876406 -->
 # Plan approval: delivered-change-release-asked-again
 
 - Status: APPROVED
-- Plan: sha256:908dd41e8882
+- Plan: sha256:0f5028df9e04
 - Release note: sha256:b97b1ac9af44
 - Date: 2026-12-13
-- Owner's words: "`plan approved by the coordinator for the package of six lines`"
+- Owner's words: "`plan re-approved by the coordinator after the merge of train 139, two modified requirements shortened under the 500-character limit, no rule and no scenario changed`"

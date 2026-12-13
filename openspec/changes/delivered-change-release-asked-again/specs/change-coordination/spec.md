@@ -4,18 +4,11 @@
 ## MODIFIED Requirements
 
 ### Requirement: Approved decisions are accepted before the implementation
-When the plan approval is current and `decisions.md` lists an ADR whose status is still proposed and
-that `approval.md` does not note as left proposed, and the change is not being archived, the next
-action SHALL be the session step `accept-decisions`. The step SHALL carry two forms of the command: the
-delegate's form (`--approved-by delegate`) as its command, and the owner's form (`--approved-by owner`).
-The owner's form SHALL set every listed proposed ADR to accepted, by the owner, with the approval's date
-and the change's id, and SHALL note in `approval.md` that the owner approved. The delegate's form SHALL
-change no ADR and SHALL note in `approval.md` that a delegate approved and which ADRs stayed proposed. A
-standing answer is a delegation. Either form SHALL refuse, changing nothing, while the approval is not
-current. The command run with `--approved-by owner` and the owner's quoted words SHALL set each listed
-proposed ADR to accepted, by the owner, with the date and those words, whether or not an approval is
-current, on an active or an archived change, before or after the release step numbered the ADR. A
-proposed ADR SHALL hold no delivery step.
+When the plan approval is current and `decisions.md` lists a proposed ADR that `approval.md` does not note
+as left proposed, and the change is not being archived, the next action SHALL be the session step
+`accept-decisions`, with a delegate's and an owner's form of the command. Only the owner's approval or
+quoted words SHALL set an ADR accepted; a delegation or a standing answer SHALL leave it proposed, noted
+in `approval.md`. A proposed ADR SHALL hold no delivery step.
 
 #### Scenario: The plan was just approved
 - **WHEN** `approval.md` is current for `readiness.md` and `decisions.md` lists two ADRs with status proposed

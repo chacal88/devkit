@@ -4,13 +4,11 @@
 ## MODIFIED Requirements
 
 ### Requirement: The run runs the checker's commands itself
-When the checker's next step is a command it built (accepting the decision records the plan lists,
-right after the owner's recorded plan approval, or switching the change's script), the run SHALL
-run that command itself, with no agent, and SHALL ask the checker again once it succeeds; when the
-command refuses, the run SHALL change nothing more, SHALL ask the owner, with the command's own
-reason, whether to retry or stop, and SHALL NOT run the command again before the owner answers
-retry. For accepting the records the run SHALL run the owner's form of the command, because in
-CompozyOS the plan approval is the owner's answer to the run's approval request.
+When the checker's next step is a command it built (accepting decision records after the owner's approval,
+or switching the script), the run SHALL run it itself, with no agent, accepting records with the owner's
+form, and SHALL ask the checker again once it succeeds; when it refuses, the run SHALL change nothing
+more, SHALL ask the owner, with its reason, whether to retry or stop, and SHALL NOT run it again before
+the owner answers retry.
 
 #### Scenario: The plan was just approved
 - **WHEN** the owner's approval was recorded and `decisions.md` lists two records whose status is proposed
