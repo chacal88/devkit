@@ -1,0 +1,7 @@
+$ env TMPDIR=/var/tmp/mfis node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^mediator-from-item-session AC-1" --concurrency=3
+✔ mediator-from-item-session AC-1 skill item part: the claim bullet runs the overlap check of A tick step 2 and hands the overlap mediator for its claimed change (3.778452ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.2s, concurrency 3
+exit 0

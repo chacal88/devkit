@@ -1341,6 +1341,14 @@ test('sessions T-27 skill item part: runs item-turn, says the wait reply, drives
   assert.match(part, /Never: ask the owner, call AskUserQuestion, start a session, create a cron or a\s+task, open the change or create a worktree, branch or file before `item-turn` gives a claim, or\s+write a gate file or a request's answer/);
 });
 
+// Invariant (mediator-from-item-session AC-1): the claim bullet of an item's session names the overlap check of "A tick" step 2 and the mediator it hands, before the title sentence. Layer: the text of the devkit skill. Suite: this file.
+const ITEM_MEDIATOR = 'The overlap check of "A tick" step 2 runs in this session too: it hands `devkit-openspec:overlap-mediator` for its claimed change, one group at a time, as that step says.';
+test('mediator-from-item-session AC-1 skill item part: the claim bullet runs the overlap check of A tick step 2 and hands the overlap mediator for its claimed change', () => {
+  const bullet = itemPart().split('\n').find((l) => l.startsWith('- `claim`:'));
+  assert.ok(bullet.includes(ITEM_MEDIATOR), ITEM_MEDIATOR);
+  assert.ok(bullet.indexOf(ITEM_MEDIATOR) < bullet.indexOf('The session\'s title is set'));
+});
+
 test('sessions T-27 skill: What stays counts places by claims and orders, Train says the run\'s session dispatches it, Never carries the new items', () => {
   assert.match(staysPart(), /counted by the claims and the orders not yet taken up/);
   assert.match(trainPart(), /the run's session dispatches the train, as the typed command's step 5 says/);
