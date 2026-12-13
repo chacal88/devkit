@@ -2446,8 +2446,10 @@ export function stateEntryOf(action, facts, { lang, stageResults = false } = {})
 // roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
 export function stateFactsOf(start, id, { roadmapIds, index = null }) {
   const file = runFileOfChange(start, id, index);
-  // No index, or a file the index lacks (a named roadmap's run file not written yet): the file itself is read.
-  return runFactsOf(index?.find((e) => e.file === file)?.run ?? readRun(file), id, { onRoadmap: roadmapIds.has(id) });
+  // With an index, a file it lacks is a named roadmap's run file not written yet (the index lists the default file and every named one that
+  // existed when it was built), so it reads as an empty run; with no index the file itself is read.
+  const run = index ? index.find((e) => e.file === file)?.run ?? emptyRun() : readRun(file);
+  return runFactsOf(run, id, { onRoadmap: roadmapIds.has(id) });
 }
 
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`, or just the `ids` given, in

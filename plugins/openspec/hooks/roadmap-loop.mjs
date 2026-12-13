@@ -955,7 +955,7 @@ function trainStop(input, start) {
 }
 
 // A stopping typed session releases its own train claim, keeping the hold, unless a task runs in its background (stop-with-train-claim); no error leaves here, so the stop is never trapped.
-function releaseTrainClaimOnStop(input) {
+function releaseTrainClaimOnStop(input, { afterClaimRead } = {}) {
   try {
     if (hasTasks(input.background_tasks)) return;
     const start = findRoot(input.cwd ?? process.cwd());
@@ -963,6 +963,7 @@ function releaseTrainClaimOnStop(input) {
     const file = runFilePath(start);
     const mine = (run) => typeof input.session_id === 'string' && run.train?.claim?.session === input.session_id;
     if (!mine(readRun(file))) return;
+    afterClaimRead?.(file); // a test takes the claim here, between the read and the lock
     updateRun(file, (run) => {
       if (mine(run)) run.train = { claim: null, hold: run.train.hold };
       return run;
@@ -971,14 +972,14 @@ function releaseTrainClaimOnStop(input) {
 }
 
 // `guard.mjs stop` (RS1 to RS5).
-export function roadmapStopDecision(input, { env = process.env, run, gh, openspec, load = () => readLoad(), ssh } = {}) {
+export function roadmapStopDecision(input, { env = process.env, run, gh, openspec, load = () => readLoad(), ssh, afterClaimRead } = {}) {
   try {
     const current = run ?? roadmapRunOf(input);
     if (!current) return allow('no-run');
     const isItem = current.command === 'roadmap item'; // an item's session (D-10)
     const isDriver = current.command === 'roadmap tick' || isItem; // a tick's or an item's session (D-11); the typed run's session is any other
     if (current.stopping && !isDriver) {
-      releaseTrainClaimOnStop(input);
+      releaseTrainClaimOnStop(input, { afterClaimRead });
       return allow('stopping'); // RS1
     }
     const cwd = input.cwd ?? process.cwd();
@@ -1561,7 +1562,7 @@ function runCmd(args, ctx) {
       if (round !== null) run.items[id].round = round;
       else delete run.items[id].round;
     }
-    for (const key of ['items', 'orders', 'wakes']) for (const id of Object.keys(run[key])) if (!queue.includes(id)) delete run[key][id];
+    for (const key of ['items', 'orders', 'wakes', 'titles']) for (const id of Object.keys(run[key])) if (!queue.includes(id)) delete run[key][id];
     return run;
   }, { sleep: ctx.lockSleep });
   const say = (key, params) => render(lang, key, params);
