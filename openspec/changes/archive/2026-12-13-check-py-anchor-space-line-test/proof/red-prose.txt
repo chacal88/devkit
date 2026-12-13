@@ -1,0 +1,24 @@
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^removed-reader-prose-nits" plugins/openspec/hooks/removed-reader-prose.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/removed-reader-prose.test.mjs, PHRASES: the word-boundary pattern of the conductor's excuse -> folded.startsWith("the conductor's tick", at)
+fail: removed-reader-prose-nits R-1 the excuse of the conductor's tick ends at a word boundary, so the conductor's ticket is a hit
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^removed-reader-prose-nits" plugins/openspec/hooks/removed-reader-prose.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/removed-reader-prose.test.mjs, trailingComment: the backslash skip removed
+fail: removed-reader-prose-nits R-2 an escaped quote keeps a string open, so a // inside it is no comment and the trailing comment after it is read
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^removed-reader-prose-nits" plugins/openspec/hooks/removed-reader-prose.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/removed-reader-prose.test.mjs, PHRASES: the conductor reads excuse -> folded.includes('roadmap conductor reads')
+fail: removed-reader-prose-nits R-3 a block holding roadmap conductor reads and a bare conductor reads is one hit
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^test-map-hub-links AC-1 AC-2 AC-3 AC-4" plugins/openspec/hooks/test-suite.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/test-map.json, files[docs/openspec-flow.md]: removed-reader-prose.test.mjs removed
+fail: test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository's map links no slow test to a document, keeps the named documents' readers and the hubs' dropped links out, and has no empty list
+AssertionError [ERR_ASSERTION]: docs/openspec-flow.md keeps its reader removed-reader-prose
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3
+# exit 1

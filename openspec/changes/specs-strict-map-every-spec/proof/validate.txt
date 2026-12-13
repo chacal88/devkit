@@ -1,0 +1,5 @@
+HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+
+$ openspec validate specs-strict-map-every-spec --type change --strict
+Change 'specs-strict-map-every-spec' is valid
+exit 0

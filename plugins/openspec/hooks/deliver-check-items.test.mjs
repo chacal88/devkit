@@ -1330,14 +1330,15 @@ test('nextStep row 7: FAIL (round 2/2) with a current rejected review stops (AC-
   assert.match(n.reason, /code-quality-reviewer/);
 });
 
-test('nextStep rows 7 and 9: after a later product commit the rejected review is stale, so the run resumes as round 1 (AC-5)', () => {
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded. Layer:
+// deliver-check's nextStep on a built state. Suite: deliver-check.
+test('nextStep rows 7 and 9: after a later product commit at the round limit the stale rejected review still stops for the owner (review-round-limit-record AC-4)', () => {
   const n = nextStep(state({
     reviewMd: { consensus: 'FAIL', round: 2 },
     reviews: [{ name: 'code-quality-reviewer', verdict: 'REJECTED', current: false }, { name: 'test-coverage-reviewer', verdict: 'APPROVED', current: false }],
     items: { 2: open({ stale: ['code-quality-reviewer', 'test-coverage-reviewer'], rejected: ['code-quality-reviewer'] }) },
   }));
-  assert.deepEqual([n.step, n.round], ['review', 1]);
-  assert.deepEqual(n.reviewers, ['code-quality-reviewer', 'test-coverage-reviewer']);
+  assert.deepEqual([n.step, n.reviewers], ['stop-review-deadlock', ['code-quality-reviewer']]);
 });
 
 test('nextStep row 9: after FAIL (round 1/2) and a fix commit the rejected reviewer is re-run as round 2', () => {
@@ -1879,7 +1880,9 @@ test('walkthrough: a devkit-lite change goes from no ticked task to ready withou
   assert.deepEqual(driveToReady(shipRepo()), ['implement', 'gate', 'implement', 'gate', 'commit', 'verify', 'commit', 'review', 'open-pr', 'ready']);
 });
 
-test('resume: a round-2 deadlock on disk stops while current and re-reviews as round 1 after the owner\'s product commit (AC-4, AC-5)', () => {
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded. Layer:
+// deliver-check's collectState and nextStep on a git fixture. Suite: deliver-check.
+test('resume: a round-2 deadlock on disk stops while current and after the owner\'s product commit, until one more round is recorded (review-round-limit-record AC-4)', () => {
   const t = shipRepo();
   tick(t.root, '1.1', '1.2', '2.1', '2.2', '2.3');
   commitAll(t.root, 'all code');
@@ -1889,11 +1892,15 @@ test('resume: a round-2 deadlock on disk stops while current and re-reviews as r
   assert.equal(n.step, 'stop-review-deadlock');
   put(t.root, { 'src/a.ts': 'owner fixed it by hand\n' });
   commitAll(t.root, 'owner fix');
+  assert.equal(t.next().step, 'stop-review-deadlock');
+  const recorded = { key: 'review-round', scope: 'review', round: 3, words: 'one more round', at: '2026-12-13T10:00:00.000Z' };
+  put(t.root, changeFiles({ 'declared.json': JSON.stringify({ version: 1, steps: [recorded] }) }));
+  commitAll(t.root, 'the owner\'s words');
   assert.equal(t.next().step, 'verify');
   fullEvidence(t.root, t.env);
   commitAll(t.root, 'evidence');
   n = t.next();
-  assert.deepEqual([n.step, n.round], ['review', 1]);
+  assert.deepEqual([n.step, n.round, n.limit], ['review', 3, 3]);
   assert.deepEqual(n.reviewers, ['code-quality-reviewer', 'test-coverage-reviewer']);
 });
 const productCommit = (t, text = 'a later product change\n') => { put(t.root, { 'src/a.ts': text }); return commitAll(t.root, 'product change'); };

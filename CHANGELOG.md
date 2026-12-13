@@ -1,5 +1,74 @@
 # Changelog
 
+## 0.78.11 — The panel says why a change's stages cannot be read, and a slice that lost its marker is not archived
+
+- **devkit-panel** 0.9.2: a change whose state lists no stages no longer reads as a branch problem in every case.
+  The change panel and the stage detail now say the cause they can tell from the state: its folder is on a
+  branch with another name, it began under the previous script, one of its files lost its first line (the
+  devkit-stage comment), or it is archived (its state is `archived`, or it is on its `chore/archive-<id>`
+  branch). With no known cause, as when a wait or a hold of a roadmap run replaced the reason, they say only
+  that the stages cannot be read. Both languages; no new element and no new field read.
+- **devkit-openspec** 0.72.11: `project-loop.mjs archive <slice>` refuses a slice whose stage check reads it as begun
+  under the previous script or ends `marker-missing`, before `openspec archive` runs: it exits 2 with
+  `archive-refused`, gives the checker's reason, and leaves the slice's folder active. Such a slice used to be
+  archived, because its stage list read as empty.
+- Repository: `scripts/check.py` fails when the checkout's local git config names an example address
+  (`example`, `example.<tld>` or a subdomain of either) in `user.name` or `user.email`, and prints the command
+  that removes the local identity, so no commit takes a placeholder author. A root that is not a git checkout is
+  not read.
+
+## 0.78.10 — The roadmap texts describe the item sessions of ADR 0054
+
+- **devkit-openspec** 0.72.10: the pack README, the `ship-change` skill's plan-approval and retro rows, and the
+  refusals of the roadmap run's hand-off lock now describe a typed `/devkit roadmap` run as ADR 0054
+  built it: one session per item, ordered by the run's session, which also records a delegated gate in
+  its sweep; a tick and its scheduled task are named only for a run an earlier release left. The
+  devkit skill names the title line `# Request: <one line>` among the headings of a gate request's
+  draft, so a first `request` call no longer exits 3 `missing-heading` for want of it. No behaviour,
+  message key or exit code changes.
+
+## 0.78.9 — Approval words refused over 200 characters, the review limit kept across a fix, and two plan and proof checks
+
+- **devkit-openspec** 0.72.9: `change-loop.mjs record-approval` refuses the owner's words when they hold more than 200
+  characters, naming the limit and the length, and writes nothing; before, it cut them at 200 without a word. After a
+  fix committed past a failed last review round, the loop now waits at the review's deadlock for the owner's word
+  instead of starting a new round 1, so `declare review-round` records it as one more round. The gate proof of the
+  CompozyOS driver drops a line naming the home folder followed by dots or inside a `file://<host>/` URL, and writes
+  the repository root before a sentence's period as `.`.
+- **devkit-compozy** 0.8.16: the plan approval request of the `devkit-change` loop says the words hold at most 200
+  characters.
+- Repository: a test of `specs-strict.test.mjs`, selected by every change's own gate, fails when a requirement a
+  change's delta modifies would break the strict validation once applied to the canonical spec.
+
+## 0.78.8 — Every spec selects the strict validation, and the planner writes rules, made folders and real paths
+
+- **devkit-core** 0.20.26: the `change-planner` agent's `TMPDIR` sentence now says the task creates the folder
+  (`mkdir -p <folder>`) before the command, and that a folder's real path is what counts: on macOS `/tmp`
+  and `/var/tmp` resolve under `/private`, so no folder under `/var/tmp` there fits a limit of 11 bytes. A new
+  bullet asks for a predicate as a rule in words with its test rows, odd inputs included, never as a code
+  block for the implementer to copy.
+- **devkit-compozy** 0.8.15: the generated `change-planner` seat carries the agent's new text.
+- **devkit-openspec** 0.72.8: the `verify` row of the `ship-change` skill tells the evidence writer, when the Write
+  tool refuses `evidence.md`, to write the same file through one quoted heredoc to the same path in the
+  change's worktree, never to another folder. A session isolated in another worktree no longer leaves the
+  evidence elsewhere.
+- Repository: `scripts/test-map.json` maps the whole `openspec/specs/` folder to
+  `plugins/openspec/hooks/specs-strict.test.mjs`, so a new or edited spec selects the strict validation, and
+  the `ship-change` skill's key lists the 12 tests that read the skill and were missing. Tests in
+  `test-map-skills.test.mjs` and `test-map-documents.test.mjs` fail when a spec or a reader of the skill is
+  left out. `CONTRIBUTING.md` says no folder under `/tmp` or `/var/tmp` fits the nested run root on macOS,
+  and `openspec/config.yaml` asks plans to name edits by function, message key or test name, never by line
+  number.
+
+## 0.78.7 — a roadmap tick fired with an empty folder field names the folder it runs in
+
+- **devkit-openspec** 0.72.7: the tick's prompt hook (`hooks/tick-gate.mjs`) now counts an empty `cwd` in its
+  payload as no `cwd`. When such a firing is refused for running outside its project, the line names the
+  folder the hook runs in instead of naming no folder. Every other firing behaves as before.
+- Repository: `plugins/openspec/hooks/tick-gate.test.mjs` also covers a refused firing of a project with
+  no run file, ADR 0051 takes the heading `## Alternatives considered`, and the archived plan of
+  `tick-firing-in-another-folder` says its record was accepted on 2026-12-06.
+
 ## 0.78.6 — A conducted run's owner line of a delivery by hand names its request
 
 - **devkit-openspec** 0.72.6: `roadmap-loop.mjs request` now accepts every gate an owner wait records:
