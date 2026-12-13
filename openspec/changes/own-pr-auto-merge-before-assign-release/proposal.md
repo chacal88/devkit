@@ -26,8 +26,8 @@ no version bump, and `scripts/check.py` failed there until PR 271. Nothing in th
   `current`. Otherwise it is refused (exit 2) with a reason that names the change, the state
   (`unassigned`, `stale`, `edited by hand`, `cannot be computed`) and the release step's command
   `release-merge.mjs --assign --base <base>`.
-- **The scope of the refusal.** It holds only while the change's release is unassigned or stale against
-  the base. Once the release is assigned and current at the pull request's head, the rule adds nothing,
+- **The scope of the refusal.** For a release it can read, it holds only while that release is not assigned and
+  current (unassigned, stale, edited by hand or not computable); inputs it cannot read refuse too. Once the release is assigned and current at the pull request's head, the rule adds nothing,
   and the guard's existing rules decide as they do today.
 - **From review round 1.** A change whose `release.md` the merge base already holds was delivered and is
   not judged, so a further pull request of it (a tick, a retro) merges. A pull request whose repository owner
@@ -94,8 +94,9 @@ None.
 ## Impact
 
 - Surfaces: `plugins/openspec/hooks/guard.mjs` (pack `devkit-openspec`, a patch), `docs/openspec-flow.md`
-  (one table row), `scripts/test-map.json` (the new test file under four lists), the new test file.
-- Cost: each `gh pr merge` the rule judges makes one `gh pr view` call, bounded at 6 seconds inside the
+  (one table row), `scripts/test-map.json` (the new test file under four lists), `plugins/openspec/hooks/test-suite.test.mjs` (two pinned lists), the new
+  test file.
+- Cost: each `gh pr merge` the rule judges makes at most one `gh pr view` call, bounded at 6 seconds inside the
   hook's 10-second budget (`hooks.json`), and local git reads; it fetches nothing (A6).
 - Tests: the evidence gate selects 76 test files for `guard.mjs`, `docs/openspec-flow.md` and
   `scripts/test-map.json` on the plan base's map (computed with the runner's `selectTests`), plus the new

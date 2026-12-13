@@ -130,7 +130,7 @@ head commit is not fetched in the clone, `release.md` at the head cannot be pars
 missing. A head that shares no commit with it is refused too, with no change named. It SHALL fetch nothing. `--disable-auto` SHALL still pass in each case.
 
 #### Scenario: The pull request view failed
-- **WHEN** `gh pr view` exits non-zero, times out, is missing, or prints what is not the expected JSON, or the selector is a variable or quoted text
+- **WHEN** `gh pr view` exits non-zero, times out, is missing, or prints what is not the expected JSON, or the selector or the repository is a variable or quoted text
 - **THEN** the hook exits 2 and the reason says the guard cannot read the pull request, with `gh`'s first error line when there is one
 
 #### Scenario: The head is not fetched

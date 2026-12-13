@@ -14,8 +14,11 @@ packs:
   fails, a head that is not fetched, a `release.md` that cannot be parsed and a missing `origin/<base>`
   each refuse the merge with their own reason. `gh pr merge --disable-auto`, a train's pull request
   (`train/<n>`), an archive pull request, a pull request to the two-PR model's test branch, a change with
-  no `release.md` and a project with no `devkit.release_tag` pass as before. Once the release is assigned
+  no `release.md`, a change whose `release.md` is already on the base, a pull request of a repository that
+  no remote names, a project that did not opt in and a project with no `devkit.release_tag` pass as before.
+  In a project with a delivery train the reason names boarding first. Once the release is assigned
   and current, the guard's other rules decide as before. Known limit: a merge through `gh api` or the
   GitHub web UI is not judged.
 - Repository: `docs/openspec-flow.md` names the rule in "The gates"; the new
-  `plugins/openspec/hooks/guard-pr-merge.test.mjs` pins it.
+  `plugins/openspec/hooks/guard-pr-merge.test.mjs` pins it, with its entries in `scripts/test-map.json` and in
+  two lists of `test-suite.test.mjs`.

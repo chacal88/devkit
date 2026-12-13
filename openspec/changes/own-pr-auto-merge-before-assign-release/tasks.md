@@ -19,11 +19,11 @@ the only files edited are `plugins/openspec/hooks/guard.mjs`, `docs/openspec-flo
 H-5), `scripts/test-map.json` (four added lines, H-6) and `plugins/openspec/hooks/test-suite.test.mjs` (two pinned lists, H-6b), and the one file added is
 `plugins/openspec/hooks/guard-pr-merge.test.mjs`. `deliver-check.mjs`, `release-merge.mjs`,
 `train-loop.mjs`, `change-loop.mjs`, `merge-setup.mjs`, `hooks.json`, every skill, every fixtures module,
-every other test file but that one, `CLAUDE.md`, `openspec/standing-answers.md` and the ADRs are never edited. No task
+every other test file but those two, `CLAUDE.md`, `openspec/standing-answers.md` and the ADRs are never edited. No task
 bumps a version, edits a `CHANGELOG.md` line or a CI pin, or writes or numbers an ADR: `release.md`
 carries the release (`devkit-openspec: patch`).
 
-Test runs. Every task whose check runs a test file (1.1, 1.3, 1.6, 1.7, 1.13) belongs to the conducting
+Test runs. Every task whose check runs a test file (1.1, 1.3, 1.6, 1.7, 1.13, 1.14, 2.4; the implementer ran the new file in 2.1, 2.2 and 2.2b) belongs to the conducting
 session (`Conductor:`) and runs only after the coordinator grants it a suite slot. The tdd-implementer
 runs no test file. Every suite run:
 
@@ -50,7 +50,7 @@ Scratch output lives in the session's scratchpad, never in the tree. End every t
 returns null unless the segment holds `gh pr merge` (`/\bgh\s+pr\s+merge(?=\s|$)/`). The command's own words are
 the text after the match, read in this order (no reader of `guard.mjs` stops at these: `commandSegments` splits on
 `&&`, `||`, `;` and newlines only, and `patchWrites` strips redirections inline and keeps comments, so the cut is
-part of `prMergeCall`): each `$( ... )` group and backtick group becomes one word that holds `$`; each redirection
+part of `prMergeCall`): each `$( ... )` group becomes one word that holds `$`, and a backtick group stays one word, its inner spaces and shell characters replaced; each redirection
 and its target (`2>&1`, `> file`, `&>file`, `>|file`, `< file`) is removed; the command ends before the first `|`,
 `&`, `)` or a word that starts with `#`. It returns null when one of those words is `--disable-auto`. Otherwise it
 returns `{ selector, repo, unreadable }`:
@@ -75,7 +75,7 @@ answers ends the judgment:
 1. `call.unreadable`: refuse `pr-view` with it as the why.
 2. `gh pr view [<selector>] [--repo <repo>] --json number,headRefName,headRefOid,baseRefName,url`, run in
    `dir`. Refuse `pr-view` when gh is missing (`gh is not installed`), timed out (`gh pr view timed out
-   after 6 s`), exits non-zero (gh's first non-empty stderr line), or prints anything but an object with
+   after 6 s`), exits non-zero (gh's first non-empty stderr line, else `gh pr view failed: <code or exit status>`), or prints anything but an object with
    an integer `number`, non-empty string `headRefName` and `baseRefName`, and a 40-hex `headRefOid`
    (`gh pr view printed no pull request`).
 3. `headRefName` matches `^train\/\d+$`: null (A9). Also null when `url` reads as
@@ -125,7 +125,7 @@ the case of the train-record check (`trainRecordProblem`), a `guard.mjs` copied 
 refuses as that check does. The reasons are held in one exported table, `PR_MERGE_REASONS`, keyed by label,
 so the tests pin each by its key.
 
-In a project that sets `devkit.delivery.train` (read with the delivery settings reader of step 4), `S` is:
+In a project that sets `devkit.delivery.train` (read with `readTrainSetting`), `S` is:
 `; a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: run node <hooks>/release-merge.mjs --assign --base <base> in the change's worktree, push, then merge. gh pr merge <n> --disable-auto still runs.`
 
 **H-3 The wiring in `guardBash`.** A loop over `commandSegments` of `cmd` with each backslash-newline joined into a
@@ -151,12 +151,12 @@ other rules of `guardBash` decide as they do today. It never fetches, never read
 evidence before the PR", written as one line:
 
 ```text
-| Release assigned before a change's merge | Hook on `gh pr merge` (shell) | In a project that names `devkit.release_tag`, a change's pull request whose head holds `release.md` merges, with or without `--auto`, only when that release is assigned and current at the head GitHub reports (`release-merge.mjs --assign --base <base>` first); an unreadable pull request, head, note or `origin/<base>` refuses too. `--disable-auto`, a train's pull request, an archive pull request, a pull request to the two-PR test branch and a change with no note pass; `gh api` and the web UI are not judged |
+| Release assigned before a change's merge | Hook on `gh pr merge` (shell) | In a project that names `devkit.release_tag`, a change's pull request whose head holds `release.md` merges, with or without `--auto`, only when that release is assigned and current at the head GitHub reports (`release-merge.mjs --assign --base <base>` first); an unreadable pull request, head, note or `origin/<base>` refuses too. `--disable-auto`, a train's pull request, an archive pull request, a pull request to the two-PR test branch, a change with no note, a change whose note is already on the base and another repository's pull request pass; `gh api` and the web UI are not judged |
 ```
 
 **H-6 The map entry** (`scripts/test-map.json`, same commit as the new test file). The line
 `"plugins/openspec/hooks/guard-pr-merge.test.mjs",` is added to four lists, each in byte order, between
-`git-seam.test.mjs` and `guard.test.mjs` (or, in the third list, between `flow-check.test.mjs` and
+`git-seam.test.mjs` and `guard.test.mjs` (or, in the first list, between `flow-check.test.mjs` and
 `merge-setup.test.mjs`):
 
 | List | Line at the plan base | Entries before → after |
@@ -283,12 +283,12 @@ pull request in any state (checked by the real run, 1.8). Dependencies: `release
 | AC-4 | a change with no `release.md` | T-9 |
 | AC-4 | no `devkit.release_tag` | T-10 |
 | AC-4 | a project that did not adopt devkit (`spec-driven`, no `openspec/`) | T-11 (asserts both) |
-| AC-4 | a train's pull request, `--auto --merge --match-head-commit` | T-12; task 1.8 real run on GitHub |
+| AC-4 | a train's pull request, `--auto --merge --match-head-commit` | T-12; `proof/real-run.txt` (d) |
 | AC-4 | a train's pull request, the direct merge | T-12 |
 | AC-5 | by number from another checkout | T-16 |
 | AC-5 | by branch from another checkout | T-17 |
 | AC-5 | by URL from another checkout (spec scenario) | T-17 |
-| AC-6 | the pull request view failed | T-18, T-26 (missing, timeout, bad JSON), T-25 (selector not plain text); task 1.8 real run |
+| AC-6 | the pull request view failed | T-18, T-26 (missing, timeout, bad JSON), T-25 (selector not plain text) and the hook cases of an unreadable selector and repository; `proof/real-run.txt` (f) |
 | AC-6 | the head is not fetched | T-19 |
 | AC-6 | `release.md` cannot be parsed | T-20 |
 | AC-6 | `origin/<base>` missing | T-21 |
@@ -320,7 +320,7 @@ The findings are in `review.md`. The test-only ones are fixed in `b53dff82` (37 
 - [x] 2.1 Add to `guard-pr-merge.test.mjs`, red first, one test each: T-31 a further pull request of a change whose `release.md` is on `main` passes, with and without an ADR; T-32 a `url` of another repository passes, while the clone's own repository in another letter case, no `url` and a clone with no remote that names a repository are judged; T-33 the exact reason in a project with `devkit.delivery.train`; T-34 `prMergeCall` on `-Ro/r`, `-R=o/r`, `-dR o/r`, `-st ""` and `-sdt "title" 7`; and `--disable-auto` passing in T-27. Invariant and layer as H-7; suite `guard-pr-merge`. Check: the run before 2.2 fails in the new tests only.
 - [x] 2.2 Make the edits of H-1, H-2 and the train reason in `guard.mjs`. Check: the file ends green on the fake git and with `DEVKIT_SUITE_GIT=real`; `guard.test.mjs` keeps the count of `proof/before-counts.txt`.
 - [x] 2.2b Compare owner and name only (H-2 step 3). Red first, one test each in `guard-pr-merge.test.mjs`: an SSH alias remote and an `ssh.github.com:443` remote are judged, a same-named repository on another host is judged, a different owner is not; the earlier host-differs test is replaced by the third. Check: the file ends green on the fake and on real git.
-- [ ] 2.3 Conductor: redo the real hook calls of 1.8 on the final code, plus a `--auto` merge with `-R` on another public repository's pull request (exit 0), and `gh pr merge <this change's pull request or train form> 2>&1 | tail -5`, into `proof/real-run.txt`; run `python3 scripts/check.py`.
+- [x] 2.3 Conductor: redo the real hook calls of 1.8 on the final code, plus a `--auto` merge with `-R` on another public repository's pull request (exit 0), and `gh pr merge <this change's pull request or train form> 2>&1 | tail -5`, into `proof/real-run.txt`; run `python3 scripts/check.py`.
 - [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green, on a slot from the coordinator, into `proof/gate-evidence.txt`.
 
 ## Workflow follow-up
