@@ -74,7 +74,9 @@ expect a tick.
   opens on its own machine and is left to the machine that claims it", "A run's places count the changes that load
   the tests" by "A run's places count the changes whose stage loads the tests", and "In a run of item sessions the
   run's session and the item's session do the tick's work" by "A tick a requirement names is the work of the run's
-  session or the item's session".
+  session or the item's session". Two are modified, because they name a driver's session "a tick's or an item's":
+  "One read-only mediator per overlapping group" and "The mediator's proposal decides nothing" now name the item's
+  session, in their text and in the scenarios that named a tick.
 - `roadmap-coordination`: removed are "A change claimed by another machine is driven here only from its pushed branch"
   and "A tick leaves a line it cannot read unclaimed". Four are replaced under new headers: "The roadmap command reads
   its number" by "The roadmap command reads its number, a name or stop", "A typed command or a tick resumes from the
@@ -102,7 +104,8 @@ expect a tick.
 The requirements that still name a tick only as the actor of behaviour that survives (for example "the next tick, or
 the run session's next turn") keep their text. The added requirement of each capability reads that word as the run's
 session or the item's session, as the replaced roadmap-conductor requirement already did. Their full rewording is not
-part of this change; see Decisions.
+part of this change; see Decisions. The two mediator requirements above are the exception: they name the tick beside
+the item's session, so this change rewords them.
 
 ## Acceptance criteria
 
@@ -130,7 +133,8 @@ None.
 ### Modified Capabilities
 
 - `roadmap-conductor`: the tick, its prompt hook, its firing and its takeover requirements go. The machines, places
-  and tick-wording requirements are replaced.
+  and tick-wording requirements are replaced, and the two
+  mediator requirements are modified.
 - `roadmap-coordination`: the reserved `tick` word, the tick's resume and end, the takeover, the unreadable-line tick
   and the next-tick row go or are replaced.
 - `coordination-locks`: the envelope's reading goes. A task-only run file is no conducted run, and the log records no
