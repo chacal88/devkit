@@ -920,14 +920,14 @@ export function readyText(action) {
   return `the start of ${c} is held by the load: watch it with hold`;
 }
 
-// The live claim a tick's session holds: [id, claim] of the first run-file claim that names its session id and whose heartbeat is live, else undefined.
+// The live claim an item's session holds: [id, claim] of the first run-file claim that names its session id and whose heartbeat is live, else undefined.
 const claimOfSession = (state, session) => Object.entries(state.claims).find(([, c]) => typeof session === 'string' && c?.session === session && liveClaim(c));
 
 // The stop rule of a conducted run (D-11): the session the owner typed the run in is let through, except while it holds the live train claim (an items run's session drives the
-// train, so the train's stop rule judges it); a tick's or an item's session (`isDriver`) is refused once while it holds a live claim whose drive recorded no wait and no stage
+// train, so the train's stop rule judges it); an item's session (`isItem`) is refused once while it holds a live claim whose drive recorded no wait and no stage
 // of it runs in the background (a notice wakes the session), and let through otherwise.
-function conductedStop(input, isDriver, state, start) {
-  if (!isDriver) {
+function conductedStop(input, isItem, state, start) {
+  if (!isItem) {
     const train = trainStop(input, start);
     return train.why === 'no-claim' ? allow('conducted') : train;
   }
@@ -938,10 +938,10 @@ function conductedStop(input, isDriver, state, start) {
   if (hasTasks(input.background_tasks)) return allow('background-task', id);
   const reason = `the drive of ${id} has not recorded a wait: go on with it through node ${HOOKS_DIR}/roadmap-loop.mjs helper-next --change ${id} --session ${input.session_id}, which records its wait or its end `
     + `and releases your claim; if it cannot go on, give the claim back with node ${HOOKS_DIR}/roadmap-loop.mjs helper-release --change ${id}`;
-  return refuseOnce(input, `tick:${id}:${claim.heartbeat}`, 'claim-open', id, reason);
+  return refuseOnce(input, `drive:${id}:${claim.heartbeat}`, 'claim-open', id, reason);
 }
 
-// The same rule for the train's claim (D-38 (a)3): a tick's session that holds the live train claim of the default run file, whichever roadmap its own run names, with no train hold recorded and
+// The same rule for the train's claim (D-38 (a)3): a session that holds the live train claim of the default run file, whichever roadmap its own run names, with no train hold recorded and
 // no stage in the background, is refused once, naming the call that records the train's end; the repeat with nothing changed is let through.
 function trainStop(input, start) {
   const standing = readRun(runFilePath(start)).train;
@@ -950,8 +950,8 @@ function trainStop(input, start) {
   if (standing.hold) return allow('wait-recorded', '@train');
   if (hasTasks(input.background_tasks)) return allow('background-task', '@train');
   const reason = `the train has no recorded end: go on with it through node ${HOOKS_DIR}/train-loop.mjs next, and record its end with node ${HOOKS_DIR}/roadmap-loop.mjs train-end --kind departed|merged|owner|base-red|blocked `
-    + '(the skill\'s "A tick" step 3 says which end gives which kind), which releases your claim';
-  return refuseOnce(input, `tick:@train:${claim.heartbeat}`, 'train-claim-open', '@train', reason);
+    + '(the skill\'s "The drive" step 3 says which end gives which kind), which releases your claim';
+  return refuseOnce(input, `drive:@train:${claim.heartbeat}`, 'train-claim-open', '@train', reason);
 }
 
 // A stopping typed session releases its own train claim, keeping the hold, unless a task runs in its background (stop-with-train-claim); no error leaves here, so the stop is never trapped.
@@ -975,9 +975,8 @@ export function roadmapStopDecision(input, { env = process.env, run, gh, openspe
   try {
     const current = run ?? roadmapRunOf(input);
     if (!current) return allow('no-run');
-    const isItem = current.command === 'roadmap item'; // an item's session (D-10)
-    const isDriver = current.command === 'roadmap tick' || isItem; // a tick's or an item's session (D-11); the typed run's session is any other
-    if (current.stopping && !isDriver) {
+    const isItem = current.command === 'roadmap item'; // an item's session (D-10, D-11); the typed run's session is any other
+    if (current.stopping && !isItem) {
       releaseTrainClaimOnStop(input);
       return allow('stopping'); // RS1
     }
@@ -985,7 +984,7 @@ export function roadmapStopDecision(input, { env = process.env, run, gh, openspe
     const { roadmap = 'default', round = null } = current; // the roadmap and round the session's run names (D-10)
     const { start, file } = strictRunFile(cwd, null, roadmap);
     const state = readRun(file);
-    if (isConducted(state) || state.ended) return conductedStop(input, isDriver, state, start); // a conducted run: its ticks and item sessions drive (D-11)
+    if (isConducted(state) || state.ended) return conductedStop(input, isItem, state, start); // a conducted run: its item sessions drive (D-11)
     if (isItem) return allow('not-conducted'); // an item's session of a run that records no item is no run of the legacy loop
     if (current.stopping || state.stopping) return allow('stopping');
     const lang = normalizeLang(env.CLAUDE_PLUGIN_OPTION_LANGUAGE);
@@ -1022,18 +1021,18 @@ export const isPreviousScript = (start, id, env) => {
 
 const refusal = (why, change, reason) => ({ decision: 'refuse', why, change, reason });
 
-// The hand-offs of a conducted run (D-11): the typed session hands nothing; a tick's or an item's session (`isDriver`) hands only a role of its claimed change's script, or the read-only
+// The hand-offs of a conducted run (D-11): the typed session hands nothing; an item's session (`isItem`) hands only a role of its claimed change's script, or the read-only
 // researcher of the check before an opening, with the brief naming that change; with no live claim it hands nothing.
-// The overlap mediator (overlap-mediator H-9) is read-only too: a tick's session hands it one group of its claimed change's roadmap run, outside the stages, and nothing is marked under way.
+// The overlap mediator (overlap-mediator H-9) is read-only too: an item's session hands it one group of its claimed change's roadmap run, outside the stages, and nothing is marked under way.
 const RESEARCHER = 'codebase-researcher';
 const MEDIATOR = 'devkit-openspec:overlap-mediator';
-function conductedAgent(input, isDriver, state, change, file) {
-  if (!isDriver) return refusal('conducted', change, 'in a conducted /devkit roadmap run the scheduled ticks drive every change: this session hands nothing');
+function conductedAgent(input, isItem, state, change, file) {
+  if (!isItem) return refusal('conducted', change, 'in a conducted /devkit roadmap run the item sessions drive every change: this session hands nothing');
   const claimed = claimOfSession(state, input.session_id);
-  if (!claimed) return refusal('no-claim', change, 'a tick\'s session with no live claim hands nothing: claim an item with the tick first');
+  if (!claimed) return refusal('no-claim', change, 'an item\'s session with no live claim hands nothing: claim the item with item-turn first');
   const [id] = claimed;
-  if (!change) return refusal('no-brief', null, `a tick's hand-off starts with the brief the loop gave, which names ${id}, the change this session claimed`);
-  if (change !== id) return refusal('other-change', change, `this tick's session claimed ${id}: hand work only with the brief of ${id}, not ${change}`);
+  if (!change) return refusal('no-brief', null, `an item's hand-off starts with the brief the loop gave, which names ${id}, the change this session claimed`);
+  if (change !== id) return refusal('other-change', change, `this item's session claimed ${id}: hand work only with the brief of ${id}, not ${change}`);
   const type = input.tool_input?.subagent_type;
   if (typeof type === 'string' && type.replace(/^devkit-core:/, '') === RESEARCHER) return allow('precheck', change);
   if (type === MEDIATOR || type === 'overlap-mediator') return allow('mediator', change);
@@ -1056,7 +1055,7 @@ export function roadmapAgentDecision(input, { env = process.env, run, gh = OFFLI
     const { start, file } = strictRunFile(input.cwd ?? process.cwd(), null, roadmap);
     const prompt = input.tool_input?.prompt;
     change = typeof prompt === 'string' ? (BRIEF_OF.exec(prompt)?.[1] ?? null) : null;
-    if (isConducted(readRun(file))) return conductedAgent(input, current.command === 'roadmap tick' || current.command === 'roadmap item', readRun(file), change, file); // a conducted run (D-11)
+    if (isConducted(readRun(file))) return conductedAgent(input, current.command === 'roadmap item', readRun(file), change, file); // a conducted run (D-11)
     const notOpen = (open) => refusal('not-open', change, `in a /devkit roadmap run a hand-off names a change open on the roadmap: ${change} is not one; the open changes are: ${open.join(', ') || 'none'}`); // RH2
     if (!change) return refusal('no-brief', null, 'in a /devkit roadmap run every hand-off starts with the brief the loop gave, which names its change'); // RH1
     const open = openOnRoadmap(start, env, gh, { roadmap, round });

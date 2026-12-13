@@ -20,9 +20,8 @@ import { runFilePath, runFiles, runFileOfChange, readRun, emptyRun, tickReady, l
 import { placeDecision, limitOf as limitOfLoop, sweepRun, helperEnd, sessionDecide, runCommand, capSentence, mergeGate, boardOf } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures.mjs';
-import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
-import { promptOf, rootOfPrompt } from './tick-gate.mjs';
-import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
+import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkAssistant, lkResult, lkTyped, lkRun, lkItem, itemsOf, claimFor, MARKER, BRIEF, PLANNER_TYPE, LK_SESSION, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
+import { roadmapStopDecision, roadmapAgentDecision, updateRun } from './roadmap-loop.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -1800,209 +1799,48 @@ test('conductor AC-15 sweepRun: a github hold held for the train waits for the t
 
 // ---------------------------------------------------------------- the locks of a conducted run (D-11, AC-6, AC-8, AC-9)
 
-const tickLines = (root, mark = 'devkit-roadmap: 1', envelope = {}) => [lkPlain(envelopeOf(root, envelope)), lkAssistant(), lkResult(`${mark}\n{"version":1}`)];
-const tickRun = (root, mark, envelope) => lkTranscript(tickLines(root, mark, envelope));
-const runOfTick = (root, mark, envelope) => GUARD.roadmapRunOf({ transcript_path: tickRun(root, mark, envelope), cwd: root });
+// The transcript of the item session of `a`, and of the session the run was typed in, each with the run line `mark` printed.
+const itemRun = (mark) => lkItem('a', MARKER, mark);
+const typedRun = (mark) => lkTranscript([lkTyped('roadmap'), lkAssistant(), lkResult(`${mark}\n{"version":1}`)]);
 const mine = (over = {}) => ({ session: LK_SESSION, at: minutes(-30), heartbeat: new Date().toISOString(), ...over });
 const lockRun = (root, patch = {}, roadmap = 'default') => {
   const file = runFilePath(root, roadmap);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TASK, queue: ['a'], places: 1, ...patch }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TASK, items: itemsOf(['a', 'b']), queue: ['a'], places: 1, ...patch }));
 };
+// The claim of `a` for the lock tests' session, taken as its item session takes it (`claimFor`).
+const claimA = (root) => { const r = claimFor(root, 'a', LK_SESSION); assert.equal(jsonOf(r.stdout).claim?.change, 'a', r.stdout); };
 const quiet = { background_tasks: [] };
 const stopOn = (root, transcript, extra = quiet) => withTmp((tmp) => ({ tmp, d: roadmapStopDecision(lkStopInput(root, transcript, extra), lkOpts()) }));
 
-test('conductor locks envelope run: the scheduler\'s first message and the printed line make a run in roadmap tick', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  assert.deepEqual(runOfTick(root), { command: 'roadmap tick', stopping: false });
-  assert.deepEqual(runOfTick(root, 'devkit-roadmap: alpha 1'), { command: 'roadmap tick', stopping: false, roadmap: 'alpha' });
-  assert.deepEqual(runOfTick(root, 'devkit-roadmap: stop'), { command: 'roadmap tick', stopping: true });
-});
-
-test('conductor locks envelope run: no run without the line, with another task\'s tag, another root, the line outside the tag, or the text typed later', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const other = lkProject(['[ ] a'], { a: {} });
-  assert.equal(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain(envelopeOf(root)), lkAssistant()]), cwd: root }), null, 'no devkit-roadmap line');
-  assert.equal(runOfTick(root, undefined, { name: 'other-task-1' }), null, 'a tag of another task');
-  assert.equal(runOfTick(root, undefined, { name: taskIdOf(other) }), null, 'a tag whose id is not the line\'s root');
-  assert.equal(runOfTick(root, undefined, { body: promptOf(other), name: taskIdOf(other) }), null, 'a line naming another root');
-  assert.equal(runOfTick(root, undefined, { body: 'nothing here', outside: `${promptOf(root)}\n` }), null, 'the line before the tag');
-  assert.equal(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain(`${envelopeOf(root, { body: 'nothing here' })}\n${promptOf(root)}`), lkAssistant(), lkMarker(1)]), cwd: root }), null, 'the line after the tag closes');
-  assert.equal(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain('hello'), lkAssistant(), lkPlain(envelopeOf(root)), lkMarker(1)]), cwd: root }), null, 'the text typed in a later message');
-});
-
-test('conductor locks envelope run: a tick\'s session whose hook payload\'s cwd is a linked worktree of the root, as after the drive\'s cd, is the same run, and a linked worktree of another root is not', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const other = lkProject(['[ ] a'], { a: {} });
-  const worktreeOf = (repo) => {
-    const dir = join(repo, '.claude', 'worktrees', 'a');
-    git(repo, 'worktree', 'add', '-b', 'wt-a', dir);
-    return dir;
-  };
-  const mine = worktreeOf(root);
-  const theirs = worktreeOf(other);
-  const transcript = tickRun(root);
-  const from = (cwd) => GUARD.roadmapRunOf({ transcript_path: transcript, cwd });
-  assert.deepEqual(from(root), { command: 'roadmap tick', stopping: false }, 'the main checkout');
-  assert.deepEqual(from(mine), { command: 'roadmap tick', stopping: false }, 'a linked worktree of the root');
-  assert.equal(from(theirs), null, 'a linked worktree of another root');
-  assert.equal(from(other), null, 'the other root itself');
-  const bare = tmpFolder('devkit-no-git-');
-  mkdirSync(join(bare, 'openspec', 'changes'), { recursive: true });
-  const bareRun = (cwd) => GUARD.roadmapRunOf({ transcript_path: tickRun(bare), cwd });
-  assert.doesNotThrow(() => bareRun(root), 'a tick root with no .git never throws');
-  assert.equal(bareRun(root), null, 'a tick root with no .git is only its own folder');
-  assert.doesNotThrow(() => from(bare), 'a session root with no .git never throws');
-  assert.equal(from(bare), null, 'a session root with no .git is not the tick\'s root');
-  assert.deepEqual(bareRun(bare), { command: 'roadmap tick', stopping: false }, 'the same folder with no .git is still the same run');
-});
-
-test('conductor locks envelope run: the real first message of a firing, the tag first with no scheduler header, makes a run in roadmap tick, and so do probe 2\'s form and a header of other words', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const other = lkProject(['[ ] a'], { a: {} });
-  const run = (first) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain(first), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root });
-  const tick = { command: 'roadmap tick', stopping: false };
-  assert.deepEqual(run(firingOf(root)), tick, 'the real form: the tag is the first thing');
-  assert.deepEqual(run(envelopeOf(root)), tick, 'probe 2\'s form, the scheduler\'s header before the tag');
-  assert.deepEqual(run(envelopeOf(root, { header: 'A normal message' })), tick, 'a header of other words is text before the tag and changes nothing');
-  assert.equal(run(firingOf(root, { name: taskIdOf(other) })), null, 'a tag whose id is not the root\'s');
-  assert.equal(run(firingOf(root, { body: 'nothing here' })), null, 'no devkit-roadmap-tick line');
-  assert.equal(run(firingOf(root, { body: promptOf(other), name: taskIdOf(other) })), null, 'a line naming another root');
-});
-
-const listLine = (blocks) => lkStored({ type: 'user', message: { role: 'user', content: blocks } });
-const textBlocks = (text) => text.split('\n').map((line) => ({ type: 'text', text: line }));
-
-test('conductor locks envelope run: a first message whose content is a list of text blocks is read as their joined text, a list with a tool result is not, and the list form never reads a typed command', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const run = (...lines) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([...lines, lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root });
-  const tick = { command: 'roadmap tick', stopping: false };
-  assert.deepEqual(run(listLine([{ type: 'text', text: firingOf(root) }])), tick, 'one text block');
-  assert.deepEqual(run(listLine(textBlocks(firingOf(root)))), tick, 'one block a line: joined with a newline they are the message');
-  assert.deepEqual(run(listLine(textBlocks(envelopeOf(root)))), tick, 'probe 2\'s form as a list');
-  assert.equal(run(listLine([{ type: 'text', text: firingOf(root) }, { type: 'tool_result', tool_use_id: 'toolu-1', content: 'x' }])), null, 'a list with a tool result');
-  assert.equal(run(listLine([{ type: 'text', text: lkCommandText('/devkit', 'roadmap tick') }])), null, 'the list form never reads a typed command');
-  assert.equal(run(lkPlain('hello'), lkAssistant(), listLine([{ type: 'text', text: firingOf(root) }])), null, 'a list that is not the first message');
-});
-
-test('conductor locks envelope run: an unreadable transcript is no run, and an owner\'s typed roadmap tick is read as before', () => {
+test('conductor locks run: an unreadable transcript is no run', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   assert.equal(GUARD.roadmapRunOf({ transcript_path: join(root, 'missing.jsonl'), cwd: root }), null);
-  assert.deepEqual(GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkTyped('roadmap tick'), lkAssistant(), lkMarker(1)]), cwd: root }), { command: 'roadmap tick', stopping: false });
 });
 
-test('conductor locks envelope copies: guard\'s run detection and tick-gate\'s rootOfPrompt read the same root from the real firing, probe 2\'s form and the list form, and both refuse another task\'s tag', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const other = lkProject(['[ ] a'], { a: {} });
-  const guardReads = (blocks) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([listLine(blocks), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root }) !== null;
-  const forms = (name) => [['real firing', firingOf(root, { name })], ['probe 2\'s form', envelopeOf(root, { name })]];
-  for (const [form, text] of forms(taskIdOf(root))) {
-    assert.equal(rootOfPrompt(text), root, `rootOfPrompt, ${form}`);
-    assert.ok(guardReads(textBlocks(text)), `guard, ${form}, as a list`);
-    assert.ok(guardReads([{ type: 'text', text }]), `guard, ${form}, as one block`);
-  }
-  for (const [form, text] of forms(taskIdOf(other))) {
-    assert.equal(rootOfPrompt(text), null, `rootOfPrompt, ${form}, another task's tag`);
-    assert.equal(guardReads(textBlocks(text)), false, `guard, ${form}, another task's tag`);
-  }
-});
-
-test('conductor locks envelope copies: guard\'s run detection and tick-gate\'s rootOfPrompt both read a tag named the root\'s task id followed by -<n> (one to four digits, no leading zero), from the real firing and probe 2\'s form, and both refuse -0, -02, five digits and that suffix on another root\'s id', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const other = lkProject(['[ ] a'], { a: {} });
-  const guardReads = (text) => GUARD.roadmapRunOf({ transcript_path: lkTranscript([lkPlain(text), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]), cwd: root }) !== null;
-  const forms = (name) => [['real firing', firingOf(root, { name })], ['probe 2\'s form', envelopeOf(root, { name })]];
-  for (const suffix of ['-1', '-2', '-17', '-999', '-9999']) {
-    for (const [form, text] of forms(`${taskIdOf(root)}${suffix}`)) {
-      assert.equal(rootOfPrompt(text), root, `rootOfPrompt, ${form}, ${suffix}`);
-      assert.ok(guardReads(text), `guard, ${form}, ${suffix}`);
-    }
-  }
-  for (const suffix of ['-0', '-02', '-00', '-12345', '-', '-2x', '2', '-2-3']) {
-    for (const [form, text] of forms(`${taskIdOf(root)}${suffix}`)) {
-      assert.equal(rootOfPrompt(text), null, `rootOfPrompt, ${form}, ${suffix}`);
-      assert.equal(guardReads(text), false, `guard, ${form}, ${suffix}`);
-    }
-  }
-  for (const [form, text] of forms(`${taskIdOf(other)}-2`)) {
-    assert.equal(rootOfPrompt(text), null, `rootOfPrompt, ${form}, another root's id with -2`);
-    assert.equal(guardReads(text), false, `guard, ${form}, another root's id with -2`);
-  }
-});
-
-// Invariant: in a tick's session opened by the real first message the three locks of a conducted run apply (they answered `no-run` through all of round 2's firings).
-// Layer: guard.mjs's run detection read by roadmap-loop.mjs's stop, agent and subagent-stop decisions. Suite: the conductor tests.
-const ROUND_2_TYPES = ['codebase-researcher', 'requirements-triage', 'change-planner', 'adr-author', 'plan-readiness-reviewer', 'tdd-implementer', 'pr-verifier', 'commit-and-pr', 'code-quality-reviewer', 'test-coverage-reviewer'].map((role) => `devkit-core:${role}`);
-test('conductor locks real firing: in a tick\'s session opened by the real first message, the stop with a live claim and no wait is refused once, a hand-off of each agent type round 2 recorded is judged for the claimed change, and a stage agent\'s stop without its file is refused once', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  putFiles(root, { 'openspec/changes/a/.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' }); // a change as `open` makes it today: the flow that lists the triage helper
-  lockRun(root, { claims: { a: mine() } });
-  const transcript = lkTranscript([lkPlain(firingOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]);
-  withTmp((tmp) => {
-    const input = lkStopInput(root, transcript, quiet);
-    const first = roadmapStopDecision(input, lkOpts());
-    assert.deepEqual([first.decision, first.why, first.change], ['refuse', 'claim-open', 'a']);
-    assert.match(recordOf(tmp).key, /^tick:a:/);
-    assert.deepEqual([roadmapStopDecision(input, lkOpts()).decision, roadmapStopDecision(input, lkOpts()).why], ['allow', 'same-state'], 'refused once');
-  });
-  const judged = ROUND_2_TYPES.map((type) => {
-    const d = roadmapAgentDecision(lkAgentInput(root, transcript, type, BRIEF('a')), lkOpts());
-    return { type, decision: d.decision, why: d.why, change: d.change };
-  });
-  assert.deepEqual(judged.filter((d) => d.decision !== 'allow' || d.why === 'no-run' || d.change !== 'a'), [], 'every type is judged for a, and none is refused');
-  assert.equal(fileOf(root).inflight.a.agentType, ROUND_2_TYPES[ROUND_2_TYPES.length - 1], 'the last hand-off is marked under way');
-  lockRun(root, { claims: { a: mine() }, inflight: {} });
-  const agentFile = join(lkSandbox(), 'agent-0001.jsonl');
-  writeFileSync(agentFile, `${lkStored({ type: 'user', isSidechain: true, agentId: 'agent-0001', message: { role: 'user', content: BRIEF('a') } })}\n${lkAssistant()}\n`);
-  const sub = lkBase(root, transcript, { hook_event_name: 'SubagentStop', stop_hook_active: false, agent_id: 'agent-0001', agent_type: PLANNER_TYPE, agent_transcript_path: agentFile, last_assistant_message: 'done', background_tasks: [], session_crons: [] });
-  withTmp(() => {
-    const refused = roadmapSubagentStopDecision(sub, lkOpts());
-    assert.deepEqual([refused.decision, refused.why, refused.change], ['refuse', 'no-file', 'a']);
-    assert.equal(roadmapSubagentStopDecision(sub, lkOpts()).decision, 'allow', 'refused once');
-  });
-});
-
-test('conductor locks real firing: from the claimed change\'s worktree, the payload\'s cwd after the drive\'s cd, the stop with a live claim and no wait is refused claim-open once and a hand-off is judged for the claimed change', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  putFiles(root, { 'openspec/changes/a/.openspec.yaml': 'schema: devkit\nx-devkit-flow: 2\n' });
-  lockRun(root, { claims: { a: mine() } });
-  const worktree = join(root, '.claude', 'worktrees', 'a');
-  git(root, 'worktree', 'add', '-b', 'wt-a', worktree);
-  const transcript = lkTranscript([lkPlain(firingOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]);
-  withTmp((tmp) => {
-    const input = lkStopInput(worktree, transcript, quiet);
-    const first = roadmapStopDecision(input, lkOpts());
-    assert.deepEqual([first.decision, first.why, first.change], ['refuse', 'claim-open', 'a']);
-    assert.match(recordOf(tmp).key, /^tick:a:/);
-    assert.deepEqual([roadmapStopDecision(input, lkOpts()).decision, roadmapStopDecision(input, lkOpts()).why], ['allow', 'same-state'], 'refused once');
-  });
-  const d = roadmapAgentDecision(lkAgentInput(worktree, transcript, PLANNER_TYPE, BRIEF('a')), lkOpts());
-  assert.deepEqual([d.decision, d.change], ['allow', 'a']);
-  assert.notEqual(d.why, 'no-run', 'the hand-off is judged, not skipped as no run');
-});
-
-test('conductor locks stop: the typed session is allowed once the run file records the task, and after the run\'s end', () => {
+test('conductor locks stop: the typed session is allowed while the run file records item sessions, and after the run\'s end', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   const typed = lkRun(2);
-  lockRun(root, { queue: ['a'] });
+  lockRun(root, { task: null, queue: ['a'] });
   const first = stopOn(root, typed, { background_tasks: [] });
   assert.deepEqual([first.d.decision, first.d.why], ['allow', 'conducted']);
   nothingRecorded(first.tmp);
-  lockRun(root, { task: null, ended: { why: 'done', at: minutes(-1), task: TASK.id } });
+  lockRun(root, { task: null, ended: { why: 'done', at: minutes(-1), task: null } });
   assert.deepEqual([stopOn(root, typed).d.decision, stopOn(root, typed).d.why], ['allow', 'conducted']);
 });
 
 test('conductor locks stop: a live claim of the session with no wait and nothing in the background is refused once, naming helper-next and helper-release', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  lockRun(root, { claims: { a: mine() } });
-  const transcript = tickRun(root);
+  lockRun(root);
+  claimA(root);
+  const transcript = itemRun();
   withTmp((tmp) => {
     const input = lkStopInput(root, transcript, quiet);
     const first = roadmapStopDecision(input, lkOpts());
     assert.deepEqual([first.decision, first.why, first.change], ['refuse', 'claim-open', 'a']);
     assert.match(first.reason, /helper-next --change a/);
     assert.match(first.reason, /helper-release/);
-    assert.match(recordOf(tmp).key, /^tick:a:/);
+    assert.match(recordOf(tmp).key, /^drive:a:/);
     const again = roadmapStopDecision(input, lkOpts());
     assert.deepEqual([again.decision, again.why], ['allow', 'same-state'], 'the same state a second time');
   });
@@ -2010,23 +1848,26 @@ test('conductor locks stop: a live claim of the session with no wait and nothing
 
 test('conductor locks stop: a stage agent or review round in the background lets the stop through', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  lockRun(root, { claims: { a: mine() } });
-  const r = stopOn(root, tickRun(root), { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
+  lockRun(root);
+  claimA(root);
+  const r = stopOn(root, itemRun(), { background_tasks: [{ id: 'agent-0001', type: 'subagent', status: 'running' }] });
   assert.deepEqual([r.d.decision, r.d.why], ['allow', 'background-task']);
   nothingRecorded(r.tmp);
 });
 
 test('conductor locks stop: a stopping run still refuses a session that holds a claim with no wait, naming the loop call', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  lockRun(root, { stopping: true, claims: { a: mine() } });
-  const r = stopOn(root, tickRun(root, 'devkit-roadmap: stop'));
+  lockRun(root);
+  claimA(root);
+  updateRun(runFilePath(root), (run) => { run.stopping = true; return run; });
+  const r = stopOn(root, itemRun('devkit-roadmap: stop'));
   assert.deepEqual([r.d.decision, r.d.why], ['refuse', 'claim-open']);
   assert.match(r.d.reason, /helper-next --change a/);
 });
 
 test('conductor locks stop: a drive that ended at a delegated gate, nothing claimed, another session\'s claim and a stale claim let the stop through', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  const transcript = tickRun(root);
+  const transcript = itemRun();
   const allowed = (patch, why) => { lockRun(root, patch); const r = stopOn(root, transcript); assert.deepEqual([r.d.decision, r.d.why], ['allow', why], JSON.stringify(patch)); nothingRecorded(r.tmp); };
   allowed({ claims: { a: mine() }, holds: { a: hold('delegated', { params: { gate: 'approval', quote: 'x', line: 1 } }) } }, 'wait-recorded');
   allowed({}, 'no-claim');
@@ -2036,38 +1877,39 @@ test('conductor locks stop: a drive that ended at a delegated gate, nothing clai
 
 const trainMine = (over = {}) => ({ claim: mine(over), hold: null });
 
-test("conductor locks stop: a tick's session holding the live train claim with no train hold and no background task is refused once, naming train-loop next and train-end; the repeat is let through", () => {
+test("conductor locks stop: the run's session holding the live train claim with no train hold and no background task is refused once, naming train-loop next and train-end; the repeat is let through", () => {
   const root = lkProject(['[ ] a'], { a: {} });
   lockRun(root, { train: trainMine() });
-  const transcript = tickRun(root);
+  const transcript = lkRun(2);
   withTmp((tmp) => {
     const input = lkStopInput(root, transcript, quiet);
     const first = roadmapStopDecision(input, lkOpts());
     assert.deepEqual([first.decision, first.why, first.change], ['refuse', 'train-claim-open', '@train']);
     assert.match(first.reason, /train-loop\.mjs next/);
     assert.match(first.reason, /train-end --kind departed\|merged\|owner\|base-red\|blocked/);
-    assert.match(recordOf(tmp).key, /^tick:@train:/);
+    assert.match(first.reason, /"The drive" step 3/);
+    assert.match(recordOf(tmp).key, /^drive:@train:/);
     const again = roadmapStopDecision(input, lkOpts());
     assert.deepEqual([again.decision, again.why], ['allow', 'same-state'], 'refused once');
   });
   // The claim is in the default run file whichever roadmap the session's run names.
   lockRun(root, { claims: {} }, 'alpha');
-  const alpha = stopOn(root, tickRun(root, 'devkit-roadmap: alpha 1'));
+  const alpha = stopOn(root, typedRun('devkit-roadmap: alpha 1'));
   assert.deepEqual([alpha.d.decision, alpha.d.why], ['refuse', 'train-claim-open']);
 });
 
-// Invariant: the release on stop is the stopping typed session's only: a tick's session of a stopping run is refused once and keeps the train claim. Layer: `roadmapStopDecision`. Suite: this file.
+// Invariant: the release on stop is the stopping typed session's only: an item's session of a stopping run is refused once and keeps the train claim. Layer: `roadmapStopDecision`. Suite: this file.
 test('conductor locks stop: stop-with-train-claim AC-6 a tick\'s session of a stopping run that holds the live train claim is still refused once and keeps it', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   lockRun(root, { stopping: true, train: trainMine() });
-  const r = stopOn(root, tickRun(root, 'devkit-roadmap: stop'));
+  const r = stopOn(root, itemRun('devkit-roadmap: stop'));
   assert.deepEqual([r.d.decision, r.d.why, r.d.change], ['refuse', 'train-claim-open', '@train']);
   assert.equal(readRun(runFilePath(root)).train.claim.session, LK_SESSION);
 });
 
 test('conductor locks stop: a train claim with a recorded train hold, a background task, or another session\'s claim lets the stop through', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  const transcript = tickRun(root);
+  const transcript = lkRun(2);
   const allowed = (patch, extra = quiet) => { lockRun(root, patch); const r = stopOn(root, transcript, extra); assert.equal(r.d.decision, 'allow', JSON.stringify(patch)); nothingRecorded(r.tmp); };
   const github = { kind: 'github', at: minutes(0), recheckAt: minutes(10) };
   allowed({ train: { claim: null, hold: github } });
@@ -2079,27 +1921,29 @@ test('conductor locks stop: a train claim with a recorded train hold, a backgrou
 
 test('conductor locks stop: a named run\'s stop rule reads its own run file', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  lockRun(root, { claims: { a: mine() } });
+  lockRun(root);
+  claimA(root);
   lockRun(root, { claims: {} }, 'alpha');
-  const alpha = stopOn(root, tickRun(root, 'devkit-roadmap: alpha 1'));
+  const alpha = stopOn(root, itemRun('devkit-roadmap: alpha 1'));
   assert.deepEqual([alpha.d.decision, alpha.d.why], ['allow', 'no-claim'], 'alpha holds no claim');
   lockRun(root, { claims: { a: mine() } }, 'alpha');
-  assert.equal(stopOn(root, tickRun(root, 'devkit-roadmap: alpha 1')).d.decision, 'refuse');
+  assert.equal(stopOn(root, itemRun('devkit-roadmap: alpha 1')).d.decision, 'refuse');
 });
 
-test('conductor locks agent: the typed session of a conducted run hands nothing, naming the ticks', () => {
+test('conductor locks agent: the typed session of a conducted run hands nothing, naming the item sessions', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   lockRun(root, { claims: {} });
   const d = roadmapAgentDecision(lkAgentInput(root, lkRun(2), PLANNER_TYPE, BRIEF('a')), lkOpts());
   assert.deepEqual([d.decision, d.why], ['refuse', 'conducted']);
-  assert.match(d.reason, /tick/);
+  assert.match(d.reason, /item sessions/);
   assert.deepEqual(fileOf(root).inflight, {}, 'nothing is marked under way');
 });
 
-test('conductor locks agent: a tick\'s session hands a role of its claimed change\'s script, and the researcher of the check, with that change\'s brief', () => {
+test('conductor locks agent: an item\'s session hands a role of its claimed change\'s script, and the researcher of the check, with that change\'s brief', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
-  lockRun(root, { queue: ['a', 'b'], places: 2, claims: { a: mine() } });
-  const transcript = tickRun(root);
+  lockRun(root, { queue: ['a', 'b'], places: 2 });
+  claimA(root);
+  const transcript = itemRun();
   const hand = (type, brief) => roadmapAgentDecision(lkAgentInput(root, transcript, type, brief), lkOpts());
   assert.deepEqual([hand(PLANNER_TYPE, BRIEF('a')).decision, hand(PLANNER_TYPE, BRIEF('a')).why], ['allow', 'script-role']);
   assert.equal(fileOf(root).inflight.a.agentType, PLANNER_TYPE, 'the stage is under way');
@@ -2108,8 +1952,9 @@ test('conductor locks agent: a tick\'s session hands a role of its claimed chang
 
 test('conductor locks agent: another change\'s brief, a general-purpose agent, no brief and a role the script does not list are refused; no live claim hands nothing', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
-  lockRun(root, { queue: ['a', 'b'], places: 2, claims: { a: mine() } });
-  const transcript = tickRun(root);
+  lockRun(root, { queue: ['a', 'b'], places: 2 });
+  claimA(root);
+  const transcript = itemRun();
   const hand = (type, brief) => roadmapAgentDecision(lkAgentInput(root, transcript, type, brief), lkOpts());
   const other = hand(PLANNER_TYPE, BRIEF('b'));
   assert.deepEqual([other.decision, other.why, other.change], ['refuse', 'other-change', 'b']);
@@ -2126,8 +1971,9 @@ test('conductor locks agent: another change\'s brief, a general-purpose agent, n
 
 test('conductor locks agent: a subagent\'s own hand-off stays allowed in a conducted run', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  lockRun(root, { claims: { a: mine() } });
-  const d = roadmapAgentDecision(lkAgentInput(root, tickRun(root), PLANNER_TYPE, BRIEF('a'), { agent_type: 'devkit-core:tdd-implementer', agent_id: 'agent-0001' }), lkOpts());
+  lockRun(root);
+  claimA(root);
+  const d = roadmapAgentDecision(lkAgentInput(root, itemRun(), PLANNER_TYPE, BRIEF('a'), { agent_type: 'devkit-core:tdd-implementer', agent_id: 'agent-0001' }), lkOpts());
   assert.deepEqual([d.decision, d.why], ['allow', 'subagent']);
 });
 

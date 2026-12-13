@@ -10,7 +10,7 @@ import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFil
 import { runCommand, updateRun } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { gate } from './tick-gate.mjs';
-import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve, MARKER, ITEM, itemTurn } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { isRoadmapName } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
@@ -30,9 +30,7 @@ import * as ROADMAP_LOOP from './roadmap-loop.mjs';
 
 const NOW = Date.parse('2026-12-06T12:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
-const MARKER = '0123456789abcdef';
 const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: minutes(-60) };
-const ITEM = (over = {}) => ({ session: 'local_a', marker: MARKER, at: minutes(-5), refused: null, lost: null, ...over });
 const hold = (kind, over = {}) => ({ kind, at: minutes(-20), recheckAt: null, params: {}, ...over });
 
 const fileOf = (root, roadmap = 'default') => readRun(runFilePath(root, roadmap));
@@ -274,7 +272,7 @@ test('sessions T-6 run: an item with a folder here gets a session even when a pl
 });
 
 // Invariant (AC-7): the typed run clears its own file's task and says it once; another run's task is left. Layer: `runCmd`. Suite: this file.
-test('sessions T-7 run: a task its own run file recorded is cleared and named once; another run file\'s task is left; tick is no roadmap name', () => {
+test('sessions T-7 run: a task its own run file recorded is cleared and named once; another run file\'s task is left; tick is a roadmap name', () => {
   const root = projectWithRoadmaps({ alpha: ROUNDS(['Round 1: a', '[ ] a1']) }, { roadmap: roadmapText('[ ] d1') });
   putRun(root, { task: TASK });
   const r = doRun(root, '');
@@ -285,7 +283,7 @@ test('sessions T-7 run: a task its own run file recorded is cleared and named on
   assert.equal(fileOf(root).task.id, TASK.id, 'the default run file\'s task is left alone');
   assert.equal(fileOf(root, 'alpha').task, null);
   assert.ok(!alpha.stdout.includes(TASK.id), 'another run file\'s task is not named');
-  assert.equal(isRoadmapName('tick'), false);
+  assert.equal(isRoadmapName('tick'), true);
 });
 
 test('sessions T-7 run: a run file that records no task says nothing of a task', () => {
@@ -472,7 +470,6 @@ test('sessions T-29 run --recorded: needs no --session, and --live or --live-unk
 
 // ---------------------------------------------------------------- the item's turn (D-5)
 
-const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default' } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS]);
 const turnOf = (r) => ({ line: r.stdout.split('\n')[0], ...jsonOf(r.stdout) });
 const ORDER = (over = {}) => ({ at: new Date().toISOString(), session: 'local_a', claimedAt: null, ...over });
 const fresh = (session = 'other') => ({ session, at: new Date().toISOString(), heartbeat: new Date().toISOString() });
@@ -1420,7 +1417,7 @@ test('sessions T-34 stop: an item\'s session with a live claim and no wait is re
   assert.deepEqual([first.d.decision, first.d.why, first.d.change], ['refuse', 'claim-open', 'a']);
   assert.match(first.d.reason, /helper-next --change a/);
   assert.match(first.d.reason, /helper-release --change a/);
-  assert.match(recordOf(first.tmp).key, /^tick:a:/);
+  assert.match(recordOf(first.tmp).key, /^drive:a:/);
 });
 
 test('sessions T-34 stop: an item\'s session allows its stop with a recorded wait, a stage in the background, no claim, another session\'s claim or a stale claim', () => {
@@ -1466,7 +1463,7 @@ test('sessions T-34 stop: the typed session of an items run that holds the live 
   assert.deepEqual([first.d.decision, first.d.why, first.d.change], ['refuse', 'train-claim-open', '@train']);
   assert.match(first.d.reason, /train-loop\.mjs next/);
   assert.match(first.d.reason, /train-end/);
-  assert.match(recordOf(first.tmp).key, /^tick:@train:/);
+  assert.match(recordOf(first.tmp).key, /^drive:@train:/);
 });
 
 test('sessions T-34 stop: the typed session of an items run with a train hold, a background task, another session\'s train claim or a stale one is allowed', () => {
@@ -1637,7 +1634,7 @@ test('sessions T-35 hand-off: the typed session of an items run hands nothing; a
   assert.deepEqual([sub.decision, sub.why], ['allow', 'subagent']);
 });
 
-// Invariant (merge of origin/main, overlap-mediator H-9 joined with D-11): the read-only overlap mediator is handed by a driver's session (a tick's or an item's) holding its change's claim, with that change's brief, outside the stages; the typed session of an items run, an item's session with no claim or with another change's brief hands it no more than any role. Layer: `roadmapAgentDecision`. Suite: this file.
+// Invariant (merge of origin/main, overlap-mediator H-9 joined with D-11): the read-only overlap mediator is handed by a driver's session (an item's) holding its change's claim, with that change's brief, outside the stages; the typed session of an items run, an item's session with no claim or with another change's brief hands it no more than any role. Layer: `roadmapAgentDecision`. Suite: this file.
 test('sessions T-35 hand-off: an item\'s session with a claim hands the overlap mediator with its change\'s brief, allowed as mediator, and nothing is marked under way', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
   itemsRun(root, { claims: { a: mineClaim() } });

@@ -63,6 +63,23 @@ export const lkTranscript = (lines) => {
 };
 export const lkRun = (places = 2) => lkTranscript([lkTyped('roadmap'), lkSkillBody(), lkAssistant(), lkMarker(places)]);
 
+// A roadmap item of a run of item sessions (roadmap-run-preopens-sessions D-2) and the session of one. `MARKER` is the marker every fixture item carries.
+export const MARKER = '0123456789abcdef';
+export const ITEM = (over = {}) => ({ session: 'local_a', marker: MARKER, at: '2026-12-06T11:55:00.000Z', refused: null, lost: null, ...over });
+export const itemsOf = (ids) => Object.fromEntries(ids.map((id) => [id, ITEM({ session: `local_${id}` })]));
+export const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default' } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS]);
+// The claim of `id` for `session`, taken as an item's session takes it: an order for the item (and the item, when the run records none), then `item-turn`.
+export function claimFor(root, id, session) {
+  loopModule.updateRun(loopModule.runFilePath(root), (run) => {
+    run.items[id] ??= ITEM({ session });
+    run.orders[id] = { at: new Date().toISOString(), session, claimedAt: null };
+    return run;
+  });
+  return itemTurn(root, id, { session });
+}
+// The transcript of an item's session: its first message is the item's line, then the run line `mark` printed.
+export const lkItem = (id, marker = MARKER, mark = 'devkit-roadmap: 1') => lkTranscript([lkPlain(`devkit-roadmap-item: default ${id} ${marker}`), lkAssistant(), lkResult(`${mark}\n{"version":1}`)]);
+
 export const RUNNING = [{ id: 'agent-0001', type: 'subagent', status: 'running', description: 'Change a stage proposal', agent_type: 'devkit-core:change-planner' }];
 export const lkBase = (root, transcript, extra = {}) => ({ session_id: LK_SESSION, transcript_path: transcript, cwd: root, permission_mode: 'bypassPermissions', ...extra });
 export const lkStopInput = (root, transcript, extra = {}) => lkBase(root, transcript, { hook_event_name: 'Stop', stop_hook_active: false, last_assistant_message: 'Launched.', background_tasks: RUNNING, session_crons: [], ...extra });

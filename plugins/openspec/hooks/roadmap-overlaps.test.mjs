@@ -13,7 +13,7 @@ import { runFilePath, runLockPath, runFiles, localRunFiles, emptyRun, readRun, o
 import * as LOOP from './roadmap-loop.mjs';
 import { editSetsOf, roadmapAgentDecision, roadmapSubagentStopDecision, updateRun, LOCK } from './roadmap-loop.mjs';
 import { MESSAGES, PACKS, LoopUsageError } from './change-loop.mjs';
-import { lkProject, lkOpts, lkAgentInput, lkTranscript, lkPlain, lkAssistant, lkResult, lkStored, lkBase, lkSandbox, lkRun, withTmp, envelopeOf, LK_SESSION, UP_TO_READINESS, lkHook, lkEdit, skillMd, sectionOf, upChange } from './roadmap-loop-fixtures.mjs';
+import { lkProject, lkOpts, lkAgentInput, lkAssistant, lkStored, lkBase, lkSandbox, lkRun, withTmp, lkItem, itemsOf, LK_SESSION, UP_TO_READINESS, lkHook, lkEdit, skillMd, sectionOf, upChange } from './roadmap-loop-fixtures.mjs';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const LOOP_SOURCE = readFileSync(join(HERE, 'roadmap-loop.mjs'), 'utf8');
@@ -608,7 +608,7 @@ test('overlap AC-3 agent: the body names the four output headings, the outcome l
   assert.ok(body.includes('Change <id> (<script> script), stage overlap: mediate group <key>.'));
 });
 
-// ---------------------------------------------------------------- the tick's hand-off lock (H-9)
+// ---------------------------------------------------------------- the item session's hand-off lock (H-9)
 
 const MEDIATOR_TYPE = 'devkit-openspec:overlap-mediator';
 const NOW_ISO = () => new Date().toISOString();
@@ -617,19 +617,18 @@ const TICK_TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', a
 const lockRun = (root, patch = {}) => {
   const file = runFilePath(root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TICK_TASK, queue: ['a', 'b'], places: 1, ...patch }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TICK_TASK, items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, ...patch }));
 };
-const tickTranscript = (root) => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]);
 const MEDIATE_BRIEF = (id) => `Change ${id} (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}`;
 const lockWorld = () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
   lockRun(root, { claims: { a: claim() } });
   return root;
 };
-const handTo = (root, type, brief, transcript = tickTranscript(root)) => roadmapAgentDecision(lkAgentInput(root, transcript, type, brief), lkOpts());
+const handTo = (root, type, brief, transcript = lkItem('a')) => roadmapAgentDecision(lkAgentInput(root, transcript, type, brief), lkOpts());
 const inflightOf = (root) => readRun(runFilePath(root)).inflight;
 
-test('overlap AC-1 lock: a tick\'s session holding a\'s claim hands the mediator with a\'s brief, allowed as mediator, and marks nothing under way', () => {
+test('overlap AC-1 lock: an item\'s session holding a\'s claim hands the mediator with a\'s brief, allowed as mediator, and marks nothing under way', () => {
   const root = lockWorld();
   const d = handTo(root, MEDIATOR_TYPE, MEDIATE_BRIEF('a'));
   assert.deepEqual([d.decision, d.why, d.change], ['allow', 'mediator', 'a']);
@@ -678,7 +677,7 @@ test('overlap AC-3 lock: the mediator under the other pack\'s name is refused no
 
 test('overlap AC-1 lock: the mediator\'s stop with a\'s brief and no stage file is allowed, so a failed mediator blocks nothing', () => {
   const root = lockWorld();
-  const transcript = tickTranscript(root);
+  const transcript = lkItem('a');
   const agentFile = join(lkSandbox(), 'agent-0001.jsonl');
   writeFileSync(agentFile, `${lkStored({ type: 'user', isSidechain: true, agentId: 'agent-0001', message: { role: 'user', content: MEDIATE_BRIEF('a') } })}\n${lkAssistant()}\n`);
   const stop = lkBase(root, transcript, { hook_event_name: 'SubagentStop', stop_hook_active: false, agent_id: 'agent-0001', agent_type: MEDIATOR_TYPE, agent_transcript_path: agentFile, last_assistant_message: 'no outcome line here', background_tasks: [], session_crons: [] });

@@ -638,28 +638,28 @@ Line numbers are those of the plan base; the test name identifies each.
 
 ## 1. Setup and the locks read no tick (phase 1)
 
-- [ ] 1.1 AC-5: the shared fixtures. In `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` add `MARKER`, `ITEM`,
+- [x] 1.1 AC-5: the shared fixtures. In `plugins/openspec/hooks/roadmap-loop-fixtures.mjs` add `MARKER`, `ITEM`,
   `itemsOf`, `itemTurn`, `claimFor` and `lkItem` (H-3, H-4, H-5), and make `roadmap-loop-sessions.test.mjs` import
   `MARKER`, `ITEM` and `itemTurn` from there in place of its own. Check: `git grep -n -e "^const MARKER" -e "^const ITEM "
   -e "^const itemTurn" -- plugins/openspec/hooks/` prints only `roadmap-loop-fixtures.mjs` lines, and the sessions file
   passes whole: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`
   (saved as `proof/1-1-sessions.txt`).
-- [ ] 1.2 AC-5: T7, red. Add T7 to `plugins/openspec/hooks/guard.test.mjs` as the test table says. Check:
+- [x] 1.2 AC-5: T7, red. Add T7 to `plugins/openspec/hooks/guard.test.mjs` as the test table says. Check:
   `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^tick-leftover-code-removal T7"`
   fails on the ask variant (`tick-never-asks`). Save it as `proof/1-2-t7-red.txt`; its evidence row reads
   `pass: red on the base as the plan expects`.
-- [ ] 1.3 AC-4, AC-5: the guard and the lock decisions (H-6 without its phase 3 items, H-7 phase 1). Edit the phase 1
+- [x] 1.3 AC-4, AC-5: the guard and the lock decisions (H-6 without its phase 3 items, H-7 phase 1). Edit the phase 1
   tests of the inventory in `guard.test.mjs`, `roadmap-loop-conductor.test.mjs` (the `locks` and `skill`-independent
   lock tests, lines 1815 to 2127) and `roadmap-overlaps.test.mjs` (679, 693), deleting the ones marked deleted, with
   `tickLines`, `tickRun` and `runOfTick` (H-5). Check: the T7 command of 1.2 passes, and each touched file passes
   whole, one at a time (`guard.test.mjs`, `roadmap-loop-conductor.test.mjs`, `roadmap-overlaps.test.mjs`), saved as
   `proof/1-3-<file stem>.txt`.
-- [ ] 1.4 AC-5: no tick reader is left in the guard. Check: `git grep -n -e TICK_TAG -e tickTaskId -e isTickTaskIdOf
+- [x] 1.4 AC-5: no tick reader is left in the guard. Check: `git grep -n -e TICK_TAG -e tickTaskId -e isTickTaskIdOf
   -e rootOfTickPrompt -e tickRootOf -e sameClone -e "inTick" -e recordedDelegation -e "[^_]ASK_REFUSAL" -e "roadmap tick"
   -e tickRoot -- plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/roadmap-loop.mjs` prints nothing (`[^_]` leaves
   `ITEM_ASK_REFUSAL` out; the grep reads no test file, so no new test name is among its hits). Save it as `proof/1-4-grep.txt`.
-- [ ] 1.5 AC-7: `tick-bare-prompt-guard-form` has nothing left: the 1.4 grep is its proof, cited by its evidence row.
-- [ ] 1.6 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --direct --concurrency=3` green (AC-4, AC-5). The run's `selected` lines and `suite:` line go under `proof/gate-1.txt`.
+- [x] 1.5 AC-7: `tick-bare-prompt-guard-form` has nothing left: the 1.4 grep is its proof, cited by its evidence row.
+- [x] 1.6 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --direct --concurrency=3` green (AC-4, AC-5). The run's `selected` lines and `suite:` line go under `proof/gate-1.txt`.
 
 ## 2. The tick verb and its prompt hook (phase 2)
 
