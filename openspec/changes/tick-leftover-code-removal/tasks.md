@@ -746,7 +746,7 @@ Line numbers are those of the plan base; the test name identifies each.
 - [x] 3.11 AC-7: `tick-skips-review-nits`, clause by clause, from the proposal's list: each clause's evidence row cites
   the deleted test or code of 2.2, 2.3 or 2.8. Check: `git grep -n -e "takeOver" -e "lines.*claim: null" -- plugins/openspec/hooks/roadmap-loop.mjs`
   prints nothing (`proof/3-11-grep.txt`).
-- [ ] 3.12 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --concurrency=3` green after the last merge of `origin/main` (AC-1 to AC-7). The run's `selected` lines and `suite:` line go under `proof/gate.txt`.
+- [x] 3.12 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --concurrency=3` green after the last merge of `origin/main` (AC-1 to AC-7). The run's `selected` lines and `suite:` line go under `proof/gate.txt`.
 
 ## Workflow follow-up
 
