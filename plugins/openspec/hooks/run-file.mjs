@@ -19,7 +19,7 @@ export const emptyRun = () => ({
   version: 1, session: null, places: 1, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [],
   held: false, holding: null, placed: {}, updatedAt: null,
   occupied: {}, queued: {}, anyway: [], waits: {},
-  // The conductor's fields (helper-conductor D-2): the scheduled task, the end, the queue, the claims, the holds, the owner's lines and the train.
+  // The conductor's fields (helper-conductor D-2): the task an earlier version left, the end, the queue, the claims, the holds, the owner's lines and the train.
   task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
   // The item sessions of a roadmap run (roadmap-run-preopens-sessions D-1): the session each item waits in, the orders given, the wake-ups sent and `titles`, the last title given to each item's session.
   items: {}, orders: {}, wakes: {}, titles: {},
@@ -220,13 +220,13 @@ export function updateOverlaps(file, change, { times, sleep } = {}) {
   });
 }
 
-// task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
-// ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
+// task { id, cron, at } (what an earlier version left), ended { why, at }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
+// ownerWaits { <id> | '@train': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
 // Two keys are optional: a claim's `held { kind, since, after }`, the mark of the hold it was taken from, and a hold's `since`, the time it began.
 function readConductor(parsed, run) {
   if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
   const e = parsed.ended;
-  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && (typeof e.task === 'string' || e.task === null)) run.ended = { why: e.why, at: e.at, task: e.task };
+  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string') run.ended = { why: e.why, at: e.at };
   if (Array.isArray(parsed.queue)) run.queue = parsed.queue.filter((id) => typeof id === 'string');
   if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
   if (isObject(parsed.holds)) {
@@ -235,7 +235,7 @@ function readConductor(parsed, run) {
     }
   }
   if (isObject(parsed.ownerWaits)) {
-    for (const [id, v] of Object.entries(parsed.ownerWaits)) if ((isChangeId(id) || id === '@train' || id === '@run') && isObject(v) && typeof v.gate === 'string') run.ownerWaits[id] = v;
+    for (const [id, v] of Object.entries(parsed.ownerWaits)) if ((isChangeId(id) || id === '@train') && isObject(v) && typeof v.gate === 'string') run.ownerWaits[id] = v;
   }
   if (isObject(parsed.train)) {
     const h = parsed.train.hold;
@@ -287,9 +287,9 @@ export function renamesDue(run, titleOf, now = Date.now()) {
   return due;
 }
 
-// The one predicate for "a conducted run" (D-1): it records a task, or it holds items and has not ended.
+// The one predicate for "a conducted run" (D-1): it holds items and has not ended.
 // The board and `runFactsOf` also hand it facts that name only some of the run's fields, so a missing field reads as the empty one.
-export const isConducted = (run) => (run.task ?? null) !== null || (Object.keys(run.items ?? {}).length > 0 && (run.ended ?? null) === null);
+export const isConducted = (run) => (Object.keys(run.items ?? {}).length > 0 && (run.ended ?? null) === null);
 
 // ---------------------------------------------------------------- the facts (D-3), read from files only
 
@@ -327,7 +327,7 @@ function escalationAnswered(folders, request) {
 }
 
 // What D-3's rules need from the files, with `node:fs` only and no process: `{ archived, open, load, limit, heldPlaces, escalationsAnswered, train, trainOwnerWait,
-// boarded }`. `train` and `trainOwnerWait` are the default run file's (the train is the clone's); `boarded` is whether any run file of the clone that records a task
+// boarded }`. `train` and `trainOwnerWait` are the default run file's (the train is the clone's); `boarded` is whether any run file of the clone that is conducted
 // holds a `boarded` hold; `escalationsAnswered` holds the ids of the escalated holds of `run` that are answered (D-23).
 export function localFacts(root, run, env = process.env) {
   const common = commonDirOf(root);
@@ -431,21 +431,11 @@ export function trainReady(facts, now) {
 // One line for the owner (D-2): its gate, its questions, the request that holds them, the summary of an approval, when it was written, the sessions that showed it and when it was pushed.
 export const ownerLine = (gate, now, { questions = [], request = null, summary = null } = {}) => ({ gate, questions, request, summary, at: now, shown: [], pushedAt: null });
 
-// The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended`, `task` null, `stopping` cleared and, when `line` says so (no other run file
-// records the task), the `@run` line that tells the owner to delete the task in the app. Returns the id of the task that was left.
-export function endRun(run, why, now, { line }) {
-  const task = run.task?.id ?? null;
-  if (task === null) {
-    if (!isConducted(run)) return null; // neither a task nor an items run still under way: nothing to end
-    run.ended = { why, at: now, task: null };
-    run.stopping = false;
-    return null;
-  }
-  run.ended = { why, at: now, task };
-  run.task = null;
+// The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended` and `stopping` cleared. A run that is not conducted is left as it is.
+export function endRun(run, why, now) {
+  if (!isConducted(run)) return;
+  run.ended = { why, at: now };
   run.stopping = false;
-  if (line) run.ownerWaits['@run'] = ownerLine('task-left', now, { questions: [task] });
-  return task;
 }
 
 // ---------------------------------------------------------------- the orders and the wake-ups of an items run (D-8, D-9)

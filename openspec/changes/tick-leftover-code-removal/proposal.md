@@ -43,7 +43,8 @@ expect a tick.
   (`node plugins/compozy/kit/scripts/gen-agents.mjs`); `train-head-gate.test.mjs` pins the sentence in each copy.
   The release note adds `devkit-compozy: patch`.
 - The message keys `roadmap-no-run`, `roadmap-no-task`, `roadmap-task-id-unread`, `roadmap-no-scheduler`,
-  `roadmap-task-installed`, `running.next-tick` and `gate.task-left` are deleted, in English and in Brazilian
+  `roadmap-task-installed` and `running.next-tick` are deleted (`gate.task-left` stays: `task-left` is still a gate
+  id, and the board renders a phrase for every gate id), in English and in Brazilian
   Portuguese. `roadmap-task-left`, `waiting-train` and `boarded` are reworded in both languages.
 - Out of scope: `tick-recorded` and `tick-refusals.jsonl` keep their names. The verbs `wait`, `hold`, `checkout` and
   `push --what grill|plan` are not touched, and neither is CompozyOS's own `compozy-tick` or `.compozy/`. Accepted ADRs

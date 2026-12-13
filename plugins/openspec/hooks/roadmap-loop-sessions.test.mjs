@@ -1,9 +1,10 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
 // roadmap-run-preopens-sessions (design D-1 to D-13, D-15's new tests): the typed run that starts one waiting session per roadmap item, the item's turn, the run's
 // turn that orders and wakes, and the run file's new fields. Every fixture builds its run files and folders in the test's temporary folder and reads no git history.
+import { GATE_IDS } from './standing-answers.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, realpathSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFiles, addOpen, cleanEnvLoop, commitAll, head, agentAct } from './test-fixtures.mjs';
@@ -44,7 +45,7 @@ const patchFile = (root, roadmap, change) => putRun(root, change(fileOf(root, ro
 // ---------------------------------------------------------------- the run file (D-1)
 
 // Invariant (AC-1, AC-6): the run file's three new fields are read as every other field of the conductor, an entry kept only when whole. Layer: `readConductor`. Suite: this file.
-test('sessions T-1 run file: emptyRun holds items, orders and wakes empty; readRun keeps an entry only when whole; ended.task may be null', () => {
+test('sessions T-1 run file: emptyRun holds items, orders and wakes empty; readRun keeps an entry only when whole; an end copies no task', () => {
   const empty = emptyRun();
   assert.deepEqual([empty.items, empty.orders, empty.wakes], [{}, {}, {}]);
   const root = projectWith(roadmapText('[ ] a'));
@@ -74,9 +75,9 @@ test('sessions T-1 run file: emptyRun holds items, orders and wakes empty; readR
   assert.deepEqual(r.orders.b, { at: minutes(-3), session: 'local_b', claimedAt: minutes(-2) });
   assert.deepEqual(r.orders.a.claimedAt, null);
   assert.deepEqual(Object.keys(r.wakes), ['a'], 'wakes: whole entries only');
-  assert.deepEqual(r.ended, { why: 'done', at: minutes(1), task: null }, 'ended.task null is kept');
+  assert.deepEqual(r.ended, { why: 'done', at: minutes(1) }, 'the end an earlier version wrote is kept, without its task');
   putRun(root, { ended: { why: 'done', at: minutes(1), task: 4 } });
-  assert.equal(fileOf(root).ended, null, 'a task that is neither a string nor null drops the end');
+  assert.deepEqual(fileOf(root).ended, { why: 'done', at: minutes(1) }, 'whatever the task holds');
   for (const text of ['', 'not json', '[1]', 'null']) {
     putRun(root, text);
     assert.deepEqual(readRun(runFilePath(root)), emptyRun(), JSON.stringify(text));
@@ -88,8 +89,9 @@ test('sessions T-1 OUTLIVES: items, orders and wakes outlive the session that ty
 });
 
 // Invariant (AC-1, AC-6, AC-7): one predicate says a run is conducted, with the end test. Layer: `isConducted`, `localFacts`, `endRun`. Suite: this file.
-test('sessions T-2 isConducted: a task, or items with no end, is conducted; neither, or items whose end is set, is not', () => {
-  assert.equal(isConducted({ ...emptyRun(), task: TASK }), true);
+test('sessions T-2 isConducted: items with no end are conducted, a task beside them or not; a task alone, neither, or items whose end is set, is not', () => {
+  assert.equal(isConducted({ ...emptyRun(), task: TASK }), false);
+  assert.equal(isConducted({ ...emptyRun(), task: TASK, items: { a: ITEM() } }), true);
   assert.equal(isConducted({ ...emptyRun(), items: { a: ITEM() }, ended: null }), true);
   assert.equal(isConducted(emptyRun()), false);
   assert.equal(isConducted({ ...emptyRun(), items: { a: ITEM() }, ended: { why: 'done', at: minutes(1), task: null } }), false);
@@ -105,28 +107,25 @@ test('sessions T-2 isConducted: a run typed again after its end, its queued item
   assert.equal(isConducted(fileOf(root)), true);
 });
 
-test('sessions T-2 endRun: an items run ends with task null and no @run line; a task run ends as before; a run that is neither is left as it is', () => {
+test('sessions T-2 endRun: a conducted run ends with its end and stopping cleared and no @run line; one that is not conducted is left as it is', () => {
   const items = { ...emptyRun(), items: { a: ITEM() }, stopping: true };
-  assert.equal(endRun(items, 'done', minutes(2), { line: true }), null);
-  assert.deepEqual(items.ended, { why: 'done', at: minutes(2), task: null });
+  endRun(items, 'done', minutes(2));
+  assert.deepEqual(items.ended, { why: 'done', at: minutes(2) });
   assert.equal(items.stopping, false);
   assert.deepEqual(items.ownerWaits, {}, 'no @run line');
   assert.deepEqual(Object.keys(items.items), ['a'], 'the items stay');
   assert.equal(isConducted(items), false);
-  const task = { ...emptyRun(), task: TASK };
-  assert.equal(endRun(task, 'stopped', minutes(2), { line: true }), TASK.id);
-  assert.deepEqual(task.ended, { why: 'stopped', at: minutes(2), task: TASK.id });
-  assert.equal(task.task, null);
-  assert.ok(task.ownerWaits['@run']);
-  const neither = emptyRun();
-  assert.equal(endRun(neither, 'done', minutes(2), { line: true }), null);
-  assert.deepEqual(neither, emptyRun());
-  const ended = { ...emptyRun(), items: { a: ITEM() }, ended: { why: 'done', at: minutes(1), task: null } };
-  assert.equal(endRun(ended, 'stopped', minutes(2), { line: false }), null);
-  assert.deepEqual(ended.ended, { why: 'done', at: minutes(1), task: null }, 'an ended items run is not ended again');
+  for (const run of [emptyRun(), { ...emptyRun(), task: TASK }]) {
+    const before = structuredClone(run);
+    endRun(run, 'done', minutes(2));
+    assert.deepEqual(run, before);
+  }
+  const ended = { ...emptyRun(), items: { a: ITEM() }, ended: { why: 'done', at: minutes(1) } };
+  endRun(ended, 'stopped', minutes(2));
+  assert.deepEqual(ended.ended, { why: 'done', at: minutes(1) }, 'an ended items run is not ended again');
 });
 
-test('sessions T-2 localFacts boarded: an items run with a boarded hold counts; the same run ended, a file with neither task nor items, and a task run are judged by isConducted', () => {
+test('sessions T-2 localFacts boarded: an items run with a boarded hold counts; the same run ended, a file with no items, and one with a task alone, are judged by isConducted', () => {
   const root = projectWith(roadmapText('[ ] a'));
   const boarded = { a: hold('boarded') };
   const facts = () => localFacts(root, emptyRun(), {});
@@ -137,7 +136,7 @@ test('sessions T-2 localFacts boarded: an items run with a boarded hold counts; 
   putRun(root, { holds: boarded });
   assert.equal(facts().boarded, false, 'neither task nor items');
   putRun(root, { task: TASK, holds: boarded });
-  assert.equal(facts().boarded, true, 'a task run');
+  assert.equal(facts().boarded, false, 'a task alone');
   putRun(root, { items: { a: ITEM() }, holds: { a: hold('github') } });
   assert.equal(facts().boarded, false, 'an items run with no boarded hold');
 });
@@ -875,7 +874,7 @@ test('sessions T-22 conduct: every item archived ends the run done with no task,
   const r = conducted(conduct(root));
   assert.deepEqual(r.end, { why: 'done', reply: render('en', 'roadmap-ended-done') });
   const run = fileOf(root);
-  assert.deepEqual([run.ended.why, run.ended.task, run.ownerWaits['@run']], ['done', null, undefined]);
+  assert.deepEqual([run.ended.why, run.ended.task, run.ownerWaits['@run']], ['done', undefined, undefined]);
   assert.equal(isConducted(run), false);
   assert.deepEqual(r.actions, []);
 });
@@ -896,7 +895,7 @@ test('sessions T-22 run stop: an items run with no live claim ends stopped with 
   assert.equal(r.code, 0, r.stdout);
   const out = jsonOf(r.stdout);
   assert.deepEqual([out.end.why, out.end.reply], ['stopped', render('en', 'roadmap-ended-stopped')]);
-  assert.deepEqual([fileOf(root).ended.why, fileOf(root).ended.task], ['stopped', null]);
+  assert.deepEqual([fileOf(root).ended.why, fileOf(root).ended.task], ['stopped', undefined]);
   const again = doRun(root, 'stop');
   assert.equal(again.code, 0, again.stdout);
   assert.equal(fileOf(root).stopping, true, 'an ended items run is stopped the legacy way: stopping is set');
@@ -1190,7 +1189,7 @@ test('session-titles T20 AC-6 AC-7 conduct: an item with no record, a lost or an
   putRun(taskRoot, { task: TASK, queue: ['a'], titles: { a: titleRec('a', 'devkit: a') } });
   const task = conduct(taskRoot);
   assert.equal(task.code, 0, task.stdout);
-  assert.deepEqual(renamesOf(conducted(task).actions), [], 'a run with a task and no items');
+  assert.deepEqual(renamesOf(conducted(task).actions), [], 'a run file with a task and no items is no conducted run: no rename');
 });
 
 test('session-titles T21 AC-7 conduct: the turn that ends the run also gives its renames', () => {
@@ -1310,12 +1309,12 @@ test('sessions T-27 skill typed: keeps the owner\'s one place, start anyway and 
   assert.match(part, /owner-waits --session/);
   assert.match(part, /answered --change <id> --gate <g>/);
   assert.match(part, /reply roadmap-owner-line --param id=<change> --param gate=<gate>/);
-  assert.match(part, /--change @run --gate task-left/);
+  assert.doesNotMatch(part, /@run|task-left/);
   assert.match(part, /--start-anyway/);
   assert.match(part, /`stop`/);
   assert.match(part, /--test-gates \$\{user_config\.test_gates\} --test-concurrency \$\{user_config\.test_concurrency\}/);
   assert.match(part, /`detail\.readiness` and `detail\.plan`/);
-  assert.doesNotMatch(part, /install-task|create_scheduled_task|list_scheduled_tasks|scheduled-tasks|roadmap-no-scheduler|roadmap-task-installed|--after task=|--change-sessions|--cron\b/);
+  assert.doesNotMatch(part, /install-task|create_scheduled_task|list_scheduled_tasks|scheduled-tasks|--after task=|--change-sessions|--cron\b/);
   assert.match(part, /never creates a scheduled task or a cron/);
 });
 
@@ -1724,7 +1723,7 @@ test('sessions T-37 runFactsOf: an items run is conducted for a change on the ro
   assert.equal(runFactsOf(read({}), 'a', { onRoadmap: false }).conducted, false, 'a change off the roadmap');
   assert.equal(runFactsOf(read({ ended: ENDED }), 'a', { onRoadmap: true }).conducted, false, 'an ended items run');
   assert.equal(runFactsOf(read({ items: {} }), 'a', { onRoadmap: true }).conducted, false, 'no task and no item');
-  assert.equal(runFactsOf({ task: TASK, holds: {} }, 'a', { onRoadmap: true }).conducted, true, 'facts that name a task and no items');
+  assert.equal(runFactsOf({ task: TASK, holds: {} }, 'a', { onRoadmap: true }).conducted, false, 'facts that name a task and no items');
   assert.equal(runFactsOf({ holds: {} }, 'a', { onRoadmap: true }).conducted, false, 'facts that name neither');
 });
 
@@ -1734,7 +1733,7 @@ test('sessions T-37 board: an items run shows its owner line as a conducted run 
   const waiting = { holds: { a: hold('owner', { at: minutes(-1) }) }, ownerWaits: { a: ownerLine() } };
   const board = (patch) => cmd(itemsProject({ ...waiting, ...patch }), ['status', ...FLAGS]).stdout;
   assert.ok(board({}).includes(lineHere), 'an items run');
-  assert.ok(board({ items: {}, task: TASK }).includes(lineHere), 'a task run, as before');
+  assert.ok(!board({ items: {}, task: TASK }).includes(lineHere), 'a run file that records only a task');
   assert.ok(!board({ ended: ENDED }).includes(lineHere), 'an ended items run');
   assert.ok(!board({ items: {} }).includes(lineHere), 'no task and no item');
 });
@@ -1782,18 +1781,22 @@ test('sessions board wording: an item with no live session reads that the change
   }
 });
 
-// Invariant (AC-3): a run that records its scheduled task keeps the tick's words, whatever items it also records.
-// Layer: the board's `stateRow`. Suite: roadmap-loop-sessions.
-test('sessions board wording: a task run whose item holds a live session still reads the tick row', () => {
-  const root = itemsProject({ task: TASK });
-  for (const lang of ['en', 'pt-BR']) assert.match(boardRunningOf(root, lang), rowOfA(render(lang, 'running.next-tick')), lang);
+// Invariant (tick-leftover-code-removal AC-2): a run file that records only a task, left by an earlier version, is no conducted run on the board: its ready change reads neither a tick's words
+// nor an item session's. Layer: the board's `stateRow`. Suite: roadmap-loop-sessions.
+test('sessions board wording: a run file that records only a task is no conducted run on the board', () => {
+  const [root, without] = [itemsProject({ items: {}, task: TASK }), itemsProject({ items: {} })];
+  for (const lang of ['en', 'pt-BR']) {
+    const board = (at) => cmd(at, ['status', '--lang', lang, '--load-limit', '80']).stdout;
+    const text = board(root);
+    assert.ok(text.length > 0, lang);
+    assert.equal(text, board(without), `${lang}: the task changes a row`);
+    assert.doesNotMatch(text, /next tick|próximo disparo/, lang);
+    for (const row of [render(lang, 'running.item-session'), render(lang, 'running.item-no-session', { command: '/devkit roadmap' })]) assert.ok(!text.includes(row), `${lang}: ${text}`);
+  }
 });
 
-// Invariant (AC-1, AC-2, AC-3): the tick row keeps its bytes, and each new row has its own text in each language.
-// Layer: `MESSAGES`, through `render`. Suite: roadmap-loop-sessions.
-test('sessions board wording: the tick text is unchanged and the two session texts exist in both languages', () => {
-  assert.equal(render('en', 'running.next-tick'), 'goes on at the next tick of the run');
-  assert.equal(render('pt-BR', 'running.next-tick'), 'segue no próximo disparo da rodada');
+// Invariant (AC-1, AC-2): each session row has its own text in each language. Layer: `MESSAGES`, through `render`. Suite: roadmap-loop-sessions.
+test('sessions board wording: the two session texts exist in both languages', () => {
   const texts = {
     'running.item-session': ['goes on in its own session', 'segue na própria sessão'],
     'running.item-no-session': ['has no session: type /devkit roadmap again to start one', 'não tem sessão: digite /devkit roadmap de novo para abrir uma'],
@@ -2216,4 +2219,44 @@ test('tick-leftover-code-removal T4 skill: --machines goes only to run, next, st
   }
   const drive = sectionOf(md, '\n### The drive\n', '\n### What stays\n');
   assert.doesNotMatch(drive, /--machines|<machines>/);
+});
+
+// tick-leftover-code-removal T5 (AC-2). Invariant: `run stop` clears the task an earlier version left in its run file, names it once, and writes no `@run` line and no `ended.task`: on a run file
+// that records only a task, and on one that records item sessions beside it, whose run it ends. Layer: `roadmap-loop.mjs#runCmd`. Suite: this file.
+test('tick-leftover-code-removal T5 run stop clears a leftover task and names it once, with no @run line and no ended.task', () => {
+  const task = { id: 't-1', cron: '*/5 * * * *', at: minutes(-60) };
+  const named = render('en', 'roadmap-task-left', { task: 't-1' });
+  for (const [what, items] of [['a task alone', {}], ['a task beside items', { a: ITEM() }]]) {
+    const root = projectWith(roadmapText('[ ] a'));
+    putRun(root, { task, items, queue: ['a'] });
+    const r = doRun(root, 'stop');
+    assert.equal(r.code, 0, `${what}: ${r.stdout}`);
+    const { end } = jsonOf(r.stdout);
+    assert.deepEqual([end?.why, r.stdout.split(named).length - 1], ['stopped', 1], `${what}: ${r.stdout}`);
+    const written = JSON.parse(rawOf(root));
+    assert.equal(written.task, null, what);
+    assert.equal(written.ownerWaits['@run'], undefined, `${what}: no @run line`);
+    assert.equal(written.ended?.task, undefined, `${what}: no ended.task`);
+    if (what === 'a task beside items') assert.equal(written.ended.why, 'stopped', what);
+  }
+});
+
+// tick-leftover-code-removal T8 (AC-6). Invariant: no skill, agent or pack document tells anyone to run or expect a tick of the roadmap run. The one phrase let through is the archive's own
+// "the roadmap tick" (the box of a roadmap line). Layer: the texts. Suite: this file.
+test('tick-leftover-code-removal T8 no skill, agent or document of the packs tells anyone to run or expect a tick', () => {
+  const TICK = /\broadmap tick\b|devkit-roadmap-tick|### A tick|"A tick"|\ba tick's\b|\bthe tick's\b|\bnext tick\b|tick --session|conductor's tick/;
+  const ARCHIVE_TICK = /(?:`openspec archive`(?:,| and)|the archive,|the retro,) the roadmap tick\b/g;
+  const markdown = (dir) => readdirSync(join(REPO, dir), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => join(dir, f));
+  const files = [...['skills', 'agents'].flatMap((folder) => ['openspec', 'core'].flatMap((pack) => markdown(join('plugins', pack, folder)))),
+    'plugins/openspec/README.md', 'docs/openspec-flow.md', 'docs/roles.md'];
+  assert.ok(files.includes(join('plugins', 'openspec', 'skills', 'devkit', 'SKILL.md')) && files.includes(join('plugins', 'core', 'agents', 'commit-and-pr.md')), 'the scan finds the skills and the agents');
+  const hits = files.flatMap((file) => docOf(file).split('\n').flatMap((line, i) => (TICK.test(line.replace(ARCHIVE_TICK, '')) ? [`${file}:${i + 1}`] : [])));
+  assert.deepEqual(hits, []);
+});
+
+// tick-leftover-code-removal T9. Invariant: every gate id a delegation or an `owner-wait` may name has its phrase on the board and the status, in both languages
+// (`task-left` stays a gate id after its writer is gone). Layer: the message table. Suite: this file.
+test('tick-leftover-code-removal T9 every gate id has its phrase in both languages', () => {
+  const phraseOf = { 'review-round': 'dispute', 'pr-decision': 'decision' };
+  for (const gate of GATE_IDS) for (const lang of ['en', 'pt-BR']) assert.ok(render(lang, `gate.${phraseOf[gate] ?? gate}`), `${gate} ${lang}`);
 });

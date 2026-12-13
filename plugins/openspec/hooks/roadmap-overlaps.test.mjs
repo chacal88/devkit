@@ -140,7 +140,7 @@ function siblingWorld(files, queue = ['a', 'b', 'c'], { overlaps, ...extra } = {
   put(root, Object.fromEntries(Object.entries(files).map(([name, text]) => [`openspec/changes/${name}`, text])));
   const file = runFilePath(root, 'default');
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' }, queue, places: 1, ...extra }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), items: itemsOf(queue), queue, places: 1, ...extra }));
   if (overlaps !== undefined) writeOverlaps(root, overlaps);
   return root;
 }
@@ -613,11 +613,10 @@ test('overlap AC-3 agent: the body names the four output headings, the outcome l
 const MEDIATOR_TYPE = 'devkit-openspec:overlap-mediator';
 const NOW_ISO = () => new Date().toISOString();
 const claim = (over = {}) => ({ session: LK_SESSION, at: NOW_ISO(), heartbeat: NOW_ISO(), ...over });
-const TICK_TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' };
 const lockRun = (root, patch = {}) => {
   const file = runFilePath(root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TICK_TASK, items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, ...patch }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, ...patch }));
 };
 const MEDIATE_BRIEF = (id) => `Change ${id} (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}`;
 const lockWorld = () => {
@@ -725,7 +724,7 @@ test('overlap AC-7 text: docs/roles.md has the overlap-mediator section with the
 });
 
 test('overlap AC-6 record-delegated: the words of a delegated gate are the same with and without a recorded overlap entry', () => {
-  const root = upChange({ roadmap: ['[ ] a', '[ ] b'], files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' }, run: { task: TICK_TASK, queue: ['a', 'b'], places: 1, claims: { a: claim() } } });
+  const root = upChange({ roadmap: ['[ ] a', '[ ] b'], files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' }, run: { items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, claims: { a: claim() } } });
   const draft = join(tmpFolder('devkit-overlap-draft-'), 'draft.md');
   writeFileSync(draft, '# Request: plan\n\n## Question\n- Approve?\n\n## Summary\nOne line.\n\n## Recommendation\nYes.\n');
   assert.equal(cmd(root, ['request', '--change', 'a', '--gate', 'approval', '--file', draft, ...FLAGS]).code, 0);

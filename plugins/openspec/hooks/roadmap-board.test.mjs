@@ -17,7 +17,7 @@ import { parseRoadmap, FlowUsageError } from './guard.mjs';
 import { openChange, render, changeState, runFactsOf } from './change-loop.mjs';
 import * as CL from './change-loop.mjs';
 import { world, agentAct as bareAgentAct, ownerAct as bareOwnerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnv, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
-import { blockedAct, AT, picture, say, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
+import { blockedAct, AT, picture, say, openspecFailingFor, itemsOf } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { shapeOf } from './panel-capture-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
@@ -43,8 +43,8 @@ const agentAct = (id, stage, over = {}) => ({ ...bareAgentAct(id, stage, over), 
 const ownerAct = (id, why) => ({ ...bareOwnerAct(id, why), stages: STAGES });
 const impl = (id, over = {}) => agentAct(id, 'implementation', { stageTitle: 'Implementation', ...over });
 // The state entry the state command prints for an action of the world: `changeState`'s fields between the id and the action's own four.
-// The run facts of a world: its own run when it records a task (a conducted run), else the world's fields (the facts `stateFactsOf` reads from the run file that records the change).
-const runFactsIn = (f, id) => runFactsOf(f.run?.task ? f.run : f, id, { onRoadmap: true });
+// The run facts of a world: its own run when it holds items (a conducted run), else the world's fields (the facts `stateFactsOf` reads from the run file that records the change).
+const runFactsIn = (f, id) => runFactsOf(Object.keys(f.run?.items ?? {}).length ? f.run : f, id, { onRoadmap: true });
 const entryOf = (f, id) => ({ change: id, ...changeState(f.actions[id], runFactsIn(f, id), { lang: f.lang }), script: 'devkit', root: `/w/${id}`, branch: id, stages: STAGES });
 const PLAIN_LINES = ['[ ] a', '[ ] b', '[ ] u', '[ ] r', '[ ] w (after: a)', '[ ] x (after: alpha/q)', '[x] t', '[ ] p', '[x] d1', '[ ] d2', '[ ] k'];
 const CONDUCTED_LINES = ['[ ] a', '[ ] b (after: a)', '[ ] c', '[ ] e', '[ ] g (after: a)', '[ ] h'];
@@ -56,11 +56,10 @@ const plainWorld = (lang = 'en') => facts({
   actions: { a: impl('a'), b: blockedAct('b', 'ceiling', { stage: 'Plan readiness', attempt: 3 }), u: ownerAct('u') },
   phaseTotals: { a: 4 }, unfinished: [{ id: 'off', where: 'Proposal' }], archivedOn: { d1: '2026-11-01', d2: '2026-11-02' },
 }, { unresolved: new Map([['k', { why: 'duplicate', params: { other: 'alpha' } }]]) });
-// A run that records its scheduled task (helper-conductor D-2): a change a tick claimed, a held-place, a held-load and a held-after change (the
-// holds the tick recorded), a waiting line and a ready line.
-const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: AT };
+// A conducted run (helper-conductor D-2): a change its session claimed, a held-place, a held-load and a held-after change (the
+// holds the run recorded), a waiting line and a ready line.
 const hold = (kind, params = {}) => ({ kind, at: AT, recheckAt: null, params });
-const conductedRun = (over = {}) => ({ ...CL.emptyRun(), task: TASK, ...over });
+const conductedRun = (over = {}) => ({ ...CL.emptyRun(), items: itemsOf(['a', 'c', 'e', 'g']), ...over });
 const conductedWorld = (lang = 'en') => facts({
   lang, lines: CONDUCTED_LINES, places: 1,
   actions: { a: impl('a', { detail: { phase: 2 } }), c: agentAct('c'), e: impl('e'), g: agentAct('g') },
@@ -83,7 +82,7 @@ const machinesWorld = (lang = 'en') => {
 const WORLDS = { plain: [plainWorld, PLAIN_LINES], conducted: [conductedWorld, CONDUCTED_LINES], machines: [machinesWorld, MACHINE_LINES] };
 
 // What `boardOf` printed on the three worlds at the plan base (100d2730), before `boardPlaces` existed; the conducted world's text is the one the
-// board prints for a run that records its task (it took the place of the session-per-change world helper-conductor removed).
+// board prints for a conducted run (it took the place of the session-per-change world helper-conductor removed).
 const GOLDEN = {
   en: {
     plain: 'Roadmap: 3 open of 3 · 3 in the queue · 2 archived\n\nWaiting for you\n  u     your approval of the plan\nUnder way\n  a     Implementation\nBlocked\n  b     the plan readiness reached its limit of failures in a row (3)\n  k     k is also on the roadmap alpha: it stays blocked until only one of them lists it\nIn the queue\n  r     ready, waits for a place\n  w     waits for a\n  x     waits for alpha/q\nOutside the roadmap (the roadmap does not touch them)\n  t     ticked on the roadmap but not archived\n  p     began under the previous script\n  d2    archived, its line not ticked yet\n  off   not on the roadmap: Proposal',
@@ -719,8 +718,8 @@ const alphaRowOfA = (root, lang) => {
   return rows[0].state;
 };
 const RECORD_CASES = [
-  ['(1) conducted run (it records its task), the default run naming a only by a claim', { task: TASK, claims: { a: { session: 'S-a', at: AT, heartbeat: new Date().toISOString() } } }],
-  ['(2) conducted run, a held for a place', { task: TASK, holds: { a: hold('place') } }],
+  ['(1) conducted run (it holds its items), the default run naming a only by a claim', { items: itemsOf(['a']), claims: { a: { session: 'S-a', at: AT, heartbeat: new Date().toISOString() } } }],
+  ['(2) conducted run, a held for a place', { items: itemsOf(['a']), holds: { a: hold('place') } }],
   ['(3) plain mode, a declared blocked end with its params', { declared: { a: { state: 'blocked', why: 'no-progress', params: { stage: 'implementation' } } } }],
   ['(4) plain mode, an in-flight wait on GitHub', { inflight: { a: { kind: 'wait', what: 'merge' } } }],
 ];
@@ -754,15 +753,14 @@ test('T-23 a legacy session-per-change run file (changeSessions, a queued for a 
 const ownerLine = (gate, over = {}) => ({ gate, questions: [], request: null, summary: null, at: AT, shown: [], pushedAt: null, ...over });
 const inAnyGroup = (g, id) => [...g.inProgress, ...g.ready, ...g.waiting, ...g.stuck].some((x) => x.id === id) || g.archived.includes(id);
 
-test('joined board: the train\'s line and the run\'s end line of a conducted run sit in the text board\'s owner block and in no JSON group', () => {
-  const f = { ...conductedWorld(), run: conductedRun({ ownerWaits: { '@train': ownerLine('merge'), '@run': ownerLine('task-left', { questions: [TASK.id] }) } }) };
+test('joined board: the train\'s line of a conducted run sits in the text board\'s owner block and in no JSON group', () => {
+  const f = { ...conductedWorld(), run: conductedRun({ ownerWaits: { '@train': ownerLine('merge') } }) };
   const owner = RL.boardPlaces(f).filter((p) => p.block === 'owner');
-  assert.deepEqual(owner.map((p) => [p.id, p.group]), [['@train', null], [TASK.id, null]]);
+  assert.deepEqual(owner.map((p) => [p.id, p.group]), [['@train', null]]);
   const text = textBlocks(RL.boardOf(f), 'en');
   assert.equal(text['@train'], 'owner');
-  assert.equal(text[TASK.id], 'owner');
   const g = jsonOf(f, CONDUCTED_LINES).groups;
-  for (const id of ['@train', '@run', TASK.id]) assert.equal(inAnyGroup(g, id), false, id);
+  assert.equal(inAnyGroup(g, '@train'), false);
 });
 
 test('joined board: an alpha change in a conducted default board is judged from alpha\'s run (its own hold), shows in the text board, and is in no group of the default JSON', () => {
@@ -770,7 +768,7 @@ test('joined board: an alpha change in a conducted default board is judged from 
   const f = {
     ...facts({ lines, actions: { a: impl('a') } }), run: conductedRun({ holds: { a1: hold('place') } }),
     unfinished: [{ id: 'a1', where: 'Proposal' }], heldBy: { a1: 'alpha' }, otherActions: { a1: agentAct('a1') },
-    otherRuns: { alpha: { ...CL.emptyRun(), task: TASK, holds: { a1: hold('load') } } },
+    otherRuns: { alpha: { ...CL.emptyRun(), items: itemsOf(['a1']), holds: { a1: hold('load') } } },
   };
   const row = RL.boardPlaces(f).find((p) => p.id === 'a1');
   assert.deepEqual([row.block, row.group], ['queue', null]);
@@ -1128,8 +1126,8 @@ test('unreadable-line AC-1 boardPlaces files a recorded unreadable line in block
 });
 
 // Invariant (merge-unreadable-messages AC-1 to AC-3): an own line that cannot be read is shown by `roadmap-blocked` with the reason `unreadable`, the
-// sentence a run that records no task prints for it, on the board and in a tick's `lines`; the table holds no message of its own for that line, and
-// `blocked-why.unreadable` reads as before. Layer: change-loop.mjs#MESSAGES and #render, as roadmap-loop.mjs#boardPlaces and #tickCmd call them. Suite: roadmap-board.
+// sentence a run that is not conducted prints for it, on the board and in the conducted call's `lines`; the table holds no message of its own for that line, and
+// `blocked-why.unreadable` reads as before. Layer: change-loop.mjs#MESSAGES and #render, as roadmap-loop.mjs#boardPlaces and #conductCmd call them. Suite: roadmap-board.
 test('merge-unreadable AC-1 an unreadable line has no message of its own, the blocked reason reads as before and the blocked sentence carries it, in en and pt-BR', () => {
   for (const lang of ['en', 'pt-BR']) assert.equal(Object.hasOwn(CL.MESSAGES[lang], 'line.unreadable'), false, lang);
   assert.deepEqual([CL.MESSAGES.en['blocked-why.unreadable'], CL.MESSAGES['pt-BR']['blocked-why.unreadable']], ['the change cannot be read ({error})', 'não foi possível ler a change ({error})']);
@@ -1530,8 +1528,8 @@ test('outside lines L-3 a roadmap with none of the three kinds has outsideLines 
   assert.deepEqual(jsonOf(machinesWorld(), MACHINE_LINES).outsideLines, []);
 });
 
-test('outside lines L-4 the run\'s end line naming a ticked line\'s id adds no row: the line once, with its outside words', () => {
-  const f = { ...plainWorld(), run: conductedRun({ ownerWaits: { '@run': ownerLine('task-left', { questions: ['t'] }) } }) };
+test('outside lines L-4 the train\'s line of a conducted run adds no outside row: the ticked line once, with its outside words', () => {
+  const f = { ...plainWorld(), run: conductedRun({ ownerWaits: { '@train': ownerLine('merge') } }) };
   const rows = jsonOf(f, PLAIN_LINES).outsideLines;
   assert.deepEqual(rows.filter((r) => r.id === 't'), [tickedRow('en', 't')]);
 });

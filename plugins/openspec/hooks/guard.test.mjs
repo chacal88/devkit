@@ -2932,19 +2932,19 @@ test('fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every 
   assert.deepEqual(fixturesKeyFloor({ ...map.files, [module]: [...map.files[module], extra] }, users), []);
 });
 
-test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {
+test('conductor AC-22 conductedOf: some run file of the clone parses and holds items with no end (roadmap-run-preopens-sessions D-1)', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
   const put1 = (name, text) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), text); };
   assert.equal(GUARD.conductedOf(root), false, 'no run file');
   put1('roadmap-run.json', '{"task":null}');
-  assert.equal(GUARD.conductedOf(root), false, 'a run file with no task');
+  assert.equal(GUARD.conductedOf(root), false, 'a run file with a null task');
   put1('roadmap-run.json', 'not json');
   assert.equal(GUARD.conductedOf(root), false, 'a run file that does not parse');
   put1('roadmap-run.json', '{"task":"x"}');
   assert.equal(GUARD.conductedOf(root), false, 'a task that is no object');
   put1('roadmap-run-alpha.json', '{"task":{"id":"devkit-roadmap-tick-x-1"}}');
-  assert.equal(GUARD.conductedOf(root), true, 'a named run with a task and a default with none');
+  assert.equal(GUARD.conductedOf(root), false, 'a named run with only a task');
   assert.equal(GUARD.conductedOf(tmpFolder('devkit-live-')), false, 'no git folder');
   const wholeItem = { session: 'local_a', marker: '0123456789abcdef', at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
   put1('roadmap-run-alpha.json', '{"task":null}');
@@ -2956,7 +2956,7 @@ test('conductor AC-22 conductedOf: some run file of the clone parses and holds a
   assert.equal(GUARD.conductedOf(root), false, 'items with an end');
 });
 
-// roadmap-run-preopens-sessions T-36 (D-1, D-15). Invariant: a clone's run is conducted when a run file records a task, or holds items and has not ended; an items run that ended, or holds no item, is not. Layer: `conductedOf` of guard.mjs. Suite: guard.
+// roadmap-run-preopens-sessions T-36 (D-1, D-15). Invariant: a clone's run is conducted when a run file holds items and has not ended; an items run that ended, or holds no item, is not. Layer: `conductedOf` of guard.mjs. Suite: guard.
 test('roadmap-run-preopens-sessions T-36 conductedOf: a run file that holds items and has no end is conducted; empty items, or an end, is not', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
@@ -2993,18 +2993,29 @@ function agreeOnRunFiles(cases) {
   }
 }
 
+// tick-leftover-code-removal T6 (AC-2, AC-5). Invariant: a `task` left by an earlier version makes no run conducted: alone it is none, and beside item sessions the items decide. Layer:
+// `guard.mjs#conductedOf`, `run-file.mjs#isConducted`. Suite: guard.
+test('tick-leftover-code-removal T6 a task alone makes no conducted run, a task beside items does: conductedOf and isConducted', () => {
+  const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
+  const task = { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' };
+  agreeOnRunFiles([
+    ['a task alone', { task }, false],
+    ['a task beside items', { task, items: { a: entry } }, true],
+  ]);
+});
+
 // roadmap-run-preopens-sessions T-36. Invariant: the guard's file-only predicate and the loop's `isConducted` agree on the same run files. Layer: `conductedOf`, `isConducted`. Suite: guard.
 test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a task, items with and without an end, neither and a broken file', () => {
   const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
   const ended = { why: 'stopped', at: '2026-12-06T11:00:00.000Z', task: null };
   const cases = [
-    ['a task', { task: { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' } }, true],
+    ['a task', { task: { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' } }, false],
     ['items with no end', { items: { a: entry } }, true],
     ['items with an end', { items: { a: entry }, ended }, false],
     ['items with a malformed end', { items: { a: entry }, ended: 'yes' }, true],
     ['items that are not whole', { items: { a: { ...entry, marker: 'abc' } } }, false],
     ['neither', { queue: ['a'] }, false],
-    ['a task and an ended items run', { task: { id: 'devkit-roadmap-tick-x-1' }, items: { a: entry }, ended }, true],
+    ['a task and an ended items run', { task: { id: 'devkit-roadmap-tick-x-1' }, items: { a: entry }, ended }, false],
     ['a broken file', 'not json', false],
   ];
   agreeOnRunFiles(cases);
@@ -3087,7 +3098,8 @@ test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags,
   const form = roadmap.split('\n').find((l) => l.startsWith('`/devkit roadmap '));
   assert.ok(form, 'the line of the command form');
   for (const key of ['`/devkit roadmap [<name>] [round <k>] [<n> | stop]`', '`openspec/roadmap.md`', '`openspec/roadmaps/<name>.md`']) assert.ok(form.includes(key), `${key} in ${form}`);
-  for (const key of ['--gate task-left', '--roadmap <name>']) assert.ok(roadmap.includes(key), key); // helper-conductor (class E): after `run` only the `@run` line's verbs name the roadmap; no call carries `--round`
+  assert.ok(roadmap.includes('--roadmap <name, or default>'), 'the calls after `run` name the roadmap'); // helper-conductor (class E): no call carries `--round`
+  assert.doesNotMatch(roadmap, /@run|task-left/);
   assert.equal(roadmap.includes('--round'), false);
   const replies = roadmap.match(/[^.]*`roadmap-round-none`[^.]*\./)?.[0];
   assert.ok(replies, 'the sentence of the three replies');
@@ -3256,7 +3268,7 @@ const claimOf = (session = 'S-w', heartbeat = ago(1)) => ({ session, at: ago(30)
 const putClaims = (root, claims, roadmap = 'default', train) => {
   const file = GUARD.localRunFilePath(root, roadmap);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: ago(60) }, queue: ['a', 'b'], claims, ...(train === undefined ? {} : { train }), holds: {}, ownerWaits: {} }));
+  writeFileSync(file, JSON.stringify({ version: 1, queue: ['a', 'b'], claims, ...(train === undefined ? {} : { train }), holds: {}, ownerWaits: {} }));
 };
 const writeTool = (root, file, transcript, tool, input, who, session = 'S-w') => run('edit', { cwd: root, tool_name: tool, tool_input: { file_path: join(root, file), ...input }, transcript_path: transcript, session_id: session, ...agent(who) });
 const PROPOSALS = '<!-- devkit-stage retro result=pending attempt=1 commit=none -->\n# Retro: a\n\n## Proposed updates\n\n- Proposal 1: tighten the guard.\n';

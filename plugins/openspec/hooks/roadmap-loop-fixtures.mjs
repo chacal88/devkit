@@ -219,11 +219,11 @@ export function upBase({ archive = true, conflict = false } = {}) {
   return { root, wt };
 }
 
-// The run record of a conducted run (helper-conductor D-2): its task, its queue and one live claim of the tick session T1 for each id; `over` replaces any of it.
+// The run record of a conducted run (helper-conductor D-2): the sessions of its items, its queue and one live claim of the session T1 for each id; `over` replaces any of it.
 export const conductedRun = (ids = ['a'], over = {}) => {
   const now = new Date().toISOString();
   return {
-    places: 1, queue: ids, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: now },
+    places: 1, queue: ids, items: itemsOf(ids),
     claims: Object.fromEntries(ids.map((id) => [id, { session: 'T1', at: now, heartbeat: now }])), ...over,
   };
 };

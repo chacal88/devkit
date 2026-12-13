@@ -375,7 +375,7 @@ test('followups F-1 run: the arguments as typed start the run on the first call'
   const stopped = doRun(run, 'ROADMAP stop');
   assert.equal(stopped.stdout.split('\n')[0], 'devkit-roadmap: stop');
   // roadmap-run-preopens-sessions: the run holds item sessions, so it is conducted and a stop with no live claim ends it at once (D-1, D-11).
-  assert.deepEqual([stateOf(run).stopping, stateOf(run).ended.why, stateOf(run).ended.task], [false, 'stopped', null]);
+  assert.deepEqual([stateOf(run).stopping, stateOf(run).ended.why, stateOf(run).ended.task], [false, 'stopped', undefined]);
   // The parser itself.
   assert.deepEqual(loopModule.parseRunInput('roadmap 2'), { kind: 'places', places: 2 });
   assert.deepEqual(loopModule.parseRunInput('roadmap'), { kind: 'places', places: 1 });
@@ -537,7 +537,7 @@ test('followups AC-13 decide: a change under way counts for the end of the run, 
   assert.deepEqual(stopped.actions, [], 'nothing is started');
 });
 
-// Class M (helper-conductor D-15): the decision of a run that records no task; a change archived frees its place and the next ready line starts at once (no turn rule).
+// Class M (helper-conductor D-15): the decision of a run that is not conducted; a change archived frees its place and the next ready line starts at once (no turn rule).
 test('followups AC-13 decide: a change archived frees its place, and the next ready line gets its start', () => {
   const facts = (announced = { a: 'started' }) => world({ lines: ['[ ] a', '[ ] c'], archived: ['a'], places: 1, announced });
   const decided = decideRoadmap(facts());
@@ -562,7 +562,7 @@ test('followups AC-15 decide: a start held by the load has its line in the decis
   assert.equal(eased.state.held, false);
 });
 
-// Class E (helper-conductor D-15): the rows of a run that records no task; the line that waited for the owner's next message and the change with no session are gone.
+// Class E (helper-conductor D-15): the rows of a run that is not conducted; the line that waited for the owner's next message and the change with no session are gone.
 test('followups AC-15 status: a ready line reads ready to start in the queue, and an open change shows its stage or its gate', () => {
   const lines = ['[ ] a', '[ ] c', '[ ] d', '[ ] e'];
   const text = boardOf(world({ lines, places: 4, actions: { c: agentAct('c'), d: ownerAct('d'), e: agentAct('e') } }));
@@ -1219,7 +1219,7 @@ test('upfront AC-9 messages: the held and base-conflict messages exist in both l
 
 // ================================================================ roadmap-sessions-upfront, phase 3: the coordinating session and the periodic check (design D-2, D-3, D-5, D-9, D-11)
 
-// Class E (helper-conductor D-15): the grills of a run that records no task are asked in the coordinating session in roadmap order, one change at a time.
+// Class E (helper-conductor D-15): the grills of a run that is not conducted are asked in the coordinating session in roadmap order, one change at a time.
 test('upfront AC-4 decide: the grills of the run are asked in roadmap order, one change at a time, with their gate line', () => {
   const facts = (over = {}) => world({ lines: ['[ ] a', '[ ] b'], places: 2, actions: { a: grillAct('a'), b: grillAct('b') }, announced: { a: 'started', b: 'started' }, ...over });
   const r = decideRoadmap(facts());
@@ -1234,7 +1234,7 @@ test('upfront AC-4 decide: the grills of the run are asked in roadmap order, one
   assert.equal(decideRoadmap(facts({ stopping: true })).ask, null, 'a stop asks nothing');
 });
 
-// Class E (helper-conductor D-15): in a run that records no task every owner gate is asked in the coordinating session, the merge left to the owner included.
+// Class E (helper-conductor D-15): in a run that is not conducted every owner gate is asked in the coordinating session, the merge left to the owner included.
 test('upfront AC-7 decide: a plan approval and the retro answers are asked here, in roadmap order, one change at a time', () => {
   const facts = (over = {}) => world({ lines: ['[ ] a', '[ ] b'], places: 2, actions: { a: ownerAct('a'), b: retroAct('b') }, announced: { a: 'started', b: 'started' }, ...over });
   const r = decideRoadmap(facts());

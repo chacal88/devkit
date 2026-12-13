@@ -3125,7 +3125,7 @@ function assignStep(state, base, reason, extra = {}) {
 }
 
 // Who departs a train: ADR 0022, ADR 0044 decision 12.
-const TRAIN_WAIT = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick";
+const TRAIN_WAIT = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the run's session";
 
 // The post-merge rows P0-P14 (archive-after-merge D7), first match wins. Runs
 // when the change PR is merged or the change is archived locally; every item

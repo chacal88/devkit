@@ -2431,19 +2431,18 @@ export function commonDirOf(root) {
   } catch { return null; }
 }
 
-// Whether the clone has a conducted roadmap run (helper-conductor D-25, roadmap-run-preopens-sessions D-1): some run file of `localRunFiles(root)` parses and holds an object `task`, or
+// Whether the clone has a conducted roadmap run (helper-conductor D-25, roadmap-run-preopens-sessions D-1): some run file of `localRunFiles(root)` parses and
 // holds at least one whole item and has recorded no end. Files only; any error reads as false for that file. A file-only copy of `run-file.mjs`'s `isConducted` and of the whole entry
 // and whole end `readRun` keeps (this module is downloaded alone in CI mode and loads no sibling at the top); a test holds the two equal on the same files.
 const isRecord = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const isNullOrText = (v) => v === null || typeof v === 'string';
 const wholeItem = (id, e) => isChangeId(id) && isRecord(e) && isNullOrText(e.session) && typeof e.marker === 'string' && /^[0-9a-f]{16}$/.test(e.marker) && typeof e.at === 'string' && isNullOrText(e.refused) && isNullOrText(e.lost);
-const wholeEnd = (e) => isRecord(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && isNullOrText(e.task);
+const wholeEnd = (e) => isRecord(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string';
 export function conductedOf(root) {
   for (const { file } of localRunFiles(root)) {
     try {
       const parsed = JSON.parse(readFileSync(file, 'utf8'));
       if (!isRecord(parsed)) continue;
-      if (isRecord(parsed.task)) return true;
       if (isRecord(parsed.items) && Object.entries(parsed.items).some(([id, e]) => wholeItem(id, e)) && !wholeEnd(parsed.ended)) return true;
     } catch { /* a missing or broken run file is no run */ }
   }

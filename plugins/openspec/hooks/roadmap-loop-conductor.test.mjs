@@ -5,8 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, realpathSync, chmodSync, existsSync, utimesSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { createHash } from 'node:crypto';
-import { basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, doRun, doNext, jsonOf, projectWith, roadmapText, cmd, FLAGS, cleanEnvLoop, ownerAct, grillAct, agentAct, world, put as putFiles, addOpen, run as decideRun, rowOf, nextOf, reportOf, endOf as reportEnd, FLOWS } from './test-fixtures.mjs';
 import { projectWithRoadmaps, upChange, approve, sdFacts, implAct, blockedAct, archivedAct, githubAct, sessionAct, skillMd, sectionOf } from './roadmap-loop-fixtures.mjs';
@@ -25,7 +23,6 @@ import { roadmapStopDecision, roadmapAgentDecision, updateRun } from './roadmap-
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
 const LIVE = { session: 's1', at: minutes(-5), heartbeat: minutes(-1) };
-const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: minutes(-60) };
 const hold = (kind, over = {}) => ({ kind, at: minutes(-20), recheckAt: null, params: {}, ...over });
 
 // A main checkout with openspec/changes/{a, archive/<date>-old}, a linked worktree `wt1` holding an uncommitted change `b`, a linked
@@ -57,7 +54,8 @@ function repo() {
   return { base, main, wt1, wt2, stubs, dir, put };
 }
 
-const run = (over = {}) => ({ ...emptyRun(), task: TASK, ...over });
+// A conducted run: the sessions of its queued items, or of `a` with no queue.
+const run = (over = {}) => ({ ...emptyRun(), items: itemsOf(over.queue?.length ? over.queue : ['a']), ...over });
 
 // ---------------------------------------------------------------- the run file (D-2)
 
@@ -76,13 +74,13 @@ test('conductor AC-4 run file: emptyRun carries the conductor fields and readRun
   });
   const r = readRun(join(dir, 'run.json'));
   assert.deepEqual(r.task, { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: minutes(0) });
-  assert.deepEqual(r.ended, { why: 'done', at: minutes(1), task: 't' });
+  assert.deepEqual(r.ended, { why: 'done', at: minutes(1) }, 'an old end keeps no task');
   assert.deepEqual(r.queue, ['a', 'b']);
   assert.deepEqual(Object.keys(r.claims), ['a']);
   assert.deepEqual(r.claims.a, LIVE);
   assert.deepEqual(Object.keys(r.holds), ['a']);
   assert.deepEqual(r.holds.a, hold('github', { recheckAt: minutes(10) }));
-  assert.deepEqual(Object.keys(r.ownerWaits).sort(), ['@run', '@train', 'a']);
+  assert.deepEqual(Object.keys(r.ownerWaits).sort(), ['@train', 'a'], 'an old `@run` line is dropped');
   assert.equal(r.train.claim.session, 's1');
   assert.equal(r.train.hold.kind, 'github');
   put('bad.json', { task: { cron: 'x' }, ended: { why: 'nope', at: 'x', task: 't' }, queue: 'a', claims: [], holds: [], ownerWaits: 4, train: { hold: { kind: 'owner' } } });
@@ -176,21 +174,16 @@ test('conductor AC-11 limitOf: moved to run-file.mjs and still exported by roadm
   assert.deepEqual([limitOf('90'), limitOf(' 1 '), limitOf('1000'), limitOf('1001'), limitOf('0'), limitOf('80%'), limitOf(undefined)], [90, 1, 1000, 80, 80, 80, 80]);
 });
 
-// ---------------------------------------------------------------- the typed command and the task (D-5)
+// ---------------------------------------------------------------- the typed command (D-5)
 
-const CRON = '*/5 * * * *';
-const taskIdOf = (root) => `devkit-roadmap-tick-${basename(root).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 24)}-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`;
 const ROUND_ONE = (...lines) => `# Roadmap\n\n## Round 1: flags\n${lines.map((l) => `- ${l}`).join('\n')}\n`;
 const ROUNDS = (...rounds) => `# Roadmap\n\n${rounds.map(([title, ...lines]) => `## ${title}\n${lines.map((l) => `- ${l}`).join('\n')}\n`).join('\n')}`;
 const fileOf = (root, roadmap = 'default') => readRun(runFilePath(root, roadmap));
 const patchFile = (root, roadmap, change) => { const file = runFilePath(root, roadmap); writeFileSync(file, JSON.stringify(change(fileOf(root, roadmap)))); };
-// A typed `/devkit roadmap <words>` and the task a scheduled task of an earlier run left in the run file: such a run records its task, and the typed run records none (roadmap-run-preopens-sessions D-2).
-const withTask = (root, words, opts = {}, roadmap = 'default') => {
-  const typed = doRun(root, words, opts);
-  const id = taskIdOf(root);
-  patchFile(root, roadmap, (run) => ({ ...run, task: { id, cron: CRON, at: new Date().toISOString() } }));
-  return { typed, id };
-};
+// The task an earlier version's run scheduled, as its run file records it.
+const LEFT = 'devkit-roadmap-tick-x-00000000';
+const leaveTask = (root, roadmap = 'default') => patchFile(root, roadmap, (run) => ({ ...run, task: { id: LEFT, cron: '*/5 * * * *', at: new Date().toISOString() } }));
+const rawRun = (root, roadmap = 'default') => JSON.parse(readFileSync(runFilePath(root, roadmap), 'utf8'));
 
 test('conductor AC-2 run: --change-sessions, --cron and --after task=deleted are refused as unknown', () => {
   const root = projectWith(roadmapText('[ ] a'));
@@ -230,39 +223,43 @@ test('conductor AC-2 run: next prints no install-task, whatever the run records'
   assert.deepEqual(jsonOf(doNext(root).stdout).actions.filter((a) => a.kind === 'install-task'), []);
 });
 
-test('conductor AC-9 stop: with no live claim the end is recorded at once, the task is null and one @run line names the task to delete', () => {
-  const { root, id } = conducted(['[ ] a'], '');
+test('conductor AC-9 stop: with no live claim the end is recorded at once, the leftover task is null and named once, with no @run line', () => {
+  const { root } = conducted(['[ ] a'], '');
+  leaveTask(root);
   const r = doRun(root, 'stop');
   assert.equal(r.code, 0, r.stdout);
-  const run = fileOf(root);
-  assert.deepEqual([run.task, run.stopping, run.ended.why, run.ended.task], [null, false, 'stopped', id]);
-  assert.deepEqual([run.ownerWaits['@run'].gate, run.ownerWaits['@run'].questions, run.ownerWaits['@run'].shown, run.ownerWaits['@run'].pushedAt], ['task-left', [id], [], null]);
+  const written = rawRun(root);
+  assert.deepEqual([written.task, written.stopping, written.ended.why, written.ended.task, written.ownerWaits['@run']], [null, false, 'stopped', undefined, undefined]);
   const end = jsonOf(r.stdout).end;
   assert.equal(end.why, 'stopped');
-  assert.equal(end.reply, [render('en', 'roadmap-ended-stopped'), render('en', 'roadmap-task-left', { task: id })].join('\n'));
+  assert.equal(end.reply, [render('en', 'roadmap-ended-stopped'), render('en', 'roadmap-task-left', { task: LEFT })].join('\n'));
 });
 
-test('conductor AC-9 stop: with a live claim the run is only stopping, and the end waits for the drive', () => {
-  const { root, id } = conducted(['[ ] a'], '');
+test('conductor AC-9 stop: with a live claim the run is only stopping, the leftover task is named, and the end waits for the drive', () => {
+  const { root } = conducted(['[ ] a'], '');
+  leaveTask(root);
   patchFile(root, 'default', (run) => ({ ...run, claims: { a: { session: 's9', at: new Date().toISOString(), heartbeat: new Date().toISOString() } } }));
   const r = doRun(root, 'stop');
   assert.equal(r.code, 0, r.stdout);
-  const run = fileOf(root);
-  assert.deepEqual([run.stopping, run.task.id, run.ended], [true, id, null]);
-  assert.equal(run.ownerWaits['@run'], undefined);
+  const written = rawRun(root);
+  assert.deepEqual([written.stopping, written.task, written.ended, written.ownerWaits['@run']], [true, null, null, undefined]);
+  assert.equal(r.stdout.split(render('en', 'roadmap-task-left', { task: LEFT })).length - 1, 1, r.stdout);
   assert.ok(r.stdout.startsWith('devkit-roadmap: stop\n'));
 });
 
-test('conductor AC-9 stop: a roadmap that stops while another records the task writes no @run line, and the last one does', () => {
-  const { root, id } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
+test('conductor AC-9 stop: each roadmap\'s stop names its own file\'s task and writes no @run line in either', () => {
+  const { root } = conducted(['[ ] d1'], '1', { named: ['[ ] a1'] });
   doRun(root, 'alpha 1');
-  patchFile(root, 'alpha', (run) => ({ ...run, task: { id, cron: CRON, at: new Date().toISOString() } }));
-  doRun(root, 'alpha stop');
-  assert.deepEqual([fileOf(root, 'alpha').task, fileOf(root, 'alpha').ended.why, fileOf(root, 'alpha').ownerWaits['@run']], [null, 'stopped', undefined]);
-  assert.equal(fileOf(root).task.id, id, 'the default run keeps the task');
-  doRun(root, 'stop');
-  assert.equal(fileOf(root).ownerWaits['@run'].gate, 'task-left');
-  assert.equal(fileOf(root).task, null);
+  leaveTask(root);
+  leaveTask(root, 'alpha');
+  const named = render('en', 'roadmap-task-left', { task: LEFT });
+  const alpha = doRun(root, 'alpha stop');
+  assert.ok(alpha.stdout.includes(named), alpha.stdout);
+  assert.deepEqual([rawRun(root, 'alpha').task, rawRun(root, 'alpha').ended.why, rawRun(root, 'alpha').ownerWaits['@run']], [null, 'stopped', undefined]);
+  assert.equal(rawRun(root).task.id, LEFT, 'the default run keeps its task');
+  const standing = doRun(root, 'stop');
+  assert.ok(standing.stdout.includes(named), standing.stdout);
+  assert.deepEqual([rawRun(root).task, rawRun(root).ownerWaits['@run']], [null, undefined]);
 });
 
 test('conductor AC-2 run: no decision of run or stop names a delete, an update, a run or the creation of a task', () => {
@@ -280,11 +277,11 @@ test('conductor AC-2 run: no decision of run or stop names a delete, an update, 
 const claimed = (root, id, session = 'T1') => jsonOf(claimFor(root, id, session).stdout);
 const conductRun = (root, session = 'T1', opts = {}) => cmd(root, ['conduct', '--roadmap', 'default', '--session', session, ...FLAGS], opts);
 const trainGiven = (r) => jsonOf(r.stdout).actions.some((a) => a.kind === 'train');
-// A project whose roadmap holds `lines`, a typed run for `words` and the task recorded: a conducted run.
+// A project whose roadmap holds `lines` and a typed run for `words`, which records the items: a conducted run.
 function conducted(lines, words = '1', { named = null, config } = {}) {
   const root = named ? projectWithRoadmaps({ alpha: ROUND_ONE(...named) }, { roadmap: ROUND_ONE(...lines) }) : projectWith(roadmapText(...lines), config === undefined ? {} : { config });
-  const { id } = withTask(root, words);
-  return { root, id };
+  doRun(root, words);
+  return { root };
 }
 const archive = (root, id, date = '2026-11-01') => { mkdirSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`), { recursive: true }); writeFileSync(join(root, 'openspec', 'changes', 'archive', `${date}-${id}`, 'proposal.md'), `# ${id}\n`); };
 const freshClaim = (session = 'other') => ({ session, at: new Date().toISOString(), heartbeat: new Date().toISOString() });
@@ -329,7 +326,7 @@ const endOf = (action, { run = run0(), standing = noStanding } = {}) => { const 
 function run0(over = {}) { return run({ queue: ['a'], claims: { a: LIVE }, ...over }); }
 const helperNext = (root, id = 'a', extra = [], opts = {}) => cmd(root, ['helper-next', '--change', id, '--session', 'T1', ...FLAGS, ...extra], opts);
 // A change `a` on its own branch with its plan written to the readiness review, in a conducted run with a live claim of session T1.
-const claimedChange = ({ run: over = {}, files = {} } = {}) => upChange({ roadmap: ['[ ] a', '[ ] b'], files, run: { task: TASK, queue: ['a', 'b'], places: 1, claims: { a: { session: 'T1', at: minutes(-5), heartbeat: minutes(-5) } }, ...over } });
+const claimedChange = ({ run: over = {}, files = {} } = {}) => upChange({ roadmap: ['[ ] a', '[ ] b'], files, run: { items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, claims: { a: { session: 'T1', at: minutes(-5), heartbeat: minutes(-5) } }, ...over } });
 
 test('conductor AC-7 helperEnd: a blocked end records the blocked hold and one owner line of gate decision, and releases the claim', () => {
   const { run: r, printed } = endOf(blockedAct('a', 'branch-taken'));
@@ -589,25 +586,24 @@ test('conductor AC-14 answer: writes the answer file once, cuts an approval\'s w
   assert.match(again.stdout, /already-answered/);
 });
 
-test('conductor AC-7 owner-waits: lists the lines of every run, @train first, the queue in order, @run last, and marks the session\'s showing', () => {
+test('conductor AC-7 owner-waits: lists the lines of every run, @train first, the queue in order, an old @run line not listed, and marks the session\'s showing', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1', '[ ] d2') });
   doRun(root, '');
   doRun(root, 'alpha');
   patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { d2: lineOf({ gate: 'approval' }), '@run': lineOf({ gate: 'task-left', questions: ['t-1'] }), d1: lineOf({ gate: 'grill', questions: ['q?'] }), '@train': lineOf() } }));
   patchFile(root, 'alpha', (run) => ({ ...run, ownerWaits: { a1: lineOf({ gate: 'retro' }) } }));
   const first = jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout).lines;
-  assert.deepEqual(first.map((l) => [l.roadmap, l.change, l.gate, l.new]), [['default', '@train', 'merge', true], ['default', 'd1', 'grill', true], ['default', 'd2', 'approval', true], ['default', '@run', 'task-left', true], ['alpha', 'a1', 'retro', true]]);
+  assert.deepEqual(first.map((l) => [l.roadmap, l.change, l.gate, l.new]), [['default', '@train', 'merge', true], ['default', 'd1', 'grill', true], ['default', 'd2', 'approval', true], ['alpha', 'a1', 'retro', true]]);
   assert.equal(first[1].message, render('en', 'roadmap-gate', { id: 'd1', gate: 'grill' }));
-  assert.equal(first[3].message, render('en', 'roadmap-task-left', { task: 't-1' }));
   assert.deepEqual(first[1].questions, ['q?']);
   const second = jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout).lines;
-  assert.deepEqual(second.map((l) => l.new), [false, false, false, false, false]);
+  assert.deepEqual(second.map((l) => l.new), [false, false, false, false]);
   assert.deepEqual(fileOf(root).ownerWaits.d1.shown, ['W1'], 'shown once');
   assert.equal(jsonOf(cmd(root, ['owner-waits', ...FLAGS]).stdout).lines.every((l) => l.new === false), true, 'without a session nothing is marked');
   assert.deepEqual(fileOf(root).ownerWaits.d2.shown, ['W1']);
 });
 
-test('conductor AC-7 owner-watch: exits on a new line, on a line the session was not shown and when the run records no task', async () => {
+test('conductor AC-7 owner-watch: exits on a new line, on a line the session was not shown and when no run is under way', async () => {
   const { root } = conducted(['[ ] a']);
   const watch = (session, sleep) => runCommand(['owner-watch', '--session', session, '--interval', '5', ...FLAGS], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH, sleep });
   let naps = 0;
@@ -616,15 +612,15 @@ test('conductor AC-7 owner-watch: exits on a new line, on a line the session was
   assert.deepEqual(fileOf(root).waits, {}, 'the watch leaves no record');
   jsonOf(cmd(root, ['owner-waits', '--session', 'W1', ...FLAGS]).stdout);
   naps = 0;
-  // The typed run records an item per queued change (roadmap-run-preopens-sessions D-2): a run is over for the watch when its task and its items are gone.
-  const done = await watch('W1', async () => { naps += 1; if (naps === 1) patchFile(root, 'default', (run) => ({ ...run, task: null, items: {} })); });
+  // The typed run records an item per queued change (roadmap-run-preopens-sessions D-2): a run is over for the watch when its items are gone.
+  const done = await watch('W1', async () => { naps += 1; if (naps === 1) patchFile(root, 'default', (run) => ({ ...run, items: {} })); });
   assert.deepEqual([done.code, jsonOf(done.stdout).ended], [0, 'no-task']);
-  const other = await watch('W2', async () => { throw new Error('a task-less run needs no sleep'); });
+  const other = await watch('W2', async () => { throw new Error('a run with no item needs no sleep'); });
   assert.equal(jsonOf(other.stdout).ended, 'no-task');
-  // roadmap-run-preopens-sessions D-11: a run that holds the sessions of its items keeps the watch though it records no task; it ends no-task when nothing is conducted.
+  // roadmap-run-preopens-sessions D-11: a run that holds the sessions of its items keeps the watch; it ends no-task when nothing is conducted.
   patchFile(root, 'default', (run) => ({ ...run, items: { a: { session: 'local_a', marker: '0123456789abcdef', at: minutes(-5), refused: null, lost: null } } }));
   const items = await watch('W3', async () => { throw new Error('the line W3 was not shown ends the watch at once'); });
-  assert.equal(jsonOf(items.stdout).ended, 'line', 'an items run with no task is conducted: the line W3 was not shown ends it, not no-task');
+  assert.equal(jsonOf(items.stdout).ended, 'line', 'an items run is conducted: the line W3 was not shown ends it, not no-task');
   patchFile(root, 'default', (run) => ({ ...run, ended: { why: 'done', at: minutes(-1), task: null } }));
   const over = await watch('W4', async () => { throw new Error('an ended run needs no sleep'); });
   assert.equal(jsonOf(over.stdout).ended, 'no-task', 'the items run ended');
@@ -668,18 +664,14 @@ test('conductor AC-9 archived end: the hold, no line, and the last archived end 
   assert.equal(jsonOf(conductRun(root).stdout).end.why, 'done');
 });
 
-test('conductor AC-7 answered and pushed: @train answers the default run\'s line and its owner hold, @run takes --roadmap, and a line is pushed once', () => {
-  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1') }, { roadmap: ROUND_ONE('[ ] d1') });
+test('conductor AC-7 answered and pushed: @train answers the default run\'s line and its owner hold, and a line is pushed once', () => {
+  const root = projectWith(ROUND_ONE('[ ] d1'));
   doRun(root, '');
-  doRun(root, 'alpha');
-  patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { '@train': lineOf(), '@run': lineOf({ gate: 'task-left', questions: ['t'] }) }, train: { claim: null, hold: { kind: 'owner', at: minutes(0), recheckAt: null } } }));
-  patchFile(root, 'alpha', (run) => ({ ...run, ownerWaits: { '@run': lineOf({ gate: 'task-left', questions: ['t'] }) } }));
+  patchFile(root, 'default', (run) => ({ ...run, ownerWaits: { '@train': lineOf() }, train: { claim: null, hold: { kind: 'owner', at: minutes(0), recheckAt: null } } }));
   assert.equal(jsonOf(cmd(root, ['pushed', '--change', '@train', '--gate', 'merge', ...FLAGS]).stdout).pushed, true);
   assert.ok(Number.isFinite(Date.parse(fileOf(root).ownerWaits['@train'].pushedAt)));
   assert.equal(jsonOf(cmd(root, ['answered', '--change', '@train', '--gate', 'merge', ...FLAGS]).stdout).cleared, true);
   assert.deepEqual([fileOf(root).ownerWaits['@train'], fileOf(root).train.hold], [undefined, null]);
-  assert.equal(jsonOf(cmd(root, ['answered', '--change', '@run', '--roadmap', 'alpha', '--gate', 'task-left', ...FLAGS]).stdout).cleared, true);
-  assert.deepEqual([fileOf(root, 'alpha').ownerWaits['@run'], fileOf(root).ownerWaits['@run'].gate], [undefined, 'task-left']);
 });
 
 test('conductor AC-8 record-delegated: gives the quoted words, answers the gate\'s request once and refuses a gate nothing delegates', () => {
@@ -779,7 +771,7 @@ test("conductor AC-18 train-end: a change a merged train carried is claimed by i
   const ride = bothOnTrain('trunk-auto', { roadmap: roadmapOfIds('alpha', 'beta'), staged: true });
   const { p } = ride;
   const root = p.t.main;
-  withTask(root, '2');
+  doRun(root, '2');
   const sim = { env: { ...cleanEnvLoop, ...p.sim.env }, gh: p.sim.gh(root) };
   for (const change of ['alpha', 'beta']) patchFile(root, 'default', (run) => ({ ...run, holds: { ...run.holds, [change]: boardedHold() } }));
   assert.equal(trainGiven(conductRun(root, 'T1', sim)), true, 'the first turn gives the train');
@@ -1474,7 +1466,7 @@ const mine = (over = {}) => ({ session: LK_SESSION, at: minutes(-30), heartbeat:
 const lockRun = (root, patch = {}, roadmap = 'default') => {
   const file = runFilePath(root, roadmap);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TASK, items: itemsOf(['a', 'b']), queue: ['a'], places: 1, ...patch }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), items: itemsOf(['a', 'b']), queue: ['a'], places: 1, ...patch }));
 };
 // The claim of `a` for the lock tests' session, taken as its item session takes it (`claimFor`).
 const claimA = (root) => { const r = claimFor(root, 'a', LK_SESSION); assert.equal(jsonOf(r.stdout).claim?.change, 'a', r.stdout); };
@@ -1489,11 +1481,11 @@ test('conductor locks run: an unreadable transcript is no run', () => {
 test('conductor locks stop: the typed session is allowed while the run file records item sessions, and after the run\'s end', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   const typed = lkRun(2);
-  lockRun(root, { task: null, queue: ['a'] });
+  lockRun(root, { queue: ['a'] });
   const first = stopOn(root, typed, { background_tasks: [] });
   assert.deepEqual([first.d.decision, first.d.why], ['allow', 'conducted']);
   nothingRecorded(first.tmp);
-  lockRun(root, { task: null, ended: { why: 'done', at: minutes(-1), task: null } });
+  lockRun(root, { ended: { why: 'done', at: minutes(-1) } });
   assert.deepEqual([stopOn(root, typed).d.decision, stopOn(root, typed).d.why], ['allow', 'conducted']);
 });
 
@@ -1655,7 +1647,7 @@ const typedPart = () => sectionOf(roadmapPart(), '### The typed command', '### T
 const drivePart = () => sectionOf(roadmapPart(), '### The drive', '### What stays');
 const staysPart = () => sectionOf(roadmapPart(), '### What stays', '\n## ');
 
-test('conductor skill typed: the typed command loads the session tools, starts the sessions, watches the owner list and says the @run line once', () => {
+test('conductor skill typed: the typed command loads the session tools, starts the sessions, and watches the owner list', () => {
   const part = typedPart();
   assert.ok(part.includes('select:mcp__ccd_session__start_session,mcp__ccd_session_mgmt__list_sessions,mcp__ccd_session_mgmt__get_session,SendMessage'));
   assert.match(part, /roadmap-loop\.mjs reply roadmap-no-session-tool/);
@@ -1666,9 +1658,8 @@ test('conductor skill typed: the typed command loads the session tools, starts t
   assert.match(part, /roadmap-loop\.mjs owner-watch --session \$\{CLAUDE_SESSION_ID\}/);
   assert.match(part, /owner-waits --session/);
   assert.match(part, /answered --change <id> --gate <g>/);
-  assert.match(part, /`@run` line/);
+  assert.doesNotMatch(part, /@run|task-left/);
   assert.match(part, /roadmap-loop\.mjs reply roadmap-owner-line --param id=<change> --param gate=<gate>/);
-  assert.match(part, /--change @run --gate task-left/);
   assert.match(part, /`stop`/);
   assert.match(part, /--test-gates \$\{user_config\.test_gates\} --test-concurrency \$\{user_config\.test_concurrency\}/);
   assert.doesNotMatch(part, /--change-sessions|--cron\b|install-task|scheduled-tasks/);
@@ -1837,8 +1828,8 @@ test('conductor AC-16 rows: stop-retro-answers names the delegated words of the 
 });
 
 // ---- helper-conductor: the board of a conducted run (D-8, D-9, task 4.5) ----
-// Invariant: in a run that records its task, the board's owner block lists each line for the owner of the run file with where to answer it (the typed session),
-// the train's line and the end's `@run` line with the task to delete; an open change nobody claimed reads that it goes on at the next tick. Every text exists in both
+// Invariant: in a conducted run, the board's owner block lists each line for the owner of the run file with where to answer it (the typed session)
+// and the train's line; an open change nobody claimed reads that it goes on in its item's session. Every text exists in both
 // languages. Layer: boardOf and `status`. Suite: roadmap-loop.
 const BLOCKS = { 'status-owner': 'owner', 'status-running': 'running', 'status-blocked': 'blocked', 'status-queue': 'queue', 'status-outside': 'outside' };
 const boardPlaced = (text, lang) => {
@@ -1854,38 +1845,33 @@ const boardPlaced = (text, lang) => {
 };
 const lineFor = (gate, over = {}) => ({ gate, questions: [], request: null, summary: null, at: minutes(-5), shown: [], pushedAt: null, ...over });
 
-test('conductor AC-7 board: an owner line, the train\'s line and the @run line sit in the owner block with where to answer, an unclaimed open change goes on at the next tick', () => {
+test('conductor AC-7 board: an owner line and the train\'s line sit in the owner block with where to answer, an unclaimed open change goes on in its own session', () => {
   const f = (lang) => ({
     ...world({ lang, lines: ['[ ] a', '[ ] b', '[ ] c'], actions: { a: ownerAct('a'), b: agentAct('b'), c: agentAct('c') } }),
-    run: run({ queue: ['a', 'b', 'c'], claims: { b: { session: 's1', at: new Date().toISOString(), heartbeat: new Date().toISOString() } }, ownerWaits: { a: lineFor('approval'), '@train': lineFor('merge'), '@run': lineFor('task-left', { questions: [TASK.id] }) } }),
+    run: run({ queue: ['a', 'b', 'c'], claims: { b: { session: 's1', at: new Date().toISOString(), heartbeat: new Date().toISOString() } }, ownerWaits: { a: lineFor('approval'), '@train': lineFor('merge') } }),
   });
   for (const lang of ['en', 'pt-BR']) {
     const here = render(lang, 'status-owner-here');
     const placed = boardPlaced(boardOf(f(lang)), lang);
     assert.deepEqual(placed.a, ['owner', `${render(lang, 'gate.approval')} · ${here}`], `${lang}: a waits for the owner and says where`);
     assert.deepEqual(placed['@train'], ['owner', `${render(lang, 'gate.merge')} · ${here}`], `${lang}: the train's line`);
-    assert.deepEqual(placed[TASK.id], ['owner', render(lang, 'gate.task-left')], `${lang}: the @run line names the task to delete`);
     assert.deepEqual(placed.b, ['running', 'Proposal'], `${lang}: a claimed change reads its stage`);
-    assert.deepEqual(placed.c, ['running', render(lang, 'running.next-tick')], `${lang}: an unclaimed open change goes on at the next tick`);
+    assert.deepEqual(placed.c, ['running', render(lang, 'running.item-session')], `${lang}: an unclaimed open change goes on in its item's session`);
   }
   assert.equal(render('en', 'status-owner-here'), 'answer in the session the run was typed in');
-  assert.equal(render('en', 'gate.task-left'), 'the run\'s scheduled task, to delete in the app');
-  assert.notEqual(render('pt-BR', 'running.next-tick'), render('en', 'running.next-tick'));
 });
 
-test('conductor AC-7 board: with no task recorded the board is the board it was, and a line of a run without its task shows nowhere else', () => {
+test('conductor AC-7 board: with no item recorded the board is the board it was, and a line of a run without its items shows nowhere else', () => {
   const lines = ['[ ] a', '[ ] c'];
   const plain = world({ lines, actions: { a: ownerAct('a'), c: agentAct('c') } });
-  const without = { ...plain, run: run({ task: null, queue: ['a', 'c'], ownerWaits: { a: lineFor('approval') } }) };
-  assert.equal(boardOf(without), boardOf(plain), 'no task: no conducted words');
+  const without = { ...plain, run: run({ items: {}, queue: ['a', 'c'], ownerWaits: { a: lineFor('approval') } }) };
+  assert.equal(boardOf(without), boardOf(plain), 'no item: no conducted words');
 });
 
 test('conductor AC-7 board: the new texts exist in both languages and keep the register of their neighbours', () => {
-  for (const key of ['roadmap-no-scheduler', 'roadmap-task-installed', 'roadmap-owner-line', 'status-owner-here', 'running.next-tick']) {
+  for (const key of ['roadmap-owner-line', 'status-owner-here']) {
     for (const lang of ['en', 'pt-BR']) assert.ok(render(lang, key, { id: 'a', gate: 'approval' }).length > 0, `${lang} ${key}`);
   }
-  assert.equal(render('en', 'roadmap-no-scheduler'), '/devkit roadmap needs the app\'s scheduled tasks, which this session does not have: nothing was started.');
-  assert.equal(render('en', 'roadmap-task-installed'), 'The run is under way: a scheduled task of this project moves each change by itself, and what needs you is asked here.');
   assert.equal(render('en', 'roadmap-owner-line', { id: 'a', gate: 'approval' }), `a waits for ${render('en', 'gate.approval')}: answer here, and the run goes on.`);
 });
 

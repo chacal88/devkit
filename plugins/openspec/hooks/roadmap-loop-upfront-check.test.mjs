@@ -14,7 +14,7 @@ import * as changeLoopModule from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { classifyLines, decideRoadmap, boardOf } from './roadmap-loop.mjs';
 import {
-  HERE, sessionAct, githubAct, blockedAct, archivedAct, FLYING, say, changesOf, rowAt, inFlight, picture, lkRun, lkStopInput, lkAgentInput, BRIEF, lkProject, LK_ENV, lkOpts, withTmp, nothingRecorded, agentOf, AT, AT2,
+  HERE, sessionAct, githubAct, blockedAct, archivedAct, FLYING, say, changesOf, rowAt, inFlight, picture, lkRun, lkStopInput, lkAgentInput, BRIEF, lkProject, LK_ENV, lkOpts, withTmp, nothingRecorded, agentOf, itemsOf, AT, AT2,
 } from './roadmap-loop-fixtures.mjs';
 import {
   remoteProject, MACHINES_AVEL, silentSsh, localSsh, avelAnswers, avelSilent, machinesWorld, startsOf, placedOn, claimOf,
@@ -45,11 +45,11 @@ test('upfront AC-14 staleWaits: of one kind of one change every wait older than 
   assert.deepEqual(loopModule.staleWaits({}, { open: [], archived: [] }), []);
 });
 
-// Class M (helper-conductor D-15): the same invariant on a conducted run (it records its task): the owner's start anyway records the changes the load holds
+// Class M (helper-conductor D-15): the same invariant on a conducted run (it holds its items): the owner's start anyway records the changes the load holds
 // (a `load` hold or a `load` queue entry) at that moment, which D-6 rule 5 reads as ready.
 test('upfront AC-9 next: start anyway records the changes held by the load now, and a change held later is held again', () => {
   const root = projectWith(roadmapText('[ ] a'));
-  putRun(root, { task: { id: 'devkit-roadmap-tick-repo-1a2b3c4d', cron: '*/5 * * * *', at: AT }, places: 1, holds: { b: { kind: 'load', at: AT, recheckAt: null, params: {} } }, queued: { c: { at: AT, why: 'place' }, e: { at: AT, why: 'load' } } });
+  putRun(root, { items: itemsOf(['b']), places: 1, holds: { b: { kind: 'load', at: AT, recheckAt: null, params: {} } }, queued: { c: { at: AT, why: 'place' }, e: { at: AT, why: 'load' } } });
   const r = doNext(root, ['--start-anyway']);
   assert.equal(r.code, 0, r.stdout);
   assert.deepEqual([...stateOf(root).anyway].sort(), ['b', 'e'], 'only what the load holds, at that moment');
@@ -60,7 +60,7 @@ test('upfront AC-9 next: start anyway records the changes held by the load now, 
   const plain = projectWith(roadmapText('[ ] a'));
   putRun(plain, { places: 1 });
   doNext(plain, ['--start-anyway']);
-  assert.deepEqual(stateOf(plain).anyway, [], 'a run that records no task records no permission');
+  assert.deepEqual(stateOf(plain).anyway, [], 'a run that is not conducted records no permission');
 });
 // ================================================================ roadmap-sessions-upfront, phase 4: the grill's triage hand-off (design D-4, AC-4)
 

@@ -106,7 +106,7 @@ again.
   `ended { why, at }` and `stopping: false` for a conducted run and returns nothing. `readConductor` keeps an end whose
   `task` is any value, without copying it, and keeps no `@run` owner line. The comment of `itemSessionOf` follows.
 - **H-9 change-loop.mjs messages, both languages.** Deleted: `roadmap-no-run`, `roadmap-no-task`,
-  `roadmap-task-id-unread`, `roadmap-no-scheduler`, `roadmap-task-installed`, `running.next-tick`, `gate.task-left`.
+  `roadmap-task-id-unread`, `roadmap-no-scheduler`, `roadmap-task-installed`, `running.next-tick`. `gate.task-left` stays (every gate id keeps its phrase, T9).
   Reworded: `roadmap-task-left` becomes "Delete the scheduled task {task} an earlier version of the run left, with one
   click in the app's scheduled tasks: this version no longer reads its firings.". `waiting-train` ends "or, in a conducted run, by the run's session.". Each pt-BR twin says the same in the
   register of its neighbours (the session is "a sessão da rodada"). The same tail goes to `deliver-check.mjs#TRAIN_WAIT` and to
@@ -181,6 +181,7 @@ invariant, its layer and its suite.
 | T6 | AC-2, AC-5 (a task alone; a task beside items; asserted for both predicates) | through `agreeOnRunFiles` of `guard.test.mjs`, `conductedOf(root)` and `isConducted(readRun(file))` give false for `{ task }` and true for `{ task, items: { a: entry } }` | `conductedOf`, `isConducted` | `guard.test.mjs` | the base (`{ task }` is conducted); M1 of 3.2 |
 | T7 | AC-5 (stop; ask; hand-off; write of `approval.md`; the log) | in an opted-in project whose run file records items and a live claim of `a` by the session, a session whose first message is the scheduler's envelope for the project's own root is judged as a plain session: its stop is allowed, its AskUserQuestion is allowed, a hand-off with another change's brief is not refused by the roadmap lock, and its write of `approval.md` follows the plain rule. `DEVKIT_HOOK_LOG` gains no line with the mode `prompt`. T7 asserts each | `guard.mjs` hooks `stop`, `ask`, `agent`, `write` | `guard.test.mjs` | the base (the ask is refused `tick-never-asks`) |
 | T8 | AC-6 (the skills of both packs, the openspec README, the agents, `docs/openspec-flow.md`, `docs/roles.md`; asserted per file) | none of those files matches `/\broadmap tick\b|devkit-roadmap-tick|### A tick|"A tick"|\ba tick's\b|\bthe tick's\b|\bnext tick\b|tick --session|conductor's tick/`. The test names no other file, so its own name and the new test names of this table are outside the scan | text | `roadmap-loop-sessions.test.mjs` | the base (many hits) |
+| T9 | AC-4 (every gate id) | every id of `GATE_IDS` has its `gate.<phrase>` message in both languages | message table | `roadmap-loop-sessions.test.mjs` | deleting `gate.task-left` |
 
 AC-4 has no new test of its own. The edited tests keep pinning the items-run replies, and its proof is P5 (3.8)
 and the `claude -p` cases (3.9). AC-7 is the grep of 3.7 together with the gates.
@@ -704,45 +705,45 @@ Line numbers are those of the plan base; the test name identifies each.
 
 ## 3. The task field, the texts, and the proof (phase 3, the evidence gate)
 
-- [ ] 3.1 AC-2, AC-5, AC-6: T5, T6 and T8, red. Add T5 and T8 to `roadmap-loop-sessions.test.mjs` and T6 to
+- [x] 3.1 AC-2, AC-5, AC-6: T5, T6 and T8, red. Add T5 and T8 to `roadmap-loop-sessions.test.mjs` and T6 to
   `guard.test.mjs`. T8 reads the files as phase 2 left them. Check:
   `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^tick-leftover-code-removal T[58]"`
   fails on T5 (the `@run` line) and on T8 only for the texts phase 3 changes (the `boarded` row of `ship-change`).
   `guard.test.mjs` with `T6` fails on `{ task }`. Save them as `proof/3-1-red.txt`, with each run its own row.
-- [ ] 3.2 AC-5: M1, one mutation on the 3.3 tree: in `run-file.mjs#isConducted`, put back `(run.task ?? null) !== null
+- [x] 3.2 AC-5: M1, one mutation on the 3.3 tree: in `run-file.mjs#isConducted`, put back `(run.task ?? null) !== null
   || ` before the items test. Run the `guard.test.mjs` `T6` command: it fails on `isConducted: a task alone`, so T6
   pins each predicate. Undo by editing the line back. Save it as `proof/3-2-m1.txt`; its row reads `pass: red under M1
   as the plan expects`. Check: after the undo the T6 command passes.
-- [ ] 3.3 AC-2: the field (H-2, H-6 phase 3, H-7 phase 3, H-8 phase 3) and the fixtures (H-3). Convert every test of
+- [x] 3.3 AC-2: the field (H-2, H-6 phase 3, H-7 phase 3, H-8 phase 3) and the fixtures (H-3). Convert every test of
   the inventory marked "kept (H-3)" or edited for the task run. Check: T5 and T6 pass, and each touched test file
   passes whole, one at a time, saved as `proof/3-3-<file stem>.txt`.
-- [ ] 3.4 AC-2: one reading remains. Check: `git grep -n -e "run\.task" -e "\.task?\.id" -e "task: TASK" -- plugins/openspec/hooks/*.mjs ':!*.test.mjs' ':!*fixtures*.mjs'`
+- [x] 3.4 AC-2: one reading remains. Check: `git grep -n -e "run\.task" -e "\.task?\.id" -e "task: TASK" -- plugins/openspec/hooks/*.mjs ':!*.test.mjs' ':!*fixtures*.mjs'`
   prints only the two `runCmd` lines of H-2, and `git grep -n "'@run'" -- plugins/openspec/hooks/*.mjs ':!*.test.mjs'`
   prints nothing. Save both as `proof/3-4-grep.txt`.
-- [ ] 3.5 AC-4: the messages and the boarded texts (H-9). Check: `git grep -n -e roadmap-no-run -e roadmap-no-task -e
-  roadmap-task-id-unread -e roadmap-no-scheduler -e roadmap-task-installed -e running.next-tick -e gate.task-left --
+- [x] 3.5 AC-4: the messages and the boarded texts (H-9). Check: `git grep -n -e roadmap-no-run -e roadmap-no-task -e
+  roadmap-task-id-unread -e roadmap-no-scheduler -e roadmap-task-installed -e running.next-tick --
   plugins` prints nothing; `delivery-train-next.test.mjs` and `flow-check.test.mjs` pass whole, one at a time
   (`proof/3-5-<file stem>.txt`).
 - [ ] 3.6 AC-6: the 3.1 sessions command passes for T8 (`proof/3-6-t8.txt`), on a tree that holds `session-per-change-doc`'s
   paragraph "A session per change." (merged from `main`); before that merge T8's hit on that paragraph is the sibling's.
-- [ ] 3.7 AC-6, AC-7: nothing of the tick is left to read. Check:
+- [x] 3.7 AC-6, AC-7: nothing of the tick is left to read. Check:
   `git grep -n -i -e "roadmap tick" -e "devkit-roadmap-tick" -e "next tick" -e "conductor's tick" -- 'plugins/openspec/*.md' 'plugins/core/*.md' docs/openspec-flow.md docs/roles.md`
   prints nothing but `ship-change`'s and `openspec/config.yaml`-free hits of a roadmap line's tick (`tick-roadmap`,
   "the roadmap tick" of the archive), each named in the proof. The grep reads no test file, so T8's name is not among
   its hits. `git diff origin/main --name-only -- docs/adr` prints nothing. Save
   both as `proof/3-7-grep.txt`.
-- [ ] 3.8 Conductor: AC-1, AC-3, AC-4, AC-5: the script proof P1 to P5 of H-13, in a scratch project under `/var/tmp/tr`.
+- [x] 3.8 Conductor: AC-1, AC-3, AC-4, AC-5: the script proof P1 to P5 of H-13, in a scratch project under `/var/tmp/tr`.
   P5's base copy comes from `git archive origin/main plugins/openspec/hooks`. Each part is its own evidence row, its
   extracted lines under `proof/p<n>.txt`, with the P5 diff whole (it names no path).
-- [ ] 3.9 Conductor: AC-4, AC-5: the `claude -p` cases A, B and C of H-13. First one short run probes the login. Then
+- [x] 3.9 Conductor: AC-4, AC-5: the `claude -p` cases A, B and C of H-13. First one short run probes the login. Then
   each case runs with `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra`, the claude binary called by its path, and
   `--plugin-dir` set to the worktree's `plugins/openspec` and `plugins/core`. Each case's tool-call list and last
   message are extracted to `proof/claude-<case>.txt`, home paths redacted. Each case is its own evidence row, in
   `evidence.md` before the first review round.
-- [ ] 3.10 `openspec validate tick-leftover-code-removal --type change --strict` passes, `python3 scripts/check.py` exits 0,
+- [x] 3.10 `openspec validate tick-leftover-code-removal --type change --strict` passes, `python3 scripts/check.py` exits 0,
   `python3 scripts/gen-catalog.py --check` exits 0 and `claude plugin validate .` passes, on the working tree. Each is
   its own evidence row.
-- [ ] 3.11 AC-7: `tick-skips-review-nits`, clause by clause, from the proposal's list: each clause's evidence row cites
+- [x] 3.11 AC-7: `tick-skips-review-nits`, clause by clause, from the proposal's list: each clause's evidence row cites
   the deleted test or code of 2.2, 2.3 or 2.8. Check: `git grep -n -e "takeOver" -e "lines.*claim: null" -- plugins/openspec/hooks/roadmap-loop.mjs`
   prints nothing (`proof/3-11-grep.txt`).
 - [ ] 3.12 Gate: `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --concurrency=3` green after the last merge of `origin/main` (AC-1 to AC-7). The run's `selected` lines and `suite:` line go under `proof/gate.txt`.
