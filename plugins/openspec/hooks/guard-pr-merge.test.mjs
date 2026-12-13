@@ -1,15 +1,17 @@
-// The release rule of `gh pr merge` in the shell hook (own-pr-auto-merge-before-assign-release, T-1 to T-30). Run by
+// The release rule of `gh pr merge` in the shell hook (own-pr-auto-merge-before-assign-release, T-1 to T-30, and the cases of review round 1). Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs`
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdirSync, readFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { noteRepo, stepCommit, baseReleases, releaseLayout, REL_FILE, REL_CONFIG } from './deliver-check-fixtures.mjs';
 import { fakeGh, git, put, commitAll } from './test-fixtures.mjs';
 import * as GUARD from './guard.mjs';
+
+fakeGitFile();
 
 const here = dirname(fileURLToPath(import.meta.url));
 const guard = join(here, 'guard.mjs');
@@ -408,4 +410,66 @@ test('own-pr-auto-merge-before-assign-release AC-2 a packs: [] note passes while
   passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'current');
   baseReleases(t.root, { 'src/b.ts': 'b\n' });
   refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.stale(), 'base moved');
+});
+
+// Invariant: the ADR half of the release is part of the assignment, read at the pull request's head. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-2 from a checkout on main a packs: [] note with an unnumbered ADR is refused as unassigned, and a step that left the ADR unnumbered as edited by hand', () => {
+  const nothing = opened({ note: NOTHING_NOTE, files: { ...releaseLayout(), 'openspec/changes/archive/.gitkeep': '' } });
+  const main = join(tmpFolder('devkit-main-'), 'main');
+  git(nothing.root, 'worktree', 'add', '-q', main, 'main');
+  refused(bash(nothing.gh, main, 'gh pr merge 7 --auto'), REASON.unassigned(sha(nothing.root)), 'packs: [] with an ADR');
+  const half = withMainCheckout();
+  stepCommit(half.root, { adr: false });
+  answer(half.gh, half.root);
+  refused(bash(half.gh, half.main, 'gh pr merge 7 --auto'), REASON.hand('docs/adr/feat.md'), 'the ADR left unnumbered');
+});
+
+// Invariant: a noted change that passes does not end the judgment of the ones after it. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-1 an assigned folder that sorts before the unassigned feat still ends in the refusal of feat', () => {
+  const t = opened({ extra: { 'openspec/changes/aaa/release.md': NOTHING_NOTE } });
+  const r = bash(t.gh, t.root, 'gh pr merge 7 --auto');
+  refused(r, REASON.unassigned(sha(t.root)), 'aaa then feat');
+  assert.doesNotMatch(r.stderr, /change aaa/);
+});
+
+// Invariant: only the noted folders the head changes since its merge base are judged. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 an unassigned note of another change on main is not judged, at the head nor after main changes it', () => {
+  // `aaa` sorts before `feat`: judging it would show in the reason.
+  const other = 'openspec/changes/aaa/release.md';
+  const note = (title) => `# Release note\n\npacks:\n- devkit-core: major\n\n## ${title}\n\n- a body\n`;
+  const t = opened({ files: { ...releaseLayout(), [other]: note('another change') } });
+  assign(t);
+  passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'another note on main');
+  baseReleases(t.root, { [other]: note('another change, reworded') });
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.stale(), 'main changed the other note');
+});
+
+// Invariant: gh is run in the folder of the command segment, which is where it reads the repository and the branch from. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-5 after cd into the change worktree the hook runs gh in that folder, not in the session folder', () => {
+  const t = withMainCheckout();
+  const wrap = tmpFolder('devkit-gh-pwd-');
+  const log = join(wrap, 'pwd.log');
+  writeFileSync(join(wrap, 'gh'), `#!/bin/bash\npwd -P >> '${log}'\nexec '${join(t.gh.bin, 'gh')}' "$@"\n`);
+  chmodSync(join(wrap, 'gh'), 0o755);
+  const gh = { env: { ...t.gh.env, PATH: `${wrap}:${t.gh.env.PATH}` } };
+  refused(bash(gh, t.main, `cd ${t.root} && gh pr merge --auto`), REASON.unassigned(sha(t.root)), 'after cd');
+  assert.equal(readFileSync(log, 'utf8'), `${realpathSync(t.root)}\n`);
+});
+
+// Invariant: each merge of a command is judged, not only the first. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-1 of two merges in one command the second, unassigned, refuses after the first, assigned, passes', () => {
+  const t = opened();
+  const before = sha(t.root);
+  stepCommit(t.root);
+  t.gh.set('pr-view', { stdout: viewOf({ headRefOid: sha(t.root) }) }, 1);
+  t.gh.set('pr-view', { stdout: viewOf({ number: 8, headRefOid: before }) }, 2);
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto && gh pr merge 8 --auto'), REASON.unassigned(before, { n: 8 }), 'the second merge');
+  assert.deepEqual(t.gh.calls().map((c) => c[2]), ['7', '8']);
+});
+
+// Invariant: the real gh runner is bounded, so a view that does not answer refuses inside the hook's own time. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-6 a pull request view that takes longer than 6 s is refused as timed out', () => {
+  const t = opened();
+  t.gh.set('pr-view', { stdout: viewOf({ headRefOid: sha(t.root) }), sleep: 7000 });
+  refused(bash(t.gh, t.root, 'gh pr merge 7 --auto'), REASON.prView('gh pr view timed out after 6 s'), 'slow view');
 });
