@@ -73,7 +73,7 @@ worktree (D-5), so the host's rule never produces that pair; the AC-1 test pins 
 consequence of the rule, not as a new case. A subfolder of the root is the root's own folder and
 passes as before (AC-6 test).
 
-**D-8 One new ADR, proposed.** ADR 0044 decision 2 says the prompt hook recognises only the tick's envelope,
+**D-8 One new ADR, proposed (accepted by the owner on 2026-12-06).** ADR 0044 decision 2 says the prompt hook recognises only the tick's envelope,
 that every other prompt passes with no output, and that it blocks only when no run file has an item ready; its
 amendment of ADR 0004 says the hook acts only on its own envelope. This change still acts only on that envelope;
 it changes what the hook does with its envelope in the wrong folder, from silence to a block. The amendment's
@@ -81,7 +81,7 @@ premise that the envelope "exists only in a project where a run installed the ta
 run, and ADR 0004's note of 2026-11-23 says every other hook "still blocks nothing outside a devkit project".
 The first review round (`adr-reviewer`, F1 and F2, both confirmed by the verifiers) found that this contradicts
 two accepted records, so the change records the rule in a new ADR,
-[tick-firing-in-another-folder](../../../../docs/adr/0051-tick-firing-in-another-folder.md), status `proposed`, which
+[tick-firing-in-another-folder](../../../../docs/adr/0051-tick-firing-in-another-folder.md), status `proposed` (accepted by the owner on 2026-12-06), which
 amends ADR 0004's note and ADR 0044 decision 2 and records the disproved premise. It carries no number: the
 delivery numbers it at the merge (ADR 0034, `devkit.release_tag`). The accepted records are not edited, and the
 owner accepts the new one. `decisions.md` lists it.
