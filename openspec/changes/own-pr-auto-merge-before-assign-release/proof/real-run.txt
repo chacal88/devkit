@@ -1,27 +1,41 @@
-$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 629 --auto --merge --match-head-commit 6cec2f9fa422bee5058192dd64987dab573cf8ab"}}' | node plugins/openspec/hooks/guard.mjs bash
-# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
-# exit 0, .569623679s
-# stderr:
+# Real hook calls on the code of 8b7425b1. The hook only judges: no merge ran.
 
-$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 629 --auto --merge --match-head-commit 6cec2f9fa422bee5058192dd64987dab573cf8ab 2>&1 | tail -5"}}' | node plugins/openspec/hooks/guard.mjs bash
-# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
-# exit 0, .637585092s
-# stderr:
+## (a) unassigned change, refused: PR 270 as it stood (real gh; scratch clone with origin/main set to the commit before its merge)
+command: gh pr merge 270 --auto --merge
+exit: 2, 1.3s
+stderr: devkit guard: gh pr merge of pull request #270 (coordination-cleanup): the release of change coordination-cleanup is unassigned at the pull request's head 540a9e6; a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 270 --disable-auto still runs.
 
-$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 999999 --auto"}}' | node plugins/openspec/hooks/guard.mjs bash
-# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
-# exit 2, .673248727s
-# stderr:
-devkit guard: gh pr merge: the guard cannot read the pull request (GraphQL: Could not resolve to a PullRequest with the number of 999999. (repository.pullRequest)). gh pr merge --disable-auto still runs.
+## (b) a further pull request of a delivered change, passes: PR 271 (real gh; scratch clone, origin/main before its merge)
+command: gh pr merge 271 --auto --merge
+exit: 0, 0.6s
+stderr: (none)
 
-$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 999999 --auto 2>&1"}}' | node plugins/openspec/hooks/guard.mjs bash
-# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
-# exit 2, .535490564s
-# stderr:
-devkit guard: gh pr merge: the guard cannot read the pull request (GraphQL: Could not resolve to a PullRequest with the number of 999999. (repository.pullRequest)). gh pr merge --disable-auto still runs.
+## (c) a tick of the delivered change board-roadmap-lines-outside-block, passes (stubbed gh, real git)
+command: gh pr merge 7 --auto --merge
+exit: 0, 0.1s
+stderr: (none)
 
-$ echo '{"cwd":"<worktree>","tool_name":"Bash","tool_input":{"command":"gh pr merge 999999 --disable-auto"}}' | node plugins/openspec/hooks/guard.mjs bash
-# HEAD 284d89a5343e18d56b19331ba674a19f04bf21a3
-# exit 0, .074540733s
-# stderr:
+## (c, counterfactual) the same call on the guard of review round 1 (9a858b92) refuses
+command: gh pr merge 7 --auto --merge
+exit: 2, 0.4s
+stderr: devkit guard: gh pr merge of pull request #7 (tick): the release of change board-roadmap-lines-outside-block is unassigned at the pull request's head 1782908; run node <scratch>/oldguard/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
 
+## (d) the train form with a redirect and a pipe, passes: PR 639 of train/130 (this worktree, real gh)
+command: gh pr merge 639 --auto --merge --match-head-commit 7467b015bd616692be619538998af76ea7314a7d 2>&1 | tail -5
+exit: 0, 0.6s
+stderr: (none)
+
+## (e) a pull request of another repository, passes (real gh)
+command: gh pr merge 1 -R cli/cli --auto
+exit: 0, 0.9s
+stderr: (none)
+
+## (f) a number with no pull request, refused
+command: gh pr merge 999999 --auto 2>&1 | tail -5
+exit: 2, 0.5s
+stderr: devkit guard: gh pr merge: the guard cannot read the pull request (GraphQL: Could not resolve to a PullRequest with the number of 999999. (repository.pullRequest)). gh pr merge --disable-auto still runs.
+
+## (g) --disable-auto passes
+command: gh pr merge 999999 --disable-auto
+exit: 0, 0.0s
+stderr: (none)
