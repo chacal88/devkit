@@ -5,3 +5,12 @@ suite: 1 files, 6 tests, 6 pass, 0 fail, 1.3s, concurrency 3
 
 roadmap-loop-sessions.test.mjs, --test-name-pattern of task 1.3, --concurrency=3, exit 0
 suite: 1 files, 2 tests, 2 pass, 0 fail, 0.4s, concurrency 3
+
+After the merge of train 142, green run with the fourth test of H-5 edited: the two touched test files, whole,
+one file at a time.
+
+roadmap-loop-sessions.test.mjs, --concurrency=3, exit 0
+suite: 1 files, 196 tests, 196 pass, 0 fail, 117.3s, concurrency 3
+
+roadmap-loop-followups.test.mjs, --concurrency=3, exit 0
+suite: 1 files, 83 tests, 83 pass, 0 fail, 52.6s, concurrency 3

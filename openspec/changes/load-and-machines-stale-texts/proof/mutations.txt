@@ -55,3 +55,11 @@ roadmap-loop-followups.test.mjs, exit 1
 suite: 1 files, 4 tests, 3 pass, 1 fail, 0.6s, concurrency 3
 roadmap-loop-sessions.test.mjs, exit 0
 suite: 1 files, 1 tests, 1 pass, 0 fail, 0.3s, concurrency 3
+
+After the merge of train 142: the conduct held line says roadmap-held again, run on the sessions test file with
+--test-name-pattern="^sessions T-45 unreadable line: conduct says the load holds" --concurrency=3, then edited back.
+
+M6
+roadmap-loop-sessions.test.mjs, exit 1
+✖ sessions T-45 unreadable line: conduct says the load holds the ready line and still names the unreadable one
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3

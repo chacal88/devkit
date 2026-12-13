@@ -1280,7 +1280,7 @@ test('sessions T-45 unreadable line: conduct says the load holds the ready line 
   addOpen(root, 'x');
   const r = conducted(conduct(root, { load: 95, openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
   assert.deepEqual(r.actions.filter((a) => a.kind === 'order' || a.kind === 'wake'), []);
-  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`, unreadLine('x')]);
+  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}`, unreadLine('x')]);
 });
 
 // Invariant (AC-5): a conduct call acts on its own roadmap's run file. Layer: `conductCmd`. Suite: this file.
