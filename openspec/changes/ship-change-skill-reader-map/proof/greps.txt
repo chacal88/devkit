@@ -1,0 +1,5 @@
+## Task 2.1: the new names are free before any edit of guard.test.mjs
+$ git grep -n "ship-change-skill-reader-map AC-2\|liveDocumentReads\|liveKeyProblems\|INLINE_ROOT_JOIN\|LIVE_DOCUMENT" -- plugins scripts
+HEAD fbf17316a2a7e26cec6dc707831906969963d744
+load 2.40
+# exit 1 (printed nothing)

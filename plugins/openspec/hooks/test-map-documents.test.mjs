@@ -1,7 +1,7 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs
 // test-map-documents: every document under docs/ that a test reads is an exact key of `files` in scripts/test-map.json listing a suite test, or an entry of EXCLUDED with its reason.
 // Invariant: no document a test reads is left without a key or a reason, so an edit of one selects the tests that read it and never no test; and no EXCLUDED entry is stale (it gained a key, is read by no test, or is read by a fast test).
-// Invariant: every suite test that reads the `ship-change` skill is listed in that skill's key, or excluded here with its reason, and no exclusion is stale.
+// Invariant: every suite test that reads the `ship-change` skill, directly or through an exported helper of a module under plugins/ or scripts/, is listed in that skill's key, or excluded here with its reason, and no exclusion is stale.
 // Layer: the data of scripts/test-map.json (its `files` and `slow` keys), read against the test files and the documents on disk. Suite: this file, in a process of its own.
 // Rules it leans on: S6 of scripts/test-suite.mjs sends a Markdown file outside plugins/ that no key covers to no test; the test-map-hub-links rule (pinned by test-suite.test.mjs) keeps slow tests out of a document key,
 // so a document that only slow tests read has no key and is listed in EXCLUDED with its reason.
@@ -111,18 +111,52 @@ function documentKeyProblems({ reads, map, excluded, suite }) {
   return { unkeyed, stale };
 }
 
-// The suite tests, other than this file, whose text reads <skill> (a path ending skills/<name>/SKILL.md), sorted. A read is the path
-// skills/<name>/SKILL.md, the parts '<name>', 'SKILL.md', or a call whose only argument is '<name>'; for ship-change, also a call
-// `shipSkill(` of the exported helper of deliver-check-archive-fixtures.mjs. Any other helper given a path built elsewhere is not seen.
-function skillReaders(root, skill, tests) {
-  const folder = skill.split('/').at(-2);
-  const name = folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const forms = [
+const escaped = (name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const callForm = (name) => new RegExp(`(?<![A-Za-z0-9_$])${escaped(name)}\\s*\\(`);
+const STATEMENT_START = /^(?=(?:export|import|const|let|var|function|async|class) )/m;
+const EXPORTED_HELPER = /^export +(?:(?:async +)?function(?: *\* *| +)([A-Za-z_$][\w$]*)|(?:const|let) +([A-Za-z_$][\w$]*) *=)/;
+
+// The forms a text reads <skill> (a path ending skills/<name>/SKILL.md) in: the path skills/<name>/SKILL.md, the parts
+// '<name>', 'SKILL.md', and a call whose only argument is '<name>'.
+function skillForms(skill) {
+  const name = escaped(skill.split('/').at(-2));
+  return [
     new RegExp(`skills/${name}/SKILL\\.md(?![A-Za-z0-9._-])`),
     new RegExp(`(['"])${name}\\1\\s*,\\s*(['"])SKILL\\.md\\2`),
     new RegExp(`[A-Za-z_$][\\w$]*\\(\\s*(['"])${name}\\1\\s*\\)`),
-    ...(folder === 'ship-change' ? [/(?<![A-Za-z0-9_$])shipSkill\s*\(/] : []),
   ];
+}
+
+// The exported helpers that read <skill>, as sorted `<module>#<name>`. A module is a .mjs file under <root>/plugins or <root>/scripts
+// that is no test; a statement of it runs from a line that starts a declaration to the next one. Invariant: an exported function or
+// constant whose statement holds a read form of the skill, or a call of a helper already found, is found, so a new one needs no edit here.
+// Out of reach: a read built at run time (a path a helper builds from a name or a root it is given), a helper that reads the skill
+// through an unexported function of its module, a re-export (`export { x } from`), and an exported constant that holds the skill's
+// text or path. A test calling its own function of a found helper's name counts as a reader, which only over-selects.
+function skillHelpers(root, skill) {
+  const isModule = (name) => name.endsWith('.mjs') && !name.endsWith('.test.mjs');
+  let others = ['plugins', 'scripts']
+    .flatMap((folder) => filesUnder(root, folder, isModule))
+    .flatMap((module) => readFileSync(join(root, module), 'utf8').split(STATEMENT_START).flatMap((text) => {
+      const match = text.match(EXPORTED_HELPER);
+      return match ? [{ module, name: match[1] ?? match[2], text }] : [];
+    }));
+  const found = [];
+  let forms = skillForms(skill);
+  while (forms.length > 0) {
+    const reading = others.filter((helper) => forms.some((form) => form.test(helper.text)));
+    found.push(...reading);
+    others = others.filter((helper) => !reading.includes(helper));
+    forms = reading.map((helper) => callForm(helper.name));
+  }
+  return found.map((helper) => `${helper.module}#${helper.name}`).sort();
+}
+
+// The suite tests, other than this file, whose text reads <skill>, sorted. A read is one of skillForms, or a call of a helper
+// that skillHelpers finds.
+function skillReaders(root, skill, tests) {
+  const names = new Set(skillHelpers(root, skill).map((helper) => helper.split('#').at(-1)));
+  const forms = [...skillForms(skill), ...[...names].map(callForm)];
   return tests
     .filter((test) => test !== THIS_FILE)
     .filter((test) => {
@@ -298,7 +332,7 @@ test('specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each r
   assert.deepEqual(skillReaders(root, skill, [...Object.keys(near), ...Object.keys(found)]), Object.keys(found).sort());
   assert.deepEqual(skillReaders(root, skill, []), [], 'no test, no reader');
 
-  // The exported helper shipSkill() of deliver-check-archive-fixtures.mjs reads the ship-change skill and no other.
+  // An exported helper shipSkill() of a module reads the ship-change skill and no other.
   const ship = 'plugins/p/skills/ship-change/SKILL.md';
   const shipCall = { [hook('s1-ship-call')]: 'const md = shipSkill();\n' };
   const shipNear = {
@@ -306,7 +340,10 @@ test('specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each r
     [hook('s3-suffix')]: 'shipSkillX();\n',
     [hook('s4-prefix')]: 'myshipSkill();\n',
   };
-  const shipRoot = makeRoot({ tests: { ...shipCall, ...shipNear } });
+  const shipModule = {
+    'plugins/openspec/hooks/x-helpers.mjs': "export const shipSkill = () => readFileSync(join(ROOT, 'skills', 'ship-change', 'SKILL.md'), 'utf8');\n",
+  };
+  const shipRoot = makeRoot({ tests: { ...shipCall, ...shipNear, ...shipModule } });
   assert.deepEqual(skillReaders(shipRoot, ship, [...Object.keys(shipNear), ...Object.keys(shipCall)]), Object.keys(shipCall));
   assert.deepEqual(skillReaders(shipRoot, skill, Object.keys(shipCall)), [], 'shipSkill() reads no other skill');
 
@@ -337,4 +374,66 @@ test('specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.tes
   for (const [path, reason] of Object.entries(EXCLUDED_READERS)) {
     assert.ok(typeof reason === 'string' && reason.length > 0, `${path} has a reason`);
   }
+});
+
+const SHIP_X = 'plugins/p/skills/ship-change/SKILL.md';
+const OTHER_X = 'plugins/p/skills/other/SKILL.md';
+const at = (name) => `plugins/p/hooks/${name}`;
+
+// The modules of the synthetic root of the two helper tests: exported and unexported readers of two skills, under and outside the scanned folders.
+const HELPER_MODULES = {
+  [at('a-fixtures.mjs')]: [
+    "import { readFileSync } from 'node:fs';",
+    "export const shipSkill = () => readFileSync(join(ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8');",
+    "export const shipRow = (step) => shipSkill().split('\\n').find((line) => line.includes(step));",
+    'export function shipLines() {',
+    "  return [shipRow('a')];",
+    '}',
+    "const hidden = () => readFileSync('skills/ship-change/SKILL.md', 'utf8');",
+    'export const viaHidden = () => hidden();',
+    "export const otherSkill = () => readFileSync('skills/other/SKILL.md', 'utf8');",
+    'export const near = () => myshipSkill();',
+    '',
+  ].join('\n'),
+  'scripts/b.mjs': "export async function shipText() {\n  return readFileSync(new URL('../plugins/openspec/skills/ship-change/SKILL.md', import.meta.url), 'utf8');\n}\n",
+  [at('c.test.mjs')]: "export const inTest = () => readFileSync('skills/ship-change/SKILL.md', 'utf8');\n",
+  'docs/d.mjs': "export const outside = () => readFileSync('skills/ship-change/SKILL.md', 'utf8');\n",
+};
+
+test('ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not', () => {
+  const root = makeRoot({ tests: HELPER_MODULES });
+  assert.deepEqual(skillHelpers(root, SHIP_X), [
+    `${at('a-fixtures.mjs')}#shipLines`,
+    `${at('a-fixtures.mjs')}#shipRow`,
+    `${at('a-fixtures.mjs')}#shipSkill`,
+    'scripts/b.mjs#shipText',
+  ]);
+  assert.deepEqual(skillHelpers(root, OTHER_X), [`${at('a-fixtures.mjs')}#otherSkill`]);
+  const testsOnly = makeRoot({ tests: { [at('e.test.mjs')]: "export const inTest = () => readFileSync('skills/ship-change/SKILL.md', 'utf8');\n" } });
+  assert.deepEqual(skillHelpers(testsOnly, SHIP_X), []);
+});
+
+test('ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not', () => {
+  const found = {
+    [at('s1-row.test.mjs')]: "shipRow('a');\n",
+    [at('s2-namespace.test.mjs')]: 'const lines = FIX.shipLines();\n',
+    [at('s3-spaced.test.mjs')]: 'await shipText ( );\n',
+  };
+  const near = {
+    [at('n1-import-only.test.mjs')]: "import { shipSkill, shipRow } from './a-fixtures.mjs';\n",
+    [at('n2-near-name.test.mjs')]: "shipRowX('a');\nmyshipRow('a');\n",
+    [at('n3-unexported.test.mjs')]: 'hidden();\nviaHidden();\n',
+    [at('n4-other-skill.test.mjs')]: 'otherSkill();\n',
+  };
+  const root = makeRoot({ tests: { ...HELPER_MODULES, ...found, ...near } });
+  const tests = [...Object.keys(near), ...Object.keys(found)];
+  assert.deepEqual(skillReaders(root, SHIP_X, tests), Object.keys(found).sort());
+  assert.deepEqual(skillReaders(root, OTHER_X, tests), [at('n4-other-skill.test.mjs')]);
+});
+
+test('ship-change-skill-reader-map AC-1 skillHelpers on the tree finds shipSkill of deliver-check-archive-fixtures.mjs', () => {
+  const helpers = skillHelpers(REPO_ROOT, SHIP);
+  assert.ok(helpers.includes('plugins/openspec/hooks/deliver-check-archive-fixtures.mjs#shipSkill'), `found: ${helpers.join(', ')}`);
+  const readers = skillReaders(REPO_ROOT, SHIP, suiteFiles(REPO_ROOT));
+  assert.ok(readers.includes('plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs'), 'a test that reads the skill only through the helper is a reader');
 });
