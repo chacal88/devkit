@@ -41,7 +41,7 @@ for `docs/conventions.md` that an earlier retro approved but never applied, and 
 - `docs/openspec-flow.md`: the sentence that says where a change's own citations are read names the wrapped
   citation's other line and the unreadable file.
 - `plugins/openspec/hooks/deliver-check-merge-mode.test.mjs`: the T10 assertion that cannot fail is dropped.
-- Tests: 16 new tests, and one test that pinned the old limit replaced by a new one, in five existing test files (`tasks.md`, Test table). No new test file,
+- Tests: new tests, and one test that pinned the old limit replaced by a new one, in five existing test files (`tasks.md`, Test table). No new test file,
   so `scripts/test-map.json` is not edited. `scripts/git-fake.mjs` is not edited: the fake already takes `-U1`,
   a `-c` value and `ls-tree -z <rev> -- <path>`. A differential test pins the parity of the two new forms.
 - Spec delta on `change-delivery`, four requirements MODIFIED, every scenario kept (`specs/change-delivery/spec.md`).

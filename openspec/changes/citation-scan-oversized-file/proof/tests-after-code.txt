@@ -21,3 +21,11 @@ Command: node scripts/test-suite.mjs <the five test files of task 1.3> (TMPDIR=/
 
 suite: 5 files, 442 tests, 442 pass, 0 fail, 182.7s, concurrency 3
 exit=0
+
+After the review round 1 fixes (deliver-check.mjs with diffEnv, tests T18 to T21):
+✔ citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read (1101.236833ms)
+✔ citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused (77.397708ms)
+✔ citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused (80.126833ms)
+✔ citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch's hunks is not touched (509.072083ms)
+suite: 5 files, 446 tests, 446 pass, 0 fail, 199.5s, concurrency 3
+exit=0

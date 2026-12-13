@@ -39,6 +39,10 @@ code of the plan base; that run records the measured result.
 | T15 | `deliver-check-merge-mode.test.mjs` | `citation-scan-oversized-file AC-9 a noted change whose pull request head is not in local history keeps stop-merge-setup` | fake | AC-9, the test | green |
 | T16 | `git-fake.test.mjs` | `citation-scan-oversized-file F-1 reads: diff -U1 with diff.interHunkContext pinned, and ls-tree -z of one path, answer as git does` | both (differential) | the fake's parity for the two new forms (H-2) | green |
 | T17 | `release-note.test.mjs` | `citation-scan-oversized-file AC-7 citation: with diff.suppressBlankEmpty set, a blank context line still separates ADR from a bracket` | real | AC-7, a blank context line git prints with no leading space | added after task 1.4; its red is mutation M7 |
+| T18 | `release-note.test.mjs` | `citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read` | real | AC-6, review round 1 | added by the fix; its red is mutation M8 |
+| T19 | `deliver-check-own-files.test.mjs` | `citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch's hunks is not touched` | real | AC-5, review round 1 | added by the fix; its red is mutation M8 |
+| T20 | `release-note.test.mjs` | `citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused` | fake | AC-6, every hunk of a file is read | green; its red is mutation M9 |
+| T21 | `release-note.test.mjs` | `citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused` | fake | AC-6, the marker is not a line | green; its red is mutation M10 |
 
 Existing tests the change edits: `rewrite-citations-wrapped-adr review-1 AC-4 limit: a wrapped citation of which
 the branch adds one line is read only for the change's own ADR` (`release-note.test.mjs`) is removed, since it
@@ -84,7 +88,8 @@ The criteria and their variants:
 
 - H-1 The code: `plugins/openspec/hooks/deliver-check.mjs` only.
   - Two module constants beside `citationsOf`, with a comment that cites `docs/conventions.md`:
-    `DIFF_SETTINGS`, the global options `-c color.diff=false -c diff.interHunkContext=0`, and `DIFF_PLAIN`,
+    `DIFF_SETTINGS`, the global options `-c color.diff=false -c diff.interHunkContext=0`, `diffEnv()`, the
+    environment without `GIT_DIFF_OPTS` (added by review round 1: it overrides `-U<n>`), and `DIFF_PLAIN`,
     the diff flags `--no-ext-diff --no-textconv`. These two constants are the one definition both readers use.
   - `citationsOf`:
     - Its local `diff` helper becomes a helper of any subcommand. It runs `git -C <root> --literal-pathspecs
@@ -202,6 +207,9 @@ The criteria and their variants:
   - M6, in `contentTouched` only: `...DIFF_SETTINGS,` is removed from the two `-U0` reads. Red: T12 (its colour
     label) and T14 in `deliver-check-own-files.test.mjs`.
   - M7, in `hunksOf`: an empty line is no longer read as a context line. Red: T17 in `release-note.test.mjs`.
+  - M8, in `diffEnv`: the `delete` of `GIT_DIFF_OPTS` is removed. Red: T18 and T19.
+  - M9, in `hunksOf`: only the first hunk is returned. Red: T20.
+  - M10, in `hunksOf`: every line but a removed one is read. Red: T21.
   - Not separately provable: the `-c diff.interHunkContext=0` of `citationsOf`. With context lines kept, a joined
     hunk holds the real lines between its parts, so T8 is green with or without the pin. T8 is red at the plan
     base, where `addedLinesOf` dropped those lines. The pin stays because both readers share `DIFF_SETTINGS`.
@@ -216,7 +224,7 @@ The criteria and their variants:
     | --- | --- | --- | --- |
     | `citationsOf`, `hunksOf`, the constants (1.4) | 2 | Core | MEDIUM |
     | `contentTouched` flags (1.4) | 0.5 | Core | LOW |
-    | the 16 new tests, the replaced test and the dropped assertion (1.2) | 3 | Testing | MEDIUM |
+    | the new tests, the replaced test and the dropped assertion (1.2) | 3 | Testing | MEDIUM |
     | `docs/conventions.md`, `docs/openspec-flow.md` (1.5) | 0.5 | Documentation | LOW |
     | red, green, real-git and mutation runs (1.3, 1.6, 1.8, 1.9) | 1.5 | Testing | MEDIUM |
     | gates (1.10 to 1.12) | 0.5 | Testing | LOW |

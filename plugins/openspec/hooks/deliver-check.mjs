@@ -227,8 +227,8 @@ export function changeRoot(dir) {
 
 // ---------------------------------------------------------------- git facts and staleness
 
-function git(root, args) {
-  return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+function git(root, args, env) {
+  return execGit(['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
 }
 
 function gitOk(root, args) {
@@ -533,8 +533,8 @@ export function contentTouched(root, merge, path) {
     }
     if (git(root, ['rev-parse', `${merge}:${path}`]).trim() !== git(root, ['rev-parse', `${auto}:${path}`]).trim()) return true;
     const mergeBase = git(root, ['merge-base', first, second]).split('\n')[0].trim();
-    const branchDiff = git(root, [...DIFF_SETTINGS, 'diff', '-U0', ...DIFF_PLAIN, '--no-renames', mergeBase, first, '--', path]);
-    const mergeDiff = git(root, [...DIFF_SETTINGS, 'diff', '-U0', ...DIFF_PLAIN, '--no-renames', first, merge, '--', path]);
+    const branchDiff = git(root, [...DIFF_SETTINGS, 'diff', '-U0', ...DIFF_PLAIN, '--no-renames', mergeBase, first, '--', path], diffEnv());
+    const mergeDiff = git(root, [...DIFF_SETTINGS, 'diff', '-U0', ...DIFF_PLAIN, '--no-renames', first, merge, '--', path], diffEnv());
     if (/^-\t-\t/m.test(git(root, ['diff', '--numstat', '--no-renames', mergeBase, first, '--', path]) + git(root, ['diff', '--numstat', '--no-renames', first, merge, '--', path]))) return true;
     const moved = git(root, ['diff', '--find-renames', '--name-status', first, merge]).split('\n').map((line) => line.split('\t'));
     if (moved.some(([status, from, to]) => status.startsWith('R') && (from === path || to === path))) return true;
@@ -2951,9 +2951,15 @@ export function stepRecord(root, { head, tip, id }) {
 }
 
 // How a diff read as data is run (docs/conventions.md): DIFF_SETTINGS, the global options, turn colour and the inter-hunk context off
-// whatever the config says, and DIFF_PLAIN, the diff flags, run no external diff and no textconv. Read by citationsOf and contentTouched.
+// whatever the config says, DIFF_PLAIN, the diff flags, run no external diff and no textconv, and diffEnv() is the environment without
+// GIT_DIFF_OPTS, which overrides `-U<n>`. Read by citationsOf and contentTouched.
 const DIFF_SETTINGS = ['-c', 'color.diff=false', '-c', 'diff.interHunkContext=0'];
 const DIFF_PLAIN = ['--no-ext-diff', '--no-textconv'];
+const diffEnv = () => {
+  const env = { ...process.env };
+  delete env.GIT_DIFF_OPTS;
+  return env;
+};
 
 // The hunks of a patch, one { text, added } each: `text` is the hunk's new side, its context and added lines without their first character,
 // joined by line breaks, and `added` the [start, end) spans of the added lines in `text`. Only lines inside a hunk are read, so the `+++`
@@ -2987,7 +2993,7 @@ function hunksOf(patch) {
 // and a git command that fails, are thrown as a ReleaseError.
 function citationsOf(root, reader, { mergeBase, head, tip, own, noteText = '' }) {
   const read = (sub, args) => {
-    const r = spawnGit(['-C', root, '--literal-pathspecs', ...DIFF_SETTINGS, sub, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    const r = spawnGit(['-C', root, '--literal-pathspecs', ...DIFF_SETTINGS, sub, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env: diffEnv() });
     if (!r.error && r.status === 0) return r.stdout;
     const line = String(r.stderr ?? '').split('\n').find(Boolean);
     const why = r.error ? `git ${sub} failed: ${r.error.code ?? r.error.message}` : `git ${sub} exited ${r.status}${line ? `: ${line}` : ''}`;

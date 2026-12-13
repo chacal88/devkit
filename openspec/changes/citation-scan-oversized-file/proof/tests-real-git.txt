@@ -3,3 +3,7 @@ Command: DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs <the five test files 
 
 suite: 5 files, 442 tests, 442 pass, 0 fail, 359.6s, concurrency 3
 exit=0
+
+After the review round 1 fixes:
+suite: 5 files, 446 tests, 446 pass, 0 fail, 285.6s, concurrency 3
+exit=0

@@ -659,3 +659,21 @@ test('citation-scan-oversized-file AC-5 contentTouched: with diff.interHunkConte
   git(root, 'config', 'diff.interHunkContext', '10');
   assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), false);
 });
+
+// Invariant: a context width set in the environment never widens the branch's lines over a line only the base changed; layer:
+// contentTouched; suite: this file. Real git: the fake refuses the variable.
+test('citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch\'s hunks is not touched', (t) => {
+  realGit(t);
+  const { root, merged } = mergedRepo({
+    files: { 'src/a.ts': ownLines() },
+    branch: { 'src/a.ts': ownLines('branch 1', 'branch 12') },
+    main: { 'src/a.ts': ownLines().replace('line 6\n', 'main 6\n') },
+  });
+  const before = process.env.GIT_DIFF_OPTS;
+  t.after(() => {
+    if (before === undefined) delete process.env.GIT_DIFF_OPTS;
+    else process.env.GIT_DIFF_OPTS = before;
+  });
+  process.env.GIT_DIFF_OPTS = '-u10';
+  assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), false);
+});

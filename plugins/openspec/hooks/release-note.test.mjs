@@ -1763,3 +1763,30 @@ test('citation-scan-oversized-file AC-7 citation: with diff.suppressBlankEmpty s
   git(root, 'config', 'diff.suppressBlankEmpty', 'true');
   assignsLeaving(root, written);
 });
+
+// Invariant: a context width set in the environment never takes the context line a wrapped citation is read with; layer: releaseState,
+// read in this process so it inherits the variable; suite: this file. Real git: the fake refuses the variable.
+test('citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read', (t) => {
+  realGit(t);
+  const root = rewritten('Keep.\n[other].\n', 'Amends ADR\n[other].\n');
+  const before = process.env.GIT_DIFF_OPTS;
+  t.after(() => {
+    if (before === undefined) delete process.env.GIT_DIFF_OPTS;
+    else process.env.GIT_DIFF_OPTS = before;
+  });
+  process.env.GIT_DIFF_OPTS = '-u0';
+  const s = stateOf(root);
+  assert.deepEqual(s.citations?.unlanded, ['other'], s.error);
+});
+
+// Invariant: every hunk of a changed file is read, not only its first; layer: the step release-merge.mjs --assign over the added lines;
+// suite: this file. Four unchanged lines part the two added lines, so they are two hunks.
+test('citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused', () => {
+  refusesOther(rewritten('a\nb\nc\nd\ne\nf\n', 'A\nb\nc\nd\ne\nAmends ADR [other].\n'));
+});
+
+// Invariant: the marker git prints for a missing final newline is no line of the hunk's text, so it parts no wrapped citation; layer:
+// the step release-merge.mjs --assign over the added lines; suite: this file.
+test('citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused', () => {
+  refusesOther(rewritten('Amends ADR\nTBD.', 'Amends ADR\n[other].\n'));
+});

@@ -18,7 +18,7 @@ packs:
   read as not touched.
 - Repository: `docs/conventions.md` states two rules: a hook that reads `git diff` output as data passes those
   flags and treats a failing `git` as an error, and a plan of a blocking check lists no way to pass it unread as
-  an accepted limit. `docs/openspec-flow.md` says where a change's own citations are read. There are 16 new
+  an accepted limit. `docs/openspec-flow.md` says where a change's own citations are read. There are new
   tests, and the test of the old wrapped-citation limit is replaced, in `release-note.test.mjs`, `release-merge.test.mjs`,
   `deliver-check-own-files.test.mjs`, `deliver-check-merge-mode.test.mjs` and `git-fake.test.mjs`, and a T10
   assertion that could not fail is dropped.
