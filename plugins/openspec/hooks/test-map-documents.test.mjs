@@ -302,7 +302,7 @@ test('specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each r
   const ship = 'plugins/p/skills/ship-change/SKILL.md';
   const shipCall = { [hook('s1-ship-call')]: 'const md = shipSkill();\n' };
   const shipNear = {
-    [hook('s2-import-only')]: "import { shipSkill } from './deliver-check-archive-fixtures.mjs';\n",
+    [hook('s2-import-only')]: "import { shipSkill } from './helpers.mjs';\n",
     [hook('s3-suffix')]: 'shipSkillX();\n',
     [hook('s4-prefix')]: 'myshipSkill();\n',
   };
