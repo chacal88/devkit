@@ -66,7 +66,7 @@ export const lkRun = (places = 2) => lkTranscript([lkTyped('roadmap'), lkSkillBo
 export const MARKER = '0123456789abcdef';
 export const ITEM = (over = {}) => ({ session: 'local_a', marker: MARKER, at: '2026-12-06T11:55:00.000Z', refused: null, lost: null, ...over });
 export const itemsOf = (ids) => Object.fromEntries(ids.map((id) => [id, ITEM({ session: `local_${id}` })]));
-export const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default' } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS]);
+export const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default', openspec } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS], { openspec });
 // The claim of `id` for `session`, taken as an item's session takes it: an order for the item (and the item, when the run records none), then `item-turn`
 // with the marker the run records for it.
 export function claimFor(root, id, session) {

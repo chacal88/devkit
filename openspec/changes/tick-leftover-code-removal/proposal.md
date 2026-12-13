@@ -185,9 +185,9 @@ None.
   the delegated gate. The delegated gate is replaced, because its hand-off rules were the tick's: it now states what a
   run of item sessions does, which is also what the base branch does, and one `SHALL` of the old text ("its item
   SHALL never be claimed") has no successor, because the item's session does claim it.
-  No accepted ADR states that rule, and `main` already claims the item: `holdReady` answers true for a `delegated`
-  hold (`plugins/openspec/hooks/run-file.mjs:408` on `main`), so `item-turn` takes the claim
-  (`plugins/openspec/hooks/roadmap-loop.mjs:1795` on `main`).
+  No accepted ADR states that rule, and `main` already claims the item: `holdReady` of
+  `plugins/openspec/hooks/run-file.mjs` answers true for a `delegated` hold, so `itemTurnCmd` of
+  `plugins/openspec/hooks/roadmap-loop.mjs` takes the claim.
 - "The drive" passes `--lang <l>`, the language of the run's settings.
 
 ## Decisions

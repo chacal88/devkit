@@ -1,0 +1,45 @@
+Real CLI runs of roadmap-loop.mjs (conduct, item-turn) on scratch projects, at 654d7373; no failure injected and no test file run.
+Line x is unreadable through its .openspec.yaml holding 'x-devkit-flow: nope'. --load-limit 100000; order and claim times are set in the past in the run file, not waited for.
+Extracted lines only: actions are [kind, change] without rename actions; scratch paths are shortened.
+
+AC-1 order 31 minutes old, unclaimed
+  orders {"a":{"at":"2026-12-13T19:26:50.496Z","session":"local_a","claimedAt":null}} wakes {} claims {}
+  actions [["order","a"]] lines [] exit 0
+  orders {"a":{"at":"2026-12-13T19:57:50.574Z","session":"local_a","claimedAt":null}} wakes {} claims {}
+ second call
+  actions [] lines [] exit 0
+AC-1 order 29 minutes old, unclaimed
+  orders {"a":{"at":"2026-12-13T19:28:51.058Z","session":"local_a","claimedAt":null}} wakes {} claims {}
+  actions [] lines [] exit 0
+  orders {"a":{"at":"2026-12-13T19:28:51.058Z","session":"local_a","claimedAt":null}} wakes {} claims {}
+ second call
+  actions [] lines [] exit 0
+AC-2 open x unreadable, unclaimed order 0 minutes old, one place, a next
+  actions [["order","a"]] lines ["x stopped: the change cannot be read (x's .openspec.yaml has x-devkit-flow \"nope\", not a flow version (a whole number from 1)). The changes after it wait."] exit 0
+  orders {"x":{"at":"2026-12-13T19:57:51.688Z","session":"local_x","claimedAt":null},"a":{"at":"2026-12-13T19:57:51.746Z","session":"local_a","claimedAt":null}} wakes {} claims {}
+AC-2 open x unreadable, unclaimed order 40 minutes old, one place, a next
+  actions [["order","a"]] lines ["x stopped: the change cannot be read (x's .openspec.yaml has x-devkit-flow \"nope\", not a flow version (a whole number from 1)). The changes after it wait."] exit 0
+  orders {"x":{"at":"2026-12-13T19:17:52.208Z","session":"local_x","claimedAt":null},"a":{"at":"2026-12-13T19:57:52.266Z","session":"local_a","claimedAt":null}} wakes {} claims {}
+AC-2 wake: open x unreadable, claimed order, wake due
+  actions [] lines ["x stopped: the change cannot be read (x's .openspec.yaml has x-devkit-flow \"nope\", not a flow version (a whole number from 1)). The changes after it wait."] exit 0
+  orders {"x":{"at":"2026-12-13T19:07:52.679Z","session":"local_x","claimedAt":"2026-12-13T19:17:52.703Z"}} wakes {} claims {}
+AC-3 item-turn of the unreadable open x
+devkit-roadmap: 1
+{
+  "wait": "unreadable",
+  "reply": "x stopped: the change cannot be read (x's .openspec.yaml has x-devkit-flow \"nope\", not a flow version (a whole number from 1)). The changes after it wait."
+}
+exit 0
+  run file unchanged
+CONTROL readable x (no x-devkit-flow line): the same wake and item-turn setups
+control wake
+  actions [["wake","x"]] lines [] exit 0
+control item-turn
+devkit-roadmap: 1
+{
+  "claim": {
+    "change": "x",
+    "root": "<scratch>/ctl-turn"
+  }
+}
+  orders {"x":{"at":"2026-12-13T19:56:54.094Z","session":"local_x","claimedAt":"2026-12-13T19:57:54.171Z"}} wakes {} claims {"x":{"session":"local_x","at":"2026-12-13T19:57:54.171Z","heartbeat":"2026-12-13T19:57:54.171Z"}}

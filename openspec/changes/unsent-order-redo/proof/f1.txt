@@ -1,0 +1,23 @@
+F1 of review round 1: a line that cannot be read, holding an unclaimed order, took a place.
+command: env TMPDIR=/var/tmp/uo node --test --test-concurrency=3 [--test-name-pattern=...] plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+
+Red, before the fix (name pattern ^sessions T-45 ):
+✖ sessions T-45 unreadable line: an unreadable line that holds an unclaimed order takes no place, at 0 and 40 minutes
+ℹ tests 13
+ℹ pass 12
+ℹ fail 1
+    actual: [],
+    expected: [ 'a' ],
+exit=1
+
+Green, the whole file, after the fix:
+ℹ tests 195
+ℹ pass 195
+ℹ fail 0
+exit=0
+
+Mutation (the readError condition taken out of the pending count, then put back):
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+exit=1
