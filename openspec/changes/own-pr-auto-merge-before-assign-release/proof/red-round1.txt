@@ -90,3 +90,21 @@ suite: 1 files, 67 tests, 52 pass, 15 fail, 17.4s, concurrency 3
 ✖ own-pr-auto-merge-before-assign-release AC-5 releaseMergeProblem passes --repo o/r and the selector to gh pr view in the segment folder, and no --repo word without one (19.84035ms)
 suite: 1 files, 67 tests, 50 pass, 17 fail, 17.2s, concurrency 3
 # exit 1
+
+# task 2.2b: owner and name only, host not compared
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs
+# HEAD d2e768906fb335eeb60fe2509074672b0a64ebde (tests of 2.2b uncommitted, guard.mjs unchanged)
+✖ own-pr-auto-merge-before-assign-release AC-4 a clone whose remote is an SSH alias judges its own pull request (96.081312ms)
+  AssertionError [ERR_ASSERTION]: alias: 
+    actual: 0,
+    expected: 2,
+✖ own-pr-auto-merge-before-assign-release AC-4 a clone whose remote is ssh.github.com on port 443 judges its own pull request (93.091446ms)
+  AssertionError [ERR_ASSERTION]: port 443: 
+    actual: 0,
+    expected: 2,
+✖ own-pr-auto-merge-before-assign-release AC-4 a URL of the same owner and name on another host is judged (93.136646ms)
+  AssertionError [ERR_ASSERTION]: other host: 
+    actual: 0,
+    expected: 2,
+suite: 1 files, 71 tests, 68 pass, 3 fail, 18.6s, concurrency 3
+# exit 1

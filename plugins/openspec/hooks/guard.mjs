@@ -1302,10 +1302,11 @@ function releaseFileOf(root) {
   try { return releaseTagSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))).file; } catch { return null; }
 }
 
-// A pull request's URL, and a remote's in the forms that name a repository (`git@`, `ssh://`, `https://`, `.git` cut): host, owner, name.
-const PULL_URL = /^https:\/\/([^/]+)\/([^/]+)\/([^/]+)\/pull\/\d+$/;
-const REMOTE_URL = /^(?:git@([^/:]+):|(?:ssh|https):\/\/(?:[^/@]*@)?([^/:]+)(?::\d+)?\/)([^/]+)\/([^/]+?)(?:\.git)?$/;
-const repositoryOf = (match) => match.slice(1).filter(Boolean).join('/').toLowerCase();
+// A pull request's URL, and a remote's in the forms that name a repository (`git@`, `ssh://`, `https://`, `.git` cut). Only the owner and
+// the name are read: an SSH alias or `ssh.github.com` names the same repository.
+const PULL_URL = /^https:\/\/[^/]+\/([^/]+)\/([^/]+)\/pull\/\d+$/;
+const REMOTE_URL = /^(?:git@[^:]+:|(?:ssh|https):\/\/[^/]+\/)([^/]+)\/([^/]+?)(?:\.git)?$/;
+const repositoryOf = (match) => match.slice(1).join('/').toLowerCase();
 
 // Whether `url` names a repository that no remote of the clone names. A URL that cannot be read, and a clone with no remote that names a repository, are not.
 function namesAnotherRepository(root, url) {

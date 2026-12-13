@@ -556,7 +556,7 @@ test('own-pr-auto-merge-before-assign-release AC-4 a clone whose only remote is 
   judged(t, 'no repository remote');
 });
 
-// Invariant: each remote form names a repository by host, owner and name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+// Invariant: each remote form names a repository by owner and name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
 for (const [form, remote] of Object.entries({
   'git@': 'git@github.com:acme/widgets',
   'ssh://': 'ssh://git@github.com/acme/widgets',
@@ -575,7 +575,7 @@ test('own-pr-auto-merge-before-assign-release AC-4 a remote ending in .git names
   judged(cloneOf(`${OWN}.git`, urlOf('acme/widgets')), '.git cut');
 });
 
-// Invariant: credentials written in a remote are no part of the host. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+// Invariant: credentials written in a remote are no part of the owner or name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
 test('own-pr-auto-merge-before-assign-release AC-4 an https remote with a user before the host still names its repository', () => {
   const t = cloneOf('https://someone@github.com/acme/widgets.git', urlOf('other/repo'));
   leftAlone(t, 'other repository');
@@ -583,15 +583,35 @@ test('own-pr-auto-merge-before-assign-release AC-4 an https remote with a user b
   judged(t, 'own repository');
 });
 
-// Invariant: a port is no part of the host. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+// Invariant: a port is no part of the owner or name. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
 test('own-pr-auto-merge-before-assign-release AC-4 an ssh remote with a port still names its repository', () => {
   leftAlone(cloneOf('ssh://git@github.com:22/acme/widgets.git', urlOf('other/repo')), 'other repository');
 });
 
-// Invariant: a repository differs by its host, by its owner or by its name alone. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
-test('own-pr-auto-merge-before-assign-release AC-4 a URL differing only in the host, only in the owner or only in the name is left alone', () => {
-  for (const url of ['https://git.example.com/acme/widgets/pull/7', urlOf('other/widgets'), urlOf('acme/gadgets')]) leftAlone(cloneOf(OWN, url), url);
+// Invariant: the host is not compared, so an SSH alias names the same repository. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a clone whose remote is an SSH alias judges its own pull request', () => {
+  const t = cloneOf('git@github-work:acme/widgets', urlOf('acme/widgets'));
+  judged(t, 'alias');
+  answer(t.gh, t.root, { url: urlOf('other/repo') });
+  leftAlone(t, 'the alias names a repository');
 });
+
+// Invariant: the host is not compared, so ssh.github.com on port 443 names the same repository. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a clone whose remote is ssh.github.com on port 443 judges its own pull request', () => {
+  judged(cloneOf('ssh://git@ssh.github.com:443/acme/widgets.git', urlOf('acme/widgets')), 'port 443');
+});
+
+// Invariant: a same-named repository on another host is judged. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+test('own-pr-auto-merge-before-assign-release AC-4 a URL of the same owner and name on another host is judged', () => {
+  judged(cloneOf(OWN, 'https://git.example.com/acme/widgets/pull/7'), 'other host');
+});
+
+// Invariant: a repository differs by its owner or by its name alone. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
+for (const [part, repository] of Object.entries({ owner: 'other/widgets', name: 'acme/gadgets' })) {
+  test(`own-pr-auto-merge-before-assign-release AC-4 a URL differing only in the ${part} is left alone`, () => {
+    leftAlone(cloneOf(OWN, urlOf(repository)), part);
+  });
+}
 
 // Invariant: any remote of the clone may name the repository. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
 test('own-pr-auto-merge-before-assign-release AC-4 a fork clone judges the pull request its second remote names', () => {
