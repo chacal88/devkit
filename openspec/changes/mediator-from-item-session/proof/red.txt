@@ -1,0 +1,11 @@
+$ env TMPDIR=/var/tmp/mfis node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^mediator-from-item-session AC-1" --concurrency=3
+✖ mediator-from-item-session AC-1 skill item part: the claim bullet runs the overlap check of A tick step 2 and hands the overlap mediator for its claimed change (3.299737ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ mediator-from-item-session AC-1 skill item part: the claim bullet runs the overlap check of A tick step 2 and hands the overlap mediator for its claimed change (3.299737ms)
+  AssertionError [ERR_ASSERTION]: The overlap check of "A tick" step 2 runs in this session too: it hands `devkit-openspec:overlap-mediator` for its claimed change, one group at a time, as that step says.
+FAIL 0.2s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+exit 1

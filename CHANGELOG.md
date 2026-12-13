@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.78.5 — The overlap mediator is named as reachable from an item's session
+
+- **devkit-openspec** 0.72.5: the devkit skill's part "An item's session" now says that the overlap check of
+  "A tick" step 2 runs in an item's session too and hands the read-only `overlap-mediator` agent for
+  its claimed change, as the hand-off lock already allowed. The agent's description, its README and
+  catalog rows, its entry in `docs/roles.md` and the `roadmap-conductor` spec name a driver's session
+  (a tick's or an item's) in place of the tick's session alone. No behaviour, message or tool changes.
+
 ## 0.78.4 — A delivery hand-off no longer lets a pull request be called ready too early
 
 - **devkit-openspec** 0.72.4: the brief that opens or updates a change's pull request now says the change is

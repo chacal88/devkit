@@ -148,9 +148,9 @@ In `docs/coordination-design.md` this role is the team's `tech-lead` for a new p
 ## overlap-mediator
 
 - Does: Reads one overlap group of a roadmap run and proposes the landing order, the shared helper's owner and what moved.
-- Delivers: The overlap map, the landing order, the shared helper and what moved, with the outcome line, as text handed back to the tick's session, which records the map through `overlap-record`.
+- Delivers: The overlap map, the landing order, the shared helper and what moved, with the outcome line, as text handed back to the driver's session that started it (a tick's or an item's), which records the map through `overlap-record`.
 - Never: Edits any file, runs a command, or writes or suggests a plan approval, a retro answer or an order as decided.
-- Stages: none: a tick's session starts it outside the stages, one per overlapping group.
+- Stages: none: a driver's session (a tick's or an item's) starts it outside the stages, one per overlapping group.
 - Played today by: The agent `devkit-openspec:overlap-mediator`.
 
 ## openspec-validator
