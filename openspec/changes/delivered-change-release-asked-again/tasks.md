@@ -234,7 +234,7 @@ written `…` here; each of these new names is among the expected hits of the ch
   return is removed: every test red in 1.3 turns red again. Undo each mutation by editing the line back,
   never with a git restore. Check: the file holds both runs and the run after the undo, all green. (AC-1)
 - [x] 1.6 Conductor: `python3 scripts/check.py` exits 0. (AC-1)
-- [ ] 1.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-1)
+- [x] 1.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-1)
 
 ## 2. Not ready until an end, the rows' ids and the criteria file (AC-2, AC-3, AC-4, AC-5)
 
@@ -311,7 +311,7 @@ written `…` here; each of these new names is among the expected hits of the ch
   test turn red. Save the extracted lines to `proof/mutation-ac4.txt`. Check: the file holds both red runs
   and the green run after the undo. (AC-4)
 - [x] 2.12 Conductor: `python3 scripts/check.py` exits 0. (AC-2, AC-3, AC-4, AC-5)
-- [ ] 2.19 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-2, AC-3, AC-4, AC-5)
+- [x] 2.19 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-2, AC-3, AC-4, AC-5)
 
 ## 3. review.md carries its stage header (AC-6)
 
@@ -353,7 +353,7 @@ written `…` here; each of these new names is among the expected hits of the ch
   the sentence that "appends one section to `review.md`" names `review-round.mjs review-md` and the header.
   Check: the skill-text test of 3.1 reads these words, at the gate. (AC-6)
 - [x] 3.6 Conductor: `python3 scripts/check.py` exits 0. (AC-6)
-- [ ] 3.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-6)
+- [x] 3.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-6)
 
 ## 4. Who approved decides who accepted (AC-7)
 
@@ -433,7 +433,7 @@ written `…` here; each of these new names is among the expected hits of the ch
   `standing answer` turn red. Save the extracted lines to `proof/mutation-ac7.txt`. Check: the file holds
   both red runs and the green run after the undo. (AC-7)
 - [x] 4.7 Conductor: `python3 scripts/check.py` exits 0. (AC-7)
-- [ ] 4.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-7)
+- [x] 4.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --direct --concurrency=3` (AC-7)
 
 ## 5. Real runs, the base merge and the evidence gate (AC-1 to AC-7)
 
@@ -446,7 +446,7 @@ after the cause is fixed. Each record goes to `proof/real-runs.md` with the repl
 recorded calls and bodies, redacted of paths, logins and hosts, before the evidence commit and before the
 first review round.
 
-- [ ] 5.1 Conductor: AC-1 on real git:
+- [x] 5.1 Conductor: AC-1 on real git:
   `env TMPDIR=/var/tmp/dl DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-update-step.test.mjs plugins/openspec/hooks/deliver-check-merge-mode.test.mjs plugins/openspec/hooks/delivery-row-release.test.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs`
   exits 0. Save the extracted lines to `proof/real-git-ac1.txt`. (AC-1)
 - [x] 5.2 Conductor: real runs of the commit agent and of the session for the briefs and rows. Each reply
