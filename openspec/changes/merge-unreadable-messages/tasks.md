@@ -62,16 +62,16 @@ line or test this plan names (sibling changes in flight edit other tests of `roa
 `proposal.md` and `tasks.md` to the new path and lines (CLAUDE.md, the base-merge rules; `openspec/config.yaml`,
 Base renames), and tasks 1.1 to 1.3 are checked again on the merged text.
 
-**H-2 The production edits.** Lines at the plan base.
+**H-2 The production edits.** Lines at `origin/main` `f40d5f4c` (train 130, merged before the gate).
 
 - `plugins/openspec/hooks/change-loop.mjs`: remove line 316 (`'line.unreadable': '{id} cannot be read here
-  ({error}): it stays blocked until it can be read',` in `MESSAGES.en`) and line 658 (its `MESSAGES['pt-BR']`
+  ({error}): it stays blocked until it can be read',` in `MESSAGES.en`) and line 664 (its `MESSAGES['pt-BR']`
   twin, `'line.unreadable': '{id} não pode ser lida aqui ...'`). Nothing else. `git diff --numstat` gives
   0 added, 2 removed.
-- `plugins/openspec/hooks/roadmap-loop.mjs#boardPlaces`, line 460, becomes
+- `plugins/openspec/hooks/roadmap-loop.mjs#boardPlaces`, line 463, becomes
   `      const text = say('roadmap-blocked', { id: l.id, why: 'unreadable', error: e.params.error });`
   (the next line, which places the row and the `reason`, stays).
-- `plugins/openspec/hooks/roadmap-loop.mjs#tickCmd`, line 1748, becomes
+- `plugins/openspec/hooks/roadmap-loop.mjs#tickCmd`, line 1741, becomes
   `        if (error !== undefined) { lines.push(say('roadmap-blocked', { id, why: 'unreadable', error })); continue; }`.
 - `roadmap-loop.mjs`: `git diff --numstat` gives 2 added, 2 removed. `render` expands `{why}` of
   `roadmap-blocked` (a `BLOCKED_WHY_KEYS` key) through `blocked-why.unreadable`, so the en text is
@@ -85,19 +85,19 @@ reason change, from `line.unreadable` to `roadmap-blocked` with `why: 'unreadabl
 `#main` for the commands. Suites: `roadmap-board` and `roadmap-loop-conductor`, each file in a process of
 its own (`scripts/test-map.json`, `direct` of `roadmap-loop.mjs` for the first, `files` for both).
 
-In `plugins/openspec/hooks/roadmap-board.test.mjs` (lines at the plan base):
+In `plugins/openspec/hooks/roadmap-board.test.mjs` (lines at `f40d5f4c`):
 
 - line 8 (header comment) becomes
   ``// the reason `roadmap-blocked` gives for `unreadable`, and every other line and board stays as without it (board-survives-unreadable-line).``
-- line 1004 (invariant comment) becomes
+- line 1005 (invariant comment) becomes
   ``// is filed blocked (text) and in `stuck` (JSON) with the reason `roadmap-blocked` gives for `unreadable`, carrying the error text, and no other line or board changes; any``
-- line 1014 becomes `const reasonOf = (lang, error) => render(lang, 'roadmap-blocked', { id: 'x', why: 'unreadable', error });`
+- line 1015 becomes `const reasonOf = (lang, error) => render(lang, 'roadmap-blocked', { id: 'x', why: 'unreadable', error });`
   (this moves the four tests `unreadable-line AC-1 status --board survives a LoopUsageError ...`,
   `unreadable-line AC-2 status --board survives a FlowUsageError ...` and the two
   `unreadable-line AC-3 status lists a line ...`, which compare with `reasonOf`);
-- line 1120 becomes `  const reason = reasonOf('en', 'boom');`
-- line 1126 becomes `  assert.equal(tagged.reason, render('en', 'roadmap-blocked', { id: 'aaa', why: 'unreadable', error: 'boom' }));`
-- after line 1127 (the `});` closing `unreadable-line AC-1 boardPlaces files ...`) add one blank line and
+- line 1121 becomes `  const reason = reasonOf('en', 'boom');`
+- line 1127 becomes `  assert.equal(tagged.reason, render('en', 'roadmap-blocked', { id: 'aaa', why: 'unreadable', error: 'boom' }));`
+- after line 1128 (the `});` closing `unreadable-line AC-1 boardPlaces files ...`) add one blank line and
   this block:
 
 ```js
@@ -150,7 +150,7 @@ its own `pass` row), plus `python3 scripts/check.py`, each its own gate task.
 - [x] 1.1 Make the production edits of H-2 in `plugins/openspec/hooks/change-loop.mjs` and in `boardPlaces` and `tickCmd` of `plugins/openspec/hooks/roadmap-loop.mjs`, nothing else (AC-1, AC-4); check: `git diff --numstat origin/main -- plugins/openspec/hooks/change-loop.mjs` prints `0`, `2` and the path; `git diff -U0 origin/main -- plugins/openspec/hooks/change-loop.mjs` shows exactly two removed lines, both starting `    'line.unreadable':`, and no added line; `git diff --numstat origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` prints `2`, `2` and the path; `grep -c "'blocked-why.unreadable'" plugins/openspec/hooks/change-loop.mjs` prints `2`; `grep -cE "say\('roadmap-blocked', \{ id(: l\.id)?, why: 'unreadable'" plugins/openspec/hooks/roadmap-loop.mjs` prints `2`.
 - [x] 1.2 Make the test edits of H-3 in `plugins/openspec/hooks/roadmap-board.test.mjs` and `plugins/openspec/hooks/roadmap-loop-conductor.test.mjs`, nothing else; no test is run here (AC-1, AC-2, AC-3); check: `git diff --numstat origin/main -- plugins/openspec/hooks/roadmap-board.test.mjs` prints `15`, `5` and the path; `git diff --numstat origin/main -- plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` prints `2`, `2` and the path; `grep -c "^test('merge-unreadable AC-1 " plugins/openspec/hooks/roadmap-board.test.mjs` prints `1`; `git grep -n "line\.unreadable" -- plugins scripts docs` prints exactly one line, the `Object.hasOwn(CL.MESSAGES[lang], 'line.unreadable')` assertion of that new test in `plugins/openspec/hooks/roadmap-board.test.mjs`; `git grep -nF "cannot be read here ({error})" -- plugins` and `git grep -nF "lida aqui ({error})" -- plugins` print nothing.
 - [x] 1.3 The scope check (AC-4); check: `git diff --name-only origin/main` and `git status --short --untracked-files=all` list no path outside the four files of tasks 1.1 and 1.2 and `openspec/changes/merge-unreadable-messages/`; `git diff --quiet origin/main -- scripts/test-map.json openspec/specs` exits 0; `grep -rlE "/(Users|home)/" openspec/changes/merge-unreadable-messages/` prints nothing.
-- [ ] 1.4 Conductor: right before the evidence gate, merge `origin/main` again when it moved since the plan base, correcting `proposal.md` and `tasks.md` in the same commit as H-1 states; if the merge brought a change to an own file, check tasks 1.1 to 1.3 again on the merged text; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [x] 1.4 Conductor: right before the evidence gate, merge `origin/main` again when it moved since the plan base, correcting `proposal.md` and `tasks.md` in the same commit as H-1 states; if the merge brought a change to an own file, check tasks 1.1 to 1.3 again on the merged text; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
 - [ ] 1.5 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/m node scripts/test-suite.mjs --own-files --concurrency=3` by the conducting session once it says it holds the suite slot (AC-1, AC-2, AC-3, AC-4); its load line, `selected` lines, `suite:` line and exit line saved as `proof/gate-own-files.txt`, its own `pass` row in `evidence.md`.
 - [ ] 1.6 Gate: `python3 scripts/check.py` prints `all checks passed` and exits 0; its own `pass` row in `evidence.md`.
 - [x] 1.7 Validate the plan; check: `openspec validate merge-unreadable-messages --type change --strict` exits 0.
