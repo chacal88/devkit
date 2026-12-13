@@ -153,9 +153,25 @@ Roadmap" with the archived and total counts of every roadmap.
 - **WHEN** a stage result names `unit-tests` and the state's `stages` do not
 - **THEN** no row is drawn for `unit-tests`
 
+#### Scenario: A change whose folder is on a branch with another name
+- **WHEN** the state gives the change no `stages`, its state is not `archived`, its branch is not `chore/archive-<id>`, and its reason code is `wrong-branch`
+- **THEN** the change panel and the stage detail draw one line, "This change's stages cannot be read: its folder is on a branch with another name." (in Portuguese `As etapas desta change não podem ser lidas: a pasta dela está num branch com outro nome.`), and no "N of M"
+
+#### Scenario: A change begun under the previous script
+- **WHEN** the state gives the change no `stages`, its state is not `archived`, its branch is not `chore/archive-<id>`, and its reason code is `previous-script`
+- **THEN** the change panel and the stage detail draw one line, "This change's stages cannot be read: it began under the previous script." (in Portuguese `As etapas desta change não podem ser lidas: ela começou no roteiro anterior.`), and no "N of M"
+
+#### Scenario: A change whose stage file lost its marker
+- **WHEN** the state gives the change no `stages`, its state is not `archived`, its branch is not `chore/archive-<id>`, and its reason code is `marker-missing`
+- **THEN** the change panel and the stage detail draw one line, "This change's stages cannot be read: one of its files lost its first line, the devkit-stage comment." (in Portuguese `As etapas desta change não podem ser lidas: um arquivo dela perdeu a primeira linha, o comentário devkit-stage.`), and no "N of M"
+
+#### Scenario: An archived change
+- **WHEN** the state names a worktree for the change, gives it no `stages`, and its state is `archived` or its branch is `chore/archive-<id>` with `<id>` the change's own id, whatever its reason code (a state that names no worktree, such as an archived entry, keeps drawing the line saying the change could not be read)
+- **THEN** the change panel and the stage detail draw one line, "This change's stages cannot be read: it is archived." (in Portuguese `As etapas desta change não podem ser lidas: ela está arquivada.`), and no "N of M"
+
 #### Scenario: A change whose stages cannot be read
-- **WHEN** the state gives the change no `stages`
-- **THEN** the panel draws one line saying its stages cannot be read and no "N of M"
+- **WHEN** the state gives the change no `stages`, its state is not `archived`, its branch is not `chore/archive-<id>`, and its reason code is any other (a wait, a hold, a declared end, `ready`, an empty code), or the state lists stages and its current stage is not among them
+- **THEN** the change panel (for no `stages`) and the stage detail draw one line, "This change's stages cannot be read." (in Portuguese `As etapas desta change não podem ser lidas.`), never the sentence of a branch with another name, and the change panel draws no "N of M"
 
 #### Scenario: The agents
 - **WHEN** five agents delivered stages before the current one
