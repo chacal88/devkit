@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=3 commit=05dd43faaa4de13db79f5096f1fa80c521587d40 -->
+<!-- devkit-stage approval result=passed attempt=4 commit=36647b997b8d67209f6d59a05c58cb61158b076d -->
 # Plan approval: citation-scan-oversized-file
 
 - Status: APPROVED
-- Plan: sha256:284d58dc1771
+- Plan: sha256:bda9f1cfbe2f
 - Release note: sha256:b83258408ebb
 - Date: 2026-12-13
-- Owner's words: "`plan re-approved by the coordinator after review round 1, diffEnv() without GIT_DIFF_OPTS, T18-T21 and M8-M10 added`"
+- Owner's words: "`plan re-approved by the coordinator after the red check of PR 668, repoReader.file refuses a git show result that carries an error, T22 and M11 added`"

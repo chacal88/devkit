@@ -43,6 +43,7 @@ code of the plan base; that run records the measured result.
 | T19 | `deliver-check-own-files.test.mjs` | `citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch's hunks is not touched` | real | AC-5, review round 1 | added by the fix; its red is mutation M8 |
 | T20 | `release-note.test.mjs` | `citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused` | fake | AC-6, every hunk of a file is read | green; its red is mutation M9 |
 | T21 | `release-note.test.mjs` | `citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused` | fake | AC-6, the marker is not a line | green; its red is mutation M10 |
+| T22 | `release-note.test.mjs` | `citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status` | injected runner (`useGit`) | AC-1, AC-3: `repoReader.file` answers `null` for status 0 with `ENOBUFS`, and the text for status 0 with no error; platform independent | red on the reader of today |
 
 Existing tests the change edits: `rewrite-citations-wrapped-adr review-1 AC-4 limit: a wrapped citation of which
 the branch adds one line is read only for the change's own ADR` (`release-note.test.mjs`) is removed, since it
@@ -117,7 +118,15 @@ The criteria and their variants:
   - `contentTouched`: `branchDiff` and `mergeDiff` become `git(root, [...DIFF_SETTINGS, 'diff', '-U0',
     ...DIFF_PLAIN, '--no-renames', <from>, <to>, '--', path])`. The `--numstat` reads, the `--name-status` read
     and the `catch` that answers `true` stay as they are.
-  - `repoReader`, `citedAt`, `textAt`, `releaseStateAt` and every other function stay unchanged.
+  - `repoReader.file`: `return r.status === 0 && !r.error ? r.stdout : null;`. A `git show` over `maxBuffer` can
+    come back with status 0 and `ENOBUFS`, its output in `stdout`; without the `error` test that output passes as
+    the file's text.
+  - `repoReader.dir`, `citedAt`, `textAt`, `releaseStateAt` and every other function stay unchanged.
+  - Checked for the same hole (a git result judged by `status` alone), and left as they are, since each needs more
+    than 64 MiB of names or commit messages: `repoReader.dir` (`ls-tree --name-only` of one folder; a lost listing
+    reads as an ADR not landed, which refuses), the `git grep -l` of the citing files and the `git log` of the
+    step's own commits, both outside the reader. `git show` in `textAt` and `cat-file` run through `execGit`,
+    which throws on such a result; `citationsOf`'s own reads already test `r.error`.
 - H-2 The tests (the Test table).
   - The three files that build a file over the buffer each hold one local constant, `const OVER_BUFFER = 64 *
     1024 * 1024 + 1;`, with a comment naming the read buffer of `repoReader` in `deliver-check.mjs`. A shared
@@ -210,6 +219,7 @@ The criteria and their variants:
   - M8, in `diffEnv`: the `delete` of `GIT_DIFF_OPTS` is removed. Red: T18 and T19.
   - M9, in `hunksOf`: only the first hunk is returned. Red: T20.
   - M10, in `hunksOf`: every line but a removed one is read. Red: T21.
+  - M11, in `repoReader.file`: `&& !r.error` is removed. Red: T22.
   - Not separately provable: the `-c diff.interHunkContext=0` of `citationsOf`. With context lines kept, a joined
     hunk holds the real lines between its parts, so T8 is green with or without the pin. T8 is red at the plan
     base, where `addedLinesOf` dropped those lines. The pin stays because both readers share `DIFF_SETTINGS`.
@@ -247,8 +257,9 @@ The criteria and their variants:
       task 1.1 merges the base first, and a merge that brings either function goes to the coordinator for an
       order.
   - Assumptions:
-    - `git show` of a path over `maxBuffer` returns status `null` with `ENOBUFS`, so `reader.file` answers
-      `null`. This was measured with Node 24 and git 2.50.1 on a 3 MB file under a smaller buffer.
+    - `git show` of a path over `maxBuffer` carries `ENOBUFS`, with status `null` when Node kills git first and
+      status 0 when git exits first. The plan first assumed `null` only, measured on macOS with a 3 MB file; the
+      Linux `check` run of the pull request showed the other case.
     - `ls-tree -z <rev> -- <path>` prints nothing for an absent path and `160000 commit` for a gitlink, while
       `git show` of a gitlink exits 128. This was measured on git 2.50.1, `:x.md` and `a[1].md` included.
     - `--numstat` runs no textconv: a binary file still reads as binary with a textconv driver set. This was
@@ -315,12 +326,21 @@ The criteria and their variants:
 - [x] 1.9 Conductor: the mutations M1 to M6 of H-5. The implementer applies and puts back each edit, and the
   session runs the named file. Check: each named test is red under its mutation, and green again with the
   `sha256sum` back to its recorded value. The extracted lines go to `proof/mutations.txt`.
-- [x] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
+- [ ] 1.13 T22, red first: the test in `release-note.test.mjs`, then, under the slot, that file alone. Check: T22 is
+  red on the reader as it is and every other test of the file is green. The extracted lines go to
+  `proof/reader-red-before.txt`. (AC-1, AC-3)
+- [ ] 1.14 The one line of `repoReader.file` (H-1). Check:
+  `grep -c -F 'r.status === 0 && !r.error ? r.stdout : null' plugins/openspec/hooks/deliver-check.mjs` prints 1, and,
+  under the slot, the command of task 1.8 exits 0. The extracted lines go to `proof/reader-real-git.txt`, and the
+  run of the same five files on the fake git to `proof/reader-green.txt`. (AC-1 to AC-3)
+- [ ] 1.15 Conductor: the mutation M11 of H-5, by the rule of task 1.9. The extracted lines go to
+  `proof/reader-mutation.txt`. (AC-1, AC-3)
+- [ ] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
   under the slot after the last merge of the base. The 72 files of H-3 are selected unless a merge moved the map.
   The extracted lines go to `proof/gate-own-files.txt`. Its own `pass` row in `evidence.md` copies the
   `selected` and `suite:` lines, with the `env` prefix and the flag in the result column. (AC-1 to AC-9)
-- [x] 1.11 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
-- [x] 1.12 Gate: `npx --no-install openspec validate citation-scan-oversized-file --type change --strict` green; its own
+- [ ] 1.11 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
+- [ ] 1.12 Gate: `npx --no-install openspec validate citation-scan-oversized-file --type change --strict` green; its own
   `pass` row in `evidence.md`. (AC-3, AC-9: the spec delta)
 
 ## Workflow follow-up

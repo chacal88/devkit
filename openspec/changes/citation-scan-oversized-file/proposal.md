@@ -37,6 +37,13 @@ for `docs/conventions.md` that an earlier retro approved but never applied, and 
   reads. The two `--numstat` reads stay as they are: `--numstat` runs no external diff and no textconv driver
   (measured on git 2.50.1: a binary file still reads as binary, two dashes, with a textconv driver set). A failing `git` still answers
   touched.
+- `plugins/openspec/hooks/deliver-check.mjs`, `repoReader.file`: a `git show` result that carries an error is no file
+  text, whatever its status (`r.status === 0 && !r.error`). With a file just over the read buffer, git can exit
+  before Node kills it, and the result is status 0 with `ENOBUFS`. The reader then returned the output as the
+  file's text, so on Linux the scan skipped a binary file over the buffer in silence and reported the others as a
+  failed `git diff`. Found by the `check` run of the pull request on Linux (four of the change's tests red), where
+  it is a race; macOS kills first. The other callers of `file` now get `null` there too, as they already did when
+  the kill came first.
 - `docs/conventions.md`: the two rules of `conventions-git-diff-and-blocking-check-rules`, in its words.
 - `docs/openspec-flow.md`: the sentence that says where a change's own citations are read names the wrapped
   citation's other line and the unreadable file.
@@ -47,7 +54,7 @@ for `docs/conventions.md` that an earlier retro approved but never applied, and 
 - Spec delta on `change-delivery`, four requirements MODIFIED, every scenario kept (`specs/change-delivery/spec.md`).
 
 Non-goals (requirements.md, Out of scope): the "still cited" check `citedAt`, which also reads an unreadable
-file as empty text; `repoReader`, `textAt` and the rewrite and give-back of `release-merge.mjs`; any other reader
+file as empty text; `repoReader.dir`, `textAt` and the rewrite and give-back of `release-merge.mjs`; any other reader
 of a head text over the buffer; every roadmap line not named here. `openspec/roadmaps/coordinator.md` is not
 edited by this plan (Workflow follow-up of `tasks.md`).
 
