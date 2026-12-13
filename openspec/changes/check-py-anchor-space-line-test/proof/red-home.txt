@@ -39,3 +39,9 @@ suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
 fail: dashed-home-boundary-gaps B-7 a dashed slug whose name starts with a digit fails the check
 suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
 # exit 1
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 32ca630605c2e57ad623884f4973e6a70ea0bb47
+# mutation: scripts/check.py, HOME_SLUG: the literal backslash-n alternative \\n -> a bare n
+fail: dashed-home-boundary-gaps N-2 a dashed word after a plain n passes the check
+AssertionError [ERR_ASSERTION]: openspec/changes/demo/tasks.md:2: absolute home path (write $HOME)
+suite: 1 files, 9 tests, 8 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
