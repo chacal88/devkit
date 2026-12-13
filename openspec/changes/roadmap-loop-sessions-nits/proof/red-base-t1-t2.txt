@@ -1,0 +1,7 @@
+command: TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^roadmap-loop-sessions-nits "
+suite: 1 files, 2 tests, 0 pass, 2 fail, 0.4s, concurrency 10
+✖ roadmap-loop-sessions-nits T1 conduct with --machines ends in the usage error and writes nothing
+✖ roadmap-loop-sessions-nits T2 skill: the conduct command carries the session, the language and the load limit and no --machines
+  AssertionError [ERR_ASSERTION]: code: 
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+exit: 1

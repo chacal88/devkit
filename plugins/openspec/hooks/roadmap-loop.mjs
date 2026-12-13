@@ -38,7 +38,6 @@ import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
-import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';
 import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
@@ -1857,7 +1856,7 @@ function sweepAndDelegate(r, ctx, sweep, { at, now }) {
 
 // `conduct --roadmap <name> --session <id>` (D-6): the run's session's turn: the sweep, the end, the train, the orders and the wake-ups of its own roadmap.
 function conductCmd(args, ctx) {
-  const opts = parseOpts(args, { values: ['--roadmap', '--session', '--lang', '--load-limit', '--machines'] });
+  const opts = parseOpts(args, { values: ['--roadmap', '--session', '--lang', '--load-limit'] });
   if (opts.positional.length || !opts.value['--session']) throw new LoopUsageError(`conduct needs --session; ${USAGE}`);
   const session = opts.value['--session'];
   const { lang, limit, load } = settingsOf(ctx, opts);

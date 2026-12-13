@@ -1,0 +1,5 @@
+command: TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^roadmap-loop-sessions-nits T3"
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 10
+✖ roadmap-loop-sessions-nits T3 conductedOf and isConducted agree on an item that is no object, a key that is no change id and a malformed item beside a whole one
+  AssertionError [ERR_ASSERTION]: conductedOf: an item key that is no change id
+exit: 1

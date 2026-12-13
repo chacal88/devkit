@@ -81,7 +81,7 @@ pinned by no test. `roadmap-loop-conductor.test.mjs` and `roadmap-loop-sessions.
 
 ## 1. The three nits (one phase, test first)
 
-- [ ] 1.1 AC-4, AC-6: the parity helper and T3. In `plugins/openspec/hooks/guard.test.mjs`, take the body of
+- [x] 1.1 AC-4, AC-6: the parity helper and T3. In `plugins/openspec/hooks/guard.test.mjs`, take the body of
   `roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree ...` from `const root = gitRepo(...)`
   through its `for` loop into a helper placed just above it, `agreeOnRunFiles(cases)`: it makes the repository and
   `.git/devkit/roadmap-run.json`, writes each case's body (a string as it is, else `JSON.stringify`), and asserts
@@ -94,7 +94,7 @@ pinned by no test. `roadmap-loop-conductor.test.mjs` and `roadmap-loop-sessions.
   `TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^(roadmap-loop-sessions-nits T3|roadmap-run-preopens-sessions T-36)"`;
   both tests pass at the base, since the three shapes pin what the code already does. Save it as
   `proof/t3-base.txt`. Its evidence row reads `pass: green on the base as the plan expects`, with the counts.
-- [ ] 1.2 AC-4: one mutation per shape, each a hand edit of `plugins/openspec/hooks/guard.mjs` on the tree of 1.1.
+- [x] 1.2 AC-4: one mutation per shape, each a hand edit of `plugins/openspec/hooks/guard.mjs` on the tree of 1.1.
   Each is run with
   `TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^roadmap-loop-sessions-nits T3"`,
   then undone by editing the line back before the next one:
@@ -109,7 +109,7 @@ pinned by no test. `roadmap-loop-conductor.test.mjs` and `roadmap-loop-sessions.
   Save the runs as `proof/mutation-m1.txt`, `proof/mutation-m2.txt` and `proof/mutation-m3.txt`. Each is its own
   evidence row, reading `pass: red under <mutation> as the plan expects`. Check: after the last undo,
   `git diff origin/main -- plugins/openspec/hooks/guard.mjs` prints nothing, and the 1.1 command passes again.
-- [ ] 1.3 AC-2, AC-3: T1 and T2, red. In `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, after `sessions T-25`,
+- [x] 1.3 AC-2, AC-3: T1 and T2, red. In `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, after `sessions T-25`,
   add `roadmap-loop-sessions-nits T1 conduct with --machines ends in the usage error and writes nothing`. On
   `itemsRoot(['a'])`, it keeps `rawOf(root)` and then, for each value of the test table, calls
   `cmd(root, ['conduct', '--roadmap', 'default', '--session', 'S1', ...FLAGS, '--machines', value])`. Each call must
@@ -124,36 +124,36 @@ pinned by no test. `roadmap-loop-conductor.test.mjs` and `roadmap-loop-sessions.
   and see both fail: T1 on the first value's `code` (0 at the base), T2 on the call's text (it ends
   `--machines '${user_config.machines}'`). Save it as `proof/red-base-t1-t2.txt`; its evidence row reads
   `pass: red on the base as the plan expects`, with the counts.
-- [ ] 1.4 AC-2: in `plugins/openspec/hooks/roadmap-loop.mjs#conductCmd`, the `parseOpts` line becomes
+- [x] 1.4 AC-2: in `plugins/openspec/hooks/roadmap-loop.mjs#conductCmd`, the `parseOpts` line becomes
   `const opts = parseOpts(args, { values: ['--roadmap', '--session', '--lang', '--load-limit'] });`. Check: the
   `conductCmd` hunk of `git diff origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` is that one line.
-- [ ] 1.5 AC-3: in `plugins/openspec/skills/devkit/SKILL.md`, "The typed command" step 5, the `conduct` call loses
+- [x] 1.5 AC-3: in `plugins/openspec/skills/devkit/SKILL.md`, "The typed command" step 5, the `conduct` call loses
   ` --machines '${user_config.machines}'` and ends at `--load-limit ${user_config.load_limit}`. In Settings, the
   `machines` bullet's second sentence, "Every roadmap call passes it as it arrives, and the script reads it.", becomes
   "The calls that take it (`run`, `next`, `status`, `checkout`, and a tick's `tick` and `helper-next`) pass it as it
   arrives." Line 12, step 8 and the tick part are not edited. Check:
   `git grep -n "roadmap-loop.mjs conduct" -- plugins/openspec/skills/devkit/SKILL.md` prints one line, and that line
   holds no `--machines`. The grep reads the skill only, so the new test names of 1.3 are not among its hits.
-- [ ] 1.6 AC-1: in `plugins/openspec/hooks/roadmap-loop.mjs`, delete the line
+- [x] 1.6 AC-1: in `plugins/openspec/hooks/roadmap-loop.mjs`, delete the line
   `import { taskIdOf, promptOf, isTaskIdOf } from './tick-gate.mjs';`. Check:
   `git grep -n -e tick-gate -e taskIdOf -e promptOf -e isTaskIdOf -- plugins/openspec/hooks/roadmap-loop.mjs` prints
   nothing, and `node --input-type=module -e "await import('./plugins/openspec/hooks/roadmap-loop.mjs')"`, run from
   the worktree's root, exits 0. Save both outputs as `proof/imports.txt`.
-- [ ] 1.7 AC-2, AC-3: green. Run the 1.3 command again: T1 and T2 pass. Then run each touched test file whole, one at
+- [x] 1.7 AC-2, AC-3: green. Run the 1.3 command again: T1 and T2 pass. Then run each touched test file whole, one at
   a time: `TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, then
   `TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs`; each exits 0. Save the three
   runs as `proof/green-t1-t2.txt`, `proof/green-sessions.txt` and `proof/green-guard.txt`, each its own evidence row.
-- [ ] 1.8 AC-5: `openspec/changes/roadmap-loop-sessions-nits/release.md`, written with the plan, says that a
+- [x] 1.8 AC-5: `openspec/changes/roadmap-loop-sessions-nits/release.md`, written with the plan, says that a
   `conduct` call that still passes `--machines` now ends in the usage error. Check:
   `grep -n "now ends in the usage error" openspec/changes/roadmap-loop-sessions-nits/release.md` prints one line,
   and the file is unedited since the approval.
-- [ ] 1.9 AC-1, AC-6: the diff holds only the planned lines. Check:
+- [x] 1.9 AC-1, AC-6: the diff holds only the planned lines. Check:
   `git diff origin/main --numstat -- plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/skills/devkit/SKILL.md plugins/openspec/hooks/guard.mjs`
   reads 1 added and 2 deleted for `roadmap-loop.mjs` (the import line deleted, the `conductCmd` line replaced),
   2 added and 2 deleted for `SKILL.md` (lines 19 and 306 replaced), and no line for `guard.mjs`. Also,
   `git diff origin/main --name-only` names no file outside those two, the two test files and the change's folder.
   Save both outputs as `proof/diff-counts.txt`.
-- [ ] 1.10 `openspec validate roadmap-loop-sessions-nits --type change --strict` passes, and `python3 scripts/check.py`
+- [x] 1.10 `openspec validate roadmap-loop-sessions-nits --type change --strict` passes, and `python3 scripts/check.py`
   exits 0, on the working tree. Each is its own evidence row.
 - [ ] 1.11 Gate: `TMPDIR=/var/tmp/n node scripts/test-suite.mjs --own-files --concurrency=3` green after the last merge of `origin/main` (AC-2, AC-3, AC-4, AC-6). The run's `selected` lines and `suite:` line go under `proof/gate.txt` and are their own `pass` row in `evidence.md`, handed to the pr-verifier.
 
