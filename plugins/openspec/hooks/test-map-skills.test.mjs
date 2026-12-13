@@ -1,6 +1,7 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/test-map-skills.test.mjs
 // test-map-skills: every SKILL.md under plugins/ is an exact key of `files` in scripts/test-map.json, listing at least one suite test.
 // Invariant: no skill file is left without an entry, so an edit of one selects the tests that read it (or this file) and never the whole suite.
+// Invariant: every canonical spec, and the spec of a capability not yet made, selects specs-strict.test.mjs in both tiers, and an edit of the map selects this file.
 // Layer: the data of scripts/test-map.json (its `files` key), read against the skill files on disk. Suite: this file, in a process of its own.
 // Rules it leans on: S4 of scripts/test-suite.mjs sends an own path whose key lists no test to the whole suite, so a skill that no test
 // reads lists this file; a folder key does not count, the criterion is an exact key.
@@ -17,9 +18,11 @@ const REPO_ROOT = join(HERE, '..', '..', '..');
 const THIS_FILE = 'plugins/openspec/hooks/test-map-skills.test.mjs';
 const NO_KEY = 'no exact key of files';
 const EMPTY_LIST = 'an empty list selects the whole suite';
+const SPECS_STRICT = 'plugins/openspec/hooks/specs-strict.test.mjs';
+const NOT_YET = 'openspec/specs/x-capability-not-yet/spec.md';
 
-// Every SKILL.md under <root>/plugins (no node_modules), relative with `/`.
-function skillPaths(root) {
+// Every file named <name> under <root>/<top> (no node_modules), relative to root with `/`, sorted; none when the folder is missing.
+function filesNamed(root, top, name) {
   const found = [];
   const visit = (folder) => {
     let entries;
@@ -33,11 +36,30 @@ function skillPaths(root) {
       if (entry.name === 'node_modules') continue;
       const path = join(folder, entry.name);
       if (entry.isDirectory()) visit(path);
-      else if (entry.name === 'SKILL.md') found.push(relative(root, path).split(sep).join('/'));
+      else if (entry.name === name) found.push(relative(root, path).split(sep).join('/'));
     }
   };
-  visit(join(root, 'plugins'));
+  visit(join(root, top));
   return found.sort();
+}
+
+// Every SKILL.md under <root>/plugins.
+const skillPaths = (root) => filesNamed(root, 'plugins', 'SKILL.md');
+
+// Every spec.md at least one folder below <root>/openspec/specs.
+const specPaths = (root) => filesNamed(root, 'openspec/specs', 'spec.md').filter((path) => path !== 'openspec/specs/spec.md');
+
+// `<path> (<tier>)` of each path and tier whose selection does not hold SPECS_STRICT, in the order of paths, full before direct.
+function specsLeftOut({ paths, map, suite, exists, uses }) {
+  const leftOut = [];
+  for (const path of paths) {
+    for (const tier of ['full', 'direct']) {
+      const selection = selectTests({ own: [path], map, suite, exists, uses, tier });
+      const holds = selection.kind === 'files' && selection.files.some(({ file }) => file === SPECS_STRICT);
+      if (!holds) leftOut.push(`${path} (${tier})`);
+    }
+  }
+  return leftOut;
 }
 
 // `{ path, why }` of each skill file of <root> that is not an own key of map.files, or whose list is empty, sorted by path.
@@ -106,5 +128,64 @@ test('test-map-skills AC-3 a skill no test reads selects this test file alone', 
       assert.equal(selection.kind, 'files', `${path} (${tier}): ${selection.reason ?? selection.kind}`);
       assert.deepEqual(selection.files.map(({ file }) => file), [THIS_FILE], `${path} (${tier})`);
     }
+  }
+});
+
+test('specs-strict-map-every-spec AC-2 specPaths and specsLeftOut: a spec with no covering key, or whose exact key lists other tests only, is named with its tier, and a key that holds the strict test passes', () => {
+  const root = tmpFolder('devkit-test-map-skills-');
+  const files = ['a/spec.md', 'b/c/spec.md', 'd/notes.md', 'e/spec.md.orig', '.gitkeep', 'spec.md'];
+  for (const file of files) {
+    const path = join(root, 'openspec/specs', file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, '# spec\n');
+  }
+  assert.deepEqual(specPaths(root), ['openspec/specs/a/spec.md', 'openspec/specs/b/c/spec.md']);
+  assert.deepEqual(specPaths(join(root, 'nowhere')), [], 'a root with no openspec/specs/ folder gives no spec');
+
+  const OTHER = 'plugins/openspec/hooks/test-suite.test.mjs';
+  const A = 'openspec/specs/a/spec.md';
+  const B = 'openspec/specs/b/spec.md';
+  const leftOut = ({ keys, direct = {}, paths = [A, B], exists = () => true }) => specsLeftOut({
+    paths,
+    map: { slow: [], shared: {}, files: keys, scanners: [], direct },
+    suite: [SPECS_STRICT, OTHER],
+    exists,
+    uses: new Map(),
+  });
+  const folder = { 'openspec/specs/': [SPECS_STRICT] };
+  assert.deepEqual(leftOut({ keys: folder }), [], 'r1: the folder key covers both');
+  assert.deepEqual(leftOut({ keys: {} }), [`${A} (full)`, `${A} (direct)`, `${B} (full)`, `${B} (direct)`], 'r2: no key');
+  assert.deepEqual(leftOut({ keys: { ...folder, [B]: [OTHER] } }), [`${B} (full)`, `${B} (direct)`], 'r3: an exact key with other tests');
+  const both = { ...folder, [B]: [OTHER, SPECS_STRICT] };
+  assert.deepEqual(leftOut({ keys: both }), [], 'r4: an exact key that holds the strict test');
+  assert.deepEqual(leftOut({ keys: both, direct: { [B]: [OTHER] } }), [`${B} (direct)`], 'r5: a direct entry without it');
+  assert.deepEqual(leftOut({ keys: folder, exists: () => false }), [], 'r6: no spec on disk');
+  assert.deepEqual(leftOut({ keys: { 'openspec/specs/': [] }, paths: [A] }), [`${A} (full)`, `${A} (direct)`], 'r7: an empty list');
+});
+
+test('specs-strict-map-every-spec AC-1 AC-2 every canonical spec of the repository, and the spec of a capability not yet made, selects specs-strict.test.mjs in the full and the direct tier', () => {
+  const map = realMap();
+  const suite = suiteFiles(REPO_ROOT);
+  const uses = sharedUses(REPO_ROOT, map, suite);
+  const exists = (path) => existsSync(join(REPO_ROOT, path));
+  const specs = specPaths(REPO_ROOT);
+  assert.ok(specs.length > 0, 'the repository has canonical specs');
+  assert.equal(exists(NOT_YET), false, `${NOT_YET} is a capability not yet made`);
+  const leftOut = specsLeftOut({ paths: [...specs, NOT_YET], map, suite, exists, uses });
+  assert.deepEqual(
+    leftOut, [],
+    `${leftOut.join('; ')}: list ${SPECS_STRICT} under files["openspec/specs/"] of scripts/test-map.json, and give no spec an exact key that leaves it out`,
+  );
+});
+
+test('specs-strict-map-every-spec AC-2 an edit of scripts/test-map.json selects this test file in the full and the direct tier', () => {
+  const map = realMap();
+  const suite = suiteFiles(REPO_ROOT);
+  const uses = sharedUses(REPO_ROOT, map, suite);
+  const exists = (path) => existsSync(join(REPO_ROOT, path));
+  for (const tier of ['full', 'direct']) {
+    const selection = selectTests({ own: ['scripts/test-map.json'], map, suite, exists, uses, tier });
+    assert.equal(selection.kind, 'files', `${tier}: ${selection.reason ?? selection.kind}`);
+    assert.ok(selection.files.some(({ file }) => file === THIS_FILE), `${tier}: the selection leaves ${THIS_FILE} out`);
   }
 });

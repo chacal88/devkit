@@ -1,0 +1,12 @@
+HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+
+$ grep -c "never by a line number" openspec/config.yaml
+1
+
+$ openspec instructions tasks --change specs-strict-map-every-spec --json
+(extracted: the entries of "rules", one per line; the JSON parsed)
+One "## N." group per phase, each ending with a gate task that names the test command
+Every acceptance criterion id appears in at least one task
+In a change with a release note (release.md) no task bumps a version or numbers an ADR: the delivery writes them at the merge. In an old-rule change (no release.md) a task that writes an ADR or bumps a version names "the next free number on origin/main at the last merge before review", never a literal number or version
+A task that changes a text a test pins (a skill's frontmatter, a reply, a doc sentence) names each test file that asserts the old text; grep the test files for it. A task that appends an entry to a line of a shared file (the ADR list) also greps for the line's other entries and for anchored patterns (a regex ending in $), which pin the end of the line.
+A task names each edit by `file#function`, a message key or a test name, never by a line number, since a merge of the base shifts line numbers and correcting them moves the plan digest, which costs a second approval with no decision changed

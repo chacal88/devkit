@@ -1,0 +1,54 @@
+# command: env TMPDIR=/var/tmp/sm node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^specs-strict-map-every-spec" plugins/openspec/hooks/test-map-skills.test.mjs plugins/openspec/hooks/test-map-documents.test.mjs
+# HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+suite: 2 files, 5 tests, 3 pass, 2 fail, 0.3s, concurrency 3
+✖ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (35.223042ms)
+✖ failing tests:
+✖ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (35.223042ms)
+  AssertionError [ERR_ASSERTION]: plugins/openspec/hooks/change-loop-compozy.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/change-loop-declared-ends.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/change-loop-declared-rounds.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/change-loop-release-note.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/deliver-check-cli.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/delivery-models-archive.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/delivery-train-after.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/guard.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/release-tags.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/roadmap-loop-conductor.test.mjs reads the skill and the key leaves it out; plugins/openspec/hooks/roadmap-overlaps.test.mjs reads the skill and the key leaves it out: list each rea
+  +   'plugins/openspec/hooks/change-loop-compozy.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/change-loop-declared-ends.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/change-loop-declared-rounds.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/change-loop-release-note.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/deliver-check-cli.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/delivery-models-archive.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/delivery-train-after.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/guard.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/release-tags.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/roadmap-loop-conductor.test.mjs reads the skill and the key leaves it out',
+  +   'plugins/openspec/hooks/roadmap-overlaps.test.mjs reads the skill and the key leaves it out'
+✖ specs-strict-map-every-spec AC-1 AC-2 every canonical spec of the repository, and the spec of a capability not yet made, selects specs-strict.test.mjs in the full and the direct tier (121.240833ms)
+✖ failing tests:
+✖ specs-strict-map-every-spec AC-1 AC-2 every canonical spec of the repository, and the spec of a capability not yet made, selects specs-strict.test.mjs in the full and the direct tier (121.240833ms)
+  AssertionError [ERR_ASSERTION]: openspec/specs/compozy-kit-setup/spec.md (full); openspec/specs/compozy-kit-setup/spec.md (direct); openspec/specs/compozy-train/spec.md (full); openspec/specs/compozy-train/spec.md (direct); openspec/specs/delivery-models/spec.md (full); openspec/specs/delivery-models/spec.md (direct); openspec/specs/file-writers/spec.md (full); openspec/specs/file-writers/spec.md (direct); openspec/specs/jira-tasks/spec.md (full); openspec/specs/jira-tasks/spec.md (direct); openspec/specs/openspec-cli/spec.md (full); openspec/specs/openspec-cli/spec.md (direct); openspec/specs/release-tags/spec.md (full); openspec/specs/release-tags/spec.md (direct); openspec/specs/review-round/spec.md (full); openspec/specs/review-round/spec.md (direct); openspec/specs/shell-writes/spec.md (full); openspec/specs/shell-writes/spec.md (direct); openspec/specs/spend-readout/spec.md (full); openspec/specs/spend-readout/spec.md (direct); openspec/specs/stage-deliverables/spec.md (full); openspec/specs/stage-deliverables/spec.md (direct); openspec/specs/stage-models/spec.md (full); openspec/specs/stage-models/spec.md (direct); openspec/specs/status-line/spec.md (full); openspec/specs/
+  +   'openspec/specs/compozy-kit-setup/spec.md (full)',
+  +   'openspec/specs/compozy-kit-setup/spec.md (direct)',
+  +   'openspec/specs/compozy-train/spec.md (full)',
+  +   'openspec/specs/compozy-train/spec.md (direct)',
+  +   'openspec/specs/delivery-models/spec.md (full)',
+  +   'openspec/specs/delivery-models/spec.md (direct)',
+  +   'openspec/specs/file-writers/spec.md (full)',
+  +   'openspec/specs/file-writers/spec.md (direct)',
+  +   'openspec/specs/jira-tasks/spec.md (full)',
+  +   'openspec/specs/jira-tasks/spec.md (direct)',
+  +   'openspec/specs/openspec-cli/spec.md (full)',
+  +   'openspec/specs/openspec-cli/spec.md (direct)',
+  +   'openspec/specs/release-tags/spec.md (full)',
+  +   'openspec/specs/release-tags/spec.md (direct)',
+  +   'openspec/specs/review-round/spec.md (full)',
+  +   'openspec/specs/review-round/spec.md (direct)',
+  +   'openspec/specs/shell-writes/spec.md (full)',
+  +   'openspec/specs/shell-writes/spec.md (direct)',
+  +   'openspec/specs/spend-readout/spec.md (full)',
+  +   'openspec/specs/spend-readout/spec.md (direct)',
+  +   'openspec/specs/stage-deliverables/spec.md (full)',
+  +   'openspec/specs/stage-deliverables/spec.md (direct)',
+  +   'openspec/specs/stage-models/spec.md (full)',
+  +   'openspec/specs/stage-models/spec.md (direct)',
+  +   'openspec/specs/status-line/spec.md (full)',
+  +   'openspec/specs/status-line/spec.md (direct)',
+  +   'openspec/specs/test-suite/spec.md (full)',
+  +   'openspec/specs/test-suite/spec.md (direct)',
+  +   'openspec/specs/x-capability-not-yet/spec.md (full)',
+  +   'openspec/specs/x-capability-not-yet/spec.md (direct)'
+# exit 1

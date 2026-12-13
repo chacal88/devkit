@@ -1,6 +1,7 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs
 // test-map-documents: every document under docs/ that a test reads is an exact key of `files` in scripts/test-map.json listing a suite test, or an entry of EXCLUDED with its reason.
 // Invariant: no document a test reads is left without a key or a reason, so an edit of one selects the tests that read it and never no test; and no EXCLUDED entry is stale (it gained a key, is read by no test, or is read by a fast test).
+// Invariant: every suite test that reads the `ship-change` skill is listed in that skill's key, or excluded here with its reason, and no exclusion is stale.
 // Layer: the data of scripts/test-map.json (its `files` and `slow` keys), read against the test files and the documents on disk. Suite: this file, in a process of its own.
 // Rules it leans on: S6 of scripts/test-suite.mjs sends a Markdown file outside plugins/ that no key covers to no test; the test-map-hub-links rule (pinned by test-suite.test.mjs) keeps slow tests out of a document key,
 // so a document that only slow tests read has no key and is listed in EXCLUDED with its reason.
@@ -22,6 +23,12 @@ const EMPTY_LIST = 'an empty list selects no test';
 const STALE_KEYED = 'has a key of files';
 const STALE_UNREAD = 'is read by no test';
 const STALE_FAST = 'is read by a fast test: ';
+const SHIP = 'plugins/openspec/skills/ship-change/SKILL.md';
+
+// The suite tests that name the skill's path and read no text of it: no entry in the key, each with its reason.
+const EXCLUDED_READERS = {
+  'plugins/openspec/hooks/test-suite.test.mjs': 'names the path only as a key of its ROADMAP_NAMED_FILES fixture and reads no text of the skill',
+};
 
 // The documents only slow tests read: no key (a document key lists no slow test), each with its reason.
 const EXCLUDED = {
@@ -102,6 +109,36 @@ function documentKeyProblems({ reads, map, excluded, suite }) {
     else if (fast.length > 0) stale.push({ path, why: `${STALE_FAST}${fast.join(', ')}` });
   }
   return { unkeyed, stale };
+}
+
+// The suite tests, other than this file, whose text reads <skill> (a path ending skills/<name>/SKILL.md), sorted. A read is the path
+// skills/<name>/SKILL.md, the parts '<name>', 'SKILL.md', or a call whose only argument is '<name>'. A helper given a path built elsewhere is not seen.
+function skillReaders(root, skill, tests) {
+  const name = skill.split('/').at(-2).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const forms = [
+    new RegExp(`skills/${name}/SKILL\\.md(?![A-Za-z0-9._-])`),
+    new RegExp(`(['"])${name}\\1\\s*,\\s*(['"])SKILL\\.md\\2`),
+    new RegExp(`[A-Za-z_$][\\w$]*\\(\\s*(['"])${name}\\1\\s*\\)`),
+  ];
+  return tests
+    .filter((test) => test !== THIS_FILE)
+    .filter((test) => {
+      const text = readFileSync(join(root, test), 'utf8');
+      return forms.some((form) => form.test(text));
+    })
+    .sort();
+}
+
+// What is wrong between the readers of a skill, the list of its key and the excluded entries, sorted. The list may hold more than the readers.
+function skillKeyProblems({ readers, list = [], excluded }) {
+  const problems = readers
+    .filter((reader) => !list.includes(reader) && !Object.hasOwn(excluded, reader))
+    .map((reader) => `${reader} reads the skill and the key leaves it out`);
+  for (const entry of Object.keys(excluded)) {
+    if (list.includes(entry)) problems.push(`${entry} is excluded and listed`);
+    if (!readers.includes(entry)) problems.push(`${entry} is excluded and reads nothing`);
+  }
+  return problems.sort();
 }
 
 // A synthetic root: `docs` and `tests` map a relative path to its text.
@@ -232,4 +269,56 @@ test('test-map-document-keys AC-1 AC-4 AC-5 T-10 every document a test reads in 
     assert.ok(typeof reason === 'string' && reason.length > 0, `${path} has a reason`);
   }
   assert.ok(reads.has('docs/coordination-design.md'), 'the argument form is found on the real tree');
+});
+
+test('specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named', () => {
+  const skill = 'plugins/p/skills/sk/SKILL.md';
+  const hook = (name) => `plugins/openspec/hooks/${name}.test.mjs`;
+  const found = {
+    [hook('r1-path')]: "readFileSync('plugins/p/skills/sk/SKILL.md');\n",
+    [hook('r2-url')]: "readFileSync(new URL('../skills/sk/SKILL.md', import.meta.url));\n",
+    [hook('r3-parts')]: "join(ROOT, 'skills', 'sk', 'SKILL.md');\n",
+    [hook('r4-double')]: 'join(ROOT, "skills", "sk", "SKILL.md");\n',
+    [hook('r5-helper')]: "skill('sk');\n",
+    [hook('r6-spaced')]: 'skillText( "sk" );\n',
+  };
+  const near = {
+    [hook('n1-orig')]: "readFileSync('skills/sk/SKILL.md.orig');\n",
+    [hook('n2-prefix')]: "readFileSync('skills/my-sk/SKILL.md');\n",
+    [hook('n3-suffix')]: "join(ROOT, 'sk-two', 'SKILL.md');\n",
+    [hook('n4-two-args')]: "skill('sk', 'x');\n",
+    [hook('n5-lone')]: "const name = 'sk';\n",
+    [hook('n6-mixed')]: `join(ROOT, 'sk", 'SKILL.md');\n`,
+    [THIS_FILE]: "readFileSync('plugins/p/skills/sk/SKILL.md');\n",
+  };
+  const root = makeRoot({ tests: { ...found, ...near } });
+  assert.deepEqual(skillReaders(root, skill, [...Object.keys(near), ...Object.keys(found)]), Object.keys(found).sort());
+  assert.deepEqual(skillReaders(root, skill, []), [], 'no test, no reader');
+
+  const [a, b, c, z] = ['a', 'b', 'c', 'z'].map(hook);
+  assert.deepEqual(skillKeyProblems({ readers: [a, b], list: [a], excluded: {} }), [`${b} reads the skill and the key leaves it out`]);
+  assert.deepEqual(skillKeyProblems({ readers: [a, b], list: [a, b, c], excluded: {} }), [], 'a list may hold more than the readers');
+  assert.deepEqual(skillKeyProblems({ readers: [a, b], list: [a], excluded: { [b]: 'reason' } }), []);
+  assert.deepEqual(skillKeyProblems({ readers: [a, b], list: [a, b], excluded: { [b]: 'reason' } }), [`${b} is excluded and listed`]);
+  assert.deepEqual(skillKeyProblems({ readers: [a], list: [a], excluded: { [z]: 'reason' } }), [`${z} is excluded and reads nothing`]);
+});
+
+test('specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones', () => {
+  const read = readTestMap(REPO_ROOT);
+  assert.ok(read.map, `scripts/test-map.json: ${read.error}`);
+  const list = read.map.files[SHIP];
+  const readers = skillReaders(REPO_ROOT, SHIP, suiteFiles(REPO_ROOT));
+  const problems = skillKeyProblems({ readers, list, excluded: EXCLUDED_READERS });
+  assert.deepEqual(
+    problems, [],
+    `${problems.join('; ')}: list each reader under files["${SHIP}"] of scripts/test-map.json, else an EXCLUDED_READERS entry with its reason in ${THIS_FILE}`,
+  );
+  const hook = (name) => `plugins/openspec/hooks/${name}.test.mjs`;
+  assert.ok(readers.includes(hook('guard')), 'the parts form is found on the real tree');
+  assert.ok(readers.includes(hook('train-head-gate')), 'the path form is found on the real tree');
+  assert.ok(readers.includes(hook('release-tags')), 'the helper call form is found on the real tree');
+  assert.ok(list.includes(hook('guard')), 'the key lists guard.test.mjs');
+  for (const [path, reason] of Object.entries(EXCLUDED_READERS)) {
+    assert.ok(typeof reason === 'string' && reason.length > 0, `${path} has a reason`);
+  }
 });

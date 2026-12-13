@@ -1,0 +1,63 @@
+# node --input-type=module -e "import { selectTests, sharedUses, suiteFiles, readTestMap } from './scripts/test-suite.mjs'; import { existsSync, readdirSync } from 'node:fs'; const map = readTestMap('.').map; const suite = suiteFiles('.'); const uses = sharedUses('.', map, suite); const specs = readdirSync('openspec/specs').filter((d) => existsSync('openspec/specs/' + d + '/spec.md')).map((d) => 'openspec/specs/' + d + '/spec.md').concat(['openspec/specs/x-capability-not-yet/spec.md']); for (const path of specs) for (const tier of ['full', 'direct']) { const r = selectTests({ own: [path], map, suite, exists: existsSync, uses, tier }); console.log(tier + ' ' + path + ' ' + r.kind + (r.files ? ' ' + r.files.map((f) => f.file).join(' ') : '')); }"
+# HEAD c49e52b2806cea2e741c6787093f51981ab86f3e
+full openspec/specs/change-coordination/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/change-coordination/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/change-delivery/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/change-delivery/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/change-stages/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/change-stages/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/change-state/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/change-state/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/commit-attribution/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/commit-attribution/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/compozy-driver/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/compozy-driver/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/compozy-kit-setup/spec.md none
+direct openspec/specs/compozy-kit-setup/spec.md none
+full openspec/specs/compozy-train/spec.md none
+direct openspec/specs/compozy-train/spec.md none
+full openspec/specs/coordination-locks/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/coordination-locks/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/delivery-models/spec.md none
+direct openspec/specs/delivery-models/spec.md none
+full openspec/specs/delivery-train/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/delivery-train/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/devkit-panel/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/devkit-panel/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/file-writers/spec.md none
+direct openspec/specs/file-writers/spec.md none
+full openspec/specs/jira-tasks/spec.md none
+direct openspec/specs/jira-tasks/spec.md none
+full openspec/specs/openspec-cli/spec.md none
+direct openspec/specs/openspec-cli/spec.md none
+full openspec/specs/project-definition/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/project-definition/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/project-setup/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/project-setup/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/release-tags/spec.md none
+direct openspec/specs/release-tags/spec.md none
+full openspec/specs/review-round/spec.md none
+direct openspec/specs/review-round/spec.md none
+full openspec/specs/reviews-check/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/reviews-check/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/roadmap-conductor/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/roadmap-conductor/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/roadmap-coordination/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/roadmap-coordination/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/shell-writes/spec.md none
+direct openspec/specs/shell-writes/spec.md none
+full openspec/specs/spend-readout/spec.md none
+direct openspec/specs/spend-readout/spec.md none
+full openspec/specs/stage-deliverables/spec.md none
+direct openspec/specs/stage-deliverables/spec.md none
+full openspec/specs/stage-models/spec.md none
+direct openspec/specs/stage-models/spec.md none
+full openspec/specs/status-line/spec.md none
+direct openspec/specs/status-line/spec.md none
+full openspec/specs/test-suite/spec.md none
+direct openspec/specs/test-suite/spec.md none
+full openspec/specs/verdict-files/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+direct openspec/specs/verdict-files/spec.md files plugins/openspec/hooks/specs-strict.test.mjs
+full openspec/specs/x-capability-not-yet/spec.md none
+direct openspec/specs/x-capability-not-yet/spec.md none
+# exit 0

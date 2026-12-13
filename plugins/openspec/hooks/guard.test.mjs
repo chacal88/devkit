@@ -1948,6 +1948,21 @@ test('stage-roles gates: the verify row allows no pull-request comment', () => {
   assert.doesNotMatch(row, /screenshot/i);
 });
 
+// Invariant: the verify brief gives an evidence writer the Write tool refuses the shell route to the same evidence.md, and no
+// other folder. Layer: the text of ship-change's verify row. Suite: guard.
+test('specs-strict-map-every-spec AC-9 the verify row gives the evidence writer the shell route to the same evidence.md', () => {
+  const row = rowOfShip('verify');
+  const parts = [
+    'If the Write tool refuses evidence.md',
+    'through the Bash tool: one heredoc whose delimiter is quoted',
+    '<worktree>/openspec/changes/<id>/evidence.md',
+    "<<'DEVKIT_EVIDENCE_EOF'",
+    'never write it to another folder',
+  ];
+  for (const part of parts) assert.ok(row.includes(part), `the verify row holds ${part}`);
+  assert.ok(row.indexOf('no PR comment') !== -1 && row.indexOf('no PR comment') < row.indexOf(parts[0]), 'the route comes after no PR comment');
+});
+
 test('stage-roles gates: the devkit skill names the mock-up among the owner\'s gates and the accept-decisions step', () => {
   const md = readFileSync(join(here, '..', 'skills', 'devkit', 'SKILL.md'), 'utf8');
   const description = /^description: "(.*)"$/m.exec(md)?.[1] ?? '';

@@ -1,0 +1,16 @@
+HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+
+$ git grep -n "specs-strict-map-every-spec AC-" -- plugins scripts
+plugins/openspec/hooks/deliver-check-records.test.mjs:965:test('specs-strict-map-every-spec AC-7 change-planner and its copies ask for a predicate as a rule with its test rows, odd inputs included, never as a code block', () => {
+plugins/openspec/hooks/guard.test.mjs:1953:test('specs-strict-map-every-spec AC-9 the verify row gives the evidence writer the shell route to the same evidence.md', () => {
+plugins/openspec/hooks/test-map-documents.test.mjs:274:test('specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named', () => {
+plugins/openspec/hooks/test-map-documents.test.mjs:306:test('specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones', () => {
+plugins/openspec/hooks/test-map-skills.test.mjs:134:test('specs-strict-map-every-spec AC-2 specPaths and specsLeftOut: a spec with no covering key, or whose exact key lists other tests only, is named with its tier, and a key that holds the strict test passes', () => {
+plugins/openspec/hooks/test-map-skills.test.mjs:166:test('specs-strict-map-every-spec AC-1 AC-2 every canonical spec of the repository, and the spec of a capability not yet made, selects specs-strict.test.mjs in the full and the direct tier', () => {
+plugins/openspec/hooks/test-map-skills.test.mjs:181:test('specs-strict-map-every-spec AC-2 an edit of scripts/test-map.json selects this test file in the full and the direct tier', () => {
+exit 0
+
+$ git grep -n "for gate runs" -- '*.test.mjs'
+plugins/openspec/hooks/test-suite.test.mjs:1009:  assert.ok(paragraph.includes('/var/tmp/ds'), 'the short TMPDIR for gate runs');
+exit 0
+
