@@ -1,0 +1,17 @@
+$ git diff --name-only $(git merge-base HEAD origin/main)..HEAD
+docs/openspec-flow.md
+openspec/changes/own-pr-auto-merge-before-assign-release/.openspec.yaml
+openspec/changes/own-pr-auto-merge-before-assign-release/approval.md
+openspec/changes/own-pr-auto-merge-before-assign-release/proposal.md
+openspec/changes/own-pr-auto-merge-before-assign-release/release.md
+openspec/changes/own-pr-auto-merge-before-assign-release/requirements.md
+openspec/changes/own-pr-auto-merge-before-assign-release/specs/change-delivery/spec.md
+openspec/changes/own-pr-auto-merge-before-assign-release/tasks.md
+plugins/openspec/hooks/guard-pr-merge.test.mjs
+plugins/openspec/hooks/guard.mjs
+scripts/test-map.json
+
+$ git status --short
+ M openspec/changes/own-pr-auto-merge-before-assign-release/tasks.md
+?? openspec/changes/own-pr-auto-merge-before-assign-release/proof/
+

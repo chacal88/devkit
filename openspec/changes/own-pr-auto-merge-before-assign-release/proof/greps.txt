@@ -1,0 +1,43 @@
+$ git grep -nE "pr merge|'pr', 'merge'" -- 'plugins/*.test.mjs' | awk -F: '{print $1}' | sort | uniq -c
+      6 plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+      1 plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+      6 plugins/openspec/hooks/deliver-check-cli.test.mjs
+      1 plugins/openspec/hooks/deliver-check-items.test.mjs
+      2 plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+      3 plugins/openspec/hooks/delivery-models-rows.test.mjs
+      3 plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+      7 plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+      5 plugins/openspec/hooks/delivery-train-next.test.mjs
+     93 plugins/openspec/hooks/guard-pr-merge.test.mjs
+      2 plugins/openspec/hooks/guard.test.mjs
+      4 plugins/openspec/hooks/merge-setup.test.mjs
+      1 plugins/openspec/hooks/refused-commit.test.mjs
+      1 plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+
+$ git grep -n "'bash'" -- 'plugins/*.test.mjs' | awk -F: '{print $1}' | sort | uniq -c
+      1 plugins/openspec/hooks/change-loop-compozy.test.mjs
+      1 plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+     10 plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+      1 plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+      3 plugins/openspec/hooks/deliver-check-items.test.mjs
+      1 plugins/openspec/hooks/delivery-models-rows.test.mjs
+      1 plugins/openspec/hooks/delivery-train-archives.test.mjs
+      3 plugins/openspec/hooks/flow-check.test.mjs
+      1 plugins/openspec/hooks/guard-pr-merge.test.mjs
+     24 plugins/openspec/hooks/guard.test.mjs
+      1 plugins/openspec/hooks/project-loop-start.test.mjs
+      1 plugins/openspec/hooks/refused-commit.test.mjs
+      1 plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+      6 plugins/openspec/hooks/roadmap-loop.test.mjs
+      1 plugins/openspec/hooks/version-pin.test.mjs
+      1 plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+      4 plugins/openspec/skills/devkit/scripts/install-schemas.test.mjs
+
+$ git grep -n 'could not be loaded\|stub reader failed' -- plugins | awk -F: '{print $1}' | sort | uniq -c
+      1 plugins/openspec/hooks/guard-pr-merge.test.mjs
+      2 plugins/openspec/hooks/guard.mjs
+      5 plugins/openspec/hooks/guard.test.mjs
+
+$ git grep -n 'own-pr-auto-merge-before-assign-release AC-' -- plugins scripts | awk -F: '{print $1}' | sort | uniq -c
+     31 plugins/openspec/hooks/guard-pr-merge.test.mjs
+

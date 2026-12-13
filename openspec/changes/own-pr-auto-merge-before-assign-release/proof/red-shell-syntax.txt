@@ -1,0 +1,8 @@
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs
+# HEAD f721d352655a4392a25bd11048e046ac05456440 (guard.mjs with the first reader, uncommitted)
+suite: 1 files, 31 tests, 30 pass, 1 fail, 13.3s, concurrency 3
+✖ own-pr-auto-merge-before-assign-release AC-5 shell syntax is never the selector, and --disable-auto counts only among the words of the merge itself (2.243684ms)
+  AssertionError [ERR_ASSERTION]: a descriptor redirection
+  + actual - expected
+    actual: { selector: '2>&1', repo: null, unreadable: null },
+# exit 1
