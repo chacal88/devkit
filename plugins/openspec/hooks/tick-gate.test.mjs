@@ -468,6 +468,29 @@ for (const form of ['envelope', 'real firing', 'stored prompt']) {
     assert.deepEqual(fire(world, promptOf(world.main), { rawPayload, processCwd: world.base }).out, MISMATCH(world.base, world.main), 'no cwd in the payload');
   });
 
+  // Invariant: the folder block comes before the run files are listed, so a root with no run file is refused too, with a git folder or with none (which lists no file). Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch hook (${form}): a root with no run file, fired from another project or a folder in no project, gets the folder-mismatch block`, () => {
+    const world = repo();
+    const other = otherProject(world, 'devkit-lite');
+    assert.equal(existsSync(world.runFile), false);
+    assert.equal(commonDirOf(other.root), null);
+    for (const [root, folders] of [[world.main, [other.src, world.base]], [other.root, [world.main, world.base]]]) {
+      for (const folder of folders) {
+        assert.deepEqual(fire(world, promptOf(root), { cwd: folder, processCwd: folder }).out, MISMATCH(folder, root), `${root} from ${folder}`);
+      }
+    }
+  });
+
+  // Invariant: an empty-string payload `cwd` counts as no `cwd`: the hook's own folder is judged and named. Layer: `gate`. Suite: the hook's tests.
+  test(`tick-gate folder-mismatch hook (${form}): an empty-string payload cwd blocks naming the hook's own folder from a folder in no project, and gives the tick note from the root's own folder`, () => {
+    const world = repo();
+    world.put(runOn());
+    const rawPayload = JSON.stringify({ session_id: 'sess-1', hook_event_name: 'UserPromptSubmit', cwd: '', prompt: promptOf(world.main) });
+    assert.deepEqual(fire(world, null, { rawPayload, processCwd: world.base }).out, MISMATCH(world.base, world.main));
+    const home = fire(world, null, { rawPayload, processCwd: world.main }).out;
+    assert.match(home.hookSpecificOutput?.additionalContext ?? JSON.stringify(home), /^devkit tick note: session sess-1\./);
+  });
+
   // Invariant: a root that did not choose devkit gets no output and no log line from any folder. Layer: `gate`. Suite: the hook's tests.
   test(`tick-gate folder-mismatch AC-4 hook (${form}): a root that is not opted in prints nothing and logs nothing from its own folder, another project's, a folder in no project, or with the hook in an opted-in project`, () => {
     const world = repo();

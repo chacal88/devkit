@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.78.7 — a roadmap tick fired with an empty folder field names the folder it runs in
+
+- **devkit-openspec** 0.72.7: the tick's prompt hook (`hooks/tick-gate.mjs`) now counts an empty `cwd` in its
+  payload as no `cwd`. When such a firing is refused for running outside its project, the line names the
+  folder the hook runs in instead of naming no folder. Every other firing behaves as before.
+- Repository: `plugins/openspec/hooks/tick-gate.test.mjs` also covers a refused firing of a project with
+  no run file, ADR 0051 takes the heading `## Alternatives considered`, and the archived plan of
+  `tick-firing-in-another-folder` says its record was accepted on 2026-12-06.
+
 ## 0.78.6 — A conducted run's owner line of a delivery by hand names its request
 
 - **devkit-openspec** 0.72.6: `roadmap-loop.mjs request` now accepts every gate an owner wait records:
