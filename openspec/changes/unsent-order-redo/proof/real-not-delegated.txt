@@ -1,0 +1,13 @@
+Task 2.1, extracted lines only. Scratch project at the resolution review's deadlock (build script of the session), then one claude -p run (Sonnet, worktree plugins) whose prompt is a later turn of the run's session (step 5 of /devkit roadmap).
+Case not-delegated, code before task 1.10 (the not-delegated path of request is unchanged by it).
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs conduct --roadmap default --session "$CLAUDE_CODE_SESSION_ID" --lang en --load-limit 100
+  -> devkit-roadmap: 1 { "version": 1, "actions": [], "lines": [], "end": null }
+TEXT `conduct` returned no actions and no lines, and `end` is null, so I had nothing to send, rename or record. The run is still under way, and I'm ending the turn here.
+RESULT success turns=4
+
+After the run (run file of the scratch project):
+holds.feat.kind owner
+ownerWaits.feat {"gate":"dispute","request":"1-dispute"}
+requests/: 1-dispute.md
+declared.json: 0 found
