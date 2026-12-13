@@ -1,0 +1,3 @@
+# find plugins scripts -name '*.test.mjs' | wc -l at c7c404871c1112a54c9cb57fffe8b0526d59c6df
+base origin/main 9e941496e0ffaf606d1b2086b34f21643d05ce54: 111 test files; this branch: 112
+# exit 0

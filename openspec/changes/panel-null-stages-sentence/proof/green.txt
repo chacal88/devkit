@@ -1,0 +1,3 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/check-local-identity.test.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs at 57117ee7c2336ab3ad510952399ba213cadc21a1
+suite: 2 files, 41 tests, 41 pass, 0 fail, 64.2s, concurrency 3
+# exit 0

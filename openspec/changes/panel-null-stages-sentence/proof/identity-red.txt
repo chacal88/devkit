@@ -1,0 +1,5 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/check-local-identity.test.mjs at 57117ee7c2336ab3ad510952399ba213cadc21a1
+✖ local-identity AC-3 an example address in user.email fails check.py with the one line that removes the local identity
+✖ local-identity AC-3 an example address in user.name fails too, and both keys give one line naming both
+suite: 1 files, 4 tests, 2 pass, 2 fail, 1.0s, concurrency 3
+# exit 1

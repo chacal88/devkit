@@ -1,0 +1,5 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs --test-name-pattern="^null-stages AC-2" at 57117ee7c2336ab3ad510952399ba213cadc21a1
+✖ null-stages AC-2 archive: a slice begun under the previous script is refused archive-refused with the checker's reason and stays active
+✖ null-stages AC-2 archive: a slice whose first stage file lost its marker is refused archive-refused with the checker's reason and stays active
+suite: 1 files, 2 tests, 0 pass, 2 fail, 3.6s, concurrency 3
+# exit 1

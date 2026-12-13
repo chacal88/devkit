@@ -1,0 +1,13 @@
+# claude plugin test plugins/panel at 57117ee7c2336ab3ad510952399ba213cadc21a1
+(fail) D-8 a change with no stage list draws the line that its stages cannot be read and no count, in both languages
+(fail) D-9 a change with no stage list shows that its stages cannot be read
+(fail) null-stages AC-1 wrong branch: the change panel and the stage detail say the folder is on a branch with another name, in both languages
+(fail) null-stages AC-1 previous script: the change panel and the stage detail say the change began under the previous script, in both languages
+(fail) null-stages AC-1 lost marker: the change panel and the stage detail say a file lost its devkit-stage line, in both languages
+(fail) null-stages AC-1 archived: the state archived or the change's own archive branch says it is archived, before any reason code, in both languages
+(fail) null-stages AC-1 no known cause: a run fact, an unknown code or another change's archive branch says only that the stages cannot be read, never the branch sentence
+(fail) null-stages AC-1 the stage detail of a state that lists stages but not the current one says only that the stages cannot be read, in both languages
+ 492 pass
+ 8 fail
+Ran 500 tests across 4 files. [13.98s]
+# exit 1

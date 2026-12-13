@@ -1,0 +1,5 @@
+# claude plugin test plugins/panel at 57117ee7c2336ab3ad510952399ba213cadc21a1
+ 500 pass
+ 0 fail
+Ran 500 tests across 4 files. [15.07s]
+# exit 0
