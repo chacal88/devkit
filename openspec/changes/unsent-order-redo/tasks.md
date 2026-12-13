@@ -7,7 +7,7 @@ Date: 2026-12-13 · Owner: the project owner · PRD / tech spec: n/a (`proposal.
 
 <!-- A real-run task that forces a stage agent to fail appends a second top-level `context:` key to the scratch project's openspec/config.yaml, armed only on an agent stage, with the original saved outside the repository and restored after the case; a chmod or chflags block does not work, because the agent undoes it (recipe: devkit's CONTRIBUTING.md). -->
 
-The plan files (`proposal.md`, `specs/roadmap-conductor/spec.md`, `specs/change-coordination/spec.md`,
+The plan files (`proposal.md`, `specs/roadmap-conductor/spec.md`,
 `tasks.md`, `release.md`, `.openspec.yaml`) are not edited after the plan approval but for ticks:
 each task's box is ticked in this `tasks.md` when the task is done, the loop reads the ticks here, and
 a tick does not make the approval stale, while any other edit of a plan file does.
@@ -24,8 +24,8 @@ The code, tests and proof files of that case are in the branch's history only.
 Test runs. Every task whose check runs a test (1.2, 1.5, 1.7, 1.8, 2.4) is the conducting session's
 (`Conductor:`); the tdd-implementer runs no test. Before the first run, `mkdir -p /var/tmp/uo`. Every
 run is `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs ... --concurrency=3`, a background command
-of the tool, never a shell `&`, never bare `node --test`, and only under a suite slot the coordinator
-grants (no other suite on the machine). A run's output saved under `proof/` keeps the extracted lines
+of the tool, never a shell `&`, never bare `node --test` (the one-file runs of 1.5 and 1.7, after review
+round 1, did use it, as their proof files show), and only under a suite slot the coordinator grants. A run's output saved under `proof/` keeps the extracted lines
 only (each `selected` line, each failing test's name, the `suite:` line and the exit line), never the
 raw log; `grep -rn "/Users/\|/home/" openspec/changes/unsent-order-redo/proof/` finds nothing before
 the first commit. No test was run while this plan was written: the "red" and "green at the base"
@@ -53,8 +53,8 @@ below are read from the code, and task 1.2's run is their proof.
     three calls in `conductCmd`, the `run-file.mjs` definition, the tests).
 - **H-2 The unreadable line (AC-2, AC-3), in `run-file.mjs` and `roadmap-loop.mjs`.**
   - `orderReady` and `wakeDue` take an optional fact `readError(id)` (a string when the line cannot be
-    read, else undefined), called last: in `orderReady` after the place test, so an id it skips adds
-    nothing to `pending`; in `wakeDue` only for an id it would push. With no `readError` (every
+    read, else undefined): `orderReady` calls it for each pending order, so that such a line takes no
+    place, and for a candidate last, after the place test; `wakeDue` only for an id it would push. With no `readError` (every
     existing caller in the tests) nothing changes. The comment above each says so.
   - `conductCmd`: a `Map` `unreadable` per call and `readErrorOf(id)` memoized in it, calling
     `readAction(start, id, { env: ctx.env, lang, openspec: ctx.openspec, gh: ctx.gh })` and keeping
