@@ -1,0 +1,24 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs plugins/openspec/hooks/roadmap-overlaps.test.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs (one file per run) at b4601a1c0c896812f172c740ae2592e1c1737504
+sessions T-3 run: the name keeps an id of 30 characters to 19, the title to 59, and any character outside a-z, 0-9 and the dash becomes a dash
+sessions T-3 run: two pending items give two start-session actions with exactly D-3's fields, distinct markers and no task
+session-titles T15 AC-7 run file: emptyRun holds no title; readRun keeps a whole title entry only; titles outlive the run's session
+session-titles T16 AC-1 AC-5 run: each start input is titled with the waiting mark, this machine and the request word, its keys unchanged
+session-titles T17 AC-7 started: the start title is recorded for a started session and nothing for a refused one
+session-titles T18 AC-6 AC-7 helper-next: only the item's own session, known by its live claim and its order, is given the title, once
+session-titles T19 AC-7 conduct: each idle item whose title moved is renamed, recorded before it is printed, once
+session-titles T20 AC-6 AC-7 conduct: an item with no record, a lost or another session, a live claim or a hold of its own drive is not renamed
+session-titles T21 AC-7 conduct: the turn that ends the run also gives its renames
+session-titles T22 AC-6 AC-7 conduct: renames go only to the items' recorded sessions, and come before a delegated gate's action
+session-titles T23 AC-2 AC-8 sessionDecide: a held action keeps its title with the waiting mark, the state its own; the merge-base action keeps its title
+session-titles T24 AC-7 run file: a written run keeps its titles, and a rename is due from what was read back
+suite: 1 files, 129 tests, 117 pass, 12 fail, 50.9s, concurrency 3
+upfront AC-10 helper-next: every held end carries the state changeState derives, and its title and icon come from it
+suite: 1 files, 25 tests, 24 pass, 1 fail, 37.5s, concurrency 3
+overlap AC-4 run file: emptyRun and a run read from a file holding overlaps carry the closed field list and no overlaps
+suite: 1 files, 78 tests, 77 pass, 1 fail, 36.4s, concurrency 3
+followups AC-3 run file: every field the run file holds is named in ADR 0013 decision 4 as its Notes amend it, and every field named there is held
+upfront AC-8 helper-next: a plan stage waits for an unarchived dependency with ⏳
+upfront AC-9 helper-next: no free place or a loaded machine holds the change with why place or load
+upfront AC-10 helper-next: a held change is titled with the waiting mark 💤 and a claimed one keeps its own title
+suite: 1 files, 79 tests, 75 pass, 4 fail, 44.1s, concurrency 3
+# exit 1

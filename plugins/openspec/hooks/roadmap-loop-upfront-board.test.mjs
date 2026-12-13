@@ -144,9 +144,9 @@ const heldStateOf = (action, why, after = null, lang = 'en') => changeLoopModule
 // Class M (helper-conductor D-15): the held end `sessionDecide` gives the drive, whose gate case (`owner`) is the owner line's now (S10).
 test('upfront AC-10 helper-next: every held end carries the state changeState derives, and its title and icon come from it', () => {
   const cases = [
-    ['place', implAct('a'), { occupied: { b: { at: AT } } }, 'held-place', '⏳', '⏳ a'],
-    ['load', implAct('a'), { load: 95 }, 'held-load', '⏳', '⏳ a'],
-    ['after', agentAct('a', 'proposal'), { waitsFor: 'x' }, 'held-after', '⏳', '⏳ a'],
+    ['place', implAct('a', { sessionTitle: '🏃 box-a · build · a' }), { occupied: { b: { at: AT } } }, 'held-place', '⏳', '⏳ a'],
+    ['load', implAct('a', { sessionTitle: '🏃 box-a · build · a' }), { load: 95 }, 'held-load', '⏳', '⏳ a'],
+    ['after', agentAct('a', 'proposal', { sessionTitle: '🏃 box-a · plan · a' }), { waitsFor: 'x' }, 'held-after', '⏳', '⏳ a'],
   ];
   for (const [name, action, over, code, icon, title] of cases) {
     const r = sd(action, over);
@@ -155,8 +155,8 @@ test('upfront AC-10 helper-next: every held end carries the state changeState de
     const expected = heldStateOf(action, h.held.why, over.waitsFor ?? null);
     assert.equal(expected.reason?.code, code, `${name}: the state's reason`);
     assert.deepEqual(h.state, expected, `${name}: the state is changeState's`);
-    assert.deepEqual([h.sessionTitle, h.icon], [title, icon], name);
-    assert.equal(h.sessionTitle, h.state.title, `${name}: the title is the state's`);
+    assert.deepEqual([h.sessionTitle, h.icon], [action.sessionTitle.replace('🏃', '💤'), icon], name);
+    assert.equal(h.state.title, title, `${name}: the state's title`);
   }
   assert.equal(sd(grillAct('a')).action.kind, 'grill', 'a gate is no hold of the place rule: the drive ends there with the owner line');
   assert.equal(sd(implAct('a')).action.state, undefined, 'a claimed change gets the change loop\'s action back, with no state of ours');

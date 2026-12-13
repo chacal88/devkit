@@ -1840,3 +1840,13 @@ test('change-state-time D-9 the stage detail rows give what they give with a nul
   expect(withSince).toEqual(without)
   expect(flat(withSince).filter(r => 'time' in r)).toEqual([])
 })
+
+// ---------------------------------------------------------------- outside lines: the pane draws nothing from a roadmap's `outsideLines`
+
+// Invariant: the pane draws nothing from `outsideLines`. Layer: roadmap-panel.ts#roadmapRows. Suite: the panel's tests, `plugin test plugins/panel`.
+test('outside lines P-2 the roadmap panel draws the same rows for the fixture with and without outsideLines, in pt-BR and en', () => {
+  const raw: { roadmaps: Record<string, unknown>[] } = JSON.parse(BOARD_STDOUT)
+  const without = { ...raw, roadmaps: raw.roadmaps.map(({ outsideLines, ...r }) => r) }
+  const bare = viewOf(valueOf(parseBoard(JSON.stringify(without))), { 'coordination-panels': PANELS })
+  for (const text of [PT_BR, EN]) expect(roadmapRows(FIXTURE_VIEW, text, CTX)).toEqual(roadmapRows(bare, text, CTX))
+})

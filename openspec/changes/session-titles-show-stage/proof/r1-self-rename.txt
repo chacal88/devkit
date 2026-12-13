@@ -1,0 +1,9 @@
+# change-loop.mjs next --change feat --lang en (scratch project at its plan stage), then the session's own rename, at f589abe1221a8c6f0f060873e33ed7cb69ff1a0c
+next 1: sessionTitle "🏃 <this-machine> · plan · feat"
+call 1: set_session_title {"session_id":"self","title":"🏃 <this-machine> · plan · feat"}
+answer 1: Renamed this session to "🏃 <this-machine> · plan · feat" (was "🏃 Mac · implementação · session-titles-show-stage").
+get_session: title "🏃 <this-machine> · plan · feat"
+next 2: sessionTitle "🏃 <this-machine> · plan · feat" (unchanged: no call)
+set back: set_session_title {"session_id":"self","title":"🏃 Mac · implementação · session-titles-show-stage"}
+answer: Renamed this session to "🏃 Mac · implementação · session-titles-show-stage" (was "🏃 <this-machine> · plan · feat").
+# exit 0

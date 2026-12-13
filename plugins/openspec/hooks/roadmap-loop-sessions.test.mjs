@@ -3,22 +3,26 @@
 // turn that orders and wakes, and the run file's new fields. Every fixture builds its run files and folders in the test's temporary folder and reads no git history.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, readFileSync, existsSync, realpathSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, existsSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
-import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFiles, addOpen, cleanEnvLoop } from './test-fixtures.mjs';
-import { runCommand } from './roadmap-loop.mjs';
+import { git, doRun, jsonOf, projectWith, roadmapText, cmd, FLAGS, put as putFiles, addOpen, cleanEnvLoop, commitAll, head, agentAct } from './test-fixtures.mjs';
+import { runCommand, updateRun } from './roadmap-loop.mjs';
 import { OFFLINE_GH } from './merge-setup.mjs';
 import { gate } from './tick-gate.mjs';
-import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox } from './roadmap-loop-fixtures.mjs';
+import { projectWithRoadmaps, skillMd, sectionOf, lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkSkillBody, lkAgentInput, firingOf, stopOf, agentOf, recordOf, nothingRecorded, BRIEF, PLANNER_TYPE, LK_SESSION, lkHook, lkStopInput, lkSandbox, sd, implAct, upChange, approve } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { isRoadmapName } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
+import * as loopModule from './roadmap-loop.mjs';
 import { emptyRun, readRun, runFilePath, runLockPath, endRun, localFacts } from './run-file.mjs';
 // The names this change adds are read through the module, so a missing one fails its own test with a TypeError and not the file's whole link.
 const isConducted = (run) => RUN_FILE.isConducted(run);
 const orderReady = (run, facts, now) => RUN_FILE.orderReady(run, facts, now);
 const wakeDue = (run, facts, now) => RUN_FILE.wakeDue(run, facts, now);
+const giveTitle = (run, id, session, title, now) => RUN_FILE.giveTitle(run, id, session, title, now);
+const renamesDue = (run, titleOf, now) => RUN_FILE.renamesDue(run, titleOf, now);
+import * as changeLoopModule from './change-loop.mjs';
 import { OUTLIVES, MESSAGES, render, modelsOf, HOOKS_DIR, runFactsOf } from './change-loop.mjs';
 import { main as changeLoopMain } from './change-loop.mjs';
 import { helperNextOf } from './roadmap-loop-fixtures.mjs';
@@ -176,6 +180,7 @@ test('sessions T-3 run: two pending items give two start-session actions with ex
   const starts = startsOf(r);
   assert.deepEqual(starts.map((s) => [s.change, s.kind]), [['a', 'start-session'], ['b2', 'start-session']]);
   const run = fileOf(root);
+  const M = changeLoopModule.thisMachine();
   assert.equal(run.task, null);
   assert.deepEqual(Object.keys(run.items), ['a', 'b2']);
   assert.notEqual(run.items.a.marker, run.items.b2.marker);
@@ -185,7 +190,7 @@ test('sessions T-3 run: two pending items give two start-session actions with ex
     assert.deepEqual({ ...item, marker: 'm', at: 'x' }, { session: null, marker: 'm', at: 'x', refused: null, lost: null });
     assert.deepEqual(Object.keys(s.input), ['initiation', 'title', 'name', 'prompt', 'background', 'context', 'use_worktree', 'model', 'wake_when_done']);
     assert.equal(s.input.initiation, 'user_asked');
-    assert.equal(s.input.title, `devkit: ${s.change}`);
+    assert.equal(s.input.title, `💤 ${M} · request · ${s.change}`);
     assert.equal(s.input.name, `${s.change}-${SHA4(s.change)}`);
     assert.ok(s.input.name.length <= 24 && /^[a-z0-9-]+$/.test(s.input.name));
     assert.equal(s.input.context, 'fresh');
@@ -203,12 +208,13 @@ test('sessions T-3 run: two pending items give two start-session actions with ex
 });
 
 test('sessions T-3 run: the name keeps an id of 30 characters to 19, the title to 59, and any character outside a-z, 0-9 and the dash becomes a dash', () => {
-  const long = 'Alpha.Beta_gamma-delta-epsilon-zeta-eta';
+  const long = 'Alpha.Beta_gamma-delta-epsilon-zeta-eta-theta-iota'; // long enough to be cut whatever this machine's name
   const root = projectWith(roadmapText(`[ ] ${long}`));
   const [s] = startsOf(doRun(root, ''));
   assert.equal(s.input.name, `${long.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 19)}-${SHA4(long)}`);
   assert.equal(s.input.name.length, 24);
-  assert.equal(s.input.title, `devkit: ${long}`.slice(0, 59));
+  assert.equal([...s.input.title].length, 59);
+  assert.ok(s.input.title.startsWith(`💤 ${changeLoopModule.thisMachine()} · request · `), s.input.title);
 });
 
 test('sessions T-3 run: a named roadmap names itself in the prompt and the background', () => {
@@ -1049,6 +1055,190 @@ test('sessions T-28 conduct: no output names install-task, a scheduled task or a
   assert.ok(!/install-task|create_scheduled_task|cronExpression|scheduled task/.test(lost(root, 'a').stdout));
 });
 
+// ---------------------------------------------------------------- session-titles: the run file's titles, the start and held titles, the item's own title and the renames (design D-6 to D-10)
+
+const UUID = '7f3c2a10-0000-4000-8000-00000000000a';
+const thisBox = () => changeLoopModule.thisMachine();
+const titleRec = (id, title) => ({ session: sessionOf(id), title, at: minutes(-10) });
+const inAnHour = () => new Date(Date.now() + 3_600_000).toISOString();
+const renamesOf = (actions) => actions.filter((a) => a.kind === 'rename');
+const renameTo = (id, title) => ({ kind: 'rename', change: id, to: sessionOf(id), title });
+// The change `id` in the main checkout, its requirements written: it stands at its plan.
+const atPlan = (root, id) => {
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  putFiles(root, { [`openspec/changes/${id}/.openspec.yaml`]: 'schema: devkit\n', [`openspec/changes/${id}/requirements.md`]: `${head('requirements', c0)}# requirements\n` });
+  commitAll(root, `plan ${id}`);
+};
+
+test('session-titles T15 AC-7 run file: emptyRun holds no title; readRun keeps a whole title entry only; titles outlive the run\'s session', () => {
+  assert.deepEqual(emptyRun().titles, {});
+  const root = projectWith(roadmapText('[ ] a'));
+  const whole = { session: 'local_a', title: 'x', at: minutes(-1) };
+  putRun(root, { titles: { a: whole, b: { ...whole, title: 7 }, c: { session: 'local_c', title: 'x' }, '../d': whole, e: 'x' } });
+  assert.deepEqual(fileOf(root).titles, { a: whole });
+  assert.ok(OUTLIVES.includes('titles'));
+});
+
+test('session-titles T16 AC-1 AC-5 run: each start input is titled with the waiting mark, this machine and the request word, its keys unchanged', () => {
+  for (const [lang, word] of [['en', 'request'], ['pt-BR', 'pedido']]) {
+    const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+    const starts = startsOf(cmd(root, ['run', '--lang', lang, '--load-limit', '80', '--session', 'S1']));
+    assert.deepEqual(starts.map((s) => s.input.title), ['a', 'b'].map((id) => `💤 ${thisBox()} · ${word} · ${id}`), lang);
+    for (const s of starts) assert.deepEqual(Object.keys(s.input), ['initiation', 'title', 'name', 'prompt', 'background', 'context', 'use_worktree', 'model', 'wake_when_done']);
+  }
+});
+
+test('session-titles T17 AC-7 started: the start title is recorded for a started session and nothing for a refused one', () => {
+  const root = projectWith(roadmapText('[ ] a', '[ ] b'));
+  doRun(root, '2');
+  started(root, [{ change: 'a', session: 'local_a' }, { change: 'b', refused: 'too many open sessions' }]);
+  const { titles } = fileOf(root);
+  assert.deepEqual(Object.keys(titles), ['a']);
+  assert.deepEqual([titles.a.session, titles.a.title], ['local_a', `💤 ${thisBox()} · request · a`]);
+  assert.match(titles.a.at, /^\d{4}-\d{2}-\d{2}T/);
+});
+
+test('session-titles T18 AC-6 AC-7 helper-next: only the item\'s own session, known by its live claim and its order, is given the title, once', () => {
+  const titleRun = (over = {}) => {
+    const root = itemsRoot(['a'], { orders: { a: ORDER() }, claims: { a: fresh(UUID) }, ...over });
+    atPlan(root, 'a');
+    return root;
+  };
+  const call = (root, session) => {
+    const out = jsonOf(cmd(root, ['helper-next', '--change', 'a', '--session', session, ...FLAGS]).stdout);
+    assert.equal(out.kind, 'agent', JSON.stringify(out));
+    return out;
+  };
+  const root = titleRun();
+  const title = `🏃 ${thisBox()} · plan · a`;
+  assert.equal(call(root, UUID).sessionTitle, title);
+  const record = fileOf(root).titles.a;
+  assert.deepEqual([record.session, record.title], ['local_a', title], 'recorded under the item\'s local_ id');
+  assert.equal('sessionTitle' in call(root, UUID), false, 'the same title is not given twice');
+  assert.deepEqual(fileOf(root).titles.a, record);
+  const old = new Date(Date.now() - 10 * 3_600_000).toISOString();
+  const none = [
+    ['the local_ id, not the claim\'s', {}, 'local_a'],
+    ['a claim with no order', { orders: {}, claims: { a: fresh('T1') } }, 'T1'],
+    ['a lost session', { items: { a: ITEM({ lost: minutes(-1) }) } }, UUID],
+    ['a stale claim', { claims: { a: { session: UUID, at: old, heartbeat: old } } }, UUID],
+  ];
+  for (const [name, over, session] of none) {
+    const other = titleRun(over);
+    assert.equal('sessionTitle' in call(other, session), false, name);
+    assert.deepEqual(fileOf(other).titles, {}, name);
+  }
+});
+
+test('session-titles T19 AC-7 conduct: each idle item whose title moved is renamed, recorded before it is printed, once', () => {
+  const M = thisBox();
+  const orderOf = (id) => [id, ORDER({ session: sessionOf(id) })];
+  const root = itemsRoot(['a', 'c', 's', 'g', 'b', 'r', 'l'], {
+    orders: Object.fromEntries(['g', 'b', 'r', 'l'].map(orderOf)),
+    holds: {
+      s: hold('skipped'), g: hold('github', { recheckAt: inAnHour() }), b: hold('boarded'),
+      r: hold('blocked', { params: { why: 'train-red' } }), l: hold('blocked', { params: { why: 'live-docs-red' } }),
+    },
+    titles: {
+      ...Object.fromEntries(['a', 'c', 's', 'g', 'b'].map((id) => [id, titleRec(id, `devkit: ${id}`)])),
+      r: titleRec('r', `🚂 ${M} · delivery #12 · r`), l: titleRec('l', `🏃 ${M} · delivery · l`),
+    },
+  });
+  atPlan(root, 'g');
+  atPlan(root, 'b');
+  archive(root, 'c');
+  const next = changeLoopModule.main(['next', '--change', 'b', '--lang', 'en'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH });
+  const boarded = jsonOf(next.stdout).sessionTitle;
+  assert.equal(typeof boarded, 'string', next.stdout);
+  const due = [
+    renameTo('a', `💤 ${M} · request · a`), renameTo('c', `🏁 ${M} · archiving · c`), renameTo('s', `🏁 ${M} · archiving · s`),
+    renameTo('g', `🏃 ${M} · plan · g`), renameTo('b', boarded), renameTo('r', `🙋 ${M} · delivery #12 · r`), renameTo('l', `🙋 ${M} · delivery · l`),
+  ];
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), due);
+  const { titles } = fileOf(root);
+  for (const a of due) assert.deepEqual([titles[a.change].session, titles[a.change].title], [a.to, a.title], a.change);
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [], 'a second call gives no rename');
+});
+
+test('session-titles T20 AC-6 AC-7 conduct: an item with no record, a lost or another session, a live claim or a hold of its own drive is not renamed', () => {
+  const M = thisBox();
+  const delegated = { gate: 'plan', quote: 'ok', line: 'k', who: 'owner' };
+  const kinds = [['owner'], ['place'], ['load'], ['after', { after: 'ctl' }], ['delegated', delegated], ['escalated'], ['elsewhere'], ['blocked', { why: 'tests-red' }]];
+  const held = kinds.flatMap(([kind, params = {}]) => [true, false].map((ordered) => ({ id: `${kind}-${ordered ? 'on' : 'off'}`, kind, params, ordered })));
+  assert.equal(held.length, 16);
+  // `ctl` is the control: idle with a moved title, so the run does rename in this call.
+  const ids = ['ctl', 'norecord', 'lost', 'moved', 'claimed', 'shown', ...held.map((h) => h.id)];
+  const root = itemsRoot(ids, {
+    items: Object.fromEntries(ids.map((id) => [id, ITEM({ session: sessionOf(id), lost: id === 'lost' ? minutes(-1) : null })])),
+    claims: { claimed: fresh(sessionOf('claimed')) },
+    orders: Object.fromEntries(held.filter((h) => h.ordered).map((h) => [h.id, ORDER({ session: sessionOf(h.id) })])),
+    holds: { shown: hold('blocked', { params: { why: 'train-red' } }), ...Object.fromEntries(held.map((h) => [h.id, hold(h.kind, { params: h.params })])) },
+    titles: {
+      ...Object.fromEntries(ids.filter((id) => id !== 'norecord').map((id) => [id, titleRec(id, `devkit: ${id}`)])),
+      moved: { ...titleRec('moved', 'devkit: moved'), session: 'local_old' },
+      shown: titleRec('shown', `🙋 ${M} · delivery · shown`),
+    },
+  });
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [renameTo('ctl', `💤 ${M} · request · ctl`)]);
+  const taskRoot = projectWith(roadmapText('[ ] a'));
+  putRun(taskRoot, { task: TASK, queue: ['a'], titles: { a: titleRec('a', 'devkit: a') } });
+  const task = conduct(taskRoot);
+  assert.equal(task.code, 0, task.stdout);
+  assert.deepEqual(renamesOf(conducted(task).actions), [], 'a run with a task and no items');
+});
+
+test('session-titles T21 AC-7 conduct: the turn that ends the run also gives its renames', () => {
+  const root = itemsRoot(['a'], { titles: { a: titleRec('a', 'devkit: a') } });
+  archive(root, 'a');
+  const r = conducted(conduct(root));
+  assert.deepEqual(r.actions, [renameTo('a', `🏁 ${thisBox()} · archiving · a`)]);
+  assert.deepEqual(r.end, { why: 'done', reply: render('en', 'roadmap-ended-done') });
+  assert.equal(fileOf(root).ended.why, 'done');
+});
+
+test('session-titles T22 AC-6 AC-7 conduct: renames go only to the items\' recorded sessions, and come before a delegated gate\'s action', () => {
+  const run = '7f3c2a10-0000-4000-8000-0000000000aa';
+  const titlesOf = (ids) => Object.fromEntries(ids.map((id) => [id, titleRec(id, `devkit: ${id}`)]));
+  const root = itemsRoot(['a', 'b', 'c'], { titles: titlesOf(['a', 'b', 'c']) });
+  const to = renamesOf(conducted(conduct(root, { session: run })).actions).map((a) => a.to);
+  assert.deepEqual(to, Object.values(fileOf(root).items).map((item) => item.session));
+  assert.equal(to.length, 3);
+  assert.equal(to.includes(run), false);
+  const delegated = itemsRoot(['a', 'd'], { holds: { d: hold('delegated', { params: { gate: 'plan', quote: 'ok', line: 'k', who: 'owner' } }) }, titles: titlesOf(['a']) });
+  assert.deepEqual(conducted(conduct(delegated)).actions.map((a) => [a.kind, a.change]), [['rename', 'a'], ['record-delegated', 'd']]);
+});
+
+test('session-titles T23 AC-2 AC-8 sessionDecide: a held action keeps its title with the waiting mark, the state its own; the merge-base action keeps its title', () => {
+  const M = thisBox();
+  const build = implAct('a', { sessionTitle: `🏃 ${M} · build · a` });
+  const plan = agentAct('a', 'proposal', { sessionTitle: `🏃 ${M} · plan · a` });
+  const rows = [
+    ['place', build, { occupied: { b: { at: minutes(0) } } }],
+    ['load', build, { load: 95 }],
+    ['after', plan, { waitsFor: 'x' }],
+  ];
+  for (const [why, action, over] of rows) {
+    const h = sd(action, over).action;
+    assert.equal(h.held?.why, why);
+    assert.equal(h.sessionTitle, action.sessionTitle.replace('🏃', '💤'), why);
+    assert.equal(h.state.title, '⏳ a', why);
+  }
+  const merge = sd(plan, { notInHead: true }).action;
+  assert.deepEqual([merge.step, merge.sessionTitle], ['merge-base', plan.sessionTitle]);
+});
+
+test('session-titles T24 AC-7 run file: a written run keeps its titles, and a rename is due from what was read back', () => {
+  const root = projectWith(roadmapText('[ ] a'));
+  putRun(root, { items: { a: ITEM() } });
+  const file = runFilePath(root);
+  const at = minutes(-1);
+  updateRun(file, (run) => { giveTitle(run, 'a', 'local_a', 'first', at); return run; });
+  updateRun(file, (run) => run);
+  assert.deepEqual(JSON.parse(rawOf(root)).titles, { a: { session: 'local_a', title: 'first', at } });
+  assert.deepEqual(renamesDue(fileOf(root), () => 'second', NOW), [{ id: 'a', to: 'local_a', title: 'second' }]);
+  assert.deepEqual(renamesDue(fileOf(root), () => 'first', NOW), [], 'the recorded title is not due again');
+});
+
 // ---------------------------------------------------------------- the skill (D-12)
 
 const roadmapPart = () => sectionOf(skillMd(), '## Roadmap', '\n## Status');
@@ -1667,6 +1857,260 @@ test('sessions T-40 roles, README and the capability Purpose name the item sessi
   const purpose = spec.slice(purposeAt, spec.indexOf('\n## ', purposeAt + 3));
   assert.match(purpose, /one waiting session per item/);
   assert.match(purpose, /remain only for a task an earlier run left/);
+});
+
+// ---------------------------------------------------------------- session-titles: the skill and the documents (design D-11, D-12)
+
+const TITLE_LOOP = 'The session\'s own title is set only by a `/devkit change` session and by an item\'s session: the run\'s session, a tick\'s session, the train\'s session and a CompozyOS run never set their own, whatever an action they read carries (the run\'s session renames item sessions only through `rename` actions). A `/devkit change` session sets it when an action carries a `sessionTitle`, or the `reply` of an end it declares prints a last line `devkit-title: <title>` (a line never shown to the owner), that differs from the last title this session set or tried to set; an item\'s session sets the titles its own part names. It is set once with the app\'s `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "self", "title": "<the title, exactly>" }`, loading the tool first with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`. When the tool does not load, errs or is refused (the person renamed the session by hand), say nothing about it and do not call it again for that title. Only the main session sets it, never a subagent; an action with no `sessionTitle` changes nothing.';
+const TITLE_ITEM = 'The session\'s title is set as the `## Loop` part of this file says, for every `sessionTitle` that `helper-next`, `request` or `owner-wait` prints and every last line `devkit-title: <title>` that a `reply` prints, each time one is printed and with no comparison with the last title this session set: the run file gives one only to the item\'s own session, and only when it differs from the last title the run gave that session.';
+const TITLE_RENAME = '`rename` with `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "<to>", "title": "<title>" }` exactly as given, loaded with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`, one call per action, saying nothing and calling nothing again for that action when the tool does not load, errs or is refused;';
+const TITLE_KEPT = 'the run does not close them (no host tool closes a session) and renames them only through `rename` actions';
+
+test('session-titles T25 AC-6 skill: the loop sets the session\'s own title, an item\'s session through it, the run\'s session by rename actions, and no other part', () => {
+  const md = skillMd();
+  assert.ok(sectionOf(md, '\n## Loop', '\n## Owner gates').includes(TITLE_LOOP), 'the loop part');
+  const claim = itemPart().split('\n').find((l) => l.startsWith('- `claim`:'));
+  assert.ok(claim?.endsWith(TITLE_ITEM), claim);
+  const step = typedPart().split('\n').find((l) => l.startsWith('5. Run `node'));
+  assert.ok(step?.includes(TITLE_RENAME), step);
+  assert.ok(step.includes(TITLE_KEPT), step);
+  const rest = md.replace(TITLE_LOOP, '').replace(TITLE_RENAME, '');
+  assert.equal(rest.includes('set_session_title'), false, 'the tool is named nowhere else');
+});
+
+// Each record's Note after its citation, which reads by name until the delivery numbers the decision.
+const TITLE_NOTES = [
+  ['0013-the-roadmap-coordinator-is-the-owners-session.md', ' decision 9 adds the field `titles` to each roadmap\'s run file, and removes none.'],
+  ['0014-each-roadmap-change-runs-in-a-session-of-its-own.md', ' amends decision 3, as ADR 0017 and ADR 0020 amended it: a change session\'s title is `<mark> <machine> · <stage> · <change id>`, with no stage icon; the stage icons stay those of the state\'s own title, which the board shows. Decisions 1, 2 and 4 to 6 are unchanged.'],
+  ['0017-a-change-state-is-derived-in-one-place.md', ' amends decision 4: its form is the state\'s own title (`state.title`), which the board, the state command, the status line and the panels show; the title a session is given is that record\'s `<mark> <machine> · <stage> · <change id>`. Decisions 1 to 3 are unchanged.'],
+  ['0020-a-change-can-run-on-another-machine.md', ' amends decision 8 for the title a session is given: a change waiting for a place carries the waiting mark 💤 and its stage word; the state\'s own title stays `⏳ <id>`. The other decisions are unchanged.'],
+  ['0054-roadmap-run-preopens-sessions.md', ' amends decision 7: the run\'s session\'s turns also print a `rename` for each idle item session whose title moved, and the start of an item\'s session gives the waiting title in place of `devkit: <id>`; an item\'s session sets its own title again. The other decisions are unchanged.'],
+];
+const TITLE_CITE = /ADR (?:\[session-titles-show-stage\]|\d{4}) \((?:\d{4}-)?session-titles-show-stage\.md\)/;
+
+test('session-titles T26 AC-6 AC-7 AC-8 documents: the flow page names the marks and the run file\'s titles, and each of the five records holds its Note', () => {
+  const flow = docOf('docs', 'openspec-flow.md');
+  const paragraph = (start) => flow.split('\n\n').find((p) => p.startsWith(start)) ?? '';
+  for (const mark of ['🏃', '💤', '🙋', '🚂', '🏁']) assert.ok(paragraph('**A session per change.**').includes(mark), mark);
+  assert.ok(paragraph('**The run file.**').includes('`titles`'));
+  for (const [file, text] of TITLE_NOTES) {
+    const record = docOf('docs', 'adr', file).replace(/\n(?!\n)/g, ' ');
+    const note = record.split('\n').map((l) => l.trim()).find((l) => l.startsWith('Note (session-titles-show-stage, 2026-12-12): '));
+    assert.ok(note, `${file}: the Note`);
+    assert.equal(note.replace(TITLE_CITE, 'CITED'), `Note (session-titles-show-stage, 2026-12-12): CITED${text}`, file);
+  }
+});
+
+// ---------------------------------------------------------------- session-titles, review round 1: the ends' titles, the archived key, the stopping run (design D-13 to D-16)
+
+// An items run whose item `a` is at its plan stage, ordered, its claim held by the UUID session, `titles.a` as given.
+const openItem = (title, over = {}) => {
+  const root = itemsRoot(['a'], { orders: { a: ORDER() }, claims: { a: fresh(UUID) }, titles: { a: titleRec('a', title) }, ...over });
+  atPlan(root, 'a');
+  return root;
+};
+const helperNextOut = (root, session, opts = {}) => jsonOf(cmd(root, ['helper-next', '--change', 'a', '--session', session, ...FLAGS], opts).stdout);
+const recordedAs = (root) => { const r = fileOf(root).titles.a; return [r.session, r.title]; };
+// A flow 3 `devkit-lite` change `a` on its own branch, its plan written and not approved, in an items run with no standing answers.
+const liteApprovalItem = (title) => {
+  const root = projectWith(roadmapText('[ ] a'), { config: 'schema: devkit-lite\nship:\n  devkit-lite: pr\n' });
+  git(root, 'checkout', '-q', '-b', 'a');
+  const c0 = git(root, 'rev-parse', 'HEAD');
+  const dir = 'openspec/changes/a';
+  putFiles(root, {
+    [`${dir}/.openspec.yaml`]: 'schema: devkit-lite\nx-devkit-flow: 3\n',
+    [`${dir}/requirements.md`]: `${head('requirements', c0)}# requirements\n`,
+    [`${dir}/proposal.md`]: `${head('proposal', c0)}# proposal\n`,
+    [`${dir}/specs/s/spec.md`]: `${head('specs', c0)}# specs\n`,
+    [`${dir}/tasks.md`]: `${head('tasks', c0)}# Tasks\n\n- [ ] 1.1 a\n`,
+  });
+  commitAll(root, 'plan a');
+  putRun(root, { ...emptyRun(), queue: ['a'], places: 1, items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh(UUID) }, titles: { a: titleRec('a', title) } });
+  return root;
+};
+
+test('session-titles T27 AC-2 AC-6 helper-next: the end at the plan approval gives the item\'s own session the title of a person\'s wait', () => {
+  const M = thisBox();
+  const root = liteApprovalItem(`🏃 ${M} · plan · a`);
+  const out = helperNextOut(root, UUID);
+  assert.deepEqual([out.kind, out.end?.state, out.stage], ['end', 'waiting-for-owner', 'approval'], JSON.stringify(out));
+  assert.equal(out.sessionTitle, `🙋 ${M} · plan · a`);
+  assert.deepEqual(recordedAs(root), ['local_a', `🙋 ${M} · plan · a`]);
+});
+
+test('session-titles T28 AC-2 AC-6 helper-next: a change held for the load gives the item\'s own session the waiting title', () => {
+  const M = thisBox();
+  const root = upChange({ run: { queue: ['a'], places: 1, items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh(UUID) }, titles: { a: titleRec('a', `🏃 ${M} · build · a`) } } });
+  approve(root);
+  const out = helperNextOut(root, UUID, { load: 95 });
+  assert.deepEqual([out.kind, out.end?.state, out.end?.why, out.stage], ['end', 'running', 'load', 'implementation'], JSON.stringify(out));
+  assert.equal(out.sessionTitle, `💤 ${M} · build · a`);
+  assert.deepEqual(recordedAs(root), ['local_a', `💤 ${M} · build · a`]);
+});
+
+test('session-titles T29 AC-7 conduct: an ordered item with no hold and no live claim is not renamed', () => {
+  const M = thisBox();
+  const merged = titleRec('o', `🚂 ${M} · delivery #12 · o`);
+  const root = itemsRoot(['o', 'a'], { orders: { o: ORDER({ session: sessionOf('o') }) }, titles: { o: merged, a: titleRec('a', 'devkit: a') } });
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [renameTo('a', `💤 ${M} · request · a`)]);
+  assert.deepEqual(fileOf(root).titles.o, merged);
+});
+
+test('session-titles T32 AC-7 run file: the same title is recorded again for another session, once', () => {
+  const title = '🏃 box-a · plan · a';
+  const run = { ...emptyRun(), titles: { a: { session: 'local_a', title, at: minutes(-10) } } };
+  const at = minutes(0);
+  assert.equal(giveTitle(run, 'a', 'local_b', title, at), true);
+  assert.deepEqual(run.titles.a, { session: 'local_b', title, at });
+  assert.equal(giveTitle(run, 'a', 'local_b', title, at), false);
+});
+
+test('session-titles T33 AC-3 AC-7 conduct: the rename of an archived item keeps the task key, and an item with no task gets none', () => {
+  const M = thisBox();
+  const keyed = 'proj-482-add-login';
+  const root = itemsRoot([keyed, 'c2'], { titles: { [keyed]: titleRec(keyed, `devkit: ${keyed}`), c2: titleRec('c2', 'devkit: c2') } });
+  const requirements = (id, request) => {
+    archive(root, id, '2026-12-12');
+    putFiles(root, { [`openspec/changes/archive/2026-12-12-${id}/requirements.md`]: `# Requirements\n\n## Request\n\n${request}\n` });
+  };
+  requirements(keyed, 'Jira: PROJ-482 https://example.atlassian.net/browse/PROJ-482');
+  requirements('c2', 'A request with no task.');
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [
+    renameTo(keyed, `🏁 ${M} · archiving · PROJ-482 · add-login`), renameTo('c2', `🏁 ${M} · archiving · c2`),
+  ]);
+});
+
+test('session-titles T35 AC-2 AC-6 commands that end an item\'s drive: each gives the session with an order the title of the state it records', () => {
+  const M = thisBox();
+  const before = `🏃 ${M} · build · a`;
+  const person = `🙋 ${M} · build · a`;
+  const waiting = `💤 ${M} · build · a`;
+  const draft = (middle) => {
+    const file = join(tmpFolder('devkit-titles-draft-'), 'draft.md');
+    writeFileSync(file, `# Request: x\n\n## Question\nOne line.\n\n## ${middle}\nOne line.\n\n## Recommendation\nOne line.\n`);
+    return file;
+  };
+  const ownerWait = (root) => {
+    const r = cmd(root, ['owner-wait', '--change', 'a', '--gate', 'grill', '--question', 'q', ...FLAGS]);
+    assert.equal(r.code, 0, r.stdout);
+    return jsonOf(r.stdout);
+  };
+  const request = (root, gate, middle) => {
+    const r = cmd(root, ['request', '--change', 'a', '--gate', gate, '--file', draft(middle), ...FLAGS]);
+    assert.equal(r.code, 0, r.stdout);
+    return jsonOf(r.stdout);
+  };
+  const recorded = (root, title, name) => assert.deepEqual(recordedAs(root), ['local_a', title], name);
+
+  const asked = openItem(before);
+  assert.equal(ownerWait(asked).sessionTitle, person, 'owner-wait');
+  recorded(asked, person, 'owner-wait');
+
+  const decision = openItem(before);
+  assert.equal(request(decision, 'decision', 'Facts').sessionTitle, person, 'request');
+  recorded(decision, person, 'request');
+
+  const delegated = openItem(before);
+  putFiles(delegated, { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' });
+  const out = request(delegated, 'approval', 'Summary');
+  assert.deepEqual([out.delegated, out.sessionTitle], [true, waiting], 'a delegated request');
+  recorded(delegated, waiting, 'a delegated request');
+
+  const red = openItem(before);
+  const reply = cmd(red, ['reply', 'blocked', ...FLAGS, '--param', 'id=a', '--param', 'why=tests-red', '--param', 'phase=1']);
+  assert.equal(reply.code, 0, reply.stdout);
+  const lines = reply.stdout.trimEnd().split('\n');
+  assert.deepEqual([lines[0], lines.at(-1)], ['devkit-end: a blocked', `devkit-title: ${person}`], 'reply');
+  recorded(red, person, 'reply');
+
+  const none = [
+    ['no order', openItem(before, { orders: {} })],
+    ['a lost session', openItem(before, { items: { a: ITEM({ lost: minutes(-1) }) } })],
+    ['the same title', openItem(person)],
+  ];
+  for (const [name, root] of none) {
+    const record = fileOf(root).titles.a;
+    assert.equal('sessionTitle' in ownerWait(root), false, name);
+    assert.deepEqual(fileOf(root).titles.a, record, name);
+  }
+});
+
+test('session-titles T36 AC-2 AC-6 change-loop reply: an item\'s end is recorded and printed once, another change prints it and records nothing', () => {
+  const M = thisBox();
+  const before = `🏃 ${M} · plan · a`;
+  const person = `🙋 ${M} · plan · a`;
+  const reply = (root) => {
+    const r = changeLoopModule.main(['reply', 'blocked', '--param', 'id=a', '--param', 'why=base-conflict', '--param', 'error=x', '--lang', 'en'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH });
+    assert.equal(r.code, 0, r.stdout);
+    return r.stdout.trimEnd().split('\n');
+  };
+
+  const item = openItem(before);
+  const first = reply(item);
+  assert.deepEqual([first[0], first.at(-1)], ['devkit-end: a blocked', `devkit-title: ${person}`]);
+  assert.deepEqual(recordedAs(item), ['local_a', person]);
+  const record = fileOf(item).titles.a;
+  assert.equal(reply(item).some((l) => l.startsWith('devkit-title:')), false, 'the same title is not printed twice');
+  assert.deepEqual(fileOf(item).titles.a, record);
+
+  const other = openItem(before, { orders: {} });
+  const untouched = fileOf(other).titles.a;
+  assert.equal(reply(other).at(-1), `devkit-title: ${person}`, 'a change with no order');
+  assert.deepEqual(fileOf(other).titles.a, untouched);
+});
+
+test('session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gives the item\'s own session the waiting title, and no other', () => {
+  const M = thisBox();
+  const before = `🏃 ${M} · plan · a`;
+  const waiting = `💤 ${M} · plan · a`;
+  const stopped = (over = {}) => openItem(before, { stopping: true, ...over });
+  const call = (root, session) => {
+    const out = helperNextOut(root, session);
+    assert.deepEqual([out.kind, out.end?.state], ['end', 'stopping'], JSON.stringify(out));
+    return out;
+  };
+  const root = stopped();
+  assert.equal(call(root, UUID).sessionTitle, waiting);
+  assert.deepEqual(recordedAs(root), ['local_a', waiting]);
+  assert.equal(fileOf(root).claims.a, undefined, 'the claim goes');
+
+  for (const [name, over, session] of [['another session than the claim\'s', {}, 'local_a'], ['no order', { orders: {} }, UUID]]) {
+    const other = stopped(over);
+    const record = fileOf(other).titles.a;
+    assert.equal('sessionTitle' in call(other, session), false, name);
+    assert.deepEqual(fileOf(other).titles.a, record, name);
+  }
+});
+
+test('session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping during the call gives the item\'s own session the waiting title, and no other', () => {
+  const M = thisBox();
+  const before = `🏃 ${M} · plan · a`;
+  const waiting = `💤 ${M} · plan · a`;
+  // The run file's lock is held before the call: the first wait for it marks the run stopping and releases it, so only the read under the lock sees the stop.
+  const call = (session) => {
+    const root = openItem(before);
+    const lock = runLockPath(runFilePath(root));
+    writeFileSync(lock, '');
+    let waits = 0;
+    const lockSleep = () => {
+      waits += 1;
+      if (waits > 1) return;
+      patchFile(root, 'default', (run) => ({ ...run, stopping: true }));
+      rmSync(lock, { force: true });
+    };
+    const record = fileOf(root).titles.a;
+    const out = loopModule.helperNext(root, 'a', { session, lockSleep, lang: 'en', env: cleanEnvLoop, gh: OFFLINE_GH });
+    assert.ok(waits > 0, `${session}: the run became stopping while the call waited for the lock`);
+    assert.deepEqual([out.kind, out.end?.state], ['end', 'stopping'], JSON.stringify(out));
+    return { root, out, record };
+  };
+  const own = call(UUID);
+  assert.equal(own.out.sessionTitle, waiting);
+  assert.deepEqual(recordedAs(own.root), ['local_a', waiting]);
+
+  const other = call('local_a');
+  assert.equal('sessionTitle' in other.out, false, 'another session than the claim\'s');
+  assert.deepEqual(fileOf(other.root).titles.a, other.record);
 });
 
 // ---------------------------------------------------------------- the time a hold began (hold-since-keeps-first-at H-1)

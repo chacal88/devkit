@@ -1,0 +1,5 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs at 727966f9c6eebd22a9ae13172013a76c7758989c
+session-titles T25 AC-6 skill: the loop sets the session's own title, an item's session through it, the run's session by rename actions, and no other part
+session-titles T26 AC-6 AC-7 AC-8 documents: the flow page names the marks and the run file's titles, and each of the five records holds its Note
+suite: 1 files, 131 tests, 129 pass, 2 fail, 76.1s, concurrency 3
+# exit 1
