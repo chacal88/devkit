@@ -5,8 +5,10 @@
 // apostrophe, a phrase wrapped over two lines included. Layer: the text of docs/openspec-flow.md and the comments of
 // deliver-check.mjs, release-merge.mjs and delivery-row.mjs. Suite: this file, run by `node scripts/test-suite.mjs` in a process of
 // its own; it spawns no git and reads the tree with node:fs, so it runs the same on the fake and on real git.
-// Limits of the comment reader: a `/*` after code on its line is not read, and a regex literal holding a quote can hide a trailing
-// comment on its line. A line of a `/* */` comment is read whole, code after the closing mark included.
+// Limits of the comment reader: a `/*` after code on its line is not read, a regex literal holding a quote can hide a trailing
+// comment on its line, a `//` with no whitespace before it is not read as a comment, and a line inside a template literal that
+// starts with `/*` is read as the start of a block comment. A line of a `/* */` comment is read whole, code after the closing
+// mark included.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -72,7 +74,7 @@ function commentBlocks(source) {
 const docBlocks = (text) => [{ line: 1, text }];
 
 const PHRASES = [
-  { phrase: "the conductor's", excused: (folded, at) => folded.startsWith("the conductor's tick", at) },
+  { phrase: "the conductor's", excused: (folded, at) => /^the conductor's tick\b/.test(folded.slice(at)) },
   { phrase: 'conductor reads', excused: (folded, at) => folded.slice(0, at).endsWith('roadmap ') },
 ];
 
@@ -151,6 +153,25 @@ test('removed-reader-prose AC-1 a string literal of a script is not read', () =>
   ];
   for (const line of literals) assert.deepEqual(scriptHits('literal', line), [], line);
   assertOneHit(scriptHits('after-literal', "const W = 1; // the conductor's reason"), 'after-literal', "the conductor's reason");
+});
+
+test("removed-reader-prose-nits R-1 the excuse of the conductor's tick ends at a word boundary, so the conductor's ticket is a hit", () => {
+  const text = "// the conductor's ticket";
+  assertOneHit(scriptHits('comment', text), 'comment', "the conductor's ticket");
+  assertOneHit(docHits('doc', text), 'doc', "the conductor's ticket");
+});
+
+test('removed-reader-prose-nits R-2 an escaped quote keeps a string open, so a // inside it is no comment and the trailing comment after it is read', () => {
+  const inside = String.raw`const Q = "a \" // the conductor's reason"; // ok`;
+  assert.deepEqual(scriptHits('inside', inside), [], inside);
+  const after = String.raw`const Q = "a \" b"; // the conductor's reason`;
+  assertOneHit(scriptHits('after', after), 'after', "the conductor's reason");
+});
+
+test('removed-reader-prose-nits R-3 a block holding roadmap conductor reads and a bare conductor reads is one hit', () => {
+  const text = '// the roadmap conductor reads it, and the conductor reads it';
+  assertOneHit(scriptHits('comment', text), 'comment', 'the conductor reads it');
+  assertOneHit(docHits('doc', text), 'doc', 'the conductor reads it');
 });
 
 test('removed-reader-prose AC-3 the flow page and the comments of the three scripts hold no removed reader', () => {

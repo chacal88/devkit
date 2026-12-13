@@ -1,0 +1,67 @@
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^roadmap-loop-sessions-nits T3" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.mjs, conductedOf: Object.entries(parsed.items).some( -> Object.entries(parsed.items).slice(0, 1).some(
+fail: roadmap-loop-sessions-nits T3 conductedOf and isConducted agree on an item that is no object, a key that is no change id and a malformed item beside a whole one
+AssertionError [ERR_ASSERTION]: conductedOf: a malformed item before a whole one
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^roadmap-loop-sessions-nits T3" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/run-file.mjs, readSessions: entries(parsed.items) -> entries(parsed.items).slice(0, 1)
+fail: roadmap-loop-sessions-nits T3 conductedOf and isConducted agree on an item that is no object, a key that is no change id and a malformed item beside a whole one
+AssertionError [ERR_ASSERTION]: isConducted: a malformed item before a whole one
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^root-constant-same-line" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.test.mjs, ROOT_CONSTANT join branch: (?:\b(?:const|let|var)\s+|,\s*) -> \b(?:const|let|var)\s+
+fail: root-constant-same-line R-1 rootConstants: a root declared as a second declarator is found, with join and with new URL
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^root-constant-same-line" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.test.mjs, ROOT_CONSTANT new URL branch: (?:\b(?:const|let|var)\s+|,\s*) -> \b(?:const|let|var)\s+
+fail: root-constant-same-line R-1 rootConstants: a root declared as a second declarator is found, with join and with new URL
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^root-constant-same-line" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.test.mjs, ROOT_CONSTANT: the balanced argument run -> [^\n]*?
+fail: root-constant-same-line R-2 rootConstants: a root declared after another declaration on the same line is found, and the earlier constant is not
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-key-floor-nits" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/test-map.json, files[scripts/test-suite.mjs]: guard.test.mjs removed
+fail: fixtures-key-floor-nits F-1 the scripts/test-suite.mjs key of scripts/test-map.json lists guard.test.mjs, which imports the runner
+suite: 1 files, 4 tests, 3 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-key-floor-nits" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.test.mjs, suiteFixturesModules: SUITE_TEST_FOLDERS -> SUITE_TEST_FOLDERS.slice(0, 1)
+fail: fixtures-key-floor-nits F-2 suiteFixturesModules: a -fixtures.mjs module in each suite folder is a module, and one outside the suite folders or a shared helper is not
+fail: fixtures-key-floor-nits F-3 fixtures keys: a fixtures module in another suite folder whose key misses its importer fails the floor
+suite: 1 files, 4 tests, 2 pass, 2 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-key-floor-nits" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/test-suite.mjs, SUITE_FOLDERS: the entry 'plugins/none/scripts' added
+fail: fixtures-key-floor-nits F-4 SUITE_TEST_FOLDERS equals the SUITE_FOLDERS literal of scripts/test-suite.mjs, both ways
+AssertionError [ERR_ASSERTION]: missing from SUITE_TEST_FOLDERS: plugins/none/scripts; missing from SUITE_FOLDERS: none
+suite: 1 files, 4 tests, 3 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^fixtures-key-floor-nits" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.test.mjs, SUITE_TEST_FOLDERS: 'plugins/compozy/kit/scripts' removed
+fail: fixtures-key-floor-nits F-2 suiteFixturesModules: a -fixtures.mjs module in each suite folder is a module, and one outside the suite folders or a shared helper is not
+fail: fixtures-key-floor-nits F-3 fixtures keys: a fixtures module in another suite folder whose key misses its importer fails the floor
+fail: fixtures-key-floor-nits F-4 SUITE_TEST_FOLDERS equals the SUITE_FOLDERS literal of scripts/test-suite.mjs, both ways
+suite: 1 files, 4 tests, 1 pass, 3 fail, 0.1s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^guard bash dispatch: a (synchronous error in a project that adopted devkit|crash in a folder with no project root|crash in a project that did not adopt devkit)" plugins/openspec/hooks/guard.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: plugins/openspec/hooks/guard.mjs, the .catch of the bash dispatch: the devkit guard: prefix removed
+fail: guard bash dispatch: a synchronous error in a project that adopted devkit exits 2, under devkit and under devkit-lite
+fail: guard bash dispatch: a crash in a folder with no project root stays exit 1
+fail: guard bash dispatch: a crash in a project that did not adopt devkit stays exit 1, with no config.yaml and with another schema
+suite: 1 files, 3 tests, 0 pass, 3 fail, 0.2s, concurrency 3
+# exit 1

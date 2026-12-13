@@ -221,13 +221,13 @@ test('remote AC-6 next: a declared cannot-open of a line claimed elsewhere is dr
 
 test('remote AC-7 machines: unset, empty, [] and a placeholder read as unset', () => {
   for (const unset of [undefined, null, '', '  ', '[]', ' [ ] ', '${user_config.machines}']) assert.deepEqual(loopModule.parseMachines(unset), { machines: [] }, String(unset));
-  const entry = { host: 'avel', folder: '/home/kaue/repos/devkit', places: 2 };
+  const entry = { host: 'avel', folder: '/home/me/repos/devkit', places: 2 };
   assert.deepEqual(loopModule.parseMachines(JSON.stringify([entry, { host: 'a.b-c_1', folder: '/x y/z', places: 99 }])), { machines: [entry, { host: 'a.b-c_1', folder: '/x y/z', places: 99 }] });
 });
 
 test('remote AC-7 machines: an entry without a field is refused naming it, and nothing is written', () => {
   const bad = (text) => loopModule.parseMachines(text).error;
-  assert.deepEqual(bad('avel:/home/kaue/repos/devkit:2'), { key: 'machines-unreadable', params: {} });
+  assert.deepEqual(bad('avel:/home/me/repos/devkit:2'), { key: 'machines-unreadable', params: {} });
   assert.deepEqual(bad('{"host":"avel"}'), { key: 'machines-unreadable', params: {} });
   assert.deepEqual(bad('[{"host":"avel","folder":"/r"}]'), { key: 'machine-incomplete', params: { entry: 'avel', field: 'places' } });
   assert.deepEqual(bad('[{"host":"avel","places":2}]'), { key: 'machine-incomplete', params: { entry: 'avel', field: 'folder' } });
@@ -242,7 +242,7 @@ test('remote AC-7 machines: an entry without a field is refused naming it, and n
   const before = picture(t.main);
   const calls = [];
   const ssh = (...a) => { calls.push(a); return silentSsh(); };
-  const incomplete = '[{"host":"avel","folder":"/home/kaue/repos/devkit"}]';
+  const incomplete = '[{"host":"avel","folder":"/home/me/repos/devkit"}]';
   for (const [text, key, params] of [[incomplete, 'machine-incomplete', { entry: 'avel', field: 'places' }], ['avel:/r:2', 'machines-unreadable', {}]]) {
     for (const r of [doRun(t.main, '', { extra: ['--machines', text], ssh }), doNext(t.main, ['--machines', text], { ssh }), cmd(t.main, ['status', ...FLAGS, '--machines', text], { ssh })]) {
       assert.equal(r.code, 0, r.stderr);

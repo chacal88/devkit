@@ -1018,10 +1018,10 @@ test('check.py panel parity: a deliver-check.mjs without the locateChange anchor
 });
 
 test('check.py panel parity: a deliver-check.mjs that ends at the locateChange anchor is a NOT_IDS problem, named', () => {
-  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else. V3: two line breaks and nothing else.
+  // V1: the anchor is the last line, no line break after it. V2: one final line break and nothing else. V3: two line breaks and nothing else. V4: a line break and a line of spaces, nothing else.
   const cut = (t) => t.slice(0, t.indexOf(PARITY_ANCHOR) + PARITY_ANCHOR.length);
   const named = /grammar\.ts: no rule line after the `export function locateChange\(root, id\) \{` anchor in plugins\/openspec\/hooks\/deliver-check\.mjs to compare NOT_IDS with/;
-  for (const edit of [cut, (t) => cut(t) + '\n', (t) => cut(t) + '\n\n']) {
+  for (const edit of [cut, (t) => cut(t) + '\n', (t) => cut(t) + '\n\n', (t) => cut(t) + '\n   ']) {
     const r = parityProblem({ [PARITY_DELIVER]: edit }, named);
     assert.doesNotMatch(r.out, /Traceback/);
     assert.doesNotMatch(r.out, /IndexError/);
@@ -2585,7 +2585,8 @@ test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtu
 
 // Invariant: every part of the split families (change-loop-<family>(-<topic>)?.test.mjs, the families from the fixtures modules on disk) that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr), through a root constant or a reader function of the part or of a fixtures module it imports, is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4; split-parts-guard-reach AC-4). The set derived from the files on disk is pinned to the four that read a live document today, so a derivation that finds more or fewer is a red test.
 // Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' and fixtures modules' source text. Suite: guard.
-const ROOT_CONSTANT = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:join|resolve)\([^\n]*?(?:,\s*(['"])\.\.\2){3}\s*\)|\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:fileURLToPath\()?new URL\((['"])\.\.\/\.\.\/\.\.\/?\4/g;
+// A root is found by its own declaration (`const|let|var NAME =`, or a second declarator after a comma) and a balanced argument run.
+const ROOT_CONSTANT = /(?:\b(?:const|let|var)\s+|,\s*)([A-Za-z_$][\w$]*)\s*=\s*(?:join|resolve)\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*?(?:,\s*(['"])\.\.\2){3}\s*\)|(?:\b(?:const|let|var)\s+|,\s*)([A-Za-z_$][\w$]*)\s*=\s*(?:fileURLToPath\()?new URL\((['"])\.\.\/\.\.\/\.\.\/?\4/g;
 const LIVE_ARGS = String.raw`(?:(['"])openspec\1\s*,\s*(['"])(?:roadmap\.md|config\.yaml)\2|(['"])docs\3\s*,\s*(['"])adr\4|(['"])(?:openspec\/(?:roadmap\.md|config\.yaml)|docs\/adr(?:\/[^'"\n]*)?)\5)`;
 const rootConstants = (text) => [...text.matchAll(ROOT_CONSTANT)].map((hit) => hit[1] ?? hit[3]);
 function readerFunctions(text, roots) {
@@ -2652,6 +2653,11 @@ test('split-parts-guard-reach AC-1 the map key of scripts/test-map.json lists gu
   const guard = 'plugins/openspec/hooks/guard.test.mjs';
   assert.ok(map.files['scripts/test-map.json'].includes(guard), 'the key lists guard.test.mjs');
   assert.ok(!map.slow.includes(guard), 'guard.test.mjs is not slow');
+});
+
+test('fixtures-key-floor-nits F-1 the scripts/test-suite.mjs key of scripts/test-map.json lists guard.test.mjs, which imports the runner', () => {
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  assert.ok(map.files['scripts/test-suite.mjs'].includes('plugins/openspec/hooks/guard.test.mjs'));
 });
 
 test('split-parts-guard-reach AC-2 splitFamilies: a change-loop-<family>-fixtures.mjs name is a family, and no other name is', () => {
@@ -2735,6 +2741,15 @@ test('split-parts-guard-reach AC-4 rootConstants: a constant made from a new URL
   assert.deepEqual(rootConstants("const ROOT = fileURLToPath(new URL('../../../', import.meta.url));"), ['ROOT']);
   assert.deepEqual(rootConstants('const BASE = new URL("../../../", import.meta.url);'), ['BASE']);
   assert.deepEqual(rootConstants("const TWO = new URL('../../', import.meta.url);"), []);
+});
+
+test('root-constant-same-line R-1 rootConstants: a root declared as a second declarator is found, with join and with new URL', () => {
+  assert.deepEqual(rootConstants("const HERE = here(), ROOT = join(HERE, '..', '..', '..');"), ['ROOT']);
+  assert.deepEqual(rootConstants("const HERE = here(), BASE = new URL('../../../', import.meta.url);"), ['BASE']);
+});
+
+test('root-constant-same-line R-2 rootConstants: a root declared after another declaration on the same line is found, and the earlier constant is not', () => {
+  assert.deepEqual(rootConstants("const HERE = join(x, 'a'); const ROOT = join(HERE, '..', '..', '..');"), ['ROOT']);
 });
 
 test('split-parts-guard-reach AC-4 readerFunctions: an arrow function that joins a root is a reader, and one that joins another folder is not', () => {
@@ -2862,8 +2877,23 @@ test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in t
 
 // Invariant: the map key of every fixtures module of plugins/openspec/hooks/ (a *-fixtures.mjs file that is no shared helper) lists every suite test that uses it by the runner's own closure (sharedUses: an import, direct or through another fixtures module), and may list more (fixtures-test-map-importers AC-1 to AC-3).
 // Layer: scripts/test-map.json `files`, against sharedUses and suiteFiles of scripts/test-suite.mjs. Suite: guard.
-const fixturesModules = (names, shared) => names.filter((name) => FIXTURES_MODULE.test(name))
-  .map((name) => `plugins/openspec/hooks/${name}`).filter((path) => !Object.hasOwn(shared, path)).sort();
+// The suite folders of scripts/test-suite.mjs (its SUITE_FOLDERS, which it does not export; F-4 pins this copy to it).
+const SUITE_TEST_FOLDERS = [
+  'plugins/openspec/hooks',
+  'plugins/openspec/skills/devkit/scripts',
+  'plugins/core/skills/review-change/scripts',
+  'plugins/compozy/kit/scripts',
+];
+const fixturesModules = (names, shared, folder = 'plugins/openspec/hooks') => names.filter((name) => FIXTURES_MODULE.test(name.split('/').pop()))
+  .map((name) => `${folder}/${name}`).filter((path) => !Object.hasOwn(shared, path)).sort();
+function suiteFixturesModules(root, shared) {
+  return SUITE_TEST_FOLDERS.flatMap((folder) => {
+    const dir = join(root, folder);
+    if (!existsSync(dir)) return [];
+    const names = readdirSync(dir, { recursive: true }).filter((name) => !name.split('/').includes('node_modules'));
+    return fixturesModules(names, shared, folder);
+  }).sort();
+}
 function fixturesKeyFloor(files, users) {
   const problems = [];
   for (const [key, tests] of users) {
@@ -2913,7 +2943,7 @@ test('fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every 
   const [board, conductor] = [at('roadmap-board.test.mjs'), at('roadmap-loop-conductor.test.mjs')];
   const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
   const suite = suiteFiles(repoRoot);
-  const modules = fixturesModules(readdirSync(here), map.shared);
+  const modules = suiteFixturesModules(repoRoot, map.shared);
   assert.ok(modules.includes(module), `${module} is a fixtures module`);
   assert.ok(!modules.includes(at('test-fixtures.mjs')), 'the shared helper is no fixtures module');
   const users = sharedUses(repoRoot, { shared: Object.fromEntries(modules.map((name) => [name, []])) }, suite);
@@ -2929,6 +2959,39 @@ test('fixtures-test-map-importers AC-2 AC-3 fixtures keys: the map key of every 
   assert.deepEqual(fixturesKeyFloor(unkeyed, users), users.get(module).map((test) => `${module} has no map key, and ${test} uses it`).sort());
   const extra = suite.find((test) => !users.get(module).includes(test));
   assert.deepEqual(fixturesKeyFloor({ ...map.files, [module]: [...map.files[module], extra] }, users), []);
+});
+
+test('fixtures-key-floor-nits F-2 suiteFixturesModules: a -fixtures.mjs module in each suite folder is a module, and one outside the suite folders or a shared helper is not', () => {
+  const root = tmpFolder('devkit-floor-');
+  const inside = [
+    'plugins/compozy/kit/scripts/d-fixtures.mjs',
+    'plugins/core/skills/review-change/scripts/c-fixtures.mjs',
+    'plugins/openspec/hooks/a-fixtures.mjs',
+    'plugins/openspec/skills/devkit/scripts/b-fixtures.mjs',
+  ];
+  const helper = 'plugins/openspec/hooks/test-fixtures.mjs';
+  put(root, Object.fromEntries([...inside, 'plugins/panel/e-fixtures.mjs', helper].map((path) => [path, ''])));
+  assert.deepEqual(suiteFixturesModules(root, { [helper]: [] }), inside);
+});
+
+test('fixtures-key-floor-nits F-3 fixtures keys: a fixtures module in another suite folder whose key misses its importer fails the floor', () => {
+  const root = tmpFolder('devkit-floor-');
+  const module = 'plugins/compozy/kit/scripts/k-fixtures.mjs';
+  const importer = 'plugins/compozy/kit/scripts/k.test.mjs';
+  put(root, { [module]: '', [importer]: "import './k-fixtures.mjs';\n" });
+  const modules = suiteFixturesModules(root, {});
+  const users = sharedUses(root, { shared: Object.fromEntries(modules.map((name) => [name, []])) }, suiteFiles(root));
+  assert.deepEqual(fixturesKeyFloor({}, users), [`${module} has no map key, and ${importer} uses it`]);
+  assert.deepEqual(fixturesKeyFloor({ [module]: [importer] }, users), []);
+});
+
+test('fixtures-key-floor-nits F-4 SUITE_TEST_FOLDERS equals the SUITE_FOLDERS literal of scripts/test-suite.mjs, both ways', () => {
+  const literal = readFileSync(join(repoRoot, 'scripts', 'test-suite.mjs'), 'utf8').match(/^const SUITE_FOLDERS = \[([^\]]*)\]/m);
+  assert.ok(literal, 'scripts/test-suite.mjs: no const SUITE_FOLDERS = [...] literal');
+  const runner = [...literal[1].matchAll(/(['"])([^'"]+)\1/g)].map((hit) => hit[2]).sort();
+  const missing = (from, list) => from.filter((folder) => !list.includes(folder)).join(', ') || 'none';
+  assert.deepEqual([...SUITE_TEST_FOLDERS].sort(), runner,
+    `missing from SUITE_TEST_FOLDERS: ${missing(runner, SUITE_TEST_FOLDERS)}; missing from SUITE_FOLDERS: ${missing(SUITE_TEST_FOLDERS, runner)}`);
 });
 
 test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {
@@ -3016,6 +3079,7 @@ test('roadmap-loop-sessions-nits T3 conductedOf and isConducted agree on an item
     ['an item that is no object', { items: { a: 'local_a' } }, false],
     ['an item key that is no change id', { items: { '-a': entry } }, false],
     ['a malformed item beside a whole one', { items: { a: entry, b: { ...entry, marker: 'abc' } } }, true],
+    ['a malformed item before a whole one', { items: { a: { ...entry, marker: 'abc' }, b: entry } }, true],
   ]);
 });
 
@@ -3575,7 +3639,7 @@ test('guard bash dispatch: a synchronous error in a project that adopted devkit 
     const root = project({ config });
     const r = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: 5 } });
     assert.equal(r.code, 2, `${config}${r.err}`);
-    assert.equal(r.err, 'devkit guard: cmd.split is not a function\n', config);
+    oneGuardLine(r.err, config);
   }
 });
 
@@ -3600,7 +3664,7 @@ test("guard bash dispatch: a rejection while judging a train's record in an adop
 test('guard bash dispatch: a crash in a folder with no project root stays exit 1', () => {
   const r = run('bash', { cwd: noGitHere(), tool_name: 'Bash', tool_input: { command: 5 } });
   assert.equal(r.code, 1, r.err);
-  assert.equal(r.err, 'devkit guard: cmd.split is not a function\n');
+  oneGuardLine(r.err, 'no project root');
 });
 
 // Invariant: a crash in a project that did not opt in does not block the command (exit 1).
@@ -3610,7 +3674,7 @@ test('guard bash dispatch: a crash in a project that did not adopt devkit stays 
     const root = project({ config });
     const r = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: 5 } });
     assert.equal(r.code, 1, `${config}: ${r.err}`);
-    assert.equal(r.err, 'devkit guard: cmd.split is not a function\n', `${config}`);
+    oneGuardLine(r.err, config);
   }
 });
 
@@ -3655,7 +3719,7 @@ test("guard bash dispatch: a JSON null payload is judged by the hook's own folde
   oneGuardLine(outside.err, 'no project root');
 });
 
-// Invariant: the declared limit (ADR guard-bash-crash-fails-closed): the session's project decides, so a crash from a session outside devkit that reaches into a devkit project is not blocked.
+// Invariant: the declared limit (ADR 0058): the session's project decides, so a crash from a session outside devkit that reaches into a devkit project is not blocked.
 // Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test("guard bash dispatch: a crash judging a devkit project's train pull request from a session outside devkit stays exit 1 (the declared limit)", () => {
   const root = projectOf(activeSets.two);

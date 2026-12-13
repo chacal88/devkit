@@ -1,4 +1,4 @@
-// node --test --test-name-pattern="^(check-py-home-path|archive-home-path-scrub|archive-project-slug-scrub)" plugins/openspec/hooks/check-home-path.test.mjs
+// node --test --test-name-pattern="^(check-py-home-path|archive-home-path-scrub|archive-project-slug-scrub|dashed-home-boundary-gaps)" plugins/openspec/hooks/check-home-path.test.mjs
 // check-py-home-path: `scripts/check.py` refuses a home path that names a user or its dashed project-folder name in a file under openspec/changes/, the archive included. Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/check-home-path.test.mjs`.
 // Invariant: a file under openspec/changes/, the archive included, that names a home folder at a path start or its dashed project-folder name, in any letter case, fails scripts/check.py, with its path and line; a home folder in the middle of a longer path, other folders and the written forms $HOME, ~, <name>, -Users-<name> and $HOME-repos pass.
@@ -322,4 +322,47 @@ test('archive-project-slug-scrub N-4 a dashed slug written with <name> passes th
 
 test('archive-project-slug-scrub N-5 a bare dashed home word passes the check', () => {
   assertPassedLine('a bare -home- word');
+});
+
+// dashed-home-boundary-gaps: the further characters right before a dashed name, and a name that starts with a digit.
+const boundaryLines = (name) => ({
+  backslashN: `see\\n-Users-${name}-x`,
+  bracket: `see [-Users-${name}-x]`,
+  brace: `see {-Users-${name}-x}`,
+  comma: `a,-Users-${name}-x`,
+  pipe: `a|-Users-${name}-x`,
+  asterisk: `see *-Users-${name}-x`,
+});
+const BOUNDARY = boundaryLines(NAME);
+
+test('dashed-home-boundary-gaps B-1 a dashed slug after a literal backslash-n fails the check', () => {
+  assertRefusedLine(BOUNDARY.backslashN);
+});
+
+test('dashed-home-boundary-gaps B-2 a dashed slug after an opening bracket fails the check', () => {
+  assertRefusedLine(BOUNDARY.bracket);
+});
+
+test('dashed-home-boundary-gaps B-3 a dashed slug after an opening brace fails the check', () => {
+  assertRefusedLine(BOUNDARY.brace);
+});
+
+test('dashed-home-boundary-gaps B-4 a dashed slug after a comma fails the check', () => {
+  assertRefusedLine(BOUNDARY.comma);
+});
+
+test('dashed-home-boundary-gaps B-5 a dashed slug after a pipe fails the check', () => {
+  assertRefusedLine(BOUNDARY.pipe);
+});
+
+test('dashed-home-boundary-gaps B-6 a dashed slug after an asterisk fails the check', () => {
+  assertRefusedLine(BOUNDARY.asterisk);
+});
+
+test('dashed-home-boundary-gaps B-7 a dashed slug whose name starts with a digit fails the check', () => {
+  assertRefusedLine(`see -Users-1${NAME}-x`);
+});
+
+test('dashed-home-boundary-gaps N-1 a dashed slug written with <name> after each new boundary passes the check', () => {
+  for (const text of Object.values(boundaryLines('<name>'))) assertPassedLine(text);
 });

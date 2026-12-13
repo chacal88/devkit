@@ -1,0 +1,41 @@
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: the alternative \\n| removed
+fail: dashed-home-boundary-gaps B-1 a dashed slug after a literal backslash-n fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: \[ removed from the boundary class
+fail: dashed-home-boundary-gaps B-2 a dashed slug after an opening bracket fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: { removed from the boundary class
+fail: dashed-home-boundary-gaps B-3 a dashed slug after an opening brace fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: the comma removed from the boundary class
+fail: dashed-home-boundary-gaps B-4 a dashed slug after a comma fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: | removed from the boundary class
+fail: dashed-home-boundary-gaps B-5 a dashed slug after a pipe fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: * removed from the boundary class
+fail: dashed-home-boundary-gaps B-6 a dashed slug after an asterisk fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
+
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^dashed-home-boundary-gaps" plugins/openspec/hooks/check-home-path.test.mjs at 8b10f9bbe2e78b933d325ea6e561c489665b847c
+# mutation: scripts/check.py, HOME_SLUG: the name class [a-z0-9] -> [a-z]
+fail: dashed-home-boundary-gaps B-7 a dashed slug whose name starts with a digit fails the check
+suite: 1 files, 8 tests, 7 pass, 1 fail, 0.7s, concurrency 3
+# exit 1
