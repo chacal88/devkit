@@ -3655,8 +3655,9 @@ export function nextStep(state) {
 
   const rejectedNow = state.reviews.filter((r) => r.current && !approved(r.verdict)).map((r) => r.name);
   const roundLimit = state.roundLimit ?? REVIEW_ROUNDS;
-  if (rejectedNow.length && state.reviewMd?.consensus === 'FAIL' && state.reviewMd.round >= roundLimit) {
-    return step('stop-review-deadlock', `${rejectedNow.join(', ')} still rejects after round ${roundLimit}; the owner decides`, { reviewers: rejectedNow });
+  const rejectedAtLimit = state.reviews.filter((r) => !approved(r.verdict)).map((r) => r.name);
+  if (rejectedAtLimit.length && state.reviewMd?.consensus === 'FAIL' && state.reviewMd.round >= roundLimit) {
+    return step('stop-review-deadlock', `${rejectedAtLimit.join(', ')} still rejects after round ${roundLimit}; the owner decides`, { reviewers: rejectedAtLimit });
   }
   // An approved verdict at the current commit that still lists an undisposed finding is fixed, not re-reviewed.
   const approvedOpen = uniq(it(3).details.undisposed.map((f) => f.reviewer)

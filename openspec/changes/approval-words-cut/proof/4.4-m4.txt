@@ -1,0 +1,3 @@
+# 4.4 mutation M4 (`SENTENCE_DOT` matches one dot), command of 4.2, exit 1; undone after
+✖ change-loop compozy run-gate proof: sharedLine makes a path under a root form relative, writes the root alone as a dot, and drops a line naming a machine folder
+suite: 1 files, 17 tests, 16 pass, 1 fail, 18.3s, concurrency 3
