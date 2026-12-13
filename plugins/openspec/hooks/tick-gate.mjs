@@ -103,7 +103,7 @@ export async function gate(raw, env = process.env) {
   const unread = root === null ? unreadTaskOf(payload.prompt) : null;
   if (root === null && unread === null) return null;
   const { findRoot, optedIn } = await import('./guard.mjs');
-  const cwd = typeof payload.cwd === 'string' ? payload.cwd : process.cwd();
+  const cwd = typeof payload.cwd === 'string' && payload.cwd !== '' ? payload.cwd : process.cwd();
   const found = findRoot(cwd);
   const session = typeof payload.session_id === 'string' ? payload.session_id : null;
   if (unread !== null) { // D-33: a firing of this project's envelope that no task id of the root names is never let through silently
