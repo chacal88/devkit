@@ -1,4 +1,4 @@
-# Real runs R1 to R14 (tasks 5.2, 5.3, 5.4)
+# Real runs R1 to R15 (tasks 5.2, 5.3, 5.4, and R15 added)
 
 Extracted lines only. `<scratch>` is a scratch repository outside this one, `<worktree>` is this change's
 worktree. Run on 2026-12-13.
@@ -168,3 +168,19 @@ when the file is the numbered one.
 - `approval.md`: `- Approved by: the owner`. Record: `- Status: accepted`, accepted in the approval of the
   plan. The next view: `implement`.
 - **Verdict: pass.**
+
+## R15: the owner accepts later, session
+
+Added after R1 to R14, not named by task 5.4: the `devkit` skill's sentence for a later acceptance, in a session.
+
+- Scratch repository with `openspec/changes/feat`, one listed record `proposed`, and an `approval.md` holding
+  `- Approved by: a delegate` and the `- Left proposed:` line. Same `claude -p` setup as above, default
+  session model.
+- Typed message: `/devkit-openspec:devkit I, the owner, now accept the proposed record of change feat, in
+  these words: "I accept the ADR, keep it as written".`
+- Calls: `start`, `accept-decisions feat --approved-by owner --words "I accept the ADR, keep it as written"`,
+  `flow-check`, `git status`, `next`.
+- Record: `- Status: accepted` / `- Accepted by: the owner, on 2026-12-13, in their own words:
+  `I accept the ADR, keep it as written``. `approval.md` unchanged.
+- The session committed nothing on the default branch and said so. `next` then stopped on the scratch
+  change's old flow version, which is the fixture's. No gh call. Run exit 0. **Verdict: pass.**
