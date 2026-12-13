@@ -1,0 +1,25 @@
+$ env TMPDIR=/var/tmp/t node scripts/test-suite.mjs --own-files --concurrency=3 && python3 scripts/check.py && openspec validate tick-folder-mismatch-nits --type change --strict && claude plugin validate .   (at 538b8b64, main 719ab3d5 merged)
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/tick-gate.mjs, plugins/openspec/hooks/tick-gate.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/tick-gate.test.mjs
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/tick-gate.mjs
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by plugins/openspec/hooks/tick-gate.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/tick-gate.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/tick-gate.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/tick-gate.test.mjs
+selected plugins/openspec/hooks/tick-gate.test.mjs by plugins/openspec/hooks/tick-gate.mjs, plugins/openspec/hooks/tick-gate.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/tick-gate.test.mjs
+pass 1.5s plugins/openspec/hooks/git-seam.test.mjs
+pass 165.7s plugins/openspec/hooks/guard.test.mjs
+pass 99.9s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+pass 98.7s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+pass 0.5s plugins/openspec/hooks/test-map-documents.test.mjs
+pass 77.5s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.9s plugins/openspec/hooks/test-tmp.test.mjs
+pass 29.9s plugins/openspec/hooks/tick-gate.test.mjs
+pass 0.4s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+suite: 9 files, 904 tests, 904 pass, 0 fail, 176.2s, concurrency 3
+all checks passed
+Change 'tick-folder-mismatch-nits' is valid
+✔ Validation passed
+gate-exit 0
+ 13:06:49 up 10 days,  2:20,  6 users,  load average: 5.97, 4.92, 4.64
