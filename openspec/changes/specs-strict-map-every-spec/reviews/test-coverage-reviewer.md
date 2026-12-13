@@ -1,31 +1,29 @@
-Verdict: rejected
-Commit: 6bde9bda5091a487eecd4b6e618ea1ff4a075ea9
+Verdict: approved
+Commit: 9a042306e4b2d0b6bfa29f8bb758db523a26affc
 
-## Coverage analysis — specs-strict-map-every-spec (af08db81...HEAD)
+## Coverage analysis — specs-strict-map-every-spec (round 2, 6bde9bda..HEAD)
 
 ### Findings
-- [important] plugins/openspec/hooks/test-map-documents.test.mjs:116 — [6] The AC-4 pin misses a reader that exists today: deliver-check-archive-review-fix.test.mjs reads the skill only through shipSkill() (deliver-check-archive-fixtures.mjs:55), which none of the three read forms matches, so dropping it from the ship-change key (or adding a new test that imports shipSkill and leaving it out) keeps T-5 green and an edit of the skill no longer selects its assertions; write in test-map-documents.test.mjs: count an import and use of shipSkill from that fixtures module as a read, with a synthetic row in T-4
-- [nit] plugins/openspec/hooks/guard.test.mjs:1953 — [4] The AC-9 test is satisfied by the first of the two evidence.md paths in the verify row: changing the target of the `cat >` command (for example to /tmp/evidence.md), or removing the closing-delimiter clause or 'the same file, with the same content', leaves it green; assert the whole `cat > <worktree>/openspec/changes/<id>/evidence.md <<'DEVKIT_EVIDENCE_EOF'` run as one part
-- [nit] openspec/config.yaml:70 — [3] No test goes red if the AC-8 rule (name edits by file#function, message key or test name, never a line number) is deleted or reworded; its only proof is the one-off grep and instructions output in proof/config-rule.txt
-- [praise] plugins/openspec/hooks/test-map-skills.test.mjs:134 — The AC-1/AC-2 pin runs the real selectTests over every canonical spec and a not-yet-made one in both tiers, was red on the base map, and T-1 covers the shadowing exact key, direct entry and empty list cases
+- [important] plugins/openspec/hooks/test-map-documents.test.mjs:116 — [6] The AC-4 pin missed a reader that goes through the exported helper shipSkill(); skillReaders now counts that call for ship-change only, T-4 holds the call and the near names, T-5 asserts deliver-check-archive-review-fix.test.mjs as a real reader, red before the fix and under mutation (proof/red-fix1.txt, proof/mutation-fix1.txt). · fixed in 03dda0546ded4dd81857ba24de3db0e8fc623cb2
+- [nit] plugins/openspec/hooks/guard.test.mjs:1953 — [4] The AC-9 test could be satisfied by the first of the two evidence.md paths; it now asserts the whole cat > heredoc command with its target and the closing-delimiter clause, the latter red under mutation (proof/mutation-fix1.txt). · fixed in 03dda0546ded4dd81857ba24de3db0e8fc623cb2
+- [nit] openspec/config.yaml:70 — [3] No test went red if the AC-8 rule was deleted or reworded; a guard.test.mjs test now asserts four parts of the rule inside the tasks rules, red with the rule removed (proof/mutation-fix1.txt), and the config key selects guard.test.mjs. · fixed in 03dda0546ded4dd81857ba24de3db0e8fc623cb2
+- [praise] plugins/openspec/hooks/test-map-skills.test.mjs:134 — The AC-1/AC-2 pin runs the real selectTests over every canonical spec and a not-yet-made one in both tiers, was red on the base map, and T-1 covers the shadowing exact key, direct entry and empty list cases.
 
-In-scope surfaces: scripts/test-map.json, the suite tests under plugins/openspec/hooks, the change-planner text and its two copies, the ship-change verify row, CONTRIBUTING.md, openspec/config.yaml.
+In-scope surfaces of this round: plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/guard.test.mjs, and the change folder's plan and evidence files. No product code changed since 6bde9bda.
 
 Blocking gaps (8-10 without a plan): 0
 
-Seams checked (read only, mutation runs by this reviewer: 0; no test file was run, the results are the ones recorded in proof/):
-- folder key `openspec/specs/` -> caught by test-map-skills T-2 (AC-1/AC-2); exact-key shadowing and direct-tier shadowing by T-1 rows r3 and r5.
-- edit of the map selects the spec pin -> caught by test-map-skills T-3.
-- ship-change key lists its readers -> caught by test-map-documents T-5 for readers that use one of the three read forms; gap for the shipSkill() reader (F1). Checked by re-applying the three regular expressions in a read-only script: of the key's entries, deliver-check-archive-phase and deliver-check-archive-review-fix are not detected, and review-fix calls shipSkill().
-- CONTRIBUTING.md macOS sentence -> test-suite `suite-tmpdir-nested-root AC-3 T-5`.
-- planner TMPDIR clauses and rule bullet in the three copies -> deliver-check-records `plan-short-tmpdir` and `specs-strict-map-every-spec AC-7`.
-- verify row shell route -> guard `specs-strict-map-every-spec AC-9` (partial, F2).
-- openspec/config.yaml line-number rule -> no test (F3).
+Seams checked (read only, mutation runs by this reviewer: 0; no test file was run, the results are the ones recorded in proof/ and evidence.md):
+- shipSkill( form of skillReaders -> caught by T-4 (the call row) and T-5 (the review-fix floor assertion).
+- the form's bounds -> T-4 rows: import with no call, shipSkillX(, myshipSkill(, and shipSkill() against another skill, so the call parenthesis, the lookbehind and the ship-change condition each have a row.
+- other helpers that read ship-change: a search of the .mjs files under plugins/ and scripts/ found no other exported one.
+- verify row shell route -> guard `specs-strict-map-every-spec AC-9`. The words 'the same file, with the same content' are still not asserted on their own; the pinned redirection target holds the same-file half, so this is not raised again.
+- tasks rule of openspec/config.yaml -> guard `specs-strict-map-every-spec AC-8`.
+- commit 7aee3cba changes only the module path of the import-only sample; the row still proves that an import with no call is not a read.
 
 ### Well covered
-- Every spec, and a new capability's spec, selects specs-strict.test.mjs in the full and the direct tier (test-map-skills T-2).
-- The three planner copies are asserted one by one, and the bullet's place is pinned.
-- The recorded selections differ from the base only by the specs that selected nothing and now select specs-strict.test.mjs.
+- A reader of the ship-change skill through shipSkill() left out of the map key now fails T-5.
+- The evidence gate at 7aee3cba is recorded green (54 files, 3563 tests, 3559 pass, 0 fail); the earlier red run and its cause are recorded beside it.
 
 ### Summary
-- 3 findings (0 blocking, 1 important, 2 nit) + 1 praise; open: F1, F2, F3; fixed: none; refuted: none
+- 3 findings (0 blocking, 1 important, 2 nit) + 1 praise; open: none; fixed: F1, F2, F3; refuted: none
