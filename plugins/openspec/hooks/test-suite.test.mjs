@@ -999,7 +999,7 @@ test('nested-line-main-tests AC-3 T-2 a TMPDIR too long for the run root puts it
   }
 });
 
-// Invariant: CONTRIBUTING.md states the number the script computes and names the line. Layer: the text of CONTRIBUTING.md. Suite: test-suite.test.mjs.
+// Invariant: CONTRIBUTING.md states the number the script computes and names the line, and says that no folder under /tmp or /var/tmp fits on macOS. Layer: the text of CONTRIBUTING.md. Suite: test-suite.test.mjs.
 test('suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line', () => {
   const contributing = readFileSync(join(REPO_ROOT, 'CONTRIBUTING.md'), 'utf8');
   const paragraph = contributing.split('\n\n').find((part) => part.includes('so the run root takes at most 71'));
@@ -1007,6 +1007,8 @@ test('suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the
   assert.ok(paragraph.includes(`${suiteScript.nestedTmpLimit(suiteFiles(REPO_ROOT).length)} bytes`), 'the nested limit in bytes');
   assert.ok(paragraph.includes('`nested run root:`'), 'the line');
   assert.ok(paragraph.includes('/var/tmp/ds'), 'the short TMPDIR for gate runs');
+  assert.ok(paragraph.includes('on macOS no folder under `/tmp` or `/var/tmp` does'), 'no macOS folder fits');
+  assert.ok(paragraph.includes(`\`/private/tmp\` alone takes ${Buffer.byteLength('/private/tmp')} bytes`), 'the bytes /private/tmp takes');
 });
 
 // ---------------------------------------------------------------- selective-tests-by-map-2: the selection (D-5)
@@ -1512,6 +1514,12 @@ test('test-map-hub-links AC-1 slowDocumentLinks names each document key that lis
   assert.deepEqual(of({ 'openspec/b.md': [S], 'docs/a.md': [S] }), [`docs/a.md: ${S}`, `openspec/b.md: ${S}`]);
 });
 
+test('delta-strict-canonical-length AC-5 the repository\'s map selects specs-strict for a file of any change folder', () => {
+  const found = suiteScript.readTestMap(REPO_ROOT);
+  assert.equal(found.error, undefined, found.error);
+  assert.deepEqual(found.map.files['openspec/changes/'], [`${HOOKS}/specs-strict${TEST_EXT}`]);
+});
+
 test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow test to a document, keeps the named documents\' readers and the hubs\' dropped links out, and has no empty list', () => {
   const found = suiteScript.readTestMap(REPO_ROOT);
   assert.equal(found.error, undefined, found.error);
@@ -1536,7 +1544,7 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     'CHANGELOG.md': ['guard'],
     'CONTRIBUTING.md': ['guard', 'test-suite'],
     'README.md': ['guard', 'test-suite'],
-    'docs/openspec-flow.md': ['guard', 'review-round', 'status-line'],
+    'docs/openspec-flow.md': ['guard', 'review-round', 'status-line', 'removed-reader-prose'],
     'docs/catalog.md': ['guard'],
     '.claude-plugin/marketplace.json': ['guard', 'project-settings'],
   };

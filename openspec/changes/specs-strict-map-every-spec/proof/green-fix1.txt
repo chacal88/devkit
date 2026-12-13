@@ -1,0 +1,4 @@
+# command: env TMPDIR=/var/tmp/sm node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^specs-strict-map-every-spec" plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/guard.test.mjs
+# HEAD: 6bde9bda5091a487eecd4b6e618ea1ff4a075ea9
+suite: 2 files, 4 tests, 4 pass, 0 fail, 0.2s, concurrency 3
+# exit 0

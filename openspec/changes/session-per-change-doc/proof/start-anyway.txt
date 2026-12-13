@@ -1,0 +1,49 @@
+Task 1.15: replay of the round 1 reproduction in a scratch project (a git repository with an origin, one roadmap line `a`,
+openspec/config.yaml with `schema: devkit`, an empty openspec/changes/). <loop> = plugins/openspec/hooks/roadmap-loop.mjs of the worktree.
+
+Commands, in order:
+  echo "" | node <loop> run --lang en --load-limit 80 --session S1
+  echo '[{"change":"a","session":"local_a"}]' | node <loop> started --roadmap default --lang en --load-limit 80
+  node <loop> conduct --roadmap default --session S1 --lang en --load-limit 1
+  node <loop> next --lang en --load-limit 1 --start-anyway
+  node <loop> conduct --roadmap default --session S1 --lang en --load-limit 1
+
+Output:
+== run
+devkit-roadmap: 1
+== started
+{
+  "version": 1,
+  "started": [
+    "a"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+== conduct --load-limit 1
+devkit-roadmap: 1
+{
+  "version": 1,
+  "actions": [],
+  "lines": [
+    "▸ a is ready to start, but the machine is loaded (processor at 50%, limit 1%): I hold the start until it eases. Tell me to start anyway and it starts now."
+  ],
+  "end": null
+}
+== next --start-anyway --load-limit 1
+devkit-roadmap: 1
+== run file after next
+{"anyway":[],"holds":{},"orders":{},"queued":{}}
+== conduct --load-limit 1 again
+devkit-roadmap: 1
+{
+  "version": 1,
+  "actions": [],
+  "lines": [
+    "▸ a is ready to start, but the machine is loaded (processor at 51%, limit 1%): I hold the start until it eases. Tell me to start anyway and it starts now."
+  ],
+  "end": null
+}

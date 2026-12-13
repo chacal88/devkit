@@ -1,0 +1,3 @@
+# 4.4 mutation M8 (`machineFolders(process.env)`), command of 4.2, exit 1; undone after
+✖ gate-proof-path-edges AC-7 run-gate proof: a folder only the run's env names as TMPDIR is a machine folder, so its line is not written
+suite: 1 files, 17 tests, 16 pass, 1 fail, 18.2s, concurrency 3
