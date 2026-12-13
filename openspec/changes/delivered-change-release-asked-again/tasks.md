@@ -48,7 +48,8 @@ or a host name.
   the `ship-change` rows, as for `open-pr`. The brief carries the not-ready sentence. `push-support`
   pushes only, so its row asks for no body.
 - D-5 (AC-6). One command writes the file: `review-round.mjs review-md --input <json>` with
-  `{ file, args, consensus, text }`. It uses one shared pure function of the rules section of
+  `{ file, args, consensus, text }`. The `ship-change` `review` row names this invocation, also as
+  `devkit-kit review-round review-md`, for a CompozyOS node that reads the row only. It uses one shared pure function of the rules section of
   `review-round.workflow.js`, `withReviewSection(existing, { args, consensus, text })`, which returns the
   new file text. The `review-change` skill calls the command on both paths: on the Workflow path with the
   result's `reviewMd`, on the `agents` path with `consolidate`'s `text`. The `ship-change` `review` row no
@@ -62,7 +63,8 @@ or a host name.
     and one ``- Left proposed: `<path>` `` line per proposed record, each once.
   - `owner --words` needs no approval. It accepts each listed proposed record with "Accepted by: the
     owner, on <today>, in their own words: `<words>`". The words go through `wordsOf`, the helper the
-    record step uses, unchanged. It works on an active or an archived change folder (`locateChange`). A
+    record step uses, unchanged; words over `WORDS_MAX` once collapsed (`collapsedWords`) are refused
+    first, as `recordApproval` refuses them. It works on an active or an archived change folder (`locateChange`). A
     numbered record is found through `numberedRecord`: `acceptDecisions` reads each listed path through
     it, as `decisionRecords` already does.
   - Refused with exit 3, changing nothing: no `--approved-by`, another value, `delegate` with `--words`,
@@ -504,3 +506,23 @@ first review round.
 - [x] 5.9 Conductor: `openspec validate delivered-change-release-asked-again --type change --strict` exits 0.
   (AC-1, AC-7)
 - [x] 5.19 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --concurrency=3` (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7)
+
+## 6. Review round 1 fixes (AC-6, AC-7)
+
+- [ ] 6.1 In `plugins/openspec/hooks/change-loop-compozy.test.mjs`, add the test "AC-7 words over 200
+  characters are refused and change no file" (201 refused with exit 3, 200 accepted) and the delegate's
+  form with no approval and with a stale one to the refusals test. Red on the current code for the length
+  case. Then `acceptDecisions` refuses long words before any write. (AC-7)
+- [ ] 6.2 In the same test file, add the test "AC-7 the devkit skill picks the accept form by who typed
+  the approval and states the later acceptance", proven red by a mutation of each sentence. The `devkit`
+  skill's later-acceptance sentence adds that the command refuses more than 200 characters and that the
+  session asks the owner for a shorter acceptance, never cutting their words. The `ship-change`
+  `stop-plan-approval` row says the records are accepted or left proposed by who approved. (AC-7)
+- [ ] 6.3 The `ship-change` `review` row names the `review-md` invocation (also as
+  `devkit-kit review-round review-md`) and its `{ file, args, consensus, text }`, `consensus` and `text`
+  from `consolidate`. The AC-6 skill-text test of `review-round.test.mjs` reads those words. (AC-6)
+- [ ] 6.4 Conductor: two real runs in `proof/real-runs.md`: R16, a session told only to write `review.md`
+  as the `ship-change` `review` row says, from a finished `agents`-path round, writes the header with
+  `review-md`; R17, a session given an owner's acceptance over 200 characters records nothing and asks for
+  a shorter one. (AC-6, AC-7)
+- [ ] 6.9 Gate: `env TMPDIR=/var/tmp/dl node scripts/test-suite.mjs --own-files --concurrency=3` (AC-6, AC-7)

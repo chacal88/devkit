@@ -61,12 +61,17 @@ in `approval.md`. A proposed ADR SHALL hold no delivery step.
 ## ADDED Requirements
 
 ### Requirement: The forms of accept-decisions refuse or accept on the owner's words
-`accept-decisions` has a delegate's form and an owner's form. Either form SHALL refuse, changing nothing,
-while the approval is not current. The command run with `--approved-by owner` and the owner's quoted words
-SHALL set each listed proposed ADR to accepted, by the owner, with the date and those words, whether or not
-an approval is current, on an active or an archived change, before or after the release step numbered the
-ADR.
+`accept-decisions` has a delegate's and an owner's form. Without `--words`, each SHALL refuse, changing
+nothing, while the approval is not current. With `--approved-by owner` and the owner's quoted words it SHALL
+set each listed proposed ADR to accepted, by the owner, with the date and those words, approval current or
+not, change active or archived, ADR numbered or not. Words over 200 characters SHALL be refused, changing
+nothing.
 
 #### Scenario: The owner accepts later with their words
 - **WHEN** an ADR stayed proposed and the owner's own words accept it, after the change's delivery, after its archive, or after the release step numbered the ADR
 - **THEN** the command run with `--approved-by owner --words "<the words>"` sets it accepted with "Accepted by: the owner", the date and the words, with no current approval needed
+
+#### Scenario: The owner's words are too long
+- **WHEN** `accept-decisions <id> --approved-by owner --words <text>` holds more than 200 characters once
+  its whitespace is collapsed
+- **THEN** it exits 3 naming both lengths, and no record and no `approval.md` changes
