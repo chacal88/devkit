@@ -23,7 +23,6 @@ import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures
 import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkPlain, lkAssistant, lkResult, lkTyped, lkMarker, lkRun, envelopeOf, firingOf, lkCommandText, lkBase, lkSandbox, lkStored, BRIEF, PLANNER_TYPE, LK_SESSION, openspecFailingFor } from './roadmap-loop-fixtures.mjs';
 import { promptOf, rootOfPrompt } from './tick-gate.mjs';
 import { roadmapStopDecision, roadmapAgentDecision, roadmapSubagentStopDecision } from './roadmap-loop.mjs';
-import { readAnswer } from './request-file.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -888,32 +887,33 @@ test('dispute-delegation AC-4 helperEnd: a review dispute with no review-round d
   }
 });
 
-// Invariant (AC-4): a delegated dispute request keeps the delegated hold and writes no owner line. Layer: `requestCmd`. Suite: roadmap-loop-conductor.
-test('dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, names the request and writes no owner line', () => {
+// Invariant (AC-4): a delegated dispute request keeps the delegated hold and writes no request file and no owner line. Layer: `requestCmd`. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, writes no request file and no owner line', () => {
   const root = claimedChange({ files: { 'openspec/standing-answers.md': ROUND_DELEGATION } });
   const r = requestOf(root, 'dispute', draftOf(REQUEST()));
   assert.equal(r.code, 0, r.stdout);
   const out = jsonOf(r.stdout);
-  assert.deepEqual([out.delegated, out.request], [true, '1-dispute']);
+  assert.deepEqual([out.delegated, out.request], [true, null]);
   const run = fileOf(root);
-  assert.deepEqual([run.holds.a.kind, run.holds.a.params], ['delegated', { gate: 'dispute', quote: 'one more round at a deadlock', line: 2, who: 'Kaue', request: '1-dispute' }]);
+  assert.deepEqual([run.holds.a.kind, run.holds.a.params], ['delegated', { gate: 'dispute', quote: 'one more round at a deadlock', line: 2, who: 'Kaue' }]);
+  assert.equal(existsSync(join(root, 'openspec', 'changes', 'a', 'requests')), false);
   assert.deepEqual([run.ownerWaits.a, run.claims.a], [undefined, undefined]);
 
   const other = claimedChange({ files: { 'openspec/standing-answers.md': APPROVAL_DELEGATION } });
   assert.equal(jsonOf(requestOf(other, 'dispute', draftOf(REQUEST())).stdout).delegated, false);
   assert.deepEqual([fileOf(other).holds.a.kind, fileOf(other).ownerWaits.a.gate], ['owner', 'dispute']);
+  assert.equal(existsSync(join(other, 'openspec', 'changes', 'a', 'requests', '1-dispute.md')), true);
 });
 
-// Invariant (AC-4): the delegated dispute is recorded like any delegated gate, and the tick's record clears its hold. Layer: `recordDelegatedCmd`, `tickRecordedCmd`. Suite: roadmap-loop-conductor.
-test('dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes the request\'s answer, and tick-recorded clears the hold', () => {
+// Invariant (AC-4): the delegated dispute is recorded like any delegated gate with no answer file, and the tick's record clears its hold. Layer: `recordDelegatedCmd`, `tickRecordedCmd`. Suite: roadmap-loop-conductor.
+test('dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes no answer file, and tick-recorded clears the hold', () => {
   const root = claimedChange({ files: { 'openspec/standing-answers.md': ROUND_DELEGATION } });
   requestOf(root, 'dispute', draftOf(REQUEST()));
   const words = 'delegated to Kaue in openspec/standing-answers.md:2: "one more round at a deadlock"';
   const r = cmd(root, ['record-delegated', '--change', 'a', '--gate', 'dispute', ...FLAGS]);
   assert.equal(r.code, 0, r.stdout);
-  assert.deepEqual([jsonOf(r.stdout).words, jsonOf(r.stdout).request], [words, 1]);
-  const answer = readAnswer({ change: join(root, 'openspec', 'changes', 'a'), n: 1 });
-  assert.deepEqual([answer?.by, answer?.words], ['delegated', words]);
+  assert.deepEqual([jsonOf(r.stdout).words, jsonOf(r.stdout).request], [words, null]);
+  assert.equal(existsSync(join(root, 'openspec', 'changes', 'a', 'requests')), false);
   const t = cmd(root, ['tick-recorded', '--change', 'a', '--gate', 'dispute', ...FLAGS]);
   assert.equal(t.code, 0, t.stdout);
   assert.equal(jsonOf(t.stdout).cleared, true);

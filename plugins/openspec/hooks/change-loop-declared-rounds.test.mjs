@@ -14,10 +14,11 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-  git, put, commitAll, head as stageHead, rowOf, run, endOf, scenario, conflictOnTest, mergeIntoSupport, resolveSupport, reviewResolution,
+  git, put, putRun, commitAll, head as stageHead, rowOf, run, endOf, scenario, conflictOnTest, mergeIntoSupport, resolveSupport, reviewResolution,
 } from './test-fixtures.mjs';
 import { skillText, section, deliveredChange, check, next as loopNext, parsed, build, TDD, REPO_ROOT } from './change-loop-fixtures.mjs';
 import * as CL from './change-loop.mjs';
+import { tmpFolder } from './test-tmp.mjs';
 import { errorOf, declare, linesOf, recordOf, stepsOf, withTasks } from './change-loop-declared-fixtures.mjs';
 import { fakeGitFile, realGit, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
 
@@ -282,4 +283,24 @@ test('dispute-delegation AC-4 the skills: the stop-review-deadlock row and the O
   const never = 'never in the drive that reached the deadlock';
   for (const phrase of [exception, 'after its `record-delegated` action of the gate `dispute`', never, 'delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"']) assert.ok(row.includes(phrase), `the row: ${phrase}`);
   for (const phrase of [exception, never, 'after the `record-delegated` action of the gate `dispute`']) assert.ok(gates.includes(phrase), `the Owner gates: ${phrase}`);
+});
+
+// Invariant (AC-4): a delegated dispute request leaves nothing uncommitted in the change folder, so the delegated round is declared at the deadlock itself. Layer: `requestCmd` (spawned), then the `declare` command of change-loop.mjs. Suite: change-loop-declared-rounds.
+test('dispute-delegation AC-4 a delegated dispute request writes no file and declare review-round passes right after', (t) => {
+  realGit(t);
+  const s = resolutionDeadlock();
+  put(s.main, { 'openspec/standing-answers.md': '## Delegations\n- review-round: delegated to Kaue: "one more round at a deadlock"\n' });
+  putRun(s.main, { queue: ['feat'] });
+  const drafts = tmpFolder('devkit-declared-draft-');
+  put(drafts, { 'draft.md': '# Request: one more round?\n\n## Question\n- One more review round?\n\n## Facts\nThe resolution review is at its deadlock.\n\n## Recommendation\nOne more round.\n' });
+  const loop = join(REPO_ROOT, 'plugins', 'openspec', 'hooks', 'roadmap-loop.mjs');
+  const r = spawnSync(process.execPath, [loop, 'request', '--change', 'feat', '--gate', 'dispute', '--file', join(drafts, 'draft.md'), '--lang', 'en'], { cwd: s.main, encoding: 'utf8', env: fakeGitEnv(s.env) });
+  afterChild();
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  const out = JSON.parse(r.stdout);
+  assert.deepEqual([out.delegated, out.request], [true, null]);
+  assert.equal(existsSync(join(s.wt, 'openspec', 'changes', 'feat', 'requests')), false);
+  const declared = declare(s.wt, s.env, 'review-round', [`words=${WORDS}`]);
+  assert.equal(declared.code, 0, declared.stdout + declared.stderr);
+  assert.deepEqual(stepsOf(s.wt).map((x) => [x.key, x.scope, x.round]), [['review-round', 'resolution', 3]]);
 });

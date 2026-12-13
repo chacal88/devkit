@@ -2314,7 +2314,7 @@ const refusedRequest = (e) => (e instanceof RequestError ? new LoopUsageError(`$
 // The questions of a request's `## Question` section: one for each non-blank line, bullets and numbers dropped.
 const questionsOf = (text) => String(text ?? '').split('\n').map((l) => l.replace(/^\s*(?:[-*]|\d+[.)])\s+/, '').trim()).filter(Boolean);
 
-// `request --change <id> --gate <g> --file <draft>` (D-17, D-19): writes the request file, then records its line for the owner (the questions of a grill, the summary of
+// `request --change <id> --gate <g> --file <draft>` (D-17, D-19): writes the request file (none for a delegated dispute), then records its line for the owner (the questions of a grill, the summary of
 // an approval, the request's name) with the `owner` hold, or the `delegated` hold when the standing answers delegate the gate, and releases the claim.
 function requestCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--gate', '--file', '--lang', '--load-limit'] });
@@ -2322,16 +2322,23 @@ function requestCmd(args, ctx) {
   if (!change || !gate || !draft || opts.positional.length) throw new LoopUsageError(USAGE);
   const id = changeIdOf('--change', change);
   const start = rootOf(ctx.cwd);
-  let written;
-  try { written = writeRequest({ change: changeDirOf(start, id), gate, file: draft }); } catch (e) { throw refusedRequest(e); }
-  const parsed = parseRequest(readFileSync(written.file, 'utf8'));
-  const slug = `${written.n}-${gate}`;
-  const now = new Date().toISOString();
+  const dir = changeDirOf(start, id);
   const delegation = delegationOf(readStandingAnswers(mainRoot(start)), gate);
+  // A delegated review dispute writes no request file, and its draft is not read: an uncommitted file in the change folder makes the
+  // loop give `push` in place of the deadlock, and `declare review-round` is then refused.
+  let parsed = null;
+  let slug = null;
+  if (!(delegation && gate === 'dispute')) {
+    let written;
+    try { written = writeRequest({ change: dir, gate, file: draft }); } catch (e) { throw refusedRequest(e); }
+    parsed = parseRequest(readFileSync(written.file, 'utf8'));
+    slug = `${written.n}-${gate}`;
+  }
+  const now = new Date().toISOString();
   let title = null;
   updateRun(runFileOfChange(start, id), (run) => {
     if (delegation) {
-      run.holds[id] = { kind: 'delegated', at: now, recheckAt: null, params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who, request: slug } };
+      run.holds[id] = { kind: 'delegated', at: now, recheckAt: null, params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who, ...(slug ? { request: slug } : {}) } };
       delete run.ownerWaits[id];
     } else {
       run.ownerWaits[id] = { ...(run.ownerWaits[id] ?? ownerLine(gate, now)), gate, questions: questionsOf(parsed.question), request: slug, summary: parsed.summary ?? null };
