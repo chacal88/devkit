@@ -35,7 +35,7 @@ start anyway at all.
   machine is loaded ...": its fix column no longer offers start anyway for that line; it says start
   anyway reaches only a change that holds `load`, never an item not yet ordered.
 - Tests: `roadmap-loop-followups.test.mjs` and `roadmap-loop-sessions.test.mjs` gain one test per
-  message key and one per caller (`tasks.md` H-4), and the three tests that pin the old texts are
+  message key and one per caller (`tasks.md` H-4), and the four tests that pin the old texts are
   edited to the new ones (H-5).
 - The `roadmap-conductor` delta: the requirement "The run's session orders each item once, when it is
   ready", whole, with its scenario "The machine loaded" no longer requiring the offer to start anyway.
@@ -87,7 +87,7 @@ None.
 ## Impact
 
 - devkit-openspec (`plugins/openspec/`): one message key (en and pt-BR), two caller lines, one setting
-  description, five new tests and three edited ones. Released as a patch (`release.md`). The manifest
+  description, five new tests and four edited ones. Released as a patch (`release.md`). The manifest
   edit rides the train: the delivery applies a change's manifest fields beyond the version onto the
   base and refuses only when the base edited the same field or lines (`CONTRIBUTING.md` step 5).
 - `docs/openspec-flow.md`: one troubleshooting row. Other packs and `scripts/`: none.
