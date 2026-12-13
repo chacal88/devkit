@@ -1,0 +1,6 @@
+command: env TMPDIR=/var/tmp/uo node --test --test-concurrency=3 --test-name-pattern="^sessions T-4[45] " plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+after task 1.6 (the delegated-dispute case taken out)
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+exit 0
