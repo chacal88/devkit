@@ -274,7 +274,7 @@ test('upfront AC-8 skill: after a merge-base exit 3 the tick\'s drive declares t
   assert.ok(item, 'the drive names the merge-base step');
   assert.ok(item.includes('on exit 3 records'), 'it says when');
   assert.ok(item.includes('change-loop.mjs" reply blocked --param id=<id> --param why=base-conflict --param error='), 'it names the declaration');
-  assert.ok(item.includes('--lang <the note\'s language>'), 'in the person\'s language');
+  assert.ok(item.includes('--lang <l>'), 'in the person\'s language');
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
   const r = changeMain(['reply', 'blocked', '--param', 'id=a', '--param', 'why=base-conflict', '--param', 'error=x', '--lang', 'en'], { cwd: root, env: cleanEnv, gh: OFFLINE });
