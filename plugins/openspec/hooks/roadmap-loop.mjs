@@ -1024,16 +1024,16 @@ const refusal = (why, change, reason) => ({ decision: 'refuse', why, change, rea
 
 // The hand-offs of a conducted run (D-11): the typed session hands nothing; a tick's or an item's session (`isDriver`) hands only a role of its claimed change's script, or the read-only
 // researcher of the check before an opening, with the brief naming that change; with no live claim it hands nothing.
-// The overlap mediator (overlap-mediator H-9) is read-only too: a tick's session hands it one group of its claimed change's roadmap run, outside the stages, and nothing is marked under way.
+// The overlap mediator (overlap-mediator H-9) is read-only too: a driver's session (a tick's or an item's) hands it one group of its claimed change's roadmap run, outside the stages, and nothing is marked under way.
 const RESEARCHER = 'codebase-researcher';
 const MEDIATOR = 'devkit-openspec:overlap-mediator';
 function conductedAgent(input, isDriver, state, change, file) {
-  if (!isDriver) return refusal('conducted', change, 'in a conducted /devkit roadmap run the scheduled ticks drive every change: this session hands nothing');
+  if (!isDriver) return refusal('conducted', change, 'in a conducted /devkit roadmap run the driver\'s sessions (an item\'s session, or a tick\'s in a run that records a scheduled task) drive every change: this session hands nothing');
   const claimed = claimOfSession(state, input.session_id);
-  if (!claimed) return refusal('no-claim', change, 'a tick\'s session with no live claim hands nothing: claim an item with the tick first');
+  if (!claimed) return refusal('no-claim', change, 'a driver\'s session (a tick\'s or an item\'s) with no live claim hands nothing: an item\'s session claims its change on its order, a tick\'s with the tick');
   const [id] = claimed;
-  if (!change) return refusal('no-brief', null, `a tick's hand-off starts with the brief the loop gave, which names ${id}, the change this session claimed`);
-  if (change !== id) return refusal('other-change', change, `this tick's session claimed ${id}: hand work only with the brief of ${id}, not ${change}`);
+  if (!change) return refusal('no-brief', null, `a driver's hand-off (a tick's or an item's) starts with the brief the loop gave, which names ${id}, the change this session claimed`);
+  if (change !== id) return refusal('other-change', change, `this driver's session (a tick's or an item's) claimed ${id}: hand work only with the brief of ${id}, not ${change}`);
   const type = input.tool_input?.subagent_type;
   if (typeof type === 'string' && type.replace(/^devkit-core:/, '') === RESEARCHER) return allow('precheck', change);
   if (type === MEDIATOR || type === 'overlap-mediator') return allow('mediator', change);

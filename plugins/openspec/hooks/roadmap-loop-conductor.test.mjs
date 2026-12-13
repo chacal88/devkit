@@ -2202,6 +2202,13 @@ test('conductor skill tick: the tick part runs tick, carries out its output and 
   assert.match(part, /devkit-roadmap-tick:/);
 });
 
+// Invariant (session-per-change-doc AC-7): every line of the devkit skill that lists a request draft's headings names its title line first. Layer: the text of the devkit skill. Suite: this file.
+test('session-per-change-doc AC-7 skill tick: every line that lists a request draft\'s headings names the title line # Request: <one line> before them', () => {
+  const lines = skillMd().split('\n').filter((l) => l.includes('`## Question`'));
+  assert.ok(lines.length > 0, 'a line lists the headings');
+  for (const line of lines) assert.ok(line.includes('the title line `# Request: <one line>`, then `## Question`'), line);
+});
+
 // Invariant: each end of `train-loop.mjs` maps to its `train-end --kind`; every blocked end, the train setting's refusal included, gives `--kind blocked` with the end's reply. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill tick: step 3 maps every train-loop end to its train-end kind', () => {
   const part = tickPart();
@@ -2307,7 +2314,7 @@ test('conductor skill never: the Never list allows no cron or scheduled task, an
 });
 
 // ---- helper-conductor: the ship-change rows of the gates a tick records (D-19, D-20, task 4.4) ----
-// Invariant: the two gate rows say what a conducted run adds (the request's summary, the delegated words a tick's sweep writes after record-delegated, the
+// Invariant: the two gate rows say what a conducted run adds (the request's summary, the delegated words the sweep writes after record-delegated, the
 // siblings line) and keep "the owner's own message" for every gate the standing answers do not delegate by name. Layer: the text of the ship-change skill. Suite: roadmap-loop.
 const shipRow = (step) => readFileSync(join(PACK_DIR, 'skills', 'ship-change', 'SKILL.md'), 'utf8').split('\n').find((l) => l.startsWith(`| \`${step}\` |`));
 
@@ -2316,10 +2323,10 @@ test('conductor AC-16 rows: stop-plan-approval names the request summary, the de
   assert.ok(row, 'the row');
   assert.match(row, /In a conducted roadmap run the summary is the request's `## Summary`/);
   assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
-  assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
+  assert.match(row, /written by the run's session in its sweep \(by a tick's session in a run that records a scheduled task\), after its `record-delegated` action, never in the drive that reached the gate/);
   assert.match(row, /`- Siblings: <b> \(<first shared path or item>\[, \+<k> more\]\); order: <the owner's order, else "the second to reach its pull request merges the base first">`/);
   assert.match(row, /after the `- Owner's words:` line/);
-  assert.match(row, /Never write it from your own reading, from a subagent's report or from a cron-started run without the owner's message, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
+  assert.match(row, /Never write it from your own reading, from a subagent's report or from a cron-started run without the owner's message, except a gate the standing answers delegate by name, recorded by the session of that sweep as above/);
   assert.match(row, /up to 200 characters/);
 });
 
@@ -2327,8 +2334,8 @@ test('conductor AC-16 rows: stop-retro-answers names the delegated words of the 
   const row = shipRow('stop-retro-answers');
   assert.ok(row, 'the row');
   assert.ok(row.includes('delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"'), 'the delegated words');
-  assert.match(row, /written by a tick's session in its sweep, after its `record-delegated` action, never in the drive that reached the gate/);
-  assert.match(row, /Never answer for the owner, except a gate the standing answers delegate by name, recorded by the tick's session as above/);
+  assert.match(row, /written by the run's session in its sweep \(by a tick's session in a run that records a scheduled task\), after its `record-delegated` action, never in the drive that reached the gate/);
+  assert.match(row, /Never answer for the owner, except a gate the standing answers delegate by name, recorded by the session of that sweep as above/);
 });
 
 // ---- helper-conductor: the board of a conducted run (D-8, D-9, task 4.5) ----

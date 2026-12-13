@@ -1,0 +1,14 @@
+✖ session-per-change-doc AC-7 skill tick: every line that lists a request draft's headings names the title line # Request: <one line> before them (4.230665ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ session-per-change-doc AC-7 skill tick: every line that lists a request draft's headings names the title line # Request: <one line> before them (4.230665ms)
+✖ session-per-change-doc AC-5 hand-off: each refusal of a conducted run's hand-off names the driver's session, a tick's or an item's (106.692016ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ session-per-change-doc AC-5 hand-off: each refusal of a conducted run's hand-off names the driver's session, a tick's or an item's (106.692016ms)
+suite: 2 files, 2 tests, 0 pass, 2 fail, 0.3s, concurrency 3
+exit 1

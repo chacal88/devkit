@@ -1,0 +1,10 @@
+✔ request AC-14 write: a draft becomes requests/1-<gate>.md with the header, the numbered title and its three sections (5.046332ms)
+✔ request AC-14 write: a draft that already holds a header and a numbered title is stamped once, not twice (3.273024ms)
+✔ request AC-14 write: n counts from 1 in the folder and the slug is the gate id (2.567397ms)
+✔ request AC-14 write: a missing heading is refused with exit 3 and the heading it lacks, and nothing is written (2.17451ms)
+✔ request AC-14 write: a heading inside a fenced block does not count (1.38778ms)
+✔ request AC-14 write: an unclosed fence is refused (1.404483ms)
+✔ request AC-14 write: an unknown gate, a missing draft and a draft with no title are refused, with exit 3 (1.660255ms)
+ℹ fail 0
+suite: 1 files, 32 tests, 32 pass, 0 fail, 8.5s, concurrency 3
+exit 0
