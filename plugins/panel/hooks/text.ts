@@ -98,7 +98,7 @@ export type PanelText = {
     attempt: (n: number) => string
     stateWord: { failed: string; stale: string }
     current: (phase: number, phases: number, done: number, total: number) => string
-    noStages: string
+    noStages: { branch: string; previous: string; marker: string; archived: string; unknown: string }
     notRead: (id: string, line: string) => string
     noRoot: (id: string) => string
     subagents: string
@@ -263,7 +263,13 @@ export const PT_BR: PanelText = {
     attempt: n => `na ${n}ª tentativa`,
     stateWord: { failed: 'falhou', stale: 'desatualizada' },
     current: (p, ps, d, t) => `fase ${p} de ${ps} · ${d} de ${t} tarefas ›`,
-    noStages: 'As etapas desta change não podem ser lidas: o branch do worktree não é o id dela.',
+    noStages: {
+      branch: 'As etapas desta change não podem ser lidas: a pasta dela está num branch com outro nome.',
+      previous: 'As etapas desta change não podem ser lidas: ela começou no roteiro anterior.',
+      marker: 'As etapas desta change não podem ser lidas: um arquivo dela perdeu a primeira linha, o comentário devkit-stage.',
+      archived: 'As etapas desta change não podem ser lidas: ela está arquivada.',
+      unknown: 'As etapas desta change não podem ser lidas.',
+    },
     notRead: (id, line) => `Não foi possível ler a change ${id}: ${line}`,
     noRoot: id => `A change ${id} não tem worktree neste clone.`,
     subagents: 'Subagentes',
@@ -435,7 +441,13 @@ export const EN: PanelText = {
     attempt: n => `on attempt ${n}`,
     stateWord: { failed: 'failed', stale: 'stale' },
     current: (p, ps, d, t) => `phase ${p} of ${ps} · ${d} of ${t} tasks ›`,
-    noStages: "This change's stages cannot be read: its worktree's branch is not its id.",
+    noStages: {
+      branch: "This change's stages cannot be read: its folder is on a branch with another name.",
+      previous: "This change's stages cannot be read: it began under the previous script.",
+      marker: "This change's stages cannot be read: one of its files lost its first line, the devkit-stage comment.",
+      archived: "This change's stages cannot be read: it is archived.",
+      unknown: "This change's stages cannot be read.",
+    },
     notRead: (id, line) => `Could not read the change ${id}: ${line}`,
     noRoot: id => `The change ${id} has no worktree on this clone.`,
     subagents: 'Subagents',

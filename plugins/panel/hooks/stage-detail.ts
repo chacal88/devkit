@@ -3,10 +3,10 @@
 // the phases, the gate with the current phase's command and the last green gate, and the current phase's open tasks; who is at the
 // stage with its skills; for any other stage its own reason from the state; and the stage's file, a press that opens it (D-20), or
 // the specs folder's path as text. A change whose state
-// was not read draws the change panel's one line. Pure: the view and the labels in, rows out.
+// was not read draws the change panel's one line; one whose current stage cannot be placed draws the line that names its cause. Pure: the view and the labels in, rows out.
 
 import type { PanelsPhase, PanelsPhases, PanelsView } from '../types'
-import { docLabel, folderOf, stageResultOf, titleParts, unreadLine } from './change-panel'
+import { docLabel, folderOf, noStagesLine, stageResultOf, titleParts, unreadLine } from './change-panel'
 import { clip } from './lines'
 import { MOCK } from './look'
 import { stageCount } from './model'
@@ -75,7 +75,7 @@ export const stageRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[
   if (unread !== undefined) return [...rows, { kind: 'text', key: 'unread', text: unread }, ...footer]
   if (state === undefined || state.root === null) return [...rows, ...footer]
   const at = stageCount(state.stages, state.stage)
-  if (state.stages === null || at === undefined) return [...rows, { kind: 'text', key: 'stages:none', text: text.change.noStages }, ...footer]
+  if (state.stages === null || at === undefined) return [...rows, { kind: 'text', key: 'stages:none', text: noStagesLine(state, text) }, ...footer]
   const stage = stageResultOf(state, state.stage)
   rows.push(
     { kind: 'caption', key: 'stage:place', text: s.place(at + 1, state.stages.length) },
