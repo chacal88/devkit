@@ -102,7 +102,7 @@ The host's scheduled-task tool takes a working folder, or a firing can be told a
 prompt by something other than its first message, either of which would let the task be created in
 the right folder instead of refused in the wrong one.
 
-## Alternatives
+## Alternatives considered
 
 | Option | Pros | Cons | Cost to undo |
 | --- | --- | --- | --- |

@@ -1,0 +1,16 @@
+# claude plugin test plugins/panel (mutation M-1: the archived line replaced by 'if (false) return n.archived') at 57117ee7c2336ab3ad510952399ba213cadc21a1
+(fail) null-stages AC-1 archived: the state archived or the change's own archive branch says it is archived, before any reason code, in both languages
+ 499 pass
+ 1 fail
+Ran 500 tests across 4 files. [14.56s]
+# exit 1
+
+# node scripts/test-suite.mjs plugins/openspec/hooks/check-local-identity.test.mjs (mutation M-2: end anchor of EXAMPLE_DOMAIN removed) at 57117ee7c2336ab3ad510952399ba213cadc21a1
+✖ local-identity AC-3 a real-looking address, the fixtures' address and near-miss domains pass
+suite: 1 files, 4 tests, 3 pass, 1 fail, 1.7s, concurrency 3
+# exit 1
+
+# node scripts/test-suite.mjs plugins/openspec/hooks/check-local-identity.test.mjs (mutation M-3: start boundary of EXAMPLE_DOMAIN removed) at 57117ee7c2336ab3ad510952399ba213cadc21a1
+✖ local-identity AC-3 a real-looking address, the fixtures' address and near-miss domains pass
+suite: 1 files, 4 tests, 3 pass, 1 fail, 1.2s, concurrency 3
+# exit 1

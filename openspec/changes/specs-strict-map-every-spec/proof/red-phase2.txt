@@ -1,0 +1,41 @@
+# command: env TMPDIR=/var/tmp/sm node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^(specs-strict-map-every-spec|plan-short-tmpdir AC-1 AC-2 T1 |suite-tmpdir-nested-root AC-3 T-5 )" plugins/openspec/hooks/deliver-check-records.test.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/test-suite.test.mjs
+# HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+nested run root: TMPDIR /private/var/tmp/sm takes 19 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
+suite: 3 files, 4 tests, 0 pass, 4 fail, 0.1s, concurrency 3
+✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line (3.942084ms)
+✖ failing tests:
+✖ suite-tmpdir-nested-root AC-3 T-5 the CONTRIBUTING.md paragraph states the nested limit and the line (3.942084ms)
+  AssertionError [ERR_ASSERTION]: no macOS folder fits
+✖ plan-short-tmpdir AC-1 AC-2 T1 change-planner and its copies name a short TMPDIR and no change-id prefix (2.067709ms)
+✖ specs-strict-map-every-spec AC-7 change-planner and its copies ask for a predicate as a rule with its test rows, odd inputs included, never as a code block (0.675292ms)
+✖ failing tests:
+✖ plan-short-tmpdir AC-1 AC-2 T1 change-planner and its copies name a short TMPDIR and no change-id prefix (2.067709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +   'plugins/core/agents/change-planner.md does not name the folder made first',
+  +   'plugins/core/agents/change-planner.md does not name the real path on macOS',
+  +   'plugins/core/agents/change-planner.md does not name no macOS folder within the limit',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the folder made first',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the real path on macOS',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name no macOS folder within the limit',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the folder made first',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the real path on macOS',
+  +   '.compozy/agents/change-planner/AGENT.md does not name no macOS folder within the limit'
+✖ specs-strict-map-every-spec AC-7 change-planner and its copies ask for a predicate as a rule with its test rows, odd inputs included, never as a code block (0.675292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  +   'plugins/core/agents/change-planner.md does not name the bullet: **A rule, not code.**',
+  +   'plugins/core/agents/change-planner.md does not name the rule in words: is written in the plan as a rule in words with its test rows',
+  +   'plugins/core/agents/change-planner.md does not name the odd inputs: odd inputs included',
+  +   'plugins/core/agents/change-planner.md does not name no code block: never as a code block for the implementer to copy',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the bullet: **A rule, not code.**',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the rule in words: is written in the plan as a rule in words with its test rows',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name the odd inputs: odd inputs included',
+  +   'plugins/compozy/kit/templates/agents/change-planner/AGENT.md does not name no code block: never as a code block for the implementer to copy',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the bullet: **A rule, not code.**',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the rule in words: is written in the plan as a rule in words with its test rows',
+  +   '.compozy/agents/change-planner/AGENT.md does not name the odd inputs: odd inputs included',
+  +   '.compozy/agents/change-planner/AGENT.md does not name no code block: never as a code block for the implementer to copy'
+✖ specs-strict-map-every-spec AC-9 the verify row gives the evidence writer the shell route to the same evidence.md (1.636625ms)
+✖ failing tests:
+✖ specs-strict-map-every-spec AC-9 the verify row gives the evidence writer the shell route to the same evidence.md (1.636625ms)
+  AssertionError [ERR_ASSERTION]: the verify row holds If the Write tool refuses evidence.md
+# exit 1

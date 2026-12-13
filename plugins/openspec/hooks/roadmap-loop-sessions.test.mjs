@@ -1637,6 +1637,26 @@ test('sessions T-35 hand-off: the typed session of an items run hands nothing; a
   assert.deepEqual([sub.decision, sub.why], ['allow', 'subagent']);
 });
 
+// Invariant (session-per-change-doc AC-5): each refusal of a conducted run's hand-off names the driver's session, a tick's or an item's. Layer: roadmapAgentDecision. Suite: this file.
+test('session-per-change-doc AC-5 hand-off: each refusal of a conducted run\'s hand-off names the driver\'s session, a tick\'s or an item\'s', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  const refusalOf = (transcript, brief, claims) => {
+    itemsRun(root, { claims });
+    return agentOf(lkAgentInput(root, transcript, PLANNER_TYPE, brief));
+  };
+  const cases = [
+    ['conducted', refusalOf(lkRun(2), BRIEF('a'), { a: mineClaim() })],
+    ['no-claim', refusalOf(itemRun(), BRIEF('a'), {})],
+    ['no-brief', refusalOf(itemRun(), 'do something', { a: mineClaim() })],
+    ['other-change', refusalOf(itemRun(), BRIEF('b'), { a: mineClaim() })],
+  ];
+  for (const [why, got] of cases) {
+    assert.deepEqual([got.decision, got.why], ['refuse', why]);
+    assert.match(got.reason, /an item's/, why);
+    assert.match(got.reason, /tick/, why);
+  }
+});
+
 // Invariant (merge of origin/main, overlap-mediator H-9 joined with D-11): the read-only overlap mediator is handed by a driver's session (a tick's or an item's) holding its change's claim, with that change's brief, outside the stages; the typed session of an items run, an item's session with no claim or with another change's brief hands it no more than any role. Layer: `roadmapAgentDecision`. Suite: this file.
 test('sessions T-35 hand-off: an item\'s session with a claim hands the overlap mediator with its change\'s brief, allowed as mediator, and nothing is marked under way', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
