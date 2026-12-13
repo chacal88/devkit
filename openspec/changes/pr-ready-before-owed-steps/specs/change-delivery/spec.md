@@ -18,8 +18,12 @@ to the commit agent gains the sentence.
 
 ### Requirement: The pull request body is asked to carry the criterion ids
 The dispatch sentence of the `ship-change` row for `open-pr` and `push` SHALL ask for each `AC-<n>` id
-of the change's acceptance criteria in the pull request body.
+of the change's acceptance criteria in the body of a pull request it opens, and SHALL NOT ask for an edit of an open one's body.
 
 #### Scenario: A body opened from the row
 - **WHEN** the commit agent opens the pull request on that sentence
 - **THEN** its body carries each `AC-<n>` id
+
+#### Scenario: Pushing to an open pull request
+- **WHEN** the commit agent pushes on that sentence and the pull request is open
+- **THEN** it does not edit the body

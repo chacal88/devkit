@@ -18,8 +18,8 @@ not ask for the criterion ids the delivery contract checks in the body.
 - The brief `plugins/openspec/hooks/change-loop.mjs` writes for the `open-pr` and `push` hand-offs
   says the change is not ready when the agent returns, and that only an `end` of `next` says where it
   stands.
-- The `open-pr`, `push` row of the `ship-change` skill's table asks for each `AC-<n>` id in the pull
-  request body.
+- The `open-pr`, `push` row of the `ship-change` skill's table asks for each `AC-<n>` id in the body
+  of a pull request the agent opens; an open one's body is left alone.
 - The `ship-change` Report section and the `devkit` skill's Loop section say the same about "ready".
 - No step, order or check changes.
 

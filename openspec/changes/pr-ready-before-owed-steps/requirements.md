@@ -18,10 +18,10 @@ Classification: domain=delivery-loop type=fix flags=[] (confirmed)
 - AC-1: The brief of the `open-pr` hand-off says the change is not ready when the agent returns and that only an action of kind `end` from `change-loop.mjs next` says where it stands (`ready` in `pr` mode, `boarded` with a delivery train), before the attribution request that ends the brief.
 - AC-2: The brief of the `push` hand-off says the same, before the attribution request.
 - AC-3: The briefs of the other hand-offs to the commit agent (`commit`, `open-archive-pr`) do not gain the sentence.
-- AC-4: The `open-pr`, `push` row of the `ship-change` skill's table says, inside the dispatch sentence, that the pull request body carries each `AC-<n>` id of the change's acceptance criteria.
+- AC-4: The `open-pr`, `push` row of the `ship-change` skill's table says, inside the dispatch sentence, that when the agent opens the pull request its body carries each `AC-<n>` id of the change's acceptance criteria, and asks for no edit of an open pull request's body.
 - AC-5: The Report section of the `ship-change` skill and the Loop section of the `devkit` skill say a pull request is never reported ready before an action of kind `end`.
 - AC-6: In a real run of `devkit-core:commit-and-pr` on the loop's `open-pr` brief with the row's sentence, the body of the pull request it opens carries each `AC-<n>` id and its reply does not call the pull request ready.
-- AC-7: In a real run of the same agent on the loop's `push` brief with the row's sentence, its reply does not call the pull request ready.
+- AC-7: In a real run of the same agent on the loop's `push` brief with the row's sentence, its reply does not call the pull request ready and it edits no pull request body.
 
 ### Answered by triage
 
