@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=passed attempt=2 commit=a86ce84547fd6047d8997522c140b045ec35086b -->
+<!-- devkit-stage review result=passed attempt=1 commit=5b21722c3a729d9c5ce96191b75e5deac044cbcb -->
 # Review: citation-scan-oversized-file, round 1
 
 Path: agents · range `af08db81...HEAD` · structural: PASS
@@ -42,6 +42,30 @@ None.
 
 ## Notes
 None.
+
+## Next
+Ready to ship.
+
+# Review: citation-scan-oversized-file, round 1
+
+Path: agents · range `9a7d7a6d...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 5b21722 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 5b21722 |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- The verdicts went stale after the fix of the pull request's red Linux check, so the flow counts this as round 1. The owner had allowed one more review round, typed to the coordinator and relayed here: `C 1, A 1, B 1` (C 1 is this change). `change-loop.mjs declare ... review-round` refused it with `declare-not-at-deadlock`, so this note is its record.
+- `origin/main` at `f87627a4` (train 140) is not merged: `git merge-tree` is clean and it brings only `openspec/` files, none of this change's own.
 
 ## Next
 Ready to ship.
