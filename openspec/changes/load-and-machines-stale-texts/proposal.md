@@ -19,7 +19,7 @@ start anyway at all.
 
 - `plugins/openspec/hooks/change-loop.mjs`, `MESSAGES`: a new key `roadmap-held-unordered`, en and
   pt-BR, placed right after `roadmap-held`: the words of `roadmap-held` up to its hold sentence, then
-  that the start begins by itself, with no offer to start anyway (exact texts in `tasks.md` H-1).
+  that the session starts it once it looks again and the load is below the limit, with no offer to start anyway (exact texts in `tasks.md` H-1).
   `roadmap-held` keeps its text in both languages.
 - `plugins/openspec/hooks/roadmap-loop.mjs`: `#conductCmd` (the `conduct` verb's held line, its step
   7: a ready item not yet ordered) and `#compozyTickCmd` (the `compozy-tick` verb's held line) say
@@ -39,7 +39,8 @@ start anyway at all.
   edited to the new ones (H-5).
 - The `roadmap-conductor` delta: the requirement "The run's session orders each item once, when it is
   ready", whole, with its scenario "The machine loaded" no longer requiring the offer to start anyway.
-  Its description (401 characters, every SHALL) is kept word for word.
+  Its description and scenarios are those `unsent-order-redo` gives the requirement (the exception of an
+  order given again after 30 minutes included), with only this THEN changed.
 - Not edited: the `roadmap-coordination` scenario "Loaded with nothing open" (the `next` decision,
   where start anyway does lift the load), the devkit skill (its step 8 runs `next --start-anyway`),
   `.compozy/` and `plugins/compozy/` (no text there quotes the line: `tasks.md` 1.1), ADR 0010,
@@ -81,8 +82,8 @@ None.
 
 - `roadmap-conductor`: requirement "The run's session orders each item once, when it is ready": its
   description and its nine scenarios are kept under their names; only the THEN of "The machine loaded"
-  changes, from "and that the owner may say to start anyway" to a line that says the start begins by
-  itself once the load eases and offers no start anyway. No other requirement is edited.
+  changes, from "and that the owner may say to start anyway" to a line that says it starts once the session
+  looks again with the load below the limit, and offers no start anyway. No other requirement is edited.
 
 ## Impact
 
@@ -98,6 +99,7 @@ None.
   started on another machine over SSH"); they settle the behaviour, not the wording, and are unchanged.
   ADR 0034 (`docs/adr/0034-release-at-merge.md`): the release note, no version edited. No ADR is
   written or amended.
-- Dependencies: session-per-change-doc (archived 2026-12-13), whose flow-page paragraphs this change
+- Dependencies: `unsent-order-redo` (merged, its archive modifies the same requirement: this change is
+  archived after it, and this delta carries its text); session-per-change-doc (archived 2026-12-13), whose flow-page paragraphs this change
   follows. Open decisions inherited: none. Sibling changes that edit `change-loop.mjs` land first; this
   plan names its edits by function, message key and test name only.
