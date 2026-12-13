@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=1 commit=4d21a629f5582e0b5eec66ba21f7227a0a975ff1 -->
+<!-- devkit-stage approval result=passed attempt=2 commit=e410210a5f2951e49f66185acf7e03b44df76c45 -->
 # Plan approval: conductor-owner-line-by-hand-request
 
 - Status: APPROVED
-- Plan: sha256:4176626d6466
+- Plan: sha256:06e5909b3ae8
 - Release note: sha256:118d3579552f
 - Date: 2026-12-13
-- Owner's words: "`Coordinator: Approved. Plan sha256:4176626d6466 (release sha256:118d3579552f) of 'conductor-owner-line-by-hand-request', delegated by the coordinator.`"
+- Owner's words: "`Coordinator: Approved. Plan sha256:06e5909b3ae8 (release sha256:118d3579552f) of 'conductor-owner-line-by-hand-request', delegated by the coordinator.`"
