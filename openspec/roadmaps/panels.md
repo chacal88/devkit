@@ -34,3 +34,6 @@
 
 ## Round 84: follow-ups of hold-since-keeps-first-at
 - [ ] hold-since-nits (after: hold-since-keeps-first-at) — found by hold-since-keeps-first-at's review (2026-12-12): (1) no test for this session's own stale claim taken again by an item turn, which must carry no mark; (2) `docs/openspec-flow.md` and the change-state spec word the kept time too broadly (only a place, load or dependency hold taken from a claim's mark keeps it, and a claim the sweep or `helper-release` dropped starts a new time); (3) a held record written again with no claim moves `since`, on no documented path.
+
+## Round 85: follow-ups of board-roadmap-lines-outside-block
+- [ ] roadmap-panel-outside-lines (after: board-roadmap-lines-outside-block) — left out of board-roadmap-lines-outside-block by the owner's choice (2026-12-12): `status --board` gives each roadmap its `outsideLines` (ticked but not archived, archived but not ticked, begun under the previous script) and the roadmap panel draws none of them; draw them on the panel from that key, with a mock of the screen that the owner approves before the plan.
