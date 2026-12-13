@@ -16,6 +16,7 @@ import { isRoadmapName } from './guard.mjs';
 import * as RUN_FILE from './run-file.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { emptyRun, readRun, runFilePath, runLockPath, endRun, localFacts } from './run-file.mjs';
+import { fitTitle } from './title-fixtures.mjs';
 // The names this change adds are read through the module, so a missing one fails its own test with a TypeError and not the file's whole link.
 const isConducted = (run) => RUN_FILE.isConducted(run);
 const orderReady = (run, facts, now) => RUN_FILE.orderReady(run, facts, now);
@@ -190,7 +191,7 @@ test('sessions T-3 run: two pending items give two start-session actions with ex
     assert.deepEqual({ ...item, marker: 'm', at: 'x' }, { session: null, marker: 'm', at: 'x', refused: null, lost: null });
     assert.deepEqual(Object.keys(s.input), ['initiation', 'title', 'name', 'prompt', 'background', 'context', 'use_worktree', 'model', 'wake_when_done']);
     assert.equal(s.input.initiation, 'user_asked');
-    assert.equal(s.input.title, `💤 ${M} · request · ${s.change}`);
+    assert.equal(s.input.title, fitTitle(`💤 ${M} · request · ${s.change}`));
     assert.equal(s.input.name, `${s.change}-${SHA4(s.change)}`);
     assert.ok(s.input.name.length <= 24 && /^[a-z0-9-]+$/.test(s.input.name));
     assert.equal(s.input.context, 'fresh');
@@ -214,7 +215,7 @@ test('sessions T-3 run: the name keeps an id of 30 characters to 19, the title t
   assert.equal(s.input.name, `${long.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 19)}-${SHA4(long)}`);
   assert.equal(s.input.name.length, 24);
   assert.equal([...s.input.title].length, 59);
-  assert.ok(s.input.title.startsWith(`💤 ${changeLoopModule.thisMachine()} · request · `), s.input.title);
+  assert.ok(s.input.title.startsWith(fitTitle(`💤 ${changeLoopModule.thisMachine()} · request · `)), s.input.title);
 });
 
 test('sessions T-3 run: a named roadmap names itself in the prompt and the background', () => {
@@ -1098,7 +1099,7 @@ test('session-titles T16 AC-1 AC-5 run: each start input is titled with the wait
   for (const [lang, word] of [['en', 'request'], ['pt-BR', 'pedido']]) {
     const root = projectWith(roadmapText('[ ] a', '[ ] b'));
     const starts = startsOf(cmd(root, ['run', '--lang', lang, '--load-limit', '80', '--session', 'S1']));
-    assert.deepEqual(starts.map((s) => s.input.title), ['a', 'b'].map((id) => `💤 ${thisBox()} · ${word} · ${id}`), lang);
+    assert.deepEqual(starts.map((s) => s.input.title), ['a', 'b'].map((id) => fitTitle(`💤 ${thisBox()} · ${word} · ${id}`)), lang);
     for (const s of starts) assert.deepEqual(Object.keys(s.input), ['initiation', 'title', 'name', 'prompt', 'background', 'context', 'use_worktree', 'model', 'wake_when_done']);
   }
 });
@@ -1109,7 +1110,7 @@ test('session-titles T17 AC-7 started: the start title is recorded for a started
   started(root, [{ change: 'a', session: 'local_a' }, { change: 'b', refused: 'too many open sessions' }]);
   const { titles } = fileOf(root);
   assert.deepEqual(Object.keys(titles), ['a']);
-  assert.deepEqual([titles.a.session, titles.a.title], ['local_a', `💤 ${thisBox()} · request · a`]);
+  assert.deepEqual([titles.a.session, titles.a.title], ['local_a', fitTitle(`💤 ${thisBox()} · request · a`)]);
   assert.match(titles.a.at, /^\d{4}-\d{2}-\d{2}T/);
 });
 
@@ -1125,7 +1126,7 @@ test('session-titles T18 AC-6 AC-7 helper-next: only the item\'s own session, kn
     return out;
   };
   const root = titleRun();
-  const title = `🏃 ${thisBox()} · plan · a`;
+  const title = fitTitle(`🏃 ${thisBox()} · plan · a`);
   assert.equal(call(root, UUID).sessionTitle, title);
   const record = fileOf(root).titles.a;
   assert.deepEqual([record.session, record.title], ['local_a', title], 'recorded under the item\'s local_ id');
@@ -1156,7 +1157,7 @@ test('session-titles T19 AC-7 conduct: each idle item whose title moved is renam
     },
     titles: {
       ...Object.fromEntries(['a', 'c', 's', 'g', 'b'].map((id) => [id, titleRec(id, `devkit: ${id}`)])),
-      r: titleRec('r', `🚂 ${M} · delivery #12 · r`), l: titleRec('l', `🏃 ${M} · delivery · l`),
+      r: titleRec('r', fitTitle(`🚂 ${M} · delivery #12 · r`)), l: titleRec('l', fitTitle(`🏃 ${M} · delivery · l`)),
     },
   });
   atPlan(root, 'g');
@@ -1166,8 +1167,8 @@ test('session-titles T19 AC-7 conduct: each idle item whose title moved is renam
   const boarded = jsonOf(next.stdout).sessionTitle;
   assert.equal(typeof boarded, 'string', next.stdout);
   const due = [
-    renameTo('a', `💤 ${M} · request · a`), renameTo('c', `🏁 ${M} · archiving · c`), renameTo('s', `🏁 ${M} · archiving · s`),
-    renameTo('g', `🏃 ${M} · plan · g`), renameTo('b', boarded), renameTo('r', `🙋 ${M} · delivery #12 · r`), renameTo('l', `🙋 ${M} · delivery · l`),
+    renameTo('a', fitTitle(`💤 ${M} · request · a`)), renameTo('c', fitTitle(`🏁 ${M} · archiving · c`)), renameTo('s', fitTitle(`🏁 ${M} · archiving · s`)),
+    renameTo('g', fitTitle(`🏃 ${M} · plan · g`)), renameTo('b', boarded), renameTo('r', fitTitle(`🙋 ${M} · delivery #12 · r`)), renameTo('l', fitTitle(`🙋 ${M} · delivery · l`)),
   ];
   assert.deepEqual(renamesOf(conducted(conduct(root)).actions), due);
   const { titles } = fileOf(root);
@@ -1191,10 +1192,10 @@ test('session-titles T20 AC-6 AC-7 conduct: an item with no record, a lost or an
     titles: {
       ...Object.fromEntries(ids.filter((id) => id !== 'norecord').map((id) => [id, titleRec(id, `devkit: ${id}`)])),
       moved: { ...titleRec('moved', 'devkit: moved'), session: 'local_old' },
-      shown: titleRec('shown', `🙋 ${M} · delivery · shown`),
+      shown: titleRec('shown', fitTitle(`🙋 ${M} · delivery · shown`)),
     },
   });
-  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [renameTo('ctl', `💤 ${M} · request · ctl`)]);
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [renameTo('ctl', fitTitle(`💤 ${M} · request · ctl`))]);
   const taskRoot = projectWith(roadmapText('[ ] a'));
   putRun(taskRoot, { task: TASK, queue: ['a'], titles: { a: titleRec('a', 'devkit: a') } });
   const task = conduct(taskRoot);
@@ -1206,7 +1207,7 @@ test('session-titles T21 AC-7 conduct: the turn that ends the run also gives its
   const root = itemsRoot(['a'], { titles: { a: titleRec('a', 'devkit: a') } });
   archive(root, 'a');
   const r = conducted(conduct(root));
-  assert.deepEqual(r.actions, [renameTo('a', `🏁 ${thisBox()} · archiving · a`)]);
+  assert.deepEqual(r.actions, [renameTo('a', fitTitle(`🏁 ${thisBox()} · archiving · a`))]);
   assert.deepEqual(r.end, { why: 'done', reply: render('en', 'roadmap-ended-done') });
   assert.equal(fileOf(root).ended.why, 'done');
 });
@@ -1225,8 +1226,8 @@ test('session-titles T22 AC-6 AC-7 conduct: renames go only to the items\' recor
 
 test('session-titles T23 AC-2 AC-8 sessionDecide: a held action keeps its title with the waiting mark, the state its own; the merge-base action keeps its title', () => {
   const M = thisBox();
-  const build = implAct('a', { sessionTitle: `🏃 ${M} · build · a` });
-  const plan = agentAct('a', 'proposal', { sessionTitle: `🏃 ${M} · plan · a` });
+  const build = implAct('a', { sessionTitle: fitTitle(`🏃 ${M} · build · a`) });
+  const plan = agentAct('a', 'proposal', { sessionTitle: fitTitle(`🏃 ${M} · plan · a`) });
   const rows = [
     ['place', build, { occupied: { b: { at: minutes(0) } } }],
     ['load', build, { load: 95 }],
@@ -1963,28 +1964,28 @@ const liteApprovalItem = (title) => {
 
 test('session-titles T27 AC-2 AC-6 helper-next: the end at the plan approval gives the item\'s own session the title of a person\'s wait', () => {
   const M = thisBox();
-  const root = liteApprovalItem(`🏃 ${M} · plan · a`);
+  const root = liteApprovalItem(fitTitle(`🏃 ${M} · plan · a`));
   const out = helperNextOut(root, UUID);
   assert.deepEqual([out.kind, out.end?.state, out.stage], ['end', 'waiting-for-owner', 'approval'], JSON.stringify(out));
-  assert.equal(out.sessionTitle, `🙋 ${M} · plan · a`);
-  assert.deepEqual(recordedAs(root), ['local_a', `🙋 ${M} · plan · a`]);
+  assert.equal(out.sessionTitle, fitTitle(`🙋 ${M} · plan · a`));
+  assert.deepEqual(recordedAs(root), ['local_a', fitTitle(`🙋 ${M} · plan · a`)]);
 });
 
 test('session-titles T28 AC-2 AC-6 helper-next: a change held for the load gives the item\'s own session the waiting title', () => {
   const M = thisBox();
-  const root = upChange({ run: { queue: ['a'], places: 1, items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh(UUID) }, titles: { a: titleRec('a', `🏃 ${M} · build · a`) } } });
+  const root = upChange({ run: { queue: ['a'], places: 1, items: { a: ITEM() }, orders: { a: ORDER() }, claims: { a: fresh(UUID) }, titles: { a: titleRec('a', fitTitle(`🏃 ${M} · build · a`)) } } });
   approve(root);
   const out = helperNextOut(root, UUID, { load: 95 });
   assert.deepEqual([out.kind, out.end?.state, out.end?.why, out.stage], ['end', 'running', 'load', 'implementation'], JSON.stringify(out));
-  assert.equal(out.sessionTitle, `💤 ${M} · build · a`);
-  assert.deepEqual(recordedAs(root), ['local_a', `💤 ${M} · build · a`]);
+  assert.equal(out.sessionTitle, fitTitle(`💤 ${M} · build · a`));
+  assert.deepEqual(recordedAs(root), ['local_a', fitTitle(`💤 ${M} · build · a`)]);
 });
 
 test('session-titles T29 AC-7 conduct: an ordered item with no hold and no live claim is not renamed', () => {
   const M = thisBox();
-  const merged = titleRec('o', `🚂 ${M} · delivery #12 · o`);
+  const merged = titleRec('o', fitTitle(`🚂 ${M} · delivery #12 · o`));
   const root = itemsRoot(['o', 'a'], { orders: { o: ORDER({ session: sessionOf('o') }) }, titles: { o: merged, a: titleRec('a', 'devkit: a') } });
-  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [renameTo('a', `💤 ${M} · request · a`)]);
+  assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [renameTo('a', fitTitle(`💤 ${M} · request · a`))]);
   assert.deepEqual(fileOf(root).titles.o, merged);
 });
 
@@ -2008,15 +2009,15 @@ test('session-titles T33 AC-3 AC-7 conduct: the rename of an archived item keeps
   requirements(keyed, 'Jira: PROJ-482 https://example.atlassian.net/browse/PROJ-482');
   requirements('c2', 'A request with no task.');
   assert.deepEqual(renamesOf(conducted(conduct(root)).actions), [
-    renameTo(keyed, `🏁 ${M} · archiving · PROJ-482 · add-login`), renameTo('c2', `🏁 ${M} · archiving · c2`),
+    renameTo(keyed, fitTitle(`🏁 ${M} · archiving · PROJ-482 · add-login`)), renameTo('c2', fitTitle(`🏁 ${M} · archiving · c2`)),
   ]);
 });
 
 test('session-titles T35 AC-2 AC-6 commands that end an item\'s drive: each gives the session with an order the title of the state it records', () => {
   const M = thisBox();
-  const before = `🏃 ${M} · build · a`;
-  const person = `🙋 ${M} · build · a`;
-  const waiting = `💤 ${M} · build · a`;
+  const before = fitTitle(`🏃 ${M} · build · a`);
+  const person = fitTitle(`🙋 ${M} · build · a`);
+  const waiting = fitTitle(`💤 ${M} · build · a`);
   const draft = (middle) => {
     const file = join(tmpFolder('devkit-titles-draft-'), 'draft.md');
     writeFileSync(file, `# Request: x\n\n## Question\nOne line.\n\n## ${middle}\nOne line.\n\n## Recommendation\nOne line.\n`);
@@ -2069,8 +2070,8 @@ test('session-titles T35 AC-2 AC-6 commands that end an item\'s drive: each give
 
 test('session-titles T36 AC-2 AC-6 change-loop reply: an item\'s end is recorded and printed once, another change prints it and records nothing', () => {
   const M = thisBox();
-  const before = `🏃 ${M} · plan · a`;
-  const person = `🙋 ${M} · plan · a`;
+  const before = fitTitle(`🏃 ${M} · plan · a`);
+  const person = fitTitle(`🙋 ${M} · plan · a`);
   const reply = (root) => {
     const r = changeLoopModule.main(['reply', 'blocked', '--param', 'id=a', '--param', 'why=base-conflict', '--param', 'error=x', '--lang', 'en'], { cwd: root, env: cleanEnvLoop, gh: OFFLINE_GH });
     assert.equal(r.code, 0, r.stdout);
@@ -2093,8 +2094,8 @@ test('session-titles T36 AC-2 AC-6 change-loop reply: an item\'s end is recorded
 
 test('session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gives the item\'s own session the waiting title, and no other', () => {
   const M = thisBox();
-  const before = `🏃 ${M} · plan · a`;
-  const waiting = `💤 ${M} · plan · a`;
+  const before = fitTitle(`🏃 ${M} · plan · a`);
+  const waiting = fitTitle(`💤 ${M} · plan · a`);
   const stopped = (over = {}) => openItem(before, { stopping: true, ...over });
   const call = (root, session) => {
     const out = helperNextOut(root, session);
@@ -2116,8 +2117,8 @@ test('session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gi
 
 test('session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping during the call gives the item\'s own session the waiting title, and no other', () => {
   const M = thisBox();
-  const before = `🏃 ${M} · plan · a`;
-  const waiting = `💤 ${M} · plan · a`;
+  const before = fitTitle(`🏃 ${M} · plan · a`);
+  const waiting = fitTitle(`💤 ${M} · plan · a`);
   // The run file's lock is held before the call: the first wait for it marks the run stopping and releases it, so only the read under the lock sees the stop.
   const call = (session) => {
     const root = openItem(before);
@@ -2518,4 +2519,19 @@ test('lost-names AC-10 helperEnd: a hold recorded again with no claim records no
   assert.equal('since' in run.holds.a, false);
   assert.equal(run.holds.a.at, minutes(-1));
   assert.equal(changeLoopModule.changeState(null, runFactsOf(run, 'a', { onRoadmap: true }), { lang: 'en', id: 'a' }).since, minutes(-1));
+});
+
+test('lost-names AC-9 fitTitle: a title written out and cut by it is the one sessionTitleOf makes, at this machine\'s name and at a 64-character one', () => {
+  const long = 'm'.repeat(64);
+  for (const machine of [changeLoopModule.thisMachine(), long]) {
+    for (const mark of [changeLoopModule.TITLE_MARK.working, changeLoopModule.TITLE_MARK.waiting]) {
+      for (const [stage, word] of [['proposal', 'plan'], ['retro', 'archiving']]) {
+        for (const [id, key, shown] of [['a', null, 'a'], ['proj-482-add-login', 'PROJ-482', 'PROJ-482 · add-login']]) {
+          const fitted = fitTitle(`${mark} ${machine} · ${word} · ${shown}`);
+          assert.equal(fitted, changeLoopModule.sessionTitleOf({ mark, machine, stage, key, id, lang: 'en' }), `${machine}: ${stage} ${id}`);
+          if (machine === long) assert.equal([...fitted].length, 59, `${stage} ${id}`);
+        }
+      }
+    }
+  }
 });

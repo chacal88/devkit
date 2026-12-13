@@ -24,6 +24,7 @@ import {
   changeState, runFactsOf, githubSilent, titleOf, STATE_ICON, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, writeRunFile, TASK_REC, roadmapOfIds, withRoadmap, OPEN,
 } from './change-loop-remote-state-fixtures.mjs';
 import { fakeGitFile, fakeGitEnv, afterChild, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
+import { fitTitle } from './title-fixtures.mjs';
 
 fakeGitFile();
 
@@ -1275,11 +1276,11 @@ test('change-state AC-7 next: every action carries its state and its sessionTitl
   const none = () => ({ status: 1, stdout: '', stderr: '' });
   const M = changeLoopModule.thisMachine();
   const cases = [
-    ['the grill', read(planChange({ have: [] })), 'waiting-for-owner', '🙋 ❓ feat', `🙋 ${M} · request · feat`],
-    ['a plan stage', read(planChange({ have: ['requirements'] })), 'running', '📝 feat', `🏃 ${M} · plan · feat`],
-    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), 'waiting-for-owner', '🙋 📝 feat', `🙋 ${M} · plan · feat`],
-    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), 'blocked', '⛔ feat', `🙋 ${M} · feat`],
-    ['archived', read(archivedRoot, [], cleanEnv, { openspec: none, gh: none }), 'archived', '📦 feat', `🏁 ${M} · archiving · feat`],
+    ['the grill', read(planChange({ have: [] })), 'waiting-for-owner', '🙋 ❓ feat', fitTitle(`🙋 ${M} · request · feat`)],
+    ['a plan stage', read(planChange({ have: ['requirements'] })), 'running', '📝 feat', fitTitle(`🏃 ${M} · plan · feat`)],
+    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), 'waiting-for-owner', '🙋 📝 feat', fitTitle(`🙋 ${M} · plan · feat`)],
+    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), 'blocked', '⛔ feat', fitTitle(`🙋 ${M} · feat`)],
+    ['archived', read(archivedRoot, [], cleanEnv, { openspec: none, gh: none }), 'archived', '📦 feat', fitTitle(`🏁 ${M} · archiving · feat`)],
   ];
   for (const [label, action, state, title, session] of cases) {
     assert.equal(action.state.state, state, `${label}: the state`);
@@ -1421,11 +1422,11 @@ test('session-titles T10 AC-1 next: the session\'s title beside the state\'s tit
   const none = () => ({ status: 1, stdout: '', stderr: '' });
   const M = changeLoopModule.thisMachine();
   const cases = [
-    ['the grill', read(planChange({ have: [] })), `🙋 ${M} · request · feat`, '🙋 ❓ feat'],
-    ['a plan stage', read(planChange({ have: ['requirements'] })), `🏃 ${M} · plan · feat`, '📝 feat'],
-    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), `🙋 ${M} · plan · feat`, '🙋 📝 feat'],
-    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), `🙋 ${M} · feat`, '⛔ feat'],
-    ['archived', read(archivedRoot, { openspec: none, gh: none }), `🏁 ${M} · archiving · feat`, '📦 feat'],
+    ['the grill', read(planChange({ have: [] })), fitTitle(`🙋 ${M} · request · feat`), '🙋 ❓ feat'],
+    ['a plan stage', read(planChange({ have: ['requirements'] })), fitTitle(`🏃 ${M} · plan · feat`), '📝 feat'],
+    ['the approval', read(planChange({ have: [...PLAN_UP_TO_TASKS, 'readiness'] })), fitTitle(`🙋 ${M} · plan · feat`), '🙋 📝 feat'],
+    ['the previous script', read(planChange({ have: ['requirements', 'proposal'], headerless: true })), fitTitle(`🙋 ${M} · feat`), '⛔ feat'],
+    ['archived', read(archivedRoot, { openspec: none, gh: none }), fitTitle(`🏁 ${M} · archiving · feat`), '📦 feat'],
   ];
   for (const [label, action, session, state] of cases) {
     assert.equal(action.sessionTitle, session, `${label}: the session's title`);
@@ -1436,13 +1437,13 @@ test('session-titles T10 AC-1 next: the session\'s title beside the state\'s tit
 test('session-titles T11 AC-1 next: the stage word is in the call\'s language', () => {
   const root = planChange({ have: ['requirements'] });
   const r = main(['next', '--change', 'feat', '--lang', 'pt-BR'], { cwd: root, env: cleanEnv });
-  assert.equal(parsed(r).action.sessionTitle, `🏃 ${changeLoopModule.thisMachine()} · plano · feat`);
+  assert.equal(parsed(r).action.sessionTitle, fitTitle(`🏃 ${changeLoopModule.thisMachine()} · plano · feat`));
 });
 
 test('session-titles T12 AC-5 next: the machine is the one the claim names, else this one', () => {
   assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: box-a\n')), '🏃 box-a · plan · feat', 'claimed');
   assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: box-b\nx-devkit-places: 1\n')), '🏃 box-b · plan · feat', 'placed on another machine');
-  assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: "bad name!"\n')), `🏃 ${changeLoopModule.thisMachine()} · plan · feat`, 'an unreadable claim');
+  assert.equal(nextSessionTitle(claimedPlan('x-devkit-machine: "bad name!"\n')), fitTitle(`🏃 ${changeLoopModule.thisMachine()} · plan · feat`), 'an unreadable claim');
 });
 
 test('session-titles T14 AC-3 next: a change opened from a task shows its key and the id less the prefix', () => {
@@ -1455,7 +1456,7 @@ test('session-titles T14 AC-3 next: a change opened from a task shows its key an
   });
   commitAll(root, 'change files');
   const r = main(['next', '--change', id, '--lang', 'en'], { cwd: root, env: cleanEnv });
-  assert.equal(parsed(r).action.sessionTitle, `🏃 ${changeLoopModule.thisMachine()} · plan · PROJ-482 · add-login`);
+  assert.equal(parsed(r).action.sessionTitle, fitTitle(`🏃 ${changeLoopModule.thisMachine()} · plan · PROJ-482 · add-login`));
 });
 
 test('session-titles T31 AC-2 next: a change on its archive branch is 🏁 before its retro and its release tag', () => {

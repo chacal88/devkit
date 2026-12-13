@@ -28,6 +28,7 @@ import {
   frontmatterOf, agentSkills, assetOf, neverOf, planNext, ADR_FOLDER, adrRecord, adrChange, treeOf, emptyRec, rec, cview, endAction, recFile, viewOf, readRec, approvalPlan, confirmRun,
 } from './change-loop-compozy-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
+import { fitTitle } from './title-fixtures.mjs';
 
 fakeGitFile();
 
@@ -1240,7 +1241,7 @@ test('followups AC-14 next: every action of change-loop next carries the icon of
   const seen = [];
   const wanted = ['🙋 ❓ feat', '📝 feat', '📝 feat', '📝 feat', '🙋 📝 feat'];
   const M = changeLoopModule.thisMachine();
-  const titled = [`🙋 ${M} · request · feat`, `🏃 ${M} · plan · feat`, `🏃 ${M} · plan · feat`, `🏃 ${M} · plan · feat`, `🙋 ${M} · plan · feat`];
+  const titled = [fitTitle(`🙋 ${M} · request · feat`), fitTitle(`🏃 ${M} · plan · feat`), fitTitle(`🏃 ${M} · plan · feat`), fitTitle(`🏃 ${M} · plan · feat`), fitTitle(`🙋 ${M} · plan · feat`)];
   for (const [i, have] of [[], ['requirements'], ['requirements', 'proposal'], PLAN_UP_TO_TASKS, [...PLAN_UP_TO_TASKS, 'readiness']].entries()) {
     const { action } = parsed(next(planChange({ have })));
     seen.push(action);
@@ -1252,11 +1253,11 @@ test('followups AC-14 next: every action of change-loop next carries the icon of
   assert.ok(seen.some((a) => a.icon === '❓') && seen.some((a) => a.icon === '📝'), 'the grill and the plan stages');
   const archived = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
   const done = parsed(next(archived, [], cleanEnv, { openspec: () => ({ status: 1, stdout: '', stderr: '' }), gh: () => ({ status: 1, stdout: '', stderr: '' }) })).action;
-  assert.deepEqual([done.icon, done.sessionTitle, done.state.title], ['📦', `🏁 ${M} · archiving · feat`, '📦 feat'], 'an archived end');
+  assert.deepEqual([done.icon, done.sessionTitle, done.state.title], ['📦', fitTitle(`🏁 ${M} · archiving · feat`), '📦 feat'], 'an archived end');
   // An action with no stage has no icon; its titles have no stage part.
   const previous = parsed(next(planChange({ have: ['requirements', 'proposal'], headerless: true }))).action;
   assert.equal(previous.icon, null);
-  assert.equal(previous.sessionTitle, `🙋 ${M} · feat`);
+  assert.equal(previous.sessionTitle, fitTitle(`🙋 ${M} · feat`));
   assert.equal(previous.state.title, '⛔ feat');
 });
 
