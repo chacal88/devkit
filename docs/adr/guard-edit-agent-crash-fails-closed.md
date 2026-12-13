@@ -1,6 +1,7 @@
 # ADR [guard-edit-agent-crash-fails-closed]: A crash of the guard's edit or agent mode blocks the call as a crash of its bash mode does; its ask mode keeps letting the question through
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-13, in the approval of the plan of change guard-other-modes-crash (openspec/changes/guard-other-modes-crash/approval.md)
 - Date: 2026-12-13
 - Change: guard-other-modes-crash
 - Relies on: ADR 0058 (0058-guard-bash-crash-fails-closed.md), the rule that a crash of the `bash`
