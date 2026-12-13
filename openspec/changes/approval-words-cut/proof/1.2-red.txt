@@ -1,0 +1,8 @@
+# 1.2 red run at the base of the H-1 edits
+command: node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^approval-words-cut" plugins/openspec/hooks/change-loop-compozy-record.test.mjs plugins/compozy/kit/scripts/loop-templates.test.mjs (env TMPDIR=/var/tmp/aw), exit 1
+✖ approval-words-cut AC-3 devkit-change: the ask_approval prompt says the approval words hold at most 200 characters
+✔ approval-words-cut AC-2 record-approval: words of 200 characters are written whole, and a replaced approval raises the attempt
+✖ approval-words-cut AC-1 record-approval: words of 201 characters are refused naming 200 and 201, and approval.md and the run record stay as they were
+✖ approval-words-cut AC-2 record-approval: a call after a refused longer one is accepted
+✖ approval-words-cut AC-1 AC-2 record-approval: the length is counted after white space is collapsed and trimmed
+suite: 2 files, 5 tests, 1 pass, 4 fail, 6.4s, concurrency 3

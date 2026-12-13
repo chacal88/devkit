@@ -435,7 +435,32 @@ test('coordinator-loop-fixes AC-7 T35 nextStep: with no roundLimit a review afte
   assert.match(nextStep(deadlockRows()).reason, /after round 2/);
 });
 
-const declaredAt = (root, steps) => writeFileSync(join(root, 'openspec', 'changes', 'feat', 'declared.json'), typeof steps === 'string' ? steps : JSON.stringify({ version: 1, steps }));
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded. Layer:
+// deliver-check's nextStep on a built state. Suite: deliver-check.
+test('review-round-limit-record AC-4 nextStep: at the round limit a rejected review gone stale after a fix is still the deadlock, naming that reviewer', () => {
+  const atTwo = nextStep(staleAfterFix());
+  assert.equal(atTwo.step, 'stop-review-deadlock');
+  assert.deepEqual(atTwo.reviewers, ['code-quality-reviewer']);
+  assert.match(atTwo.reason, /after round 2/);
+  const atThree = nextStep(staleAfterFix({ reviewMd: { consensus: 'FAIL', round: 3 }, roundLimit: 3 }));
+  assert.equal(atThree.step, 'stop-review-deadlock');
+  assert.match(atThree.reason, /after round 3/);
+});
+
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded; short of
+// that a stale review is reviewed again. Layer: deliver-check's nextStep on a built state. Suite: deliver-check.
+test('review-round-limit-record AC-4 nextStep: below the limit, after a passed round, or with no rejecting verdict a stale review is reviewed as before', () => {
+  const below = nextStep(staleAfterFix({ reviewMd: { consensus: 'FAIL', round: 1 } }));
+  assert.deepEqual([below.step, below.round], ['review', 2], 'below the limit');
+  const passed = nextStep(staleAfterFix({ reviewMd: { consensus: 'PASS', round: 2 } }));
+  assert.deepEqual([passed.step, passed.round], ['review', 1], 'after a passed round');
+  const approvals = nextStep(staleAfterFix({ reviews: BOTH.map((name) => ({ name, verdict: 'APPROVED', current: false })) }));
+  assert.deepEqual([approvals.step, approvals.round], ['review', 1], 'with no rejecting verdict');
+  const authorized = nextStep(staleAfterFix({ roundLimit: 3 }));
+  assert.deepEqual([authorized.step, authorized.round, authorized.limit], ['review', 3, 3], 'with one more round recorded');
+});
+
+const declaredAt =(root, steps) => writeFileSync(join(root, 'openspec', 'changes', 'feat', 'declared.json'), typeof steps === 'string' ? steps : JSON.stringify({ version: 1, steps }));
 const roundEntry = (scope) => ({ key: 'review-round', ...(scope === undefined ? {} : { scope }), round: 3, words: 'one more round', at: '2026-11-24T10:00:00.000Z' });
 
 test('coordinator-loop-fixes AC-7 T37 collectState: the round limit counts only the review-scope rounds the owner authorized', () => {

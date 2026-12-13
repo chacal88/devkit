@@ -1,0 +1,2 @@
+# 3.6 test-map-documents.test.mjs after the map key, exit 0
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.1s, concurrency 3

@@ -1,0 +1,2 @@
+# 3.6 test-suite.test.mjs after the map key, exit 0
+suite: 1 files, 157 tests, 157 pass, 0 fail, 51.3s, concurrency 3

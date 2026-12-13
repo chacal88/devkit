@@ -1,0 +1,17 @@
+# 2.6 real run R1: the worktree change-loop.mjs on a delivered change with the fake gh and real git (scratch script, deliveredChange and check of change-loop-fixtures.mjs: round-2 failure, then a product commit). Exit 1 on the first next is the loop end code.
+$ change-loop.mjs next --change feat --lang en
+exit 1; devkit-run: feat
+  kind=end stage=evidence step=- end=waiting-review-dispute round=-
+  reply=The code review of feat still disagrees after its last round: the disputed points need your decision, or your word for one more round.
+  declared=null
+$ change-loop.mjs declare feat review-round --lang en --stdin words  (stdin: one more round)
+exit 0; devkit-run: feat
+  kind=agent stage=evidence step=verify end=- round=-
+  reply=One more review round of feat is authorized, as you asked: round 3 runs next.
+  declared={"key":"review-round","reply":"One more review round of feat is authorized, as you asked: round 3 runs next."}
+declared.json last entry: {"key":"review-round","scope":"review","round":3,"words":"one more round","at":"2026-12-13T14:42:46.101Z"}
+$ change-loop.mjs next --change feat --lang en
+exit 0; devkit-run: feat
+  kind=agent stage=evidence step=verify end=- round=-
+  reply=-
+  declared=null

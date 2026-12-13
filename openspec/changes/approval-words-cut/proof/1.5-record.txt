@@ -1,0 +1,6 @@
+# 1.5 green run (record), exit 0
+ℹ pass 64
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+suite: 1 files, 64 tests, 64 pass, 0 fail, 136.9s, concurrency 3

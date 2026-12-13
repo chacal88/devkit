@@ -343,7 +343,7 @@ graph:
         prompt: |
           {{ .nodes.read.output.question }}
 
-          Answer approve to approve the plan, or changes with what you want changed.
+          Answer approve to approve the plan, or changes with what you want changed. With approve, your words are recorded in approval.md and hold at most 200 characters.
         expect:
           type: object
           additionalProperties: false

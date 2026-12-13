@@ -1,0 +1,6 @@
+# 1.5 green run (templates), exit 0
+ℹ pass 47
+ℹ fail 0
+ℹ skipped 4
+ℹ todo 0
+suite: 1 files, 51 tests, 47 pass, 0 fail, 0.4s, concurrency 3

@@ -1,0 +1,8 @@
+# 3.3 first run, exit 0
+✔ specs-strict-validation AC-3 the canonical specs pass openspec validate --specs --strict
+✔ delta-strict-canonical-length AC-5 a modified requirement over the strict length limit fails once applied, though the change's own strict validation passes
+✔ delta-strict-canonical-length AC-5 a modified requirement within the limit passes once applied
+✔ delta-strict-canonical-length AC-5 a delta with nothing modified, or no specs folder, applies nothing
+✔ delta-strict-canonical-length AC-5 modifiedBlocks reads the edges: no MODIFIED heading, a header with extra spaces, a fence that never closes
+✔ delta-strict-canonical-length AC-5 every open change's modified requirements pass openspec validate --specs --strict once applied
+suite: 1 files, 6 tests, 6 pass, 0 fail, 4.4s, concurrency 3

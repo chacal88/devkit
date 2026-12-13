@@ -1,0 +1,4 @@
+# 3.1 probe (openspec 2.0.0), scratch copies only
+run 1: openspec/config.yaml + openspec/specs: openspec validate --specs --strict --no-interactive -> Totals: 29 passed, 0 failed; exit 0
+run 2: config + schemas + fixture change x (700-character modified requirement): openspec validate x --type change --strict -> "Change x is valid"; exit 0
+open changes holding a MODIFIED section: approval-words-cut only (change-delivery, compozy-driver, verdict-files)

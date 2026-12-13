@@ -1,0 +1,7 @@
+# 1.4 mutation M1 (`length > WORDS_MAX + 1`), command of 1.2, exit 1; undone after
+✔ approval-words-cut AC-3 devkit-change: the ask_approval prompt says the approval words hold at most 200 characters
+✔ approval-words-cut AC-2 record-approval: words of 200 characters are written whole, and a replaced approval raises the attempt
+✖ approval-words-cut AC-1 record-approval: words of 201 characters are refused naming 200 and 201, and approval.md and the run record stay as they were
+✖ approval-words-cut AC-2 record-approval: a call after a refused longer one is accepted
+✖ approval-words-cut AC-1 AC-2 record-approval: the length is counted after white space is collapsed and trimmed
+suite: 2 files, 5 tests, 2 pass, 3 fail, 6.3s, concurrency 3

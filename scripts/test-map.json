@@ -189,6 +189,7 @@
     "docs/roles.md": [
       "plugins/openspec/hooks/roadmap-overlaps.test.mjs"
     ],
+    "openspec/changes/": ["plugins/openspec/hooks/specs-strict.test.mjs"],
     "openspec/config.yaml": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",

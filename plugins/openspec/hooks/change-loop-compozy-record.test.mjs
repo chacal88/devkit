@@ -50,15 +50,63 @@ test('change-loop compozy record-approval: it writes approval.md in the form of 
   assert.deepEqual(['view', 'approval'].length, 2);
 });
 
-test('change-loop compozy record-approval: words over 200 characters are cut, and a replaced approval raises the attempt', () => {
-  const root = approvalPlan();
+// An approval.md of attempt 2, older than readiness.md: the checker finds it stale and asks again.
+const staleApproval = (root) => {
   put(root, { 'openspec/changes/feat/approval.md': '<!-- devkit-stage approval result=passed attempt=2 commit=none -->\n# Plan approval: feat\n\n- Status: APPROVED\n- Readiness: sha256:000000000000\n- Date: 2026-01-01\n- Owner\'s words: "`old`"\n' });
-  utimesSync(changeFile(root, 'approval.md'), 1, 1); // older than readiness.md: the checker finds it stale and asks again
-  const r = step(root, ['record-approval', '--change', 'feat', '--words', `${'x'.repeat(250)}`]);
+  utimesSync(changeFile(root, 'approval.md'), 1, 1);
+};
+const approve = (root, words) => step(root, ['record-approval', '--change', 'feat', '--words', words]);
+const ownerLine = (root) => readFileSync(changeFile(root, 'approval.md'), 'utf8').split('\n').find((l) => l.startsWith('- Owner\'s words: '));
+const ownerLineOf = (words) => `- Owner's words: "\`${words}\`"`;
+
+// Invariant: record-approval refuses words over WORDS_MAX after collapsing and writes nothing; 200 or fewer are written whole. Layer: recordApproval through main, on the fake git. Suite: change-loop-compozy-record.
+test('approval-words-cut AC-2 record-approval: words of 200 characters are written whole, and a replaced approval raises the attempt', () => {
+  const root = approvalPlan();
+  staleApproval(root);
+  const r = approve(root, 'x'.repeat(200));
   assert.equal(r.code, 0, r.stdout + r.stderr);
-  const text = readFileSync(changeFile(root, 'approval.md'), 'utf8');
-  assert.match(text.split('\n')[0], /attempt=3 /, 'one more than the replaced header');
-  assert.ok(text.includes(`"\`${'x'.repeat(200)}\`"`) && !text.includes('x'.repeat(201)), 'cut to 200 characters');
+  assert.match(readFileSync(changeFile(root, 'approval.md'), 'utf8').split('\n')[0], /attempt=3 /, 'one more than the replaced header');
+  assert.equal(ownerLine(root), ownerLineOf('x'.repeat(200)));
+});
+
+// Invariant: record-approval refuses words over WORDS_MAX after collapsing and writes nothing; 200 or fewer are written whole. Layer: recordApproval through main, on the fake git. Suite: change-loop-compozy-record.
+test('approval-words-cut AC-1 record-approval: words of 201 characters are refused naming 200 and 201, and approval.md and the run record stay as they were', () => {
+  const root = approvalPlan();
+  const record = () => (existsSync(recFile(root)) ? readFileSync(recFile(root), 'utf8') : null);
+  const before = record();
+  const r = approve(root, 'x'.repeat(201));
+  assert.equal(r.code, 3, r.stdout + r.stderr);
+  for (const [name, text] of [['error', JSON.parse(r.stdout).error], ['stderr', r.stderr]]) {
+    assert.match(text, /\b200\b/, `${name} names the limit`);
+    assert.match(text, /\b201\b/, `${name} names the length`);
+  }
+  assert.equal(existsSync(changeFile(root, 'approval.md')), false, 'no approval.md');
+  assert.equal(record(), before, 'the run record is absent or unchanged');
+
+  const replaced = approvalPlan();
+  staleApproval(replaced);
+  const old = readFileSync(changeFile(replaced, 'approval.md'), 'utf8');
+  assert.equal(approve(replaced, 'x'.repeat(201)).code, 3);
+  assert.equal(readFileSync(changeFile(replaced, 'approval.md'), 'utf8'), old, 'byte for byte');
+});
+
+// Invariant: record-approval refuses words over WORDS_MAX after collapsing and writes nothing; 200 or fewer are written whole. Layer: recordApproval through main, on the fake git. Suite: change-loop-compozy-record.
+test('approval-words-cut AC-2 record-approval: a call after a refused longer one is accepted', () => {
+  const root = approvalPlan();
+  assert.equal(approve(root, 'x'.repeat(201)).code, 3);
+  const r = approve(root, 'go ahead');
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(ownerLine(root), ownerLineOf('go ahead'));
+});
+
+// Invariant: record-approval refuses words over WORDS_MAX after collapsing and writes nothing; 200 or fewer are written whole. Layer: recordApproval through main, on the fake git. Suite: change-loop-compozy-record.
+test('approval-words-cut AC-1 AC-2 record-approval: the length is counted after white space is collapsed and trimmed', () => {
+  const root = approvalPlan();
+  const r = approve(root, `  ${'x'.repeat(100)}\n\n   ${'x'.repeat(99)}  `);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.equal(ownerLine(root), ownerLineOf(`${'x'.repeat(100)} ${'x'.repeat(99)}`));
+  const over = approve(approvalPlan(), `${'x'.repeat(100)}\n\n${'x'.repeat(100)}`);
+  assert.equal(over.code, 3, over.stdout + over.stderr);
 });
 
 test('change-loop compozy record-approval: refused while the readiness review is due, with approval.md absent or unchanged', () => {
@@ -889,6 +937,17 @@ test('change-loop compozy run-gate proof: a path under the root is written relat
   for (const path of [wt, R, homedir(), tmpRoot()]) assert.ok(!proof.includes(path), path);
 });
 
+// Invariant: runGate reads the machine folders from the run's environment. Layer: runGate through main on the fake git. Suite: change-loop-compozy-record.
+test('gate-proof-path-edges AC-7 run-gate proof: a folder only the run\'s env names as TMPDIR is a machine folder, so its line is not written', () => {
+  const { wt, env } = gateChange('sh env.sh', { 'env.sh': echoes('selected /devkit-env-only/a.test.mjs by plugins/a.mjs', B_SUITE) });
+  const H = headAt(wt);
+  const r = runGateOn(wt, { ...env, TMPDIR: '/devkit-env-only' });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const proof = proofOf(wt);
+  assert.equal(proof, linesOf(`# sh env.sh at ${H}`, B_SUITE, '# exit 0'));
+  assert.ok(!proof.includes('/devkit-env-only'), proof);
+});
+
 // A guard: green before and after the change.
 test('change-loop compozy run-gate proof: a refused run-gate writes no proof file', () => {
   const root = planChange({ have: ['requirements'] });
@@ -943,6 +1002,17 @@ test('change-loop compozy run-gate proof: sharedLine makes a path under a root f
     ['suite: cannot read /devkit-home.', null],
     ['suite: cannot read /devkit-home. Then', null],
     ['selected /devkit-home.d/a by x', 'selected /devkit-home.d/a by x'],
+    // gate-proof-path-edges AC-6: the dotted, `file://` URL and sentence-period edges.
+    ['selected /devkit-home... by x', null],
+    ['selected /devkit-home...x by y', 'selected /devkit-home...x by y'],
+    ['selected file://devkit-host/devkit-home/a by x', null],
+    ['selected file://devkit-host/x/devkit-home/a by y', 'selected file://devkit-host/x/devkit-home/a by y'],
+    ['selected file://devkit-host/devkit-homeX/a by y', 'selected file://devkit-host/devkit-homeX/a by y'],
+    // Only the machine check reads a URL's host as a start: a root after one stays as it is.
+    ['selected file://devkit-host/devkit-r/wt/a by y', 'selected file://devkit-host/devkit-r/wt/a by y'],
+    ['suite: at /devkit-r/wt.', 'suite: at .'],
+    ['suite: at /devkit-r/wt. Then', 'suite: at . Then'],
+    ['suite: at /devkit-r/wt...', 'suite: at ...'],
   ]) {
     assert.equal(changeLoopModule.sharedLine(line, where), shared, line);
   }

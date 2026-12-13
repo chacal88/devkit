@@ -1,0 +1,9 @@
+# 2.4 mutation M2 (`r.current && !approved` in the deadlock row), command of 2.2, exit 1; undone after
+✖ review-round-limit-record AC-4 nextStep: at the round limit a rejected review gone stale after a fix is still the deadlock, naming that reviewer
+✔ review-round-limit-record AC-4 nextStep: below the limit, after a passed round, or with no rejecting verdict a stale review is reviewed as before
+✖ nextStep rows 7 and 9: after a later product commit at the round limit the stale rejected review still stops for the owner (review-round-limit-record AC-4)
+✖ resume: a round-2 deadlock on disk stops while current and after the owner's product commit, until one more round is recorded (review-round-limit-record AC-4)
+✖ review-openspec-fix 17: after the round-2 stop, an openspec/-only commit still stops for the owner, as a product commit does (review-round-limit-record AC-4)
+✖ review-round-limit-record AC-4 after a fix committed past the round-2 failure the loop waits at the deadlock, and declare review-round records round 3 with the owner's words
+✖ review-round-limit-record AC-4 after that fix declare review-round without the owner's words records nothing and the deadlock stays
+suite: 4 files, 7 tests, 1 pass, 6 fail, 3.2s, concurrency 3

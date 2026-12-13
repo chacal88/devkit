@@ -1,0 +1,6 @@
+# 1.5 green run (adoption), exit 0
+ℹ pass 33
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+suite: 1 files, 33 tests, 33 pass, 0 fail, 0.1s, concurrency 3

@@ -1,0 +1,4 @@
+# 4.4 mutation M5 (the `urlHost` condition removed), command of 4.2, exit 1; undone after
+# The first M5 run passed (17 of 17): no row pinned a root after a URL host. A row was added (R-url-root), and this is the run after it.
+✖ change-loop compozy run-gate proof: sharedLine makes a path under a root form relative, writes the root alone as a dot, and drops a line naming a machine folder
+suite: 1 files, 17 tests, 16 pass, 1 fail, 18.9s, concurrency 3

@@ -1,0 +1,2 @@
+# 2.5 green run (delivery-models-rows), exit 0
+suite: 1 files, 163 tests, 163 pass, 0 fail, 78.8s, concurrency 3
