@@ -1,5 +1,101 @@
 # Changelog
 
+## 0.78.6 — A conducted run's owner line of a delivery by hand names its request
+
+- **devkit-openspec** 0.72.6: `roadmap-loop.mjs request` now accepts every gate an owner wait records:
+  `dispute`, `stage`, `by-hand`, `pause` and `draft`, besides the ten gates it took before. A tick
+  whose drive ends waiting for a delivery by hand (a project that declares no ship mode) writes its
+  `requests/<n>-by-hand.md` and the owner line names it, where the command used to refuse the gate
+  and leave the line with no request. A delegation in `openspec/standing-answers.md` still names only
+  the ten gates it named, so a request for one of the five is always a line for the owner. A gate in
+  neither list (the train's among them) is still refused `unknown-gate`, and the refusal now names
+  every gate a request accepts.
+
+## 0.78.5 — The overlap mediator is named as reachable from an item's session
+
+- **devkit-openspec** 0.72.5: the devkit skill's part "An item's session" now says that the overlap check of
+  "A tick" step 2 runs in an item's session too and hands the read-only `overlap-mediator` agent for
+  its claimed change, as the hand-off lock already allowed. The agent's description, its README and
+  catalog rows, its entry in `docs/roles.md` and the `roadmap-conductor` spec name a driver's session
+  (a tick's or an item's) in place of the tick's session alone. No behaviour, message or tool changes.
+
+## 0.78.4 — A delivery hand-off no longer lets a pull request be called ready too early
+
+- **devkit-openspec** 0.72.4: the brief that opens or updates a change's pull request now says the change is
+  not ready until `next` returns an end, and the `ship-change` row asks for each acceptance criterion id
+  in the pull request body. No step or check of the delivery contract changes.
+
+## 0.78.3 — The shell hook refuses a change's merge until its release is assigned
+
+- **devkit-openspec** 0.72.3: in a project that names `devkit.release_tag`, the `bash` hook of `guard.mjs` now
+  refuses `gh pr merge`, with or without `--auto`, on the pull request of a change that holds
+  `release.md` at the pull request's head, while that release is unassigned, stale against
+  `origin/<base>`, edited by hand or cannot be computed. The reason names the change, the state and
+  `release-merge.mjs --assign --base <base>`. The release is read at the head GitHub reports
+  (`gh pr view`), from any checkout of the project, and nothing is fetched. A pull request view that
+  fails, a head that is not fetched, a `release.md` that cannot be parsed and a missing `origin/<base>`
+  each refuse the merge with their own reason. `gh pr merge --disable-auto`, a train's pull request
+  (`train/<n>`), an archive pull request, a pull request to the two-PR model's test branch, a change with
+  no `release.md`, a change whose `release.md` is already on the base, a pull request of a repository that
+  no remote names, a project that did not opt in and a project with no `devkit.release_tag` pass as before.
+  In a project with a delivery train the reason names boarding first. Once the release is assigned
+  and current, the guard's other rules decide as before. Known limit: a merge through `gh api` or the
+  GitHub web UI is not judged.
+- Repository: `docs/openspec-flow.md` names the rule in "The gates"; the new
+  `plugins/openspec/hooks/guard-pr-merge.test.mjs` pins it, with its entries in `scripts/test-map.json` and in
+  two lists of `test-suite.test.mjs`.
+
+## 0.78.2 — `conduct` takes no `--machines`
+
+- **devkit-openspec** 0.72.2: `roadmap-loop.mjs conduct` no longer accepts `--machines`, which it never read, and the
+  `/devkit roadmap` skill's `conduct` command no longer passes it. A `conduct` call that still passes `--machines`
+  now ends in the usage error (exit 3, `unknown option --machines`) and runs nothing. A session whose skill text is
+  older than the loop it runs would hit it; a session started after the update reads the new text. `run`, `next`,
+  `status`, `checkout`, `tick` and `helper-next` take the setting as before.
+- **devkit-openspec** 0.72.2: `roadmap-loop.mjs` no longer imports `taskIdOf`, `promptOf` and `isTaskIdOf` from
+  `tick-gate.mjs`, which it never used. The skill's Settings sentence on the `machines` setting now names the calls
+  that take it.
+- Tests: the parity test of the guard's `conductedOf` and the loop's `isConducted` also covers an item that is no
+  object, an item key that is no change id and a malformed item beside a whole one. No other behaviour changes.
+
+## 0.78.1 — a roadmap line that cannot be read is told in one sentence everywhere
+
+- **devkit-openspec** 0.72.1: `/devkit status`, `status --board` (and so the roadmap panel) and a tick's `lines`
+  now say of an open roadmap line whose change cannot be read here what a run already said: "x stopped:
+  the change cannot be read (<error>). The changes after it wait." The message of its own the board and
+  the tick used ("x cannot be read here (<error>): it stays blocked until it can be read") is gone. Which
+  lines are blocked, claimed or started, and every exit code, are unchanged.
+
+## 0.78.0 — A change session's title shows what it is doing
+
+- `devkit-openspec`: the session of a change carries the title `<mark> <machine> · <stage> · <change id>`:
+  🏃 at work (a wait on the checks or the merge included), 💤 waiting for a place, the load, a dependency or
+  its order, 🙋 waiting for you or blocked, 🚂 boarded or on a train with ` #<pull request>` after the stage,
+  🏁 merged or archived. The machine is the one the change's claim names, the stage one of `request`,
+  `plan`, `build`, `tests`, `review`, `delivery` and `archiving` in your language, and a change opened from a
+  Jira task shows the key after the stage and the id less the key's prefix; at most 59 code points, the end
+  of the id cut first (ADR 0059).
+- `devkit-openspec`: a `/devkit change` session and a roadmap item's session set their own title with the
+  app's session tool when it changes, once per new title, and say nothing when the app has no such tool or
+  refuses it. The run's session renames an item's session that sits idle while its change is boarded, merged
+  by a train or archived (`conduct`'s new `rename` action, recorded in the run file's new `titles` field).
+  An item's session starts with its waiting title in place of `devkit: <id>`.
+- The board, `change-loop.mjs state`, the status line and the panels keep the state's own title, as before.
+
+## 0.77.0 — the JSON board lists the roadmap lines outside the roadmap
+
+- **devkit-openspec** 0.71.0: every roadmap's board in `roadmap-loop.mjs status --board`, named roadmaps
+  included, gains one key, `outsideLines`, beside `groups`: one row `{ id, kind, text }` per line of
+  that roadmap that is ticked but not archived (`ticked`), archived with its line not ticked
+  (`archived-unticked`) or begun under the previous script (`previous`), with the words the text
+  `/devkit status` prints under "Outside the roadmap" for that class, in the run's language, in file
+  order. The rows come from the same placing as the text board. An archived line not ticked stays in `groups.archived` too. With none the key is
+  `[]`; the board's `version` stays 1. The text board, the five groups and the top-level `outside`
+  key do not change.
+- **devkit-panel** 0.9.1: the board fixture carries the new key, and two tests prove the pane draws the
+  same rows with and without it. The pane does not read the key yet.
+- Repository: `docs/openspec-flow.md` names the key.
+
 ## 0.76.41 — the roadmap board reads each run file once for its state entries
 
 - **devkit-openspec** 0.70.31: the JSON board (`roadmap-loop.mjs status --board`, which the side panel reads) reads the

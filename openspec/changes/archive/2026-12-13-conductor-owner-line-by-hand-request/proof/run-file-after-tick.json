@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "session": "obh-conductor",
+  "places": 1,
+  "stopping": false,
+  "asking": null,
+  "inflight": {},
+  "declared": {},
+  "announced": {},
+  "starting": [],
+  "held": false,
+  "holding": null,
+  "placed": {},
+  "updatedAt": "2026-12-13T03:42:25.270Z",
+  "occupied": {},
+  "queued": {},
+  "anyway": [],
+  "waits": {},
+  "task": {
+    "id": "devkit-roadmap-tick-obh-scratch-3f18e37e",
+    "cron": "*/5 * * * *",
+    "at": "2026-12-13T03:41:37.084877Z"
+  },
+  "ended": null,
+  "queue": [
+    "obh-item"
+  ],
+  "claims": {},
+  "holds": {
+    "obh-item": {
+      "kind": "owner",
+      "at": "2026-12-13T03:42:20.316Z",
+      "recheckAt": null,
+      "params": {}
+    }
+  },
+  "ownerWaits": {
+    "obh-item": {
+      "gate": "by-hand",
+      "questions": [
+        "obh-item is at its implementation stage and this project delivers each change by hand: will you write its one phase yourself in the worktree?"
+      ],
+      "request": "1-by-hand",
+      "summary": null,
+      "at": "2026-12-13T03:42:04.590Z",
+      "shown": [],
+      "pushedAt": "2026-12-13T03:42:25.270Z"
+    }
+  },
+  "train": null,
+  "items": {},
+  "orders": {},
+  "wakes": {},
+  "titles": {},
+  "capacity": {
+    "suites": 1,
+    "gates": 2,
+    "concurrency": 4,
+    "at": "2026-12-13T03:41:12.428Z"
+  },
+  "liveChecked": {}
+}

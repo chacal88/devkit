@@ -12,7 +12,8 @@ import {
 } from './test-fixtures.mjs';
 import { parseRoadmap } from './guard.mjs';
 import * as guardModule from './guard.mjs';
-import { nextAction, render, MESSAGES, LoopUsageError, HOOKS_DIR, main as changeMain, baseFetches } from './change-loop.mjs';
+import { nextAction, render, MESSAGES, LoopUsageError, HOOKS_DIR, main as changeMain, baseFetches, GATE_OF_WHY } from './change-loop.mjs';
+import { REQUEST_GATE_IDS, parseRequest } from './request-file.mjs';
 import { deliveredChange, gitShim, staleBase, implementingChange } from './change-loop-fixtures.mjs';
 import { makeOpenspec } from './flow-check.mjs';
 import * as loopModule from './roadmap-loop.mjs';
@@ -561,6 +562,20 @@ test('roadmap-loop replies: every owner wait has a gate', () => {
   assert.ok(MESSAGES.en['waiting-place'] && MESSAGES['pt-BR']['waiting-place'], 'the blocked end no-place has its reply key in both languages');
   assert.throws(() => gateOf(endAct('x', 'blocked', 'no-place')), LoopUsageError, 'waiting for a place is a blocked end, not a gate');
   assert.throws(() => gateOf(agentAct('x')), LoopUsageError);
+});
+
+test('owner-line-by-hand AC-2 every owner wait\'s gate is a request gate: each value of GATE_OF_WHY but train, and grill, is in REQUEST_GATE_IDS and reads back from a request text', () => {
+  const gates = new Set(Object.values(GATE_OF_WHY));
+  gates.delete('train');
+  gates.add('grill');
+  for (const gate of gates) {
+    assert.ok(REQUEST_GATE_IDS.includes(gate), `${gate} is not a request gate`);
+    const text = `<!-- devkit-request gate=${gate} at=2026-11-28T16:00:00.000Z -->\n# Request 1: x\n\n## Question\nq\n\n## Facts\nf\n\n## Summary\ns\n\n## Recommendation\nr\n`;
+    const parsed = parseRequest(text);
+    assert.deepEqual({ ok: parsed.ok, gate: parsed.gate }, { ok: true, gate }, gate);
+  }
+  assert.equal(REQUEST_GATE_IDS.includes('train'), false);
+  assert.equal(gateOf(endAct('x', 'waiting-for-owner', 'waiting-by-hand')), 'by-hand');
 });
 
 // A committed `devkit` change `feat` with the plan files up to the tasks passed and a readiness that failed its third time.

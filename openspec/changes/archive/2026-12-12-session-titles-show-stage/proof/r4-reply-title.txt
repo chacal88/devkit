@@ -1,0 +1,8 @@
+# change-loop.mjs reply waiting-pause --param id=feat --lang en (scratch project, the change feat at its proposal), then the session's own rename, at b55a34bd6d7e4c8ca41bfee4de35546a27d0bc0f
+reply first line: devkit-end: feat waiting-for-owner
+reply last line: devkit-title: 🙋 <this-machine> · plan · feat
+call 1: set_session_title {"session_id":"self","title":"🙋 <this-machine> · plan · feat"}
+answer 1: Renamed this session to "🙋 <this-machine> · plan · feat" (was "🏃 Mac · gates (correção da revisão) · session-titles-show-stage").
+set back: set_session_title {"session_id":"self","title":"🏃 Mac · gates (correção da revisão) · session-titles-show-stage"}
+answer: Renamed this session to "🏃 Mac · gates (correção da revisão) · session-titles-show-stage" (was "🙋 <this-machine> · plan · feat").
+# exit 0

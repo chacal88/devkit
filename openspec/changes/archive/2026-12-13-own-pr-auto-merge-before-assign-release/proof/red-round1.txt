@@ -1,0 +1,110 @@
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs
+# HEAD 61bd79d2140f7183facb3ba903da261643bbdf1f (tests of 2.1 uncommitted, guard.mjs unchanged)
+✖ own-pr-auto-merge-before-assign-release AC-4 a further pull request of a delivered change with an unnumbered ADR passes, and one whose note main does not hold is refused (118.69826ms)
+  AssertionError [ERR_ASSERTION]: note on main: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head cd9700f; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 a further pull request of a delivered change with no ADR passes, and one whose note main does not hold is refused (120.623536ms)
+  AssertionError [ERR_ASSERTION]: note on main: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head 0d6c5a2; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 gh pr merge 5 -R other/repo with a head the clone lacks passes, and the own repository under the same command is refused (96.065278ms)
+  AssertionError [ERR_ASSERTION]: other repository: devkit guard: gh pr merge of pull request #5 (feat): its head ffffffffffffffffffffffffffffffffffffffff is not fetched in this clone; git fetch origin feat. gh pr merge 5 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 a git@ remote leaves another repository alone and judges its own (122.061828ms)
+  AssertionError [ERR_ASSERTION]: other repository: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head b9d1baa; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 a ssh:// remote leaves another repository alone and judges its own (125.653057ms)
+  AssertionError [ERR_ASSERTION]: other repository: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head b9d1baa; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 a https:// remote leaves another repository alone and judges its own (139.35872ms)
+  AssertionError [ERR_ASSERTION]: other repository: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head b9d1baa; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 an https remote with a user before the host still names its repository (120.245482ms)
+  AssertionError [ERR_ASSERTION]: other repository: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head b9d1baa; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 an ssh remote with a port still names its repository (120.067484ms)
+  AssertionError [ERR_ASSERTION]: other repository: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head b9d1baa; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-4 a URL differing only in the host, only in the owner or only in the name is left alone (122.165321ms)
+  AssertionError [ERR_ASSERTION]: https://git.example.com/acme/widgets/pull/7: devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head fe0a293; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.
+    actual: 2,
+    expected: 0,
+✖ own-pr-auto-merge-before-assign-release AC-1 in a project with a delivery train the reason says to board first, then the step for a change delivered alone (123.644008ms)
+  AssertionError [ERR_ASSERTION]: train project
+  + actual - expected
+  + "devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head fdcac78; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.\n"
+  - "devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head fdcac78; a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge
+    actual: "devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head fdcac78; run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.\n",
+    expected: "devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head fdcac78; a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: run node <worktree>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, 
+✖ own-pr-auto-merge-before-assign-release AC-5 prMergeCall: -Ro/r carries its value (0.800969ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   repo: null,
+  -   repo: 'o/r',
+    actual: { selector: null, repo: null, unreadable: null },
+    expected: { selector: null, repo: 'o/r', unreadable: null },
+✖ own-pr-auto-merge-before-assign-release AC-5 prMergeCall: -R=o/r carries its value without the sign (0.64182ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   repo: null,
+  -   repo: 'o/r',
+    actual: { selector: null, repo: null, unreadable: null },
+    expected: { selector: null, repo: 'o/r', unreadable: null },
+✖ own-pr-auto-merge-before-assign-release AC-5 prMergeCall: -dR o/r takes the next word (0.331411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   repo: null,
+  +   selector: 'o/r',
+  -   repo: 'o/r',
+  -   selector: null,
+    actual: { selector: 'o/r', repo: null, unreadable: null },
+    expected: { selector: null, repo: 'o/r', unreadable: null },
+✖ own-pr-auto-merge-before-assign-release AC-5 prMergeCall: -st "" takes the next word as the subject (0.430876ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   selector: '""',
+  +   unreadable: 'the selector "" is not plain text'
+  -   selector: null,
+  -   unreadable: null
+    actual: { selector: '""', repo: null, unreadable: 'the selector "" is not plain text' },
+    expected: { selector: null, repo: null, unreadable: null },
+✖ own-pr-auto-merge-before-assign-release AC-5 prMergeCall: -sdt "title" 7 leaves 7 as the selector (0.308833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  +   selector: '"title"',
+  -   selector: '7',
+    actual: { selector: '"title"', repo: null, unreadable: null },
+    expected: { selector: '7', repo: null, unreadable: null },
+suite: 1 files, 67 tests, 52 pass, 15 fail, 17.4s, concurrency 3
+# exit 1
+
+# second red run: the pinned gh --json field list gains url (H-2 step 2), guard.mjs still unchanged
+✖ own-pr-auto-merge-before-assign-release AC-5 by branch and by URL from a checkout on main give the same verdicts, and with no selector gh is asked with no positional word
+✖ own-pr-auto-merge-before-assign-release AC-5 releaseMergeProblem passes --repo o/r and the selector to gh pr view in the segment folder, and no --repo word without one (19.84035ms)
+suite: 1 files, 67 tests, 50 pass, 17 fail, 17.2s, concurrency 3
+# exit 1
+
+# task 2.2b: owner and name only, host not compared
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs
+# HEAD d2e768906fb335eeb60fe2509074672b0a64ebde (tests of 2.2b uncommitted, guard.mjs unchanged)
+✖ own-pr-auto-merge-before-assign-release AC-4 a clone whose remote is an SSH alias judges its own pull request (96.081312ms)
+  AssertionError [ERR_ASSERTION]: alias: 
+    actual: 0,
+    expected: 2,
+✖ own-pr-auto-merge-before-assign-release AC-4 a clone whose remote is ssh.github.com on port 443 judges its own pull request (93.091446ms)
+  AssertionError [ERR_ASSERTION]: port 443: 
+    actual: 0,
+    expected: 2,
+✖ own-pr-auto-merge-before-assign-release AC-4 a URL of the same owner and name on another host is judged (93.136646ms)
+  AssertionError [ERR_ASSERTION]: other host: 
+    actual: 0,
+    expected: 2,
+suite: 1 files, 71 tests, 68 pass, 3 fail, 18.6s, concurrency 3
+# exit 1

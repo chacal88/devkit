@@ -1,0 +1,15 @@
+tick 1, result text (from the stream)
+The tick claimed `obh-item` and stopped at its implementation stage: this project delivers each change by hand, so the session wrote no code for it.
+
+The change now waits for you, with request `1-by-hand` on your list. To deliver it, in the worktree `<home>/devkit-proof/obh-scratch/.claude/worktrees/obh-item` (branch `obh-item`):
+
+1. Write `notes/by-hand.md` holding `by-hand`.
+2. Run `sh scripts/gate-obh-item.sh` and check it exits 0.
+3. Tick tasks 1.1 and 1.2 in `openspec/changes/obh-item/tasks.md` and commit.
+
+The mobile push was not sent because Remote Control is inactive; the line is recorded as pushed, so it will not be notified again.
+
+helper-next end:
+    "state": "waiting-for-owner",
+    "why": "waiting-by-hand"
+    "state": "waiting-for-owner",

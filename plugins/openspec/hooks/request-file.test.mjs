@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import {
   RequestError, SUMMARY_LINES, APPROVAL_WORDS_MAX, parseRequest, writeRequest, writeAnswer, readAnswer, listRequests, cutApprovalWords,
+  REQUEST_GATE_IDS,
 } from './request-file.mjs';
+import { GATE_IDS } from './standing-answers.mjs';
 
 const AT = new Date('2026-11-28T16:00:00.000Z');
 
@@ -117,6 +119,35 @@ test('request AC-16 summary: an approval request with Facts and no Summary lacks
 test('request AC-14 parse: a text with no header or a gate that is not one reads as not ok', () => {
   assert.equal(parseRequest('# Request 1: x\n').ok, false);
   assert.equal(parseRequest('<!-- devkit-request gate=coffee at=2026-11-28T16:00:00.000Z -->\n# Request 1: x\n').ok, false);
+});
+
+test('owner-line-by-hand AC-2 request gates: REQUEST_GATE_IDS is GATE_IDS then dispute, stage, by-hand, pause and draft, and a request of each is written and read back with its gate', () => {
+  assert.deepEqual(REQUEST_GATE_IDS, [...GATE_IDS, 'dispute', 'stage', 'by-hand', 'pause', 'draft']);
+  const { change, put, requests } = fixture();
+  REQUEST_GATE_IDS.forEach((gate, i) => {
+    const done = writeRequest({ change, gate, file: put(draft({ section: gate === 'approval' ? 'Summary' : 'Facts' })), now: AT });
+    assert.deepEqual({ n: done.n, file: done.file }, { n: i + 1, file: join(requests, `${i + 1}-${gate}.md`) }, gate);
+    const parsed = parseRequest(readFileSync(done.file, 'utf8'));
+    assert.deepEqual({ ok: parsed.ok, gate: parsed.gate }, { ok: true, gate }, gate);
+  });
+  assert.deepEqual(listRequests(change).map((r) => r.gate), REQUEST_GATE_IDS);
+});
+
+test('owner-line-by-hand AC-3 delegable gates: GATE_IDS still holds the ten ids of the plan base, in order', () => {
+  assert.deepEqual(GATE_IDS, ['grill', 'mockup', 'approval', 'retro', 'review-round', 'pr-decision', 'merge', 'decision', 'budget', 'task-left']);
+});
+
+test('owner-line-by-hand AC-4 unknown gate: train and coffee are refused unknown-gate with exit 3 naming every request gate, nothing is written, and parseRequest reads each as unknown-gate', () => {
+  const { change, put, requests } = fixture();
+  for (const gate of ['train', 'coffee']) {
+    const e = refusal(() => writeRequest({ change, gate, file: put(draft()), now: AT }));
+    assert.deepEqual(
+      { code: e.code, exit: e.exit, message: e.message },
+      { code: 'unknown-gate', exit: 3, message: `${gate} is not a gate id (${REQUEST_GATE_IDS.join(', ')})` },
+    );
+    assert.equal(existsSync(requests), false, gate);
+    assert.deepEqual(parseRequest(`<!-- devkit-request gate=${gate} at=2026-11-28T16:00:00.000Z -->\n# Request 1: x\n`), { ok: false, code: 'unknown-gate' }, gate);
+  }
 });
 
 test('request AC-14 answer: writes requests/<n>-<slug>.answer.md with its header and words, and readAnswer reads it back', () => {

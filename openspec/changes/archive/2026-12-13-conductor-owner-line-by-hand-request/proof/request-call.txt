@@ -1,0 +1,111 @@
+$ node "<home>/devkit-proof/obh-market/openspec/hooks/roadmap-loop.mjs" helper-next --change obh-item --session 0166a9a1-daec-4d1c-a818-e3213feedad3 --lang en --load-limit 400 --machines '[]'; echo "exit=$?" 
+ devkit-run: obh-item
+devkit-end: obh-item waiting-for-owner
+{
+  "version": 1,
+  "change": "obh-item",
+  "script": "devkit-lite",
+  "root": "<home>/devkit-proof/obh-scratch/.claude/worktrees/obh-item",
+  "branch": "obh-item",
+  "filesLanguage": "en",
+  "kind": "end",
+  "stage": "implementation",
+  "stageTitle": "Implementation",
+  "role": "tdd-implementer",
+  "skills": [
+    "test-driven-development",
+    "systematic-debugging"
+  ],
+  "model": "sonnet",
+  "end": {
+    "state": "waiting-for-owner",
+    "why": "waiting-by-hand"
+  },
+  "params": {
+    "id": "obh-item"
+  },
+  "reply": "This project delivers each change by hand: obh-item stops here, and the session writes no code for it.",
+  "baseFetch": {
+    "ok": true,
+    "base": "main"
+  },
+  "icon": "🛠️",
+  "state": {
+    "state": "waiting-for-owner",
+    "reason": {
+      "code": "waiting-by-hand",
+      "text": "your delivery by hand"
+    },
+    "stage": "implementation",
+    "stageTitle": "Implementation",
+    "phase": null,
+    "stageIcon": "🛠️",
+    "stateIcon": "🙋",
+    "title": "🙋 🛠️ obh-item",
+    "since": null
+  },
+  "gate": "by-hand"
+}
+exit=1 
+-----
+$ D="/var/tmp/claude-1000/<home-slug>-devkit-proof-obh-scratch/0166a9a1-daec-4d1c-a818-e3213feedad3/scratchpad"; mkdir -p "$D"; cat > "$D/obh-item-by-hand.md" <<'EOF'
+## Question
+
+obh-item is at its implementation stage and this project delivers each change by hand: will you write its one phase yourself in the worktree?
+
+## Facts
+
+- The plan is approved (`openspec/changes/obh-item/approval.md`) and its stage is Implementation; the loop ended `waiting-for-owner` with `waiting-by-hand`, and the session writes no code for it.
+- Worktree: `<home>/devkit-proof/obh-scratch/.claude/worktrees/obh-item`, branch `obh-item`, base `main`.
+- Task 1.1: write `notes/by-hand.md` holding `by-hand` (AC-1).
+- Task 1.2: the gate `sh scripts/gate-obh-item.sh` exits 0 (AC-1).
+- Neither task is ticked in `openspec/changes/obh-item/tasks.md`.
+
+## Recommendation
+
+Write `notes/by-hand.md` with the text `by-hand` in the worktree, run `sh scripts/gate-obh-item.sh`, tick tasks 1.1 and 1.2, and commit on the branch `obh-item`; the next tick then goes on from there.
+EOF
+node "<home>/devkit-proof/obh-market/openspec/hooks/roadmap-loop.mjs" request --change obh-item --gate by-hand --file "$D/obh-item-by-hand.md" --lang en --load-limit 400; echo "exit=$?" 
+ {"version":1,"error":"missing-heading: the draft lacks its title line, `# Request: <one line>`","reply":"I could not read that request. Type /devkit change and what you want done, or /devkit change alone to continue."}
+roadmap-loop: missing-heading: the draft lacks its title line, `# Request: <one line>`
+exit=3 
+-----
+$ D="/var/tmp/claude-1000/<home-slug>-devkit-proof-obh-scratch/0166a9a1-daec-4d1c-a818-e3213feedad3/scratchpad"; sed -i '1i # Request: deliver obh-item by hand\n' "$D/obh-item-by-hand.md"; P=<home>/devkit-proof/obh-market/openspec/hooks/roadmap-loop.mjs; node $P request --change obh-item --gate by-hand --file "$D/obh-item-by-hand.md" --lang en --load-limit 400; echo "exit=$?"; node $P owner-waits --lang en --load-limit 400 
+ {
+  "version": 1,
+  "change": "obh-item",
+  "gate": "by-hand",
+  "request": "1-by-hand",
+  "delegated": false
+}
+exit=0
+{
+  "version": 1,
+  "lines": [
+    {
+      "roadmap": "default",
+      "change": "obh-item",
+      "gate": "by-hand",
+      "questions": [
+        "obh-item is at its implementation stage and this project delivers each change by hand: will you write its one phase yourself in the worktree?"
+      ],
+      "request": "1-by-hand",
+      "summary": null,
+      "at": "2026-12-13T03:42:04.590Z",
+      "shown": [],
+      "pushedAt": null,
+      "message": "obh-item waits for your delivery by hand.",
+      "new": false
+    }
+  ]
+} 
+-----
+$ node <home>/devkit-proof/obh-market/openspec/hooks/roadmap-loop.mjs pushed --change obh-item --gate by-hand --lang en --load-limit 400; echo "exit=$?" 
+ {
+  "version": 1,
+  "change": "obh-item",
+  "gate": "by-hand",
+  "pushed": true
+}
+exit=0 
+-----

@@ -1,0 +1,4 @@
+command: TMPDIR=/var/tmp/n node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs
+pass 88.1s plugins/openspec/hooks/guard.test.mjs
+suite: 1 files, 342 tests, 342 pass, 0 fail, 88.1s, concurrency 10
+exit: 0

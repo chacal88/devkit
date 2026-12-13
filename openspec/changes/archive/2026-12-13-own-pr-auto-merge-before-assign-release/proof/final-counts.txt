@@ -1,0 +1,12 @@
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs   # HEAD 479c5739, load 2.15
+suite: 1 files, 77 tests, 77 pass, 0 fail, 23.5s, concurrency 3
+# exit 0
+$ DEVKIT_SUITE_GIT=real node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard-pr-merge.test.mjs   # HEAD 479c5739, load 2.28
+suite: 1 files, 77 tests, 77 pass, 0 fail, 41.2s, concurrency 3
+# exit 0
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/guard.test.mjs   # HEAD 479c5739, load 2.39
+suite: 1 files, 341 tests, 341 pass, 0 fail, 98.8s, concurrency 3
+# exit 0
+$ node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-tmp.test.mjs   # HEAD 479c5739, load 2.52
+suite: 1 files, 12 tests, 12 pass, 0 fail, 0.6s, concurrency 3
+# exit 0

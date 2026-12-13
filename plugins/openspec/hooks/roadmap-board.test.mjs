@@ -2,10 +2,10 @@
 // its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`.
 // Invariant: one placing of the roadmap's lines feeds both boards (the text board's block and the JSON board's group of every line agree,
 // and the text board's words stay as they were), and the JSON board holds, per roadmap, its name, file, the two counts, the places, the
-// rounds and the five groups under `groups`, each key once. Layer: roadmap-loop.mjs#boardPlaces and #boardJsonOf (pure, on the facts of
+// rounds, the five groups under `groups` and the roadmap lines the text board files outside under `outsideLines`, each key once. Layer: roadmap-loop.mjs#boardPlaces and #boardJsonOf (pure, on the facts of
 // `world` and `conductedWorld`) and `status --board` through roadmap-loop.mjs#main (on `roundRepo` repositories). Suite: roadmap-board.
 // An own open line whose next step the read cannot read (a usage error of the change loop or of the stage checker) is filed blocked, in `stuck`, with
-// the reason `line.unreadable`, and every other line and board stays as without it (board-survives-unreadable-line).
+// the reason `roadmap-blocked` gives for `unreadable`, and every other line and board stays as without it (board-survives-unreadable-line).
 // The module is read as a namespace so a missing export fails its own test and not the whole file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -103,7 +103,7 @@ const META = (lines, over = {}) => ({ name: 'default', file: 'openspec/roadmap.m
 // `stateFacts` keep them.
 const withStateFacts = (f) => (f.stateFacts ? f : { ...f, stateFacts: Object.fromEntries(Object.keys(f.actions ?? {}).map((id) => [id, runFactsIn(f, id)])) });
 const jsonOf = (f, lines, over) => RL.boardJsonOf(withStateFacts(f), META(lines, over));
-const ROADMAP_KEYS = ['archived', 'file', 'groups', 'name', 'places', 'rounds', 'total'];
+const ROADMAP_KEYS = ['archived', 'file', 'groups', 'name', 'outsideLines', 'places', 'rounds', 'total'];
 const GROUP_KEYS = ['archived', 'inProgress', 'ready', 'stuck', 'waiting'];
 
 // ---------------------------------------------------------------- T-1 to T-8: the groups
@@ -156,7 +156,7 @@ test('T-7 the top-level archived is the count of archived lines (a number) and t
   assert.equal(typeof b.archived, 'number');
 });
 
-test('T-7 a roadmap object holds exactly name, file, archived, total, places, rounds and groups, and groups the five groups', () => {
+test('T-7 a roadmap object holds exactly name, file, archived, total, places, rounds, groups and outsideLines, and groups the five groups', () => {
   const b = jsonOf(archivedWorld(), ARCHIVED_LINES);
   assert.deepEqual(Object.keys(b).sort(), ROADMAP_KEYS);
   assert.deepEqual(Object.keys(b.groups).sort(), GROUP_KEYS);
@@ -546,7 +546,8 @@ test('T-20 the printed board has every key path the contract names', () => {
     '.roadmaps[].groups.inProgress[].state', ...STATE_PATHS,
     '.roadmaps[].groups.ready[].id', '.roadmaps[].groups.waiting[].id', '.roadmaps[].groups.waiting[].waitsFor',
     '.roadmaps[].groups.stuck[].id', '.roadmaps[].groups.stuck[].reason', '.roadmaps[].groups.archived[]', '.invalid[]',
-    '.outside[].id', '.outside[].machine', '.outside[].phases', '.outside[].state', ...OUTSIDE_STATE_PATHS]) {
+    '.outside[].id', '.outside[].machine', '.outside[].phases', '.outside[].state', ...OUTSIDE_STATE_PATHS,
+    '.roadmaps[].outsideLines', '.roadmaps[].outsideLines[].id', '.roadmaps[].outsideLines[].kind', '.roadmaps[].outsideLines[].text']) {
     assert.ok(types.has(path), path);
   }
 });
@@ -1001,7 +1002,7 @@ test('AC-18 status stops with an error of nextAction that is neither LoopUsageEr
 // ---------------------------------------------------------------- an own line whose next step cannot be read (board-survives-unreadable-line)
 
 // Invariant: an open line of the roadmap whose next action throws a LoopUsageError or a FlowUsageError does not stop the read: it fills its place,
-// is filed blocked (text) and in `stuck` (JSON) with the reason `line.unreadable` carrying the error text, and no other line or board changes; any
+// is filed blocked (text) and in `stuck` (JSON) with the reason `roadmap-blocked` gives for `unreadable`, carrying the error text, and no other line or board changes; any
 // other error still stops the command. Layer: roadmap-loop.mjs#collectRoadmap, #entriesOf and #boardPlaces, through #main for the commands. Suite: roadmap-board.
 const UNREAD = 'injected loop failure';
 // The default roadmap holds a (open, readable), x (open) and r (ready, no folder); alpha holds a1.
@@ -1011,7 +1012,7 @@ const unreadLinesRepo = (xSchema = 'devkit') => {
   commitAll(t.main, 'open a and x');
   return t;
 };
-const reasonOf = (lang, error) => render(lang, 'line.unreadable', { id: 'x', error });
+const reasonOf = (lang, error) => render(lang, 'roadmap-blocked', { id: 'x', why: 'unreadable', error });
 const stuckOf = (b, name = 'default') => roadmapOf(b, name).groups.stuck;
 const timesGrouped = (r, id) => groupedIds(r).filter((x) => x === id).length;
 // The error the second example's fixture raises: `x` says a script nobody has a flow for, so collectFlow throws a FlowUsageError in the own read.
@@ -1117,13 +1118,23 @@ const unreadWorld = (over = {}) => world({ lines: UNREAD_LINES, openExtra: ['x']
 
 test('unreadable-line AC-1 boardPlaces files a recorded unreadable line in blocked and stuck, its row tagged when machines show and its reason not', () => {
   const p = placeOf(unreadWorld(), 'x');
-  const reason = render('en', 'line.unreadable', { id: 'x', error: 'boom' });
+  const reason = reasonOf('en', 'boom');
   assert.deepEqual([p.block, p.group, p.reason, p.text], ['blocked', 'stuck', reason, reason]);
   const m = { ...machinesWorld(), unreadable: { aaa: 'boom' }, actions: {} };
   const tagged = placeOf(m, 'aaa');
   assert.deepEqual([tagged.block, tagged.group], ['blocked', 'stuck']);
   assert.ok(tagged.text.endsWith(' · mac'), tagged.text);
-  assert.equal(tagged.reason, render('en', 'line.unreadable', { id: 'aaa', error: 'boom' }));
+  assert.equal(tagged.reason, render('en', 'roadmap-blocked', { id: 'aaa', why: 'unreadable', error: 'boom' }));
+});
+
+// Invariant (merge-unreadable-messages AC-1 to AC-3): an own line that cannot be read is shown by `roadmap-blocked` with the reason `unreadable`, the
+// sentence a run that records no task prints for it, on the board and in a tick's `lines`; the table holds no message of its own for that line, and
+// `blocked-why.unreadable` reads as before. Layer: change-loop.mjs#MESSAGES and #render, as roadmap-loop.mjs#boardPlaces and #tickCmd call them. Suite: roadmap-board.
+test('merge-unreadable AC-1 an unreadable line has no message of its own, the blocked reason reads as before and the blocked sentence carries it, in en and pt-BR', () => {
+  for (const lang of ['en', 'pt-BR']) assert.equal(Object.hasOwn(CL.MESSAGES[lang], 'line.unreadable'), false, lang);
+  assert.deepEqual([CL.MESSAGES.en['blocked-why.unreadable'], CL.MESSAGES['pt-BR']['blocked-why.unreadable']], ['the change cannot be read ({error})', 'não foi possível ler a change ({error})']);
+  assert.equal(reasonOf('en', 'boom'), 'x stopped: the change cannot be read (boom). The changes after it wait.');
+  assert.equal(reasonOf('pt-BR', 'boom'), 'x parou: não foi possível ler a change (boom). As que dependem dela esperam.');
 });
 
 test('unreadable-line AC-5 decideRoadmap gives a recorded unreadable line its place, no action and one blocked line', () => {
@@ -1474,3 +1485,84 @@ test('change-state-other-machine AC-2 AC-3 outsideJsonOf takes each row\'s state
   assert.equal(rows.anon.state, null, 'a claim with no machine name');
   assert.deepEqual(rows.off.state, outsideEntry('off'), 'an own row keeps its outsideFacts entry');
 });
+
+// ---------------------------------------------------------------- outside lines: the roadmap lines the text board files outside (board-roadmap-lines-outside-block)
+
+// Invariant: every roadmap's JSON board, named ones included, lists in file order its lines of the classes `ticked`, `archived-unticked` and
+// `previous`, each `{ id, kind, text }` with the words the text board prints under "Outside the roadmap" for that class, and nothing else;
+// `[]` with none. Layer: roadmap-loop.mjs#boardJsonOf (pure, on the worlds) and `status --board` through #main (on `boardRepo`).
+// Suite: roadmap-board.
+const outsideRow = (lang, id, kind, key) => ({ id, kind, text: render(lang, key) });
+const tickedRow = (lang, id) => outsideRow(lang, id, 'ticked', 'outside.ticked');
+const previousRow = (lang, id) => outsideRow(lang, id, 'previous', 'outside.previous');
+const untickedRow = (lang, id) => outsideRow(lang, id, 'archived-unticked', 'outside.unticked');
+// The words after each id on its row under the text board's outside heading.
+const outsideWords = (text, lang) => {
+  const lines = text.split('\n');
+  const from = lines.indexOf(render(lang, 'status-outside'));
+  assert.ok(from >= 0, `no outside block in:\n${text}`);
+  const words = {};
+  for (const line of lines.slice(from + 1)) {
+    const m = /^ {2}(\S+) {2,}(.*)$/.exec(line);
+    if (!m) break;
+    words[m[1]] = m[2];
+  }
+  return words;
+};
+
+for (const lang of ['en', 'pt-BR']) {
+  test(`outside lines L-1 (${lang}) boardJsonOf lists t, p and d2 of the plain world with their kinds and the words of their text rows`, () => {
+    const rows = jsonOf(plainWorld(lang), PLAIN_LINES).outsideLines;
+    assert.deepEqual(rows, [tickedRow(lang, 't'), previousRow(lang, 'p'), untickedRow(lang, 'd2')]);
+    const words = outsideWords(RL.boardOf(plainWorld(lang)), lang);
+    for (const { id, text } of rows) assert.equal(words[id], text, id);
+  });
+}
+
+test('outside lines L-2 an archived-unticked line is in outsideLines and still in groups.archived', () => {
+  const b = jsonOf(archivedWorld(), ARCHIVED_LINES);
+  assert.deepEqual(b.outsideLines, [untickedRow('en', 'a2')]);
+  assert.ok(b.groups.archived.includes('a2'));
+});
+
+test('outside lines L-3 a roadmap with none of the three kinds has outsideLines [] (conducted and machines worlds)', () => {
+  assert.deepEqual(jsonOf(conductedWorld(), CONDUCTED_LINES).outsideLines, []);
+  assert.deepEqual(jsonOf(machinesWorld(), MACHINE_LINES).outsideLines, []);
+});
+
+test('outside lines L-4 the run\'s end line naming a ticked line\'s id adds no row: the line once, with its outside words', () => {
+  const f = { ...plainWorld(), run: conductedRun({ ownerWaits: { '@run': ownerLine('task-left', { questions: ['t'] }) } }) };
+  const rows = jsonOf(f, PLAIN_LINES).outsideLines;
+  assert.deepEqual(rows.filter((r) => r.id === 't'), [tickedRow('en', 't')]);
+});
+
+for (const lang of ['en', 'pt-BR']) {
+  test(`outside lines L-5 (${lang}) status --board lists a ticked, an archived-unticked and a previous-script line with the words of status`, () => {
+    const t = boardRepo('plain', {
+      text: ROUND_ONE('[x] tk', '[ ] d1', '[ ] p1', '[ ] m1'),
+      named: { alpha: ROUND_ONE('[ ] a1', '[x] a2'), beta: ROUND_ONE('[ ] b1') },
+      files: {
+        'openspec/changes/tk/.openspec.yaml': 'schema: devkit\n',
+        'openspec/changes/a2/.openspec.yaml': 'schema: devkit\n',
+        'openspec/changes/archive/2026-12-01-d1/.openspec.yaml': 'schema: devkit\n',
+        'openspec/changes/p1/.openspec.yaml': 'schema: devkit\n',
+        'openspec/changes/p1/proposal.md': '# Proposal\n',
+      },
+    });
+    const b = board(t.main, lang);
+    assert.equal(b.version, 1);
+    const main = roadmapOf(b, 'default');
+    assert.deepEqual(main.outsideLines, [tickedRow(lang, 'tk'), untickedRow(lang, 'd1'), previousRow(lang, 'p1')]);
+    const status = cmd(t.main, ['status', '--lang', lang]);
+    assert.equal(status.code, 0, status.stdout + status.stderr);
+    const words = outsideWords(status.stdout, lang);
+    for (const { id, text } of main.outsideLines) assert.equal(words[id], text, id);
+    assert.ok(main.groups.archived.includes('d1'));
+    const ids = (groups) => Object.values(groups).flat().map((x) => (typeof x === 'string' ? x : x.id));
+    assert.equal(ids(main.groups).includes('p1'), false);
+    const alpha = roadmapOf(b, 'alpha');
+    assert.deepEqual(alpha.outsideLines, [tickedRow(lang, 'a2')]);
+    assert.equal(ids(alpha.groups).includes('a2'), false);
+    assert.deepEqual(roadmapOf(b, 'beta').outsideLines, []);
+  });
+}

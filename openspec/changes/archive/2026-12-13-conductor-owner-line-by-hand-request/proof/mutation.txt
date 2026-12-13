@@ -1,0 +1,25 @@
+task 1.4, mutation: 'draft' removed from REQUEST_GATE_IDS, then restored
+✖ owner-line-by-hand AC-2 request gates: REQUEST_GATE_IDS is GATE_IDS then dispute, stage, by-hand, pause and draft, and a request of each is written and read back with its gate (5.396015ms)
+ℹ pass 2
+ℹ fail 1
+✖ failing tests:
+✖ owner-line-by-hand AC-2 request gates: REQUEST_GATE_IDS is GATE_IDS then dispute, stage, by-hand, pause and draft, and a request of each is written and read back with its gate (5.396015ms)
+✖ owner-line-by-hand AC-2 every owner wait's gate is a request gate: each value of GATE_OF_WHY but train, and grill, is in REQUEST_GATE_IDS and reads back from a request text (6.794761ms)
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ owner-line-by-hand AC-2 every owner wait's gate is a request gate: each value of GATE_OF_WHY but train, and grill, is in REQUEST_GATE_IDS and reads back from a request text (6.794761ms)
+  AssertionError [ERR_ASSERTION]: draft is not a request gate
+✖ owner-line-by-hand AC-3 request: dispute, stage, by-hand, pause and draft stay lines for the owner when the standing answers list each under Delegations (120.769171ms)
+✖ owner-line-by-hand AC-4 request: train exits 3 naming every gate a request accepts, and writes no request and no line (64.393469ms)
+ℹ pass 1
+ℹ fail 2
+✖ failing tests:
+✖ owner-line-by-hand AC-3 request: dispute, stage, by-hand, pause and draft stay lines for the owner when the standing answers list each under Delegations (120.769171ms)
+  AssertionError [ERR_ASSERTION]: draft: {"version":1,"error":"unknown-gate: draft is not a gate id (grill, mockup, approval, retro, review-round, pr-decision, merge, decision, budget, task-left, dispute, stage, by-hand, pause)","reply":"I could not read that request. Type /devkit change and what yo
+✖ owner-line-by-hand AC-4 request: train exits 3 naming every gate a request accepts, and writes no request and no line (64.393469ms)
+  AssertionError [ERR_ASSERTION]: {"version":1,"error":"unknown-gate: train is not a gate id (grill, mockup, approval, retro, review-round, pr-decision, merge, decision, budget, task-left, dispute, stage, by-hand, pause)","reply":"I could not read that request. Type /devkit change and what you want 
+suite: 3 files, 7 tests, 3 pass, 4 fail, 0.6s, concurrency 3
+exit 1
+sha256 before: 489d8fd304e6e9bb2eaecd676e0a36c7cbfa59bdbf854039e175969605116aab
+sha256 after restore: 489d8fd304e6e9bb2eaecd676e0a36c7cbfa59bdbf854039e175969605116aab

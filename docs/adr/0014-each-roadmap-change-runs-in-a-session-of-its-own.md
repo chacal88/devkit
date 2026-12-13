@@ -6,6 +6,7 @@
 - Amended by ADR 0021 (0021-a-roadmap-run-opens-every-change-at-its-start.md)
 - Amended by ADR 0023 (0023-the-model-is-chosen-by-stage.md)
 - Amended by ADR 0044 (0044-helper-conductor.md)
+- Amended by ADR 0059 (0059-session-titles-show-stage.md)
 - Date: 2026-11-21
 - Change: roadmap-coordinator-followups
 - Supersedes: ADR 0013 (0013-the-roadmap-coordinator-is-the-owners-session.md), decision 1 where
@@ -15,6 +16,8 @@
 - Accepted by: the owner, on 2026-11-21, in the message that approved the plan of the change: `Aprovo` ("I approve"), given in answer to the question whether the owner approves the plan and ADR 0014; recorded in `openspec/changes/roadmap-coordinator-followups/approval.md`
 
 ## Context
+
+Note (session-titles-show-stage, 2026-12-12): ADR 0059 (0059-session-titles-show-stage.md) amends decision 3, as ADR 0017 and ADR 0020 amended it: a change session's title is `<mark> <machine> · <stage> · <change id>`, with no stage icon; the stage icons stay those of the state's own title, which the board shows. Decisions 1, 2 and 4 to 6 are unchanged.
 
 Note (roadmap-sessions-upfront, 2026-11-22): [ADR 0021](0021-a-roadmap-run-opens-every-change-at-its-start.md) amends decisions 1 to 4. Every pending
 change opens at the run's start and its session runs with no typed command, on the run's ticket; the

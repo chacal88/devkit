@@ -1,0 +1,12 @@
+$ roadmap-loop.mjs answer --change obh-item --request 1 --by owner --words ...
+{
+  "version": 1,
+  "change": "obh-item",
+  "request": 1,
+  "file": "<home>/devkit-proof/obh-scratch/.claude/worktrees/obh-item/openspec/changes/obh-item/requests/1-by-hand.answer.md"
+}
+exit 0
+--- requests/1-by-hand.answer.md
+<!-- devkit-answer by=owner line=none at=2026-12-13T03:42:49.901Z -->
+## Answer
+Delivered by hand in the scratch run.

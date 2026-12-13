@@ -1,6 +1,6 @@
 ---
 name: overlap-mediator
-description: "Reads one overlap group of a roadmap run, the queued changes whose plans edit the same function, spec requirement, test file or message key, and proposes, as text, a landing order, the owner of the shared helper and what moved since the last map. Writes no file and approves nothing. Use when a roadmap tick's session hands it one group that the overlaps check marks mediate."
+description: "Reads one overlap group of a roadmap run, the queued changes whose plans edit the same function, spec requirement, test file or message key, and proposes, as text, a landing order, the owner of the shared helper and what moved since the last map. Writes no file and approves nothing. Use when a roadmap run's driver session, a tick's or an item's, hands it one group of its claimed change that the overlaps check marks mediate."
 tools: Read, Glob, Grep
 model: haiku
 ---
