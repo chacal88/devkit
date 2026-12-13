@@ -853,10 +853,10 @@ group.
 - **THEN** `b` is in no group
 
 ### Requirement: One read-only mediator per overlapping group
-A tick's session SHALL start exactly one mediator for a group of the change it holds when the group
-has no recorded map or a member's plan changed since the map was recorded, and none otherwise. The
-mediator SHALL run on `haiku`, hold no tool that writes, edits or runs commands, and dispatch no
-agent. A change in no group SHALL get no mediator.
+A driver's session (a tick's or an item's) SHALL start exactly one mediator for a group of the change
+it holds when the group has no recorded map or a member's plan changed since the map was recorded, and
+none otherwise. The mediator SHALL run on `haiku`, hold no tool that writes, edits or runs commands,
+and dispatch no agent. A change in no group SHALL get no mediator.
 
 #### Scenario: Two overlapping changes
 - **WHEN** `a` and `b` share a function, `a`'s drive starts, and the run's overlaps file holds no map for them
@@ -877,6 +877,10 @@ agent. A change in no group SHALL get no mediator.
 #### Scenario: The mediator for another change
 - **WHEN** a tick's session that holds `a`'s claim hands the mediator with the brief of `c`
 - **THEN** the hand-off is refused, naming `a`
+
+#### Scenario: The mediator from an item's session
+- **WHEN** an item's session that holds `a`'s claim hands the mediator with `a`'s brief, and then with the brief of `b`
+- **THEN** the first hand-off is allowed as the mediator's, with nothing marked under way, and the second is refused
 
 ### Requirement: The overlap map is kept in a file beside the run file, one entry per group
 The mediator's map SHALL be written into the run's overlaps file (`roadmap-overlaps.json`, or
@@ -924,8 +928,9 @@ map. It SHALL be removed when that group's map is recorded, or when no such grou
 
 ### Requirement: The mediator's proposal decides nothing
 No plan approval, retro answer, request answer, delegation or other gate file SHALL be written from
-the mediator's proposal, and the mediator SHALL write no file. Its proposal SHALL go to the tick's
-session only; the planner and the owner's approval decide what a plan takes from it.
+the mediator's proposal, and the mediator SHALL write no file. Its proposal SHALL go only to the
+driver's session (a tick's or an item's) that started it; the planner and the owner's approval decide
+what a plan takes from it.
 
 #### Scenario: The mediator tries a gate file
 - **WHEN** the mediator, as a subagent, writes `openspec/changes/a/approval.md` or a request's answer file
@@ -1438,3 +1443,26 @@ The title of a `rename` to an archived or skipped item's session SHALL carry the
 #### Scenario: A change that is no ordered item
 - **WHEN** the same command runs with no order for `a`
 - **THEN** it prints the `devkit-title:` line and the run file's `titles` is unchanged
+
+### Requirement: Every owner wait's gate can be asked as a request
+The run's `request` command SHALL accept every gate an owner wait of a change's drive records, the
+train's aside, and the grill: it SHALL write the request file and name it on the change's line for the
+owner. A gate that no delegation may name SHALL be recorded as a line for the owner, never as a
+delegated hold, whatever the standing answers say. A gate a request does not accept SHALL be refused,
+naming every gate a request accepts, and SHALL write nothing.
+
+#### Scenario: A delivery by hand
+- **WHEN** `a`'s drive ends waiting for a delivery by hand and its session runs `request --change a --gate by-hand --file <draft>`
+- **THEN** the command exits 0, `openspec/changes/a/requests/1-by-hand.md` holds the request, and `a`'s line for the owner names `1-by-hand`
+
+#### Scenario: Every gate of an owner wait
+- **WHEN** a request is written for any gate an owner wait records, the train's aside, or for the grill
+- **THEN** its file is written and read back with that gate, and an owner wait added later whose gate a request refuses fails a test
+
+#### Scenario: A gate no delegation names
+- **WHEN** the standing answers list `by-hand` under `## Delegations` and `a`'s session writes a `by-hand` request
+- **THEN** `a` gets a line for the owner naming the request, and no delegated hold
+
+#### Scenario: A gate a request does not accept
+- **WHEN** a request names the gate `train`, or a gate no list holds
+- **THEN** it is refused `unknown-gate` with every gate a request accepts named, and no request file and no line for the owner are written
