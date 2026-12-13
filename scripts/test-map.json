@@ -1895,6 +1895,7 @@
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
       "plugins/openspec/hooks/change-loop-declared-rounds.test.mjs",
+      "plugins/openspec/hooks/change-loop-next.test.mjs",
       "plugins/openspec/hooks/flow-check.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-followups.test.mjs",
@@ -1961,6 +1962,7 @@
     ],
     "plugins/openspec/skills/ship-change/SKILL.md": [
       "plugins/core/skills/review-change/scripts/review-round.test.mjs",
+      "plugins/openspec/hooks/change-loop-next.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-phase.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-summary.test.mjs",

@@ -1,0 +1,77 @@
+# Gate 1.7: TMPDIR=/var/tmp/p node scripts/test-suite.mjs --own-files --concurrency=3 (fake git), on 7f8f14f4, after the merge of origin/main
+# load before and after: 1.02 1.54 2.14 2/1409 2185233;1.31 1.96 2.11 5/1390 2593007;
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by plugins/openspec/skills/devkit/SKILL.md, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-declared-ends.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-declared-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit/SKILL.md, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-jira.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs by plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-loop-remote-worker.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-listing.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-since.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/compozy-driver.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/skills/devkit/SKILL.md, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, plugins/openspec/hooks/change-loop.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/jira-task.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-command.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-readers.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-status.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/skills/ship-change/SKILL.md
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/change-loop-next.test.mjs, plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs
+suite: 68 files, 4632 tests, 4632 pass, 0 fail, 1126.9s, concurrency 3
+exit 0
+# First run of the gate, on 197c29bd (before the merge): red
+suite: 68 files, 4629 tests, 4626 pass, 3 fail, 1148.4s, concurrency 3
+✖ commit-attribution AC-1 T2 the open-pr hand-off to the commit agent ends with the attribution request once (0.938034ms)
+✖ commit-attribution AC-1 T3 the push hand-off to the commit agent ends with the attribution request once (0.44636ms)
+✖ commit-attribution AC-1 T5 the push after a release merge hand-off to the commit agent ends with the attribution request once (0.527148ms)
