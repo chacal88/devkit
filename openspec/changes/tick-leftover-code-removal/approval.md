@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=4 commit=4ac1bd64b1db507da98e0214a50f370dbc04156b -->
+<!-- devkit-stage approval result=passed attempt=5 commit=e6ceb0cdc4b3df729d025378ab5493425128e7cb -->
 # Plan approval: tick-leftover-code-removal
 
 - Status: APPROVED
-- Plan: sha256:c7afe1a7256f
+- Plan: sha256:823418746c21
 - Release note: sha256:a1639c266190
 - Date: 2026-12-13
-- Owner's words: "`re-approved by the coordinator: MODIFIED delta of the two mediator requirements drops the tick, SHALLs unchanged. Plan c7afe1a7256f, release a1639c266190. Delegated by the coordinator`"
+- Owner's words: "`re-approved by the coordinator: the overlap-map requirement joins the MODIFIED delta, text unchanged. Plan 823418746c21, release a1639c266190. Delegated by the coordinator`"
