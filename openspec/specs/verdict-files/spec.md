@@ -114,7 +114,7 @@ SHALL go stale after a later commit that touches any path outside the change's o
 
 #### Scenario: A plan fix after the round-2 stop
 - **WHEN** in that repository one more commit touches only `openspec/changes/<id>/design.md`
-- **THEN** the next step is `review` at `round` 1, as after a product commit
+- **THEN** that verdict is stale and the next step is still `stop-review-deadlock` naming that reviewer, as after a product commit: no review round runs until the owner's words for one more round are recorded
 
 #### Scenario: The devkit-reviews check
 - **WHEN** a pull request's change has a reviewer rejecting at commit A and one later commit touches only `openspec/changes/<id>/design.md`
