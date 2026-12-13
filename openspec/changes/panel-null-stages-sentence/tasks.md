@@ -253,10 +253,10 @@ each scratch edit, and the session only runs the tests. Estimate: 3 / 5 / 8 hour
 - [x] 2.10 Conductor: after the last merge of the base, `find plugins scripts -name '*.test.mjs' | wc -l` prints the base's count plus one, and both are above 100, so the `nestedTmpLimit` threshold (11 from 101 files) does not move; the two counts and the base commit in `proof/file-count.txt` (AC-3)
 - [x] 2.11 Check the changed paths; check: `git diff --name-only origin/main` and `git status --porcelain` name only the files listed at the top of this file and files under `openspec/changes/panel-null-stages-sentence/`, and `grep -rn "/Users/\|/home/\|-home-" openspec/changes/panel-null-stages-sentence/proof/` prints nothing (AC-1, AC-2, AC-3)
 - [x] 2.12 Check the release note written with the plan; check: `openspec/changes/panel-null-stages-sentence/release.md` has `packs:` followed by the two lines `- devkit-openspec: patch` and `- devkit-panel: patch`, no `marketplace:` or `release:` line, one `## ` title line and no code fence, and `git diff --stat origin/main -- plugins/openspec/.claude-plugin/plugin.json plugins/panel/.claude-plugin/plugin.json .claude-plugin/marketplace.json CHANGELOG.md docs/adr` prints nothing (AC-1, AC-2, AC-3)
-- [ ] 2.13 Gate: `node scripts/test-suite.mjs --own-files` green, run by the session after the last merge of the base (the evidence gate; run again after any later merge that stales it), on this machine with `env TMPDIR=/var/tmp/pn` and `--concurrency=3`, written in the result column; its `selected` lines (H-5), `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3
-- [ ] 2.14 Gate: `python3 scripts/check.py` exits 0 with `all checks passed`, its own `pass` row; covers AC-3
-- [ ] 2.15 Gate: `python3 scripts/gen-catalog.py --check` exits 0, its own `pass` row; covers AC-1, AC-2
-- [ ] 2.16 Gate: `openspec validate panel-null-stages-sentence --type change --strict` exits 0, its own `pass` row; covers AC-1, AC-2
+- [x] 2.13 Gate: `node scripts/test-suite.mjs --own-files` green, run by the session after the last merge of the base (the evidence gate; run again after any later merge that stales it), on this machine with `env TMPDIR=/var/tmp/pn` and `--concurrency=3`, written in the result column; its `selected` lines (H-5), `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3
+- [x] 2.14 Gate: `python3 scripts/check.py` exits 0 with `all checks passed`, its own `pass` row; covers AC-3
+- [x] 2.15 Gate: `python3 scripts/gen-catalog.py --check` exits 0, its own `pass` row; covers AC-1, AC-2
+- [x] 2.16 Gate: `openspec validate panel-null-stages-sentence --type change --strict` exits 0, its own `pass` row; covers AC-1, AC-2
 
 ## Workflow follow-up
 
