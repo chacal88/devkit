@@ -1,0 +1,22 @@
+## 2.11 gate part 1
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --own-files
+# HEAD bf0e193e4a90123a61583f14d3bcf579a3f3a00a (uncommitted edits in the tree)
+# load 0.72; other suite runs on the machine at start: 0
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/ship-change-skill-reader-map/.openspec.yaml, openspec/changes/ship-change-skill-reader-map/approval.md, openspec/changes/ship-change-skill-reader-map/proof/gate-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/green-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/green-phase2.txt, openspec/changes/ship-change-skill-reader-map/proof/greps.txt, openspec/changes/ship-change-skill-reader-map/proof/mutations-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/mutations-phase2.txt, op
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (118.172227ms)
+✔ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (2.576101ms)
+✔ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (2.722415ms)
+suite: 8 files, 579 tests, 579 pass, 0 fail, 91.9s, concurrency 3
+# exit 0
+
+## 2.11 gate part 2
+$ python3 scripts/check.py
+all checks passed
+# exit 0
