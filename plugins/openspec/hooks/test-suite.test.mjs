@@ -1533,13 +1533,14 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
   const LIVE_FILES = ['openspec/roadmap.md', 'openspec/config.yaml'];
   assert.deepEqual(slowDocumentLinks(map).filter((link) => !LIVE_FILES.some((key) => link.startsWith(`${key}: `))), [], 'a document key other than a live file lists no slow test');
   // D-3: the fast tests that read each of the eight named documents from the checkout; for the two live files (fast-suite D-13), every
-  // test that reads them from the checkout, slow ones included (openspec/changes/fast-suite/proof/live-readers.txt).
+  // test that reads them from the checkout, slow ones included (openspec/changes/fast-suite/proof/live-readers.txt), and the four readers
+  // ship-change-skill-reader-map found (its proof/red-phase2-map.txt).
   const readers = {
     'openspec/roadmap.md': ['guard', 'change-loop-remote-state-budget'],
     'openspec/config.yaml': [
       'guard', 'test-suite', 'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary',
       'delivery-models-archive', 'project-loop-documents', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board',
-      'stage-models-spend',
+      'stage-models-spend', 'compozy-driver', 'git-fake', 'roadmap-board', 'specs-strict',
     ],
     'CHANGELOG.md': ['guard'],
     'CONTRIBUTING.md': ['guard', 'test-suite'],
@@ -2381,10 +2382,11 @@ test('fast-suite AC-8 a branch that adds a test file prints the scanners\' selec
 // the whole suite. Layer: the data of scripts/test-map.json. Suite: test-suite.
 
 // The live readers of openspec/config.yaml, the rows of openspec/changes/fast-suite/proof/live-readers.txt. The files slow-files-split-2 split are named by the part that holds the reading
-// test (its proof/live-readers.txt).
+// test (its proof/live-readers.txt), and the four readers ship-change-skill-reader-map found (its proof/red-phase2-map.txt).
 const CONFIG_LIVE_READERS = [
   'change-loop-compozy', 'change-loop-declared-ends', 'change-loop-remote-state-locate', 'deliver-check-archive-summary', 'delivery-models-archive', 'guard',
   'project-loop-documents', 'release-note', 'release-tags', 'roadmap-loop-followups', 'roadmap-loop-upfront-board', 'stage-models-spend', 'test-suite',
+  'compozy-driver', 'git-fake', 'roadmap-board', 'specs-strict',
 ];
 
 test('fast-suite AC-8 the repository\'s map lists the scanners, the live files\' readers and every agent file', () => {

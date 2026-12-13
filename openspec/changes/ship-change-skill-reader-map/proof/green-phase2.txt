@@ -1,0 +1,47 @@
+Named runs of single test files, beside another session's gate by the coordinator's grant: the plan's "no other run" line is overridden for them.
+
+## 2.5 first: the 2.3 command
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.55; other suite runs on the machine at start: 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.4s, concurrency 3
+# exit 0
+
+## 2.5 second: the two pins
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^\(test-map-hub-links\ AC-1\ AC-2\ AC-3\ AC-4\ the\ repository.s\ map\ links\|fast-suite\ AC-8\ the\ repository.s\ map\ lists\) plugins/openspec/hooks/test-suite.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.55; other suite runs on the machine at start: 0
+suite: 1 files, 2 tests, 2 pass, 0 fail, 0.2s, concurrency 3
+# exit 0
+
+## 2.5 first again, after the per-prefix matching
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.4s, concurrency 3
+# exit 0
+
+## 2.6 after the last undo: the first 2.5 command
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.39; other suite runs on the machine at start: 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.4s, concurrency 3
+# exit 0
+
+## 2.6 after the last undo: the second 2.5 command
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^\(test-map-hub-links\ AC-1\ AC-2\ AC-3\ AC-4\ the\ repository.s\ map\ links\|fast-suite\ AC-8\ the\ repository.s\ map\ lists\) plugins/openspec/hooks/test-suite.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.39; other suite runs on the machine at start: 0
+suite: 1 files, 2 tests, 2 pass, 0 fail, 0.2s, concurrency 3
+# exit 0
+
+## 2.9 the whole test-map-documents file
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-map-documents.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.39; other suite runs on the machine at start: 0
+✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (120.204383ms)
+✔ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (2.354976ms)
+✔ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (2.541697ms)
+suite: 1 files, 15 tests, 15 pass, 0 fail, 0.5s, concurrency 3
+# exit 0
+
