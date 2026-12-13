@@ -782,3 +782,19 @@ test('outside P-18 an empty or missing outside gives boardCounts\' forYou and wo
     expect(owesCounts(board, states)).toEqual({ you: 1, agents: 1 })
   }
 })
+
+// ---------------------------------------------------------------- outside lines: the pane draws nothing from a roadmap's `outsideLines`
+
+// Invariant: the pane draws nothing from `outsideLines`. Layer: model.ts#parseBoard. Suite: the panel's tests, `plugin test plugins/panel`.
+test('outside lines P-1 parseBoard reads the fixture with its outsideLines as without them, and a board with a row of each kind as without the key', () => {
+  const raw: { roadmaps: Record<string, unknown>[] } = JSON.parse(BOARD_STDOUT)
+  expect(raw.roadmaps[0]?.outsideLines).toHaveLength(4)
+  const without = { ...raw, roadmaps: raw.roadmaps.map(({ outsideLines, ...r }) => r) }
+  expect(valueOf(parseBoard(BOARD_STDOUT))).toEqual(valueOf(parseBoard(JSON.stringify(without))))
+  const outsideLines = [
+    { id: 't', kind: 'ticked', text: 'ticked on the roadmap but not archived' },
+    { id: 'd', kind: 'archived-unticked', text: 'archived, its line not ticked yet' },
+    { id: 'p', kind: 'previous', text: 'began under the previous script' },
+  ]
+  expect(boardOf([{ name: 'default', groups: {}, outsideLines }])).toEqual(boardOf([{ name: 'default', groups: {} }]))
+})

@@ -1,0 +1,53 @@
+# M-27 plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T18 AC-6 AC-7 helper-next: only the item's own session, known by its live claim and its order, is given the title, once
+session-titles T27 AC-2 AC-6 helper-next: the end at the plan approval gives the item's own session the title of a person's wait
+session-titles T28 AC-2 AC-6 helper-next: a change held for the load gives the item's own session the waiting title
+session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping during the call gives the item's own session the waiting title, and no other
+suite: 1 files, 165 tests, 161 pass, 4 fail, 128.5s, concurrency 3
+# exit 1
+# M-28 plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T18 AC-6 AC-7 helper-next: only the item's own session, known by its live claim and its order, is given the title, once
+session-titles T28 AC-2 AC-6 helper-next: a change held for the load gives the item's own session the waiting title
+suite: 1 files, 165 tests, 163 pass, 2 fail, 120.7s, concurrency 3
+# exit 1
+# M-29 plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T29 AC-7 conduct: an ordered item with no hold and no live claim is not renamed
+suite: 1 files, 165 tests, 164 pass, 1 fail, 131.4s, concurrency 3
+# exit 1
+# M-30 plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs
+session-titles T30 AC-2 next: a change on an open train, or waiting for one, is 🚂 with its own pull request number
+suite: 1 files, 96 tests, 95 pass, 1 fail, 130.0s, concurrency 3
+# exit 1
+# M-31 plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+session-titles T31 AC-2 next: a change on its archive branch is 🏁 before its retro and its release tag
+suite: 1 files, 181 tests, 180 pass, 1 fail, 64.8s, concurrency 3
+# exit 1
+# M-32 plugins/openspec/hooks/run-file.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T32 AC-7 run file: the same title is recorded again for another session, once
+suite: 1 files, 165 tests, 164 pass, 1 fail, 136.2s, concurrency 3
+# exit 1
+# M-34b plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+session-titles T34 AC-2 reply: each end a session declares carries the title of a person's wait, and a change with no folder none
+suite: 1 files, 65 tests, 64 pass, 1 fail, 67.8s, concurrency 3
+# exit 1
+# M-35b plugins/openspec/hooks/run-file.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T35 AC-2 AC-6 commands that end an item's drive: each gives the session with an order the title of the state it records
+session-titles T36 AC-2 AC-6 change-loop reply: an item's end is recorded and printed once, another change prints it and records nothing
+suite: 1 files, 165 tests, 163 pass, 2 fail, 134.4s, concurrency 3
+# exit 1
+# M-36b plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T36 AC-2 AC-6 change-loop reply: an item's end is recorded and printed once, another change prints it and records nothing
+suite: 1 files, 165 tests, 164 pass, 1 fail, 137.6s, concurrency 3
+# exit 1
+# M-37b plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gives the item's own session the waiting title, and no other
+suite: 1 files, 165 tests, 164 pass, 1 fail, 136.6s, concurrency 3
+# exit 1
+# M-37c plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+session-titles T18 AC-6 AC-7 helper-next: only the item's own session, known by its live claim and its order, is given the title, once
+session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gives the item's own session the waiting title, and no other
+session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping during the call gives the item's own session the waiting title, and no other
+suite: 1 files, 165 tests, 162 pass, 3 fail, 130.0s, concurrency 3
+# exit 1
+# git status --porcelain -- plugins/openspec/hooks/change-loop.mjs plugins/openspec/hooks/roadmap-loop.mjs plugins/openspec/hooks/run-file.mjs
+# exit 0

@@ -1,0 +1,10 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs plugins/openspec/hooks/change-loop-declared-ends.test.mjs at 4f14e688eda62c4905991fae6bbc8a3139d0670f with the tests of task 4.1 uncommitted
+session-titles T34 AC-2 reply: each end a session declares carries the title of a person's wait, and a change with no folder none
+session-titles T25 AC-6 skill: the loop sets the session's own title, an item's session through it, the run's session by rename actions, and no other part
+session-titles T33 AC-3 AC-7 conduct: the rename of an archived item keeps the task key, and an item with no task gets none
+session-titles T35 AC-2 AC-6 commands that end an item's drive: each gives the session with an order the title of the state it records
+session-titles T36 AC-2 AC-6 change-loop reply: an item's end is recorded and printed once, another change prints it and records nothing
+session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gives the item's own session the waiting title, and no other
+session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping during the call gives the item's own session the waiting title, and no other
+suite: 4 files, 507 tests, 500 pass, 7 fail, 204.3s, concurrency 3
+# exit 1

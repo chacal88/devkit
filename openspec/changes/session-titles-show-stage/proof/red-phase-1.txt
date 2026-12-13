@@ -1,0 +1,17 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs plugins/openspec/hooks/delivery-train-boarding.test.mjs at aa0e093218a1993559664300194545ddd27ce3b7
+session-titles T1 AC-1 title: the mark, the machine, the stage word and the id, joined by a middle dot, in both languages
+session-titles T2 AC-1 stage words: every stage of both scripts has its word in each language, a stage of no group has none
+session-titles T3 AC-2 mark: each state of a change has its mark
+session-titles T4 AC-2 mark: the first row that matches wins
+session-titles T5 AC-2 title: the pull request number follows the stage on the train marks only
+session-titles T6 AC-2 title: a merged or archived change is 🏁
+session-titles T7 AC-3 title: the task key is written once and the id loses its prefix
+session-titles T8 AC-4 title: at most 59 code points, the end cut and no separator left at it
+session-titles T9 AC-2 title: a mark replaces the first one, and no title gives none
+session-titles T10 AC-1 next: the session's title beside the state's title, which keeps its form
+session-titles T11 AC-1 next: the stage word is in the call's language
+session-titles T12 AC-5 next: the machine is the one the claim names, else this one
+session-titles T13 AC-2 next: a boarded change's title is 🚂, its machine, delivery #<n> and its id
+session-titles T14 AC-3 next: a change opened from a task shows its key and the id less the prefix
+suite: 2 files, 272 tests, 258 pass, 14 fail, 211.8s, concurrency 3
+# exit 1
