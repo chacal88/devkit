@@ -31,7 +31,7 @@ Roadmap" with the archived and total counts of every roadmap.
 - **THEN** the change panel and the stage detail draw one line, "This change's stages cannot be read: one of its files lost its first line, the devkit-stage comment." (in Portuguese `As etapas desta change não podem ser lidas: um arquivo dela perdeu a primeira linha, o comentário devkit-stage.`), and no "N of M"
 
 #### Scenario: An archived change
-- **WHEN** the state gives the change no `stages` and its state is `archived`, or its branch is `chore/archive-<id>` with `<id>` the change's own id, whatever its reason code
+- **WHEN** the state names a worktree for the change, gives it no `stages`, and its state is `archived` or its branch is `chore/archive-<id>` with `<id>` the change's own id, whatever its reason code (a state that names no worktree, such as an archived entry, keeps drawing the line saying the change could not be read)
 - **THEN** the change panel and the stage detail draw one line, "This change's stages cannot be read: it is archived." (in Portuguese `As etapas desta change não podem ser lidas: ela está arquivada.`), and no "N of M"
 
 #### Scenario: A change whose stages cannot be read
