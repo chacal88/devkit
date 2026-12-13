@@ -1,0 +1,11 @@
+  ❯ devkit-core@devkit-obh
+    Version: 0.20.25
+    Read from: <home>/devkit-proof/obh-market/core
+    Scope: project
+    Status: ✔ enabled
+--
+  ❯ devkit-openspec@devkit-obh
+    Version: 0.72.3
+    Read from: <home>/devkit-proof/obh-market/openspec
+    Scope: project
+    Status: ✔ enabled

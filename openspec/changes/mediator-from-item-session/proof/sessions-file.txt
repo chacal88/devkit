@@ -1,0 +1,11 @@
+$ env TMPDIR=/var/tmp/mfis node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --concurrency=3
+ℹ tests 171
+ℹ pass 171
+ℹ fail 0
+suite: 1 files, 171 tests, 171 pass, 0 fail, 109.6s, concurrency 3
+exit 0
+$ python3 scripts/check.py
+all checks passed
+exit 0
+$ python3 scripts/gen-catalog.py --check
+exit 0

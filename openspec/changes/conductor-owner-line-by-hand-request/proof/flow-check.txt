@@ -1,0 +1,19 @@
+Change obh-item (roteiro devkit-lite)
+
+ 1  Abrir a change          passou
+ 2  Requisitos (grill)      passou
+ 3  Proposta                passou
+ 4  Specs                   não se aplica: a change dispensa esta etapa
+ 5  Tarefas                 passou
+ 6  Aprovação do dono       passou
+ 7  Implementação           pendente: 2 tarefas pendentes (1.1, 1.2)
+ 8  Testes unitários        bloqueada: espera a etapa 7
+ 9  Testes E2E              bloqueada: espera a etapa 8
+10  Demonstração            bloqueada: espera a etapa 9
+11  Revisão de código       bloqueada: espera a etapa 10
+12  Entrega                 bloqueada: espera a etapa 11
+13  Retro e arquivo         bloqueada: espera a etapa 12
+
+Próxima etapa: 7 Implementação
+Quem executa: tdd-implementer
+Por quê: 2 tarefas pendentes (1.1, 1.2).

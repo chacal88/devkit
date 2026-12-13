@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "lines": [
+    {
+      "roadmap": "default",
+      "change": "obh-item2",
+      "gate": "by-hand",
+      "questions": [
+        "obh-item2 is approved and ready for its implementation, and this project delivers each change by hand. Will you write it yourself in the worktree, and say when it is done?"
+      ],
+      "request": "1-by-hand",
+      "summary": null,
+      "at": "2026-12-13T04:00:03.279Z",
+      "shown": [],
+      "pushedAt": "2026-12-13T04:00:24.097Z",
+      "message": "obh-item2 waits for your delivery by hand.",
+      "new": true
+    }
+  ]
+}

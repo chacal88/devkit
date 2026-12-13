@@ -10,6 +10,11 @@ import { GATE_IDS } from './standing-answers.mjs';
 export const SUMMARY_LINES = 12;
 export const APPROVAL_WORDS_MAX = 200;
 
+// The gates a request may name: every gate a delegation may name (`GATE_IDS` of standing-answers.mjs), then the gates of the
+// owner waits that no delegation names (the values of `GATE_OF_WHY` in change-loop.mjs but `train`, whose change is held
+// `boarded` before any owner line). A pin in roadmap-loop.test.mjs fails when an owner wait's gate is missing here.
+export const REQUEST_GATE_IDS = [...GATE_IDS, 'dispute', 'stage', 'by-hand', 'pause', 'draft'];
+
 // A refusal of the request or the answer verb: `code` names it, `exit` is the CLI's exit status (3, usage), `heading` and `count`
 // carry what the code names (the heading a request lacks, the lines of a summary that is too long).
 export class RequestError extends Error {
@@ -60,7 +65,7 @@ export function parseRequest(text) {
   const header = lines[0]?.match(REQUEST_HEADER);
   if (!header) return { ok: false, code: 'no-header' };
   const [, gate, at] = header;
-  if (!GATE_IDS.includes(gate)) return { ok: false, code: 'unknown-gate' };
+  if (!REQUEST_GATE_IDS.includes(gate)) return { ok: false, code: 'unknown-gate' };
   const title = lines[1]?.match(TITLE);
   if (!title) return { ok: false, code: 'missing-heading', heading: '# Request' };
   return shapeOf(lines.slice(2), { gate, at, title: title[1] });
@@ -100,7 +105,7 @@ export function listRequests(change) {
 // Copies the draft at `file` into `requests/<n>-<gate>.md`, stamping its header and its number, after checking its shape; nothing is
 // written when it is refused. → `{ n, file }`.
 export function writeRequest({ change, gate, file, now = new Date() }) {
-  if (!GATE_IDS.includes(gate)) throw new RequestError('unknown-gate', `${gate} is not a gate id (${GATE_IDS.join(', ')})`);
+  if (!REQUEST_GATE_IDS.includes(gate)) throw new RequestError('unknown-gate', `${gate} is not a gate id (${REQUEST_GATE_IDS.join(', ')})`);
   let text;
   try { text = readFileSync(file, 'utf8'); } catch { throw new RequestError('no-draft', `cannot read the draft ${file}`); }
   const lines = text.split(/\r?\n/);
