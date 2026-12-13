@@ -1,49 +1,46 @@
-Verdict: rejected
-Commit: 9a858b9254aec6f892d693695043ada72b1b2328
+Verdict: approved
+Commit: 393015f831d2b0a07593f7d2e96f9e54f68a674f
 
-## Coverage analysis — own-pr-auto-merge-before-assign-release (d628bd47..HEAD)
+## Coverage analysis — own-pr-auto-merge-before-assign-release (f40d5f4c..HEAD, round 2 since 9a858b92)
 
 ### Findings
-- [blocking] plugins/openspec/hooks/guard.mjs:1332 — [8] The ADR half of the release is unpinned at the guard's seam: pass `adrs: []` (or read `changeAdrs(root, null, id)` from the working tree) and all 31 tests stay green, since every assigned fixture uses the full `stepCommit` and the only `packs: []` case has `adr: false`; a `packs: []` change with an unnumbered ADR, or versions assigned with the ADR unnumbered, would then merge (the PR 270 incident). Write in guard-pr-merge.test.mjs, bash hook, from `withMainCheckout()`: `note: NOTHING_NOTE` with the default ADR is refused `unassigned`, and `stepCommit(root, { adr: false })` is refused `hand` naming docs/adr/feat.md.
-- [important] plugins/openspec/hooks/guard.mjs:1333 — [6] Judging every noted change is unpinned: replace `continue` with `return null` and no test goes red, because T-29 has the unassigned `feat` sorting before the assigned `zed`; a head with an assigned folder sorting first and an unassigned one after it would merge. Write in guard-pr-merge.test.mjs: add an `extra` folder `aaa` with `packs: []` beside the unassigned `feat` and expect the refusal naming `feat`.
-- [important] plugins/openspec/hooks/guard.mjs:1322 — [6] 'Only the folders the head changes are judged' has no negative case: list every noted folder at the head instead of the merge-base diff (or diff against the tip) and no test goes red, since no fixture has another noted change on `main`; in a real project, delivered and not yet archived notes would then refuse unrelated merges as stale. Write in guard-pr-merge.test.mjs: commit `openspec/changes/other/release.md`, unassigned, on main before branching, and expect the assigned `feat` to pass.
-- [important] plugins/openspec/hooks/guard.mjs:2192 — [6] The segment folder is not asserted from the hook to `gh`: set `dir: cwd` in `merges.push`, or drop `cwd: dir` from `ghRunner` (line 1265), and nothing goes red because the fake gh ignores its folder (T-28 covers only the injected runner); `cd <other worktree> && gh pr merge --auto` would then judge the session folder's branch. Write in guard-pr-merge.test.mjs: a gh wrapper of the test's own that records `pwd`, then run the no-selector merge after a `cd`.
-- [important] plugins/openspec/hooks/guard.mjs:1386 — [5] No test has two judged merges in one command: judge only `merges[0]` and the suite stays green (in the pipe case the first call is `--disable-auto`, which is never collected), so `gh pr merge 7 --auto && gh pr merge 8 --auto` could merge an unassigned 8. Write in guard-pr-merge.test.mjs with per-call `pr-view` fixtures: the first assigned, the second unassigned, expect the second's refusal.
-- [important] plugins/openspec/hooks/guard.mjs:1265 — [5] The 6 s bound of the real `gh` runner is unpinned: T-26 injects an ETIMEDOUT result, so removing or raising `timeout: 6000` keeps every test green, and a hung `gh` would outlast the hook's 10 s budget and let the merge run unjudged. Write in guard-pr-merge.test.mjs: a `pr-view` fixture with `sleep: 7` and expect the `timed out after 6 s` refusal.
-- [nit] plugins/openspec/hooks/guard.mjs:1227 — [3] Segment-reader branches without a case: a backtick group with spaces (`--match-head-commit `git rev-parse HEAD``; only the space-free `id` is tried), the value options `-b`, `-F`, `--body-file`, `--subject`, `-t`, `-A`, `--author-email`, and the `&` and `)` command ends.
-- [nit] plugins/openspec/hooks/guard.mjs:1316 — [4] Every judged fixture has base `main`, so hardcoding `main` for `tip`, or for `--base` in the reason, goes unnoticed; one case with a single-PR `baseRefName` other than `main` would pin the field from `gh` to git and to the message.
-- [nit] plugins/openspec/hooks/guard.mjs:1285 — [3] Also unasserted: a `release_tag` the setting reader refuses turns the rule off; the `gh pr view failed: exit 1` text when stderr is empty; the `^`/`$` anchors of the `train/<n>` exemption; and T-19's invariant says nothing is fetched but no assertion would catch a fetch.
-- [nit] plugins/openspec/hooks/guard-pr-merge.test.mjs:367 — [2] Implementation-coupled: asserts the key set of `PR_MERGE_REASONS`, which the exact-reason assertions already cover by behaviour.
-- [praise] plugins/openspec/hooks/guard-pr-merge.test.mjs:57 — Refusals are compared as whole stderr strings written in the test (not read from the table under test), most cases pair a refusal with its passing twin through the real hook process, and the red run shows all 30 first tests failing on the base guard.
+- [blocking] plugins/openspec/hooks/guard.mjs:1365 — [8] The ADR half of the release is unpinned at the guard's seam: pass `adrs: []` (or read `changeAdrs(root, null, id)` from the working tree) and no test goes red, so a `packs: []` change with an unnumbered ADR, or versions assigned with the ADR unnumbered, would merge (the PR 270 incident). · fixed in b53dff827afabae59945901dfe6e16c5f0a493be
+- [important] plugins/openspec/hooks/guard.mjs:1366 — [6] Judging every noted change is unpinned: replace `continue` with `return null` and no test goes red, because the unassigned `feat` sorted before the assigned `zed`. · fixed in b53dff827afabae59945901dfe6e16c5f0a493be
+- [important] plugins/openspec/hooks/guard.mjs:1354 — [6] 'Only the folders the head changes are judged' has no negative case: list every noted folder at the head, or diff against the tip, and no test goes red. · fixed in b53dff827afabae59945901dfe6e16c5f0a493be
+- [important] plugins/openspec/hooks/guard.mjs:1280 — [6] The segment folder is not asserted from the hook to `gh`: set `dir: cwd` in `merges.push`, or drop `cwd: dir` from `ghRunner`, and nothing goes red. · fixed in b53dff827afabae59945901dfe6e16c5f0a493be
+- [important] plugins/openspec/hooks/guard.mjs:1419 — [5] No test has two judged merges in one command: judge only `merges[0]` and the suite stays green. · fixed in b53dff827afabae59945901dfe6e16c5f0a493be
+- [important] plugins/openspec/hooks/guard.mjs:1280 — [5] The 6 s bound of the real `gh` runner is unpinned: removing or raising `timeout: 6000` keeps every test green. · fixed in b53dff827afabae59945901dfe6e16c5f0a493be
+- [nit] plugins/openspec/hooks/guard.mjs:1226 — [3] Segment-reader branches still without a case: a backtick group with spaces (only the space-free `id` is tried), the value options `-b`, `-F`, `--body-file`, `--subject`, `-A`, `--author-email` (`-t` is now covered by the grouped short options), and the `&` and `)` command ends.
+- [nit] plugins/openspec/hooks/guard.mjs:1347 — [4] No judged fixture pins a base other than `main` to the tip or the message: hardcoding `main` for `tip`, or for `--base` in the reason, goes unnoticed (the `gone` base case asserts only exit 2).
+- [nit] plugins/openspec/hooks/guard.mjs:1301 — [3] Still unasserted: a `release_tag` the setting reader refuses turns the rule off; the `gh pr view failed: exit 1` text when stderr is empty; the `^`/`$` anchors of the `train/<n>` exemption (the fetch part of this finding is now asserted, in 005bbdee).
+- [nit] plugins/openspec/hooks/guard-pr-merge.test.mjs:369 — [2] Implementation-coupled: asserts the key set of `PR_MERGE_REASONS`, which the exact-reason assertions already cover by behaviour.
+- [praise] plugins/openspec/hooks/guard-pr-merge.test.mjs:49 — Refusals are compared as whole stderr strings written in the test (not read from the table under test), most cases pair a refusal with its passing twin through the real hook process, and the red runs under proof/ show the new tests failing before the guard edits.
 
-In-scope surfaces: `plugins/openspec/hooks` (guard.mjs, the new guard-pr-merge.test.mjs, the map pins in test-suite.test.mjs), `scripts/test-map.json`, `docs/openspec-flow.md`.
+In-scope surfaces: `plugins/openspec/hooks` (guard.mjs, guard-pr-merge.test.mjs), `docs/openspec-flow.md`.
 
-Blocking gaps (8-10 without a plan): 1 (F1).
+Blocking gaps (8-10 without a plan): 0. F1 to F6 are closed; F7 to F10 are nits that stand. No new finding in what changed since 9a858b92.
 
-Method: static reading only; no test file or suite was run and no mutation run was made. Each surviving-mutation claim comes from reading the fixtures against the code. Test results are those saved under `proof/`.
+Method: static reading only; no test file or suite was run and no mutation run was made. Each red-if-broken claim comes from reading the fixtures against the code. Test results are those saved under `proof/`: the own-files gate at 8c985aea on the fake git, `suite: 79 files, 5473 tests, 5473 pass, 0 fail`, with no path outside openspec/ changed since. The real-git run in `proof/real-git.txt` is from before review round 1 (31 tests), so it does not cover the tests added since.
 
-### Seams checked
-- `guardBash` collects a merge (opted in, `release_tag` set) -> caught by T-10 and T-11.
-- `cd` moves the project root of the merge -> caught by T-22; the folder `gh` runs in -> gap (F4).
-- `judgeLate` blocks a refusal -> caught by T-1; every collected merge -> gap (F5).
-- `--disable-auto`, comment, pipe and continued line -> caught by T-8 and T-24b.
-- `gh pr view` argv (selector, `--repo`, fields) -> caught by T-17 and T-28.
-- `headRefOid` judged instead of local HEAD -> caught by T-6 and T-7.
-- `releaseStateAt` verdict to reason (unassigned, stale, hand, error) -> caught by T-1, T-3, T-4, T-5; its `adrs` argument -> gap (F1).
-- Which folders are judged, and all of them -> gaps (F3, F2).
-- `baseRefName` to the two-PR exemption -> caught by T-14; to the tip and the message -> gap (F8).
-- Train, archive and no-note exemptions -> caught by T-12, T-13, T-9.
-- Lazy load of `deliver-check.mjs` failing -> caught by T-23.
-- A rejection in the async path exits 2 -> caught by the existing `guard bash dispatch:` test of guard.test.mjs, which shares the dispatch catch.
-- Test map links of the new file -> caught by test-suite.test.mjs (the red first gate run shows it).
+### Seams checked (new or changed since round 1)
+- Delivered note (merge base holds `release.md`) not judged -> caught by the two 'further pull request of a delivered change' tests; merge base and not the tip -> caught by 'a note that reached origin/main only after the branch left it is still judged'.
+- `url` asked of `gh` and carried to the repository comparison -> caught by the pinned `FIELDS` and the `-R other/repo` test.
+- Another repository's pull request left alone, ahead of the head-not-fetched refusal -> caught by the `-R other/repo` test.
+- Owner and name comparison (letter case, `.git`, user, port, SSH alias, other host, second remote, no repository remote, unreadable URL, anchors) -> each has a case through the bash hook.
+- Short options (`-Ro/r`, `-R=o/r`, `-dR o/r`, `-st`, `-sdt`, `-s=t`, a dashed branch) -> caught by the `prMergeCall:` cases.
+- Train reason: `pr.train` from `readTrainSetting` to `thenAssign` -> caught in both directions by the board-first test and the no-train test.
+
+### Previous findings
+- F1: the `packs: []` with unnumbered ADR case and the `stepCommit(root, { adr: false })` case, both from a checkout on `main`.
+- F2: the `aaa` assigned folder sorting before `feat`.
+- F3: the other change's note on `main`; since the delivered-note filter, listing every folder at the head gives the same verdicts, and the filter itself is pinned by the delivered-change tests.
+- F4: the `gh` wrapper that records `pwd` after a `cd`.
+- F5: the two-merge command with per-call `pr-view` fixtures.
+- F6: the `sleep: 7000` view refused as timed out.
 
 ### Well covered
-- Unassigned and assigned, with `--auto` and direct: T-1, T-2.
-- Stale after the base moves, including a `packs: []` note: T-3, T-30.
-- Assignment only local versus pushed, and a local HEAD that differs: T-6, T-7.
-- The unreadable inputs, each with `--disable-auto` still passing: T-18 to T-21.
-- Verdict from a checkout on `main` by number, branch, URL or none: T-16, T-17.
-- The `--admin` destructive-git reason still comes first: T-15.
+- The unreadable selector and repository refused through the hook with no `gh` call, and `--disable-auto` inside a substitution or as a redirection target not turning the rule off (005bbdee).
+- A head the clone lacks refused with the remote-tracking refs unmoved, with a control fetch that does move them.
 
 ### Summary
-- 10 findings (1 blocking, 5 important, 4 nit) + 1 praise; open: F1, F2, F3, F4, F5, F6, F7, F8, F9, F10; fixed: none; refuted: none
+- 10 findings (1 blocking, 5 important, 4 nit) + 1 praise; open: F7, F8, F9, F10; fixed: F1, F2, F3, F4, F5, F6; refuted: none
