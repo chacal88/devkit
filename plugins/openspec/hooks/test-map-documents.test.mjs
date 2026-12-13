@@ -112,13 +112,16 @@ function documentKeyProblems({ reads, map, excluded, suite }) {
 }
 
 // The suite tests, other than this file, whose text reads <skill> (a path ending skills/<name>/SKILL.md), sorted. A read is the path
-// skills/<name>/SKILL.md, the parts '<name>', 'SKILL.md', or a call whose only argument is '<name>'. A helper given a path built elsewhere is not seen.
+// skills/<name>/SKILL.md, the parts '<name>', 'SKILL.md', or a call whose only argument is '<name>'; for ship-change, also a call
+// `shipSkill(` of the exported helper of deliver-check-archive-fixtures.mjs. Any other helper given a path built elsewhere is not seen.
 function skillReaders(root, skill, tests) {
-  const name = skill.split('/').at(-2).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const folder = skill.split('/').at(-2);
+  const name = folder.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const forms = [
     new RegExp(`skills/${name}/SKILL\\.md(?![A-Za-z0-9._-])`),
     new RegExp(`(['"])${name}\\1\\s*,\\s*(['"])SKILL\\.md\\2`),
     new RegExp(`[A-Za-z_$][\\w$]*\\(\\s*(['"])${name}\\1\\s*\\)`),
+    ...(folder === 'ship-change' ? [/(?<![A-Za-z0-9_$])shipSkill\s*\(/] : []),
   ];
   return tests
     .filter((test) => test !== THIS_FILE)
@@ -295,6 +298,18 @@ test('specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each r
   assert.deepEqual(skillReaders(root, skill, [...Object.keys(near), ...Object.keys(found)]), Object.keys(found).sort());
   assert.deepEqual(skillReaders(root, skill, []), [], 'no test, no reader');
 
+  // The exported helper shipSkill() of deliver-check-archive-fixtures.mjs reads the ship-change skill and no other.
+  const ship = 'plugins/p/skills/ship-change/SKILL.md';
+  const shipCall = { [hook('s1-ship-call')]: 'const md = shipSkill();\n' };
+  const shipNear = {
+    [hook('s2-import-only')]: "import { shipSkill } from './deliver-check-archive-fixtures.mjs';\n",
+    [hook('s3-suffix')]: 'shipSkillX();\n',
+    [hook('s4-prefix')]: 'myshipSkill();\n',
+  };
+  const shipRoot = makeRoot({ tests: { ...shipCall, ...shipNear } });
+  assert.deepEqual(skillReaders(shipRoot, ship, [...Object.keys(shipNear), ...Object.keys(shipCall)]), Object.keys(shipCall));
+  assert.deepEqual(skillReaders(shipRoot, skill, Object.keys(shipCall)), [], 'shipSkill() reads no other skill');
+
   const [a, b, c, z] = ['a', 'b', 'c', 'z'].map(hook);
   assert.deepEqual(skillKeyProblems({ readers: [a, b], list: [a], excluded: {} }), [`${b} reads the skill and the key leaves it out`]);
   assert.deepEqual(skillKeyProblems({ readers: [a, b], list: [a, b, c], excluded: {} }), [], 'a list may hold more than the readers');
@@ -317,6 +332,7 @@ test('specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.tes
   assert.ok(readers.includes(hook('guard')), 'the parts form is found on the real tree');
   assert.ok(readers.includes(hook('train-head-gate')), 'the path form is found on the real tree');
   assert.ok(readers.includes(hook('release-tags')), 'the helper call form is found on the real tree');
+  assert.ok(readers.includes(hook('deliver-check-archive-review-fix')), 'the shipSkill( form is found on the real tree');
   assert.ok(list.includes(hook('guard')), 'the key lists guard.test.mjs');
   for (const [path, reason] of Object.entries(EXCLUDED_READERS)) {
     assert.ok(typeof reason === 'string' && reason.length > 0, `${path} has a reason`);

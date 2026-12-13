@@ -80,9 +80,9 @@ tests, all under `plugins/openspec/hooks/`, are added in byte order: `change-loo
 the H-4 rule finds on the tree that the key does not list; 10 of them are in `slow`, as 5 of the 8 already
 listed are. `test-suite.test.mjs` holds the skill's path only as a key of its `ROADMAP_NAMED_FILES` fixture
 and reads no text of the skill, so it is excluded with that reason (H-4) and not added. The key keeps its 8
-entries, `deliver-check-archive-phase` and `deliver-check-archive-review-fix` among them, which the rule
-does not find (they read the skill through helpers the rule does not see) and which stay: a key may list
-more than its readers. The last entry stays `train-head-gate.test.mjs`, so no comma moves. With H-1 the diff
+entries, `deliver-check-archive-phase` and `deliver-check-archive-review-fix` among them; the rule finds the
+second by its `shipSkill(` call and does not find the first, which stays: a key may list more than its
+readers. The last entry stays `train-head-gate.test.mjs`, so no comma moves. With H-1 the diff
 of the map is 13 lines added and 43 removed. `scripts/test-suite.test.mjs#ROADMAP_NAMED_FILES` asserts the
 key holds no `roadmap-named` part, which stays true.
 
@@ -134,20 +134,23 @@ in that skill's key, or excluded here with its reason, and no exclusion is stale
   string, a comma, then `SKILL.md` as one quoted string, each string opened and closed by the same quote
   (single or double), spaces allowed around the comma; (f3) a call whose only argument is the name as one
   quoted string: an identifier, `(`, optional spaces, the quoted name, optional spaces, `)`. The name is
-  matched whole, so `my-<name>` and `<name>-two` match nothing. It returns the readers sorted.
+  matched whole, so `my-<name>` and `<name>-two` match nothing. (f4) for the skill named `ship-change` only,
+  a call of the exported helper `shipSkill(` of `deliver-check-archive-fixtures.mjs`: the identifier
+  `shipSkill`, not preceded by a letter, a digit, `_` or `$`, then optional spaces and `(`; an import of it
+  with no call, `shipSkillX(` and `myshipSkill(` match nothing. It returns the readers sorted.
 - `skillKeyProblems({ readers, list, excluded })`: a reader neither in `list` nor in `excluded` gives
   `<reader> reads the skill and the key leaves it out`; an excluded entry in `list` gives
   `<entry> is excluded and listed`; an excluded entry that is no reader gives
   `<entry> is excluded and reads nothing`; the strings sorted. A list may hold more than the readers.
 
 The two tests, after the last test of the file (`test-map-document-keys AC-1 AC-4 AC-5 T-10 ...`). Each name
-is in single quotes and holds no apostrophe. In T-4 the skill is `plugins/p/skills/sk/SKILL.md` and each row
+is in single quotes and holds no apostrophe. In T-4 the skill is `plugins/p/skills/sk/SKILL.md` (and `plugins/p/skills/ship-change/SKILL.md` for the f4 rows) and each row
 is one synthetic test file under `plugins/openspec/hooks/` in a `tmpFolder('devkit-test-map-documents-')` root.
 
 | Id | Test name | Rows it asserts |
 |---|---|---|
-| T-4 | `specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named` | readers: the full path in single quotes; `../skills/sk/SKILL.md` inside a `new URL(` call; the parts `'skills', 'sk', 'SKILL.md'`; the parts in double quotes; `skill('sk')`; `skillText( "sk" )`. Not readers: `skills/sk/SKILL.md.orig`; `skills/my-sk/SKILL.md`; `'sk-two', 'SKILL.md'`; `skill('sk', 'x')`; a lone `'sk'`; `'sk", 'SKILL.md'` (mixed quotes); `THIS_FILE` holding the full path; an empty `tests` list gives `[]`. `skillKeyProblems`: readers `[a, b]` and list `[a]` give exactly the `b` leaves-it-out string; list `[a, b, c]` gives `[]`; `b` excluded and list `[a]` gives `[]`; `b` excluded and list `[a, b]` gives the `b` excluded-and-listed string; `z` excluded, readers `[a]`, list `[a]` gives the `z` reads-nothing string |
-| T-5 | `specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones` | on the real tree, `readers = skillReaders(REPO_ROOT, SHIP, suiteFiles(REPO_ROOT))`; first `skillKeyProblems({ readers, list: map.files[SHIP], excluded: EXCLUDED_READERS })` is `[]`, its message joining the strings with `; ` and ending `: list each reader under files["plugins/openspec/skills/ship-change/SKILL.md"] of scripts/test-map.json, else an EXCLUDED_READERS entry with its reason in plugins/openspec/hooks/test-map-documents.test.mjs`; then `readers` holds `guard.test.mjs` (f2), `train-head-gate.test.mjs` (f1) and `release-tags.test.mjs` (f3), and the key lists `guard.test.mjs`; every reason of `EXCLUDED_READERS` is a non-empty string |
+| T-4 | `specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named` | readers: the full path in single quotes; `../skills/sk/SKILL.md` inside a `new URL(` call; the parts `'skills', 'sk', 'SKILL.md'`; the parts in double quotes; `skill('sk')`; `skillText( "sk" )`; with the `ship-change` skill, a `shipSkill()` call. Not readers for f4: an import of `shipSkill` with no call, `shipSkillX()`, `myshipSkill()`, and `shipSkill()` with the `sk` skill. Not readers: `skills/sk/SKILL.md.orig`; `skills/my-sk/SKILL.md`; `'sk-two', 'SKILL.md'`; `skill('sk', 'x')`; a lone `'sk'`; `'sk", 'SKILL.md'` (mixed quotes); `THIS_FILE` holding the full path; an empty `tests` list gives `[]`. `skillKeyProblems`: readers `[a, b]` and list `[a]` give exactly the `b` leaves-it-out string; list `[a, b, c]` gives `[]`; `b` excluded and list `[a]` gives `[]`; `b` excluded and list `[a, b]` gives the `b` excluded-and-listed string; `z` excluded, readers `[a]`, list `[a]` gives the `z` reads-nothing string |
+| T-5 | `specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones` | on the real tree, `readers = skillReaders(REPO_ROOT, SHIP, suiteFiles(REPO_ROOT))`; first `skillKeyProblems({ readers, list: map.files[SHIP], excluded: EXCLUDED_READERS })` is `[]`, its message joining the strings with `; ` and ending `: list each reader under files["plugins/openspec/skills/ship-change/SKILL.md"] of scripts/test-map.json, else an EXCLUDED_READERS entry with its reason in plugins/openspec/hooks/test-map-documents.test.mjs`; then `readers` holds `guard.test.mjs` (f2), `train-head-gate.test.mjs` (f1), `release-tags.test.mjs` (f3) and `deliver-check-archive-review-fix.test.mjs` (f4), and the key lists `guard.test.mjs`; every reason of `EXCLUDED_READERS` is a non-empty string |
 
 The new text of `test-map-documents.test.mjs` holds no literal `docs/...md` path, so its own document scan
 (`documentReads`) is unchanged, and it is excluded from its own reader scan as `THIS_FILE`.
@@ -241,7 +244,7 @@ functions of `scripts/test-suite.mjs`; no test file run).
   `delivery-models`, `file-writers`, `jira-tasks`, `openspec-cli`, `release-tags`, `review-round`,
   `shell-writes`, `spend-readout`, `stage-deliverables`, `stage-models`, `status-line`, `test-suite`) and
   `NOT_YET` select nothing; on the planned map, all 30 select exactly `specs-strict.test.mjs` in both tiers.
-- The readers of the skill (the H-4 rule on the tree): 19 suite tests, 7 of them listed; the 12 of H-2 and
+- The readers of the skill (the H-4 rule on the tree, its f4 form included): 20 suite tests, 7 of them listed; the 12 of H-2 and
   `test-suite.test.mjs` not listed.
 - The phase 1 gate, own files `scripts/test-map.json`, the two test files of H-3 and H-4 and the change
   folder, both tiers: 7 files, `git-seam`, `guard`, `test-map-documents`, `test-map-skills`, `test-suite`,
@@ -274,7 +277,7 @@ functions of `scripts/test-suite.mjs`; no test file run).
 |---|---|---|
 | A sibling change edits `scripts/test-map.json` before the gate | HIGH × LOW | 2.10 merges `origin/main` right before the gate; a merge that touches the map redoes H-10's map figures, edits this plan and `proposal.md` in the same commit, and runs 1.7 again |
 | A base merge adds a reader of the skill or a spec | MEDIUM × LOW | T-2 and T-5 read the tree; a red one after the merge is fixed by a key entry, in the same commit as the plan edit |
-| The reader rule misses a read form (a helper that takes a path built elsewhere) | MEDIUM × LOW | the floor rule lets the key list more; the 8 kept entries cover the two helpers the rule does not see; the retro may propose a wider rule |
+| The reader rule misses a read form (a helper that takes a path built elsewhere) | MEDIUM × LOW | the floor rule lets the key list more; the 8 kept entries cover the helper the rule does not see; the retro may propose a wider rule |
 | The evidence gate is slow (54 files, 32 slow) or flakes under load | MEDIUM × MEDIUM | the slot, the load bound and the lock check; a lone failure under load is run again alone before it counts |
 | The `nested run root:` line on this Mac reads as a failure | LOW × LOW | the preamble says it is expected; H-5 states why |
 
@@ -301,7 +304,7 @@ lets it write `proof/` (H-8). Dependencies: `specs-strict-validation`, `plan-sho
 | AC-3 | no behaviour of `scripts/test-suite.mjs` changes | `git diff --exit-code origin/main -- scripts/test-suite.mjs` exits 0, in `proof/scope.txt` |
 | AC-4 | the key lists `guard.test.mjs` | T-5; the 1.6 key check |
 | AC-4 | a reader the key leaves out fails the test | T-4 (the rows); `proof/red-phase1.txt` (T-5 red on the base map, naming the 12); mutation M4, `proof/mutation-m4.txt` |
-| AC-4 | each read form (full path, relative path, parts, helper call) | T-4 (asserts each form, and the near names); T-5 (asserts one real reader per form) |
+| AC-4 | each read form (full path, relative path, parts, helper call, `shipSkill(`) | T-4 (asserts each form, and the near names); T-5 (asserts one real reader per form) |
 | AC-5 | the `CONTRIBUTING.md` sentence | T-5 of `test-suite.test.mjs`, extended; `proof/red-phase2.txt`, `proof/green-phase2.txt` |
 | AC-5 | the short folder the planner names | T1 of `plan-short-tmpdir`, extended (the macOS parts); `proof/red-phase2.txt` |
 | AC-5 | true on macOS | `proof/macos-bytes.txt` (2.7, the real paths and bytes on this Mac) |

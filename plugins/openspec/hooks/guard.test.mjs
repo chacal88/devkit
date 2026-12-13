@@ -1957,10 +1957,26 @@ test('specs-strict-map-every-spec AC-9 the verify row gives the evidence writer 
     'through the Bash tool: one heredoc whose delimiter is quoted',
     '<worktree>/openspec/changes/<id>/evidence.md',
     "<<'DEVKIT_EVIDENCE_EOF'",
+    "cat > <worktree>/openspec/changes/<id>/evidence.md <<'DEVKIT_EVIDENCE_EOF'",
+    'DEVKIT_EVIDENCE_EOF alone on its line',
     'never write it to another folder',
   ];
   for (const part of parts) assert.ok(row.includes(part), `the verify row holds ${part}`);
   assert.ok(row.indexOf('no PR comment') !== -1 && row.indexOf('no PR comment') < row.indexOf(parts[0]), 'the route comes after no PR comment');
+});
+
+// Invariant: a plan names its edits by something a merge of the base does not move. Layer: the text of the tasks rules of
+// openspec/config.yaml. Suite: guard.
+test('specs-strict-map-every-spec AC-8 the tasks rules of openspec/config.yaml say a plan names an edit by file#function, a message key or a test name, never by a line number', () => {
+  const config = readFileSync(join(here, '..', '..', '..', 'openspec', 'config.yaml'), 'utf8');
+  const rules = /\n  tasks:\n((?: {4}.*\n)+)/.exec(config)?.[1] ?? '';
+  const parts = [
+    'A task names each edit by `file#function`, a message key or a test name',
+    'never by a line number',
+    'a merge of the base shifts line numbers',
+    'correcting them moves the plan digest',
+  ];
+  for (const part of parts) assert.ok(rules.includes(part), `the tasks rules hold ${part}`);
 });
 
 test('stage-roles gates: the devkit skill names the mock-up among the owner\'s gates and the accept-decisions step', () => {
