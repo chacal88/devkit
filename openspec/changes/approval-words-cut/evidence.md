@@ -2,6 +2,14 @@
 
 ## Verification
 
+### Gates
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| 5.4 | `node scripts/test-suite.mjs --own-files` | pass: selective own-files run on the fake git, not a whole-suite pass (`env TMPDIR=/var/tmp/aw`, `--concurrency=3`); `suite: 88 files, 5601 tests, 5597 pass, 0 fail, 1884.1s, concurrency 3`, exit 0; the 88 `selected` lines (`specs-strict.test.mjs` among them, by the change's own `openspec/changes/` paths) are in `proof/gate-evidence.txt` |
+
+The run also printed the `nested run root:` warning, as `TMPDIR` takes more than 11 bytes; no test failed.
+
 ### Runs
 
 | Task | Command | Result |
@@ -33,3 +41,10 @@
 | 4.5 | `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs` | pass: green (`env TMPDIR=/var/tmp/aw`, `--concurrency=3`); `suite: 1 files, 65 tests, 65 pass, 0 fail, 140.8s, concurrency 3`; `proof/4.5-record.txt` |
 
 One row beyond the plan, R-url-root (a root after a `file://` host stays as it is), was added to the `sharedLine` helper test: the plan's mutation M5 passed without it.
+| 5.1 | `git diff --name-only origin/main` | pass: after the merge of origin/main it lists the planned files and this change's folder only; `proof/5.1-scope.txt` |
+| 5.2 | `python3 scripts/check.py` | pass: exit 0 |
+| 5.2 | `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | pass: exit 0 |
+| 5.2 | `python3 scripts/gen-catalog.py --check` | pass: exit 0 |
+| 5.2 | `openspec validate approval-words-cut --type change --strict` | pass: exit 0 |
+| 5.3 | `git merge-base --is-ancestor origin/main HEAD` | pass: exit 0 after a fresh fetch; origin/main (train 137) merged with no conflict and no moved anchor |
+The added row is in `plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, test `change-loop compozy run-gate proof: sharedLine makes a path under a root form relative, writes the root alone as a dot, and drops a line naming a machine folder`.
