@@ -1,5 +1,5 @@
 Verdict: approved
-Commit: 230a7b7e0078c61eaebe97e96b34e0f85bf0303f
+Commit: bd7bf9e5f044574af98b5fb66b227349d617f1d8
 
 ## Spec review — panel-null-stages-sentence
 
@@ -8,9 +8,9 @@ Commit: 230a7b7e0078c61eaebe97e96b34e0f85bf0303f
 - [nit] plugins/openspec/hooks/project-loop.mjs:575 — Requirement 'The slice archive is refused while the stage check cannot read the slice's stages' is met, but both reused replies tell the person to finish a slice with /ship-change (disclosed as Known limit in proposal.md and left to the retro).
 - [nit] openspec/changes/panel-null-stages-sentence/proposal.md:62 — AC-3 (check_local_identity) has no spec delta; the stated reason that no spec covers scripts/check.py is partly inaccurate, since openspec/specs/change-stages/spec.md (from line 772) also states check.py rules besides openspec-cli's one.
 - [nit] openspec/changes/panel-null-stages-sentence/proof/mutations.txt — Tasks 1.4 and 2.8 are ticked and ask for a sha256 comparison after the mutation restore, which the proof file does not hold (evidence.md says so; the committed lines are the unmutated ones).
-- [nit] openspec/changes/panel-null-stages-sentence/specs/devkit-panel/spec.md:34 — Requirement 'The change panel shows the change and its stages': only 'An archived change' now requires a named worktree; the WHENs of the other cause scenarios, 'A change whose stages cannot be read' above all, do not, while a root-less state draws the no-worktree line ('has no worktree on this clone'), which canonical devkit-panel spec.md line 288 already gives precedence.
+- [nit] openspec/changes/panel-null-stages-sentence/specs/devkit-panel/spec.md:34 — Requirement 'The change panel shows the change and its stages': only 'An archived change' requires a named worktree; the WHENs of the other cause scenarios, 'A change whose stages cannot be read' above all, do not, while a root-less state draws the no-worktree line, which canonical devkit-panel spec.md line 288 already gives precedence.
 
-Round 2 of 2, range `73a54384..HEAD`: the narrowed archived scenario (`ce8d9fc8`), two new tests and one more case in `check-local-identity.test.mjs` (`9fb6f1ba`), and the review and evidence records. No product code changed since round 1.
+Re-check after the merge of the base (`4475a3af`, origin/main `31b0f12a`), range `230a7b7e..HEAD`. The change's own product and test files are as at the previous round except `scripts/check.py`, where the base's widened `HOME_SLUG` now sits above this change's `EXAMPLE_DOMAIN`: two separate definitions, no condition joined, and `check_local_identity` and its call in `main()` are unchanged, so AC-3 is still covered. The base's other changes (five test files, `docs/openspec-flow.md`, `openspec/specs/roadmap-coordination/spec.md`, a roadmap line and a train record) touch no requirement this change delivers; the canonical devkit-panel, project-definition and change-state specs did not change in the range. No new finding.
 
 In-scope specs: openspec/changes/panel-null-stages-sentence/specs/devkit-panel/spec.md, openspec/changes/panel-null-stages-sentence/specs/project-definition/spec.md, openspec/specs/devkit-panel/spec.md, openspec/specs/project-definition/spec.md; cross-read: openspec/specs/change-state/spec.md (stages), openspec/specs/openspec-cli/spec.md and openspec/specs/change-stages/spec.md (check.py rules).
 
@@ -26,7 +26,7 @@ In-scope specs: openspec/changes/panel-null-stages-sentence/specs/devkit-panel/s
 | AC-3 of requirements.md (no spec requirement) | covered |
 
 ### Scope
-No scope creep found: the changes since round 1 add no behaviour, screen element, field or rule. The two new tests and the extra case pin what the approved plan's check.py rule already states (a linked worktree is a git checkout, only the local config is read, a trailing '>' is stripped). The narrowed scenario matches the code (`unreadLine` runs before `noStagesLine` on both screens), and the plan was approved again (approval.md). ADR resolutions presupposed: none open.
+No scope creep: the merge added no behaviour, screen element, field or rule of this change. No open decision is at play, and nothing contradicts ADR 0017, 0034 or 0042.
 
 This review ran no test; test results are those of evidence.md and proof/.
 
