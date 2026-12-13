@@ -1,0 +1,32 @@
+# Review round 1 fixes: extracted lines of the runs (env TMPDIR=/var/tmp/aw)
+
+## 3.7 red, before renamedPairs: node --test plugins/openspec/hooks/specs-strict.test.mjs
+✖ delta-strict-canonical-length AC-5 a requirement renamed and modified past the strict length limit fails once applied, though the change's own strict validation passes
+✖ delta-strict-canonical-length AC-5 renamedPairs reads a TO only with a FROM before it in the RENAMED section, outside fences
+ℹ pass 6
+ℹ fail 2
+
+## 3.7 mutation M11 (the loop over renamedPairs reads no pair), undone after
+✖ delta-strict-canonical-length AC-5 a requirement renamed and modified past the strict length limit fails once applied, though the change's own strict validation passes
+ℹ pass 7
+ℹ fail 1
+
+## 3.7 mutation M12 (the openspec/changes/ key renamed), undone after: node --test --test-name-pattern="delta-strict-canonical-length AC-5 the repository" plugins/openspec/hooks/test-suite.test.mjs
+✖ delta-strict-canonical-length AC-5 the repository's map selects specs-strict for a file of any change folder
+ℹ pass 0
+ℹ fail 1
+
+## 1.6 mutation M9 (the length counted in code points), undone after
+✖ approval-words-cut AC-1 AC-2 record-approval: the length is counted after white space is collapsed and trimmed
+AssertionError: 101 characters of two UTF-16 units each are 202 units
+ℹ pass 0
+ℹ fail 1
+
+## 2.7 mutation M10 (only APPROVED counts as not rejecting), undone after
+✖ review-round-limit-record AC-4 nextStep: at the round limit a rejected review gone stale after a fix is still the deadlock, naming that reviewer
+AssertionError: a stale declined review is no rejection
+ℹ pass 0
+ℹ fail 1
+
+## 1.6, 2.7, 3.7 green, every mutation undone
+suite: 4 files, 307 tests, 307 pass, 0 fail, 140.7s, concurrency 3

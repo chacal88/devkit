@@ -12,7 +12,7 @@
     "agents/adr-reviewer/AGENT.md": "sha256:5836e1a8b424f517da6c6324f5f2728b24fe5ac86db1b7e86b67758ddc6b9067",
     "agents/architecture-reviewer/AGENT.md": "sha256:ce025b4d12c731de1fcc63bedb18181548280f768030b0992104989336627970",
     "agents/change-coordinator/AGENT.md": "sha256:654601fb5fc33dfcb210ff44bb338ada1c29a8ff4016e6de778700d2708568c5",
-    "agents/change-planner/AGENT.md": "sha256:945bfe2f05b23aa4c778f8ea14f1f274dcdcb4073d218b28eef43258c89597b2",
+    "agents/change-planner/AGENT.md": "sha256:b2847f49b0b5231a6da11f5090ff7575fb91d927bf9e2b5b8b9d746d3f07fe6a",
     "agents/code-quality-reviewer/AGENT.md": "sha256:883c3fe0cca20bd05feabe01479c4b4d4362284e910508f172568f855b40d383",
     "agents/codebase-researcher/AGENT.md": "sha256:b01fcb0b696bbea9c00093edfd1983b40e6f269ea1fa7ba9f9fc71756ffbf89c",
     "agents/commit-and-pr/AGENT.md": "sha256:a2cc4fa68379764be23d3a32c6b85c0b8fc27856e9840ba2a06b584f1ddd3e6a",
@@ -31,7 +31,7 @@
     "agents/test-runner/AGENT.md": "sha256:77762f5d89dccf8b6dc949d3c469d2072029c5ad641ebda476aecb9a7f121988",
     "bin/devkit-kit": "sha256:2aa87aad7838acd087555f91b595e77402b1ffdcd29c69c9bb85224b4e510cb2",
     "config.toml": "sha256:de248695964f249ac1dd65562a8938380f58417e9c9c02c1679f0845d65a0ae7",
-    "loops/devkit-change/loop.yaml": "sha256:324881eeae2d6083049c00c7922a53e8a4f3ad6dde6408e1cc27c31e0a97fdb2",
+    "loops/devkit-change/loop.yaml": "sha256:4bf2bd210c56e90051250cff8a656a9c4b44a9ac9be395155a83180f8dffa6a3",
     "loops/devkit-review/loop.yaml": "sha256:d0f569e4fa32133133e638be440dd6163b8cdb30eefda0d517d67b9edb2ee6ed",
     "loops/devkit-roadmap/loop.yaml": "sha256:d00fdb5002cf410ae55cce09d45130a7451b9226ecc02b2af1cf182937d15d96",
     "loops/devkit-train/loop.yaml": "sha256:82171a408108fcd68ee24b0795ca85507c0b679a4631a42800b63229dc7f81b8"

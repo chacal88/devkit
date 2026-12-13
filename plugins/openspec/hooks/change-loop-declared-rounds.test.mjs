@@ -91,6 +91,41 @@ test('coordinator-loop-fixes AC-7 T40 away from a deadlock, and a second call ri
   assert.equal(readFileSync(recordOf(wt), 'utf8'), before);
 });
 
+// `deadlocked()` with a product fix committed on top, so the round-2 rejection has gone stale.
+function fixedPastDeadlock() {
+  const d = deadlocked();
+  put(d.wt, { 'src/fix.ts': 'fixed\n' });
+  commitAll(d.wt, 'fix');
+  return d;
+}
+
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded. Layer:
+// the loop CLI on a delivered change in a worktree. Suite: change-loop-declared-rounds.
+test('review-round-limit-record AC-4 after a fix committed past the round-2 failure the loop waits at the deadlock, and declare review-round records round 3 with the owner\'s words', () => {
+  const { t, wt, env } = fixedPastDeadlock();
+  const stuck = parsed(loopNext(t.main, [], env)).action;
+  assert.equal(CL.deadlockScope(stuck), 'review', JSON.stringify(stuck));
+  assert.notEqual(stuck.step, 'review', 'no review is handed');
+  const r = declare(t.main, env, 'review-round', [`words=${WORDS}`]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const { action } = parsed(r);
+  assert.deepEqual(action.declared, { key: 'review-round', reply: CL.render('en', 'review-round-authorized', { id: 'feat', round: 3 }) });
+  const last = stepsOf(wt).at(-1);
+  assert.deepEqual([last.key, last.scope, last.round, last.words], ['review-round', 'review', 3, WORDS]);
+  assert.ok(!(action.step === 'review' && action.detail?.round === 1), `no round 1 is handed: ${JSON.stringify(action)}`);
+});
+
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded. Layer:
+// the loop CLI on a delivered change in a worktree. Suite: change-loop-declared-rounds.
+test('review-round-limit-record AC-4 after that fix declare review-round without the owner\'s words records nothing and the deadlock stays', () => {
+  const { t, wt, env } = fixedPastDeadlock();
+  const before = existsSync(recordOf(wt)) ? readFileSync(recordOf(wt), 'utf8') : null;
+  const r = declare(t.main, env, 'review-round');
+  assert.equal(r.code, 3, r.stdout);
+  assert.equal(existsSync(recordOf(wt)) ? readFileSync(recordOf(wt), 'utf8') : null, before);
+  assert.equal(CL.deadlockScope(parsed(loopNext(t.main, [], env)).action), 'review');
+});
+
 // The owner's words reach the record through standard input, so no character of them reaches the shell (review round 1,
 // code-quality F1; the `--stdin` of reply, jira-entry-followups D-5). `--param words` stays for a caller with no shell between.
 const SHELL_WORDS = 'yes, one more: `touch y` and $(touch x), the owner\'s "last" round';

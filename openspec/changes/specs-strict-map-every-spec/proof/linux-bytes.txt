@@ -1,0 +1,9 @@
+HEAD: 7bb82122f393eb771612dfab630ffc0c99235692
+
+$ docker run --rm --network none --entrypoint sh <a local Linux image> -c 'uname -s; mkdir -p /var/tmp/d /var/tmp/ds; for p in /tmp /var/tmp /var/tmp/d /var/tmp/ds; do r=$(readlink -f "$p"); echo "$p $r ${#r}"; done'
+Linux
+/tmp /tmp 4
+/var/tmp /var/tmp 8
+/var/tmp/d /var/tmp/d 10
+/var/tmp/ds /var/tmp/ds 11
+exit 0
