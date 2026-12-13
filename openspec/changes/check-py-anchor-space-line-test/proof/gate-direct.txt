@@ -1,0 +1,18 @@
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --own-files --direct --concurrency=3 at 9394b02bc268406e7e4ba74414b49c24f8e717ba
+tier: direct (the phase gates; the full --own-files runs at the evidence gate)
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/check-home-path.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/removed-reader-prose.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/removed-reader-prose.test.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/specs/roadmap-coordination/spec.md
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
+suite: 14 files, 1165 tests, 1165 pass, 0 fail, 136.7s, concurrency 3
+# exit 0
