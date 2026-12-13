@@ -68,17 +68,17 @@ test('conductor AC-4 run file: emptyRun carries the conductor fields and readRun
     ended: { why: 'done', at: minutes(1), task: 't' },
     queue: ['a', 7, 'b', null],
     claims: { a: LIVE, b: { session: 3 }, '../c': LIVE, d: 'x' },
-    holds: { a: hold('github', { recheckAt: minutes(10) }), b: { kind: 'nonsense' }, c: 'x', '..': hold('load') },
+    holds: { a: hold('github', { recheckAt: minutes(10) }), b: { kind: 'nonsense' }, c: 'x', '..': hold('load'), e: hold('elsewhere') },
     ownerWaits: { a: { gate: 'grill' }, '@train': { gate: 'merge' }, '@run': { gate: 'task-left' }, '@other': { gate: 'merge' }, b: { gate: 4 } },
     train: { claim: LIVE, hold: { kind: 'github', at: minutes(0), recheckAt: minutes(10) } },
   });
   const r = readRun(join(dir, 'run.json'));
   assert.deepEqual(r.task, { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: minutes(0) });
-  assert.deepEqual(r.ended, { why: 'done', at: minutes(1) }, 'an old end keeps no task');
+  assert.deepEqual(r.ended, { why: 'done', at: minutes(1), task: null }, 'an old end keeps no task of its own');
   assert.deepEqual(r.queue, ['a', 'b']);
   assert.deepEqual(Object.keys(r.claims), ['a']);
   assert.deepEqual(r.claims.a, LIVE);
-  assert.deepEqual(Object.keys(r.holds), ['a']);
+  assert.deepEqual(Object.keys(r.holds), ['a'], 'a hold of the old kind `elsewhere` is dropped with the other unknown ones');
   assert.deepEqual(r.holds.a, hold('github', { recheckAt: minutes(10) }));
   assert.deepEqual(Object.keys(r.ownerWaits).sort(), ['@train', 'a'], 'an old `@run` line is dropped');
   assert.equal(r.train.claim.session, 's1');
@@ -229,7 +229,7 @@ test('conductor AC-9 stop: with no live claim the end is recorded at once, the l
   const r = doRun(root, 'stop');
   assert.equal(r.code, 0, r.stdout);
   const written = rawRun(root);
-  assert.deepEqual([written.task, written.stopping, written.ended.why, written.ended.task, written.ownerWaits['@run']], [null, false, 'stopped', undefined, undefined]);
+  assert.deepEqual([written.task, written.stopping, written.ended.why, written.ended.task, written.ownerWaits['@run']], [null, false, 'stopped', null, undefined]);
   const end = jsonOf(r.stdout).end;
   assert.equal(end.why, 'stopped');
   assert.equal(end.reply, [render('en', 'roadmap-ended-stopped'), render('en', 'roadmap-task-left', { task: LEFT })].join('\n'));

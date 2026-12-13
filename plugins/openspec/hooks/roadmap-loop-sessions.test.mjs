@@ -75,9 +75,9 @@ test('sessions T-1 run file: emptyRun holds items, orders and wakes empty; readR
   assert.deepEqual(r.orders.b, { at: minutes(-3), session: 'local_b', claimedAt: minutes(-2) });
   assert.deepEqual(r.orders.a.claimedAt, null);
   assert.deepEqual(Object.keys(r.wakes), ['a'], 'wakes: whole entries only');
-  assert.deepEqual(r.ended, { why: 'done', at: minutes(1) }, 'the end an earlier version wrote is kept, without its task');
+  assert.deepEqual(r.ended, { why: 'done', at: minutes(1), task: null }, 'the end an earlier version wrote is kept, its task null');
   putRun(root, { ended: { why: 'done', at: minutes(1), task: 4 } });
-  assert.deepEqual(fileOf(root).ended, { why: 'done', at: minutes(1) }, 'whatever the task holds');
+  assert.deepEqual(fileOf(root).ended, { why: 'done', at: minutes(1), task: null }, 'whatever the task holds');
   for (const text of ['', 'not json', '[1]', 'null']) {
     putRun(root, text);
     assert.deepEqual(readRun(runFilePath(root)), emptyRun(), JSON.stringify(text));
@@ -110,7 +110,7 @@ test('sessions T-2 isConducted: a run typed again after its end, its queued item
 test('sessions T-2 endRun: a conducted run ends with its end and stopping cleared and no @run line; one that is not conducted is left as it is', () => {
   const items = { ...emptyRun(), items: { a: ITEM() }, stopping: true };
   endRun(items, 'done', minutes(2));
-  assert.deepEqual(items.ended, { why: 'done', at: minutes(2) });
+  assert.deepEqual(items.ended, { why: 'done', at: minutes(2), task: null });
   assert.equal(items.stopping, false);
   assert.deepEqual(items.ownerWaits, {}, 'no @run line');
   assert.deepEqual(Object.keys(items.items), ['a'], 'the items stay');
@@ -851,6 +851,23 @@ test('sessions T-20 conduct: a boarded change while another session holds a live
   assert.equal(JSON.stringify(fileOf(root).train), trainBefore);
 });
 
+// Invariant: a delegated hold is handed by `conduct` once, again only after a `conduct` that took the train's claim, and the item's claim drops it. Layer: `conductCmd`, `itemTurnCmd`.
+// Suite: this file.
+test('tick-leftover-code-removal delegated: conduct hands a delegated hold once, again after it claims the train, and item-turn claims the change and drops the hold', () => {
+  const delegated = hold('delegated', { params: { gate: 'plan', quote: 'ok', line: 'k', who: 'owner' } });
+  const root = itemsRoot(['a', 'b'], { holds: { a: delegated }, orders: { a: ORDER() } });
+  const handed = () => conducted(conduct(root, { session: 'RUN1' })).actions.filter((a) => a.kind === 'record-delegated').map((a) => a.change);
+  assert.deepEqual(handed(), ['a'], 'unrecorded: handed');
+  assert.deepEqual(handed(), [], 'not handed again');
+  const standing = JSON.parse(rawOf(root));
+  putRun(root, { ...standing, holds: { ...standing.holds, b: hold('boarded') } });
+  const claiming = conducted(conduct(root, { session: 'RUN1' }));
+  assert.deepEqual(claiming.actions.map((a) => a.kind).filter((k) => k === 'train' || k === 'record-delegated'), ['train'], 'this call takes the train claim');
+  assert.deepEqual(handed(), ['a'], 'handed again after the train claim');
+  assert.equal(turnOf(itemTurn(root, 'a')).claim?.change, 'a');
+  assert.deepEqual([fileOf(root).holds.a, fileOf(root).claims.a.session], [undefined, 'local_a']);
+});
+
 test('sessions T-20 conduct: with no boarded change there is no train action', () => {
   assert.deepEqual(conducted(conduct(itemsRoot(['a']))).actions.map((a) => a.kind), ['order']);
 });
@@ -874,7 +891,7 @@ test('sessions T-22 conduct: every item archived ends the run done with no task,
   const r = conducted(conduct(root));
   assert.deepEqual(r.end, { why: 'done', reply: render('en', 'roadmap-ended-done') });
   const run = fileOf(root);
-  assert.deepEqual([run.ended.why, run.ended.task, run.ownerWaits['@run']], ['done', undefined, undefined]);
+  assert.deepEqual([run.ended.why, run.ended.task, run.ownerWaits['@run']], ['done', null, undefined]);
   assert.equal(isConducted(run), false);
   assert.deepEqual(r.actions, []);
 });
@@ -895,7 +912,7 @@ test('sessions T-22 run stop: an items run with no live claim ends stopped with 
   assert.equal(r.code, 0, r.stdout);
   const out = jsonOf(r.stdout);
   assert.deepEqual([out.end.why, out.end.reply], ['stopped', render('en', 'roadmap-ended-stopped')]);
-  assert.deepEqual([fileOf(root).ended.why, fileOf(root).ended.task], ['stopped', undefined]);
+  assert.deepEqual([fileOf(root).ended.why, fileOf(root).ended.task], ['stopped', null]);
   const again = doRun(root, 'stop');
   assert.equal(again.code, 0, again.stdout);
   assert.equal(fileOf(root).stopping, true, 'an ended items run is stopped the legacy way: stopping is set');
@@ -1482,6 +1499,18 @@ const holdingTrain = (claim = mineClaim(), trainHold = null) => {
 };
 const stoppingStop = (root, extra = quietInput) => stopOf(root, stoppingRun, { extra });
 const decided = (r) => [r.d.decision, r.d.why];
+
+// tick-leftover-code-removal (AC-2). Invariant: a run file that records only a task holds no session's stop: a session with no claim is decided as with no run file. Layer:
+// `roadmapStopDecision`. Suite: this file.
+test('tick-leftover-code-removal stop: a run file that records only a task decides the stop of a session with no claim as a run file that records nothing does', () => {
+  const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
+  for (const [who, transcript] of [['the typed session', lkRun(2)], ["an item's session", itemRun()]]) {
+    putRun(root, emptyRun());
+    const bare = stopOf(root, transcript, { extra: quietInput }).d;
+    putRun(root, { ...emptyRun(), task: TASK });
+    assert.deepEqual(stopOf(root, transcript, { extra: quietInput }).d, bare, who);
+  }
+});
 
 // Invariant: the stop of a stopping run's typed session is allowed at once (RS1) and releases the train claim it holds, so no claim stays behind. Layer: `roadmapStopDecision`. Suite: this file.
 test('sessions T-42 stop-with-train-claim AC-1: the typed session of a stopping items run that holds the live train claim with no train hold is allowed at once and releases the claim', () => {
@@ -2241,9 +2270,9 @@ test('tick-leftover-code-removal T4 skill: --machines goes only to run, next, st
   assert.doesNotMatch(drive, /--machines|<machines>/);
 });
 
-// tick-leftover-code-removal T5 (AC-2). Invariant: `run stop` clears the task an earlier version left in its run file, names it once, and writes no `@run` line and no `ended.task`: on a run file
+// tick-leftover-code-removal T5 (AC-2). Invariant: `run stop` clears the task an earlier version left in its run file, names it once, and writes no `@run` line and no task id in the end: on a run file
 // that records only a task, and on one that records item sessions beside it, whose run it ends. Layer: `roadmap-loop.mjs#runCmd`. Suite: this file.
-test('tick-leftover-code-removal T5 run stop clears a leftover task and names it once, with no @run line and no ended.task', () => {
+test('tick-leftover-code-removal T5 run stop clears a leftover task and names it once, with no @run line and no task in the end', () => {
   const task = { id: 't-1', cron: '*/5 * * * *', at: minutes(-60) };
   const named = render('en', 'roadmap-task-left', { task: 't-1' });
   for (const [what, items] of [['a task alone', {}], ['a task beside items', { a: ITEM() }]]) {
@@ -2256,8 +2285,9 @@ test('tick-leftover-code-removal T5 run stop clears a leftover task and names it
     const written = JSON.parse(rawOf(root));
     assert.equal(written.task, null, what);
     assert.equal(written.ownerWaits['@run'], undefined, `${what}: no @run line`);
-    assert.equal(written.ended?.task, undefined, `${what}: no ended.task`);
-    if (what === 'a task beside items') assert.equal(written.ended.why, 'stopped', what);
+    // A task alone is no conducted run, so no end is written and `stopping` stays set; beside items the run ends.
+    const expected = what === 'a task alone' ? [true, null] : [false, { why: 'stopped', at: written.ended?.at, task: null }];
+    assert.deepEqual([written.stopping, written.ended], expected, what);
   }
 });
 
@@ -2268,9 +2298,9 @@ test('tick-leftover-code-removal T8 no skill, agent or document of the packs tel
   const ARCHIVE_TICK = /(?:`openspec archive`(?:,| and)|the archive,|the retro,) the roadmap tick\b/g;
   const markdown = (dir) => readdirSync(join(REPO, dir), { recursive: true }).filter((f) => f.endsWith('.md')).map((f) => join(dir, f));
   const files = [...['skills', 'agents'].flatMap((folder) => ['openspec', 'core'].flatMap((pack) => markdown(join('plugins', pack, folder)))),
-    'plugins/openspec/README.md', 'docs/openspec-flow.md', 'docs/roles.md'];
+    'plugins/openspec/README.md', 'docs/openspec-flow.md', 'docs/roles.md', 'docs/coordination-design.md', 'docs/catalog.md'];
   assert.ok(files.includes(join('plugins', 'openspec', 'skills', 'devkit', 'SKILL.md')) && files.includes(join('plugins', 'core', 'agents', 'commit-and-pr.md')), 'the scan finds the skills and the agents');
-  const hits = files.flatMap((file) => docOf(file).split('\n').flatMap((line, i) => (TICK.test(line.replace(ARCHIVE_TICK, '')) ? [`${file}:${i + 1}`] : [])));
+  const hits = files.flatMap((file) => docOf(file).split('\n').flatMap((line, i) => (TICK.test(line.replace(ARCHIVE_TICK, '')) || (file.endsWith('SKILL.md') && line.includes("the note's")) ? [`${file}:${i + 1}`] : [])));
   assert.deepEqual(hits, []);
 });
 

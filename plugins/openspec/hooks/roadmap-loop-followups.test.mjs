@@ -375,7 +375,7 @@ test('followups F-1 run: the arguments as typed start the run on the first call'
   const stopped = doRun(run, 'ROADMAP stop');
   assert.equal(stopped.stdout.split('\n')[0], 'devkit-roadmap: stop');
   // roadmap-run-preopens-sessions: the run holds item sessions, so it is conducted and a stop with no live claim ends it at once (D-1, D-11).
-  assert.deepEqual([stateOf(run).stopping, stateOf(run).ended.why, stateOf(run).ended.task], [false, 'stopped', undefined]);
+  assert.deepEqual([stateOf(run).stopping, stateOf(run).ended.why, stateOf(run).ended.task], [false, 'stopped', null]);
   // The parser itself.
   assert.deepEqual(loopModule.parseRunInput('roadmap 2'), { kind: 'places', places: 2 });
   assert.deepEqual(loopModule.parseRunInput('roadmap'), { kind: 'places', places: 1 });

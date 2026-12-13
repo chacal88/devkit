@@ -3098,6 +3098,17 @@ test('tick-leftover-code-removal T6 a task alone makes no conducted run, a task 
   ]);
 });
 
+// tick-leftover-code-removal (AC-2). Invariant: an end is whole on `why` and `at` alone: one with no `task`, and one an earlier version wrote with its task id, both end the run. Layer:
+// `guard.mjs#conductedOf`, `run-file.mjs#isConducted`. Suite: guard.
+test('tick-leftover-code-removal an end with no task, or with a string task, ends the run: conductedOf and isConducted', () => {
+  const items = { a: { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null } };
+  const ended = { why: 'done', at: '2026-12-06T11:00:00.000Z' };
+  agreeOnRunFiles([
+    ['an end with no task', { items, ended }, false],
+    ['an end with a string task', { items, ended: { ...ended, task: 'devkit-roadmap-tick-x-1' } }, false],
+  ]);
+});
+
 // roadmap-run-preopens-sessions T-36. Invariant: the guard's file-only predicate and the loop's `isConducted` agree on the same run files. Layer: `conductedOf`, `isConducted`. Suite: guard.
 test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a task, items with and without an end, neither and a broken file', () => {
   const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };

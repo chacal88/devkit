@@ -2016,7 +2016,7 @@ function retroProposals(root, input, change) {
   return !texts.some((t) => /^\s*-\s*Answer:/m.test(t) || /result\s*=\s*passed/i.test(t));
 }
 
-// The change and gate a gate the owner answers belongs to, of a `file` an item's session may not write: approval.md, retro.md and an answer file.
+// The change and gate of a `file` the owner answers and an item's session may not write: approval.md, retro.md or an answer file.
 function delegatedOf(root, file) {
   const parts = relative(root, resolve(root, file)).split(sep);
   if (parts[0] !== 'openspec' || parts[1] !== 'changes') return null;

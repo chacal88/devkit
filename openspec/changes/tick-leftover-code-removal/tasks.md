@@ -103,7 +103,7 @@ again.
 - **H-8 run-file.mjs.** Phase 2: `readyIds` and `tickReady` go (both exported); `'elsewhere'` leaves `HOLD_KINDS`
   (an old file's `elsewhere` hold is dropped when read) and `holdReady`'s case. Phase 3: `isConducted` is
   `Object.keys(run.items ?? {}).length > 0 && (run.ended ?? null) === null`. `endRun(run, why, now)` writes
-  `ended { why, at }` and `stopping: false` for a conducted run and returns nothing. `readConductor` keeps an end whose
+  `ended { why, at, task: null }` and `stopping: false` for a conducted run and returns nothing (review round 1: a session on the previous plugin keeps an end only when `ended.task` is a string or null). `readConductor` keeps an end whose
   `task` is any value, without copying it, and keeps no `@run` owner line. The comment of `itemSessionOf` follows.
 - **H-9 change-loop.mjs messages, both languages.** Deleted: `roadmap-no-run`, `roadmap-no-task`,
   `roadmap-task-id-unread`, `roadmap-no-scheduler`, `roadmap-task-installed`, `running.next-tick`. `gate.task-left` stays (every gate id keeps its phrase, T9).
@@ -358,7 +358,7 @@ Line numbers are those of the plan base; the test name identifies each.
 |---|---|---|
 | 89 | sessions T-1 OUTLIVES: items, orders and wakes outlive the session that typed the run | kept (`task` stays in OUTLIVES) |
 | 94 | sessions T-2 isConducted: a task, or items with no end, is conducted; neither, or items whose end is set, is not | edited: a task alone is not conducted; a task beside items is |
-| 111 | sessions T-2 endRun: an items run ends with task null and no @run line; a task run ends as before; a run that is neither is left as it is | edited: `endRun` returns nothing, writes `ended {why, at}` and no `@run` line, for every run |
+| 111 | sessions T-2 endRun: an items run ends with task null and no @run line; a task run ends as before; a run that is neither is left as it is | edited: `endRun` returns nothing, writes `ended {why, at, task: null}` and no `@run` line, for every run |
 | 132 | sessions T-2 localFacts boarded: an items run with a boarded hold counts; the same run ended, a file with neither task nor items, and a task run are j | edited: the task run case is not conducted and not counted |
 | 254 | sessions T-6 run: an item placed on another machine, and one origin shows another machine claims, get no action and one elsewhere line each | kept (`run`'s elsewhere line, not the hold) |
 | 277 | sessions T-7 run: a task its own run file recorded is cleared and named once; another run file’s task is left; tick is no roadmap name | edited: the pinning test of the surviving field (H-2); its `isRoadmapName('tick')` assertion becomes `true` and its name ends "tick is a roadmap name" |

@@ -16,3 +16,20 @@ before and after. The other MODIFIED requirements change scenarios only.
 
 The scenarios of `change-state` "Each entry carries the time its state began" and `roadmap-coordination` "The board
 places each open change by its state" now say "item sessions and no end" where they said "records its task".
+
+## Added by review round 1
+
+| Requirement | Condition before | Condition after | Seen by | Pinned by |
+|---|---|---|---|---|
+| `coordination-locks`: The roadmap coordinator does not stop while a run's work is ready | no scheduled task, no item session and no end | no item session and no end | `Stop` hook | the round's new task-only stop test |
+| `coordination-locks`: In a typed roadmap run a hand-off names an open change | no task, and either no item session or the run's end | no item session, or the run's end | `PreToolUse` hook on `Agent` | `conductedOf`/`isConducted` tests, `guard.test.mjs` roadmap hand-off cases |
+| `roadmap-coordination`: The number can change during a run | under way: its task exists, or item sessions and no end | item sessions and no end | the typed command | `sessions T-2 isConducted` |
+| `roadmap-coordination`: Stopping a run orders nothing new | a run with an earlier task records its end | a task-only file records no end | the typed stop | `sessions T-5` |
+| `roadmap-coordination`: The end of a run cleans up after itself | the watch first shows the delete-the-task line | no such line | `owner-watch` | `conductor AC-9 stop` |
+| `roadmap-coordination`: delivery decisions judged from a fetched base | `run`, `next`, `tick`, `helper-next`, `wait` | the same without `tick` | the loop | `sessions T-1` (no `tick` verb) |
+| `roadmap-conductor`: A tick's session hands each stage one level below it | the review round as a Workflow | the review round with the Agent tool | the skill's drive part | skill text tests |
+
+`roadmap-conductor` "A delegated gate is recorded with the quoted standing answer" is removed and
+`"... recorded by the run's session ..."` added: here one `SHALL` leaves, "its item SHALL never be claimed", which
+the code of a run of item sessions never did. `roadmap-coordination` "readers never fetch" is replaced to drop the
+prompt hook. Every other requirement of these tables keeps its `SHALL` count.

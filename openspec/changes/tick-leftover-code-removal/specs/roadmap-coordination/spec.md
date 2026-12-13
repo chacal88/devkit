@@ -3,6 +3,14 @@
 
 ## ADDED Requirements
 
+### Requirement: The roadmap's readers do not fetch the base
+The status command, its machine-readable form, the draft and the run's stop lock SHALL never fetch.
+
+#### Scenario: The status board on a stale base
+- **WHEN** the status command reads a change in delivery whose base's tracking ref is behind the remote
+- **THEN** no fetch runs and the tracking ref stays where it was
+
+
 ### Requirement: The roadmap command reads its number, a name or stop
 `/devkit roadmap` SHALL take the number of changes that may be open at once from the word after it:
 none is 1, a whole number written in digits from 1 to 99 is that number, and `stop` stops the run. `tick` SHALL
@@ -108,7 +116,7 @@ roadmap, starts one, in English and in Brazilian Portuguese. No row SHALL name a
 - **THEN** `a`'s in-progress row carries the state `running` with the reason `ready`, "ready, waiting for someone to continue", as before
 
 ### Requirement: A tick a requirement of this capability names is a session's turn
-Wherever a requirement of this capability names a tick, a tick's session, a firing or the next tick, it
+Wherever a requirement of this capability names the scheduled tick, a tick's session, a firing or the next tick, it
 SHALL be read as the run's session's next call for the sweep, the orders and the train, and as the
 item's session's next turn for a change's drive. No scheduled task SHALL be created, read or counted.
 
@@ -117,6 +125,67 @@ item's session's next turn for a change's drive. No scheduled task SHALL be crea
 - **THEN** the change goes on at its item's session's next turn after an order or a wake-up of the run's session
 
 ## MODIFIED Requirements
+
+### Requirement: The roadmap's delivery decisions are judged from a freshly fetched base
+The roadmap command's `run`, `next`, `helper-next` and `wait` SHALL fetch the base, as the
+change command's `next` does, before they decide the action of a change in its delivery part: at
+most once per base in one call, and again at each poll of a wait.
+
+#### Scenario: Three changes in delivery
+- **WHEN** `next` decides a roadmap whose three open changes are in delivery against the same base
+- **THEN** the base is fetched exactly once in that call
+
+#### Scenario: The roadmap's wait
+- **WHEN** the roadmap's wait for a change in delivery polls twice
+- **THEN** the base is fetched before each poll
+
+
+### Requirement: The end of a run cleans up after itself
+When a run ends with every line archived, or is stopped, the run file SHALL record the end, no
+session SHALL delete, pause or run a scheduled task, and the watch of the typed session SHALL end once
+no run is under way.
+Only a process that is still a wait loop of the run SHALL be stopped; the record SHALL forget every wait
+loop it was asked to stop.
+
+#### Scenario: The last change archived
+- **WHEN** the last change of the roadmap is archived and a tick, or the run's session's next call, finds it
+- **THEN** the run file records the end, no claim and no wait loop of the run is left, and a scheduled task an earlier run left stays until the owner deletes it in the app
+
+#### Scenario: A stop while two changes go on
+- **WHEN** the owner types `/devkit roadmap stop` while `a`'s and `b`'s helpers or item sessions drive a stage each
+- **THEN** no new claim or order is recorded, both drives finish their step and record their waits, and the next firing, or the run's session's next call, after that records the run's end
+
+#### Scenario: A process that took a wait loop's number
+- **WHEN** the run ends and a wait loop of the run is recorded under a process number that now belongs to a process that is not a wait loop
+- **THEN** that process keeps running, and the run records no wait loop
+
+
+### Requirement: Stopping a run orders nothing new and records its end once none is in flight
+`/devkit roadmap stop` SHALL claim and order nothing new and let each helper or item's session in
+flight finish the step it is in and record its wait; once none is in flight the run SHALL record its
+end, as "A run's end is recorded with no task to delete" (`roadmap-conductor`) says. On a run file that
+records only an earlier task and no item session, the typed stop clears the task, names it and records no end.
+The reply SHALL say where each open change stays.
+
+#### Scenario: Stop with two stages under way
+- **WHEN** the person types `/devkit roadmap stop` while two helpers or item sessions drive a stage each and a third change waits for the owner
+- **THEN** the reply says the run is stopping and where each of the three stays, no claim or order is recorded after the two drives end, and the run's end is recorded once both released their claims
+
+
+### Requirement: The number can change during a run
+Typing `/devkit roadmap <n>` again while the run is under way (it records item sessions and no end) SHALL change the number of that run, from
+any session of the clone. A higher number SHALL let more changes start; a lower one SHALL interrupt no
+helper or item's session and only keep new claims and orders back until the changes holding places
+fall below it.
+
+#### Scenario: A higher number
+- **WHEN** a run with the number 1 has one open change and the person types `/devkit roadmap 2` while another line is ready
+- **THEN** the other change is started at a later tick, or by the order the run's session records on its next turn, and the change already open goes on
+
+#### Scenario: A lower number
+- **WHEN** a run with the number 3 has three changes holding places and the person types `/devkit roadmap 1`
+- **THEN** no helper or item's session is stopped or interrupted, and no change takes a place or gets an order while two or more still hold one
+
 
 ### Requirement: The board places each open change by its state
 `/devkit status` SHALL place the row of each open change by the change's state as the state command
@@ -135,7 +204,8 @@ change goes on.
 
 #### Scenario: A change waiting for the next tick
 - **WHEN** in a run whose file records its item sessions and no end, an open roadmap change has no claim and no wait recorded
-- **THEN** its row is under "Under way" and says it goes on at the next tick
+- **THEN** its row is under "Under way" and says whether a session goes on with it, as "The row of a ready change says whether a
+  session goes on with it" gives
 
 #### Scenario: GitHub does not answer
 - **WHEN** an open roadmap change waits on GitHub because GitHub did not answer
@@ -146,6 +216,11 @@ change goes on.
 - **THEN** every open roadmap change's block on the board is the block of its state in the command's output
 
 ## REMOVED Requirements
+
+### Requirement: The roadmap's readers never fetch the base
+**Reason**: It names the tick's prompt hook, which no longer exists.
+**Migration**: "The roadmap's readers do not fetch the base".
+
 
 ### Requirement: The roadmap command reads its number
 **Reason**: `tick` is no longer a reserved word (ADR 0054 decision 9 reverses ADR 0044 decision 1), so the scenario

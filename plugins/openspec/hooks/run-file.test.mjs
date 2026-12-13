@@ -3,13 +3,13 @@
 // is ready, and the facts read from files. The unit cases build run objects; the others build a fixture repository in a folder of the test.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join, dirname, basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import { git, GIT_ENV } from './test-fixtures.mjs';
 import { commonDirOf, localRunFilePath, localRunFiles } from './guard.mjs';
-import { localFacts, runFiles, liveClaim, holdReady, trainReady } from './run-file.mjs';
+import { localFacts, runFiles, liveClaim, holdReady, trainReady, emptyRun, readRun, endRun } from './run-file.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -274,4 +274,24 @@ test('run-file localFacts: an escalated hold is answered when its answer file an
   assert.deepEqual([...localFacts(main, r, {}).escalationsAnswered].sort(), ['a', 'b']);
   put(main, 'a', { 'requirements.md': '# R\n\n## Other\n- the question → yes (source: requests/1-decision.answer.md)\n' });
   assert.equal(localFacts(main, r, {}).escalationsAnswered.has('a'), false);
+});
+
+// ---------------------------------------------------------------- the end of a run
+
+// Invariant: an end carries `task: null`, without which a session on the plugin before this one reads no end; a read and a rewrite keep it, and an old string task becomes null. Layer:
+// `endRun`, `readRun`. Suite: run-file.
+test('run-file endRun: the written end carries task null, kept by a read and a rewrite, and an old task of an end becomes null', () => {
+  const file = join(tmpFolder('devkit-end-'), 'roadmap-run.json');
+  const write = (object) => writeFileSync(file, JSON.stringify(object));
+  const written = () => JSON.parse(readFileSync(file, 'utf8')).ended;
+  const ending = { ...emptyRun(), items: { a: { session: 'local_a', marker: '0123456789abcdef', at: minutes(-30), refused: null, lost: null } } };
+  endRun(ending, 'done', minutes(0));
+  const end = { why: 'done', at: minutes(0), task: null };
+  write(ending);
+  assert.deepEqual(written(), end, 'as endRun writes it');
+  write(readRun(file));
+  assert.deepEqual(written(), end, 'after a read and a rewrite');
+  write({ ended: { ...end, task: 'devkit-roadmap-tick-x-1' } });
+  write(readRun(file));
+  assert.deepEqual(written(), end, 'an old string task');
 });

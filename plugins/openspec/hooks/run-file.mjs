@@ -220,13 +220,13 @@ export function updateOverlaps(file, change, { times, sleep } = {}) {
   });
 }
 
-// task { id, cron, at } (what an earlier version left), ended { why, at }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
+// task { id, cron, at } (what an earlier version left), ended { why, at, task: null } (a session on the plugin before this one reads an end only with its `task`), queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
 // ownerWaits { <id> | '@train': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
 // Two keys are optional: a claim's `held { kind, since, after }`, the mark of the hold it was taken from, and a hold's `since`, the time it began.
 function readConductor(parsed, run) {
   if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
   const e = parsed.ended;
-  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string') run.ended = { why: e.why, at: e.at };
+  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string') run.ended = { why: e.why, at: e.at, task: null };
   if (Array.isArray(parsed.queue)) run.queue = parsed.queue.filter((id) => typeof id === 'string');
   if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
   if (isObject(parsed.holds)) {
@@ -434,7 +434,7 @@ export const ownerLine = (gate, now, { questions = [], request = null, summary =
 // The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended` and `stopping` cleared. A run that is not conducted is left as it is.
 export function endRun(run, why, now) {
   if (!isConducted(run)) return;
-  run.ended = { why, at: now };
+  run.ended = { why, at: now, task: null };
   run.stopping = false;
 }
 

@@ -175,6 +175,18 @@ None.
   `waiting-train` messages, the guard's train pull-request refusal, and the two devkit-core sentences. Other sessions
   edit other functions of `roadmap-loop.mjs`. This change edits only the functions [tasks.md](tasks.md) names.
 
+## Review round 1
+
+- The end of a run is written as `ended {why, at, task: null}`: a session still on the previous plugin keeps an
+  end only when `ended.task` is a string or null, and would otherwise read an ended run as conducted.
+- Canonical requirements that still described the tick are now in the deltas: in `coordination-locks` the
+  coordinator's stop and the typed run's hand-off; in `roadmap-coordination` the change of the number, the stop,
+  the end's cleanup and the two base-fetch requirements; in `roadmap-conductor` the hand-off of each stage and
+  the delegated gate. The delegated gate is replaced, because its hand-off rules were the tick's: it now states what a
+  run of item sessions does, which is also what the base branch does, and one `SHALL` of the old text ("its item
+  SHALL never be claimed") has no successor, because the item's session does claim it.
+- "The drive" passes `--lang <l>`, the language of the run's settings.
+
 ## Decisions
 
 - Recorded: ADR 0054 decision 10 decides the removal. No new ADR is needed, and no accepted ADR is edited.

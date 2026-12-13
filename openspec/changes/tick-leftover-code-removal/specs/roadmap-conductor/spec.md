@@ -3,6 +3,30 @@
 
 ## ADDED Requirements
 
+### Requirement: A delegated gate is recorded by the run's session quoting the standing answer
+A gate the standing answers delegate by name SHALL be recorded by the run's session on its turn, never
+by the drive that reached it or a stage agent, quoting the standing answer and its line and naming who
+decides; a gate not delegated SHALL never be recorded by the conductor. A gate handed and not recorded
+SHALL NOT be handed again until a turn of the run takes the train's claim. A claim of its item SHALL
+drop the delegated wait, and a drive that reaches the gate again records the wait anew.
+
+#### Scenario: A delegated plan approval
+- **WHEN** the standing answers delegate the plan approval to the coordinator on line 12 and `a`'s plan is ready
+- **THEN** `a`'s drive ends with the gate waiting, the run session's next turn is asked to write `a`'s `approval.md` quoting line 12 and naming who decides, and no line for the owner is written for it
+
+#### Scenario: A delegated gate the run's session does not record
+- **WHEN** a turn of the run hands `b`'s delegated plan approval and its session does not record it
+- **THEN** the next turn hands it no more, and a turn after one that takes the train's claim hands it again
+
+#### Scenario: An item's session claims a delegated item
+- **WHEN** `b`'s item holds an order and a delegated wait, and its session runs `item-turn`
+- **THEN** the session claims `b` and the delegated wait is gone
+
+#### Scenario: A retro not delegated
+- **WHEN** the standing answers delegate only the plan approval and `a`'s retro waits for answers
+- **THEN** no retro answer is written, and the run file holds one line for `a`'s retro answers
+
+
 ### Requirement: A change opens on its own machine and is left to the machine that claims it
 A change SHALL be opened on the machine whose session drives it, and its branch SHALL be pushed to
 `origin` after the opening. A typed run SHALL start no session for a queued change whose claim on
@@ -99,6 +123,21 @@ record. The verdict SHALL NOT depend on the folder the command runs in.
 
 ## MODIFIED Requirements
 
+### Requirement: A tick's session hands each stage one level below it
+An item's session SHALL hand each stage of its claimed item to that stage's role as an agent one level
+below it, in the background, with no agent in between, ending its turn after each hand-off and going
+on when the agent's completion notice wakes it. It SHALL run the review round with the Agent
+tool, never as a Workflow.
+
+#### Scenario: The stages of a drive
+- **WHEN** an item's session drives `a` from its approved plan
+- **THEN** each stage of `a` is handed by that session to its role's agent in the background, the session ends its turn and goes on at each completion notice, no agent hands a stage of `a` on for it, and the session itself writes no product code
+
+#### Scenario: The review round of a drive
+- **WHEN** an item's drive of `a` reaches its review
+- **THEN** the round runs from the item's session with the Agent tool, each reviewer's file is written by its own agent, and `review.md` names the path that ran
+
+
 ### Requirement: One read-only mediator per overlapping group
 An item's session SHALL start exactly one mediator for a group of the change
 it holds when the group has no recorded map or a member's plan changed since the map was recorded, and
@@ -171,6 +210,11 @@ its group.
 - **THEN** the command exits 3 and the overlaps file and the run file are unchanged
 
 ## REMOVED Requirements
+
+### Requirement: A delegated gate is recorded with the quoted standing answer
+**Reason**: Its hand-off rules were the tick's and do not hold in a run of item sessions.
+**Migration**: "A delegated gate is recorded by the run's session quoting the standing answer".
+
 
 ### Requirement: An empty tick is refused before the model
 **Reason**: ADR 0054 decision 9 reverses ADR 0044 decision 2. No scheduled task is created, and the prompt hook
