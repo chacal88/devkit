@@ -514,13 +514,15 @@ export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessi
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 // An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
-// `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called last, and such an id is left out and takes no place.
+// `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called for a pending order and, last, for a candidate,
+// and such an id is left out and takes no place.
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (facts.trainFirst === true || run.stopping) return [];
   const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
   const counted = (id, o) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
-  let pending = Object.entries(run.orders).filter(([id, o]) => counted(id, o)).length;
+  // An order of a line that cannot be read takes no place either.
+  let pending = Object.entries(run.orders).filter(([id, o]) => counted(id, o) && facts.readError?.(id) === undefined).length;
   const out = [];
   for (const id of queueIds(run)) {
     if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;

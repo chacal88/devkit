@@ -876,7 +876,7 @@ test('sessions T-45 unreadable line: orderReady leaves an id its read gives an e
 });
 
 // Invariant (AC-2): only a candidate that passed every other check is read. Layer: `orderReady`. Suite: this file.
-test('sessions T-45 unreadable line: orderReady reads only an id that passed every other check, the place count included', () => {
+test('sessions T-45 unreadable line: orderReady reads only a pending order for the place count and an id that passed every other check', () => {
   const read = [];
   const readError = (id) => { read.push(id); return undefined; };
   assert.deepEqual(READY(runWith(), factsWith({ readError })), ['a']);
@@ -885,7 +885,6 @@ test('sessions T-45 unreadable line: orderReady reads only an id that passed eve
     ['archived', {}, { archived: new Set(['a']) }],
     ['a hold not ready', { holds: { a: hold('github', { recheckAt: minutes(30) }) } }],
     ['no session', { items: { a: ITEM({ session: null }) } }],
-    ['ordered a minute ago', { orders: UNTAKEN(minutes(-1)) }],
     ['held by the load', {}, { load: 80, limit: 80 }],
     ['the place is full', { places: 1, claims: { b: LIVE } }],
   ];
@@ -894,6 +893,9 @@ test('sessions T-45 unreadable line: orderReady reads only an id that passed eve
     assert.deepEqual(READY(runWith(over), factsWith({ ...facts, readError })), [], name);
     assert.deepEqual(read, [], name);
   }
+  read.length = 0;
+  assert.deepEqual(READY(runWith({ orders: UNTAKEN(minutes(-1)) }), factsWith({ readError })), []);
+  assert.deepEqual(read, ['a'], 'a pending order is read for the place count, and not again as a candidate');
 });
 
 // Invariant (AC-2): a line that cannot be read gets no wake-up, and only a due wake reads. Layer: `wakeDue`. Suite: this file.
@@ -1239,6 +1241,30 @@ test('sessions T-45 unreadable line: conduct stops with exit 3 and records no or
   const r = conduct(root, { openspec: openspecFailingFor(root, 'x', new TypeError('injected openspec failure')) });
   assert.equal(r.code, 3, r.stdout + r.stderr);
   assert.deepEqual(fileOf(root).orders, {});
+});
+
+// Invariant (AC-2): a line that cannot be read takes no place, also while it holds an unclaimed order, under the redo bound or past it. Layer: `orderReady`, `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-45 unreadable line: an unreadable line that holds an unclaimed order takes no place, at 0 and 40 minutes', () => {
+  const items = { x: ITEM({ session: 'local_x' }), a: ITEM() };
+  const readError = (id) => (id === 'x' ? UNREAD : undefined);
+  for (const age of [0, 40]) {
+    const pure = runWith({ queue: ['x', 'a'], places: 1, items, orders: { x: { at: minutes(-age), session: 'local_x', claimedAt: null } } });
+    assert.deepEqual(READY(pure, factsWith({ readError })), ['a'], `orderReady, ${age} minutes`);
+    const root = itemsRoot(['x', 'a'], { places: 1, orders: { x: ORDER({ session: 'local_x', at: ago(age) }) } });
+    addOpen(root, 'x');
+    const r = conducted(conduct(root, { openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+    assert.deepEqual(sentBy(r.actions), [['order', 'a']], `conduct, ${age} minutes`);
+    assert.deepEqual(r.lines, [unreadLine('x')], `${age} minutes`);
+  }
+});
+
+// Invariant (AC-2): the load's held line names the ready line and the unreadable one is still said after it. Layer: `conductCmd` through `cmd`. Suite: this file.
+test('sessions T-45 unreadable line: conduct says the load holds the ready line and still names the unreadable one', () => {
+  const root = itemsRoot(['x', 'a']);
+  addOpen(root, 'x');
+  const r = conducted(conduct(root, { load: 95, openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
+  assert.deepEqual(r.actions.filter((a) => a.kind === 'order' || a.kind === 'wake'), []);
+  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`, unreadLine('x')]);
 });
 
 // Invariant (AC-5): a conduct call acts on its own roadmap's run file. Layer: `conductCmd`. Suite: this file.

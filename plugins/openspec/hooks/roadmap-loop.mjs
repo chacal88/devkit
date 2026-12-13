@@ -39,7 +39,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
-import { readStandingAnswers, delegationOf, GATE_IDS } from './standing-answers.mjs';
+import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { waitForSlot, releaseSlots } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
@@ -2047,7 +2047,7 @@ export function helperEnd(run, id, action, { now, standing }) {
     if (state === 'waiting-for-owner') {
       if (why === OWNER_STEP.boarded) { hold('boarded'); return action; }
       const gate = safeGate(action);
-      const delegation = delegationOf(standing, gate);
+      const delegation = standing?.delegations?.[gate];
       if (delegation) {
         hold('delegated', { params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who } });
         return { ...action, delegated: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who } };
@@ -2314,7 +2314,7 @@ const refusedRequest = (e) => (e instanceof RequestError ? new LoopUsageError(`$
 // The questions of a request's `## Question` section: one for each non-blank line, bullets and numbers dropped.
 const questionsOf = (text) => String(text ?? '').split('\n').map((l) => l.replace(/^\s*(?:[-*]|\d+[.)])\s+/, '').trim()).filter(Boolean);
 
-// `request --change <id> --gate <g> --file <draft>` (D-17, D-19): writes the request file (none for a delegated dispute), then records its line for the owner (the questions of a grill, the summary of
+// `request --change <id> --gate <g> --file <draft>` (D-17, D-19): writes the request file, then records its line for the owner (the questions of a grill, the summary of
 // an approval, the request's name) with the `owner` hold, or the `delegated` hold when the standing answers delegate the gate, and releases the claim.
 function requestCmd(args, ctx) {
   const opts = parseOpts(args, { values: ['--change', '--gate', '--file', '--lang', '--load-limit'] });
@@ -2322,23 +2322,16 @@ function requestCmd(args, ctx) {
   if (!change || !gate || !draft || opts.positional.length) throw new LoopUsageError(USAGE);
   const id = changeIdOf('--change', change);
   const start = rootOf(ctx.cwd);
-  const dir = changeDirOf(start, id);
-  const delegation = delegationOf(readStandingAnswers(mainRoot(start)), gate);
-  // A delegated review dispute writes no request file, and its draft is not read: an uncommitted file in the change folder makes the
-  // loop give `push` in place of the deadlock, and `declare review-round` is then refused.
-  let parsed = null;
-  let slug = null;
-  if (!(delegation && gate === 'dispute')) {
-    let written;
-    try { written = writeRequest({ change: dir, gate, file: draft }); } catch (e) { throw refusedRequest(e); }
-    parsed = parseRequest(readFileSync(written.file, 'utf8'));
-    slug = `${written.n}-${gate}`;
-  }
+  let written;
+  try { written = writeRequest({ change: changeDirOf(start, id), gate, file: draft }); } catch (e) { throw refusedRequest(e); }
+  const parsed = parseRequest(readFileSync(written.file, 'utf8'));
+  const slug = `${written.n}-${gate}`;
   const now = new Date().toISOString();
+  const delegation = readStandingAnswers(mainRoot(start)).delegations[gate];
   let title = null;
   updateRun(runFileOfChange(start, id), (run) => {
     if (delegation) {
-      run.holds[id] = { kind: 'delegated', at: now, recheckAt: null, params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who, ...(slug ? { request: slug } : {}) } };
+      run.holds[id] = { kind: 'delegated', at: now, recheckAt: null, params: { gate, quote: delegation.quote, line: delegation.line, who: delegation.who, request: slug } };
       delete run.ownerWaits[id];
     } else {
       run.ownerWaits[id] = { ...(run.ownerWaits[id] ?? ownerLine(gate, now)), gate, questions: questionsOf(parsed.question), request: slug, summary: parsed.summary ?? null };

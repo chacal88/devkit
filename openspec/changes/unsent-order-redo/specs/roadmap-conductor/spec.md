@@ -113,18 +113,3 @@ whose change is not open yet SHALL be ordered and claimed as before.
 #### Scenario: A change not open yet
 - **WHEN** `a` is ready and its change has no folder in any checkout of the clone
 - **THEN** `a` gets its order, and `a`'s session gets the claim
-
-### Requirement: A review-round delegation answers a review's dispute
-When the standing answers delegate `review-round` and an item's drive ends `stop-review-deadlock`,
-the item SHALL be held delegated with the quoted standing answer, with no line for the owner; the
-request of that deadlock SHALL keep the hold and write no file; and the run's session SHALL record one more round in
-its sweep with the delegated words, never in the drive that reached the deadlock. With no such
-delegation the deadlock SHALL stay a line for the owner.
-
-#### Scenario: A delegated review dispute
-- **WHEN** the standing answers delegate `review-round` on line 7 and `a`'s drive ends at `stop-review-deadlock`, then writes the deadlock's request
-- **THEN** `a` is held delegated, quoting line 7 and naming who decides, the request writes no file, the run file holds no line for the owner, and the run's session's sweep prints the delegated words and records one more round of `a`'s review with them
-
-#### Scenario: A review dispute not delegated
-- **WHEN** the standing answers delegate no `review-round` and `a`'s drive ends at `stop-review-deadlock`, then writes the deadlock's request
-- **THEN** the run file holds one line for the owner of `a`'s dispute, naming the request, and no round is recorded

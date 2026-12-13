@@ -678,8 +678,7 @@
     ],
     "plugins/openspec/hooks/change-loop-declared-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
-      "plugins/openspec/hooks/change-loop-declared-rounds.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs"
+      "plugins/openspec/hooks/change-loop-declared-rounds.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
@@ -706,8 +705,7 @@
       "plugins/openspec/hooks/roadmap-loop.test.mjs",
       "plugins/openspec/hooks/roadmap-named-command.test.mjs",
       "plugins/openspec/hooks/roadmap-named.test.mjs",
-      "plugins/openspec/hooks/status-line.test.mjs",
-      "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs"
+      "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop-remote-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-remote-jira.test.mjs",

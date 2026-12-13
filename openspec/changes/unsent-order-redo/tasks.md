@@ -14,17 +14,14 @@ a tick does not make the approval stale, while any other edit of a plan file doe
 
 Work only in this change's worktree, on its branch. Outside `openspec/changes/unsent-order-redo/` the
 files edited are `plugins/openspec/hooks/run-file.mjs`, `plugins/openspec/hooks/roadmap-loop.mjs`,
-`plugins/openspec/hooks/standing-answers.mjs`, `plugins/openspec/skills/ship-change/SKILL.md`,
-`plugins/openspec/skills/devkit/SKILL.md`, `docs/openspec-flow.md` and four existing test files
-(`plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`, `roadmap-loop-conductor.test.mjs`,
-`standing-answers.test.mjs`, `change-loop-declared-rounds.test.mjs`, all under
-`plugins/openspec/hooks/`). No test file is added or moved; `scripts/test-map.json` gains the conductor test under the
-`change-loop-fixtures.mjs` and `change-loop-declared-fixtures.mjs` keys, since task 1.9's test imports both.
-`plugins/openspec/hooks/guard.mjs`, `openspec/standing-answers.md`, the `tick` verb (`tickCmd`) and its
-tests are not edited. No version, `CHANGELOG.md` line, catalog line or CI pin is written and no ADR is
-written or numbered (ADR 0034: the delivery reads `release.md`).
+`plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` and `openspec/roadmaps/coordinator.md` (one
+sentence). No test file is added or moved; `scripts/test-map.json` is not edited.
 
-Test runs. Every task whose check runs a test (1.2, 1.7, 1.8, 2.1, 2.4) is the conducting session's
+The delegated-dispute case (the third roadmap line) was planned as AC-4 and built, then taken out after
+review round 1 on the coordinator's ruling: with no request file it would reverse ADR 0044 decision 7.
+The code, tests and proof files of that case are in the branch's history only.
+
+Test runs. Every task whose check runs a test (1.2, 1.5, 1.7, 1.8, 2.4) is the conducting session's
 (`Conductor:`); the tdd-implementer runs no test. Before the first run, `mkdir -p /var/tmp/uo`. Every
 run is `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs ... --concurrency=3`, a background command
 of the tool, never a shell `&`, never bare `node --test`, and only under a suite slot the coordinator
@@ -76,75 +73,16 @@ below are read from the code, and task 1.2's run is their proof.
     go on ... runs `helper-release`" frees the place). The skill's "An item's session" already says
     "`wait`: say `reply` and end the turn", so no skill text changes.
   - `tickCmd` and its `readAction` call are not edited.
-- **H-3 The dispute delegation (AC-4).** In `plugins/openspec/hooks/standing-answers.mjs`, beside
-  `GATE_IDS`: `const DELEGATION_OF_GATE = { dispute: 'review-round' };` and
-  `export const delegationOf = (standing, gate) => standing?.delegations?.[DELEGATION_OF_GATE[gate] ?? gate] ?? null;`
-  with a comment (the review dispute's gate is answered by the `review-round` delegation; any other
-  gate by its own name; `pr-decision` against `decision` is out of scope). `roadmap-loop.mjs` imports
-  it; `helperEnd` sets `const delegation = delegationOf(standing, gate);` and `requestCmd`
-  `const delegation = delegationOf(readStandingAnswers(mainRoot(start)), gate);`, in place of their
-  own lookups. The hold's `params.gate`, the request's gate and `record-delegated`'s `--gate` stay
-  `dispute`; `GATE_IDS`, `REQUEST_GATE_IDS`, `declareCmd`/`runDeclare` and `guard.mjs` are unchanged
-  (the guard refuses `declare` only to a subagent; the run's session is a main session).
-  Found by the first real run of 2.1: a request file of the dispute is an uncommitted change-folder
-  file, so the loop hands `push` in place of the deadlock and `declare review-round` is refused
-  (`declare-not-at-deadlock`). So `requestCmd`, when the gate is `dispute` and it is delegated, keeps
-  the `delegated` hold, releases the claim, writes NO request file and prints `request: null`; the
-  hold's `params` then have no `request`, and `record-delegated` writes no answer file. Every other
-  gate and the not-delegated dispute write their request as before; `deliver-check` is unchanged.
-- **H-4 The skills and the doc.** Each text is written as given in the blocks below, each block one
-  run of text in its file (the blocks wrap here only for reading; the row stays one line).
-  - `plugins/openspec/skills/ship-change/SKILL.md`, row `stop-review-deadlock`: appended after its
-    last sentence ("... or a turn the owner did not type."), before the row's closing ` |`:
-
-    ```text
-    The one exception is a conducted roadmap run whose standing answers delegate `review-round`:
-    there the round is recorded by the run's session in its sweep, after its `record-delegated`
-    action of the gate `dispute`, never in the drive that reached the deadlock, with the same
-    `declare` and the `words` `record-delegated` printed (`delegated to <who> in
-    openspec/standing-answers.md:<line>: "<quote>"`) in place of the owner's.
-    ```
-
-  - `plugins/openspec/skills/devkit/SKILL.md`, `## Owner gates`: inserted after the sentence ending
-    "and carry out the action it prints.":
-
-    ```text
-    The one exception is a conducted roadmap run whose standing answers delegate `review-round`: its
-    run's session records the round in its sweep, after the `record-delegated` action of the gate
-    `dispute`, with the same `declare` and the printed `words` as the heredoc body, as the
-    `ship-change` row `stop-review-deadlock` says, never in the drive that reached the deadlock.
-    ```
-
-    The sweep bullet of "A tick" step 1 already sends a gate other than the approval and the retro
-    to what `## Owner gates` names, and step 5 of the run's session sends a `record-delegated`
-    action to that bullet: neither is edited.
-  - `docs/openspec-flow.md`, "Order of the delivery steps": inserted after "recorded by
-    `change-loop.mjs declare <id> review-round`,":
-
-    ```text
-     or, at `stop-review-deadlock` of a conducted roadmap run whose standing answers delegate `review-round`, by the run's session in its sweep with the delegated words,
-    ```
-
-    and in the bullet that ends "(the code review's, and a conflict resolution's review on its own
-    count).", inserted before that full stop:
-
-    ```text
-    ; in a conducted roadmap run a `review-round` delegation of the standing answers authorizes one the same way at `stop-review-deadlock`
-    ```
-
-    `docs/coordination-design.md` ("one more for each the owner authorizes") and
-    `docs/compozy-kit.md` (CompozyOS carries no declared round) stay true and are not edited.
-- **H-5 The tests.** New tests only, in the four existing files; each carries a comment naming its
+- **H-3, H-4** Taken out (see above).
+- **H-5 The tests.** New tests only, in the sessions file; each carries a comment naming its
   invariant, its layer and its suite. The pure tests use the sessions file's `runWith`, `factsWith`,
   `READY`, `WOKEN`, `ordRun`, `NOW`, `minutes`, `BOUND`; the conduct tests its `itemsRoot`, `conduct`,
   `conducted`, `fileOf`, `rawOf`, `messageOf`, `ORDER`, `fresh`, `ago`, `addOpen`. Two helper edits,
   no test edited: `conduct` and `itemTurn` of the sessions file take an optional `openspec` passed to
   `cmd`. The sessions file adds `openspecFailingFor` to its `./roadmap-loop-fixtures.mjs` import,
   `FlowUsageError` to its `./guard.mjs` import and `LoopUsageError` to its `./change-loop.mjs`
-  import; `standing-answers.test.mjs` reads the helper through `import * as STANDING from
-  './standing-answers.mjs'`, so a missing export fails its own test only. `UNREAD` is
-  `'injected read failure'`; a red one is red at the base for the behaviour, a green one is green
-  at the base.
+  import. `UNREAD` is `'injected read failure'`; a red one is red at the base for the behaviour, a
+  green one is green at the base.
   - `roadmap-loop-sessions.test.mjs`, after the last `sessions T-43 wake bound:` pure test (pure)
     and after the last `sessions T-43 wake bound:` conduct test (conduct), names starting
     `sessions T-44 order redo:` (T-43 is the file's highest number at the plan base):
@@ -184,11 +122,11 @@ below are read from the code, and task 1.2's run is their proof.
     - U1 `sessions T-45 unreadable line: orderReady leaves an id its read gives an error for, takes no place for it and orders the next`:
       queue `['x', 'a']`, places 1, both with sessions, `readError: (id) => (id === 'x' ? UNREAD : undefined)`:
       `['a']`; with `readError` giving undefined for both, `['x']`. Red.
-    - U2 `sessions T-45 unreadable line: orderReady reads only an id that passed every other check, the place count included`:
+    - U2 `sessions T-45 unreadable line: orderReady reads only a pending order for the place count and an id that passed every other check`:
       a `readError` that records its ids: the ready `a` is read once; in a call of its own each, an
-      archived `a`, `a` with a hold not ready, `a` with no session, `a` ordered a minute ago, `a`
-      held by the load (80 of 80) and `a` whose place is full (places 1, a live claim of `b`) is
-      not read. Red (the read of `a`).
+      archived `a`, `a` with a hold not ready, `a` with no session, `a` held by the load (80 of 80) and
+      `a` whose place is full (places 1, a live claim of `b`) is not read; `a` ordered a minute ago is
+      read once, for the place count. Red (the read of `a`).
     - U3 `sessions T-45 unreadable line: wakeDue gives no wake to an id its read gives an error for, and reads only an id whose wake is due`:
       `ordRun()` with an error gives `[]`, with none the free key; with the same key recorded a minute
       ago the reader is not called. Red.
@@ -214,54 +152,14 @@ below are read from the code, and task 1.2's run is their proof.
       `claims: { a: fresh('local_a') }`, open, failing: `claim.change` `'a'`. Green.
     - U11 `sessions T-45 unreadable line: item-turn of a line whose change is not open gives the claim without reading it`:
       not opened, failing for `a`: `claim.change` `'a'`. Green.
-  - `standing-answers.test.mjs`, at its end:
-    - D1 `dispute-delegation AC-4 delegationOf reads the review-round delegation for the gate dispute, any other gate by its own name, and null when none`:
-      a file with `- review-round:` and `- approval:` delegations: `dispute` gives the `review-round`
-      entry, `approval` its own, `review-round` its own; a file with only `- approval:`: `dispute`
-      gives null; a file with only `- pr-decision:`: `decision` gives null (out of scope, pinned);
-      `delegationOf(undefined, 'dispute')` gives null. Red.
-  - `roadmap-loop-conductor.test.mjs`, after `owner-line-by-hand AC-4 request: train exits 3 ...`;
-    `DISPUTE` is `decided(rowOf('stop-review-deadlock', { reviewers: ['code-quality-reviewer'] }))`
-    and the standing file `## Delegations\n- review-round: delegated to Kaue: "one more round at a deadlock"\n`:
-    - D2 `dispute-delegation AC-4 helperEnd: a review dispute with a review-round delegation is the delegated hold of gate dispute and no owner line`:
-      `endOf(DISPUTE, { standing })` with `delegations: { 'review-round': { line: 2, who: 'Kaue', quote: 'q' } }`:
-      hold `{ kind: 'delegated', ..., params: { gate: 'dispute', quote: 'q', line: 2, who: 'Kaue' } }`,
-      no `ownerWaits.a`, `printed.delegated.gate` `'dispute'`, claim released. Red.
-    - D3 `dispute-delegation AC-4 helperEnd: a review dispute with no review-round delegation is the owner's line of gate dispute, as before`:
-      `noStanding`, and again with only an `approval` delegation: `ownerWaits.a.gate` `'dispute'`,
-      hold `owner`, `printed.gate` `'dispute'`. Green.
-    - D4 `dispute-delegation AC-4 request: a dispute request with a review-round delegation keeps the delegated hold, writes no request file and no owner line`:
-      `claimedChange({ files: { 'openspec/standing-answers.md': <the file> } })`, `requestOf(root,
-      'dispute', draftOf(REQUEST()))`: JSON `delegated: true`, `request: null`, hold
-      `delegated` with `params` `{ gate: 'dispute', quote: 'one more round at a deadlock', line: 2, who: 'Kaue' }`,
-      no `requests/` folder, no `ownerWaits.a`, no claim; a second root whose file delegates only `approval` gives
-      `delegated: false`, the owner hold, `ownerWaits.a.gate` `'dispute'` and `requests/1-dispute.md`
-      written, as before. Red.
-    - D5 `dispute-delegation AC-4 record-delegated: the delegated dispute prints the delegated words, writes no answer file, and tick-recorded clears the hold`:
-      after D4's call, `record-delegated --change a --gate dispute` exits 0 with `words`
-      `delegated to Kaue in openspec/standing-answers.md:2: "one more round at a deadlock"` and
-      `request` null, no `requests/` folder exists, and `tick-recorded --change a --gate dispute` prints `cleared: true` and the hold is gone. Red.
-  - `change-loop-declared-rounds.test.mjs`, after `coordinator-loop-fixes AC-7 T44 ...`:
-    - D6 `dispute-delegation AC-4 the skills: the stop-review-deadlock row and the Owner gates record a delegated review round in a conducted run's sweep, never in the drive that reached it`:
-      the row (found as T44 finds it) includes each of the four phrases below, and the `## Owner
-      gates` section (T44's `section(skillText(), ...)`) the first, the third and the fifth:
-
-      ```text
-      The one exception is a conducted roadmap run whose standing answers delegate `review-round`
-      after its `record-delegated` action of the gate `dispute`
-      never in the drive that reached the deadlock
-      delegated to <who> in openspec/standing-answers.md:<line>: "<quote>"
-      after the `record-delegated` action of the gate `dispute`
-      ```
-
-      Red.
-    - D7 `dispute-delegation AC-4 a delegated dispute request writes no file and declare review-round passes right after` (same file, on `resolutionDeadlock()`, real git): the main checkout's standing answers delegate `review-round`, a run file records `feat`; the spawned `roadmap-loop.mjs request --change feat --gate dispute` prints `delegated: true`, `request: null`, no `requests/` folder exists, and `declare(..., 'review-round', ...)` exits 0 and records a round 3 of scope `resolution`. Red before the fix.
-  - Counts after H-5 (`grep -c "^test(" <file>`): sessions 192 (171 at the plan base), conductor 179
-    (175), standing-answers 12 (11), declared-rounds 14 (12; 13 before D7, which task 1.10 adds). Red at the base: R2, R3, R6, R7, R8,
-    R10, U1, U2, U3, U4, U5, U7, U8, D1, D2, D4, D5, D6 (18); green: R1, R4, R5, R9, U6, U9, U10, U11,
-    D3 (9).
+    - U12 (review round 1, F1) `sessions T-45 unreadable line: an unreadable line that holds an unclaimed order takes no place, at 0 and 40 minutes`:
+      queue `['x', 'a']`, places 1, `x` unreadable with an unclaimed order: `orderReady` and `conduct`
+      order `a`. Red before the fix (`proof/f1.txt`).
+    - U13 (review round 1) `sessions T-45 unreadable line: conduct says the load holds the ready line and still names the unreadable one`. Green.
+  - Count after H-5: `grep -c "^test(" plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` prints 195
+    (172 on `main` `9a7d7a6d`). The first red run (1.2) also held the 6 tests of the case taken out.
 - **H-6 Existing tests, test table, decisions, effort.**
-  - The tests that pin the replaced rules, found by `grep -rn "orderReady\|wakeDue\|claimedAt: null\|ORDER(\|delegations\|'dispute'\|item-turn\|stop-review-deadlock" --include='*.test.mjs' plugins scripts`
+  - The tests that pin the replaced rules, found by `grep -rn "orderReady\|wakeDue\|claimedAt: null\|ORDER(\|item-turn" --include='*.test.mjs' plugins scripts`
     (the new tests of H-5 match it too and are excluded); none is edited:
     - `sessions T-17 orderReady condition 5: an item ordered already gets no second order`: orders at
       `minutes(-1)`, under the bound; stays green.
@@ -283,13 +181,6 @@ below are read from the code, and task 1.2's run is their proof.
     - The rename tests of `conduct` (`session-titles T19 AC-7 conduct:`, `T20`, `T21`, `T22`, `T29`
       and `T33 ... conduct:`): fresh `ORDER()` records, renames compared only; a `lines` entry would
       not change them.
-    - `conductor AC-7 helperEnd: an owner gate is one line ...; a delegated gate is ...`: gate
-      `approval`, read by its own name; green. `owner-line-by-hand AC-3 request: dispute, stage, ...`:
-      its file lists `- dispute:` (no `GATE_IDS` entry, dropped by `readStandingAnswers`) and no
-      `- review-round:`, so `dispute` stays the owner's; green. `owner-line-by-hand AC-2` of
-      `request-file.test.mjs` pins `GATE_IDS` and `REQUEST_GATE_IDS`, unchanged.
-    - `coordinator-loop-fixes AC-7 T44` of `change-loop-declared-rounds.test.mjs` pins substrings of
-      the row and of `## Owner gates`; H-4 keeps each. `conductor AC-16 rows` pins other rows.
     - `unreadable-line AC-1` to `AC-5` of `roadmap-loop-conductor.test.mjs`: the tick and the typed
       `run`, not edited and not reached by H-2.
   - Test table, one row per variant:
@@ -303,69 +194,53 @@ below are read from the code, and task 1.2's run is their proof.
     | AC-1 | the conditions of a first order, its own entry taking no place | R6 (asserts each place variant); R7 (asserts each condition) |
     | AC-2 | no order, why printed, the next ready line ordered, no place taken | U4 (asserts both failures); U1 |
     | AC-2 | no wake-up | U5; U3 |
-    | AC-2 | only candidates read, the place count included | U2 |
+    | AC-2 | only pending orders and candidates read | U2 |
+    | AC-2 | an unreadable line with a pending order takes no place | U12 |
     | AC-2 | a change not open yet is unaffected | U6 |
     | AC-2 | another error stops the call with nothing recorded | U7 |
     | AC-3 | waits, says why, writes no claim | U8 (asserts both failures) |
     | AC-3 | a readable open line, an own live claim, a change not open | U9; U10; U11 |
-    | AC-4 | delegated: the `delegated` hold at `stop-review-deadlock` | D2; D1 |
-    | AC-4 | delegated: `request` keeps the hold and writes no file | D4; D5 |
-    | AC-4 | delegated: `declare review-round` passes right after the request | D7; real run 2.1 case `delegated` |
-    | AC-4 | delegated: `record-delegated` prints the words (and the round is declared in the sweep) | D5; real run 2.1 case `delegated`; D6 |
-    | AC-4 | not delegated: the owner's line as before | D3; D4 (second root); `owner-line-by-hand AC-3`; real run 2.1 case `not-delegated` |
 
-  - Decisions. ADR 0044 decision 6: "Every other decision that needs the owner (a review round past
-    its ceiling, a pull-request decision) is a `waits-for-owner` line too, unless delegated", and "A
-    gate file is written by a conductor session (the typed one, or a tick's sweep), never in a
-    helper's drive": H-3 and H-4 follow it; no ADR is written. ADR 0054 decision 4: "The order is
+  - Decisions. ADR 0054 decision 4: "The order is
     recorded in the run file before it is sent, and an item is ordered at most once. Every later
     message to an item's session is a wake-up". Confirmed by the coordinator at the plan approval: giving again an order no session ever took up is
     the same order (one `orders.<id>` record, rewritten; the message is `itemMessageOf`'s), as the wake
     redo gives a wake again; it does not reverse decision 4, and the ADR is not amended. ADR 0054
     decision 7 ("Nothing runs on a timer"): the repeat happens only in `conduct`.
   - Overlap: `tick-leftover-code-removal` (open) deletes `tickCmd` and its tests in
-    `roadmap-loop.mjs`, `roadmap-loop-conductor.test.mjs` and the "A tick" part of the devkit skill;
-    this change edits none of those parts, but the same files. Order, from the coordinator at the plan
-    approval: the second to reach its pull request merges the base first.
-  - Estimate: optimistic 4 h, likely 6 h, pessimistic 9 h (two suite slots and the real run).
-    Effort: H-1 Core 0.5 h low; H-2 Core 1 h medium (the memoized read inside the lock's second
-    `orderReady` call; mitigation: one `Map` per call, so the read happens once); H-3 Core 0.5 h low;
-    H-4 Documentation 0.5 h low; H-5 Testing 2.5 h medium (`openspecFailingFor` counts every call
-    naming the id; mitigation: U4 asserts only `calls > 0`, U6 asserts the outcome, not the count);
-    real run 1.5 h medium (a scratch project at a review deadlock; mitigation: built with the
-    worktree's own fixtures); gates 0.5 h low.
-  - Risks: a run's session that never sends an order sends it every 30 minutes (low × low: the
-    message only says "read your files again", and `item-turn` of a claimed order is a no-op claim);
-    a `review-round` delegation lets every deadlock of a conducted run get one more round, without
-    end (low × medium: the owner writes that delegation; none exists today in this repository's
-    `openspec/standing-answers.md`, which delegates only `retro`).
+    `roadmap-loop.mjs`; this change edits none of those parts, but the same file. Order, from the
+    coordinator at the plan approval: the second to reach its pull request merges the base first.
+  - Estimate: optimistic 4 h, likely 6 h, pessimistic 9 h (two suite slots), H-1 Core 0.5 h low, H-2
+    Core 1 h medium (the memoized read inside the lock's second `orderReady` call; mitigation: one
+    `Map` per call, so the read happens once), H-5 Testing 2 h medium (`openspecFailingFor` counts
+    every call naming the id; mitigation: U4 asserts only `calls > 0`, U6 asserts the outcome, not the
+    count), gates 0.5 h low.
+  - Risks: a run's session that never sends an order sends it every 30 minutes (low x low: the
+    message only says "read your files again", and `item-turn` of a claimed order is a no-op claim).
   - Assumptions: `localFacts(...).open` lists every change folder of the clone's checkouts
     (`run-file.mjs` `localFacts`); `readAction` returns `{ error }` only for `LoopUsageError` and
     `FlowUsageError` (`roadmap-loop.mjs` `readNext`); `conduct` reads the real clock, so R8 to R10 use
     `ago` with a one-minute margin.
 
-## 1. Order redo, unreadable line, dispute delegation (phase 1)
+## 1. Order redo and unreadable line (phase 1)
 
-- [x] 1.1 Write H-5's 27 tests, the two helper edits and the imports in the four test files, before H-1 to H-4; check: `grep -c "^test(" plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` prints 192, `grep -c "^test(" plugins/openspec/hooks/roadmap-loop-conductor.test.mjs` prints 179, `grep -c "^test(" plugins/openspec/hooks/standing-answers.test.mjs` prints 12, `grep -c "^test(" plugins/openspec/hooks/change-loop-declared-rounds.test.mjs` prints 13, and `git diff origin/main --stat -- plugins/openspec/hooks/*.test.mjs` names only those four files (AC-1, AC-2, AC-3, AC-4)
-- [x] 1.2 Conductor: run `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs plugins/openspec/hooks/standing-answers.test.mjs plugins/openspec/hooks/change-loop-declared-rounds.test.mjs --test-name-pattern="^(sessions T-4[45] |dispute-delegation AC-4 )" --concurrency=3` before H-1; check (red, expected to fail): it exits non-zero with exactly the 18 tests H-5 marks red failing and the 9 it marks green passing, extracted lines in `proof/red.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the measured numbers (AC-1, AC-2, AC-3, AC-4)
+- [x] 1.1 Write H-5's R and U1 to U11 tests, the two helper edits and the imports in the sessions test file, before H-1 and H-2; check: `grep -c "^test(" plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` prints 195 (with U12 and U13 of 1.5), and `git diff origin/main --stat -- plugins/openspec/hooks/*.test.mjs` names only that file (AC-1, AC-2, AC-3)
+- [x] 1.2 Conductor: run the new tests before H-1; check (red, expected to fail): every test H-5 marks red fails and every one marked green passes, extracted lines in `proof/red.txt` (AC-1, AC-2, AC-3)
 - [x] 1.3 Make H-1 and H-2's `run-file.mjs` part in `plugins/openspec/hooks/run-file.mjs` (`pastRedo`, `orderReady`, `wakeDue`, their comments); check: `grep -c "WAKE_REDO_MS" plugins/openspec/hooks/run-file.mjs` prints 2 or more and `grep -n "at - sentAt >= WAKE_REDO_MS" plugins/openspec/hooks/run-file.mjs` prints nothing (one copy of the bound, in `pastRedo`), and `git diff origin/main -- plugins/openspec/hooks/run-file.mjs` touches only `pastRedo`, `orderReady`, `wakeDue` and their comments (AC-1, AC-2)
 - [x] 1.4 Make H-2's `roadmap-loop.mjs` part (`conductCmd`, `itemTurnCmd`); check: `git diff origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` leaves `tickCmd` untouched and adds no message key, and `grep -c "'roadmap-blocked'" plugins/openspec/hooks/roadmap-loop.mjs` prints 5 (3 at the plan base) (AC-2, AC-3)
-- [x] 1.5 Make H-3 in `plugins/openspec/hooks/standing-answers.mjs` (`DELEGATION_OF_GATE`, `delegationOf`) and in `roadmap-loop.mjs` (`helperEnd`, `requestCmd`, the import); check: `grep -n "delegations?.\[gate\]\|delegations\[gate\]" plugins/openspec/hooks/roadmap-loop.mjs` prints nothing, `grep -c "delegationOf(" plugins/openspec/hooks/roadmap-loop.mjs` prints 2, and `GATE_IDS` is unchanged in `git diff origin/main -- plugins/openspec/hooks/standing-answers.mjs` (AC-4)
-- [x] 1.6 Make H-4 in `plugins/openspec/skills/ship-change/SKILL.md` (row `stop-review-deadlock`), `plugins/openspec/skills/devkit/SKILL.md` (`## Owner gates`) and `docs/openspec-flow.md` (the two sentences); check: `grep -c "The one exception is a conducted roadmap run whose standing answers delegate" plugins/openspec/skills/ship-change/SKILL.md plugins/openspec/skills/devkit/SKILL.md` prints 1 for each file, `grep -c "delegation of the standing answers authorizes one the same way" docs/openspec-flow.md` prints 1, and `python3 scripts/check.py` exits 0 (AC-4)
-- [x] 1.7 Conductor: run the command of 1.2 again; check: it exits 0 with the 27 tests passing, extracted lines in `proof/green.txt` (AC-1, AC-2, AC-3, AC-4)
-- [x] 1.8 Gate: `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --direct --concurrency=3` green, run by the session under a suite slot, its `selected` lines, `suite:` line and exit line in `proof/direct.txt` and copied into its own `pass` row of `evidence.md`; and `python3 scripts/check.py` exits 0, its own row; each run again after any later merge of the base that stales it; covers AC-1, AC-2, AC-3, AC-4
-- [x] 1.9 After the merge of `origin/main` that brings `approval-words-cut` (approved, lands first): its change makes the `stop-review-deadlock` row also hold for a rejection gone stale after a fix, until `declare review-round`. Make `helperEnd`, `requestCmd` and H-4's row text agree with that row, and add one test of the joined condition to `roadmap-loop-conductor.test.mjs`, named `dispute-delegation AC-4 joined: ...`: with a `review-round` delegation, that stale rejection's deadlock is the `delegated` hold of gate `dispute`, and after the sweep's `declare review-round` the deadlock is left; check: the test passes under a suite slot, its extracted lines in `proof/joined.txt` (AC-4)
-- [x] 1.10 The real run's fix (H-3, last paragraph): change D4 and D5 and add D7 as H-5 states, run the three red under a suite slot (extracted lines in `proof/fix-red.txt`), then make `requestCmd` write no request file for a delegated dispute, and run them green (`proof/fix-green.txt`); check: `grep -c "^test(" plugins/openspec/hooks/change-loop-declared-rounds.test.mjs` prints 14 (more once 1.9 lands, if 1.9 adds to this file) and the three pass (AC-4)
+- [x] 1.5 Review round 1, F1: add U12 and U13 to the sessions file, run U12 red, make `orderReady` leave an order whose id has a `readError` out of `pending`, run the file green and a mutation of the new condition; check: `proof/f1.txt` shows the red, the green and the red under the mutation (AC-2)
+- [x] 1.6 Review round 1, F3: take the delegated-dispute case out; check: `git diff origin/main -- plugins/openspec/hooks/standing-answers.mjs plugins/openspec/skills docs/openspec-flow.md scripts/test-map.json` prints nothing and `grep -c delegationOf plugins/openspec/hooks/roadmap-loop.mjs` prints 0; `openspec/roadmaps/coordinator.md`'s line `dispute-end-review-round-delegation` stays `- [ ]` and names ADR 0044 decision 7
+- [x] 1.7 Conductor: run the tests of 1.2 again after 1.6; check: they pass, extracted lines in `proof/green.txt` (AC-1, AC-2, AC-3)
+- [ ] 1.8 Gate: `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --direct --concurrency=3` green, run by the session under a suite slot, its `selected` lines, `suite:` line and exit line in `proof/direct.txt` and copied into its own `pass` row of `evidence.md`; and `python3 scripts/check.py` exits 0, its own row; each run again after any later merge of the base that stales it; covers AC-1, AC-2, AC-3
 
-## 2. The real run and validation (phase 2, the evidence gate)
+## 2. Validation (phase 2, the evidence gate)
 
-- [x] 2.1 Conductor: the real run of the run's session at the resolution review's deadlock, the one `stop-review-deadlock` a run reaches today, two cases, `delegated` and `not-delegated`. Each case is a scratch project outside the repository (`/var/tmp/uo-real/<case>`), built by a script in the session's scratch folder with this worktree's fixtures and real git: a two-prs change `feat` whose conflict resolution's review still rejects after round 2 (as `resolutionDeadlock()` of `change-loop-declared-rounds.test.mjs` builds it from `scenario()`), with a `[ ] feat` roadmap line, an items run recording `feat` with an item session id, and `openspec/standing-answers.md` holding `- review-round: delegated to the coordinator session: "one more round at a deadlock"` (case `delegated`) or no delegation (case `not-delegated`). The script runs, from the project, this worktree's `roadmap-loop.mjs` `item-turn`, `helper-next` (ending `waiting-review-dispute` with `detail.resolution`) and `request --gate dispute` with a drafted request; then, after one short login probe, one `claude -p` run per case (the binary by path, `CLAUDE_CONFIG_DIR=$HOME/.claude-ultra`, this worktree's `plugins/openspec` and `plugins/core` loaded with `--plugin-dir`) whose prompt is a later turn of the run's session (read the devkit skill's `/devkit roadmap` step 5 and do it, from the project folder): a typed `/devkit roadmap` in `claude -p` ends at `roadmap-no-session-tool`, since the host has no session tools there. Check, case `delegated`: `request` printed `request: null` and no `requests/` folder exists; the transcript shows `record-delegated --change feat --gate dispute` and then `change-loop.mjs declare feat review-round --stdin words` with the printed words, `declared.json` of `feat` holds one `review-round` step with those words, and the hold is gone; case `not-delegated`: the run file holds one line for the owner of gate `dispute` naming `1-dispute`, no `declared.json` exists, and the transcript shows no `declare`. The first delegated run, on the code before 1.10, stays in the proof as the recorded failure (`proof/real-delegated-first.txt`). Extracted lines, home paths redacted, in `proof/real-delegated.txt` and `proof/real-not-delegated.txt`; cost about 1.5 h of the session and two Sonnet runs of about 10 minutes (AC-4)
 - [x] 2.2 Check the changed paths; check: `git diff --name-only origin/main` and `git status --porcelain` name only the files of the preamble and files under `openspec/changes/unsent-order-redo/`, and `git diff --stat origin/main -- plugins/openspec/hooks/guard.mjs openspec/standing-answers.md` prints nothing
-- [x] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/unsent-order-redo/proof/` prints nothing, and `ls openspec/changes/unsent-order-redo/proof/` lists `red.txt`, `green.txt`, `direct.txt`, `fix-red.txt`, `fix-green.txt`, `real-delegated-first.txt`, `real-delegated.txt` and `real-not-delegated.txt` (and `own-files.txt` after 2.4)
-- [x] 2.4 Gate: `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --concurrency=3` green, run by the session under a suite slot the coordinator grants, after the last merge of the base (the evidence gate; run again after any later merge that stales it), its `selected` lines, `suite:` line and exit line in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; `python3 scripts/check.py` exits 0, its own row; `openspec validate unsent-order-redo --type change --strict` exits 0, its own row; covers AC-1, AC-2, AC-3, AC-4
+- [x] 2.3 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/unsent-order-redo/proof/` prints nothing, and `ls openspec/changes/unsent-order-redo/proof/` lists `red.txt`, `green.txt`, `direct.txt` and `f1.txt` (and `own-files.txt` after 2.4)
+- [ ] 2.4 Gate: `env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --concurrency=3` green, run by the session under a suite slot the coordinator grants, after the last merge of the base (the evidence gate; run again after any later merge that stales it), its `selected` lines, `suite:` line and exit line in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; `python3 scripts/check.py` exits 0, its own row; `openspec validate unsent-order-redo --type change --strict` exits 0, its own row; covers AC-1, AC-2, AC-3
 
 ## Workflow follow-up
 
-- Archive the change after the review bench and the merge, then tick `unsent-order-redo`,
-  `item-claim-skips-unreadable-line` and `dispute-end-review-round-delegation` in
-  `openspec/roadmaps/coordinator.md`.
+- Archive the change after the review bench and the merge, then tick `unsent-order-redo` and
+  `item-claim-skips-unreadable-line` in `openspec/roadmaps/coordinator.md`;
+  `dispute-end-review-round-delegation` stays open.
