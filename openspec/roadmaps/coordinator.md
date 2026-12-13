@@ -63,7 +63,7 @@
 
 ## Round 53: follow-ups of tick-firing-in-another-folder
 - [ ] tick-task-id-unread-elsewhere (after: tick-firing-in-another-folder) — found by tick-firing-in-another-folder's retro (2026-12-06): a firing whose tag is no task id of the root stays silent from another folder while the folder-mismatch branch blocks; decide in `plugins/openspec/hooks/tick-gate.mjs` whether it blocks too, with a test for each side.
-- [ ] tick-folder-mismatch-nits (after: tick-firing-in-another-folder) — review nits of tick-firing-in-another-folder (2026-12-06), none blocking: a test of a firing with no run file from another folder (the block must still come first), a test of an empty-string payload `cwd`, the heading `## Alternatives considered` in the ADR numbered at the merge, and the status `proposed` still named in the archived `design.md` and `proposal.md`.
+- [x] tick-folder-mismatch-nits (after: tick-firing-in-another-folder) — review nits of tick-firing-in-another-folder (2026-12-06), none blocking: a test of a firing with no run file from another folder (the block must still come first), a test of an empty-string payload `cwd`, the heading `## Alternatives considered` in the ADR numbered at the merge, and the status `proposed` still named in the archived `design.md` and `proposal.md`.
 
 ## Round 55: follow-ups of overlap-mediator
 - [x] overlap-mediator-adr (after: overlap-mediator) — found by overlap-mediator's retro (2026-12-06): the overlap map lives in its own advice-only file `roadmap-overlaps.json` beside the run file, which keeps its closed field list (ADR 0044 decision 8, ADR 0013 decision 4), and no ADR records that decision. Draft an ADR with status proposed for the owner; never set it accepted.
