@@ -335,12 +335,12 @@ The criteria and their variants:
   run of the same five files on the fake git to `proof/reader-green.txt`. (AC-1 to AC-3)
 - [x] 1.15 Conductor: the mutation M11 of H-5, by the rule of task 1.9. The extracted lines go to
   `proof/reader-mutation.txt`. (AC-1, AC-3)
-- [ ] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
+- [x] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
   under the slot after the last merge of the base. The 72 files of H-3 are selected unless a merge moved the map.
   The extracted lines go to `proof/gate-own-files.txt`. Its own `pass` row in `evidence.md` copies the
   `selected` and `suite:` lines, with the `env` prefix and the flag in the result column. (AC-1 to AC-9)
-- [ ] 1.11 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
-- [ ] 1.12 Gate: `npx --no-install openspec validate citation-scan-oversized-file --type change --strict` green; its own
+- [x] 1.11 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
+- [x] 1.12 Gate: `npx --no-install openspec validate citation-scan-oversized-file --type change --strict` green; its own
   `pass` row in `evidence.md`. (AC-3, AC-9: the spec delta)
 
 ## Workflow follow-up
