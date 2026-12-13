@@ -1536,7 +1536,7 @@ test('test-map-hub-links AC-1 AC-2 AC-3 AC-4 the repository\'s map links no slow
     'CHANGELOG.md': ['guard'],
     'CONTRIBUTING.md': ['guard', 'test-suite'],
     'README.md': ['guard', 'test-suite'],
-    'docs/openspec-flow.md': ['guard', 'review-round', 'status-line'],
+    'docs/openspec-flow.md': ['guard', 'review-round', 'status-line', 'removed-reader-prose'],
     'docs/catalog.md': ['guard'],
     '.claude-plugin/marketplace.json': ['guard', 'project-settings'],
   };
