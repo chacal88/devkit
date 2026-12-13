@@ -1,9 +1,9 @@
-<!-- devkit-stage tasks result=passed attempt=1 commit=483dca1785be90986bc303c01b05f52630d46f12 -->
+<!-- devkit-stage tasks result=passed attempt=2 commit=1a05bf19f0743b033183b60925b7e56b049dd5dd -->
 # Tasks
 
 Change: `slice-unreadable-commands` · Script: `devkit-lite` (no `design.md`: the how is below, H-1 to H-8) ·
 Date: 2026-12-13 · Owner: the project owner · PRD / tech spec: n/a (`proposal.md`, `requirements.md`,
-`release.md`, ADR 0015, ADR 0034). Plan base: `483dca17` on `f87627a4`; `origin/main` at `7f88c314`.
+`release.md`, ADR 0015, ADR 0034). Plan base: `1a05bf19`, the merge of `origin/main` `7f88c314` (train 141).
 
 <!-- A real-run task that forces a stage agent to fail appends a second top-level `context:` key to the scratch project's openspec/config.yaml, armed only on an agent stage, with the original saved outside the repository and restored after the case; a chmod or chflags block does not work, because the agent undoes it (recipe: devkit's CONTRIBUTING.md). -->
 
@@ -35,17 +35,15 @@ raw log. Before the first commit of a proof file,
 nothing: every scratch path is written `<scratch>`.
 
 No test was run while this plan was written. The selection below was computed from `scripts/test-map.json` with
-`selectTests` of `scripts/test-suite.mjs` over the planned own files, at `483dca17`, without running a test.
+`selectTests` of `scripts/test-suite.mjs` over the planned own files, at `1a05bf19`, without running a test.
 
-Known overlap (before the plan approval). `origin/main` `7f88c314` (train 141) holds the requirement "The slice
-archive is refused while the stage check cannot read the slice's stages" of `panel-null-stages-sentence` in
-`openspec/specs/project-definition/spec.md`; this branch does not, so the delta here adds its own archive
-requirement. That requirement's previous-script scenario ("a reply that says the slice began under the previous
-script") is the reply this change replaces. The base merge (task 1.1) is due before the approval; after it, the
-delta's ADDED "The slice archive names the file to restore when the stage check cannot read the slice's stages"
-becomes a MODIFIED block of that requirement (its header and both scenarios kept, its reply sentence and the
-previous-script scenario's outcome reworded as here), with the proposal's Modified Capabilities line, in the same
-pre-approval revision, and `openspec validate slice-unreadable-commands --type change --strict` passes after it.
+Known overlap, resolved before the plan approval. The merge `1a05bf19` (task 1.1) brought train 141's requirement
+"The slice archive is refused while the stage check cannot read the slice's stages" (`panel-null-stages-sentence`)
+into `openspec/specs/project-definition/spec.md`; the delta modifies it (header and both scenarios kept, the reply
+now the one `next` gives, the previous-script scenario naming the file and `/devkit project billing`) instead of
+adding an archive requirement of its own. Train 142, which edits `change-loop.mjs`, is merged before the first
+gate: every edit of this plan is named by function, key or test name, and every count read from the base (the
+selection, the test counts) is read again after that merge.
 
 ## How
 
@@ -156,7 +154,7 @@ pre-approval revision, and `openspec validate slice-unreadable-commands --type c
       `/\bgit\b/`, and the pt-BR text differs from the en one.
     - T-8 `slice-unreadable AC-4 a change keeps its two texts: the previous script and the lost marker still say /ship-change, in both languages`:
       `CL.MESSAGES[lang]['blocked-why.previous-script']` and `CL.MESSAGES[lang]['blocked-why.marker-missing']`, for
-      `en` and `pt-BR`, equal the four texts of `change-loop.mjs` at `483dca17`, held as literals of the test. Green
+      `en` and `pt-BR`, equal the four texts of `change-loop.mjs` at the plan base `1a05bf19`, held as literals of the test. Green
       at the base.
     - T-9 `slice-unreadable AC-5 a readable slice: status lists the five stages, next gives the archive step and archive archives the folder`:
       `readySlice(t)`, `verdictFor`, `record-review billing` exits 0; `status` lines deep-equal
@@ -174,7 +172,7 @@ pre-approval revision, and `openspec validate slice-unreadable-commands --type c
 - **The tests that pin what this change touches, searched by text, key and field name** (`grep -rn` over
   `plugins/` and `scripts/` for `blocked-why.previous-script`, `blocked-why.marker-missing`, `why: 'previous-script'`,
   `why: 'marker-missing'`, `Object.keys(MESSAGES`, `'blocked-why.'`, `NAMES_ITS_FILE`, `'slice-`, `archive-refused`,
-  `x-devkit-flow` and the helpers `unreadableSlice`, `refusedWith`, `NEW_KEYS`, at `483dca17`):
+  `x-devkit-flow` and the helpers `unreadableSlice`, `refusedWith`, `NEW_KEYS`, at `1a05bf19`; the merge brought no edit of these tests):
   - Altered by this change: the two `null-stages AC-2 archive` tests, the helper `unreadableSlice` and the list
     `NEW_KEYS` of `project-loop-rounds.test.mjs` (H-7); the lists `NAMES_ITS_FILE` and `WHY_NAMES_ITS_FILE` read by
     `change-loop replies: no internal term in either language` of `change-loop-next.test.mjs` (H-8).
@@ -192,13 +190,13 @@ pre-approval revision, and `openspec validate slice-unreadable-commands --type c
     `project-loop next: S11 a settled review archives the slice` (`project-loop-next.test.mjs`), which hold a
     readable slice (AC-5).
 - **The selection, read from `scripts/test-map.json`.** The own files are the four product and test files above
-  and the change folder. `node scripts/test-suite.mjs --own-files` selects, at `483dca17`, 79 test files: the
+  and the change folder. `node scripts/test-suite.mjs --own-files` selects, at `1a05bf19` (recomputed after the merge, unchanged), 79 test files: the
   `plugins/openspec/hooks/project-loop.mjs` entry (63 files) and the `plugins/openspec/hooks/change-loop.mjs` entry
   (57 files), 74 together, which hold both changed test files (rule S1 adds nothing new); the six `scanners`
   (rule S8: `git-seam`, `guard`, `test-map-documents`, `test-suite`, `test-tmp`, `unnumbered-adr-citations`), of
   which `test-map-documents.test.mjs`, `test-suite.test.mjs`, `test-tmp.test.mjs` and
   `unnumbered-adr-citations.test.mjs` are not in the two entries; and `specs-strict.test.mjs`, selected by the change
-  folder's files. The gate's own `selected` lines are the proof, and a base merge may move the count. Per
+  folder's files. The gate's own `selected` lines are the proof, and a later base merge (train 142) may move the count. Per
   `docs/conventions.md`, a devkit-lite plan has this one selective gate; `--own-files --direct` (35 files here)
   belongs to the full script and is not run.
 - **The test table, one row per variant of each criterion.**
@@ -225,8 +223,8 @@ Risks: (1) A sibling session edits the message tables of `change-loop.mjs` or `c
 this change merges (MEDIUM × LOW): the four lines are placed by key name next to the slice keys and the two test
 lines are whole-line edits; a join conflict is resolved at the base merge and the gate runs after it. (2) The
 re-read through `computeFlow` ties the previous-script file to `computeFlow`'s lost-marker rule (LOW × LOW): that is
-the point, one mechanism; T-2 and T-5 pin the file. (3) The spec overlap with train 141's requirement (HIGH × LOW):
-the Known overlap revision before the approval. (4) A real run reaches the real `gh` (LOW × LOW): an active slice's
+the point, one mechanism; T-2 and T-5 pin the file. (3) The spec overlap with train 141's requirement (resolved):
+the delta modifies it, Known overlap. (4) A real run reaches the real `gh` (LOW × LOW): an active slice's
 `status`, `next` and `archive` ask GitHub nothing (`facts.delivery` is replaced, and `collectFlow` returns before
 `deliveryOf` for these slices); a run whose output names a gh failure is reported, never counted. (5) The guard
 refuses the conducting session's edit of product code for a mutation (LOW × LOW): the tdd-implementer applies and
@@ -234,7 +232,7 @@ restores each scratch edit, and the session only runs the tests. Estimate: 3 / 4
 
 ## 1. The slice commands (one phase)
 
-- [ ] 1.1 Conductor: merge `origin/main` (at `7f88c314` or later) into the branch before the tdd-implementer starts, and make the Known overlap revision with it if the plan is not approved yet; check: `git merge-base --is-ancestor origin/main HEAD` exits 0, `git status --porcelain` prints nothing, and `openspec validate slice-unreadable-commands --type change --strict` exits 0 (AC-3)
+- [x] 1.1 Conductor: merge `origin/main` at `7f88c314` (train 141) into the branch before the tdd-implementer starts, with the Known overlap revision of the spec delta before the plan approval; check: `git merge-base --is-ancestor 7f88c314 HEAD` exits 0 and `openspec validate slice-unreadable-commands --type change --strict` exits 0 (AC-3)
 - [ ] 1.2 Write H-7's edits and new tests T-1 to T-9 in `plugins/openspec/hooks/project-loop-rounds.test.mjs` and H-8's two lines in `plugins/openspec/hooks/change-loop-next.test.mjs`, before H-1 to H-6 are made; check: `grep -c "^test('slice-unreadable AC-" plugins/openspec/hooks/project-loop-rounds.test.mjs` prints 9, `grep -c "^test(" plugins/openspec/hooks/project-loop-rounds.test.mjs` prints 41, `grep -c "why: 'previous-script'\|why: 'marker-missing'" plugins/openspec/hooks/project-loop-rounds.test.mjs` prints 0 (T-8 reads the keys as `MESSAGES[lang]['blocked-why...']`, never in that form), `grep -c "^test(" plugins/openspec/hooks/change-loop-next.test.mjs` prints 127, and `git diff origin/main --numstat -- plugins/openspec/hooks/change-loop-next.test.mjs` prints 2 added and 2 removed lines (AC-1, AC-2, AC-3, AC-4, AC-5, AC-6)
 - [ ] 1.3 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/project-loop-rounds.test.mjs --test-name-pattern="^(slice-unreadable|null-stages AC-2|project-loop start: every new message key)"` before H-1 to H-6; check (red, expected to fail): it exits 1 with T-1 to T-7, the two `null-stages AC-2 archive` tests and `project-loop start: every new message key renders in both languages with no internal term` failing, and T-8 and T-9 passing (green at the base: the rules they pin hold there), the failing names, the `suite:` line and the exit line in `proof/red.txt`; its `evidence.md` row reads "pass: red on the base as the plan expects" with the measured numbers (AC-1, AC-2, AC-3, AC-6)
 - [ ] 1.4 Conductor: write the real-run driver `<scratchpad>/slice-unreadable-run.mjs` in the session's scratchpad, outside the repository: it sets the fixtures' `IDENT` in `process.env`, never calls `fakeGitFile` (real git), imports `loopProject`, `readySlice`, `verdictFor`, `lp`, `put`, `commitAll`, `headOf2` and `ENV` from the worktree's `plugins/openspec/hooks/project-loop-fixtures.mjs`, and builds three scratch projects: lost marker (the review recorded, then `business.md` rewritten to `# business` and committed), previous script (the same with the `x-devkit-flow:` line dropped), readable (the review recorded); for each it spawns the command line `node <worktree>/plugins/openspec/hooks/project-loop.mjs` with `env: ENV`, the slice's worktree as cwd, and, on the two unreadable slices, `status billing --lang en`, `status billing --lang pt-BR`, `next --slice billing --lang en`, `next --slice billing --lang pt-BR`, `wait --slice billing --lang en --interval 5`, `archive billing --lang en`, `archive billing --lang pt-BR`, on the readable one `status billing --lang en`, `next --slice billing --lang en`, `archive billing --lang en`; it prints for each the command (arguments only), the exit code, the `status` lines, and from a JSON body `kind`, `end`, `stage`, `step`, `result`, `reply` and `error`, with every scratch path replaced by `<scratch>`. Run it once now, at the base; check: its output is saved as `proof/real-runs-base.txt` and shows the defect (`status` exit 3 with `reading 'id'` in `error` on both unreadable slices, `next` `unknown-step` on the lost marker and exit 3 on the previous script, `archive` naming `/ship-change`) (AC-6)
@@ -253,7 +251,7 @@ restores each scratch edit, and the session only runs the tests. Estimate: 3 / 4
 ## Workflow follow-up
 
 - The archive commit ticks, by hand, the line `slice-unreadable-commands` of `openspec/roadmaps/coordinator.md`
-  (on `origin/main` since train 141), appending ` (delivered by slice-unreadable-commands)` to its end.
+  (on the branch since the merge of train 141), appending ` (delivered by slice-unreadable-commands)` to its end.
 - At the retro: `status` of a slice whose folder lacks its `.openspec.yaml` (the not-opened case of `readFacts`)
   still reads `facts.report.stages` with no report and fails; it is outside this line (requirements, Out of scope:
   only the unreadable stage check), and the owner decides whether it is fixed with the next change on

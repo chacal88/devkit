@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=1 commit=483dca1785be90986bc303c01b05f52630d46f12 -->
+<!-- devkit-stage specs result=passed attempt=2 commit=1a05bf19f0743b033183b60925b7e56b049dd5dd -->
 # Spec Delta
 
 ## MODIFIED Requirements
@@ -24,6 +24,20 @@ machine on the line after its title; when it names none, the readout SHALL have 
 #### Scenario: A slice with no claim
 - **WHEN** the slice's metadata names no machine, or names one that is not 1 to 64 letters, digits, dots, underscores or dashes starting with a letter or a digit
 - **THEN** the readout has no machine line and is otherwise the same
+
+### Requirement: The slice archive is refused while the stage check cannot read the slice's stages
+Before any folder moves, `project-loop.mjs archive <slice>` SHALL refuse a slice whose stage check reads it as
+begun under the previous script or ends `marker-missing`: it SHALL exit 2 with the result `archive-refused` and
+the reply `project-loop.mjs next` gives that slice, in the person's language, which names the stage file whose
+first line is missing and `/devkit project <slice>`, and the slice's folder SHALL stay active.
+
+#### Scenario: A slice whose first stage file lost its marker
+- **WHEN** the slice `billing` records its flow version, every stage up to the review is settled, its `business.md` has lost its first line, the devkit-stage comment, and `project-loop.mjs archive billing` runs
+- **THEN** it exits 2 with the result `archive-refused` and a reply that names `openspec/changes/billing/business.md`, the line to restore and `/devkit project billing`, and not `/ship-change`; `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
+
+#### Scenario: A slice begun under the previous script
+- **WHEN** the slice `billing` records no flow version, its `business.md` has no stage header, and `project-loop.mjs archive billing` runs
+- **THEN** it exits 2 with the result `archive-refused` and the same reply, naming `openspec/changes/billing/business.md`, the line to restore and `/devkit project billing`, and not `/ship-change`; `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
 
 ## ADDED Requirements
 
@@ -64,16 +78,3 @@ names neither `/ship-change` nor a git command.
 #### Scenario: The wait follows the end
 - **WHEN** `project-loop.mjs wait --slice billing` runs on either slice
 - **THEN** it returns the same blocked end with exit code 2 without waiting
-
-### Requirement: The slice archive names the file to restore when the stage check cannot read the slice's stages
-Before any folder moves, `project-loop.mjs archive <slice>` on a slice whose stage check ends `marker-missing`
-or reads it as begun under the previous script SHALL exit 2 with the result `archive-refused` and the reply
-`next` gives that slice, in the person's language, and the slice's folder SHALL stay active.
-
-#### Scenario: A slice whose first stage file lost its marker
-- **WHEN** the slice `billing` records its flow version, every stage up to the review is settled, its `business.md` has lost its first line, and `project-loop.mjs archive billing` runs
-- **THEN** it exits 2 with the result `archive-refused` and a reply that names `openspec/changes/billing/business.md` and `/devkit project billing`, and not `/ship-change`; `openspec/changes/billing/` stays and nothing is added under `openspec/changes/archive/`
-
-#### Scenario: A slice read as begun under the previous script
-- **WHEN** the slice `billing` records no flow version, its `business.md` has no stage header, and `project-loop.mjs archive billing` runs
-- **THEN** it exits 2 with the result `archive-refused` and the same reply, naming `openspec/changes/billing/business.md`; `openspec/changes/billing/` stays and nothing is added under `openspec/changes/archive/`

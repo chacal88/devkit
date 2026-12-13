@@ -1,9 +1,10 @@
-<!-- devkit-stage proposal result=passed attempt=1 commit=483dca1785be90986bc303c01b05f52630d46f12 -->
+<!-- devkit-stage proposal result=passed attempt=2 commit=1a05bf19f0743b033183b60925b7e56b049dd5dd -->
 # Proposal: the slice commands say which file to restore when a slice's stages cannot be read
 
 Change: `slice-unreadable-commands` · Script: `devkit-lite` · Date: 2026-12-13 · Owner: the project owner ·
-PRD / tech spec: n/a (`requirements.md`; the how is in `tasks.md`). Plan base: `483dca17` on `f87627a4`;
-`origin/main` is at `7f88c314` (train 141), not merged into the branch yet (see Impact).
+PRD / tech spec: n/a (`requirements.md`; the how is in `tasks.md`). Plan base: `1a05bf19`, the merge of
+`origin/main` `7f88c314` (train 141) into the branch; a later base merge (train 142 edits `change-loop.mjs`) comes
+before the first gate.
 
 ## Why
 
@@ -60,11 +61,13 @@ None.
 
 ### Modified Capabilities
 
-- `project-definition`: the requirement "The slice readout shows the five stages" says the five stages are listed
-  unless the stage check cannot read them; three added requirements: "The slice readout names the file to
-  restore when the stage check cannot read the slice's stages", "The project command stops a slice whose stages
-  cannot be read with the file to restore" and "The slice archive names the file to restore when the stage check
-  cannot read the slice's stages".
+- `project-definition`: two modified requirements, "The slice readout shows the five stages" (the five stages are
+  listed unless the stage check cannot read them) and "The slice archive is refused while the stage check cannot
+  read the slice's stages" (its reply is the one `next` gives, naming the file to restore and
+  `/devkit project <slice>`; its previous-script scenario no longer says the slice began under the previous
+  script); two added requirements, "The slice readout names the file to restore when the stage check cannot read
+  the slice's stages" and "The project command stops a slice whose stages cannot be read with the file to
+  restore".
 
 ## Impact
 
@@ -80,10 +83,9 @@ None.
   only a slice's end carries why `slice-marker-missing`.
 - Release: `release.md` (ADR 0034: the delivery writes the version and the changelog at the merge). No ADR: the
   change keeps ADR 0015 (a slice is a change on `devkit-project`) and supersedes none.
-- Dependencies: `panel-null-stages-sentence` (on `origin/main` since train 141) delivered the archive refusal
-  this change rewords. Its requirement "The slice archive is refused while the stage check cannot read the
-  slice's stages" is in `openspec/specs/project-definition/spec.md` on `origin/main` `7f88c314` but not on this
-  branch, so this delta cannot modify it here; its previous-script scenario ("a reply that says the slice began
-  under the previous script") is what this change replaces. Its sibling ADDED requirement here states the new
-  reply; folding the two into one MODIFIED block needs the base merge first (tasks.md, Known overlap). No open
+- Dependencies: `panel-null-stages-sentence` (archived with train 141, merged into this branch) delivered the
+  archive refusal this change rewords; its requirement in `openspec/specs/project-definition/spec.md` is the one
+  this delta modifies (previous-script scenario: "a reply that says the slice began under the previous script"
+  becomes the reply that names the file). The roadmap line `slice-unreadable-commands` of
+  `openspec/roadmaps/coordinator.md` is on the branch and reads as the request of `requirements.md`. No open
   decision is touched.
