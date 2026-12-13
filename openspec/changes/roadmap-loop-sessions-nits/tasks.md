@@ -155,7 +155,7 @@ pinned by no test. `roadmap-loop-conductor.test.mjs` and `roadmap-loop-sessions.
   Save both outputs as `proof/diff-counts.txt`.
 - [x] 1.10 `openspec validate roadmap-loop-sessions-nits --type change --strict` passes, and `python3 scripts/check.py`
   exits 0, on the working tree. Each is its own evidence row.
-- [ ] 1.11 Gate: `TMPDIR=/var/tmp/n node scripts/test-suite.mjs --own-files --concurrency=3` green after the last merge of `origin/main` (AC-2, AC-3, AC-4, AC-6). The run's `selected` lines and `suite:` line go under `proof/gate.txt` and are their own `pass` row in `evidence.md`, handed to the pr-verifier.
+- [x] 1.11 Gate: `TMPDIR=/var/tmp/n node scripts/test-suite.mjs --own-files --concurrency=3` green after the last merge of `origin/main` (AC-2, AC-3, AC-4, AC-6). The run's `selected` lines and `suite:` line go under `proof/gate.txt` and are their own `pass` row in `evidence.md`, handed to the pr-verifier.
 
 ## Workflow follow-up
 
