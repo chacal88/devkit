@@ -34,7 +34,8 @@ seen only on the archive pull request. The gate proof's path filter keeps a home
   and for stale approvals, nothing changes. `docs/openspec-flow.md` says so.
 - **Phase 3, a modified requirement checked against the canonical spec**
   (`plugins/openspec/hooks/specs-strict.test.mjs`, `scripts/test-map.json`): a test puts each requirement an open
-  change's delta modifies in place of its canonical requirement, in a temporary copy, and runs
+  change's delta modifies in place of its canonical requirement (under its new name when the delta renames it), in a
+  temporary copy, and runs
   `openspec validate --specs --strict` on the copy; a new map key `openspec/changes/` selects that test file, so every
   change's own gate runs it.
 - **Phase 4, the gate proof's path edges** (`change-loop.mjs`, `folderStarts`, `SENTENCE_DOT`, `sharedLine`): a

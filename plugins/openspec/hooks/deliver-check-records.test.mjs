@@ -442,6 +442,8 @@ test('review-round-limit-record AC-4 nextStep: at the round limit a rejected rev
   assert.equal(atTwo.step, 'stop-review-deadlock');
   assert.deepEqual(atTwo.reviewers, ['code-quality-reviewer']);
   assert.match(atTwo.reason, /after round 2/);
+  const declined = nextStep(staleAfterFix({ reviews: [...staleAfterFix().reviews, { name: 'security-reviewer', verdict: 'DECLINED', current: false }] }));
+  assert.deepEqual(declined.reviewers, ['code-quality-reviewer'], 'a stale declined review is no rejection');
   const atThree = nextStep(staleAfterFix({ reviewMd: { consensus: 'FAIL', round: 3 }, roundLimit: 3 }));
   assert.equal(atThree.step, 'stop-review-deadlock');
   assert.match(atThree.reason, /after round 3/);

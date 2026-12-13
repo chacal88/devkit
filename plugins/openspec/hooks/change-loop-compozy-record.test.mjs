@@ -107,6 +107,8 @@ test('approval-words-cut AC-1 AC-2 record-approval: the length is counted after 
   assert.equal(ownerLine(root), ownerLineOf(`${'x'.repeat(100)} ${'x'.repeat(99)}`));
   const over = approve(approvalPlan(), `${'x'.repeat(100)}\n\n${'x'.repeat(100)}`);
   assert.equal(over.code, 3, over.stdout + over.stderr);
+  const pairs = approve(approvalPlan(), '\u{1F600}'.repeat(101));
+  assert.equal(pairs.code, 3, `101 characters of two UTF-16 units each are 202 units:\n${pairs.stdout}${pairs.stderr}`);
 });
 
 test('change-loop compozy record-approval: refused while the readiness review is due, with approval.md absent or unchanged', () => {

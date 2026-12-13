@@ -58,20 +58,25 @@ number of files the gate selects is not stated here: the gate's own `selected` l
 | AC-2 | 200 characters are written whole into `approval.md`, the replaced approval's attempt raised | T2 (green at the base, which also wrote 200 whole) | 1.1, 1.5 |
 | AC-2 | 200 characters once collapsed (raw text longer) are written whole | T4 | 1.1, 1.5 |
 | AC-2 | a call after a refused longer one is accepted | T3 | 1.1, 1.2, 1.5 |
+| AC-1 | the length is counted in UTF-16 code units: 101 emoji are refused | T4 (its last assertion), and the mutation M9 | 1.6 |
 | AC-3 | the kit template's `ask_approval` prompt says at most 200 characters | T5 | 1.1, 1.2, 1.5 |
 | AC-3 | the installed `.compozy` copy says it | `AC-9 repo-adopts: the rendered template equals the installed loops/devkit-change/loop.yaml, byte for byte` and `node plugins/compozy/kit/scripts/gen-agents.mjs --check` | 1.3, 1.5, 5.2 |
 | AC-4 | a product commit after FAIL (round 2/2): `nextStep` stops at `stop-review-deadlock` naming the rejecting reviewer | T6, and the rewritten `nextStep rows 7 and 9` and `resume` tests | 2.1, 2.2, 2.4, 2.5 |
 | AC-4 | an openspec/-only commit after FAIL (round 2/2) | the rewritten `review-openspec-fix 17` | 2.1, 2.2, 2.5 |
 | AC-4 | after one authorized round, FAIL (round 3/3) and a fix: still the deadlock | T6 (its second assertion) | 2.1, 2.5 |
 | AC-4 | below the limit, after a passed round, and with no rejecting verdict: the rows as before | T7 (each row asserted on its own) | 2.1, 2.5 |
+| AC-4 | a stale declined review at the limit is no rejection | T6 (its last assertion), and the mutation M10 | 2.7 |
 | AC-4 | through the loop: after the fix `next` waits at the deadlock, `declare review-round` with the owner's words records round 3 and the words in `declared.json`, and no round 1 is handed | T8, and the real run R1 | 2.1, 2.2, 2.5, 2.6 |
 | AC-4 | through the loop: without the owner's words the declare records nothing and the deadlock stays | T9 | 2.1, 2.5 |
 | AC-5 | a modified requirement over the strict limit fails once applied, while the change's own strict validation passes | T10 | 3.2, 3.3, 3.4, 3.6 |
 | AC-5 | a modified requirement within the limit passes | T11 | 3.2, 3.6 |
 | AC-5 | a delta with nothing modified, and a change with no `specs/`: nothing is applied | T12 | 3.2, 3.6 |
 | AC-5 | the block reader's edges: no MODIFIED section, a header with extra spaces, a fence that never closes | T13 | 3.2, 3.6 |
+| AC-5 | a requirement renamed and modified past the limit fails once applied; a rename of a name the canonical lacks applies nothing | T16, T12, and the mutation M11 | 3.7 |
+| AC-5 | the rename reader's edges: outside the section, inside a fence, a TO with no FROM before it | T17 | 3.7 |
 | AC-5 | every open change of the checkout, this one included, passes | T14 | 3.2, 3.6, 5.4 |
 | AC-5 | the change's own gate selects the test | the gate 5.4: its `selected` lines name `plugins/openspec/hooks/specs-strict.test.mjs` by a path under `openspec/changes/` | 3.5, 5.4 |
+| AC-5 | the map selects the test for a file of any change folder | T18, and the mutation M12 | 3.7 |
 | AC-6 | a home folder followed by `...` is dropped | the row R-dots of the helper test, and the mutation M4 | 4.1, 4.2, 4.4, 4.5 |
 | AC-6 | a home folder right after `file://<host>` is dropped, and one deeper in that URL's path is kept | the rows R-url and R-url-deeper, and the mutations M5 and M6 | 4.1, 4.2, 4.4, 4.5 |
 | AC-6 | the root before a sentence's period is written `.` | the rows R-period and R-period-then, and the mutation M7 | 4.1, 4.2, 4.4, 4.5 |
@@ -114,7 +119,7 @@ number of files the gate selects is not stated here: the gate's own `selected` l
   - T4 `approval-words-cut AC-1 AC-2 record-approval: the length is counted after white space is collapsed and trimmed`:
     `` `  ${'x'.repeat(100)}\n\n   ${'x'.repeat(99)}  ` `` (200 once collapsed, longer raw) exits 0 and is written as
     100 `x`, one space, 99 `x`; on a fresh plan `` `${'x'.repeat(100)}\n\n${'x'.repeat(100)}` `` (201 once
-    collapsed) exits 3.
+    collapsed) exits 3; on a fresh plan 101 emoji (202 UTF-16 code units, 101 characters) exit 3.
 - T5, in `plugins/compozy/kit/scripts/loop-templates.test.mjs`, after `compozy-loops devkit-change: each answer goes through its record step, with every value quoted`,
   led by a comment line (invariant: the approval request states the words' limit; layer: the kit's loop template
   text; suite: loop-templates): `approval-words-cut AC-3 devkit-change: the ask_approval prompt says the approval words hold at most 200 characters`,
@@ -168,7 +173,7 @@ number of files the gate selects is not stated here: the gate's own `selected` l
 **H-3 A modified requirement checked against the canonical spec** (`plugins/openspec/hooks/specs-strict.test.mjs`,
 `scripts/test-map.json`).
 
-- In the test file, below the existing test, three helpers:
+- In the test file, below the existing test, the helpers:
   - `modifiedBlocks(text)`: the requirement blocks under the delta's `## MODIFIED Requirements` heading, as
     `{ name, block }`. A block starts at a line `### Requirement: <name>` and ends right before the next
     `### Requirement:` line, the next `## ` line or the end of the text; a line inside a ` ``` ` fence is never read as
@@ -177,9 +182,15 @@ number of files the gate selects is not stated here: the gate's own `selected` l
   - `appliedRoot(repo, changeDir)`: a new folder from `tmpFolder('devkit-applied-')` holding a copy of
     `openspec/config.yaml` and of `openspec/specs/` only; for each `specs/<capability>/spec.md` of the change, each
     block of `modifiedBlocks` replaces, in the copy's `openspec/specs/<capability>/spec.md`, the canonical block of the
-    same `name` (read by the same rules). A capability or a name the canonical lacks is left out (the change's own
-    `openspec validate --strict` refuses those). Returns `{ root, applied }`, `applied` listing
-    `<capability>: <name>`.
+    same `name` (read by the same rules). Before the blocks, each pair of `renamedPairs` whose `from` the canonical
+    holds gets its header line rewritten to `to`, so a requirement modified under its new name is found. A capability or
+    a name the canonical lacks is left out: the change's own `openspec validate --strict` exits 0 on such a name (it
+    only notes it), and the archive is what refuses it. Returns `{ root, applied }`, `applied` listing
+    `<capability>: <name>` for each block put in place.
+  - `renamedPairs(text)`: the `{ from, to }` pairs of the delta's `## RENAMED Requirements` section, from its
+    `FROM: ### Requirement: <name>` and `TO: ### Requirement: <name>` lines (a list mark and backticks allowed, the
+    names' runs of white space made one space); a TO pairs with the FROM before it in the same section, and a fenced
+    line is never read.
   - `strictRun(cwd)`: `spawnSync('openspec', ['validate', '--specs', '--strict', '--no-interactive'], { cwd, env: process.env, encoding: 'utf8' })`,
     the same call as the existing test, giving `{ status, output }`.
 - Tests, after the existing one, led by a comment line (invariant: each requirement an open change modifies keeps the
@@ -201,6 +212,13 @@ number of files the gate selects is not stated here: the gate's own `selected` l
   - T14 `delta-strict-canonical-length AC-5 every open change's modified requirements pass openspec validate --specs --strict once applied`:
     each folder of `openspec/changes/` but `archive` with a `specs/` folder; for each whose `applied` is not empty, the
     run exits 0 with no `[WARNING]`; a failure names the change, every `applied` entry and the run's output.
+  - T16 `delta-strict-canonical-length AC-5 a requirement renamed and modified past the strict length limit fails once applied, though the change's own strict validation passes`:
+    T10 with a delta that renames `Demo behaves` to `Demo acts` and modifies `Demo acts` with 700 characters;
+    `applied` is `demo: Demo acts`. T12 also holds a delta whose rename names a requirement the canonical lacks.
+  - T17 `delta-strict-canonical-length AC-5 renamedPairs reads a TO only with a FROM before it in the RENAMED section, outside fences`.
+- In `plugins/openspec/hooks/test-suite.test.mjs`, before the real map's test: T18
+  `delta-strict-canonical-length AC-5 the repository's map selects specs-strict for a file of any change folder`,
+  asserting that the map's `openspec/changes/` key lists `specs-strict.test.mjs` only.
 - `scripts/test-map.json`: one new key in `files`, `"openspec/changes/": ["plugins/openspec/hooks/specs-strict.test.mjs"]`,
   in the key order the file keeps (sorted). No other entry changes.
 
@@ -241,6 +259,10 @@ number of files the gate selects is not stated here: the gate's own `selected` l
 | M6 | `folderStarts` | `/file:\/\/[^/\s]+$/i` becomes `/file:\/\/[^/\s]+/i` (anchor lost) | the sharedLine helper test fails |
 | M7 | `sharedLine` | the `out[end] === '.'` branch is removed | the sharedLine helper test fails |
 | M8 | `runGate` | `machineFolders(partEnv)` becomes `machineFolders(process.env)` | T15 fails |
+| M9 | `recordApproval` | `collapsedWords(words).length` becomes `[...collapsedWords(words)].length` | T4 fails |
+| M10 | `nextStep` | `!approved(r.verdict)` of the deadlock row becomes `r.verdict !== 'APPROVED'` | T6 fails |
+| M11 | the test helper `appliedRoot` | the renames are not applied (the loop over `renamedPairs` reads no pair) | T16 fails |
+| M12 | `scripts/test-map.json` | the key `openspec/changes/` is renamed | T18 fails |
 
 | Risk | Probability × impact | Mitigation |
 |---|---|---|
@@ -268,6 +290,7 @@ Estimate: 8 h likely (6 h optimistic, 12 h pessimistic).
 - [x] 1.3 Make the H-1 edits: `collapsedWords`, `wordsOf` and `recordApproval` in `plugins/openspec/hooks/change-loop.mjs`, the `ask_approval` sentence in `plugins/compozy/kit/templates/loops/devkit-change/loop.yaml` and `.compozy/loops/devkit-change/loop.yaml`, and the loop's digest in `.compozy/kit-manifest.json` (AC-1, AC-2, AC-3); check: `cmp plugins/compozy/kit/templates/loops/devkit-change/loop.yaml .compozy/loops/devkit-change/loop.yaml` exits 0, `grep -c "hold at most 200 characters" plugins/compozy/kit/templates/loops/devkit-change/loop.yaml` prints 1, `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0, `git diff origin/main -- .compozy/kit-manifest.json` shows one changed line, and `git diff origin/main -- plugins/compozy/kit/templates/loops/devkit-change/loop.yaml` shows one changed line.
 - [x] 1.4 Conductor: the mutation M1, then its undo (AC-1); check: with M1 the command of 1.2 fails with T1 and T4 failing, its extracted lines saved as `proof/1.4-mutation.txt` and recorded in `evidence.md` as `pass: red under the mutation as the plan expects`; after the undo `git diff origin/main -- plugins/openspec/hooks/change-loop.mjs` holds no `WORDS_MAX + 1`.
 - [x] 1.5 Conductor: the green runs of phase 1's files, each alone (AC-1, AC-2, AC-3); check: `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, `node scripts/test-suite.mjs plugins/compozy/kit/scripts/loop-templates.test.mjs` and `node scripts/test-suite.mjs plugins/compozy/kit/scripts/adoption.test.mjs` each pass with no failing test (the kept record-mockup test among them), their extracted lines saved as `proof/1.5-record.txt`, `proof/1.5-templates.txt` and `proof/1.5-adoption.txt`, each with its row in `evidence.md`.
+- [x] 1.6 Review round 1: the emoji row of T4 (AC-1); check: under M9 `node --test --test-name-pattern="counted after white space" plugins/openspec/hooks/change-loop-compozy-record.test.mjs` fails, and passes with M9 undone; both recorded in `proof/6.1-review-fixes.txt`.
 
 ## 2. The review round limit across a fix (`review-round-limit-record`)
 
@@ -277,6 +300,7 @@ Estimate: 8 h likely (6 h optimistic, 12 h pessimistic).
 - [x] 2.4 Conductor: the mutation M2, then its undo (AC-4); check: with M2 the command of 2.2 fails with T6 failing, its extracted lines saved as `proof/2.4-mutation.txt` and recorded as `pass: red under the mutation as the plan expects`; after the undo `git diff origin/main -- plugins/openspec/hooks/deliver-check.mjs` holds no `r.current && !approved`.
 - [x] 2.5 Conductor: the green runs of phase 2's files, each alone (AC-4); check: `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-records.test.mjs`, `node scripts/test-suite.mjs plugins/openspec/hooks/change-loop-declared-rounds.test.mjs`, `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-items.test.mjs`, `node scripts/test-suite.mjs plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs` and `node scripts/test-suite.mjs plugins/openspec/hooks/delivery-models-rows.test.mjs` each pass with no failing test, their extracted lines saved as `proof/2.5-<file stem>.txt`, each with its row in `evidence.md`.
 - [x] 2.6 Conductor: the real run R1 of the loop scripts with the fake `gh` (AC-4): a scratch script in the session's scratchpad builds T8's state with `deliveredChange` and `check` of `plugins/openspec/hooks/change-loop-fixtures.mjs` (the round-2 failure, then a product commit), then the session runs this worktree's `plugins/openspec/hooks/change-loop.mjs next feat`, `declare feat review-round --stdin words` with the words `one more round` on standard input, and `next feat` again, in the fixture's checkout with its environment; check: `proof/real-run-r1.txt` holds each command and its extracted output (the first `next` waits at the review's deadlock and hands no review, the declare's reply names round 3, `declared.json`'s last entry has round 3 and the words, the second `next` hands no review at round 1), `grep -c "$HOME" openspec/changes/approval-words-cut/proof/real-run-r1.txt` prints 0, and the file is in `evidence.md` before the first review round.
+- [x] 2.7 Review round 1: the stale declined row of T6 (AC-4); check: under M10 `node --test --test-name-pattern="at the round limit a rejected review" plugins/openspec/hooks/deliver-check-records.test.mjs` fails, and passes with M10 undone; recorded in the same proof file.
 
 ## 3. A modified requirement checked against the canonical spec (`delta-strict-canonical-length`)
 
@@ -286,6 +310,7 @@ Estimate: 8 h likely (6 h optimistic, 12 h pessimistic).
 - [x] 3.4 Conductor: the mutation M3, then its undo (AC-5); check: with M3 the command of 3.3 fails with T10 failing, its extracted lines saved as `proof/3.4-mutation.txt` and recorded as `pass: red under the mutation as the plan expects`; after the undo the command of 3.3 passes again, saved as `proof/3.4-green.txt`.
 - [x] 3.5 Add the key `openspec/changes/` of H-3 to `scripts/test-map.json` (AC-5); check: `python3 -c "import json; m = json.load(open('scripts/test-map.json')); print(m['files']['openspec/changes/'])"` prints `['plugins/openspec/hooks/specs-strict.test.mjs']`, and `git diff origin/main -- scripts/test-map.json` shows one added line.
 - [x] 3.6 Conductor: the map's own tests after the key (AC-5); check: `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs` and `node scripts/test-suite.mjs plugins/openspec/hooks/test-map-documents.test.mjs` each pass with no failing test (`test-map-hub-links AC-1 AC-2 AC-3 AC-4 ...` among them), their extracted lines saved as `proof/3.6-test-suite.txt` and `proof/3.6-test-map-documents.txt`, each with its row in `evidence.md`.
+- [x] 3.7 Review round 1: T16, T17 and T18, and the renames in `appliedRoot` (AC-5); check: T16 and T17 fail before `renamedPairs` exists, T16 fails under M11 and T18 under M12, and `node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs plugins/openspec/hooks/change-loop-compozy-record.test.mjs plugins/openspec/hooks/deliver-check-records.test.mjs plugins/openspec/hooks/specs-strict.test.mjs` passes; recorded in the same proof file.
 
 ## 4. The gate proof's path edges (`gate-proof-path-edges`)
 
@@ -297,7 +322,7 @@ Estimate: 8 h likely (6 h optimistic, 12 h pessimistic).
 
 ## 5. Validation
 
-- [x] 5.1 Conductor: record the scope (AC-1 to AC-7); check: `git diff --name-only origin/main` lists only `.compozy/kit-manifest.json`, `.compozy/loops/devkit-change/loop.yaml`, `docs/openspec-flow.md`, `plugins/compozy/kit/scripts/loop-templates.test.mjs`, `plugins/compozy/kit/templates/loops/devkit-change/loop.yaml`, `plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, `plugins/openspec/hooks/change-loop-declared-rounds.test.mjs`, `plugins/openspec/hooks/change-loop.mjs`, `plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs`, `plugins/openspec/hooks/deliver-check-items.test.mjs`, `plugins/openspec/hooks/deliver-check-records.test.mjs`, `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/specs-strict.test.mjs`, `scripts/test-map.json` and files under `openspec/changes/approval-words-cut/`, its output in `proof/5.1-scope.txt` and an `evidence.md` row.
+- [x] 5.1 Conductor: record the scope (AC-1 to AC-7); check: `git diff --name-only origin/main` lists only `.compozy/kit-manifest.json`, `.compozy/loops/devkit-change/loop.yaml`, `docs/openspec-flow.md`, `plugins/compozy/kit/scripts/loop-templates.test.mjs`, `plugins/compozy/kit/templates/loops/devkit-change/loop.yaml`, `plugins/openspec/hooks/change-loop-compozy-record.test.mjs`, `plugins/openspec/hooks/change-loop-declared-rounds.test.mjs`, `plugins/openspec/hooks/change-loop.mjs`, `plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs`, `plugins/openspec/hooks/deliver-check-items.test.mjs`, `plugins/openspec/hooks/deliver-check-records.test.mjs`, `plugins/openspec/hooks/deliver-check.mjs`, `plugins/openspec/hooks/specs-strict.test.mjs`, `plugins/openspec/hooks/test-suite.test.mjs`, `scripts/test-map.json` and files under `openspec/changes/approval-words-cut/`, its output in `proof/5.1-scope.txt` and an `evidence.md` row.
 - [x] 5.2 Conductor: the cheap checks, each run alone, never joined with `&&`, each its own `pass` row in `evidence.md` with its literal command in the command cell (AC-3, AC-5); check: `python3 scripts/check.py` exits 0; `node plugins/compozy/kit/scripts/gen-agents.mjs --check` exits 0; `python3 scripts/gen-catalog.py --check` exits 0; `openspec validate approval-words-cut --type change --strict` exits 0.
 - [x] 5.3 Conductor: merge `origin/main` when it moved since the plan base and recheck the anchors of H-1 to H-4 (AC-1 to AC-7); check: `git merge-base --is-ancestor origin/main HEAD` exits 0 after a fresh `git fetch`, and a merge that moved an anchor was reported with the new plan digest before 5.4.
 - [x] 5.4 Gate: `node scripts/test-suite.mjs --own-files` green (AC-1 to AC-7); the evidence gate, after the last merge of the base, run with `env TMPDIR=/var/tmp/d` and `--concurrency=3` only once the coordinator gives this change a slot: its own `pass` row in `evidence.md` naming that prefix and flag in its result column, its `selected` lines naming `plugins/openspec/hooks/specs-strict.test.mjs` by a path under `openspec/changes/`, its extracted lines only (the `selected` lines, the `nested run root:` line if printed, the `suite:` line, the exit line) saved as `proof/gate-evidence.txt`.

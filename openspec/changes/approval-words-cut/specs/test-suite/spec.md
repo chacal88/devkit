@@ -5,13 +5,18 @@
 
 ### Requirement: A change's modified requirements pass the strict validation once applied
 The suite SHALL fail when a requirement that an open change's spec delta lists under `## MODIFIED
-Requirements`, put in place of the canonical requirement of the same name, makes
-`openspec validate --specs --strict` exit non-zero or print a warning. A path under
+Requirements`, put in place of the canonical requirement of the same name, after the delta's `## RENAMED
+Requirements` pairs have renamed the canonical headers, makes `openspec validate --specs --strict` exit non-zero or
+print a warning. A path under
 `openspec/changes/` SHALL select that test, so a change's own gate runs it.
 
 #### Scenario: A modified requirement over the length limit
 - **WHEN** a change's delta modifies a canonical requirement with a description longer than the strict limit, and `openspec validate <id> --type change --strict` passes on that delta
 - **THEN** the test fails and its message names the change, the capability and the requirement
+
+#### Scenario: A requirement renamed and modified past the limit
+- **WHEN** a change's delta renames a canonical requirement and modifies it under the new name with a description longer than the strict limit
+- **THEN** the test fails, though `openspec validate <id> --type change --strict` passes on that delta
 
 #### Scenario: A modified requirement within the limit
 - **WHEN** every requirement an open change's deltas modify keeps its description within the strict limit once in place

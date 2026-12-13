@@ -51,8 +51,47 @@ function requirementBlocks(text, heading) {
 
 const modifiedBlocks = (text) => requirementBlocks(text, 'MODIFIED Requirements').map(({ name, block }) => ({ name, block }));
 
-// A copy of the repo's config and canonical specs with the change's modified requirements put in place. A capability or a
-// name the canonical lacks is left out: the change's own `openspec validate --strict` refuses those.
+// The `FROM:`/`TO:` pairs of the `## RENAMED Requirements` section, read as openspec reads them: a TO pairs with the FROM
+// before it in the same section, and a fenced line is never read.
+function renamedPairs(text) {
+  const pairs = [];
+  let fenced = false;
+  let inSection = false;
+  let from = null;
+  for (const line of text.split('\n')) {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    if (fenced) continue;
+    if (line.startsWith('## ')) {
+      inSection = line.slice(3).trim() === 'RENAMED Requirements';
+      from = null;
+    }
+    const match = inSection ? /^\s*[-*+]?\s*(FROM|TO):\s*`?###\s*Requirement:\s*(.+?)`?\s*$/.exec(line) : null;
+    if (!match) continue;
+    const name = match[2].replace(/\s+/g, ' ').trim();
+    if (match[1] === 'FROM') from = name;
+    else if (from !== null) {
+      pairs.push({ from, to: name });
+      from = null;
+    }
+  }
+  return pairs;
+}
+
+// Puts `block` where the canonical spec holds the requirement `name`, and says whether it holds it.
+function replaceRequirement(canonical, name, block) {
+  const text = readFileSync(canonical, 'utf8');
+  const target = requirementBlocks(text, 'Requirements').find((candidate) => candidate.name === name);
+  if (!target) return false;
+  const lines = text.split('\n');
+  const next = block(lines.slice(target.start, target.end));
+  lines.splice(target.start, target.end - target.start, ...next);
+  writeFileSync(canonical, lines.join('\n'));
+  return true;
+}
+
+// A copy of the repo's config and canonical specs with the change's renames applied and then its modified requirements put
+// in place. A capability or a name the canonical lacks is left out: `openspec validate --strict` of the change only notes
+// such a name, and the archive is what refuses it.
 function appliedRoot(repo, changeDir) {
   const root = tmpFolder('devkit-applied-');
   mkdirSync(join(root, 'openspec'));
@@ -64,14 +103,12 @@ function appliedRoot(repo, changeDir) {
     const delta = join(deltas, capability, 'spec.md');
     const canonical = join(root, 'openspec', 'specs', capability, 'spec.md');
     if (!existsSync(delta) || !existsSync(canonical)) continue;
-    for (const { name, block } of modifiedBlocks(readFileSync(delta, 'utf8'))) {
-      const text = readFileSync(canonical, 'utf8');
-      const target = requirementBlocks(text, 'Requirements').find((candidate) => candidate.name === name);
-      if (!target) continue;
-      const lines = text.split('\n');
-      lines.splice(target.start, target.end - target.start, ...block.split('\n'));
-      writeFileSync(canonical, lines.join('\n'));
-      applied.push(`${capability}: ${name}`);
+    const text = readFileSync(delta, 'utf8');
+    for (const { from, to } of renamedPairs(text)) {
+      replaceRequirement(canonical, from, ([, ...body]) => [`### Requirement: ${to}`, ...body]);
+    }
+    for (const { name, block } of modifiedBlocks(text)) {
+      if (replaceRequirement(canonical, name, () => block.split('\n'))) applied.push(`${capability}: ${name}`);
     }
   }
   return { root, applied };
@@ -111,6 +148,8 @@ function fixture(delta) {
 
 const modifying = (length) => `## MODIFIED Requirements\n\n${requirement(length)}`;
 
+const renaming = (from, length) => `## RENAMED Requirements\n\n- FROM: \`### Requirement: ${from}\`\n- TO: \`### Requirement: Demo acts\`\n\n## MODIFIED Requirements\n\n${requirement(length).replace('Demo behaves', 'Demo acts')}`;
+
 // Invariant: each requirement an open change modifies keeps the canonical specs strict-valid once in place. Layer: the change
 // deltas and canonical specs on disk and the real `openspec` CLI. Suite: specs-strict.
 test('delta-strict-canonical-length AC-5 a modified requirement over the strict length limit fails once applied, though the change\'s own strict validation passes', () => {
@@ -119,6 +158,16 @@ test('delta-strict-canonical-length AC-5 a modified requirement over the strict 
   assert.equal(own.status, 0, `openspec validate x --strict exited ${own.status}:\n${own.stdout}${own.stderr}`);
   const { status, output } = strictRun(appliedRoot(root, change).root);
   assert.ok(status !== 0 || output.includes('[WARNING]'), `the applied spec passed:\n${output}`);
+  assert.ok(output.includes('Requirement text is very long'), output);
+});
+
+test('delta-strict-canonical-length AC-5 a requirement renamed and modified past the strict length limit fails once applied, though the change\'s own strict validation passes', () => {
+  const { root, change } = fixture(renaming('Demo behaves', 700));
+  const own = spawnSync('openspec', ['validate', 'x', '--type', 'change', '--strict', '--no-interactive'], { cwd: root, env: process.env, encoding: 'utf8' });
+  assert.equal(own.status, 0, `openspec validate x --strict exited ${own.status}:\n${own.stdout}${own.stderr}`);
+  const { root: copy, applied } = appliedRoot(root, change);
+  assert.deepEqual(applied, ['demo: Demo acts']);
+  const { output } = strictRun(copy);
   assert.ok(output.includes('Requirement text is very long'), output);
 });
 
@@ -131,8 +180,8 @@ test('delta-strict-canonical-length AC-5 a modified requirement within the limit
   assert.ok(!output.includes('[WARNING]'), output);
 });
 
-test('delta-strict-canonical-length AC-5 a delta with nothing modified, or no specs folder, applies nothing', () => {
-  for (const delta of [`## ADDED Requirements\n\n${requirement(700)}`, undefined]) {
+test('delta-strict-canonical-length AC-5 a delta with nothing modified, a rename of a name the canonical lacks, or no specs folder, applies nothing', () => {
+  for (const delta of [`## ADDED Requirements\n\n${requirement(700)}`, renaming('Nobody', 700), undefined]) {
     const { root, change } = fixture(delta);
     const { root: copy, applied } = appliedRoot(root, change);
     assert.deepEqual(applied, []);
@@ -154,6 +203,14 @@ test('delta-strict-canonical-length AC-5 modifiedBlocks reads the edges: no MODI
   ]);
   const unclosed = '### Requirement: A\n```\n## not a heading\n### Requirement: not one';
   assert.deepEqual(modifiedBlocks(`## MODIFIED Requirements\n${unclosed}`), [{ name: 'A', block: unclosed }]);
+});
+
+test('delta-strict-canonical-length AC-5 renamedPairs reads a TO only with a FROM before it in the RENAMED section, outside fences', () => {
+  const pair = (from, to) => `FROM: ### Requirement: ${from}\nTO: ### Requirement: ${to}\n`;
+  assert.deepEqual(renamedPairs(`## ADDED Requirements\n${pair('A', 'B')}`), []);
+  assert.deepEqual(renamedPairs(`## RENAMED Requirements\n- FROM: \`### Requirement:  Two   words \`\n- TO: \`### Requirement: B\`\n`), [{ from: 'Two words', to: 'B' }]);
+  assert.deepEqual(renamedPairs(`## RENAMED Requirements\n\`\`\`\n${pair('A', 'B')}\`\`\`\n${pair('C', 'D')}`), [{ from: 'C', to: 'D' }]);
+  assert.deepEqual(renamedPairs('## RENAMED Requirements\nTO: ### Requirement: B\nFROM: ### Requirement: A\n## RENAMED Requirements\nTO: ### Requirement: C\n'), []);
 });
 
 test('delta-strict-canonical-length AC-5 every open change\'s modified requirements pass openspec validate --specs --strict once applied', () => {
