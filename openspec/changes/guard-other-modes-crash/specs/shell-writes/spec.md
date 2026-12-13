@@ -1,0 +1,27 @@
+<!-- devkit-stage specs result=passed attempt=1 commit=0712f742614410be23ea95100314a1acdedcd430 -->
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: The destination of a copy, move or in-place edit is the last of the command's own words
+For `cp`, `mv`, `install`, `touch`, `truncate`, `sed -i` and `perl -i`, the shell hook SHALL take the
+destination from the command's own words: a redirection and its target are no word, and the words end
+at an unescaped `|` or `&` and at a `#` that starts a word. A line ending in `\` SHALL be one line with
+the next, except inside a comment or a here-document. The redirection and `tee` targets are read as
+before.
+
+#### Scenario: Shell syntax after an outside destination
+- **WHEN** a sibling worktree's change has no plan approval, and a checkout with no active change runs `cp a.txt <outside>/body.md` or `sed -i '' 's/a/b/' <outside>/body.md` followed by ` 2>/dev/null`, ` 2>&1`, ` | cat`, ` &`, ` # copy it` or ` \` and a new line, where `<outside>` is a folder outside the repository
+- **THEN** the command is not refused
+
+#### Scenario: The same command into product code
+- **WHEN** the same commands name `src/a.ts` of that checkout as the destination
+- **THEN** each is refused for the sibling's missing plan approval
+
+#### Scenario: A sign inside a word
+- **WHEN** the command is `cp a b#c` or `touch a\&b`
+- **THEN** the destination is `b#c` or `a\&b`
+
+#### Scenario: A comment or a here-document that ends in a backslash
+- **WHEN** a comment line ends in `\` and the next line is `cp c src/d.js`, or a here-document's body line ends in `\` and the command goes on after its terminator with `cp c src/d.js`
+- **THEN** `src/d.js` is a destination the hook judges
