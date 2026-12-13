@@ -51,3 +51,26 @@ None.
 
 ## Next
 Ready to ship.
+
+# Review: session-titles-show-stage, round 1
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 9cdd86a |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 9cdd86a |
+
+Consensus: PASS (round 1/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Re-check of stale verdicts after the merge of origin/main (train 129, 02546d0e), limited to what the merge did to the change's own files. Not a new round.
+
+## Next
+Ready to ship.
