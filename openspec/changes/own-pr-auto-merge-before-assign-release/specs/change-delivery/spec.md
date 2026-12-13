@@ -74,7 +74,7 @@ The release rule SHALL NOT refuse: a command with `--disable-auto` among its own
 - **THEN** the hook refuses it with the destructive-git reason it gave before, and no `gh` call is made
 
 ### Requirement: A delivered change and another repository's pull request are not judged
-The release rule SHALL NOT judge a change whose `release.md` the merge base of the head and `origin/<base>` already holds. It SHALL NOT refuse a pull request whose URL names a repository that no remote of the clone names. A URL it cannot read, or a clone with no remote that names a repository, is judged.
+The release rule SHALL NOT judge a change whose `release.md` the merge base of the head and `origin/<base>` already holds. It SHALL NOT refuse a pull request whose URL names an owner and name that no remote of the clone names; the host is not compared, so a same-named repository on another host is judged. A URL it cannot read, or a clone with no remote that names a repository, is judged.
 
 #### Scenario: A further pull request of a delivered change
 - **WHEN** `openspec/changes/feat/release.md` is already on `main` and the pull request only ticks a task of `feat`
@@ -83,6 +83,10 @@ The release rule SHALL NOT judge a change whose `release.md` the merge base of t
 #### Scenario: Another repository's pull request
 - **WHEN** the clone's remote names `o/r` and the pull request that `gh pr merge 5 -R other/repo` names has a URL under `other/repo`
 - **THEN** the hook exits 0
+
+#### Scenario: A remote with another host
+- **WHEN** the clone's only remote is `git@github-work:o/r` or `ssh://git@ssh.github.com:443/o/r`, or the URL names `o/r` on another host, and the release is unassigned
+- **THEN** the merge is refused
 
 #### Scenario: A URL of the clone's own repository
 - **WHEN** the URL names `o/r` in another letter case, and the release is unassigned

@@ -30,8 +30,8 @@ no version bump, and `scripts/check.py` failed there until PR 271. Nothing in th
   the base. Once the release is assigned and current at the pull request's head, the rule adds nothing,
   and the guard's existing rules decide as they do today.
 - **From review round 1.** A change whose `release.md` the merge base already holds was delivered and is
-  not judged, so a further pull request of it (a tick, a retro) merges. A pull request of a repository no
-  remote of the clone names is not judged. In a project with `devkit.delivery.train` the reason names
+  not judged, so a further pull request of it (a tick, a retro) merges. A pull request whose repository owner
+  and name no remote of the clone names is not judged; the host is not compared. In a project with `devkit.delivery.train` the reason names
   boarding first and `--assign` for a change delivered alone (ADR 0034 decision 1, ADR 0022 decision 10).
   Short options are read attached, with `=` and grouped. A head with no merge base is refused, naming no
   change.

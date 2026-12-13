@@ -80,7 +80,8 @@ answers ends the judgment:
    (`gh pr view printed no pull request`).
 3. `headRefName` matches `^train\/\d+$`: null (A9). Also null when `url` reads as
    `https://<host>/<owner>/<name>/pull/<n>`, at least one remote URL of `root` reads as a repository
-   (`git@`, `ssh://` or `https://`, `.git` cut) and none equals that host, owner and name, case apart.
+   (`git@`, `ssh://` or `https://`, `.git` cut) and none equals that owner and name, case apart. The host is not compared (an SSH alias or
+   `ssh.github.com` names the same repository), so a same-named repository on another host is judged.
    The remotes come from a git read the fake git serves (`git-fake.mjs` is not edited).
 4. The project sets `devkit.delivery.model: two-prs` and `baseRefName` equals its `test_branch`
    (`readDeliverySettings(root)`): null (ADR 0018: that pull request merges before the release step).
@@ -318,6 +319,7 @@ The findings are in `review.md`. The test-only ones are fixed in `b53dff82` (37 
 
 - [x] 2.1 Add to `guard-pr-merge.test.mjs`, red first, one test each: T-31 a further pull request of a change whose `release.md` is on `main` passes, with and without an ADR; T-32 a `url` of another repository passes, while the clone's own repository in another letter case, no `url` and a clone with no remote that names a repository are judged; T-33 the exact reason in a project with `devkit.delivery.train`; T-34 `prMergeCall` on `-Ro/r`, `-R=o/r`, `-dR o/r`, `-st ""` and `-sdt "title" 7`; and `--disable-auto` passing in T-27. Invariant and layer as H-7; suite `guard-pr-merge`. Check: the run before 2.2 fails in the new tests only.
 - [x] 2.2 Make the edits of H-1, H-2 and the train reason in `guard.mjs`. Check: the file ends green on the fake git and with `DEVKIT_SUITE_GIT=real`; `guard.test.mjs` keeps the count of `proof/before-counts.txt`.
+- [ ] 2.2b Compare owner and name only (H-2 step 3). Red first, one test each in `guard-pr-merge.test.mjs`: an SSH alias remote and an `ssh.github.com:443` remote are judged, a same-named repository on another host is judged, a different owner is not; the earlier host-differs test is replaced by the third. Check: the file ends green on the fake and on real git.
 - [ ] 2.3 Conductor: redo the real hook calls of 1.8 on the final code, plus a `--auto` merge with `-R` on another public repository's pull request (exit 0), and `gh pr merge <this change's pull request or train form> 2>&1 | tail -5`, into `proof/real-run.txt`; run `python3 scripts/check.py`.
 - [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green, on a slot from the coordinator, into `proof/gate-evidence.txt`.
 
