@@ -4,10 +4,12 @@
 ## ADDED Requirements
 
 ### Requirement: The release rule reads the repository wherever the merge command names it
-The release rule SHALL read the repository from `-R` or `--repo`, in each form `gh` accepts (apart,
-attached, with `=`), written after `merge`, between `gh` and `pr`, or between `pr` and `merge`, and from
-an inline `GH_REPO=` assignment before `gh` in the same simple command. The option after `merge` SHALL
-win over the one before it, and either over `GH_REPO=`. A quoted or variable value SHALL stay unreadable.
+The release rule SHALL read the repository from `-R` or `--repo` (apart, attached, with `=`) after
+`merge`, between `gh` and `pr` or between `pr` and `merge`, and from an inline `GH_REPO=` before `gh` in the same
+simple command;
+the option after `merge` SHALL win, then the one before it, then `GH_REPO=`. A quoted, variable or
+substituted value SHALL stay unreadable. Not read: a substitution before `merge` that holds `;`, `&&`,
+`||` or a new line, or, after `-R` or `--repo`, a parenthesis.
 
 #### Scenario: The repository before the merge word
 - **WHEN** the session runs `gh -R acme/widgets pr merge 7 --auto`, `gh pr -R acme/widgets merge 7 --auto`, `gh --repo acme/widgets pr merge 7 --auto`, `gh pr --repo=acme/widgets merge 7 --auto` or `GH_REPO=acme/widgets gh pr merge 7 --auto` while the release is unassigned
@@ -20,6 +22,11 @@ win over the one before it, and either over `GH_REPO=`. A quoted or variable val
 #### Scenario: A value that is not plain text
 - **WHEN** the command is `gh -R "$R" pr merge 7` or `GH_REPO="$R" gh pr merge 7`
 - **THEN** the merge is refused as unreadable and no `gh` call is made
+
+#### Scenario: A substitution as the repository before the merge word
+- **WHEN** the session runs `GH_REPO=$(cmd) gh pr merge 7 --auto`, ``GH_REPO=`cmd` gh pr merge 7 --auto``, ``GH_REPO=`git config x` gh pr merge 7 --auto``, `gh -R $(cmd) pr merge 7 --auto`, `gh pr -R $(cmd) merge 7 --auto`, ``gh -R `git config x` pr merge 7 --auto``, ``gh pr -R `git config x` merge 7 --auto`` or `gh -R $(pick -R a/b) pr merge 7 --auto` while the release is unassigned
+- **THEN** each merge is refused as unreadable and no `gh` call is made
+- **AND** `X=$(cmd) GH_REPO=acme/widgets gh pr merge 7 --auto` is refused as unassigned with `gh pr view` asked with `--repo acme/widgets`, and `gh -R $(cmd) pr view 7` exits 0 with no `gh` call
 
 ### Requirement: Words that merge nothing are not judged as a merge
 The release rule SHALL NOT judge `gh pr merge` written with `--help` or `-h` as its own word, inside a

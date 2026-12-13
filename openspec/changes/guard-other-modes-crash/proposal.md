@@ -35,14 +35,17 @@ inside a 10 s hook.
 - **Shell destinations (AC-1).** `bashWrites` reads the destination of `cp`, `mv`, `install`, `touch`,
   `truncate`, `sed -i` and `perl -i` as the last of the command's own words. Redirections and their
   targets do not count, and the words stop at an unescaped `|` or `&` and at a `#` that starts a
-  word. Continued lines are joined after the here-documents are removed, and never inside a comment.
+  word. A `|`, `&` or `#` inside `$( )`, backticks, `<( )`, `>( )` or `${ }` ends no word. Continued
+  lines are joined after the here-documents are removed, and never inside a comment.
   The redirection and `tee` captures are unchanged.
 - **Sibling rule (AC-2, AC-3).** The reason of `siblingApprovalViolation` ends with `Judged: <path>.`
   The rule also adds one exemption: a checkout whose own branch is `chore/archive-<id>`, with `<id>`
   in its `openspec/changes/archive/`, is not refused.
 - **Release rule of `gh pr merge` (AC-4 to AC-7).** `-R`/`--repo` (in every form) between `gh` and
   `merge` names the repository, and so does an inline `GH_REPO=`. The command's own option after
-  `merge` wins, then the one before it, then `GH_REPO=`. These are no merge: `--help`/`-h`, a match
+  `merge` wins, then the one before it, then `GH_REPO=`. A `$( )` or backtick substitution as that value
+  before `merge` is unreadable, like a quoted or variable one; one holding `;`, `&&`, `||`, a new line or,
+  after `-R`/`--repo`, a parenthesis is not read (tasks.md H-4). These are no merge: `--help`/`-h`, a match
   whose simple command starts with `echo` or `printf` (unless a `|` follows it), and a match inside
   a comment. `REMOTE_URL` reads `host:owner/name` with or without `user@`, and a trailing slash. All
   `gh pr view` calls of one command share one 6 s bound (`boundedGhRunner`).
@@ -58,10 +61,10 @@ retro).
 
 ## Acceptance criteria
 
-- AC-1 `trailing-syntax-is-no-target`: with a sibling worktree's change unapproved, `sed -i` or `cp` whose destination is outside the repository and is followed by `2>/dev/null`, `2>&1`, `| cat`, `&`, a comment or a continued line is not refused; the same command with a product-code destination inside the checkout is refused.
+- AC-1 `trailing-syntax-is-no-target`: with a sibling worktree's change unapproved, `sed -i` or `cp` whose destination is outside the repository and is followed by `2>/dev/null`, `2>&1`, `| cat`, `&`, a comment or a continued line is not refused; the same command with a product-code destination inside the checkout is refused; a `|`, `&` or `#` inside a substitution or an expansion does not end the command's words.
 - AC-2 `refusal-names-the-path`: the refusal for a sibling worktree's unapproved change names the path it judged.
 - AC-3 `archive-branch-writes`: in a checkout on `chore/archive-<id>` with `<id>` in its archive and no active change, a write to product code is not refused because of a sibling's change; on a `chore/archive-<id>` branch whose archive lacks `<id>`, and on any other branch with `<id>` archived, it is refused as today.
-- AC-4 `repo-forms-are-judged`: `gh -R o/r pr merge <n>`, `gh pr -R o/r merge <n>` (and `--repo`) and `GH_REPO=o/r gh pr merge <n>` are judged by the release rule against `o/r`.
+- AC-4 `repo-forms-are-judged`: `gh -R o/r pr merge <n>`, `gh pr -R o/r merge <n>` (and `--repo`) and `GH_REPO=o/r gh pr merge <n>` are judged by the release rule against `o/r`; a `$( )` or backtick substitution as that value is unreadable, but for the limits of H-4 in tasks.md.
 - AC-5 `words-that-merge-nothing`: `gh pr merge --help` (and `-h`), an `echo` or `printf` of the words, and the words in a comment are not judged as a merge; a merge followed by a comment, after a `;` that follows an `echo`, inside `$( )` of an `echo`, or echoed into a pipe is still judged.
 - AC-6 `remote-forms-are-read`: a remote written `host:owner/name` without `git@`, or with a trailing slash, names its repository, so the clone's own pull request is judged.
 - AC-7 `one-time-bound`: all `gh pr view` calls of one command share one 6 s bound; a merge whose view does not fit in it is refused as timed out.

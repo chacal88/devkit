@@ -73,10 +73,19 @@ captures unchanged:
   (Correction of the brief: joining before segmenting with no comment check would hide the command
   after such a comment; and joining the raw text, as `prMergeCalls` does today, breaks here-document
   detection.)
-- The destination words are `destinationWords(text)`: `text.replace(REDIRECTION, ' ')`, cut at the
-  first `|` or `&` not after a `\`, cut at the first word that starts with `#`, then split on white
-  space. `words[0]` and `words[words.length - 1]` come from them; the `inPlace` test reads them too.
+- The destination words are `destinationWords(text)`: `groupsAsWords(text).replace(REDIRECTION, ' ')`,
+  cut at the first `|` or `&` not after a `\`, cut at the first word that starts with `#`, then split on
+  white space. `words[0]` and `words[words.length - 1]` come from them; the `inPlace` test reads them too.
   `REDIRECTION` is the file's existing pattern, and it removes `>|` whole.
+- The new module-level `groupsAsWords(text)`, beside `substitutionsAsWords`, gives each group the
+  word part `$`: from `$(`, `<(` or `>(` to its matching `)`, from `${` to its matching `}` (one depth
+  count over `(`, `{` and `)`, `}`, so `$((1|2))` and `$(cat <(ls | head))` are one group), and from a
+  backtick to the next one; an unclosed group takes the rest, as in `substitutionsAsWords`. A `|`, `&`
+  or `#` inside a group so ends no word, and `REDIRECTION` never reads `<(` or `>(`. The word `$` is no
+  destination: the final filter drops a target holding `$`. `ownWords` keeps `substitutionsAsWords`,
+  unchanged. (Correction of the approved H-2, found by the implementer: cutting the raw text cut inside
+  a group, so eight commands whose `src/a.ts` the base judged gave no destination or a junk word; the
+  base split on white space only.)
 
 A word "starts" with `#` when the `#` is at the start of the text or follows white space or one of
 `;&|()`. That one predicate, `COMMENT_START = /(^|[\s;&|()])#/`, is shared by H-2 and H-5. Invariant: a
@@ -99,14 +108,31 @@ change's plan. Layer: `siblingApprovalViolation`. Suite: `guard`.
 
 **H-4 Repository forms** (`guard.mjs#PR_MERGE`, `prMergeCall`, `prMergeCalls`, AC-4). `PR_MERGE`
 becomes `\bgh(?:\s+REPO_OPT)*\s+pr(?:\s+REPO_OPT)*\s+merge(?=\s|$)`, where `REPO_OPT` is
-`(?:-R(?:=|\s+)?|--repo(?:=|\s+))[^\s;&|<>()]+`. Every group is non-capturing, because
-`prMergeCalls` splits on a lookahead built from `PR_MERGE.source`, and a capturing group would put its
-text into the split's result. The repository before `merge` is read from the matched text by a word
-walk (`-R`/`--repo` apart, attached or with `=`; the last one wins). `prMergeCall(text, before = '')`
-gains the text of the segment before the match. `before` is cut after the last `|`, `&`, `(`, `)`,
+`(?:-R(?:=|\s+)?|--repo(?:=|\s+))(?:\$\([^()]*\)|`[^`]*`|[^\s;&|<>()])+`: a `$( )` group that
+holds no parenthesis and a backtick group are part of the value, spaces included, so
+`gh -R $(cmd) pr merge 7` and ``gh -R `git config x` pr merge 7`` match. Every group is non-capturing,
+because `prMergeCalls` splits on a lookahead built from `PR_MERGE.source`, and a capturing group would
+put its text into the split's result. The new module-level `closedGroupsAsWords(text)` gives each
+closed `$( )` group (nested parentheses counted) and each closed backtick group the word part `$`, and
+leaves an unclosed one as written. The repository before `merge` is read by a word walk over
+`closedGroupsAsWords` of the matched text (`-R`/`--repo` apart, attached or with `=`; the last one
+wins), so a value with spaces is the one word `$` and a `-R` inside a substitution is no option.
+`prMergeCall(text, before = '')` gains the text of the segment before the match. `commandBefore`
+reads `before` through `closedGroupsAsWords` first: an unclosed group stays, so
+`echo $(gh pr merge 7)` is still cut after its `$(` and judged (P10), which `substitutionsAsWords`,
+taking an unclosed group whole, would hide. Then `before` is cut after the last `|`, `&`, `(`, `)`,
 backtick or `$(`. Its leading `NAME=value` words are the assignments, and a `GH_REPO=<v>` among them
-is the fallback repository. The repository is the post-`merge` value, else the pre-`merge` value, else
-`GH_REPO`. The `notPlain` check reads the chosen value, so a quoted or variable value stays unreadable.
+is the fallback repository: ``GH_REPO=`git config x` `` and `GH_REPO=$(a $(b))` read as `GH_REPO=$`
+(today `commandBefore` splits `before` at the backtick or the parenthesis and finds no assignment).
+The repository is the post-`merge` value, else the pre-`merge` value, else `GH_REPO`. The `notPlain`
+check reads the chosen value, so a quoted, variable or substituted value stays unreadable, before
+`merge` and in `GH_REPO=` as after it. Limits, left as at the base: before `merge`, a substitution
+that holds `;`, `&&`, `||` or a new line is not read, because `commandSegments` splits the command
+there first (with `-R` or `--repo` no merge is read, with `GH_REPO=` the merge is judged with no
+repository); and a `-R` or `--repo` value before `merge` whose `$( )` holds a parenthesis (a nested
+`$( )`, a `<( )`) matches no merge. (Correction of the approved H-4, found by the implementer and the
+coordinator: `GH_REPO=$(cmd)` and ``GH_REPO=`cmd` `` were read as no repository, and `-R $(cmd)` or a
+backtick value holding a space before `merge` matched no merge.)
 `prMergeCalls` iterates the matches of a global copy of `PR_MERGE` over each segment. It passes
 `prMergeCall(text.slice(at, next), text.slice(0, at))`. The return shape `{ selector, repo, unreadable }`
 is unchanged, so the existing `AC-5 prMergeCall:` rows hold. Invariant: the repository `gh` would merge
@@ -147,12 +173,12 @@ Invariant: the merge rule never outlives the hook's 10 s. Layer: `namesAnotherRe
 
 - `guard.test.mjs`, after the last `guard bash dispatch:` test (the declared limit): `describe('guard-other-modes-crash AC-8 AC-9 AC-10 edit, agent and ask dispatch')`, T9 to T19.
 - `guard.test.mjs`, after `${SIB} AC-4 siblingApprovalViolation returns null for a path outside code`:
-  `describe('guard-other-modes-crash AC-1 shell destinations')` (T1 to T4),
+  `describe('guard-other-modes-crash AC-1 shell destinations')` (T1 to T4, T20),
   `describe('guard-other-modes-crash AC-2 the sibling reason')` (T5) and
   `describe('guard-other-modes-crash AC-3 an archive branch')` (T6 to T8). They use `siblingWorld`,
   `sibRefusal`, `editAt` and `bashAt`. `<out>` is a `tmpFolder('devkit-out-')`, outside the repository.
 - `guard-pr-merge.test.mjs`, after the remote tests (after `AC-4 a URL with ${what} cannot be read and is judged`): `describe('guard-other-modes-crash AC-6 remote forms')` (P1 to P5).
-- `guard-pr-merge.test.mjs`, at the end of the file: `describe('guard-other-modes-crash AC-4 repository forms')` (P6 to P8), `describe('guard-other-modes-crash AC-5 words that merge nothing')` (P9 to P11) and `describe('guard-other-modes-crash AC-7 one bound')` (P12, P13).
+- `guard-pr-merge.test.mjs`, at the end of the file: `describe('guard-other-modes-crash AC-4 repository forms')` (P6 to P8, P14, P15), `describe('guard-other-modes-crash AC-5 words that merge nothing')` (P9 to P11) and `describe('guard-other-modes-crash AC-7 one bound')` (P12, P13).
 
 | AC | Variant | Test (and what it asserts) |
 |---|---|---|
@@ -160,6 +186,7 @@ Invariant: the merge rule never outlives the hook's 10 s. Layer: `namesAnotherRe
 | AC-1 | the same commands, run by the hook beside a sibling's unapproved change | T4 `guard-other-modes-crash AC-1 hook: each command into an outside file passes and into src/a.ts is refused`: asserts each of the 12 exits 0 into `<out>/body.md`, and exits 2 matching `sibRefusal('missing')` into `<other>/src/a.ts` |
 | AC-1 | an escaped `&` and a `#` inside a word are no cut | T2 `guard-other-modes-crash AC-1 bashWrites: an escaped & and a # inside a word stay in the destination`: asserts `cp a b#c` → `['/r/b#c']` and `touch a\&b` → `['/r/a\&b']` |
 | AC-1 | a comment line or a here-document line ending in `\` | T3 `guard-other-modes-crash AC-1 bashWrites: a comment or a here-document line ending in a backslash does not swallow the next command`: asserts `cp a b # note \` then `cp c src/d.js` → `['/r/b', '/r/src/d.js']`, and the here-document command → `['/r/a.md', '/r/src/d.js']` |
+| AC-1 | a `\|`, `&` or `#` inside `$( )`, backticks, `<( )`, `>( )`, nested, `$(( ))`, `${ }`; a `\|` after the group | T20 `guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution or an expansion ends no word`: asserts each of the 8 commands of the spec scenario gives `['/r/src/a.ts']` (cwd `/r`), and the negative `cp $(ls \| head -1) /x/body.md \| cat` gives `['/x/body.md']` |
 | AC-1 | the existing destinations | `bashWrites finds redirections, tee, sed -i, cp/mv` and `commandSegments: yields text and dir per segment, following cd; bashWrites output is unchanged`, unchanged |
 | AC-2 | an edit, a shell write, an unreadable patch | T5 `guard-other-modes-crash AC-2 the refusal names the judged path, for an edit, a shell write and an unreadable patch`: asserts each (`Judged: src/a.ts.` twice, `Judged: the files this patch writes.`) and `sibRefusal('missing')` |
 | AC-3 | on `chore/archive-old` with `old` archived | T6 `guard-other-modes-crash AC-3 on chore/archive-old with old archived an edit and a shell write of src/a.ts pass`: asserts each |
@@ -168,6 +195,8 @@ Invariant: the merge rule never outlives the hook's 10 s. Layer: `namesAnotherRe
 | AC-4 | `-R x`, `-Rx`, `-R=x`, `--repo x`, `--repo=x`, before and after `pr`; the post-`merge` option wins; `GH_REPO=` with and without an option; an assignment before `GH_REPO=` | P6 `guard-other-modes-crash AC-4 prMergeCall reads every repository form and its precedence`: asserts each of its rows |
 | AC-4 | `gh -R`, `gh pr -R`, `gh --repo`, `gh pr --repo=`, `GH_REPO=` | P7 `guard-other-modes-crash AC-4 the five forms are refused unassigned and ask gh with --repo acme/widgets`: asserts each command's exit and its `gh` call |
 | AC-4 | a quoted or variable value | P8 `guard-other-modes-crash AC-4 a quoted repository before merge or in GH_REPO is unreadable and asks no gh`: asserts each |
+| AC-4 | `GH_REPO=$(cmd)`, ``GH_REPO=`cmd` ``, ``GH_REPO=`git config x` ``; a substitution in another assignment | P14 `guard-other-modes-crash AC-4 a substituted GH_REPO is unreadable and asks no gh`: asserts each of the three exits 2 as unreadable with no `gh` call, and the negative `X=$(cmd) GH_REPO=acme/widgets gh pr merge 7 --auto` is refused unassigned and asks `gh pr view` with `--repo acme/widgets` |
+| AC-4 | `gh -R $(cmd) pr merge`, `gh pr -R $(cmd) merge`, ``gh -R `git config x` pr merge``, ``gh pr -R `git config x` merge``, `gh -R $(pick -R a/b) pr merge`; a substituted `-R` with no merge | P15 `guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh`: asserts each of the five (each with ` 7 --auto`) exits 2 as unreadable with no `gh` call, and the negative `gh -R $(cmd) pr view 7` exits 0 with no `gh` call |
 | AC-5 | `--help`, `-h`, `echo`, `printf`, an assignment before `echo`, a comment line, a `;` inside a comment | P9 `guard-other-modes-crash AC-5 help, echo, printf and comments are no merge`: asserts each of the 7 exits 0 with no `gh` call |
 | AC-5 | a merge followed by a comment, after `echo ...;`, inside `$( )`, echoed into `\| sh`, after `a#b;`, `--body -h`, after a comment ending in `\` | P10 `guard-other-modes-crash AC-5 merges after a comment, a semicolon, a substitution or a pipe are still judged`: asserts each of the 7 is refused unassigned |
 | AC-5 | `-h` as a value is no help | P11 `guard-other-modes-crash AC-5 prMergeCall: --help and -h are no merge, -h as a value is`: asserts each |
@@ -216,13 +245,14 @@ The citation is not written as `[ADR [<slug>]](...)`. At the last delivery that 
 `ADR 0058(...)`, which is the broken link repaired above. That defect of the numbering's citation
 rewrite is left to the retro.
 
-**Estimate, risks, assumptions.** Optimistic 5 h, likely 7 h, pessimistic 10 h. About 1.5 h of that is
-runs (the red and green filtered runs, eight mutation runs, the gate).
+**Estimate, risks, assumptions.** Optimistic 5.5 h, likely 7.9 h, pessimistic 11 h (the revision of 1.10
+included). About 1.7 h of that is runs (the red and green filtered runs, thirteen mutation runs, the gate).
 
 | Deliverable | Hours | Type | Risk |
 |---|---|---|---|
 | ADR acceptance (1.1) | 0.2 | Documentation | LOW |
 | tests T1 to T19, P1 to P13 (1.2) | 2.0 | Testing | MEDIUM |
+| revision: T20, P14, P15 and the group rules of H-2 and H-4 (1.10) | 0.9 | Core | LOW |
 | red run (1.3) | 0.3 | Testing | LOW |
 | H-1 to H-6 in `guard.mjs` (1.4) | 2.0 | Core | MEDIUM |
 | green runs and mutations (1.5, 1.6) | 1.0 | Testing | LOW |
@@ -246,11 +276,12 @@ reads the uncommitted tree (ADR 0036).
 ## 1. Implementation
 
 - [x] 1.1 Conductor: after the owner's plan approval and the loop's `accept-decisions` step, check the record; check: `grep -c "^- Status: accepted$" docs/adr/guard-edit-agent-crash-fails-closed.md` prints 1 and `grep -c "^- Accepted by:" docs/adr/guard-edit-agent-crash-fails-closed.md` prints 1 (AC-11)
-- [ ] 1.2 Write the tests of H-7 (T1 to T19 in `plugins/openspec/hooks/guard.test.mjs`, P1 to P13 in `plugins/openspec/hooks/guard-pr-merge.test.mjs`, each file's import line gaining `describe`), each test one `test(` call directly inside its `describe` (rows of a table looped inside that one test), and edit the eight `Layer:` comment lines of H-1; check: `grep -c "^  test('guard-other-modes-crash AC-\|^  test(\`guard-other-modes-crash AC-" plugins/openspec/hooks/guard.test.mjs` prints 19, the same grep on `guard-pr-merge.test.mjs` prints 13, `grep -c "bashCrashExit" plugins/openspec/hooks/guard.test.mjs` prints 0, `grep -c "the bash dispatch of guard.mjs and crashExit, which decides" plugins/openspec/hooks/guard.test.mjs` prints 8, and `git diff origin/main -- plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs` removes no line but the two import lines and the eight comment lines (AC-1 to AC-10)
-- [ ] 1.3 Conductor: before 1.4, run the filtered run on each of the two test files; check (red, expected to fail): each exits non-zero, with T1, T3, T4, T5, T6, T9 to T12, T14 to T16, P1 to P3, P6 to P9 and P11 to P13 failing, and T2, T7, T8, T13, T17, T18, T19, P4, P5 and P10 passing (they pin what holds at the base); extracted lines in `proof/red.txt`. When 1.2 and 1.4 land in one pass, mutation M8 of 1.6 stands as the red run and `proof/red.txt` says so (AC-1 to AC-10)
+- [ ] 1.2 Write the tests of H-7 (T1 to T19 in `plugins/openspec/hooks/guard.test.mjs`, P1 to P13 in `plugins/openspec/hooks/guard-pr-merge.test.mjs`, each file's import line gaining `describe`), each test one `test(` call directly inside its `describe` (rows of a table looped inside that one test), and edit the eight `Layer:` comment lines of H-1; check: `grep -c "^  test('guard-other-modes-crash AC-\|^  test(\`guard-other-modes-crash AC-" plugins/openspec/hooks/guard.test.mjs` prints 20, the same grep on `guard-pr-merge.test.mjs` prints 15 (both counts include T20, P14 and P15 of 1.10), `grep -c "bashCrashExit" plugins/openspec/hooks/guard.test.mjs` prints 0, `grep -c "the bash dispatch of guard.mjs and crashExit, which decides" plugins/openspec/hooks/guard.test.mjs` prints 8, and `git diff origin/main -- plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs` removes no line but the two import lines and the eight comment lines (AC-1 to AC-10)
+- [ ] 1.3 Conductor: before 1.4, run the filtered run on each of the two test files; check (red, expected to fail): each exits non-zero, with T1, T3, T4, T5, T6, T9 to T12, T14 to T16, P1 to P3, P6 to P9 and P11 to P13 failing, and T2, T7, T8, T13, T17, T18, T19, P4, P5 and P10 passing (they pin what holds at the base); extracted lines in `proof/red.txt`. When 1.2 and 1.4 land in one pass, mutation M8 of 1.6 stands as the red run and `proof/red.txt` says so. T20, P14 and P15 (1.10) come after this run: their red is M9 to M13 of 1.6 (AC-1 to AC-10)
 - [ ] 1.4 Make H-1 to H-6 in `plugins/openspec/hooks/guard.mjs`; check: `grep -c "bashCrashExit\|ghRunner =" plugins/openspec/hooks/guard.mjs` prints 0, `grep -c "crashExit(" plugins/openspec/hooks/guard.mjs` prints 2, `grep -c "^export function boundedGhRunner" plugins/openspec/hooks/guard.mjs` prints 1, `grep -c "docs/adr/guard-edit-agent-crash-fails-closed.md" plugins/openspec/hooks/guard.mjs` prints 2 (the header sentence and the comment above `crashExit`), and `git diff origin/main --stat -- plugins scripts` lists only `guard.mjs` and the two test files (AC-1 to AC-10)
+- [ ] 1.10 Before 1.5, make the revision of H-2 and H-4: `groupsAsWords` and its call in `destinationWords`, `closedGroupsAsWords` and its calls in `commandBefore` and `repositoryBeforeMerge`, and the `$( )` and backtick alternatives of `REPO_OPT` in `plugins/openspec/hooks/guard.mjs`, T20 in the `AC-1 shell destinations` block of `plugins/openspec/hooks/guard.test.mjs`, P14 and P15 in the `AC-4 repository forms` block of `plugins/openspec/hooks/guard-pr-merge.test.mjs`; check: `grep -c "^function groupsAsWords\|^function closedGroupsAsWords" plugins/openspec/hooks/guard.mjs` prints 2, `grep -c "guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution" plugins/openspec/hooks/guard.test.mjs` prints 1, `grep -c "guard-other-modes-crash AC-4 a substituted GH_REPO is unreadable\|guard-other-modes-crash AC-4 a substituted -R before merge is unreadable" plugins/openspec/hooks/guard-pr-merge.test.mjs` prints 2, and the counts of 1.2 print 20 and 15 (AC-1, AC-4)
 - [ ] 1.5 Conductor: run the filtered run on each of the two test files, then `env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --concurrency=3` whole; check: all three exit 0, extracted lines in `proof/green.txt` (AC-1 to AC-10)
-- [ ] 1.6 Conductor: eight mutation runs, one at a time, each the filtered run of the file named, the edit applied and restored by the tdd-implementer if the run lock refuses the session's edit: M1 the `^` of `REMOTE_URL` removed (P4 red, `guard-pr-merge.test.mjs`); M2 its `$` removed (P5 red); M3 `<= 0` of `boundedGhRunner` made `< 0` (P12 red); M4 `judgeLate` making its runner inside the loop (P13 red); M5 `COMMENT_START` made `/#/` (P10 red); M6 the `^` of `archiveBranchChange`'s pattern removed (T8 red, `guard.test.mjs`); M7 `joinContinued` joining before `sanitize` (T3 red); M8 the `edit` and `agent` entries taken out of `CRASH_GUARDED` (T9 and T14 red); check: each run exits non-zero with its named test red, extracted lines in `proof/mutation-m1.txt` to `proof/mutation-m8.txt`, and after the last restore `git diff origin/main -- plugins/openspec/hooks/guard.mjs | shasum` prints the sum taken before M1, both sums in `proof/mutation-restore.txt` (AC-1, AC-3, AC-5, AC-6, AC-7, AC-8, AC-9)
+- [ ] 1.6 Conductor: thirteen mutation runs, one at a time, each the filtered run of the file named, the edit applied and restored by the tdd-implementer if the run lock refuses the session's edit: M1 the `^` of `REMOTE_URL` removed (P4 red, `guard-pr-merge.test.mjs`); M2 its `$` removed (P5 red); M3 `<= 0` of `boundedGhRunner` made `< 0` (P12 red); M4 `judgeLate` making its runner inside the loop (P13 red); M5 `COMMENT_START` made `/#/` (P10 red); M6 the `^` of `archiveBranchChange`'s pattern removed (T8 red, `guard.test.mjs`); M7 `joinContinued` joining before `sanitize` (T3 red); M8 the `edit` and `agent` entries taken out of `CRASH_GUARDED` (T9 and T14 red); M9 `destinationWords` without its `groupsAsWords` call (T20 red, `guard.test.mjs`); M10 `commandBefore` without its `closedGroupsAsWords` call (P14 red, `guard-pr-merge.test.mjs`); M11 the `$( )` alternative taken out of `REPO_OPT` (P15 red); M12 the backtick alternative taken out of `REPO_OPT` (P15 red on its two ``-R `git config x` `` forms); M13 `repositoryBeforeMerge` without its `closedGroupsAsWords` call (P15 red on `gh -R $(pick -R a/b) pr merge 7 --auto`); check: each run exits non-zero with its named test red, extracted lines in `proof/mutation-m1.txt` to `proof/mutation-m13.txt`, and after the last restore `git diff origin/main -- plugins/openspec/hooks/guard.mjs | shasum` prints the sum taken before M1, both sums in `proof/mutation-restore.txt` (AC-1, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9)
 - [ ] 1.7 Write H-8 in `docs/openspec-flow.md`; check: `grep -c "ADR 0058(adr/" docs/openspec-flow.md` prints 0, `grep -c "\[ADR 0058\](adr/0058-guard-bash-crash-fails-closed.md)" docs/openspec-flow.md` prints 2, `grep -c "ADR \[guard-edit-agent-crash-fails-closed\]" docs/openspec-flow.md` prints 2, `grep -c "GH_REPO=" docs/openspec-flow.md` prints 1, and `git diff origin/main --numstat -- docs/openspec-flow.md` prints `4	4` (four lines changed, none added or removed) (AC-4, AC-5, AC-7, AC-8, AC-9, AC-10, AC-11)
 - [ ] 1.8 Check names, descriptions, links and language; check: `python3 scripts/check.py` exits 0 (it also checks that `decisions.md` lists the unnumbered ADR)
 - [ ] 1.9 Gate: `env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs --own-files --concurrency=3` green, run by the session under a granted suite slot after the last merge of the base (run again after any later merge that stales it); its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`, whose command column is this literal command; covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10
@@ -258,7 +289,7 @@ reads the uncommitted tree (ADR 0036).
 ## 2. Validation
 
 - [ ] 2.1 Check the record; check: `ls docs/adr/ | grep -c "guard-edit-agent-crash-fails-closed"` prints 1 (no numbered copy on the branch), `grep -c "docs/adr/guard-edit-agent-crash-fails-closed.md" openspec/changes/guard-other-modes-crash/decisions.md` prints 1 or more, and `grep -c "0058-guard-bash-crash-fails-closed.md\|0011-the-change-coordinator-is-the-owners-session.md" docs/adr/guard-edit-agent-crash-fails-closed.md` prints 2 or more (AC-11)
-- [ ] 2.2 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/guard-other-modes-crash/proof/` prints nothing, and `ls openspec/changes/guard-other-modes-crash/proof/` lists `red.txt`, `green.txt`, `mutation-m1.txt` to `mutation-m8.txt`, `mutation-restore.txt` and `own-files.txt`
+- [ ] 2.2 Check the proof folder; check: `grep -rn "/Users/\|/home/" openspec/changes/guard-other-modes-crash/proof/` prints nothing, and `ls openspec/changes/guard-other-modes-crash/proof/` lists `red.txt`, `green.txt`, `mutation-m1.txt` to `mutation-m13.txt`, `mutation-restore.txt` and `own-files.txt`
 - [ ] 2.3 Gate: `openspec validate guard-other-modes-crash --type change --strict` exits 0 after every plan-file and proof edit; covers AC-11
 
 ## Workflow follow-up
