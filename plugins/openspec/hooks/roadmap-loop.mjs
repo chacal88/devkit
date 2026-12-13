@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, readyIds, tickReady, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
-import { waitForSlot, releaseSlots } from './test-slots.mjs';
+import { waitForSlot, releaseSlots, readSlots, ancestorPids, callerPlan } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } from './flow-check.mjs';
@@ -2861,7 +2861,7 @@ const exitOf = (code, signal) => (code ?? 128 + (SIGNALS[signal] ?? 1));
 // and no conducted run on the clone (no run recording a task) runs at once with no slot. A typed call, with neither, always takes its slot, owned by its worktree's folder name, at the
 // conducted run's caps when there is one, else at `DEFAULT_GATES` gates and no files cap. The slot is one of the machine's ledger (the whole suite alone, the train first, at most `gates`
 // selective runs); one argument runs under `sh -c` and several words as that program with no shell, with `DEVKIT_TEST_CONCURRENCY` set from the caps, and the slot is given back when the
-// child ends or on SIGINT and SIGTERM.
+// child ends or on SIGINT, SIGTERM and SIGHUP. A call under a slot a process above it holds takes none and gives none back.
 async function testRunCmd(args, ctx) {
   const dash = args.indexOf('--');
   const words = dash < 0 ? [] : args.slice(dash + 1);
@@ -2870,9 +2870,9 @@ async function testRunCmd(args, ctx) {
   const kind = opts.value['--kind'];
   const change = opts.value['--change'];
   const typed = !opts.flag['--train'] && change === undefined;
-  if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] && change !== undefined) || (!typed && !opts.flag['--train'] && !change)) throw new LoopUsageError(`test-run takes --change <id>, --train or neither, and --kind suite|gate; ${USAGE}`);
-  const owner = opts.flag['--train'] ? '@train' : typed ? basename(rootOf(ctx.cwd)) : changeIdOf('--change', change);
+  if ((kind !== 'suite' && kind !== 'gate') || opts.positional.length || (opts.flag['--train'] && change !== undefined) || change === '') throw new LoopUsageError(`test-run takes --change <id>, --train or neither, and --kind suite|gate; ${USAGE}`);
   const start = rootOf(ctx.cwd);
+  const owner = opts.flag['--train'] ? '@train' : typed ? basename(start) : changeIdOf('--change', change);
   const runs = runFiles(start).map(({ file }) => ({ file, run: readRun(file) }));
   const conducted = runs.filter((r) => isConducted(r.run));
   const slotted = typed || conducted.length > 0;
@@ -2880,7 +2880,8 @@ async function testRunCmd(args, ctx) {
   const caps = source ? capacityOf(source.run) : null;
   const pid = process.pid;
   let child = null;
-  const give = () => { if (slotted) releaseSlots({ pid, env: ctx.env }); };
+  let asked = false;
+  const give = () => { if (asked) releaseSlots({ pid, env: ctx.env }); };
   // The train's suite renews the heartbeat of the train claim (D-38 (a)3) when its slot is taken and when its command ends, so a long suite never reads idle; a claim that is not there is not made.
   const beat = () => {
     if (!opts.flag['--train'] || !readRun(runFilePath(start)).train?.claim) return;
@@ -2891,10 +2892,14 @@ async function testRunCmd(args, ctx) {
     if (child?.pid) { try { process.kill(-child.pid, signal); } catch { /* the child is gone */ } }
     process.exit(128 + SIGNALS[signal]);
   };
-  const handlers = { SIGINT: onSignal('SIGINT'), SIGTERM: onSignal('SIGTERM') };
+  const handlers = { SIGINT: onSignal('SIGINT'), SIGTERM: onSignal('SIGTERM'), SIGHUP: onSignal('SIGHUP') };
   for (const [signal, handler] of Object.entries(handlers)) process.on(signal, handler);
   try {
-    if (slotted) await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps?.gates ?? DEFAULT_GATES, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
+    const plan = slotted ? callerPlan({ ledger: readSlots({ env: ctx.env }), ancestors: ancestorPids(), kind }) : null;
+    if (plan && !plan.under) {
+      asked = true;
+      await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps?.gates ?? DEFAULT_GATES, callers: plan.drop, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
+    }
     beat();
     const code = await new Promise((resolve) => {
       const [program, programArgs] = words.length === 1 ? ['sh', ['-c', words[0].trim()]] : [words[0], words.slice(1)];

@@ -1,0 +1,16 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs at bf632ba6 + uncommitted 1.4 code
+# load: 0.58, 0.65, 0.47
+ℹ tests 56
+ℹ pass 56
+ℹ fail 0
+pass 22.9s plugins/openspec/hooks/test-slots.test.mjs
+suite: 1 files, 56 tests, 56 pass, 0 fail, 22.9s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs at bf632ba6 + uncommitted 1.4 code
+# load: 0.58, 0.64, 0.48
+ℹ tests 181
+ℹ pass 181
+ℹ fail 0
+pass 96.8s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 181 tests, 181 pass, 0 fail, 96.8s, concurrency 3
+# exit 0
