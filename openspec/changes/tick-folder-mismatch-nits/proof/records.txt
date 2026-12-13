@@ -1,0 +1,18 @@
+$ git diff origin/main --numstat -- docs/adr/0051-tick-firing-in-another-folder.md
+1	1	docs/adr/0051-tick-firing-in-another-folder.md
+$ git diff -U0 origin/main -- docs/adr/0051-tick-firing-in-another-folder.md
+diff --git a/docs/adr/0051-tick-firing-in-another-folder.md b/docs/adr/0051-tick-firing-in-another-folder.md
+index c46607c8..ac53527b 100644
+--- a/docs/adr/0051-tick-firing-in-another-folder.md
++++ b/docs/adr/0051-tick-firing-in-another-folder.md
+@@ -105 +105 @@ the right folder instead of refused in the wrong one.
+-## Alternatives
++## Alternatives considered
+$ grep -n proposed <archive>/{design,proposal}.md
+openspec/changes/archive/2026-12-06-tick-firing-in-another-folder/proposal.md:39:- `docs/adr/0051-tick-firing-in-another-folder.md`: a new record, status `proposed` (accepted by the owner on 2026-12-06), no number (the delivery numbers it at the merge); writte
+openspec/changes/archive/2026-12-06-tick-firing-in-another-folder/proposal.md:105:- One new ADR, status `proposed` (accepted by the owner on 2026-12-06), `docs/adr/0051-tick-firing-in-another-folder.md`: it amends ADR 0004's note of 2026-11-23 and ADR 0044 dec
+openspec/changes/archive/2026-12-06-tick-firing-in-another-folder/proposal.md:109:Revision 2 (after review round 1): the plan gains the proposed ADR above (accepted by the owner on 2026-12-06) and drops "no new ADR" (design D-8). The coordinator approved it th
+openspec/changes/archive/2026-12-06-tick-firing-in-another-folder/design.md:76:**D-8 One new ADR, proposed (accepted by the owner on 2026-12-06).** ADR 0044 decision 2 says the prompt hook recognises only the tick's envelope,
+openspec/changes/archive/2026-12-06-tick-firing-in-another-folder/design.md:84:[tick-firing-in-another-folder](../../../../docs/adr/0051-tick-firing-in-another-folder.md), status `proposed` (accepted by the owner on 2026-12-06), which
+$ grep -c "still to come" <archive>/proposal.md
+1
