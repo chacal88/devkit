@@ -1,0 +1,22 @@
+# Mutation M1. Each edit undone by editing it back.
+
+## M1a: the merge base read as the tip
+exit 1
+✔=9 ✖=2
+✖ delivered-change-release-asked-again AC-1 parity: the loop leaves a change alone exactly when the guard's merge rule passes it as delivered
+✖ delivered-change-release-asked-again AC-1 state (negative): a note on the tip of origin/main only, as after a squash merge, is judged as a noted change and as
+
+## M1b: the delivered return removed
+exit 1
+✔=4 ✖=7
+✖ delivered-change-release-asked-again AC-1 parity: the loop leaves a change alone exactly when the guard's merge rule passes it as delivered
+✖ delivered-change-release-asked-again AC-1 state: a change whose release note the merge base holds records no release rule, and releaseFacts still reads its no
+✖ delivered-change-release-asked-again AC-1 row N6: a further pull request of a delivered change gets enable-auto-merge in merge mode and ready in pr mode, not 
+✖ delivered-change-release-asked-again AC-1 row N6: a delivered change in a two-prs project gets ready-base, not assign-release
+✖ delivered-change-release-asked-again AC-1 row N5: a delivered change behind its base gets update-branch, not assign-release
+✖ delivered-change-release-asked-again AC-1 row N5: a delivered change in conflict gets the item-5 stop with conflict true, not assign-release
+✖ delivered-change-release-asked-again AC-1 rows N1 to N4: a delivered change that changes a pack file with no bump, edits a release line or cites an ADR the ba
+
+## after the undo
+exit 0
+✔=11 ✖=0

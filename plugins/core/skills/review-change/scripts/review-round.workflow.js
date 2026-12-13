@@ -451,6 +451,18 @@ function consolidate(input) {
   ].join('\n');
   return { consensus, text };
 }
+// `review.md` with the round's section added (delivered-change-release-asked-again D-5): line 1 becomes the `devkit-stage review`
+// header the stage checker reads (a line 1 starting `<!-- devkit-stage` is replaced, any other one gets the header above it), and `text`
+// follows what the file held after one blank line. `existing` is the file's text, '' for none.
+function withReviewSection(existing, { args, consensus, text }) {
+  const a = validateArgs(args);
+  if (consensus !== 'PASS' && consensus !== 'FAIL') invalid('consensus must be PASS or FAIL');
+  if (typeof text !== 'string') invalid('text must be a string');
+  const header = '<!-- devkit-stage review result=' + (consensus === 'PASS' ? 'passed' : 'failed') + ' attempt=' + a.round + ' commit=' + a.head + ' -->';
+  const old = String(existing || '');
+  const body = (old.startsWith('<!-- devkit-stage') ? old.replace(/^[^\n]*\n?/, '') : old).replace(/^\s*\n/, '').replace(/\s+$/, '');
+  return [header, ...(body ? [body] : []), text].join('\n\n');
+}
 // ---- rules: end
 
 const checked = validateArgs(args);

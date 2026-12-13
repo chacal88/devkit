@@ -3058,12 +3058,20 @@ export function releaseStateAt(root, { head: headRev, tip, base, note, file, adr
 
 // What `collectState` records of the release rule for nextStep (D-8): { applies: false }, or `noted` and, for a noted change, its `state` and
 // the release `file` the project names (the delivery row's classification reads it, D-31); for a change with no note the pack folders it
-// changes with no bump of its own and the unnumbered record it lists, as `noRelease`.
+// changes with no bump of its own and the unnumbered record it lists, as `noRelease`. A noted change whose note the merge base of the head
+// and origin/<base> holds was delivered, the guard's merge rule (releaseMergeProblem): { applies: false, delivered: true }. With no
+// origin/<base> or no head that rule is not read.
 function releaseDelivery(root, id, facts) {
   const rf = releaseFacts(root, id, facts);
   if (!rf.applies) return { applies: false };
   const base = facts.base ?? 'main';
-  if (rf.noted) return { applies: true, noted: true, base, file: rf.file, state: releaseState(root, id, facts) };
+  if (rf.noted) {
+    const tip = facts.base && facts.head ? baseTip(root, facts.base) : null;
+    let mergeBase = null;
+    if (tip) { try { mergeBase = git(root, ['merge-base', facts.head, tip]).trim(); } catch { /* no merge base: not read as delivered */ } }
+    if (mergeBase && repoReader(root).file(mergeBase, `openspec/changes/${id}/${RELEASE_NOTE}`) !== null) return { applies: false, delivered: true };
+    return { applies: true, noted: true, base, file: rf.file, state: releaseState(root, id, facts) };
+  }
   const things = [...unbumpedPacks(root, facts), ...changeAdrs(root, null, id).slice(0, 1)];
   return { applies: true, noted: false, base, noRelease: things.length ? `no release: ${things.join(', ')}: the change has no release note and no version bump of its own; write openspec/changes/${id}/release.md` : null };
 }

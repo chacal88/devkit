@@ -59,14 +59,14 @@ test('release-note AC-12 accept: accept-decisions refuses a note changed after t
   });
   put(root, { 'openspec/changes/feat/approval.md': `# Plan approval: feat\n\n- Status: APPROVED\n- Readiness: ${approvalState(dir, { release: false }).readiness}\n- Release note: ${noteHash(root)}\n- Date: 2026-11-24\n- Owner's words: "go"\n` });
   put(root, { 'openspec/changes/feat/release.md': REVISED_NOTE });
-  const r = main(['accept-decisions', 'feat', '--lang', 'en'], { cwd: root, env: cleanEnv });
+  const r = main(['accept-decisions', 'feat', '--approved-by', 'owner', '--lang', 'en'], { cwd: root, env: cleanEnv });
   assert.equal(r.code, 3, r.stdout);
   const out = JSON.parse(r.stdout);
   assert.equal(out.error, 'release note changed after approval');
   assert.equal(out.reply, render('en', 'blocked', { id: 'feat', why: 'cannot-accept', error: out.error }));
   assert.match(readFileSync(join(root, 'docs', 'adr', 'feat.md'), 'utf8'), /- Status: proposed\n/, 'the refusal changes no record');
   put(root, { 'openspec/changes/feat/release.md': NOTE_OK });
-  const again = main(['accept-decisions', 'feat', '--lang', 'en'], { cwd: root, env: cleanEnv });
+  const again = main(['accept-decisions', 'feat', '--approved-by', 'owner', '--lang', 'en'], { cwd: root, env: cleanEnv });
   assert.equal(again.code, 0, again.stdout);
   assert.deepEqual(JSON.parse(again.stdout).accepted, ['docs/adr/feat.md'], 'the note the owner approved: accepted');
 });
