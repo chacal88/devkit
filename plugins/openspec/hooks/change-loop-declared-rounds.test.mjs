@@ -20,7 +20,7 @@ import { skillText, section, deliveredChange, check, next as loopNext, parsed, b
 import * as CL from './change-loop.mjs';
 import { tmpFolder } from './test-tmp.mjs';
 import { errorOf, declare, linesOf, recordOf, stepsOf, withTasks } from './change-loop-declared-fixtures.mjs';
-import { fakeGitFile, realGit, fakeGitEnv, afterChild } from '../../../scripts/git-fake.mjs';
+import { fakeGitFile, realGit, fakeGitEnv, afterChild, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 
 fakeGitFile();
 
@@ -329,8 +329,7 @@ test('dispute-delegation AC-4 a delegated dispute request writes no file and dec
   const drafts = tmpFolder('devkit-declared-draft-');
   put(drafts, { 'draft.md': '# Request: one more round?\n\n## Question\n- One more review round?\n\n## Facts\nThe resolution review is at its deadlock.\n\n## Recommendation\nOne more round.\n' });
   const loop = join(REPO_ROOT, 'plugins', 'openspec', 'hooks', 'roadmap-loop.mjs');
-  const r = spawnSync(process.execPath, [loop, 'request', '--change', 'feat', '--gate', 'dispute', '--file', join(drafts, 'draft.md'), '--lang', 'en'], { cwd: s.main, encoding: 'utf8', env: fakeGitEnv(s.env) });
-  afterChild();
+  const r = spawnNodeSync(process.execPath, [loop, 'request', '--change', 'feat', '--gate', 'dispute', '--file', join(drafts, 'draft.md'), '--lang', 'en'], { cwd: s.main, encoding: 'utf8', env: s.env });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   const out = JSON.parse(r.stdout);
   assert.deepEqual([out.delegated, out.request], [true, null]);
