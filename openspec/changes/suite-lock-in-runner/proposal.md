@@ -92,9 +92,10 @@ None.
   gate never run together, no test run starts while the train's suite runs or waits, a direct start
   of the runner counts 2 gate slots, a nested test run runs under its caller's slot, and the run's
   test command gives its slot back on a hang-up.
-- `test-suite`: four added requirements: the runner takes the machine's test slot itself, it waits
-  for a taken slot and names its holder (a ledger it cannot use fails the run), a runner does not wait
-  for its own caller, and it gives its slot back.
+- `test-suite`: six added requirements: the runner takes the machine's test slot itself, a checkout
+  without the ledger module takes none, it waits for a taken slot and names its holder (a ledger it
+  cannot use fails the run), a runner does not wait for its own caller, a whole run under its
+  callers' gates takes the whole-suite slot, and it gives its slot back.
 
 ## Impact
 
