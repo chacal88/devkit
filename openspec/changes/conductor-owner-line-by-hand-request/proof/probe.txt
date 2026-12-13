@@ -1,0 +1,1 @@
+claude -p "Reply with the single word: ready" (before the tick, this machine, default config dir): ready, exit 0
