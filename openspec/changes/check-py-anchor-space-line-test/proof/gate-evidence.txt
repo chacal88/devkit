@@ -1,4 +1,4 @@
-# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --own-files --concurrency=3 at 6928bb57ed2ed4a437e56393c0758d0bf494d3d7
+# env TMPDIR=/var/tmp/as node scripts/test-suite.mjs --own-files --concurrency=3 at 0e515bd006eda61eefc26119ec2339aaab07f1c7
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/check-home-path.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, scripts/check.py
 selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by scripts/check.py
@@ -26,5 +26,5 @@ selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.m
 selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/check-home-path.test.mjs, plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/removed-reader-prose.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
 selected plugins/openspec/hooks/validate-type.test.mjs by scripts/check.py
 selected plugins/openspec/hooks/version-pin.test.mjs by scripts/check.py
-suite: 27 files, 2145 tests, 2145 pass, 0 fail, 590.4s, concurrency 3
+suite: 27 files, 2146 tests, 2146 pass, 0 fail, 873.2s, concurrency 3
 # exit 0
