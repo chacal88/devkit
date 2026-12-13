@@ -1,0 +1,8 @@
+# command: env TMPDIR=/var/tmp/sm node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^specs-strict-map-every-spec AC-2 an edit of scripts/test-map.json" plugins/openspec/hooks/test-map-skills.test.mjs
+# HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+✖ specs-strict-map-every-spec AC-2 an edit of scripts/test-map.json selects this test file in the full and the direct tier (120.220458ms)
+✖ failing tests:
+✖ specs-strict-map-every-spec AC-2 an edit of scripts/test-map.json selects this test file in the full and the direct tier (120.220458ms)
+  AssertionError [ERR_ASSERTION]: full: the selection leaves plugins/openspec/hooks/test-map-skills.test.mjs out
+# exit 1
