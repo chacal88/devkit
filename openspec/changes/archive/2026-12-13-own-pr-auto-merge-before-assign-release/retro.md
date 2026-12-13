@@ -17,9 +17,11 @@ A roadmap line for row N6 of `deliver-check.mjs`.
 - before: no line
 + after: - [ ] delivered-change-release-asked-again (after: own-pr-auto-merge-before-assign-release) — found by own-pr-auto-merge-before-assign-release (2026-12-13): row N6 of `deliver-check.mjs` hands `assign-release` whenever a change with a `release.md` has no current release, so a further pull request of an already delivered, not yet archived change (a post-merge tick, the retro) is told to assign the release a second time; the loop should leave a change whose release note is already on the base alone, as the guard's merge rule does.
 - Answer: approved
+- Applied: yes
 
 ### `openspec/roadmaps/coordinator.md` (bug-class)
 A roadmap line for the open nits of the merge rule.
 - before: no line
 + after: - [ ] merge-guard-reader-edges (after: own-pr-auto-merge-before-assign-release) — found by own-pr-auto-merge-before-assign-release (2026-12-13): open review nits of the `gh pr merge` release rule of `guard.mjs`: `gh pr -R o/r merge` and an inline `GH_REPO=o/r` are not judged as written and not declared as limits; `--help`, an echo or a comment holding the words is judged as a merge; a remote written `host:owner/name` without `git@`, or with a trailing slash, is not read, which can leave the clone's own pull request unjudged; and the 6 s bound of `gh pr view` is per merge, so two merges in one command can pass the hook's 10 s timeout.
 - Answer: approved
+- Applied: yes
