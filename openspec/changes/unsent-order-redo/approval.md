@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=5 commit=6e600321d3f662c418c05ffa040592048d92488d -->
+<!-- devkit-stage approval result=passed attempt=6 commit=1b9371d79becdf3a76ab5cf224a0c60056437f97 -->
 # Plan approval: unsent-order-redo
 
 - Status: APPROVED
-- Plan: sha256:9f6f12ce5c9c
-- Release note: sha256:34f11dd2341a
+- Plan: sha256:115efa95be9d
+- Release note: sha256:f93bb2f30173
 - Date: 2026-12-13
-- Owner's words: "`plan re-approved by the coordinator, the trimmed requirement keeps "main" and "exactly", only its last sentence without a SHALL is shorter`"
+- Owner's words: "`delegated by the coordinator: plan re-approved after review round 1, F1 fixed with a red test, delegated dispute left out on ADR 0044 decision 7, proposal corrected on the test map`"
