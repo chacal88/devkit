@@ -224,6 +224,40 @@ test('project-loop archive: it is refused while a stage is unsettled and leaves 
   assert.deepEqual(readdirSync(join(wt, 'openspec/changes/archive')).filter((n) => n !== '.gitkeep'), []);
 });
 
+// Invariant: the slice archive refuses, before `openspec archive`, a slice whose stage check cannot read its stages (previous script, lost marker), with the checker's reason, and leaves the folder active. Layer: project-loop.mjs#archiveCommand. Suite: project-loop-rounds.
+// A slice with its review recorded whose business.md then lost its header; `pinned: false` also drops the pin `open` writes. Returns its worktree.
+function unreadableSlice(t, { pinned = true } = {}) {
+  const wt = readySlice(t);
+  verdictFor(wt, 'billing', headOf2(wt));
+  assert.equal(lp(wt, ['record-review', 'billing']).code, 0);
+  const config = 'openspec/changes/billing/.openspec.yaml';
+  const yaml = readFileSync(join(wt, config), 'utf8');
+  assert.match(yaml, /^x-devkit-flow: 1$/m);
+  put(wt, { 'openspec/changes/billing/business.md': '# business\n', ...(pinned ? {} : { [config]: yaml.replace(/^x-devkit-flow:.*\n?/m, '') }) });
+  commitAll(wt, 'the slice the check cannot read');
+  return wt;
+}
+// The archive refused in both languages with the checker's reason `why`, the folder still active and nothing archived.
+function refusedWith(wt, why) {
+  for (const lang of ['en', 'pt-BR']) {
+    const r = lp(wt, ['archive', 'billing'], { lang });
+    assert.equal(r.code, 2, r.stdout + r.stderr);
+    assert.deepEqual(body(r), { version: 1, slice: 'billing', result: 'archive-refused', reply: CL.render(lang, 'blocked', { id: 'billing', ...why }) });
+    assert.equal(existsSync(join(wt, 'openspec/changes/billing')), true);
+    assert.deepEqual(readdirSync(join(wt, 'openspec/changes/archive')).filter((n) => n !== '.gitkeep'), []);
+  }
+}
+
+test('null-stages AC-2 archive: a slice whose first stage file lost its marker is refused archive-refused with the checker\'s reason and stays active', () => {
+  const t = loopProject();
+  refusedWith(unreadableSlice(t), { why: 'marker-missing', file: 'openspec/changes/billing/business.md' });
+});
+
+test('null-stages AC-2 archive: a slice begun under the previous script is refused archive-refused with the checker\'s reason and stays active', () => {
+  const t = loopProject();
+  refusedWith(unreadableSlice(t, { pinned: false }), { why: 'previous-script' });
+});
+
 test('project-loop archive: with every stage settled it archives the folder on the branch', () => {
   const t = loopProject();
   const wt = readySlice(t);

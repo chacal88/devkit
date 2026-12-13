@@ -15,6 +15,8 @@
   `# ADR [`) is listed by an active change's decisions.md, and none is on the base branch (release-at-merge D-12);
 - no home path that names a user (`/Users/<name>`, `/home/<name>`, `C:\\Users\\<name>`, in any letter case, at a path start) nor its dashed project-folder name (`-Users-<name>`, `-home-<name>`) in a file under
   `openspec/changes/`, the archive included: write `$HOME`.
+- the checked root's local git config, when the root is a git checkout, names no example address (a domain `example`,
+  `example.<tld>` or a subdomain of either) in `user.name` or `user.email`, so no commit takes a placeholder author;
 
     python3 scripts/check.py [--root <dir>]
 """
@@ -44,6 +46,8 @@ HOME_PATH = re.compile(r"(?:^|[ \t\"'`=:]|file://)(?:/users/|/home/|c:[\\/]users
 # name start (the line's start, a space, a tab, a quote, a backtick, =, a colon, ( or /) or right after a
 # letter or a digit and a dash (a slug inside a slug): archive-home-path-scrub, --home-dir and $HOME-repos do not match.
 HOME_SLUG = re.compile(r"(?:(?:^|[ \t\"'`=:(/])|(?<=[a-z0-9]-))-(?:users|home)-[a-z0-9]", re.I)
+# The domain of an example address: `example`, `example.<tld>` or a subdomain of either, in any letter case.
+EXAMPLE_DOMAIN = re.compile(r"(^|\.)example(\.[a-z]+)?$", re.I)
 MIGRATION_DOC = ("docs", "migrate-to-project-scope.md")
 problems = []
 
@@ -457,6 +461,25 @@ def check_changes_home_path():
                 problems.append(f"{f.relative_to(ROOT).as_posix()}:{n}: absolute home path (write $HOME)")
 
 
+def check_local_identity():
+    """The local git config of the checked root, read only when the root is itself a git checkout, names no example address in user.name or user.email; the line holds no path and no value."""
+    if not (ROOT / ".git").exists():
+        return
+    top = git_out("rev-parse", "--show-toplevel")
+    if top is None or Path(top).resolve() != ROOT:
+        return
+    keys = []
+    for key in ("user.name", "user.email"):
+        value = git_out("config", "--local", "--get", key)
+        if value is None or "@" not in value:
+            continue
+        domain = value.rsplit("@", 1)[1].strip().rstrip(">").strip()
+        if EXAMPLE_DOMAIN.search(domain):
+            keys.append(key)
+    if keys:
+        problems.append(f"git config --local: an example address in {' and '.join(keys)}; remove the local identity with: git config --local --unset-all user.name; git config --local --unset-all user.email")
+
+
 def main():
     global ROOT
     ap = argparse.ArgumentParser(description="devkit repository checks")
@@ -474,6 +497,7 @@ def main():
     check_flow_versions()
     check_adrs()
     check_changes_home_path()
+    check_local_identity()
     print("\n".join(problems) or "all checks passed")
     sys.exit(1 if problems else 0)
 

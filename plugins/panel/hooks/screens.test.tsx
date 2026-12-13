@@ -1083,10 +1083,10 @@ test('D-8 #11 before the stage results are read the rows follow the state alone,
 test('D-8 a change with no stage list draws the line that its stages cannot be read and no count, in both languages', () => {
   const v = changeView({ state: { at: AT, value: NO_STAGES } })
   const lines = changeText(v)
-  expect(lines).toContain('As etapas desta change não podem ser lidas: o branch do worktree não é o id dela.')
+  expect(lines).toContain('As etapas desta change não podem ser lidas.')
   expect(lines.some(l => /^Etapas · /.test(l))).toBe(false)
   expect(lines.some(l => l.startsWith('✓ ') || l.startsWith('● '))).toBe(false)
-  expect(changeText(changeViewEn({ state: { at: AT, value: NO_STAGES } }), EN)).toContain("This change's stages cannot be read: its worktree's branch is not its id.")
+  expect(changeText(changeViewEn({ state: { at: AT, value: NO_STAGES } }), EN)).toContain("This change's stages cannot be read.")
 })
 
 /** The panel of a change whose state was not read: its header, the one line, the roadmap and help links, the footer; no stage row. */
@@ -1459,7 +1459,76 @@ test('D-9 a change whose state was not read shows the same failed-read line as i
 })
 
 test('D-9 a change with no stage list shows that its stages cannot be read', () => {
-  expect(stageText(changeView({ state: { at: AT, value: NO_STAGES } }))).toContain('As etapas desta change não podem ser lidas: o branch do worktree não é o id dela.')
+  expect(stageText(changeView({ state: { at: AT, value: NO_STAGES } }))).toContain('As etapas desta change não podem ser lidas.')
+})
+
+/** The sentence of each cause of an absent stage list, as each language draws it. */
+const NO_STAGES_PT = {
+  branch: 'As etapas desta change não podem ser lidas: a pasta dela está num branch com outro nome.',
+  previous: 'As etapas desta change não podem ser lidas: ela começou no roteiro anterior.',
+  marker: 'As etapas desta change não podem ser lidas: um arquivo dela perdeu a primeira linha, o comentário devkit-stage.',
+  archived: 'As etapas desta change não podem ser lidas: ela está arquivada.',
+  unknown: 'As etapas desta change não podem ser lidas.',
+}
+const NO_STAGES_EN: typeof NO_STAGES_PT = {
+  branch: "This change's stages cannot be read: its folder is on a branch with another name.",
+  previous: "This change's stages cannot be read: it began under the previous script.",
+  marker: "This change's stages cannot be read: one of its files lost its first line, the devkit-stage comment.",
+  archived: "This change's stages cannot be read: it is archived.",
+  unknown: "This change's stages cannot be read.",
+}
+/** The change panel and the stage detail of `NO_STAGES` with these fields changed: pt-BR both, then English both. */
+const noStagesRenders = (fields: Partial<StateEntry>): [string[], string[], string[], string[]] => {
+  const v = changeView({ state: { at: AT, value: { ...NO_STAGES, ...fields } } })
+  return [changeText(v), stageText(v), changeText(v, EN), stageText(v, EN)]
+}
+/** Each of the four renders holds the sentence of `cause` in its language, and none of the other four. */
+const expectCause = (fields: Partial<StateEntry>, cause: keyof typeof NO_STAGES_PT): void => {
+  const [change, stage, changeEn, stageEn] = noStagesRenders(fields)
+  const renders = [
+    { lines: change, sentences: NO_STAGES_PT },
+    { lines: stage, sentences: NO_STAGES_PT },
+    { lines: changeEn, sentences: NO_STAGES_EN },
+    { lines: stageEn, sentences: NO_STAGES_EN },
+  ]
+  for (const { lines, sentences } of renders) {
+    expect(lines).toContain(sentences[cause])
+    expect(Object.values(sentences).filter(sentence => lines.includes(sentence))).toEqual([sentences[cause]])
+  }
+}
+
+test('null-stages AC-1 wrong branch: the change panel and the stage detail say the folder is on a branch with another name, in both languages', () => {
+  expectCause({ state: 'blocked', reason: { code: 'wrong-branch', text: 'its folder is on a branch with another name' } }, 'branch')
+})
+
+test('null-stages AC-1 previous script: the change panel and the stage detail say the change began under the previous script, in both languages', () => {
+  expectCause({ state: 'blocked', reason: { code: 'previous-script', text: 'it began under the previous script' } }, 'previous')
+})
+
+test('null-stages AC-1 lost marker: the change panel and the stage detail say a file lost its devkit-stage line, in both languages', () => {
+  expectCause({ state: 'blocked', reason: { code: 'marker-missing', text: 'the first line is missing' } }, 'marker')
+})
+
+test('null-stages AC-1 archived: the state archived or the change\'s own archive branch says it is archived, before any reason code, in both languages', () => {
+  expectCause({ state: 'archived', reason: { code: '', text: '' } }, 'archived')
+  expectCause({ branch: 'chore/archive-compozy-driver-gaps', state: 'waiting-on-github', reason: { code: 'merge', text: 'x' } }, 'archived')
+  expectCause({ branch: 'chore/archive-compozy-driver-gaps', state: 'blocked', reason: { code: 'wrong-branch', text: 'x' } }, 'archived')
+  expectCause({ state: 'archived', reason: { code: 'marker-missing', text: 'x' } }, 'archived')
+})
+
+test('null-stages AC-1 no known cause: a run fact, an unknown code or another change\'s archive branch says only that the stages cannot be read, never the branch sentence', () => {
+  expectCause({}, 'unknown')
+  expectCause({ state: 'waiting-for-owner', reason: { code: 'waiting-approval', text: 'x' } }, 'unknown')
+  expectCause({ reason: { code: 'held-place', text: 'x' } }, 'unknown')
+  expectCause({ state: 'blocked', reason: { code: 'x', text: 'x' } }, 'unknown')
+  expectCause({ state: 'blocked', reason: { code: 'toString', text: 'x' } }, 'unknown')
+  expectCause({ branch: 'chore/archive-other', reason: { code: 'ready', text: 'x' } }, 'unknown')
+})
+
+test('null-stages AC-1 the stage detail of a state that lists stages but not the current one says only that the stages cannot be read, in both languages', () => {
+  const v = changeView({ state: { at: AT, value: { ...GAPS, stage: 'not-a-stage' } } })
+  expect(stageText(v)).toContain(NO_STAGES_PT.unknown)
+  expect(stageText(v, EN)).toContain(NO_STAGES_EN.unknown)
 })
 
 test('D-9 a shown change whose state read has not landed yet: the back link and the footer only', () => {

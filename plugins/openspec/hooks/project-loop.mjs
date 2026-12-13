@@ -570,6 +570,10 @@ export function archiveCommand(cwd, slice, { lang = 'pt-BR', env = process.env, 
   const { facts, flow } = collectFlow(root, slice, { env: clean, openspec: run, gh: gh ?? makeGh(root, clean) });
   facts.delivery = () => ({ next: { stage: 'delivery', reasonCode: 'no-pr', params: {} } });
   const report = computeFlow(facts, flow, {});
+  // a slice whose stages the check cannot read lists none of them as open: it is refused with the checker's reason, before anything runs
+  const refused = (why) => ({ code: 2, body: { version: 1, slice, result: 'archive-refused', reply: render(l, 'blocked', { id: slice, ...why }) } });
+  if (report.script === 'previous') return refused({ why: 'previous-script' });
+  if (report.end?.reasonCode === 'marker-missing') return refused({ why: 'marker-missing', file: report.end.params.file });
   const open = report.stages.filter((s) => [...SETTLED_STAGES, 'review'].includes(s.id) && s.state !== 'passed' && s.state !== 'not-applicable');
   if (open.length) {
     const list = open.map((s) => stagePhrase(l, flow.stages.find((x) => x.id === s.id).title[l])).join(', ');

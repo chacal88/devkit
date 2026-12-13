@@ -2005,6 +2005,7 @@
     ],
     "scripts/check.py": [
       "plugins/openspec/hooks/check-home-path.test.mjs",
+      "plugins/openspec/hooks/check-local-identity.test.mjs",
       "plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs",
       "plugins/openspec/hooks/deliver-check-items.test.mjs",
       "plugins/openspec/hooks/delivery-train-after-citations.test.mjs",
