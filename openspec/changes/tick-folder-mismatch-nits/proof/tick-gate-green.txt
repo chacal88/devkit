@@ -1,0 +1,2 @@
+# tick-gate.test.mjs alone, run: green
+suite: 1 files, 88 tests, 88 pass, 0 fail, 21.8s, concurrency 3
