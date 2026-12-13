@@ -34,6 +34,10 @@ decide as before.
 - **WHEN** the pull request's head holds the assigned release and contains `origin/main`, while the checkout's HEAD is a later local commit
 - **THEN** the rule adds no refusal, for `gh pr merge 7 --auto --merge --match-head-commit <head>` and for `gh pr merge 7 --merge`, and the hook exits 0
 
+#### Scenario: A project with a delivery train
+- **WHEN** the project sets `devkit.delivery.train` and the release of the merged change is unassigned
+- **THEN** the hook exits 2, and the reason says first that a change that leaves on the train is boarded and not merged by hand, then that a change delivered alone runs `release-merge.mjs --assign --base main`
+
 #### Scenario: An assignment made only locally
 - **WHEN** the release step committed on the local branch, and the pull request's head on GitHub is still the commit before it
 - **THEN** the hook exits 2 with the state `unassigned`
@@ -69,14 +73,33 @@ The release rule SHALL NOT refuse: a command with `--disable-auto` among its own
 - **WHEN** the session runs `gh pr merge 7 --admin`
 - **THEN** the hook refuses it with the destructive-git reason it gave before, and no `gh` call is made
 
+### Requirement: A delivered change and another repository's pull request are not judged
+The release rule SHALL NOT judge a change whose `release.md` the merge base of the head and `origin/<base>` already holds. It SHALL NOT refuse a pull request whose URL names a repository that no remote of the clone names. A URL it cannot read, or a clone with no remote that names a repository, is judged.
+
+#### Scenario: A further pull request of a delivered change
+- **WHEN** `openspec/changes/feat/release.md` is already on `main` and the pull request only ticks a task of `feat`
+- **THEN** the rule adds no refusal
+
+#### Scenario: Another repository's pull request
+- **WHEN** the clone's remote names `o/r` and the pull request that `gh pr merge 5 -R other/repo` names has a URL under `other/repo`
+- **THEN** the hook exits 0
+
+#### Scenario: A URL of the clone's own repository
+- **WHEN** the URL names `o/r` in another letter case, and the release is unassigned
+- **THEN** the merge is refused as without a URL
+
 ### Requirement: The release rule reads only the words of the merge command
 The release rule SHALL take the selector and the options from the words of the `gh pr merge` command itself. A
 redirection and its target, a pipe and what follows it, a comment and a command substitution SHALL NOT be its
-selector, and a `--disable-auto` written there SHALL NOT count.
+selector, and a `--disable-auto` written there SHALL NOT count. A short option SHALL be read in each form `gh` accepts: apart, attached, with `=` and at the end of a group.
 
 #### Scenario: Shell syntax is not the pull request's name
 - **WHEN** no pull request is named and the command carries `2>&1`, `| tail`, `> file`, `# note` or a `$( )` option value
 - **THEN** the current branch's pull request is judged, and an assigned and current release passes
+
+#### Scenario: Short options attached or grouped
+- **WHEN** the command carries `-Ro/r`, `-R=o/r`, `-dR o/r`, `-st ""` or `-sdt "title" 7`
+- **THEN** the repository is `o/r` in the first three, `""` is the subject and no selector in the fourth, and the selector is `7` in the last
 
 #### Scenario: A disable flag that is not the command's own
 - **WHEN** `--disable-auto` is written after a pipe or in a comment of a `gh pr merge --auto` on a pull request whose release is unassigned
@@ -100,7 +123,7 @@ change's own worktree gets.
 When the release rule cannot read an input it needs, it SHALL refuse the merge (exit 2) with a reason that
 names which input, one label each: the pull request view failed (or its selector is not plain text), its
 head commit is not fetched in the clone, `release.md` at the head cannot be parsed, `origin/<base>` is
-missing. It SHALL fetch nothing. `--disable-auto` SHALL still pass in each case.
+missing. A head that shares no commit with it is refused too, with no change named. It SHALL fetch nothing. `--disable-auto` SHALL still pass in each case.
 
 #### Scenario: The pull request view failed
 - **WHEN** `gh pr view` exits non-zero, times out, is missing, or prints what is not the expected JSON, or the selector is a variable or quoted text
@@ -117,6 +140,10 @@ missing. It SHALL fetch nothing. `--disable-auto` SHALL still pass in each case.
 #### Scenario: The base is missing
 - **WHEN** the clone has no `origin/main`, the pull request's base
 - **THEN** the hook exits 2 and the reason names `origin/main` and `git fetch origin main`
+
+#### Scenario: No merge base
+- **WHEN** the pull request's head shares no commit with `origin/main`
+- **THEN** the hook exits 2, and the reason says the release cannot be computed and names no change
 
 #### Scenario: Turning auto-merge off with an unreadable input
 - **WHEN** any one of the four inputs above cannot be read and the session runs `gh pr merge 7 --disable-auto`

@@ -57,7 +57,9 @@ returns `{ selector, repo, unreadable }`:
 
 - the words after `merge` are read left to right. The options that take the next word are `--body`,
   `-b`, `--body-file`, `-F`, `--subject`, `-t`, `--author-email`, `-A`, `--match-head-commit` and
-  `--repo`, `-R` (also as `--name=value`). Every other word that starts with `-` is a flag. The first
+  `--repo`, `-R` (also as `--name=value`). A short option is read as `gh` reads it: `-Ro/r` and
+  `-R=o/r` carry their value, and in a group (`-dR o/r`, `-sdt <title>`) the first letter that takes a value
+  takes the rest of the word or else the next word. Every other word that starts with `-` is a flag. The first
   other word is the `selector`, else null (gh then takes the current branch's pull request);
 - `repo` is the value of `--repo` or `-R`, else null;
 - `unreadable` is a string when the selector or the repo is `''`, `""`, or holds `$` or a backtick:
@@ -71,12 +73,15 @@ through `gitRead` and `gitPasses` (the seam of ADR 0041). The steps run in this 
 answers ends the judgment:
 
 1. `call.unreadable`: refuse `pr-view` with it as the why.
-2. `gh pr view [<selector>] [--repo <repo>] --json number,headRefName,headRefOid,baseRefName`, run in
+2. `gh pr view [<selector>] [--repo <repo>] --json number,headRefName,headRefOid,baseRefName,url`, run in
    `dir`. Refuse `pr-view` when gh is missing (`gh is not installed`), timed out (`gh pr view timed out
    after 6 s`), exits non-zero (gh's first non-empty stderr line), or prints anything but an object with
    an integer `number`, non-empty string `headRefName` and `baseRefName`, and a 40-hex `headRefOid`
    (`gh pr view printed no pull request`).
-3. `headRefName` matches `^train\/\d+$`: null (A9).
+3. `headRefName` matches `^train\/\d+$`: null (A9). Also null when `url` reads as
+   `https://<host>/<owner>/<name>/pull/<n>`, at least one remote URL of `root` reads as a repository
+   (`git@`, `ssh://` or `https://`, `.git` cut) and none equals that host, owner and name, case apart.
+   The remotes come from a git read the fake git serves (`git-fake.mjs` is not edited).
 4. The project sets `devkit.delivery.model: two-prs` and `baseRefName` equals its `test_branch`
    (`readDeliverySettings(root)`): null (ADR 0018: that pull request merges before the release step).
 5. `gitPasses(root, ['cat-file', '-e', `${headRefOid}^{commit}`])` fails: refuse `head-not-fetched`.
@@ -85,7 +90,8 @@ answers ends the judgment:
    origin/<base> have no merge base` and no change id.
 8. The ids: the second segment of each path of `git diff --name-only -z --no-renames <mergeBase> <head>
    -- openspec/changes/` whose second segment is not `archive`, kept when `gitPasses(root, ['cat-file',
-   '-e', `${head}:openspec/changes/<id>/release.md`])` holds, deduplicated and sorted. No step before 9
+   '-e', `${head}:openspec/changes/<id>/release.md`])` holds and the same test at the merge base fails (a note
+   already on the base was delivered), deduplicated and sorted. No step before 9
    needs `deliver-check.mjs`. None: null (A4: no note,
    or an archive pull request whose folder moved).
 9. `load()` fails: refuse `load`. Each id in order: `parseReleaseNote(text)` gives an error: refuse
@@ -117,6 +123,9 @@ The four labels of A8 are `pr-view`, `head-not-fetched`, `note-unparsable` and `
 the case of the train-record check (`trainRecordProblem`), a `guard.mjs` copied without its pack; it
 refuses as that check does. The reasons are held in one exported table, `PR_MERGE_REASONS`, keyed by label,
 so the tests pin each by its key.
+
+In a project that sets `devkit.delivery.train` (read with the delivery settings reader of step 4), `S` is:
+`; a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: run node <hooks>/release-merge.mjs --assign --base <base> in the change's worktree, push, then merge. gh pr merge <n> --disable-auto still runs.`
 
 **H-3 The wiring in `guardBash`.** A loop over `commandSegments` of `cmd` with each backslash-newline joined into a
 space. Each segment is cut before every `gh pr merge` it holds, so a second merge after a pipe is judged on its own;
@@ -253,7 +262,7 @@ the real run, the gate).
 
 Assumptions: `releaseStateAt` and its kinds are as at the plan base (`deliver-check.mjs` line 3012); the
 fake git is the default (ADR 0041); `--own-files` reads uncommitted paths outside `openspec/` (ADR
-0036); `gh pr view --json number,headRefName,headRefOid,baseRefName` returns those four fields for a
+0036); `gh pr view --json number,headRefName,headRefOid,baseRefName,url` returns those five fields for a
 pull request in any state (checked by the real run, 1.8). Dependencies: `release-at-merge` (archived
 2026-11-26) and `coordination-cleanup` (archived 2026-12-06), both on the base.
 
@@ -302,6 +311,15 @@ pull request in any state (checked by the real run, 1.8). Dependencies: `release
 - [x] 1.13 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green (AC-1 to AC-6), with the prefix of the test-run rules. It is the change's one selective gate, a `pass` row of its own in `evidence.md`. Its `selected` lines (the 76 files the plan base's map gives for `guard.mjs`, `docs/openspec-flow.md` and `scripts/test-map.json`, computed with `selectTests` (proposal, Impact), plus `guard-pr-merge.test.mjs` and the scanners the runner adds for it), its `suite:` line and its exit line are saved as `proof/gate-evidence.txt`. That file is made again after every base merge that stales the evidence.
 
 - [x] 1.14 Make the two edits of H-6b; then Conductor: `node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/test-suite.test.mjs` into `proof/map-pins.txt`, and the gate of 1.13 again. Check: the single file and the gate end `# exit 0`; the commit of the edit touches `test-suite.test.mjs` and no other file outside the change folder.
+
+## 2. Review round 1 (phase 2)
+
+The findings are in `review.md`. The test-only ones are fixed in `b53dff82` (37 tests, on the fake git).
+
+- [ ] 2.1 Add to `guard-pr-merge.test.mjs`, red first, one test each: T-31 a further pull request of a change whose `release.md` is on `main` passes, with and without an ADR; T-32 a `url` of another repository passes, while the clone's own repository in another letter case, no `url` and a clone with no remote that names a repository are judged; T-33 the exact reason in a project with `devkit.delivery.train`; T-34 `prMergeCall` on `-Ro/r`, `-R=o/r`, `-dR o/r`, `-st ""` and `-sdt "title" 7`; and `--disable-auto` passing in T-27. Invariant and layer as H-7; suite `guard-pr-merge`. Check: the run before 2.2 fails in the new tests only.
+- [ ] 2.2 Make the edits of H-1, H-2 and the train reason in `guard.mjs`. Check: the file ends green on the fake git and with `DEVKIT_SUITE_GIT=real`; `guard.test.mjs` keeps the count of `proof/before-counts.txt`.
+- [ ] 2.3 Conductor: redo the real hook calls of 1.8 on the final code, plus a `--auto` merge with `-R` on another public repository's pull request (exit 0), and `gh pr merge <this change's pull request or train form> 2>&1 | tail -5`, into `proof/real-run.txt`; run `python3 scripts/check.py`.
+- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green, on a slot from the coordinator, into `proof/gate-evidence.txt`.
 
 ## Workflow follow-up
 

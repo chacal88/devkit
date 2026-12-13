@@ -29,6 +29,12 @@ no version bump, and `scripts/check.py` failed there until PR 271. Nothing in th
 - **The scope of the refusal.** It holds only while the change's release is unassigned or stale against
   the base. Once the release is assigned and current at the pull request's head, the rule adds nothing,
   and the guard's existing rules decide as they do today.
+- **From review round 1.** A change whose `release.md` the merge base already holds was delivered and is
+  not judged, so a further pull request of it (a tick, a retro) merges. A pull request of a repository no
+  remote of the clone names is not judged. In a project with `devkit.delivery.train` the reason names
+  boarding first and `--assign` for a change delivered alone (ADR 0034 decision 1, ADR 0022 decision 10).
+  Short options are read attached, with `=` and grouped. A head with no merge base is refused, naming no
+  change.
 - **Inputs it cannot read refuse the merge**, one label each: the pull request view failed, its head
   commit is not fetched, `release.md` at the head cannot be parsed, `origin/<base>` is missing.
   `--disable-auto` passes in each case. This follows the direction of ADR 0058 and of the `shell-writes`
@@ -79,9 +85,11 @@ None.
 
 ### Modified Capabilities
 
-- `change-delivery`: four ADDED requirements. A change's pull request merges through the shell only with
-  its release assigned and current. The merges the rule leaves alone. A merge named from any checkout is
-  judged by the pull request's head. An input the rule cannot read refuses the merge, naming the input.
+- `change-delivery`: six ADDED requirements. A change's pull request merges through the shell only with
+  its release assigned and current. The merges the rule leaves alone. A delivered change and another
+  repository's pull request are not judged. The rule reads only the words of the merge command. A merge
+  named from any checkout is judged by the pull request's head. An input the rule cannot read refuses the
+  merge, naming the input.
 
 ## Impact
 
