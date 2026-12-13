@@ -50,10 +50,6 @@ in `approval.md`. A proposed ADR SHALL hold no delivery step.
 - **WHEN** `approval.md` noted ADRs as left proposed and a new approval is recorded in its place
 - **THEN** the next action is `accept-decisions` again for those ADRs
 
-#### Scenario: The owner accepts later with their words
-- **WHEN** an ADR stayed proposed and the owner's own words accept it, after the change's delivery, after its archive, or after the release step numbered the ADR
-- **THEN** the command run with `--approved-by owner --words "<the words>"` sets it accepted with "Accepted by: the owner", the date and the words, with no current approval needed
-
 #### Scenario: A call the command refuses
 - **WHEN** the command is run with no `--approved-by`, with another value, with `--words` and `--approved-by delegate`, or with empty words
 - **THEN** it exits 3 and changes no file
@@ -61,3 +57,16 @@ in `approval.md`. A proposed ADR SHALL hold no delivery step.
 #### Scenario: The delivery does not wait for the record
 - **WHEN** an ADR stays proposed after a delegate's approval and the implementation is done
 - **THEN** the delivery's next step is the one it would be with the ADR accepted
+
+## ADDED Requirements
+
+### Requirement: The forms of accept-decisions refuse or accept on the owner's words
+`accept-decisions` has a delegate's form and an owner's form. Either form SHALL refuse, changing nothing,
+while the approval is not current. The command run with `--approved-by owner` and the owner's quoted words
+SHALL set each listed proposed ADR to accepted, by the owner, with the date and those words, whether or not
+an approval is current, on an active or an archived change, before or after the release step numbered the
+ADR.
+
+#### Scenario: The owner accepts later with their words
+- **WHEN** an ADR stayed proposed and the owner's own words accept it, after the change's delivery, after its archive, or after the release step numbered the ADR
+- **THEN** the command run with `--approved-by owner --words "<the words>"` sets it accepted with "Accepted by: the owner", the date and the words, with no current approval needed
