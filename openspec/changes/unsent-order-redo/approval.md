@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=6 commit=1b9371d79becdf3a76ab5cf224a0c60056437f97 -->
+<!-- devkit-stage approval result=passed attempt=7 commit=486977b3f7974729c57697144457641243b5b571 -->
 # Plan approval: unsent-order-redo
 
 - Status: APPROVED
-- Plan: sha256:115efa95be9d
+- Plan: sha256:9f92d4ffb036
 - Release note: sha256:f93bb2f30173
 - Date: 2026-12-13
-- Owner's words: "`delegated by the coordinator: plan re-approved after review round 1, F1 fixed with a red test, delegated dispute left out on ADR 0044 decision 7, proposal corrected on the test map`"
+- Owner's words: "`delegated by the coordinator: plan re-approved, three stale claims of tasks.md corrected before round 2, no code change`"
