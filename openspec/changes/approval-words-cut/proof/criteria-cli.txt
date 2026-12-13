@@ -1,0 +1,9 @@
+# Scratch run of this worktree's change-loop.mjs (record-approval as a CLI process, on a planned change built by approvalPlan() of change-loop-compozy-fixtures.mjs, real git) and of its exported sharedLine. Not a test file. Extracted output; runs of 5 or more x are written x*<count>.
+201 | exit 3 | error: the owner's words hold 201 characters, more than the 200 an approval keeps: nothing was written or run | approval.md: absent | run record: absent
+200 | exit 0 | error: - | approval.md: present, - Owner's words: "`x*200`" | run record: absent
+201 over an approval | exit 3 | error: the owner's words hold 201 characters, more than the 200 an approval keeps: nothing was written or run | approval.md: present, - Owner's words: "`x*200`" | run record: absent
+approval.md byte-identical after the refused call: true
+sharedLine with roots ['/devkit-r/wt'], machine ['/devkit-home']:
+"selected /devkit-home... by x" -> null
+"selected file://devkit-host/devkit-home/a by x" -> null
+"suite: at /devkit-r/wt." -> "suite: at ."

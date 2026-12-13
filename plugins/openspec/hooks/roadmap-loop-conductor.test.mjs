@@ -1698,6 +1698,13 @@ test('conductor skill drive: the drive part runs the sweep and drives one claime
   assert.doesNotMatch(part, /devkit-roadmap-tick/);
 });
 
+// Invariant (session-per-change-doc AC-7): every line of the devkit skill that lists a request draft's headings names its title line first. Layer: the text of the devkit skill. Suite: this file.
+test('session-per-change-doc AC-7 skill drive: every line that lists a request draft\'s headings names the title line # Request: <one line> before them', () => {
+  const lines = skillMd().split('\n').filter((l) => l.includes('`## Question`'));
+  assert.ok(lines.length > 0, 'a line lists the headings');
+  for (const line of lines) assert.ok(line.includes('the title line `# Request: <one line>`, then `## Question`'), line);
+});
+
 // Invariant: each end of `train-loop.mjs` maps to its `train-end --kind`; every blocked end, the train setting's refusal included, gives `--kind blocked` with the end's reply. Layer: the devkit skill's `## Roadmap` part (plugins/openspec/skills/devkit/SKILL.md). Suite: roadmap-loop-conductor. (helper-conductor-nits AC-3: marks, not sentences)
 test('conductor skill drive: step 3 maps every train-loop end to its train-end kind', () => {
   const part = drivePart();

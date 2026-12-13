@@ -1,0 +1,19 @@
+# 4.2 red run at the base of the H-4 edits, exit 1
+✔ change-loop compozy run-gate proof: a green gate saves each part's header, selected and suite lines and exit 0, in order, and nothing else
+✔ change-loop compozy run-gate proof: a part that prints no selected or suite line keeps its header and exit line
+✔ change-loop compozy run-gate proof: a gate red at a middle part ends with that part's exit code, lists no later part, ticks nothing and keeps the reply
+✔ change-loop compozy run-gate proof: a gate red at its first part saves that part alone
+✔ change-loop compozy run-gate proof: a part ended by a signal ends the file with the signal's name
+✔ change-loop compozy run-gate proof: a second run of the same task leaves only its own lines
+✔ change-loop compozy run-gate proof: lines inside a test file's === block are left out and lines after its closing line are kept
+✔ change-loop compozy run-gate proof: a path under the root is written relative to it and a line naming a home or temporary folder is not written
+✔ gate-proof-path-edges AC-7 run-gate proof: a folder only the run's env names as TMPDIR is a machine folder, so its line is not written
+✔ change-loop compozy run-gate proof: a refused run-gate writes no proof file
+✔ change-loop compozy run-gate proof: a proof folder that cannot be made fails the step and ticks nothing
+✔ change-loop compozy run-gate proof: gateLines keeps the selected and suite lines at a line start outside the === blocks, and a block that never closes drops the rest
+✔ change-loop compozy run-gate proof: gateProof reads standard output and standard error each on its own and names an exit by code, signal or error
+✖ change-loop compozy run-gate proof: sharedLine makes a path under a root form relative, writes the root alone as a dot, and drops a line naming a machine folder
+✔ change-loop compozy run-gate proof: machineFolders holds the home, the temporary folders and their private forms, without a trailing slash, never empty or the filesystem root
+✔ change-loop compozy run-gate proof: pathForms gives a folder and its real path once each, without a trailing slash
+✔ change-loop compozy run-gate proof: gateProofName keeps a task id of letters, digits, dots, dashes and underscores and turns any other character into a dash
+suite: 1 files, 17 tests, 16 pass, 1 fail, 18.1s, concurrency 3

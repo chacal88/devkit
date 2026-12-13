@@ -386,6 +386,13 @@ test('compozy-loops devkit-change: each answer goes through its record step, wit
   }
 });
 
+// Invariant: the approval request states the words' limit. Layer: the kit's loop template text. Suite: loop-templates.
+test('approval-words-cut AC-3 devkit-change: the ask_approval prompt says the approval words hold at most 200 characters', () => {
+  const b = block(change(), 'ask_approval');
+  const prompt = b.slice(b.indexOf('        prompt:'), b.indexOf('        expect:'));
+  assert.match(prompt, /hold at most 200 characters\./);
+});
+
 test('compozy-loops devkit-change: the errors of run_role and run_review and the failed result of phase_gate ask the owner, and a failed run_step goes to the next turn', () => {
   const text = change();
   assert.equal(onErrorRoute(block(text, 'run_role')), 'ask_role_red');

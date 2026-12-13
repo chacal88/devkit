@@ -1,0 +1,2 @@
+# 2.5 green run (deliver-check-records), exit 0
+suite: 1 files, 76 tests, 76 pass, 0 fail, 8.7s, concurrency 3

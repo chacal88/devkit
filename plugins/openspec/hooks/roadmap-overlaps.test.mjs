@@ -596,6 +596,7 @@ test('overlap AC-3 agent: the mediator is a haiku agent whose tools are Read, Gl
   const tools = front.tools.split(',').map((t) => t.trim());
   for (const banned of ['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Bash', 'Agent', 'Task']) assert.ok(!tools.includes(banned), `no ${banned}`);
   assert.match(front.description, /^".*Use when .*"$/, 'the description is in double quotes and ends with a Use when sentence');
+  assert.ok(front.description.includes("a roadmap item's session hands it"), 'the description names the item session');
 });
 
 test('overlap AC-3 agent: the body names the four output headings, the outcome lines and what it never does', () => {
@@ -719,6 +720,8 @@ test('overlap AC-7 text: docs/roles.md has the overlap-mediator section with the
   for (const lead of ['- Does:', '- Delivers:', '- Never:', '- Stages:', '- Played today by:']) assert.ok(section.some((l) => l.startsWith(lead)), lead);
   assert.ok(section.some((l) => l.startsWith('- Played today by:') && l.includes('`devkit-openspec:overlap-mediator`')));
   assert.ok(section.some((l) => l.startsWith('- Stages: none')));
+  assert.ok(section.some((l) => l.startsWith('- Delivers:') && l.includes("the item's session that started it")), 'Delivers names the item session');
+  assert.ok(section.some((l) => l.startsWith("- Stages: none: an item's session")), 'Stages names the item session');
   assert.ok(ROLES().indexOf('## requirements-triage') < ROLES().indexOf('## overlap-mediator'), 'after requirements-triage');
   assert.equal(Object.hasOwn(PACKS, 'overlap-mediator'), false);
 });

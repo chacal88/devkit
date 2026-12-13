@@ -724,7 +724,7 @@ Line numbers are those of the plan base; the test name identifies each.
   roadmap-task-id-unread -e roadmap-no-scheduler -e roadmap-task-installed -e running.next-tick --
   plugins` prints nothing; `delivery-train-next.test.mjs` and `flow-check.test.mjs` pass whole, one at a time
   (`proof/3-5-<file stem>.txt`).
-- [ ] 3.6 AC-6: the 3.1 sessions command passes for T8 (`proof/3-6-t8.txt`), on a tree that holds `session-per-change-doc`'s
+- [x] 3.6 AC-6: the 3.1 sessions command passes for T8 (`proof/3-6-t8.txt`), on a tree that holds `session-per-change-doc`'s
   paragraph "A session per change." (merged from `main`); before that merge T8's hit on that paragraph is the sibling's.
 - [x] 3.7 AC-6, AC-7: nothing of the tick is left to read. Check:
   `git grep -n -i -e "roadmap tick" -e "devkit-roadmap-tick" -e "next tick" -e "conductor's tick" -- 'plugins/openspec/*.md' 'plugins/core/*.md' docs/openspec-flow.md docs/roles.md`

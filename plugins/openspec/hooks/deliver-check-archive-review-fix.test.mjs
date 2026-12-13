@@ -222,14 +222,16 @@ test('review-openspec-fix 16: a round-2 rejection committed with its record stop
   assert.deepEqual([n.step, n.reviewers], ['stop-review-deadlock', ['code-quality-reviewer']]);
 });
 
-test('review-openspec-fix 17: after the round-2 stop, an openspec/-only commit opens a review at round 1, as a product commit does', () => {
+// Invariant: at the round limit a rejecting verdict, current or stale, stops for the owner until one more round is recorded. Layer:
+// deliver-check's collectState and nextStep on a git fixture. Suite: deliver-check.
+test('review-openspec-fix 17: after the round-2 stop, an openspec/-only commit still stops for the owner, as a product commit does (review-round-limit-record AC-4)', () => {
   const t = readyRepo();
   rejectedLoop(t, FAIL_TWICE);
   commitAll(t.root, 'review round 2');
   assert.equal(t.next().step, 'stop-review-deadlock', 'control');
   planFix(t.root);
   const n = t.next();
-  assert.deepEqual([n.step, n.round, n.reviewers], ['review', 1, ['code-quality-reviewer']]);
+  assert.deepEqual([n.step, n.reviewers], ['stop-review-deadlock', ['code-quality-reviewer']]);
 });
 
 test('review-openspec-fix 18: the devkit-reviews check fails a rejected review after an openspec/-only fix and names it stale', () => {

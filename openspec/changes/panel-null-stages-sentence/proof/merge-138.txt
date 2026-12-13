@@ -1,0 +1,15 @@
+Merge of origin/main 31b0f12a (train 138): conflict in scripts/check.py, resolved keeping both sides.
+Each test file the merge touched, and check-local-identity (its subject is check.py), run alone:
+== check-home-path.test.mjs
+suite: 1 files, 61 tests, 61 pass, 0 fail, 10.8s, concurrency 3
+== guard.test.mjs
+suite: 1 files, 348 tests, 348 pass, 0 fail, 150.1s, concurrency 3
+== removed-reader-prose.test.mjs
+suite: 1 files, 10 tests, 10 pass, 0 fail, 0.6s, concurrency 3
+== roadmap-loop-upfront-check.test.mjs
+suite: 1 files, 59 tests, 59 pass, 0 fail, 136.8s, concurrency 3
+== test-suite.test.mjs
+✔ setup AC-3 suite: the repository suite lists setup-block.test.mjs and kit-installer.test.mjs under the devkit skill's scripts, and no test file under the two removed setup folders (5.818443ms)
+suite: 1 files, 157 tests, 157 pass, 0 fail, 48.0s, concurrency 3
+== check-local-identity.test.mjs
+suite: 1 files, 6 tests, 6 pass, 0 fail, 2.2s, concurrency 3
