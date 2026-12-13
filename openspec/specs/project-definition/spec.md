@@ -401,3 +401,16 @@ leading `../`, every other link stays as written. Its successful output SHALL st
 #### Scenario: The rewrite fails after the move
 - **WHEN** `openspec archive` has moved `billing` and the rewrite fails, as when a second folder `openspec/changes/archive/2020-01-01-billing/` exists
 - **THEN** the command exits 3, its error message holds the rewrite's own message and says the slice folder was already moved, the move is not undone, and no file of either archived folder is written
+
+### Requirement: The slice archive is refused while the stage check cannot read the slice's stages
+Before any folder moves, `project-loop.mjs archive <slice>` SHALL refuse a slice whose stage check reads it as
+begun under the previous script or ends `marker-missing`: it SHALL exit 2 with the result `archive-refused` and
+a reply in the person's language that gives the checker's reason, and the slice's folder SHALL stay active.
+
+#### Scenario: A slice whose first stage file lost its marker
+- **WHEN** the slice `billing` records its flow version, every stage up to the review is settled, its `business.md` has lost its first line, the devkit-stage comment, and `project-loop.mjs archive billing` runs
+- **THEN** it exits 2 with the result `archive-refused` and a reply that names `openspec/changes/billing/business.md` and the line to restore, `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
+
+#### Scenario: A slice begun under the previous script
+- **WHEN** the slice `billing` records no flow version, its `business.md` has no stage header, and `project-loop.mjs archive billing` runs
+- **THEN** it exits 2 with the result `archive-refused` and a reply that says the slice began under the previous script, `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`

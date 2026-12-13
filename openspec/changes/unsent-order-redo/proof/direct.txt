@@ -1,0 +1,28 @@
+command: env TMPDIR=/var/tmp/uo node scripts/test-suite.mjs --own-files --direct --concurrency=3
+at: 3f9761c1 (origin/main f87627a4 merged)
+selected plugins/openspec/hooks/change-state-since.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/roadmap-board-gh-once.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-command.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-readers.test.mjs by plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-status-runs.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named-status.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-overlaps.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/unsent-order-redo/.openspec.yaml, openspec/changes/unsent-order-redo/approval.md, openspec/changes/unsent-order-redo/evidence.md, openspec/changes/unsent-order-redo/merge-check.json, openspec/changes/unsent-order-redo/proof/direct.txt, openspec/changes/unsent-order-redo/proof/f1.txt, openspec/changes/unsent-order-redo/proof/green.txt, openspec/changes/unsent-order-redo/proof/own-files.txt, openspec/changes/unsent-order-redo/proof/red.txt, openspec/changes/unsent-order-redo/proposal.md, openspec/changes/unsent-order-redo/release.md, openspec/changes/unsent-order-redo/requirements.md, openspec/changes/unsent-order-redo/review.md, openspec/changes/unsent-order-redo/reviews/code-quality-reviewer.md, openspec/changes/unsent-order-redo/reviews/test-coverage-reviewer.md, openspec/changes/unsent-order-redo/specs/roadmap-conductor/spec.md, openspec/changes/unsent-order-redo/tasks.md
+selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+suite: 24 files, 1811 tests, 1811 pass, 0 fail, 449.3s, concurrency 3
+exit 0
