@@ -366,3 +366,8 @@ test('dashed-home-boundary-gaps B-7 a dashed slug whose name starts with a digit
 test('dashed-home-boundary-gaps N-1 a dashed slug written with <name> after each new boundary passes the check', () => {
   for (const text of Object.values(boundaryLines('<name>'))) assertPassedLine(text);
 });
+
+// Keeps the backslash of the literal backslash-n boundary: a bare `n` boundary would refuse this line (review round 1 finding).
+test('dashed-home-boundary-gaps N-2 a dashed word after a plain n passes the check', () => {
+  assertPassedLine(`run-home-${NAME}`);
+});

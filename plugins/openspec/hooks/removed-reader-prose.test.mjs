@@ -6,7 +6,7 @@
 // deliver-check.mjs, release-merge.mjs and delivery-row.mjs. Suite: this file, run by `node scripts/test-suite.mjs` in a process of
 // its own; it spawns no git and reads the tree with node:fs, so it runs the same on the fake and on real git.
 // Limits of the comment reader: a `/*` after code on its line is not read, a regex literal holding a quote can hide a trailing
-// comment on its line, a `//` with no whitespace before it is not read as a comment, and a line inside a template literal that
+// comment on its line, a trailing `//` with no whitespace before it is not read as a comment, and a line inside a template literal that
 // starts with `/*` is read as the start of a block comment. A line of a `/* */` comment is read whole, code after the closing
 // mark included.
 import { test } from 'node:test';

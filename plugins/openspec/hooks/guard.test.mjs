@@ -2585,7 +2585,7 @@ test('split-parts-loose-ends AC-3 fixtures keys: the map key of each split fixtu
 
 // Invariant: every part of the split families (change-loop-<family>(-<topic>)?.test.mjs, the families from the fixtures modules on disk) that reads a live document (openspec/roadmap.md, openspec/config.yaml, docs/adr), through a root constant or a reader function of the part or of a fixtures module it imports, is a file of this repository's delivery.live command (ADR 0044 decision 13; split-parts-loose-ends AC-4; split-parts-guard-reach AC-4). The set derived from the files on disk is pinned to the four that read a live document today, so a derivation that finds more or fewer is a red test.
 // Layer: openspec/config.yaml `devkit.delivery.live`, read by guard.mjs#readLiveSetting, against the parts' and fixtures modules' source text. Suite: guard.
-// A root is found by its own declaration (`const|let|var NAME =`, or a second declarator after a comma) and a balanced argument run.
+// A root is found by its own declaration (`const|let|var NAME =`, or a second declarator after a comma) and a balanced argument run that holds up to two nested parentheses.
 const ROOT_CONSTANT = /(?:\b(?:const|let|var)\s+|,\s*)([A-Za-z_$][\w$]*)\s*=\s*(?:join|resolve)\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*?(?:,\s*(['"])\.\.\2){3}\s*\)|(?:\b(?:const|let|var)\s+|,\s*)([A-Za-z_$][\w$]*)\s*=\s*(?:fileURLToPath\()?new URL\((['"])\.\.\/\.\.\/\.\.\/?\4/g;
 const LIVE_ARGS = String.raw`(?:(['"])openspec\1\s*,\s*(['"])(?:roadmap\.md|config\.yaml)\2|(['"])docs\3\s*,\s*(['"])adr\4|(['"])(?:openspec\/(?:roadmap\.md|config\.yaml)|docs\/adr(?:\/[^'"\n]*)?)\5)`;
 const rootConstants = (text) => [...text.matchAll(ROOT_CONSTANT)].map((hit) => hit[1] ?? hit[3]);
@@ -2875,7 +2875,7 @@ test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in t
   ]);
 });
 
-// Invariant: the map key of every fixtures module of plugins/openspec/hooks/ (a *-fixtures.mjs file that is no shared helper) lists every suite test that uses it by the runner's own closure (sharedUses: an import, direct or through another fixtures module), and may list more (fixtures-test-map-importers AC-1 to AC-3).
+// Invariant: the map key of every fixtures module of every suite folder (a *-fixtures.mjs file that is no shared helper) lists every suite test that uses it by the runner's own closure (sharedUses: an import, direct or through another fixtures module), and may list more (fixtures-test-map-importers AC-1 to AC-3).
 // Layer: scripts/test-map.json `files`, against sharedUses and suiteFiles of scripts/test-suite.mjs. Suite: guard.
 // The suite folders of scripts/test-suite.mjs (its SUITE_FOLDERS, which it does not export; F-4 pins this copy to it).
 const SUITE_TEST_FOLDERS = [
