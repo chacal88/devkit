@@ -307,12 +307,12 @@ The criteria and their variants:
 - [x] 1.9 Conductor: the mutations M1 to M6 of H-5. The implementer applies and puts back each edit, and the
   session runs the named file. Check: each named test is red under its mutation, and green again with the
   `sha256sum` back to its recorded value. The extracted lines go to `proof/mutations.txt`.
-- [ ] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
+- [x] 1.10 Gate: `node scripts/test-suite.mjs --own-files` green, run as `env TMPDIR=/var/tmp/co node scripts/test-suite.mjs --own-files --concurrency=3`
   under the slot after the last merge of the base. The 72 files of H-3 are selected unless a merge moved the map.
   The extracted lines go to `proof/gate-own-files.txt`. Its own `pass` row in `evidence.md` copies the
   `selected` and `suite:` lines, with the `env` prefix and the flag in the result column. (AC-1 to AC-9)
-- [ ] 1.11 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
-- [ ] 1.12 Gate: `npx --no-install openspec validate citation-scan-oversized-file --type change --strict` green; its own
+- [x] 1.11 Gate: `python3 scripts/check.py` green; its own `pass` row in `evidence.md`.
+- [x] 1.12 Gate: `npx --no-install openspec validate citation-scan-oversized-file --type change --strict` green; its own
   `pass` row in `evidence.md`. (AC-3, AC-9: the spec delta)
 
 ## Workflow follow-up
