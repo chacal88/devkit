@@ -1,6 +1,6 @@
 $ node scripts/test-suite.mjs --own-files --concurrency=3   (run with TMPDIR=/var/tmp/d, fake git)
-# HEAD cdf8e68c2b0f94b3528fc1591372cfc923e99936
-# load at start: 0.61 0.89 1.45 1/1403 3919252 | at end: 1.75 2.26 2.17 1/1390 183348
+# HEAD 8c985aea561f1e89fdd9b22529e3ffc0e95005c8
+# at end: 23:10:34 up 10 days, 12:24,  6 users,  load average: 1.79, 2.20, 2.23
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/guard.mjs
 selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/hooks/guard.mjs
@@ -80,21 +80,5 @@ selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/ope
 selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/guard.mjs
 selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/guard.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/guard.mjs
-✔ selective-tests-by-map-2 AC-1 T-1 S4 an exact key selects its fast and its slow tests, each with the own path that selected it; a test no key links is not selected (1.080281ms)
-✔ selective-tests-by-map-2 AC-1 T-2 two own files linking one test: both are in its by, and the test is selected once (0.337356ms)
-✔ selective-tests-by-map-2 AC-2 T-6 S3 a slow test the helper entry links is selected; the same slow test unlinked is not (0.275954ms)
-✔ selective-tests-by-map-2 AC-1 T-17 a branch that touches a mapped module prints the selected lines with their by and starts only those files (304.712329ms)
-✔ selective-tests-by-map-2 AC-4 AC-6 T-18 a branch of docs and openspec/ files only exits 0, says it selected no test file, starts none and leaves no run root (147.177811ms)
-✔ selective-tests-by-map-2 AC-1 T-26 under --own-files, the reporter and a name pattern reach the selected children (626.64139ms)
-✔ selective-tests-by-map-2 AC-9 T-33 an ignored .DS_Store and __pycache__ change no selected line; an untracked stray file no key covers selects the whole suite; a committed one is refused (995.128013ms)
-✔ loop-place-and-evidence-followups AC-1 under --own-files, a selected file where the pattern runs no test fails the run (586.334071ms)
-✔ loop-place-and-evidence-followups AC-4 --own-files with a pattern and a none selection exits 0 with its selected-no-test-file line (152.528485ms)
-✔ fast-suite AC-8 a branch that adds a test file prints the scanners' selected lines and starts them (597.216374ms)
-✔ --ci selection 3: with GITHUB_BASE_REF the one active change the PR diff touches is selected, two are each judged (R-3) (335.350542ms)
-✔ change-loop compozy run-gate proof: a green gate saves each part's header, selected and suite lines and exit 0, in order, and nothing else (1809.841581ms)
-✔ change-loop compozy run-gate proof: a part that prints no selected or suite line keeps its header and exit line (1772.79185ms)
-✔ change-loop compozy run-gate proof: gateLines keeps the selected and suite lines at a line start outside the === blocks, and a block that never closes drops the rest (0.49034ms)
-✔ change-state-other-machine AC-1 one selected change whose state cannot be read makes every state null, and status --json still exits 0 with its other keys unchanged (15948.568789ms)
-✔ project-loop ci: a selected active slice fails saying it reaches the default branch archived (175.801209ms)
-suite: 79 files, 5389 tests, 5389 pass, 0 fail, 1209.1s, concurrency 3
+suite: 79 files, 5473 tests, 5473 pass, 0 fail, 1212.6s, concurrency 3
 # exit 0

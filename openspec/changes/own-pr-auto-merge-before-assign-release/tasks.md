@@ -321,7 +321,7 @@ The findings are in `review.md`. The test-only ones are fixed in `b53dff82` (37 
 - [x] 2.2 Make the edits of H-1, H-2 and the train reason in `guard.mjs`. Check: the file ends green on the fake git and with `DEVKIT_SUITE_GIT=real`; `guard.test.mjs` keeps the count of `proof/before-counts.txt`.
 - [x] 2.2b Compare owner and name only (H-2 step 3). Red first, one test each in `guard-pr-merge.test.mjs`: an SSH alias remote and an `ssh.github.com:443` remote are judged, a same-named repository on another host is judged, a different owner is not; the earlier host-differs test is replaced by the third. Check: the file ends green on the fake and on real git.
 - [x] 2.3 Conductor: redo the real hook calls of 1.8 on the final code, plus a `--auto` merge with `-R` on another public repository's pull request (exit 0), and `gh pr merge <this change's pull request or train form> 2>&1 | tail -5`, into `proof/real-run.txt`; run `python3 scripts/check.py`.
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green, on a slot from the coordinator, into `proof/gate-evidence.txt`.
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files --concurrency=3` green, on a slot from the coordinator, into `proof/gate-evidence.txt`.
 
 ## Workflow follow-up
 
