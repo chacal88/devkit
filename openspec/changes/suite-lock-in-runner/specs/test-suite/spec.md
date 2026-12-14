@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=d0cfa26eb4e63fea9157dde8ebe072e471bd1b54 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=d2c327f5796089bfe5bcca36758210313f54d26a -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -58,11 +58,11 @@ the branch is `train/<n>`, and otherwise the folder name of the checkout it runs
 - **THEN** the run prints one line `devkit-test: the test-slot ledger cannot be used: <why>` on stderr, starts no test file and exits 1
 
 ### Requirement: A runner does not wait for its own caller
-Save for a whole run under only gates, a runner whose ancestor process holds a whole-suite or gate
-slot the machine records SHALL run under that slot and take none of its own, whether that ancestor is a call of the run's test command of any
-version, another runner, or any process that recorded the slot; an ancestor's whole-suite slot SHALL
-win over an ancestor's gate slot. With an unreadable process tree no caller SHALL be known; a process
-that is not an ancestor SHALL be no caller.
+Save for a whole run under only gates, a runner whose ancestor process holds a recorded whole-suite
+or gate slot SHALL run under that slot and take none of its own, whether that ancestor is a call of
+the run's test command of any version, another runner, or any process that recorded the slot; an
+ancestor's whole-suite slot SHALL win over an ancestor's gate slot. With an unreadable process tree
+no caller SHALL be known; a process that is not an ancestor, or is pid 1, SHALL be no caller.
 
 #### Scenario: A selective run inside a gate's command
 - **WHEN** `test-run --kind gate -- node scripts/test-suite.mjs plugins/openspec/hooks/a.test.mjs` runs
@@ -104,7 +104,7 @@ code 130, 143 or 129, and a signal while it waits SHALL start no test file. A sl
 SHALL print one warning line and leave the run's exit code as it was.
 
 #### Scenario: A run that ends
-- **WHEN** a selective run waited for a whole suite, then ran and passed, while another gate's slot stayed recorded
+- **WHEN** a selective run waited for its slot, then ran and passed, while another gate's slot stayed recorded
 - **THEN** it exits 0, and the machine records the other gate's slot and nothing of the runner
 
 #### Scenario: A signal while it waits

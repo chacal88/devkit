@@ -10,13 +10,17 @@
   `--own-files` selection and its whole-suite fallbacks); ADR 0037 (0037-fast-suite.md, the runner's
   pace: three quarters of the cores and the load hold); ADR 0044 (0044-helper-conductor.md), decision
   13 (the conductor owns the machine's test capacity) and its ledger
-  `plugins/openspec/hooks/test-slots.mjs`; the change suite-slot-outside-a-run (a typed `test-run`
+  `plugins/openspec/hooks/test-slots.mjs`; ADR 0047 (0047-train-failure-record.md), decisions 1 and 2
+  (the report folder the departure hands each suite run in `DEVKIT_TRAIN_REPORT_DIR`, which decision 1
+  below reads as the mark of the train's run); the change suite-slot-outside-a-run (a typed `test-run`
   takes its slot outside a conducted run)
 - Amends:
   - ADR 0044 (0044-helper-conductor.md), decision 13. Its sentence "On one machine at most one
     whole-suite run is in flight at a time, and the train's run goes first" now holds for every run
-    of the runner, conducted or not, typed through `test-run` or started directly, and gains a second
-    rule: a whole suite and a gate are never in flight together on one machine (decision 2 below).
+    that takes a slot of the machine's ledger: every run of the runner that starts a test file,
+    conducted or not, typed through `test-run` or started directly, and every call of `test-run` that
+    takes one (decision 2 below). Among those runs it gains a second rule: a whole suite and a gate are
+    never in flight together on one machine (decision 2 below).
     Its sentence on the gates in flight at once, "capped by values the run files record for the
     machine", stays for a call through `test-run`; a runner started directly counts the default gate
     cap (decision 1 below). Everything else of decision 13 (the train first, the `openspec/`-only
@@ -87,8 +91,12 @@ them with the rest.
    records a new waiting entry in the ledger, beside the train's `trainWaiting`, so no new gate starts
    and the whole suite is not starved by a stream of gates. The train still goes first: its suite is
    admitted before a waiting change's whole suite, and a gate or a whole suite still waits for a
-   waiting train. The rule is the ledger's, so it holds for a call through `test-run` (typed, a
-   change's or the train's) and for a runner started directly alike. A wait this rule creates names
+   waiting train. The rule is the ledger's, so it holds for every run that takes a slot: a runner
+   that starts a test file in a checkout holding the ledger module, however it is started, and a call
+   through `test-run` that is typed or made on a clone where a run is conducted (a change's or the
+   train's included). A change's or the train's call on a clone with no conducted run takes no slot,
+   as before this record: its command is under the rule only when it is the runner, which takes its
+   own. A wait this rule creates names
    its holders: a gate held by a whole suite prints the whole-suite line with that suite's owner, and
    a whole suite held by gates names their owners. The wait lines that exist today (the gate cap's,
    the train's) keep their text.
@@ -114,9 +122,11 @@ them with the rest.
 
 - The process tree is read with `ps`; where it cannot be read no caller is known and the run takes
   its own slot, which under a caller's whole-suite slot waits up to the two-hour bound.
-- A whole suite and a gate no longer overlap on one machine, whoever starts them and however; the
-  convention kept outside the repository is no longer needed for the runner's own runs, and the suite
-  times the documents state are taken under the rule they assume.
+- Among the runs that take a slot (decision 2), a whole suite and a gate no longer overlap on one
+  machine, whoever starts them and however; the convention kept outside the repository is no longer
+  needed for the runner's own runs, and the suite times the documents state are taken under the rule
+  they assume. A test command other than the runner, run by a change's or the train's `test-run` on a
+  clone with no conducted run, still takes no slot and may run beside a whole suite.
 - A gate may wait for a whole suite, 6 to 19 minutes as the owner was told (about 6 minutes on the fake
   git and 12:39 on real git as measured alone, more on a loaded machine).
 - **A third selective run on a machine now waits.** Today a plain run of the runner never waits; with
@@ -133,11 +143,25 @@ them with the rest.
   `train/<n>` branch makes the owner `@train`; today a whole run never loads `deliver-check.mjs`.
 - AC-5 "removes no other run's entry" reads with decision 3's one exception: a whole run under its
   callers' gates removes those gate entries.
+- The gate entries a whole run drops for its callers (decision 3) are not recorded again when that run
+  ends: the rest of the caller's command, or the outer runner's remaining files when one of its test
+  files started the whole run, holds no entry, and another whole suite may start beside it until the
+  caller ends. Decision 2 binds the inner whole run, not that remainder; recording the gates again
+  would make the inner run take a gate for another pid at its end, under the gate cap and a waiting
+  whole suite, and wait for it.
+- The train head check of ADR 0046 (`plugins/openspec/hooks/train-head.mjs`) runs the project's
+  `delivery.train_head` command, here the runner with `--own-files`, in a detached worktree named
+  `head`, so that run takes its slot, and may wait for one, under the holder name `head`, and its wait
+  line goes to stderr, outside the lines its `--output` file keeps. Accepted: the check must not
+  overlap a whole suite either, `head` names the step that holds the slot, and naming the change
+  instead would need a variable handed down or an edit of `train-head.mjs`; the wait adds no exit code
+  and no result line.
 - The spec's requirements change with this record, by the change's spec delta: "One whole suite at a
   time on a machine, the train's first" no longer opens with "In a conducted run" and gains the gate
   rule; "The gates and the files at once are capped by the run file" no longer says that outside a
   conducted run nothing is capped but a typed call; "A typed test run takes the machine's slot outside
-  a run" keeps its rule and its pinned wait lines.
+  a run" keeps its rule and its pinned wait lines; an added requirement names the runs that take a
+  slot, the scope of decision 2.
 - A test that runs the runner, or `test-run`, against the real state folder now takes a real slot. The
   runner already removes `DEVKIT_STATE_DIR` from a test file's environment, so a test that sets no
   state folder reads the user's default one through `HOME`; such tests set their own.

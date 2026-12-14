@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=3 commit=d0cfa26eb4e63fea9157dde8ebe072e471bd1b54 -->
+<!-- devkit-stage design result=passed attempt=4 commit=d2c327f5796089bfe5bcca36758210313f54d26a -->
 # Design
 
 Change: `suite-lock-in-runner` · Date: 2026-12-13 · Owner: the project owner · PRD / tech spec: n/a
@@ -20,6 +20,15 @@ ledger module and takes no slot (D-5, D-6 step 0), so the test `selective-tests-
 the departure test `train-failure-record AC-10` stay unedited (E-8 dropped); a whole run drops every
 gate of its ancestors (D-3, D-4); a `releaseSlots` error at the end warns and keeps the exit code (D-6
 step 7); R-8's holder sleeps 40 s; R-11 holds an ancestor's suite and an ancestor's gate together.
+
+Revised after review round 1 (`review.md`, verdicts at `e3477b1d`, the code fixed at `d2c327f5`): the
+rule's scope is the runs that take a slot (D-1, Scope; spec-reviewer F2); both callers take and give
+back their slot through the new export `test-slots.mjs#slotHold` (D-4, D-6, D-8; architecture-reviewer
+F1); the train head check is a caller whose behaviour changes, its holder name `head` accepted (D-6,
+Callers; architecture-reviewer F2); `ancestorPids` reads `ps` with a 2 s timeout (D-4); S-12 and S-13
+prove an `--own-files` selection's gate slot and a direct start's 2 gates (Test table); the window
+after a dropped gate, the order of a whole suite queued behind another and the `suite:` line's seconds
+are stated (D-1, D-3, D-6).
 
 ## Context
 
@@ -55,11 +64,14 @@ See proposal.md, Why. The code at the plan base:
   `KEPT_LINE = /^(?:selected|pass|suite:|FAIL|LEFT)/`; `plugins/openspec/hooks/train-loop.mjs#tailOf`
   keeps the last `FAILURE_LINES` lines but `pass` lines. Every line this change prints starts with
   `devkit-test:` and goes to stderr before the first `start` line, so neither reads it as a result.
+  `train-head.mjs` runs `delivery.train_head` in a detached worktree `<scratch>/head` (D-6, Callers).
 
 The record's scope, quoted from ADR [suite-lock-in-runner], Amends: "Its sentence 'On one machine at
 most one whole-suite run is in flight at a time, and the train's run goes first' now holds for every
-run of the runner, conducted or not, typed through `test-run` or started directly, and gains a second
-rule: a whole suite and a gate are never in flight together on one machine". Its side on ADR 0037:
+run that takes a slot of the machine's ledger: every run of the runner that starts a test file,
+conducted or not, typed through `test-run` or started directly, and every call of `test-run` that
+takes one (decision 2 below). Among those runs it gains a second rule: a whole suite and a gate are
+never in flight together on one machine". Its side on ADR 0037:
 "This record does not take that alternative up: two gates still run beside each other." This design
 stays on that side: two gates still run together (D-1), and only a whole suite excludes a gate.
 
@@ -97,6 +109,24 @@ gives the line, so when two hold the earlier wins (R-9):
 W-5 is the only new wait line. Two gates still run together; a third waits for the cap (ADR 0037's
 rejected global lock stays rejected).
 
+A change's whole suite that waits behind another running whole suite (its step (1)) records no
+`suiteWaiting`: the round returns before the write, so when that suite ends a gate whose round comes
+first may start before it. Only a whole suite that waits for gates (step (4)) holds new gates back.
+
+**Scope.** The rule binds the runs that ask the ledger, the runs that take a slot: every run of
+`scripts/test-suite.mjs` that starts a test file in a checkout holding `deliver-check.mjs` (D-5, D-6),
+however it is started, and every call of `testRunCmd` whose `slotted` is true (`typed ||
+conducted.length > 0`: a typed call, or any call on a clone where a run is conducted). A `--change` or
+`--train` call on a clone with no conducted run is not `slotted`, as before this change: it records
+nothing and its command starts at once (the scenario "A change's or the train's call outside a run",
+test `suite-slot-outside-a-run AC-4 T-4`); its command meets the rule only when it is the runner,
+which then finds no ancestor's entry and takes its own slot as a direct start does (S-1). No call is
+newly slotted. The added requirement's two scenarios are proved by `suite-slot-outside-a-run AC-4 T-4`
+(another command outside a run) and S-1 (the runner started directly). The spec delta's requirements "One whole suite at a time on a machine, the train's first", "A
+whole suite and a gate never run together" and "No test run starts while the train's suite runs or
+waits" say so, and the added requirement "The test runs that take a slot of the machine" names those
+runs (ADR [suite-lock-in-runner] decision 2, as revised after review round 1).
+
 ### D-2 The waiting entry
 
 `suiteWaiting: { owner, pid, clone, at } | null` beside `trainWaiting`, with an owner (the gate's line
@@ -117,15 +147,23 @@ one: under two nested old gates, a run that dropped one would wait for the other
 to the two-hour bound. ADR [suite-lock-in-runner] decision 3, the only entries a run removes for
 another pid (AC-4, AC-5).
 
+**The window after the inner run.** A dropped gate is not recorded again when the inner whole run
+ends: the rest of the caller's command, or the outer runner's remaining files when one of its test
+files started the whole run, holds no entry, and another whole suite may start beside it until the
+caller ends. Recording the gates again would make the inner run take a gate for another pid at its
+end, under the gate cap and a waiting whole suite, and wait for it; the window is left as it is and
+stated in the ADR's Consequences.
+
 ### D-4 The caller is found by the process tree (`ancestorPids`, `callerPlan`)
 
 ADR [suite-lock-in-runner] decision 3 as amended: a ledger entry whose pid is an ancestor of the run's
 own process is its caller's slot. No environment variable is handed down, so an installed `test-run`
-older than this change is a caller too. Two new exports of `test-slots.mjs`, both used by
-`testRunCmd` and by the runner (AC-4, AC-7):
+older than this change is a caller too. Three new exports of `test-slots.mjs`: `ancestorPids` and
+`callerPlan`, which the third, `slotHold`, composes once for `testRunCmd` and for the runner (AC-4,
+AC-7):
 
 - `ancestorPids({ pid = process.pid, read })`: runs `ps -A -o pid=,ppid=` once (`execFileSync`, no
-  shell; the same option set on Linux and macOS) through `read`, parses each line into pid and parent
+  shell, a `timeout` of 2 s since review round 1; the same option set on Linux and macOS) through `read`, parses each line into pid and parent
   pid, and walks from `pid`'s parent up, returning the `Set` of ancestor pids greater than 1 (`pid`
   itself excluded, a loop stopped). A read that throws or prints no line for `pid` gives an empty set:
   no caller is known and the run takes its own slot (ADR Consequences).
@@ -136,6 +174,13 @@ older than this change is a caller too. Two new exports of `test-slots.mjs`, bot
   else (no such entry, only a `trainWaiting` or `suiteWaiting` of an ancestor) `{ under: null, drop: [] }`.
   The `drop` of the first two outcomes is `[]`. An ancestor's suite wins over an ancestor's gate, which
   an installed `test-run` older than this change can record beside it (R-11).
+- `slotHold({ kind, pid, env })`, added after review round 1 (architecture-reviewer F1: the two callers
+  each composed the same steps, so a change of the protocol had to be made twice): `take({ who, gates,
+  sleep })` reads `callerPlan` on `readSlots({ env })` and `ancestorPids({ pid })`; with `plan.under` it
+  returns at once; else it reads `who()` → `{ owner, clone }`, marks the hold as asked and awaits
+  `waitForSlot({ owner, kind, clone, pid, gates, callers: plan.drop, env, sleep })`. `give()` calls
+  `releaseSlots({ pid, env })` once, only when the hold asked, and may be called while `take` waits (a
+  signal). A caller passes only what is its own: the owner and clone (`who`), the gate cap and `sleep`.
 
 `under` means: take no slot, wait for nothing, give nothing back. Otherwise the run takes its own
 slot with `callers: drop`. A test file of a run is a descendant of its runner, so a runner it starts
@@ -182,23 +227,23 @@ removes the run root (so no `await` comes before an exit 2 of `makeRunRoot`):
    of `train-loop.mjs#runSuite`, detached builds included) or when
    `deliver.TRAIN_BRANCH.test(deliver.currentBranch(root, process.env))`; else `basename(root)`.
    `clone` = `realpathSync(changeLoop.mainRoot(root))`.
-4. `plan` = `slots.callerPlan({ ledger: slots.readSlots(), ancestors: slots.ancestorPids(), kind })`.
-   With `plan.under`, no wait. Otherwise `asked = true` and `await slots.waitForSlot({ owner, kind,
-   clone, pid: process.pid, gates: runFile.DEFAULT_GATES, callers: plan.drop, sleep })`; its default
-   `log` (stderr) prints the one wait line.
+4. `machineSlot(root, kind)` makes `slots.slotHold({ kind, pid: process.pid })` (D-4), and the step
+   awaits its `take({ who, gates: runFile.DEFAULT_GATES, sleep })`, `who` giving step 3's owner and
+   clone (read only when the run asks for its own slot): with `plan.under`, no wait; otherwise
+   `waitForSlot` with `callers: plan.drop`, whose default `log` (stderr) prints the one wait line.
 5. **A ledger that cannot be used.** An error thrown by step 4 that is not the abort of step 6 (the
    lock held past `SLOTS_LOCK.waitMs`, a state folder that cannot be made or written) ends the run
    before any test file: the runner prints one line on stderr,
-   `devkit-test: the test-slot ledger cannot be used: <the error's first line>`, tries `releaseSlots`
-   for its pid (an error there is ignored), sets `asked` back to false (step 7 tries no second release and
+   `devkit-test: the test-slot ledger cannot be used: <the error's first line>`, tries the hold's
+   `give` (an error there is ignored; the hold is no longer asked, so step 7's `give` releases nothing and
    prints no second line), removes the run root and exits 1 (ADR decision 4; S-11).
 6. Signals: the handlers are installed before step 4 (moved up from where they are today), for SIGINT,
    SIGTERM and now SIGHUP. `interrupt` also aborts an `AbortController` whose signal the step's `sleep`
    (`setTimeout` of `node:timers/promises` with `{ signal }`) is given, so a wait ends at once; the
    abort's rejection is caught, no file starts, and the run takes the interrupted path. SIGHUP stops
    running files as SIGTERM does (`killGroup(child, 'SIGTERM')`).
-7. The `finally` also calls `slots.releaseSlots({ pid: process.pid })` when `asked`, whether the slot
-   was taken or only waited for (it removes the runner's `suite`, gate, `trainWaiting` and
+7. The `finally` also calls the hold's `give`, which releases (`releaseSlots({ pid: process.pid })`)
+   only when the run asked for its own slot, whether it was taken or only waited for (it removes the runner's `suite`, gate, `trainWaiting` and
    `suiteWaiting`, and nothing of another pid). An error it throws (the lock held past
    `SLOTS_LOCK.waitMs`, a folder that cannot be written) prints one line on stderr,
    `devkit-test: the test slot could not be given back: <the error's first line>`, and the run keeps
@@ -207,10 +252,24 @@ removes the run root (so no `await` comes before an exit 2 of `makeRunRoot`):
    exit 130 after SIGINT, 143 after SIGTERM, 129 after SIGHUP (the header's exit-code sentence names
    the third and the exit 1 of step 5).
 
+The `suite:` line's seconds count from the end of the slot step (`startedAt` is set once `take`
+returns), so they leave the wait out and keep measuring the files' run.
+
 The runner counts `DEFAULT_GATES` (2) even in a conducted clone; a call through `test-run` keeps that
 run's caps, since the runner runs under it (ADR [suite-lock-in-runner] decision 1). `options.realGit`
 stays `selection?.train === true`. `runFile` is not edited: no variable is handed to test files, and it
 already deletes `DEVKIT_TRAIN_REPORT_DIR`, so a test file's runner is not read as the train's.
+
+**Callers that run the runner without an edit.** The train head check (`plugins/openspec/hooks/train-head.mjs`,
+ADR 0046) runs `delivery.train_head`, here `node scripts/test-suite.mjs --own-files`, through `sh -c`
+in the detached worktree `<scratch>/head`: the runner there takes a gate slot, or the whole-suite slot
+when its selection is the whole suite, under the holder name `head` (`basename(root)`: no report
+folder, no `train/<n>` branch), and may wait; its wait line goes to stderr, which `KEPT_LINE` does not
+keep in the `--output` file, and reaches the report's `tail` only when it is among the last lines.
+Accepted, with no edit of `train-head.mjs` (architecture-reviewer F2): the check must not overlap a
+whole suite either, `head` names the step that holds the slot, a name of the change would need a
+variable handed down (a non-goal) or an edit of `train-head.mjs` outside the eleven files, and the
+wait adds no exit code and no result line. The other callers are proposal.md's (Impact).
 
 ### D-7 (removed in attempt 2: no hand-down to test files)
 
@@ -219,10 +278,11 @@ already deletes `DEVKIT_TRAIN_REPORT_DIR`, so a test file's runner is not read a
 - `const start = rootOf(ctx.cwd)` moves above `owner`, and `owner` reads `basename(start)` (one call).
 - The empty-change part of the usage check reads `change === ''` (the same set of calls: `--change`
   with no value is refused by `parseOpts`).
-- When `slotted`: `plan = callerPlan({ ledger: readSlots({ env: ctx.env }), ancestors: ancestorPids(),
-  kind })`. With `plan.under`, no wait and nothing to give back; else `waitForSlot({ ..., callers:
-  plan.drop })`, and `give` releases `pid` as today. `give` releases only when the call asked for its
-  own slot. The child's environment is unchanged.
+- When `slotted`: `slot.take({ who, gates: caps?.gates ?? DEFAULT_GATES, sleep: ctx.slotSleep })` of
+  `slot = slotHold({ kind, pid, env: ctx.env })` (D-4), `who` giving the call's `owner` and
+  `realpathSync(mainRoot(start))`. Under an ancestor's slot it waits for nothing and `give` gives
+  nothing back; else it waits with `callers: plan.drop`. `give` (`slot.give()`) releases only when the
+  call asked for its own slot. The child's environment is unchanged.
 - `handlers` gain `SIGHUP: onSignal('SIGHUP')`: it gives the slot back, sends SIGHUP to the command's
   process group (`process.kill(-child.pid, signal)`, as for the other two) and exits 129
   (`SIGNALS.SIGHUP` is already 1).
@@ -268,7 +328,9 @@ modules.
   `test-run` inside another `test-run`'s command: ..." becomes: a `test-run`, or the runner, started
   inside another `test-run`'s command runs under the outer slot (a whole suite under a gate drops that
   gate and takes the whole-suite slot). The `suite-slot-nits` sentence that asks to say gates and
-  plain runs start beside a whole suite is left out (requirements.md, Absorbed roadmap lines).
+  plain runs start beside a whole suite is left out (requirements.md, Absorbed roadmap lines). Since
+  review round 1 (code-quality-reviewer F4) the paragraph opens with the runner, which takes the slot
+  itself, and keeps `test-run --kind suite|gate -- <command>` for other commands.
 - `docs/openspec-flow.md`, paragraph "The test capacity": "and a test command run without `test-run`
   (a plain `node scripts/test-suite.mjs` among them) takes no slot at all" becomes "and a test command
   run without `test-run` takes no slot, except this repository's runner, `scripts/test-suite.mjs`, which
@@ -285,7 +347,8 @@ modules.
   command runs under its slot".
 - Each of the three documents holds the phrase "a whole run and a selective run never overlap" once
   (G-1).
-- The header comments of `test-slots.mjs` (its callers, the `suiteWaiting` entry, the two new exports),
+- The header comments of `test-slots.mjs` (its callers, both through `slotHold`, the `suiteWaiting`
+  entry, the new exports),
   `scripts/test-suite.mjs` (the slot step, the skip with no `deliver-check.mjs`, the train owner, exit 1
   and 129; the `selectOwn` comment's "a whole run never loads" `deliver-check.mjs` becomes "a whole run
   loads it only for its slot, and a checkout without it takes none") and `test-slots.test.mjs` (its line 4 "the
@@ -351,6 +414,8 @@ selects them. Each process test holds its slots with a sibling process (D-4, `ho
 | S-9 | a caller of the installed pack's kind: a parent process that writes its own gate or suite entry and spawns the runner, handing nothing; a named-file run under its gate and under its suite runs at once; a whole run under its gate drops it and takes the suite; a sibling's entry is no caller (AC-4) | `suite-lock-in-runner AC-4 S-9 a runner whose parent process holds a slot and hands it nothing runs under that slot` (asserts each) |
 | S-10 | the train first outside a run: a typed whole suite of `w` holds; the runner on `train/7` (`--own-files`) waits naming `w` and records `trainWaiting`; a typed gate then waits with the train's line (AC-3, AC-8) | `suite-lock-in-runner AC-8 S-10 outside a run the train's runner waits for a typed whole suite and holds a typed gate back` |
 | S-11 | a ledger that cannot be used: `DEVKIT_STATE_DIR` names a regular file (cannot be made), and a fresh `test-slots.lock` held past 5 s → the named line, exit 1, no `start` line; and a probe test file that writes a fresh `test-slots.lock` beside the ledger, at the path a variable of the test (not `DEVKIT_STATE_DIR`, which the runner deletes) names, so the give-back of the run's end meets a held lock → the warning line `devkit-test: the test slot could not be given back: ...`, exit 0 and the `suite:` line kept (AC-5) | `suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run before any file, and one that cannot be given back only warns` (asserts each of the three) |
+| S-12 | an `--own-files` selection, with and without `--direct`, beside one held gate: no `devkit-test:` line, the ledger seen inside holds the held gate and the run's own, and after the end only the held gate (AC-1, AC-5) | `suite-lock-in-runner AC-1 S-12 an --own-files selection, direct tier or not, takes a gate slot and starts beside a held gate` (asserts both; added after review round 1) |
+| S-13 | a direct named-file run counts 2 gates: beside one held gate it starts at once, the ledger seen inside holding both; beside two it prints `devkit-test: waiting for a gate slot (2 of 2 in flight)` once, starts after one release, and after its end the ledger holds the other gate only (AC-1, AC-5; the scenarios "A third direct gate", "A direct run with both gate slots taken" and "A run that ends") | `suite-lock-in-runner AC-1 S-13 a direct start counts 2 gate slots: it starts beside one held gate and waits for one of two` (asserts each; added after review round 1) |
 | R-1 to R-11 | the real runs (below) | `proof/real-run.txt` |
 | G-1 to G-6 | the documents and the code facts (AC-6, AC-7, AC-8) | `proof/greps.txt` |
 
@@ -431,7 +496,10 @@ plugins/openspec/hooks/roadmap-loop.mjs test-run`, owned `suite-lock-in-runner`.
 
 See ADR [suite-lock-in-runner], Alternatives. Design-level ones: the ledger module loaded from
 `join(root, ...)` (D-5, rejected for the fixture maps); `callerPlan` in `scripts/test-suite.mjs`
-(rejected: `test-run` needs the same rule and a pack module cannot import the repository's script); a
+(rejected: `test-run` needs the same rule and a pack module cannot import the repository's script);
+each caller composing `readSlots`, `ancestorPids`, `callerPlan` and `waitForSlot` itself (the first
+delivery; replaced by `slotHold` after review round 1, since a change of the protocol had to be made
+twice); a
 `DEVKIT_TEST_SLOT_PID` handed down (attempt 1, rejected by readiness round 1: an installed `test-run`
 older than this change hands nothing, so the new runner would wait on its own caller for two hours);
 the departure read as the train only on a `train/<n>` branch (rejected: its runs are detached); a
@@ -452,8 +520,9 @@ whole suite silently).
   asserts that a sibling's entry is no caller.
 - [A test that starts the runner and is missed by D-9 takes a real slot and can wait on the user's
   ledger] (LOW × HIGH) → D-9's list comes from the greps above; task 2.8's G-5 greps the spawns again.
-- [The waits pay `SLOT_STEP_MS`, S-11's lock case `SLOTS_LOCK.waitMs`] (HIGH × LOW) → only S-1 waits
-  for a release (15 s) and S-11 for the lock (5 s); every other wait is ended by a signal after its line.
+- [The waits pay `SLOT_STEP_MS`, S-11's lock case `SLOTS_LOCK.waitMs`] (HIGH × LOW) → only S-1 and
+  S-13 wait for a release (15 s each) and S-11 for the lock (5 s); every other wait is ended by a
+  signal after its line.
 - [An installed pack older than this change admits by the old rule and erases `suiteWaiting` on write]
   (MEDIUM × MEDIUM) → stated in the ADR and in `release.md`; the rule is whole once every pack on the
   machine runs this release. Its `test-run` is still a caller (D-4, R-7).
@@ -482,11 +551,11 @@ Estimate: optimistic 9 h, likely 13 h, pessimistic 20 h (the Avell's gates and r
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
-| Ledger rule, `suiteWaiting`, `callers`, `ancestorPids`, `callerPlan` (D-1 to D-4) | 2 | Core | medium |
+| Ledger rule, `suiteWaiting`, `callers`, `ancestorPids`, `callerPlan`, `slotHold` (D-1 to D-4) | 2 | Core | medium |
 | L-1 to L-11, E-1 to E-4, E-7 | 1.5 | Testing | low |
 | `testRunCmd` (D-8) and P-1 to P-7 | 2 | Core | medium |
 | The runner's slot step, train owner and ledger error (D-5, D-6) | 1.5 | Core | medium |
-| S-1 to S-11, E-5, E-6, E-9, E-10 | 3 | Testing | high |
+| S-1 to S-13 (S-12 and S-13 after review round 1), E-5, E-6, E-9, E-10 | 3 | Testing | high |
 | The map (D-10) and the documents (D-11) | 0.5 | Documentation | low |
 | The real runs R-1 to R-11 | 1.5 | Integration | medium |
 | Gates, greps, validation | 1 | Testing | medium |

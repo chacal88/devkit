@@ -1,13 +1,12 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=d0cfa26eb4e63fea9157dde8ebe072e471bd1b54 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=d2c327f5796089bfe5bcca36758210313f54d26a -->
 # Spec Delta
 
 ## MODIFIED Requirements
 
 ### Requirement: One whole suite at a time on a machine, the train's first
-At most one whole-suite run SHALL be in flight on one machine at a time, across every clone of that
-machine, whether a run is conducted or not, and whether the run was asked through the run's test
-command or started directly as the repository's test runner. A test run whose process is gone SHALL
-hold no slot.
+Among the test runs that take a slot (requirement "The test runs that take a slot of the machine"),
+at most one whole-suite run SHALL be in flight on one machine at a time, across every clone of that
+machine, whether a run is conducted or not. A test run whose process is gone SHALL hold no slot.
 
 #### Scenario: Two whole suites
 - **WHEN** `a`'s whole suite runs and `b`'s evidence starts its whole suite on the same machine
@@ -112,18 +111,33 @@ as it is; with one, that run's caps SHALL apply.
 
 ## ADDED Requirements
 
+### Requirement: The test runs that take a slot of the machine
+The test runs that take a slot of the machine's test slots SHALL be every run of the repository's
+test runner that starts a test file in a checkout holding `plugins/openspec/hooks/deliver-check.mjs`,
+however it is started, and every call of the run's test command that names neither a change nor the
+train or is made on a clone where a run is conducted. A run under its caller's slot SHALL count as its
+caller's run, and any other test command SHALL take no slot.
+
+#### Scenario: Another test command outside a run
+- **WHEN** no run is conducted on the clone, another process holds the machine's whole-suite slot, and `test-run --change a --kind suite -- <command>` is run, `<command>` not the repository's test runner
+- **THEN** the command starts at once with no wait line, and the machine's record of test slots is left as it was
+
+#### Scenario: The runner started directly
+- **WHEN** another process holds the machine's whole-suite slot and `node scripts/test-suite.mjs plugins/openspec/hooks/a.test.mjs` is started on its own
+- **THEN** it says once `devkit-test: waiting for a whole-suite slot (<holder>)` and starts no test file until the holder's slot is free
+
 ### Requirement: A whole suite and a gate never run together
-A whole-suite run and a gate SHALL never be in flight together on one machine: a gate SHALL wait
-while a whole suite runs or waits for the gates to end, and a change's whole suite SHALL wait for
-the gates in flight, holding back every new gate while it waits.
+Among the test runs that take a slot, a whole-suite run and a gate SHALL never be in flight together
+on one machine: a gate SHALL wait while a whole suite runs or waits for the gates to end, and a
+change's whole suite SHALL wait for the gates in flight, holding back every new gate while it waits.
 
 #### Scenario: A gate beside a whole suite
 - **WHEN** `a`'s whole suite runs and `b`'s gate asks to start
 - **THEN** `b`'s gate starts only after `a`'s whole suite ends
 
 ### Requirement: No test run starts while the train's suite runs or waits
-While the train's suite runs or waits to run, no other test run SHALL start on the machine: a
-change's whole suite and every new gate SHALL wait for the train's end; the train's SHALL wait only
+While the train's suite runs or waits to run, no other test run that takes a slot SHALL start on the
+machine: a change's whole suite and every new gate SHALL wait for the train's end; the train's SHALL wait only
 for the runs already started, and SHALL start before a change's whole suite that waits.
 
 #### Scenario: A gate beside the train's suite
