@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=3 commit=4b504481593cd13a13d559abcb3861843aefb36f -->
-Commit: 4b504481593cd13a13d559abcb3861843aefb36f
+<!-- devkit-stage evidence result=passed attempt=4 commit=7be8a113761085d8817ac93d837c51c25113fdd2 -->
+Commit: 7be8a113761085d8817ac93d837c51c25113fdd2
 
 # Evidence
 
@@ -9,11 +9,15 @@ Change: `tick-leftover-code-removal` · Script: `devkit-lite`
 
 The pr-verifier ran no test file and no suite. Every test run below is the conducting session's, read from `proof/`. The pr-verifier ran `git` and `grep`, `python3 scripts/check.py`, `openspec validate`, `gen-catalog.py --check`, `gen-agents.mjs --check`, `claude plugin validate .` and two short read-only scripts of its own (test titles against `origin/main`, and the main specs with this change's deltas applied).
 
-**The evidence gate ran at the commit before the last merge.** As the conducting session reports, gate 3.12 (`proof/gate.txt`) ran at `1a2a9da3`, before the merge `f5c88682` of `origin/main` (the archive commits of train 140). Task 3.12 asks for a gate after the last merge, so this is a deviation. Checked here: `git diff --name-only 1a2a9da3 HEAD` names only files under `openspec/`, among them five main specs (`change-delivery`, `compozy-driver`, `roadmap-conductor`, `test-suite`, `verdict-files`). The test files that read the main specs of this repository were run by name after that merge (`proof/post-merge.txt`): `specs-strict` 8 of 8, `test-map-skills` 6 of 6, `train-head-gate` 82 of 82, `change-loop-declared-ends` 65 of 65.
+**The evidence gate ran at this commit**, after the last merge of `origin/main` in the branch (`1ab51237`; here `git merge-base HEAD origin/main` equals `origin/main`, `b95450bf`, with nothing fetched). Its output is `proof/gate.txt`.
 
-After the earlier merge `ffa8add8`, the 26 touched test files were run one by one, each with 0 failures (`proof/merge-files.txt`).
+The same gate was red before, at `f42a1a2f`: 97 files, 6173 tests, 6168 pass, 1 fail (`proof/gate-red-f42a1a2f.txt`). The failure was `test-map-document-keys` T-10, because `docs/coordination-design.md` had become read by a fast test. `7be8a113` added the keys to `scripts/test-map.json` and removed the exclusion from `test-map-documents.test.mjs` (read in the commit's diff).
 
-The commits `de08e81c` and `4b504481`, after the gate, change only files of this change: `approval.md`, `evidence.md`, `proposal.md` and the deltas `specs/change-state`, `specs/coordination-locks` and `specs/roadmap-coordination` (`git diff --name-only 9fffa742 4b504481`). The conducting session reports `specs-strict` 8 of 8 after each edit; no proof file records those runs.
+### Review round 1
+
+The verdict files under `reviews/` are of `f4cde704`: security approved; adr, architecture, code-quality, spec and test-coverage rejected. No verdict file is of this commit. The fixes are `8cf510d4`: among them, an end now writes `task: null` again (`run-file.mjs#endRun` and `readConductor`), for a session on the previous plugin, and the spec deltas, the drive text of the skill and `docs/openspec-flow.md` changed. `proof/review-1-red.txt` records seven source mutations, each turning its named test red; `proof/review-1-tests.txt` records seven touched test files run alone, each with 0 failures. The plan was approved again after that. `origin/main` was then merged twice (`32734816`, `1ab51237`), and `f42a1a2f` changed one assertion of `roadmap-loop-upfront-board.test.mjs` that pinned the old merge-base wording. The conducting session reports that it then ran the 28 touched test files one by one; no proof file records that run, so nothing here rests on it (the gate above is the proof).
+
+The `claude -p` cases, P1 to P5 and the per-task runs below were made before review round 1 and those merges, and were not made again.
 
 ### Gates
 
@@ -21,7 +25,7 @@ The commits `de08e81c` and `4b504481`, after the gate, change only files of this
 |---|---|---|
 | 1.6 phase 1 | `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --direct --concurrency=3` | pass: `suite: 28 files, 2016 tests, 2016 pass, 0 fail, 652.4s, concurrency 3`; the 28 `selected` lines are in `proof/gate-1.txt` |
 | 2.9 phase 2 | `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --direct --concurrency=3` | pass: `selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/hooks/tick-gate.mjs (deleted, ...)`; `suite: 109 files, 6357 tests, 6353 pass, 0 fail, 1712.4s, concurrency 3` (`proof/gate-2.txt`) |
-| 3.12 evidence gate | `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --concurrency=3` | pass: exit 0, `suite: 97 files, 6090 tests, 6086 pass, 0 fail, 1542.9s, concurrency 3`; the 97 `selected` lines are in `proof/gate.txt`, with a warning that `TMPDIR` takes 19 bytes (over 11). Run at `1a2a9da3`, see above |
+| 3.12 evidence gate | `env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --concurrency=3` | pass: run as `env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --own-files --concurrency=3` (see Deviations), exit 0, at `7be8a113`: `suite: 97 files, 6173 tests, 6169 pass, 0 fail, 1534.2s, concurrency 3`; the other 4 are neither pass nor fail (reported as skipped). The 97 `selected` lines are in `proof/gate.txt`, with a warning that `TMPDIR` takes 18 bytes (over 11) |
 | 3.10 spec | `openspec validate tick-leftover-code-removal --type change --strict` | pass: `Change 'tick-leftover-code-removal' is valid`, exit 0, at this commit |
 | 3.10 check | `python3 scripts/check.py` | pass: `all checks passed`, exit 0, at this commit |
 | 3.10 catalog | `python3 scripts/gen-catalog.py --check` | pass: exit 0, at this commit |
@@ -35,11 +39,11 @@ Phase 3 has no selective gate of its own: its gate is 3.12. Its touched test fil
 | Criterion | Text | Proof | Result |
 |---|---|---|---|
 | AC-1 | `tick` answers as an unknown verb, and no hook of the pack reads a prompt on `UserPromptSubmit` | Verb: `proof/p1.txt`, exit 3 with the usage error, no run file written; T1. Prompt hook: `proof/p3.txt`, the events are `SessionStart`, `PreToolUse`, `Stop`, `SubagentStop`; T2 (`proof/2-3-t2.txt`); `git grep tick-gate -- plugins scripts` prints nothing here | pass |
-| AC-2 | `run` still deletes a task an earlier version left and names it once; no other reading of that field remains | Typed `run`: sessions T-7. `run stop`: T5, and `proof/p5.txt` shows the new text naming `t-1`. Other readings: `proof/3-4-grep.txt` and a grep here find the reads in `runCmd` and `run-file.mjs#readConductor` only, both as H-2 asks (see Deviations) | pass |
+| AC-2 | `run` still deletes a task an earlier version left and names it once; no other reading of that field remains | Typed `run`: sessions T-7. `run stop`: T5, and `proof/p5.txt` shows the new text naming `t-1`. Other readings: `proof/3-4-grep.txt` and a grep here find the reads in `runCmd` and `run-file.mjs#readConductor` only, both as H-2 asks (see Deviations). The `task: null` an end writes since round 1 is not read back as a task | pass |
 | AC-3 | `helper-next` refuses `--machines`, and the skill passes it to no verb that refuses it | Refusal: `proof/p2.txt`, exit 3, `unknown option --machines`, no run file; T3. Skill: T4 (`proof/2-6-t4.txt`); no `helper-next` or `conduct` line of the skill holds `--machines` | pass |
 | AC-4 | A typed run behaves as before: `run`, `conduct`, `item-turn`, `helper-next`, `tick-recorded` give the same replies | `proof/p5.txt`: the same sequence on `origin/main`'s hooks and on the branch's, with the same exit codes listed (`helper-next` 2, the rest 0); the only diff is in `run stop`. `claude -p` case A (`proof/claude-A.txt`) and case B (`proof/claude-B.txt`) | pass |
 | AC-5 | The guard holds an item's session and the run's session as before; an envelope gets no lock of its own | Held sessions: the `guard.test.mjs` item and run cases inside gate 3.12. Envelope: T7; `proof/p4.txt`, AskUserQuestion exit 2 on `origin/main`'s guard and exit 0 on the branch's; `claude -p` case C (`proof/claude-C.txt`), no tool call, no `prompt` log line, run files byte for byte | pass |
-| AC-6 | No skill, spec or document of the pack tells anyone to run or expect a tick; accepted ADRs are not edited | Skills and documents: T8; a grep here over `*.md` and `*.json` outside the specs, changes, ADRs, roadmaps, trains and changelog finds nothing. ADRs: `git diff origin/main --name-only -- docs/adr` prints nothing. Specs: `change-state` failed at `9fffa742` and is fixed at `de08e81c` (see Defect). The requirements whose own text changed are tabled in `proof/modified-requirements.md`; the `SHALL` count of every MODIFIED requirement equals the main spec's (counted here); with the deltas applied no `change-state` requirement names a tick as the actor. `roadmap-conductor`, `roadmap-coordination` and `coordination-locks` keep tick wording under an added reading rule, as the approved plan says (D-3) | pass |
+| AC-6 | No skill, spec or document of the pack tells anyone to run or expect a tick; accepted ADRs are not edited | Skills and documents: T8; a grep here over `*.md` and `*.json` outside the specs, changes, ADRs, roadmaps, trains and changelog finds nothing. ADRs: `git diff origin/main --name-only -- docs/adr` prints nothing. Specs: the words kept in the main specs outside the deltas are listed with their reason in `proof/kept-wording.md`, and round 1 added requirements to the deltas. `change-state` failed at `9fffa742` and is fixed at `de08e81c` (see Defect). The requirements whose own text changed are tabled in `proof/modified-requirements.md`; the `SHALL` count of every MODIFIED requirement equals the main spec's (counted here); with the deltas applied no `change-state` requirement names a tick as the actor. `roadmap-conductor`, `roadmap-coordination` and `coordination-locks` keep tick wording under an added reading rule, as the approved plan says (D-3). One requirement replaced in round 1 drops one `SHALL` (`proof/modified-requirements.md`, last paragraph) | pass |
 | AC-7 | The four lines have nothing left to do, and `tick-machines-flag-unread` is done for `helper-next` | `tick-bare-prompt-guard-form`: the 1.4 grep prints nothing (`proof/1-4-grep.txt`, run again here). `tick-why-unreadable-only` and `tick-task-id-unread-elsewhere`: the 2.8 grep over non-test files (run again here) leaves only `deliver-check.mjs` release states and the `elsewhere` class of `run`; `tick-gate.mjs` is deleted. `tick-skips-review-nits`: clause by clause below. `tick-machines-flag-unread`: `proof/p2.txt`, T3 | pass |
 
 `tick-skips-review-nits` (task 3.11, `proof/3-11-grep.txt` prints nothing):
@@ -96,10 +100,10 @@ Not proven by a real run: the run session's own turn (`start_session` does not l
 
 - Task 1.1: the grep patterns start `^const`, so they cannot match the fixtures' `export const` declarations, and they match unrelated constants in other files. The check that holds is that `roadmap-loop-sessions.test.mjs` declares none of the three names.
 - Task 3.4: the first grep prints three lines, not two. The third is `run-file.mjs#readConductor` keeping `task`, which H-2 asks for. `runCmd` has one more read the patterns miss (`before.task === null`, which keeps a task-only file out of the legacy stop).
-- Task 2.8: as written the pathspec includes test files, so the grep also prints `elsewhere` lines of tests and one comment of `roadmap-board.test.mjs` that still names `#tickCmd`.
+- Task 2.8: as written the pathspec includes test files, so the grep also prints `elsewhere` lines of tests. The test comment that named `#tickCmd` is gone at this commit (a grep of the test files for `tickCmd` and `tickReady` prints nothing).
 - H-13, P5: the plan expects only the `roadmap-task-left` text to differ. The `end` of the `run stop` reply also loses its `task` field, which H-2 asks for.
-- Task 3.12: the gate ran before the last merge (above).
-- Plan approvals: the attempts and digests are in `approval.md` (attempt 7, plan `72fcbd2ea6b3`, release note `a1639c266190`; the attempt 7 record was not yet committed when this was written). The delegations came from the coordinator.
+- Task 3.12: the gate ran with `TMPDIR=/var/tmp/d`, not the `/var/tmp/tr` the task writes. The command, the flags and the selection are the same.
+- Plan approvals: the attempts and digests are in `approval.md` (attempt 9, plan `25f3674afb9c`, release note `a1639c266190`). The delegations came from the coordinator.
 
 ### Removed tests
 
@@ -351,9 +355,9 @@ Found at `9fffa742`, fixed at `de08e81c`.
 ## Open observations
 
 - `run stop` on a run file that records only a task writes no end, because that run is not conducted; `stopping` stays true until the next typed run.
-- `proof/modified-requirements.md` says no test drives the `Stop` hook with a run file that records only a task; the predicate is pinned by T6 and `sessions T-2 isConducted`. The earlier note on `change-state` scenarios saying "records its task" is closed by `4b504481`.
+- The stop with a run file that records only a task is now driven by `tick-leftover-code-removal stop: a run file that records only a task ...` in `roadmap-loop-sessions.test.mjs`; the first table of `proof/modified-requirements.md` still says no test drives it.
 - `answered` and `pushed` still accept `--roadmap`, which nothing reads: `lineTarget` picks the file from `--change`.
 
 ## Outcome
 
-verified: AC-1 to AC-7 pass. The AC-6 spec defect found at `9fffa742` is fixed at `de08e81c`; `4b504481` then reworded the requirements that tied a conducted run to the recorded task.
+verified: AC-1 to AC-7 pass. The AC-6 spec defect found at `9fffa742` is fixed at `de08e81c`; `4b504481` then reworded the requirements that tied a conducted run to the recorded task. At `7be8a113` the evidence gate and the read-only checks pass; the review of this commit is still owed.
