@@ -1,209 +1,206 @@
-# task 2.10 real runs at bfd4e388; load (2.36279296875, 2.67626953125, 2.6767578125); installed copy ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3
-# How these were run: one driver process, started as a background command of the tool, spawned every command and stamped its lines;
+# The real runs of task 2.10, repeated at c14cb130 after the review round 1 fixes refactored the slot step.
+# One driver process, started as a background command of the tool, spawned every command and stamped its lines;
 # the seconds are from that driver's start. The ledger lines are the file read between steps.
-# R-7, R-10 and R-11 below come from a second pass of the same driver, at the same head. In the first pass they proved nothing:
-# R-7 and R-11 ran from a scratch tree with no openspec/ folder, where the installed pack refuses before any command (their "pass"
-# lines were empty), and R-10's scratch tree had a test map that did not cover its files, so --own-files refused it.
-# R-11's last line is the driver's own: the installed 0.72.3 writes no suiteWaiting key, which the driver read unguarded. By the
-# lines above it: exit 0, no devkit-test: line, the .seen ledger holds the outer suite and the inner gate and no entry of the
-# runner, and the ledger is empty after. R-11: pass.
+# real runs R-1 to R-11 repeated after the review round 1 fixes, at c14cb130; load (4.9921875, 5.3779296875, 5.81298828125); installed copy ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3
 
-## R-1 (state /var/tmp/sl/real-1)
+## R-1 (state /var/tmp/sl/r3/real-1)
    0.1s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 40
    0.3s [B] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
    0.5s [B] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
-   0.6s ledger while B waits: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 1129, "clone": "~/repos/devkit", "at": "2026-12-14T17:44:10.413Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+   0.6s ledger while B waits: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2070634, "clone": "~/repos/devkit", "at": "2026-12-14T20:07:56.284Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
   40.3s [A] exit 0
   45.6s [B] start plugins/openspec/hooks/test-tmp.test.mjs
   46.0s [B] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.5s, concurrency 6
-  46.0s [B] exit 0
+  46.1s [B] exit 0
 CHECK B waits naming suite-lock-in-runner: pass
 CHECK B starts after A ended, both exit 0: pass
-  46.0s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  46.1s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-2 (state /var/tmp/sl/real-2)
-  46.0s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 40
-  46.1s [B] $ node scripts/test-suite.mjs
-  46.3s [B] devkit-test: the whole suite waits for 1 test runs to end (suite-lock-in-runner)
-  46.3s ledger while B waits: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": { "owner": "suite-lock-in-runner", "pid": 5456, "clone": "~/repos/devkit", "at": "2026-12-14T17:44:56.440Z" }, "gates": [ { "owner": "suite-lock-in-runner", "pid": 5443, "clone": "~/repos/devkit", "at": "2026-12-14T17:44:56.306Z" } ] }
-     B pid 5456
-  46.3s [C] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
-  46.5s [C] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
-  86.2s [A] exit 0
-  91.3s [B] start plugins/openspec/hooks/guard.test.mjs
-  91.3s [B] <- SIGTERM
-  91.3s [B] interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
-  91.4s [B] exit 143
-  91.5s [C] start plugins/openspec/hooks/test-tmp.test.mjs
-  92.3s [C] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.8s, concurrency 6
-  92.4s [C] exit 0
-  92.4s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+## R-2 (state /var/tmp/sl/r3/real-2)
+  46.1s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 40
+  46.3s [B] $ node scripts/test-suite.mjs
+  46.4s [B] devkit-test: the whole suite waits for 1 test runs to end (suite-lock-in-runner)
+  46.5s ledger while B waits: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": { "owner": "suite-lock-in-runner", "pid": 2072148, "clone": "~/repos/devkit", "at": "2026-12-14T20:08:42.467Z" }, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2072135, "clone": "~/repos/devkit", "at": "2026-12-14T20:08:42.255Z" } ] }
+     B pid 2072148
+  46.5s [C] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
+  46.6s [C] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
+  86.3s [A] exit 0
+  91.5s [B] start plugins/openspec/hooks/guard.test.mjs
+  91.5s [B] <- SIGTERM
+  91.5s [B] interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+  91.5s [B] exit 143
+  91.7s [C] start plugins/openspec/hooks/test-tmp.test.mjs
+  92.5s [C] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.8s, concurrency 6
+  92.5s [C] exit 0
+  92.5s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-3 (state /var/tmp/sl/real-3)
-  92.4s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
-  92.8s [A] start plugins/openspec/hooks/test-tmp.test.mjs
-  92.9s ledger while it runs: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 9802, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:42.734Z" } ] }
+## R-3 (state /var/tmp/sl/r3/real-3)
+  92.5s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
+  92.9s [A] start plugins/openspec/hooks/test-tmp.test.mjs
+  93.0s ledger while it runs: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2073883, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:28.714Z" } ] }
   93.7s [A] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.8s, concurrency 6
-  93.7s [A] exit 0
+  93.8s [A] exit 0
 CHECK no wait line: pass
-  93.7s [B] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs
-  94.2s [B] start plugins/openspec/hooks/guard.test.mjs
-  94.2s ledger while the whole run runs: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 10032, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:44.323Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
-  94.2s [B] <- SIGTERM
-  94.2s [B] interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
-  94.2s [B] exit 143
-  96.2s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  93.8s [B] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs
+  94.0s [B] start plugins/openspec/hooks/guard.test.mjs
+  94.1s ledger while the whole run runs: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2074037, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:30.036Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  94.1s [B] <- SIGTERM
+  94.1s [B] interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+  94.1s [B] exit 143
+  96.1s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-4 (state /var/tmp/sl/real-4)
-  96.2s [suite under suite] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
-  96.4s [suite under suite] {
-  96.4s [suite under suite] exit 0
-     inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 10241, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:46.512Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] } 
+## R-4 (state /var/tmp/sl/r3/real-4)
+  96.1s [suite under suite] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
+  96.3s [suite under suite] {
+  96.3s [suite under suite] exit 0
+     inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2074141, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:32.241Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] } 
 CHECK no wait line: pass
-  96.4s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
-  96.4s [gate under gate] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
-  96.6s [gate under gate] {
-  96.7s [gate under gate] exit 0
-     inside: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 10263, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:46.718Z" } ] } 
+  96.3s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  96.3s [gate under gate] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
+  96.5s [gate under gate] {
+  96.5s [gate under gate] exit 0
+     inside: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2074163, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:32.445Z" } ] } 
 CHECK no wait line: pass
-  96.7s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
-  96.7s [suite under gate] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
-  96.9s [suite under gate] {
-  96.9s [suite under gate] exit 0
-     inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 10374, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:47.042Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] } 
+  96.5s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  96.5s [suite under gate] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
+  96.7s [suite under gate] {
+  96.8s [suite under gate] exit 0
+     inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2074196, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:32.768Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] } 
 CHECK no wait line: pass
-  96.9s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
-  96.9s [gate under suite] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
-  97.1s [gate under suite] {
-  97.2s [gate under suite] exit 0
-     inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 10386, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:47.224Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] } 
+  96.8s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  96.8s [gate under suite] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- cat $DEVKIT_STATE_DIR/test-slots.json; echo
+  97.0s [gate under suite] {
+  97.1s [gate under suite] exit 0
+     inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2074208, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:32.953Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] } 
 CHECK no wait line: pass
-  97.2s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  97.1s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-5 (state /var/tmp/sl/real-5)
-  97.2s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 40
-  97.4s [B] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
-  97.5s [B] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
-  97.6s [B] <- SIGINT
-  97.6s [B] interrupted; still running: 
-  97.6s [B] exit 130
+## R-5 (state /var/tmp/sl/r3/real-5)
+  97.1s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 40
+  97.3s [B] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
+  97.4s [B] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
+  97.5s [B] <- SIGINT
+  97.5s [B] interrupted; still running: 
+  97.5s [B] exit 130
 CHECK exit 130: pass
-  97.6s ledger after B, A still holding: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 10446, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:47.487Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
-  97.6s [C] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
-  97.7s [C] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
-  97.8s [C] <- SIGHUP
-  97.8s [C] interrupted; still running: 
-  97.8s [C] exit 129
+  97.5s ledger after B, A still holding: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2074268, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:33.206Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  97.5s [C] $ node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
+  97.6s [C] devkit-test: waiting for a whole-suite slot (suite-lock-in-runner)
+  97.7s [C] <- SIGHUP
+  97.7s [C] interrupted; still running: 
+  97.7s [C] exit 129
 CHECK exit 129: pass
-  97.8s ledger after C, A still holding: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 10446, "clone": "~/repos/devkit", "at": "2026-12-14T17:45:47.487Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
- 137.4s [A] exit 0
- 137.4s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+  97.7s ledger after C, A still holding: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2074268, "clone": "~/repos/devkit", "at": "2026-12-14T20:09:33.206Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 137.2s [A] exit 0
+ 137.2s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-6 (state /var/tmp/sl/real-6)
- 137.4s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 30
- 138.6s [A] <- SIGHUP
- 138.6s [A] exit 129
+## R-6 (state /var/tmp/sl/r3/real-6)
+ 137.2s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 30
+ 138.4s [A] <- SIGHUP
+ 138.4s [A] exit 129
      pgrep -f "[s]leep 30": (nothing)
 CHECK exit 129, no sleep left: pass
- 139.6s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 139.4s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-7 (state /var/tmp/sl/real-7)
-   0.0s [gate] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
-   0.2s [gate] start plugins/openspec/hooks/test-tmp.test.mjs
-   0.3s ledger read while it runs: { "version": 1, "suite": null, "trainWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 28624, "clone": "~/repos/devkit", "at": "2026-12-14T17:49:10.110Z" } ] }
-   0.7s [gate] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.5s, concurrency 6
-   0.8s [gate] exit 0
-   2.8s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "gates": [] }
+## R-7 (state /var/tmp/sl/r3/real-7)
+ 139.4s [gate] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
+ 139.6s [gate] start plugins/openspec/hooks/test-tmp.test.mjs
+ 139.7s ledger read while it runs: { "version": 1, "suite": null, "trainWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2076052, "clone": "~/repos/devkit", "at": "2026-12-14T20:10:15.551Z" } ] }
+ 140.2s [gate] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.6s, concurrency 6
+ 140.2s [gate] exit 0
+ 142.2s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "gates": [] }
 CHECK a file started under the call, no devkit-test: line: pass
-   2.8s [suite] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind suite -- node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
-   3.1s [suite] start plugins/openspec/hooks/test-tmp.test.mjs
-   3.2s ledger read while it runs: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 28998, "clone": "~/repos/devkit", "at": "2026-12-14T17:49:12.858Z" }, "trainWaiting": null, "gates": [] }
-   3.9s [suite] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.8s, concurrency 6
-   4.0s [suite] exit 0
-   6.0s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "gates": [] }
+ 142.2s [suite] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind suite -- node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs
+ 142.6s [suite] start plugins/openspec/hooks/test-tmp.test.mjs
+ 142.6s ledger read while it runs: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2076195, "clone": "~/repos/devkit", "at": "2026-12-14T20:10:18.428Z" }, "trainWaiting": null, "gates": [] }
+ 143.5s [suite] suite: 1 files, 12 tests, 12 pass, 0 fail, 0.8s, concurrency 6
+ 143.5s [suite] exit 0
+ 145.5s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "gates": [] }
 CHECK a file started under the call, no devkit-test: line: pass
-   6.0s [gate whole] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs
-   6.4s [gate whole] start plugins/openspec/hooks/guard.test.mjs
-   6.5s ledger read while it runs: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 29437, "clone": "~/repos/devkit", "at": "2026-12-14T17:49:16.369Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
-   6.5s [gate whole] <- SIGTERM
-   6.5s [gate whole] interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
-   6.5s [gate whole] exit 143
-   8.5s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 145.5s [gate whole] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind gate -- node scripts/test-suite.mjs
+ 145.9s [gate whole] start plugins/openspec/hooks/guard.test.mjs
+ 146.0s ledger read while it runs: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2076392, "clone": "~/repos/devkit", "at": "2026-12-14T20:10:21.965Z" }, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 146.0s [gate whole] <- SIGTERM
+ 146.0s [gate whole] interrupted; still running: plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, plugins/openspec/hooks/flow-check.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/core/skills/review-change/scripts/review-round.test.mjs, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+ 146.0s [gate whole] exit 143
+ 148.0s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 CHECK a file started under the call, no devkit-test: line: pass
 
-## R-8 (state /var/tmp/sl/real-8)
- 140.0s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 40
- 140.1s [B] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/tree)
- 140.2s [B] devkit-test: the whole suite waits for 1 test runs to end (suite-lock-in-runner)
- 140.2s ledger B waiting: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": { "owner": "tree", "pid": 14200, "clone": "/var/tmp/sl/tree", "at": "2026-12-14T17:46:30.356Z" }, "gates": [ { "owner": "suite-lock-in-runner", "pid": 14187, "clone": "~/repos/devkit", "at": "2026-12-14T17:46:30.263Z" } ] }
-     B pid 14200
- 140.2s [C] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/tree)
- 140.3s [C] devkit-test: the train waits for 1 test runs to end
- 140.3s ledger C waiting: { "version": 1, "suite": null, "trainWaiting": { "pid": 14247, "clone": "/var/tmp/sl/tree", "at": "2026-12-14T17:46:30.460Z" }, "suiteWaiting": { "owner": "tree", "pid": 14200, "clone": "/var/tmp/sl/tree", "at": "2026-12-14T17:46:30.356Z" }, "gates": [ { "owner": "suite-lock-in-runner", "pid": 14187, "clone": "~/repos/devkit", "at": "2026-12-14T17:46:30.263Z" } ] }
-     C pid 14247
- 180.1s [A] exit 0
- 185.3s [C] start plugins/openspec/hooks/a.test.mjs
- 186.5s [C] suite: 2 files, 2 tests, 2 pass, 0 fail, 1.1s, concurrency 6
- 186.5s [C] exit 0
- 200.2s [B] start plugins/openspec/hooks/a.test.mjs
- 201.4s [B] suite: 2 files, 2 tests, 2 pass, 0 fail, 1.2s, concurrency 6
- 201.5s [B] exit 0
+## R-8 (state /var/tmp/sl/r3/real-8)
+ 148.0s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 40
+ 148.2s [B] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/r3/tree)
+ 148.4s [B] devkit-test: the whole suite waits for 1 test runs to end (suite-lock-in-runner)
+ 148.4s ledger B waiting: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": { "owner": "tree", "pid": 2076599, "clone": "/var/tmp/sl/r3/tree", "at": "2026-12-14T20:10:24.450Z" }, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2076538, "clone": "~/repos/devkit", "at": "2026-12-14T20:10:24.266Z" } ] }
+     B pid 2076599
+ 148.4s [C] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/r3/tree)
+ 148.6s [C] devkit-test: the train waits for 1 test runs to end
+ 148.6s ledger C waiting: { "version": 1, "suite": null, "trainWaiting": { "pid": 2076628, "clone": "/var/tmp/sl/r3/tree", "at": "2026-12-14T20:10:24.592Z" }, "suiteWaiting": { "owner": "tree", "pid": 2076599, "clone": "/var/tmp/sl/r3/tree", "at": "2026-12-14T20:10:24.450Z" }, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2076538, "clone": "~/repos/devkit", "at": "2026-12-14T20:10:24.266Z" } ] }
+     C pid 2076628
+ 188.3s [A] exit 0
+ 193.6s [C] start plugins/openspec/hooks/a.test.mjs
+ 194.7s [C] suite: 2 files, 2 tests, 2 pass, 0 fail, 1.1s, concurrency 6
+ 194.7s [C] exit 0
+ 208.4s [B] start plugins/openspec/hooks/a.test.mjs
+ 209.6s [B] suite: 2 files, 2 tests, 2 pass, 0 fail, 1.1s, concurrency 6
+ 209.6s [B] exit 0
 CHECK train first, B after it, one wait line: pass
- 201.5s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 209.6s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-9 (state /var/tmp/sl/real-9)
- 201.5s [A1] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 25
- 201.5s [A2] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 25
- 201.8s [B] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/tree)
- 202.0s [B] devkit-test: the whole suite waits for 2 test runs to end (suite-lock-in-runner, suite-lock-in-runner)
- 202.0s [D] $ node scripts/test-suite.mjs plugins/openspec/hooks/a.test.mjs   (cwd /var/tmp/sl/tree)
- 202.2s [D] devkit-test: waiting for a whole-suite slot (tree)
+## R-9 (state /var/tmp/sl/r3/real-9)
+ 209.6s [A1] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 25
+ 209.6s [A2] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 25
+ 209.8s [B] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/r3/tree)
+ 209.9s [B] devkit-test: the whole suite waits for 2 test runs to end (suite-lock-in-runner, suite-lock-in-runner)
+ 210.0s [D] $ node scripts/test-suite.mjs plugins/openspec/hooks/a.test.mjs   (cwd /var/tmp/sl/r3/tree)
+ 210.1s [D] devkit-test: waiting for a whole-suite slot (tree)
 CHECK (a) D prints only the whole-suite line: pass
- 202.2s [D] <- SIGTERM
- 202.2s [D] interrupted; still running: 
- 202.2s [D] exit 143
- 202.2s [B] <- SIGTERM
- 202.2s [B] interrupted; still running: 
- 202.2s [B] exit 143
- 226.7s [A1] exit 0
- 226.8s [A2] exit 0
- 226.8s ledger after (a): { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
- 226.8s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 25
- 227.0s [C] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/tree)
- 227.2s [C] devkit-test: the train waits for 1 test runs to end
- 227.2s [E] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/tree)
- 227.4s [E] devkit-test: waiting for the train's suite
+ 210.2s [D] <- SIGTERM
+ 210.2s [D] interrupted; still running: 
+ 210.2s [D] exit 143
+ 210.2s [B] <- SIGTERM
+ 210.2s [B] interrupted; still running: 
+ 210.3s [B] exit 143
+ 234.7s [A1] exit 0
+ 234.7s [A2] exit 0
+ 234.7s ledger after (a): { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 234.7s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind gate -- sleep 25
+ 235.0s [C] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/r3/tree)
+ 235.1s [C] devkit-test: the train waits for 1 test runs to end
+ 235.2s [E] $ node scripts/test-suite.mjs   (cwd /var/tmp/sl/r3/tree)
+ 235.3s [E] devkit-test: waiting for the train's suite
 CHECK (b) E prints the train's line and no other: pass
- 227.4s [E] <- SIGTERM
- 227.4s [E] interrupted; still running: 
- 227.5s [E] exit 143
- 227.5s [C] <- SIGTERM
- 227.5s [C] interrupted; still running: 
- 227.5s [C] exit 143
- 252.0s [A] exit 0
- 252.0s ledger after (b): { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 235.4s [E] <- SIGTERM
+ 235.4s [E] interrupted; still running: 
+ 235.4s [E] exit 143
+ 235.4s [C] <- SIGTERM
+ 235.4s [C] interrupted; still running: 
+ 235.4s [C] exit 143
+ 260.0s [A] exit 0
+ 260.0s ledger after (b): { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-10 (state /var/tmp/sl/real-10)
-   8.5s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 20
-   8.7s [B] $ node scripts/test-suite.mjs --own-files   (cwd /var/tmp/sl/tree)
-   8.9s [B] selected no test file: 1 own files, none maps to a test
-   8.9s [B] exit 0
-   8.9s [C] $ node scripts/test-suite.mjs --no-such-option   (cwd /var/tmp/sl/tree)
-   9.0s [C] usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files [--direct]] [<test file>...]
-   9.1s [C] exit 2
+## R-10 (state /var/tmp/sl/r3/real-10)
+ 260.0s [A] $ node ~/repos/devkit/.claude/worktrees/suite-lock-in-runner/plugins/openspec/hooks/roadmap-loop.mjs test-run --kind suite -- sleep 20
+ 260.1s [B] $ node scripts/test-suite.mjs --own-files   (cwd /var/tmp/sl/r3/tree)
+ 260.2s [B] selected no test file: 1 own files, none maps to a test
+ 260.2s [B] exit 0
+ 260.2s [C] $ node scripts/test-suite.mjs --no-such-option   (cwd /var/tmp/sl/r3/tree)
+ 260.2s [C] usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files [--direct]] [<test file>...]
+ 260.3s [C] exit 2
      C: unknown argument: --no-such-option
      C: usage: node scripts/test-suite.mjs [--concurrency=<n>] [--reporter=<name>] [--test-name-pattern=<re>] [--test-skip-pattern=<re>] [--own-files [--direct]] [<test file>...]
      C:   by default three quarters of the cores run at once and a new file waits while the load average is at or above the core count; --concurrency=<n> fixes the pool and turns the wait off
-     ledger sha256 before 0bf4dad5b7380ea1 after 0bf4dad5b7380ea1
+     ledger sha256 before cab49cad6330b4fc after cab49cad6330b4fc
 CHECK exit 0 and 2 while A holds, no wait line, ledger unchanged: pass
-  28.7s [A] exit 0
-  28.7s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
+ 280.1s [A] exit 0
+ 280.1s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "suiteWaiting": null, "gates": [] }
 
-## R-11 (state /var/tmp/sl/real-11)
-  28.7s [A] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind suite -- node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind gate -- cd /var/tmp/sl/tree && PROBE_LEDGER=$DEVKIT_STATE_DIR/test-slots.json node scripts/test-suite.mjs
-  29.0s [A] start plugins/openspec/hooks/a.test.mjs
-  30.2s [A] suite: 2 files, 2 tests, 2 pass, 0 fail, 1.1s, concurrency 6
-  30.2s [A] exit 0
-  30.2s ledger seen by a probe inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 31443, "clone": "~/repos/devkit", "at": "2026-12-14T17:49:38.833Z" }, "trainWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 31453, "clone": "~/repos/devkit", "at": "2026-12-14T17:49:38.927Z" } ] }
-  30.2s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "gates": [] }
-CHECK R-11: driver error KeyError: 'suiteWaiting'
+## R-11 (state /var/tmp/sl/r3/real-11)
+ 280.1s [A] $ node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind suite -- node ~/.claude/plugins/cache/devkit-obh/devkit-openspec/0.72.3/hooks/roadmap-loop.mjs test-run --kind gate -- cd /var/tmp/sl/r3/tree && PROBE_LEDGER=$DEVKIT_STATE_DIR/test-slots.json node scripts/test-suite.mjs
+ 280.3s [A] start plugins/openspec/hooks/a.test.mjs
+ 281.5s [A] suite: 2 files, 2 tests, 2 pass, 0 fail, 1.1s, concurrency 6
+ 281.5s [A] exit 0
+ 281.5s ledger seen by a probe inside: { "version": 1, "suite": { "owner": "suite-lock-in-runner", "pid": 2081640, "clone": "~/repos/devkit", "at": "2026-12-14T20:12:36.217Z" }, "trainWaiting": null, "gates": [ { "owner": "suite-lock-in-runner", "pid": 2081650, "clone": "~/repos/devkit", "at": "2026-12-14T20:12:36.290Z" } ] }
+ 281.5s ledger after: { "version": 1, "suite": null, "trainWaiting": null, "gates": [] }
+CHECK exit 0, no devkit-test: line, outer suite and inner gate and nothing of the runner: pass
+
+# done at  281.5s; load (1.9130859375, 3.3369140625, 4.82373046875)
