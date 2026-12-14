@@ -19,11 +19,11 @@ its claim's mark. The time SHALL never come from the clock, file times, git or G
 - **THEN** `b` is `waiting-on-github` and its `since` is `2026-12-06T08:00:00.000Z`
 
 #### Scenario: A line for the owner
-- **WHEN** in a run whose file records its task, the run file holds a line for `a`'s plan approval written at `2026-12-06T05:00:00.000Z`
+- **WHEN** in a run whose file records item sessions and no end, the run file holds a line for `a`'s plan approval written at `2026-12-06T05:00:00.000Z`
 - **THEN** `a` is `waiting-for-owner` and its `since` is `2026-12-06T05:00:00.000Z`
 
 #### Scenario: A held change
-- **WHEN** in a run whose file records its task, the run file holds a hold of `c` for a place, the load or a dependency recorded at `2026-12-06T10:00:00.000Z`
+- **WHEN** in a run whose file records item sessions and no end, the run file holds a hold of `c` for a place, the load or a dependency recorded at `2026-12-06T10:00:00.000Z`
 - **THEN** `c` is `running` with that hold's reason and its `since` is the hold's time
 
 #### Scenario: A declared end
@@ -47,7 +47,7 @@ its claim's mark. The time SHALL never come from the clock, file times, git or G
 - **THEN** the row's state entry carries the same `since` as the state command's entry for that change, and the action's `state` carries `since` `null`
 
 #### Scenario: The same hold recorded again
-- **WHEN** in a conducted run a hold of `c` for a place, the load or a dependency is recorded at `2026-12-06T10:00:00.000Z`, a tick or `c`'s own item turn claims `c`, and the drive records the same hold again at `2026-12-06T10:05:00.000Z` with no work handed to `c`'s session in between
+- **WHEN** in a conducted run a hold of `c` for a place, the load or a dependency is recorded at `2026-12-06T10:00:00.000Z`, `c`'s own item turn claims `c`, and the drive records the same hold again at `2026-12-06T10:05:00.000Z` with no work handed to `c`'s session in between
 - **THEN** `c`'s `since` is `2026-12-06T10:00:00.000Z`, and the hold's own record time is `2026-12-06T10:05:00.000Z`, so a wake-up of `c`'s session is given exactly as it was before the hold kept its first time
 
 #### Scenario: Another hold, or work in between
@@ -55,7 +55,7 @@ its claim's mark. The time SHALL never come from the clock, file times, git or G
 - **THEN** `c`'s `since` is the second record's time
 
 #### Scenario: The change's opening is work handed
-- **WHEN** a hold of `c` for the load is recorded, a tick claims `c`, the drive gives the session `c`'s opening, and a later call of the same drive records the hold for the load again
+- **WHEN** a hold of `c` for the load is recorded, `c`'s item turn claims `c`, the drive gives the session `c`'s opening, and a later call of the same drive records the hold for the load again
 - **THEN** `c`'s `since` is the second record's time, and the same pair of records with no opening between them gives the first record's time
 
 #### Scenario: A hold that does not say when it began

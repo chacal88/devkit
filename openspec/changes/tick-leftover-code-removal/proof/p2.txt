@@ -1,0 +1,4 @@
+P2: helper-next --machines on the branch
+exit 3
+{"version":1,"error":"unknown option --machines; usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--liv
+run file written: false

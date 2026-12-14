@@ -12,8 +12,8 @@
 // --why <code> [--task <KEY>] --lang <l>` (creates the worktree, the change and its requirements file, D-4; with `--task` the
 // standard input is the Jira task the session read, as JSON, and the request section records its key), `script <id> <s>
 // --why <code> --lang <l>` (the correction of the script, D-4), `wait --change <id> --lang <l> [--interval <s>]`
-// (waits on GitHub with no limit, D-7), `accept-decisions <id> --lang <l>` (sets the proposed decision records the change
-// lists to accepted, after the owner's current approval; stage-roles D-4), `merge-check <id> --lang <l>` (runs `openspec validate <id> --type change --strict`
+// (waits on GitHub with no limit, D-7), `accept-decisions <id> --approved-by <owner|delegate> [--words <text>] --lang <l>` (the owner's approval or words
+// accept the listed records; a delegate's leaves them proposed, noted in approval.md; stage-roles D-4), `merge-check <id> --lang <l>` (runs `openspec validate <id> --type change --strict`
 // once for the merge of the base the branch holds and records the result; post-merge-validate D-3), `flow <id> --lang <l>` (moves the change to the
 // installed version of its script's flow, only when the owner asks; change-version-pin D-7), `write-back ask <id> --lang <l>`
 // (the pull request and the task's transitions as JSON on standard input: whether to ask about writing the link on the Jira
@@ -269,7 +269,7 @@ export const MESSAGES = {
     'waiting-merge-test-branch': 'Pull request #{number} of {id} to {branch} is ready: in this project, merging it is up to you. The pull request to {base} waits for it.',
     'waiting-merge-base': 'Pull request #{number} of {id} to {base} is ready: in this project, merging it is up to you.',
     'waiting-archive-merges': 'The archive pull requests of {id} are ready: {list}. In this project, merging them is up to you.',
-    'waiting-train': "{id} is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the conductor's tick.",
+    'waiting-train': "{id} is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the run's session.",
     'waiting-draft': 'Pull request #{number} of {id} is a draft, so it does not board the train: it boards once you mark it ready for review on GitHub; devkit never marks it ready.',
     'train-off': 'This project has no delivery train: devkit.delivery.train in its devkit settings switches it on. Nothing was created.',
     'train-running': 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file ({where}) or wait: after six hours a new departure takes it over.',
@@ -338,11 +338,6 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Every change of the roadmap is archived. The run is over.',
     'roadmap-ended-stopped': 'The run stopped. Call /devkit roadmap to go on from where each change stayed.',
     'roadmap-ended-stuck': 'Nothing more can start or run on its own. Each open change needs: {list}.',
-    'roadmap-no-task': 'The app refused the run\'s scheduled task: nothing was started.',
-    'roadmap-task-id-unread': 'The app gave the run\'s scheduled task the id {id}, which the hooks do not read as this project\'s task ({task}, or {task} followed by a dash and a number): nothing was started; delete that task in the app and type /devkit roadmap again.',
-    'roadmap-no-run': 'No roadmap run is under way here: type /devkit roadmap to start one.',
-    'roadmap-no-scheduler': '/devkit roadmap needs the app\'s scheduled tasks, which this session does not have: nothing was started.',
-    'roadmap-task-installed': 'The run is under way: a scheduled task of this project moves each change by itself, and what needs you is asked here.',
     'roadmap-owner-line': '{id} waits for {gate}: answer here, and the run goes on.',
     'roadmap-no-session-tool': '/devkit roadmap needs the app\'s session tools, which this session does not have: nothing was started.',
     'roadmap-sessions-under-way': 'The run is under way: {count} sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here.',
@@ -353,7 +348,7 @@ export const MESSAGES = {
     'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
     'roadmap-no-session-lost': '{id} lost its session: type {command} again to start a new one.',
     'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
-    'roadmap-task-left': 'The run is over. Delete its scheduled task {task} with one click in the app\'s scheduled tasks; until then each of its firings is refused before the model and costs nothing.',
+    'roadmap-task-left': 'Delete the scheduled task {task} an earlier version of the run left, with one click in the app\'s scheduled tasks: this version no longer reads its firings.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, a fix: {why}',
     'need.after': '{id}, {after} archived first',
@@ -408,7 +403,6 @@ export const MESSAGES = {
     'running.phase': '{title}, phase {phase} of {phases}',
     'running.github': 'waiting on GitHub ({what})',
     'running.ready': 'ready, waiting for someone to continue',
-    'running.next-tick': 'goes on at the next tick of the run',
     'running.item-session': 'goes on in its own session',
     'running.item-stopping': 'waits: the run is stopping',
     'running.item-no-session': 'has no session: type {command} again to start one',
@@ -529,6 +523,7 @@ export const MESSAGES = {
     'slice-next-pr': 'next: the pull request',
     'slice-pr': 'pull request #{number}: {state}',
     'slice-delivered': 'delivered',
+    'slice-unreadable': 'The stages cannot be read: the first line of {file}, its devkit-stage comment, is missing. Restore that line from the last commit of that file that has it, then type /devkit project {id}.',
     'state.github': 'waits on GitHub',
     'state.owner': 'waits for you',
     'state.blocked': 'is blocked',
@@ -549,6 +544,7 @@ export const MESSAGES = {
     'blocked-why.branch-conflict': 'pull request #{number} conflicts with {base}: resolve the conflict on the slice\'s branch, then call /devkit project {id} again',
     'blocked-why.archive-refused': 'the slice cannot be archived yet: {list} not settled',
     'blocked-why.undeclared-stage': 'the flow asked for {stage}, which this project script does not declare',
+    'blocked-why.slice-marker-missing': 'the first line of {file}, its devkit-stage comment, is missing: restore that line from the last commit of that file that has it, then type /devkit project {id}',
     ...SPEND_MESSAGES.en,
   },
   'pt-BR': {
@@ -618,7 +614,7 @@ export const MESSAGES = {
     'waiting-merge-test-branch': 'O pull request #{number} de {id} para {branch} está pronto: neste projeto, o merge é com você. O pull request para {base} espera por ele.',
     'waiting-merge-base': 'O pull request #{number} de {id} para {base} está pronto: neste projeto, o merge é com você.',
     'waiting-archive-merges': 'Os pull requests de arquivo de {id} estão prontos: {list}. Neste projeto, o merge deles é com você.',
-    'waiting-train': '{id} está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pelo tick do condutor.',
+    'waiting-train': '{id} está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pela sessão da rodada.',
     'waiting-draft': 'O pull request #{number} de {id} é um rascunho, então não embarca no trem: ele embarca quando você o marcar como pronto para revisão no GitHub; o devkit nunca o marca como pronto.',
     'train-off': 'Este projeto não tem trem de entrega: devkit.delivery.train nas configurações devkit do projeto o liga. Nada foi criado.',
     'train-running': 'Um trem está saindo agora, então um segundo não começa. Se nenhuma saída estiver rodando (uma sessão acabou no meio de uma), apague o arquivo de trava ({where}) ou espere: depois de seis horas uma nova saída assume a trava.',
@@ -687,11 +683,6 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Todas as changes do roadmap estão arquivadas. A rodada terminou.',
     'roadmap-ended-stopped': 'A rodada parou. Chame /devkit roadmap para seguir de onde cada change ficou.',
     'roadmap-ended-stuck': 'Nada mais pode começar ou rodar sozinho. Cada change aberta precisa de: {list}.',
-    'roadmap-no-task': 'O app recusou a tarefa agendada da rodada: nada foi começado.',
-    'roadmap-task-id-unread': 'O app deu à tarefa agendada da rodada o id {id}, que os hooks não leem como a tarefa deste projeto ({task}, ou {task} seguido de um traço e um número): nada foi começado; apague essa tarefa no app e digite /devkit roadmap de novo.',
-    'roadmap-no-run': 'Nenhuma rodada de roadmap está em andamento aqui: digite /devkit roadmap para começar uma.',
-    'roadmap-no-scheduler': '/devkit roadmap precisa das tarefas agendadas do app, que esta sessão não tem: nada foi começado.',
-    'roadmap-task-installed': 'A rodada está em andamento: uma tarefa agendada deste projeto leva cada change adiante sozinha, e o que precisa de você é perguntado aqui.',
     'roadmap-owner-line': '{id} espera {gate}: responda aqui, e a rodada segue.',
     'roadmap-no-session-tool': '/devkit roadmap precisa das ferramentas de sessão do app, que esta sessão não tem: nada foi começado.',
     'roadmap-sessions-under-way': 'A rodada está em andamento: {count} sessões esperam a sua vez, cada uma começa a sua change quando chegar a hora, e o que precisa de você é perguntado aqui.',
@@ -702,7 +693,7 @@ export const MESSAGES = {
     'roadmap-no-session-elsewhere': '{id} não tem sessão aqui: outra máquina cuida dela.',
     'roadmap-no-session-lost': '{id} perdeu a sessão: digite {command} de novo para abrir uma nova.',
     'roadmap-sessions-kept': 'As sessões já abertas foram mantidas: esta sessão não conseguiu conferir quais ainda estão abertas.',
-    'roadmap-task-left': 'A rodada terminou. Apague a tarefa agendada {task} com um clique nas tarefas agendadas do app; até lá cada disparo dela é recusado antes do modelo e não custa nada.',
+    'roadmap-task-left': 'Apague a tarefa agendada {task}, que uma versão anterior da rodada deixou, com um clique nas tarefas agendadas do app: esta versão já não lê os disparos dela.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, uma correção: {why}',
     'need.after': '{id}, que {after} seja arquivada antes',
@@ -757,7 +748,6 @@ export const MESSAGES = {
     'running.phase': '{title}, fase {phase} de {phases}',
     'running.github': 'esperando o GitHub ({what})',
     'running.ready': 'pronta, esperando alguém continuar',
-    'running.next-tick': 'segue no próximo disparo da rodada',
     'running.item-session': 'segue na própria sessão',
     'running.item-stopping': 'espera: a rodada está parando',
     'running.item-no-session': 'não tem sessão: digite {command} de novo para abrir uma',
@@ -878,6 +868,7 @@ export const MESSAGES = {
     'slice-next-pr': 'próximo: o pull request',
     'slice-pr': 'o pull request #{number} {state}',
     'slice-delivered': 'entregue',
+    'slice-unreadable': 'As etapas não podem ser lidas: falta a primeira linha de {file}, o comentário devkit-stage. Restaure essa linha a partir do último commit desse arquivo que a tem e depois digite /devkit project {id}.',
     'state.github': 'espera o GitHub',
     'state.owner': 'espera você',
     'state.blocked': 'está travado',
@@ -897,6 +888,7 @@ export const MESSAGES = {
     'blocked-why.branch-conflict': 'o pull request #{number} tem conflito com {base}: resolva o conflito no branch da fatia e chame /devkit project {id} de novo',
     'blocked-why.archive-refused': 'a fatia ainda não pode ser arquivada: {list} não resolvidas',
     'blocked-why.undeclared-stage': 'o fluxo pediu {stage}, que este roteiro de projeto não declara',
+    'blocked-why.slice-marker-missing': 'falta a primeira linha de {file}, o comentário devkit-stage: restaure essa linha a partir do último commit desse arquivo que a tem e depois digite /devkit project {id}',
     ...SPEND_MESSAGES['pt-BR'],
   },
 };
@@ -957,7 +949,7 @@ export function gateOf(action) {
 }
 
 // What a new coordinating session keeps of the run file: what outlives the session that started it (D-1, D-9; `placed` is the changes opened for another machine, remote-worker D-8).
-// The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
+// The conductor's queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them. `task`, left by an earlier version, is kept until the typed run clears it.
 export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes', 'titles'];
 
 // The run file's shape and its reading live in run-file.mjs (remote-worker D-9); this module and its callers read them from here.
@@ -1084,7 +1076,7 @@ export const HELD_TEXT = { 'held-place': 'queue.held-place', 'held-load': 'queue
 // fields and an `after`); `onRoadmap` says the id is a line of the roadmap.
 export function runFactsOf(run, id, { onRoadmap = false } = {}) {
   const after = run.after ?? {};
-  const conducted = isConducted(run) && onRoadmap === true; // the run records its scheduled task, or holds the sessions of its items: they drive the change (helper-conductor D-2, roadmap-run-preopens-sessions D-1)
+  const conducted = isConducted(run) && onRoadmap === true; // the run holds the sessions of its items: they drive the change (helper-conductor D-2, roadmap-run-preopens-sessions D-1)
   return {
     conducted,
     claimed: liveClaim(run.claims?.[id]),
@@ -1198,6 +1190,9 @@ export const withAttribution = (agent, text) => (agent === COMMIT_AGENT ? `${tex
 // their briefs say what alone says the change is ready.
 const PULL_REQUEST_STEPS = ['open-pr', 'push'];
 const ONLY_END_IS_READY = ' The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
+// The four steps of the two-pull-request delivery have their own ends (delivered-change-release-asked-again D-4).
+const TWO_PRS_PULL_REQUEST_STEPS = ['open-prs', 'open-test-pr', 'push-support', 'move-test-pr'];
+const TWO_PRS_ONLY_END_IS_READY = ' The change is not ready when this agent returns: nobody calls a pull request of the change ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready-test-branch` while the pull request to the test branch waits for the owner\'s merge, `ready-base` once only the pull request to the base branch does).';
 
 // The devkit pack that ships the agent of each role and helper that has one (`<pack>:<role>`), as docs/roles.md names
 // them in its "Played today by" lines; a test holds the two together. A role with no agent (`shipped: false`) has none.
@@ -1529,7 +1524,7 @@ export function decide(facts) {
     const id = named ?? AGENT[role];
     const action = {
       ...base, kind: 'agent', ...stageFields(stage), agent: id, ...(step ? { step } : {}), ...(detail ? { detail } : {}),
-      brief: withAttribution(id, `${brief(stage, what, detail)}${PULL_REQUEST_STEPS.includes(step) ? ONLY_END_IS_READY : ''}`), progressKey: key(stage, step),
+      brief: withAttribution(id, `${brief(stage, what, detail)}${PULL_REQUEST_STEPS.includes(step) ? ONLY_END_IS_READY : TWO_PRS_PULL_REQUEST_STEPS.includes(step) ? TWO_PRS_ONLY_END_IS_READY : ''}`), progressKey: key(stage, step),
     };
     const again = retried(action);
     return again ? hold(again) : hold(guard(action));
@@ -1559,10 +1554,13 @@ export function decide(facts) {
   if (endState === 'archived' && !facts.archiving) return finish('archived', 'archived', 'archived', {}, null);
 
   // The owner's plan approval accepts the records `decisions.md` lists: the session runs the command that marks them.
+  // A record a delegate's approval left proposed (approval.md) is not offered again. The session runs `ownerCommand` only for an approval
+  // it recorded from the owner's own message.
   const open = facts.decisions;
-  if (facts.approval?.ok && !facts.archiving && (open?.proposed?.length || open?.unreadable?.length)) {
-    const command = ['node', join(HOOKS_DIR, 'change-loop.mjs'), 'accept-decisions', ctx.id, '--lang', lang];
-    return sessionAction('approval', 'accept-decisions', { command, records: [...open.proposed, ...open.unreadable.map((u) => u.path)] });
+  const offered = [...(open?.proposed ?? []).filter((path) => !facts.leftProposed?.includes(path)), ...(open?.unreadable ?? []).map((u) => u.path)];
+  if (facts.approval?.ok && !facts.archiving && offered.length) {
+    const by = (who) => ['node', join(HOOKS_DIR, 'change-loop.mjs'), 'accept-decisions', ctx.id, '--approved-by', who, '--lang', lang];
+    return sessionAction('approval', 'accept-decisions', { command: by('delegate'), ownerCommand: by('owner'), records: offered });
   }
 
   if (!inDelivery(report, flow, facts.archiving)) return planPart();
@@ -1937,6 +1935,7 @@ export function nextAction(cwd, id, { env = process.env, lang = 'pt-BR', after =
     plan: planRevision(dir),
     tests: readTestSettings(found.root),
     decisions: decisionRecords(found.root, dir),
+    leftProposed: leftProposedOf(dir),
     hasProposal: existsSync(join(dir, 'proposal.md')),
     flags: classificationFlags(dir),
     unsourced: triageUnsourcedOf(dir),
@@ -2240,9 +2239,31 @@ export function decisionRecords(root, dir) {
 // The status value in the letter case it had: PROPOSED to ACCEPTED, Proposed to Accepted, proposed to accepted.
 const acceptedLike = (value) => (value === value.toUpperCase() ? 'ACCEPTED' : value[0] === value[0].toUpperCase() ? 'Accepted' : 'accepted');
 
-// `accept-decisions <id>`: sets every proposed record `decisions.md` lists to accepted, after the owner's current approval. Every
-// check runs before the first write; a refusal (exit 3) changes no file.
-export function acceptDecisions(cwd, id, { lang = 'pt-BR' } = {}) {
+// The records an `accept-decisions --approved-by delegate` left proposed: the `- Left proposed:` lines of `dir`'s approval.md, [] with none.
+export function leftProposedOf(dir) {
+  const file = join(dir, 'approval.md');
+  if (!existsSync(file)) return [];
+  return [...readFileSync(file, 'utf8').matchAll(/^- Left proposed: `([^`\r\n]+)`[ \t]*\r?$/gm)].map((m) => m[1]);
+}
+
+// Appends to `file` each of `lines` it does not hold yet.
+function appendMissingLines(file, lines) {
+  const text = readFileSync(file, 'utf8');
+  const have = new Set(text.split(/\r?\n/));
+  const add = lines.filter((l) => !have.has(l));
+  if (add.length) writeFileSync(file, `${text}${text.endsWith('\n') ? '' : '\n'}${add.join('\n')}\n`);
+}
+
+// `accept-decisions <id> --approved-by owner|delegate [--words <text>]`: who approved decides who accepted. `owner` sets every proposed
+// record `decisions.md` lists to accepted, after the owner's current approval, and notes the owner in approval.md; `owner` with words is
+// the owner's later acceptance, which needs no approval. `delegate` needs the current approval, changes no record and notes in
+// approval.md that a delegate approved and which records stayed proposed. Every check runs before the first write; a refusal (exit 3)
+// changes no file.
+export function acceptDecisions(cwd, id, { lang = 'pt-BR', approvedBy, words } = {}) {
+  if (approvedBy !== 'owner' && approvedBy !== 'delegate') throw new LoopUsageError(`accept-decisions needs --approved-by owner or delegate; ${USAGE}`);
+  if (approvedBy === 'delegate' && words !== undefined) throw new LoopUsageError('--words goes with --approved-by owner only');
+  if (words !== undefined) refuseLongWords(words);
+  const told = words === undefined ? null : wordsOf(words);
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
   if (!start) throw new LoopUsageError(`no openspec/ folder found from ${cwd}`);
@@ -2250,18 +2271,33 @@ export function acceptDecisions(cwd, id, { lang = 'pt-BR' } = {}) {
   const located = locateChange(root, id);
   if (!located) throw new LoopUsageError(`unknown change ${id}`);
   const refuse = (error) => new LoopRefusal(error, render(l, 'blocked', { id, why: 'cannot-accept', error }));
-  const approval = changeApproval(root, located.dir); // the short script's flow version 3 reads the plan digest, no readiness (lite-plan-approval D-7)
-  if (!approval.ok) throw refuse(readsByPlan(approval) ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
   const approvalFile = join(located.dir, 'approval.md');
-  const date = readValue(approvalFile, 'Date');
-  if (!date) throw refuse('approval.md has no Date line');
+  let date = null;
+  if (told === null) {
+    const approval = changeApproval(root, located.dir); // the short script's flow version 3 reads the plan digest, no readiness (lite-plan-approval D-7)
+    if (!approval.ok) throw refuse(readsByPlan(approval) ? planApprovalReason(approval) : noteMoved(approval) ? 'release note changed after approval' : approval.status === 'APPROVED' && approval.recorded ? 'approval.md is for an earlier readiness.md' : 'the plan has no current recorded approval (approval.md)');
+    date = readValue(approvalFile, 'Date');
+    if (!date) throw refuse('approval.md has no Date line');
+  }
   const { listed } = decisionRecords(root, located.dir);
-  const records = listed.map((path) => readRecord(root, path));
+  // A record the release step numbered is read from its numbered file and named as `decisions.md` lists it.
+  const records = listed.map((path) => {
+    const numbered = numberedRecord(root, path);
+    return numbered.why ? { path, ok: false, why: numbered.why } : { ...readRecord(root, numbered.path), path };
+  });
   const unusable = records.find((r) => !r.ok);
   if (unusable) throw refuse(`${unusable.path}: ${unusable.why}`);
-  const by = `Accepted by: the owner, on ${date}, in the approval of the plan of change ${id} (${relative(root, approvalFile).split('\\').join('/')})`;
+  const proposed = records.filter((x) => x.status === 'proposed');
+  const already = records.filter((x) => x.status === 'accepted').map((r) => r.path);
+  if (approvedBy === 'delegate') {
+    if (proposed.length) appendMissingLines(approvalFile, ['- Approved by: a delegate', ...proposed.map((r) => `- Left proposed: \`${r.path}\``)]);
+    return { version: 1, change: id, accepted: [], already };
+  }
+  const by = told === null
+    ? `Accepted by: the owner, on ${date}, in the approval of the plan of change ${id} (${relative(root, approvalFile).split('\\').join('/')})`
+    : `Accepted by: the owner, on ${today()}, in their own words: \`${told}\``;
   const writes = [];
-  for (const r of records.filter((x) => x.status === 'proposed')) {
+  for (const r of proposed) {
     const { match, text } = r;
     const cut = match[1].lastIndexOf('\n') + 1; // the pattern's leading `\s*` may span blank lines: the prefix is the status line's own
     const prefix = match[1].slice(cut);
@@ -2271,11 +2307,8 @@ export function acceptDecisions(cwd, id, { lang = 'pt-BR' } = {}) {
     writes.push([join(root, r.rel), next]);
   }
   for (const [file, body] of writes) writeFileSync(file, body);
-  return {
-    version: 1, change: id,
-    accepted: records.filter((r) => r.status === 'proposed').map((r) => r.path),
-    already: records.filter((r) => r.status === 'accepted').map((r) => r.path),
-  };
+  if (told === null && proposed.length) appendMissingLines(approvalFile, ['- Approved by: the owner']);
+  return { version: 1, change: id, accepted: proposed.map((r) => r.path), already };
 }
 
 // ---------------------------------------------------------------- checkouts and unfinished work (D-3, D-6)
@@ -3453,9 +3486,10 @@ const sameView = (given, view) => isObject(given) && Object.keys(given).length =
   && VIEW_FIELDS.every((f) => (f === 'helpers' ? JSON.stringify(given[f]) === JSON.stringify(view[f]) : given[f] === view[f]));
 const now = () => new Date().toISOString();
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const collapsedWords = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 // The owner's words as one line of at most 200 characters, with no backtick (the forms wrap them in quotes or backticks).
 const wordsOf = (value) => {
-  const words = String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, WORDS_MAX).replace(/`/g, "'");
+  const words = collapsedWords(value).slice(0, WORDS_MAX).replace(/`/g, "'");
   if (!words) throw new LoopUsageError('the owner\'s words are empty');
   return words;
 };
@@ -3530,7 +3564,14 @@ const stateFor = (cwd, id, kind, ctx) => {
   return st;
 };
 
+// Words longer than an approval keeps are refused, never cut: `record-approval` and `accept-decisions --words` both call this.
+function refuseLongWords(words) {
+  const length = collapsedWords(words).length;
+  if (length > WORDS_MAX) throw refusal(`the owner's words hold ${length} characters, more than the ${WORDS_MAX} an approval keeps`);
+}
+
 export function recordApproval(cwd, id, { words, lang, env, openspec, gh } = {}) {
+  refuseLongWords(words);
   const st = stateFor(cwd, id, 'approval', { env, lang, openspec, gh });
   const dir = changeFolder(st.action, id);
   const approval = changeApproval(st.action.root, dir, { release: namesReleaseTag(st.action.root) }); // the short script's flow version 3 records the plan digest only (lite-plan-approval D-7)
@@ -3635,17 +3676,19 @@ export function gateLines(text) {
 const PATH_CHAR = /[A-Za-z0-9._~-]/;
 // What ends a path in running text: after a folder's `/` no name follows, and after a sentence's `.` the folder stood whole.
 const PATH_BREAK = /[\s"'`,:;)\]}>\/]/;
-const SENTENCE_DOT = /^\.(?:$|[\s"'`,:;)\]}>])/;
+const SENTENCE_DOT = /^\.+(?:$|[\s"'`,:;)\]}>])/;
 const TEMP_FOLDERS = ['/tmp', '/var/tmp', '/var/folders', '/private/tmp', '/private/var/tmp', '/private/var/folders'];
 
 // Where `folder` stands in `text` as a whole path: not right after a path character or a single `/` (the `//` of a URL
-// counts as a start), and followed by `/`, a character no path name holds, a sentence's `.`, or the end. The indexes, in order.
-function folderStarts(text, folder) {
+// counts as a start), and followed by `/`, a character no path name holds, a sentence's run of `.`, or the end. With
+// `urlHost`, a place right after the host of a `file://` URL counts as a start too. The indexes, in order.
+function folderStarts(text, folder, { urlHost = false } = {}) {
   const at = [];
   for (let i = text.indexOf(folder); i !== -1; i = text.indexOf(folder, i + 1)) {
     const before = i === 0 ? '' : text[i - 1];
     const after = text[i + folder.length] ?? '';
-    if ((before === '/' && !text.slice(0, i).endsWith('//')) || PATH_CHAR.test(before)) continue;
+    const afterHost = urlHost && /file:\/\/[^/\s]+$/i.test(text.slice(0, i));
+    if (!afterHost && ((before === '/' && !text.slice(0, i).endsWith('//')) || PATH_CHAR.test(before))) continue;
     if (PATH_CHAR.test(after) && !SENTENCE_DOT.test(text.slice(i + folder.length))) continue;
     at.push(i);
   }
@@ -3679,10 +3722,13 @@ export function sharedLine(line, { roots = [], machine = [] } = {}) {
     for (const i of folderStarts(out, root).reverse()) {
       const end = i + root.length;
       const rest = out[end] === '/' && end + 1 < out.length && !PATH_BREAK.test(out[end + 1]);
-      out = rest ? `${out.slice(0, i)}${out.slice(end + 1)}` : `${out.slice(0, i)}.${out.slice(out[end] === '/' ? end + 1 : end)}`;
+      // A `.` right after the root is a sentence's period run (folderStarts lets no other through): the dots stand for it.
+      if (rest) out = `${out.slice(0, i)}${out.slice(end + 1)}`;
+      else if (out[end] === '.') out = `${out.slice(0, i)}${out.slice(end)}`;
+      else out = `${out.slice(0, i)}.${out.slice(out[end] === '/' ? end + 1 : end)}`;
     }
   }
-  return machine.some((folder) => folderStarts(out, folder).length > 0) ? null : out;
+  return machine.some((folder) => folderStarts(out, folder, { urlHost: true }).length > 0) ? null : out;
 }
 
 // The text of proof/gate-<task>.txt for the parts run, in order: per part `# <part> at <head>`, its kept lines of standard
@@ -3745,7 +3791,9 @@ export function runViewCommand(command, { cwd, lang, id, stageTitle, env = proce
 
 export function runStepCommand(cwd, id, { lang, env, openspec, gh } = {}) {
   const st = stateFor(cwd, id, 'command', { env, lang, openspec, gh });
-  const result = runViewCommand(st.action.detail.command, { cwd: st.action.root, lang: st.lang, id, stageTitle: st.action.stageTitle, env: env ?? process.env });
+  // In CompozyOS the only writer of approval.md is the owner's answer (`record-approval`), so `accept-decisions` takes the owner's form.
+  const command = st.action.step === 'accept-decisions' ? st.action.detail.ownerCommand : st.action.detail.command;
+  const result = runViewCommand(command, { cwd: st.action.root, lang: st.lang, id, stageTitle: st.action.stageTitle, env: env ?? process.env });
   if (result.ok) {
     updateRunRecord(st.file, (record) => ({ ...record, failed: null }));
     return { code: 0, body: { version: 1, change: id, step: st.action.step, ok: true } };
@@ -3786,7 +3834,7 @@ export function compozyRetry(cwd, id) {
 const USAGE = 'usage: change-loop.mjs next --change <id> --lang <pt-BR|en> [--after <progress-key>] | reply <key> --lang <l> [--param name=value]... [--stdin <name>] '
   + '| declare <id> <gate-red|review-round> --lang <l> [--param name=value]... [--stdin words] '
   + '| start --lang <l> (the request on standard input) | open <id> --script <devkit|devkit-lite> --why <code> [--task <KEY>] --lang <l> [--machine <name>] [--places <n|run>] [--remote] (the request on standard input, or with --task the task as JSON) '
-  + '| write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> '
+  + '| write-back ask <id> --lang <l> (the pull request as JSON on standard input) | write-back answer <id> --choice <comment|no|transition:<id>> --lang <l> | script <id> <devkit|devkit-lite> --why <code> --lang <l> | place <id> --lang <l> | accept-decisions <id> --approved-by <owner|delegate> [--words <text>] --lang <l> | merge-check <id> --lang <l> | flow <id> --lang <l> | wait --change <id> --lang <l> [--interval <seconds>] | state [--change <id>] [--offline] --lang <l> '
   + '| next --change <id> --lang <l> --view compozy | compozy-start <id> --lang <l> (the request on standard input) | confirm --change <id> --lang <l> --view <json> '
   + '| record-approval --change <id> --words <text> --lang <l> | record-mockup --change <id> --decision <approve|changes> --words <text> --lang <l> '
   + '| record-answer --change <id> --gate <grill|approval|retro> --answer <text> [--question <text>] [--source <text>] [--close] --lang <l> | run-gate --change <id> --lang <l> '
@@ -4226,9 +4274,9 @@ function runMergeCheck(args, { env, cwd, openspec }) {
 }
 
 function runAccept(args, { cwd }) {
-  const opts = parseArgs(args, { values: ['--lang'] });
+  const opts = parseArgs(args, { values: ['--lang', '--approved-by', '--words'] });
   if (opts.positional.length !== 1) throw new LoopUsageError(USAGE);
-  return { code: 0, stdout: json(acceptDecisions(cwd, opts.positional[0], { lang: opts.lang })), stderr: '' };
+  return { code: 0, stdout: json(acceptDecisions(cwd, opts.positional[0], { lang: opts.lang, approvedBy: opts['approved-by'], words: opts.words })), stderr: '' };
 }
 
 const MIN_INTERVAL = 5;

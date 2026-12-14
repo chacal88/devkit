@@ -3,7 +3,8 @@
 
 Change: `no-session-lost-names-roadmap` · Date: 2026-12-13 · Owner: the project owner · PRD / tech
 spec: n/a (`requirements.md`; the how is in `tasks.md`, H-1 to H-13; `release.md`). Plan base:
-`27e7bb82` on `main` `9e941496`. Script: `devkit-lite`. Scope widened by the coordinator's message of
+`27e7bb82` on `main` `9e941496`; base merged since: `origin/main` `b3470f61`
+(`tick-leftover-code-removal`, merged and not yet archived, and `unsent-order-redo`). Script: `devkit-lite`. Scope widened by the coordinator's message of
 2026-12-13, relaying the owner (`requirements.md`, Assumptions): this change also delivers six small
 open lines on `plugins/openspec/hooks/roadmap-loop.mjs` and its tests, so it holds ten acceptance
 criteria instead of the script's usual one to three.
@@ -51,9 +52,11 @@ the same package.
 
 Non-goals (`requirements.md`, Out of scope): the other messages that say the bare `/devkit roadmap`
 (`roadmap-ended-stopped` among them) and the number of places across a re-typed command. The row of a
-stopping run that records its scheduled task keeps "goes on at the next tick" (the line names the
-session case only). The function `testRunCmd`, `plugins/openspec/hooks/test-slots.mjs` and the `tick`
-verb's code are not touched. No ADR: the item record's keys are the plan's, not a decision's (see
+stopping run is the only row this change adds: since `tick-leftover-code-removal` no row names a tick,
+and a scheduled task an earlier version left beside a run's items no longer changes the row, so such a
+run that stops reads the stopping row too (`stateRow` on the merged base). The function `testRunCmd`
+and `plugins/openspec/hooks/test-slots.mjs` are not touched; the `tick` verb and its code are gone
+since `tick-leftover-code-removal`. No ADR: the item record's keys are the plan's, not a decision's (see
 Impact). No test file is added or moved; the new fixture `title-fixtures.mjs` gets its entry in
 `scripts/test-map.json` in the same commit.
 
@@ -82,8 +85,8 @@ None.
 
 ### Modified Capabilities
 
-- `roadmap-coordination`: "The row of a ready change says how it goes on" (modified: the stopping
-  run's row, the command of the item's run); added "The command to type again names the item's roadmap
+- `roadmap-coordination`: "The row of a ready change says whether a session goes on with it"
+  (modified: the stopping run's row, the command of the item's run); added "The command to type again names the item's roadmap
   and round".
 - `roadmap-conductor`: "A session that does not take its message is marked lost" (modified: the
   command of the item's run), "A wake-up goes once per state of the item and again after 30 minutes"
@@ -93,6 +96,12 @@ None.
 - `change-state`: "Each entry carries the time its state began" (modified: the kept time goes only
   through a claim's mark); added "A hold keeps its start time only through its claim's mark".
 - `change-coordination`: added "A session sets its title before it carries out the action".
+
+The `roadmap-coordination` and `change-state` deltas start from the texts of
+`tick-leftover-code-removal`'s deltas, which is merged and not yet archived: its delta removes "The row
+of a ready change says how it goes on" for "The row of a ready change says whether a session goes on
+with it", and modifies "Each entry carries the time its state began" too. These deltas assume that
+`tick-leftover-code-removal` is archived before this change.
 
 ## Impact
 

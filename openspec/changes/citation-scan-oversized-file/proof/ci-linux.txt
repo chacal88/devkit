@@ -1,0 +1,12 @@
+# Extracted lines of CI run 49162845379 (workflow ci, job check, pull_request, conclusion success)
+# head 11e2ea7c10cd0963686c3f3d88e70166bc9939a9; test durations removed
+Image: ubuntu-26.04
+HEAD is now at 350c96d1 Merge 11e2ea7c10cd0963686c3f3d88e70166bc9939a9 into f87627a4f7c4f144fef5f9493b3d488da79445e5
+DEVKIT_SUITE_GIT: 
+✔ citation-scan-oversized-file AC-1 state: a changed head file over the read buffer makes the release state an error naming it
+✔ citation-scan-oversized-file AC-1 reader: a git show result that carries an error is no file text, whatever its status
+✔ citation-scan-oversized-file AC-3 state: a binary head file over the read buffer makes the release state an error naming it
+✔ citation-scan-oversized-file AC-2 assign: a changed file over the read buffer refuses --assign, which commits nothing
+✔ citation-scan-oversized-file AC-2 join: a changed file over the read buffer refuses the train's join, which commits nothing
+✔ citation-scan-oversized-file AC-1 row N4: a changed head file over the read buffer blocks the delivery naming it
+suite: 73 files, 5028 tests, 5028 pass, 0 fail, 623.7s, concurrency 3

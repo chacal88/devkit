@@ -1,0 +1,18 @@
+# command: env TMPDIR=/var/tmp/sm node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^specs-strict-map-every-spec" plugins/openspec/hooks/test-map-documents.test.mjs plugins/openspec/hooks/guard.test.mjs (M5: the shipSkill( form removed; M6: the config.yaml rule removed; M7: the terminator clause of the verify row removed)
+# HEAD: 6bde9bda5091a487eecd4b6e618ea1ff4a075ea9
+suite: 2 files, 4 tests, 0 pass, 4 fail, 0.2s, concurrency 3
+✖ specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named (8.246958ms)
+✖ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (42.639792ms)
+✖ failing tests:
+✖ specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named (8.246958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (42.639792ms)
+  AssertionError [ERR_ASSERTION]: the shipSkill( form is found on the real tree
+✖ specs-strict-map-every-spec AC-9 the verify row gives the evidence writer the shell route to the same evidence.md (1.685958ms)
+✖ specs-strict-map-every-spec AC-8 the tasks rules of openspec/config.yaml say a plan names an edit by file#function, a message key or a test name, never by a line number (0.221416ms)
+✖ failing tests:
+✖ specs-strict-map-every-spec AC-9 the verify row gives the evidence writer the shell route to the same evidence.md (1.685958ms)
+  AssertionError [ERR_ASSERTION]: the verify row holds DEVKIT_EVIDENCE_EOF alone on its line
+✖ specs-strict-map-every-spec AC-8 the tasks rules of openspec/config.yaml say a plan names an edit by file#function, a message key or a test name, never by a line number (0.221416ms)
+  AssertionError [ERR_ASSERTION]: the tasks rules hold A task names each edit by `file#function`, a message key or a test name
+# exit 1

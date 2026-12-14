@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+ℹ tests 25
+ℹ pass 25
+ℹ fail 0
+ℹ duration_ms 39792.920834
+suite: 1 files, 25 tests, 25 pass, 0 fail, 39.8s, concurrency 3

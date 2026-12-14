@@ -19,7 +19,7 @@ export const emptyRun = () => ({
   version: 1, session: null, places: 1, stopping: false, asking: null, inflight: {}, declared: {}, announced: {}, starting: [],
   held: false, holding: null, placed: {}, updatedAt: null,
   occupied: {}, queued: {}, anyway: [], waits: {},
-  // The conductor's fields (helper-conductor D-2): the scheduled task, the end, the queue, the claims, the holds, the owner's lines and the train.
+  // The conductor's fields (helper-conductor D-2): the task an earlier version left, the end, the queue, the claims, the holds, the owner's lines and the train.
   task: null, ended: null, queue: [], claims: {}, holds: {}, ownerWaits: {}, train: null,
   // The item sessions of a roadmap run (roadmap-run-preopens-sessions D-1): the session each item waits in, the orders given, the wake-ups sent and `titles`, the last title given to each item's session.
   items: {}, orders: {}, wakes: {}, titles: {},
@@ -42,6 +42,11 @@ export const TRAIN_LOCK_STALE_MS = 6 * 60 * 60 * 1000;
 // A wake-up recorded for a state is given again, by the run session's next `conduct`, once its record is this old or its time does not parse: it may have been recorded
 // and never sent. Nothing runs on a timer.
 export const WAKE_REDO_MS = 30 * 60 * 1000;
+// True when a record written at `recordedAt` may be written again at `at`: its time does not parse, or it is `WAKE_REDO_MS` old or more.
+function pastRedo(recordedAt, at) {
+  const then = Date.parse(recordedAt ?? '');
+  return !Number.isFinite(then) || at - then >= WAKE_REDO_MS;
+}
 
 export const DEFAULT_LIMIT = 80;
 export const DEFAULT_GATES = 2;
@@ -156,7 +161,7 @@ function readUpfront(parsed, run) {
 
 // ---------------------------------------------------------------- the conductor's fields (helper-conductor D-2)
 
-export const HOLD_KINDS = ['github', 'place', 'load', 'after', 'owner', 'blocked', 'delegated', 'archived', 'boarded', 'escalated', 'skipped', 'elsewhere'];
+export const HOLD_KINDS = ['github', 'place', 'load', 'after', 'owner', 'blocked', 'delegated', 'archived', 'boarded', 'escalated', 'skipped'];
 
 const stringOrNull = (v) => (typeof v === 'string' ? v : null);
 
@@ -220,13 +225,13 @@ export function updateOverlaps(file, change, { times, sleep } = {}) {
   });
 }
 
-// task { id, cron, at }, ended { why, at, task }, queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
-// ownerWaits { <id> | '@train' | '@run': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
+// task { id, cron, at } (what an earlier version left), ended { why, at, task: null } (a session on the plugin before this one reads an end only with its `task`), queue [id], claims { <id>: { session, at, heartbeat } }, holds { <id>: { kind, at, recheckAt, params } },
+// ownerWaits { <id> | '@train': the owner's line }, train { claim, hold }: an entry is kept only when it is whole and of the right type.
 // Two keys are optional: a claim's `held { kind, since, after }`, the mark of the hold it was taken from, and a hold's `since`, the time it began.
 function readConductor(parsed, run) {
   if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
   const e = parsed.ended;
-  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string' && (typeof e.task === 'string' || e.task === null)) run.ended = { why: e.why, at: e.at, task: e.task };
+  if (isObject(e) && (e.why === 'done' || e.why === 'stopped') && typeof e.at === 'string') run.ended = { why: e.why, at: e.at, task: null };
   if (Array.isArray(parsed.queue)) run.queue = parsed.queue.filter((id) => typeof id === 'string');
   if (isObject(parsed.claims)) for (const [id, v] of Object.entries(parsed.claims)) { const c = claimOf(v); if (isChangeId(id) && c) run.claims[id] = c; }
   if (isObject(parsed.holds)) {
@@ -235,7 +240,7 @@ function readConductor(parsed, run) {
     }
   }
   if (isObject(parsed.ownerWaits)) {
-    for (const [id, v] of Object.entries(parsed.ownerWaits)) if ((isChangeId(id) || id === '@train' || id === '@run') && isObject(v) && typeof v.gate === 'string') run.ownerWaits[id] = v;
+    for (const [id, v] of Object.entries(parsed.ownerWaits)) if ((isChangeId(id) || id === '@train') && isObject(v) && typeof v.gate === 'string') run.ownerWaits[id] = v;
   }
   if (isObject(parsed.train)) {
     const h = parsed.train.hold;
@@ -288,9 +293,9 @@ export function renamesDue(run, titleOf, now = Date.now()) {
   return due;
 }
 
-// The one predicate for "a conducted run" (D-1): it records a task, or it holds items and has not ended.
+// The one predicate for "a conducted run" (D-1): it holds items and has not ended.
 // The board and `runFactsOf` also hand it facts that name only some of the run's fields, so a missing field reads as the empty one.
-export const isConducted = (run) => (run.task ?? null) !== null || (Object.keys(run.items ?? {}).length > 0 && (run.ended ?? null) === null);
+export const isConducted = (run) => (Object.keys(run.items ?? {}).length > 0 && (run.ended ?? null) === null);
 
 // ---------------------------------------------------------------- the facts (D-3), read from files only
 
@@ -328,7 +333,7 @@ function escalationAnswered(folders, request) {
 }
 
 // What D-3's rules need from the files, with `node:fs` only and no process: `{ archived, open, load, limit, heldPlaces, escalationsAnswered, train, trainOwnerWait,
-// boarded }`. `train` and `trainOwnerWait` are the default run file's (the train is the clone's); `boarded` is whether any run file of the clone that records a task
+// boarded }`. `train` and `trainOwnerWait` are the default run file's (the train is the clone's); `boarded` is whether any run file of the clone that is conducted
 // holds a `boarded` hold; `escalationsAnswered` holds the ids of the escalated holds of `run` that are answered (D-23).
 export function localFacts(root, run, env = process.env) {
   const common = commonDirOf(root);
@@ -391,14 +396,14 @@ export function liveClaim(claim, now = Date.now()) {
 }
 
 // Whether a train claim still holds the train (D-38 (a)3): it is live (D-2's two hours) and either its heartbeat is younger than the idle bound or a departure is at work
-// (`facts.trainAtWork`). A claim whose session ended with no departure at work is idle after fifteen minutes and is claimed again by the next tick.
+// (`facts.trainAtWork`). A claim whose session ended with no departure at work is idle after fifteen minutes and is claimed again by the next call of the run's session.
 export function trainClaimBusy(train, facts = {}, now = Date.now(), env = process.env) {
   const claim = train?.claim;
   if (!liveClaim(claim, now)) return false;
   return facts.trainAtWork === true || timeOf(now) - Date.parse(claim.heartbeat) < trainIdleMs(env);
 }
 
-// The check a hold's `recheckAt` makes: due at or before now, and a time that does not parse is due (the tick decides).
+// The check a hold's `recheckAt` makes: due at or before now, and a time that does not parse is due (the run decides).
 function due(recheckAt, now) {
   const at = Date.parse(recheckAt ?? '');
   return !Number.isFinite(at) || at <= now;
@@ -407,7 +412,7 @@ function due(recheckAt, now) {
 export function holdReady(id, hold, run, facts, now) {
   switch (hold.kind) {
     case 'delegated': return true;
-    case 'github': case 'after': case 'elsewhere': return due(hold.recheckAt, now);
+    case 'github': case 'after': return due(hold.recheckAt, now);
     case 'place': return facts.heldPlaces < run.places;
     case 'load': return facts.load < facts.limit || run.anyway.includes(id);
     case 'owner': return !(id in run.ownerWaits);
@@ -427,54 +432,16 @@ export function trainReady(facts, now) {
   return hold.kind === 'owner' && facts.trainOwnerWait !== true;
 }
 
-// The queue items, in order, that a run could hand now (D-3 rule 5): not archived, no live claim, and a hold that is ready or none.
-export function readyIds(run, facts, now = Date.now()) {
-  const at = timeOf(now);
-  const out = [];
-  for (const id of run.queue.filter(isChangeId)) {
-    if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
-    const hold = run.holds[id];
-    if (!hold || holdReady(id, hold, run, facts, at)) out.push(id);
-  }
-  return out;
-}
-
-// The one rule the hook and the `tick` verb share, judged on one run file: `{ ready: <id> | '@train' | null, why }`, `why` one of `no-task`, `stopping-busy`,
-// `stopping`, `done`, `helpers-full`, `ready`, `train`, `nothing-ready`.
-export function tickReady(run, facts, now = Date.now()) {
-  const at = timeOf(now);
-  if (!run.task) return { ready: null, why: 'no-task' };
-  const live = Object.values(run.claims).filter((c) => liveClaim(c, at));
-  if (run.stopping) return { ready: null, why: live.length || trainClaimBusy(facts.train, facts, at) ? 'stopping-busy' : 'stopping' };
-  const queue = run.queue.filter(isChangeId);
-  const over = (id) => facts.archived.has(id) || run.holds[id]?.kind === 'archived' || run.holds[id]?.kind === 'skipped';
-  if (queue.every(over)) return { ready: null, why: 'done' };
-  if (live.length >= run.places) return { ready: null, why: 'helpers-full' };
-  if (trainReady(facts, at)) return { ready: '@train', why: 'train' };
-  const [first] = readyIds(run, facts, at);
-  return first === undefined ? { ready: null, why: 'nothing-ready' } : { ready: first, why: 'ready' };
-}
-
 // ---------------------------------------------------------------- the owner's lines and the end of a run (D-6, D-8)
 
 // One line for the owner (D-2): its gate, its questions, the request that holds them, the summary of an approval, when it was written, the sessions that showed it and when it was pushed.
 export const ownerLine = (gate, now, { questions = [], request = null, summary = null } = {}) => ({ gate, questions, request, summary, at: now, shown: [], pushedAt: null });
 
-// The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended`, `task` null, `stopping` cleared and, when `line` says so (no other run file
-// records the task), the `@run` line that tells the owner to delete the task in the app. Returns the id of the task that was left.
-export function endRun(run, why, now, { line }) {
-  const task = run.task?.id ?? null;
-  if (task === null) {
-    if (!isConducted(run)) return null; // neither a task nor an items run still under way: nothing to end
-    run.ended = { why, at: now, task: null };
-    run.stopping = false;
-    return null;
-  }
-  run.ended = { why, at: now, task };
-  run.task = null;
+// The end of a run (D-6 rule 3), in the run the caller holds under its lock: `ended` and `stopping` cleared. A run that is not conducted is left as it is.
+export function endRun(run, why, now) {
+  if (!isConducted(run)) return;
+  run.ended = { why, at: now, task: null };
   run.stopping = false;
-  if (line) run.ownerWaits['@run'] = ownerLine('task-left', now, { questions: [task] });
-  return task;
 }
 
 // ---------------------------------------------------------------- the orders and the wake-ups of an items run (D-8, D-9)
@@ -505,31 +472,42 @@ export function writeRun(file, change, { times, sleep, timeout } = {}) {
   });
 }
 
-// The item's own session for the titles of its drive (session-titles-show-stage D-13, D-15): the live session of an ordered item; a tick's run holds no orders (ADR 0044).
+// The item's own session for the titles of its drive (session-titles-show-stage D-13, D-15): the live session of an ordered item; a claim with no order gets none.
 export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessionOfItem(run, id) : null);
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
+// An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
+// `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called for a pending order and, last, for a candidate,
+// and such an id is left out and takes no place.
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (facts.trainFirst === true || run.stopping) return [];
   const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
-  let pending = Object.entries(run.orders).filter(([id, o]) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at)).length;
+  const counted = (id, o) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
+  // An order of a line that cannot be read takes no place either.
+  let pending = Object.entries(run.orders).filter(([id, o]) => counted(id, o) && facts.readError?.(id) === undefined).length;
   const out = [];
   for (const id of queueIds(run)) {
     if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
     const hold = run.holds[id];
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
-    if (sessionOfItem(run, id) === null || Object.hasOwn(run.orders, id)) continue;
+    const session = sessionOfItem(run, id);
+    if (session === null) continue;
+    const order = Object.hasOwn(run.orders, id) ? run.orders[id] : null;
+    if (order && !(order.claimedAt === null && order.session === session && pastRedo(order.at, at))) continue;
     if (facts.waiting?.has(id)) continue;
     if (!(facts.load < facts.limit || run.anyway.includes(id))) continue;
-    if (live + pending >= run.places) continue;
+    const own = order && counted(id, order) ? 1 : 0;
+    if (live + pending - own >= run.places) continue;
+    if (facts.readError?.(id) !== undefined) continue;
     out.push(id);
-    pending += 1;
+    pending += 1 - own;
   }
   return out;
 }
 
 // The ids that get a wake-up now (D-9): `[{ id, key }]`. A key already recorded is given again when its record is `WAKE_REDO_MS` old or more, or its `at` does not parse.
+// `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called only for an id that would be woken, which is then left out.
 export function wakeDue(run, facts, now = Date.now()) {
   const at = timeOf(now);
   const out = [];
@@ -542,8 +520,9 @@ export function wakeDue(run, facts, now = Date.now()) {
     if (order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
     const key = hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`;
     const wake = run.wakes[id];
-    const sentAt = Date.parse(wake?.at);
-    if (key !== wake?.key || !Number.isFinite(sentAt) || at - sentAt >= WAKE_REDO_MS) out.push({ id, key });
+    if (!(key !== wake?.key || pastRedo(wake?.at, at))) continue;
+    if (facts.readError?.(id) !== undefined) continue;
+    out.push({ id, key });
   }
   return out;
 }

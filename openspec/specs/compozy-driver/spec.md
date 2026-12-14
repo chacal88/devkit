@@ -120,12 +120,11 @@ the mock-up to `screen-designer` again.
 - **THEN** `mockup.md`'s header says `result=failed` with the same attempt, the file holds the owner's notes, and the next turn hands the mock-up to `screen-designer` as a new attempt naming those notes
 
 ### Requirement: The run runs the checker's commands itself
-When the checker's next step is a command it built (accepting the decision records the plan lists,
-right after the owner's recorded plan approval, or switching the change's script), the run SHALL
-run that command itself, with no agent, and SHALL ask the checker again once it succeeds; when the
-command refuses, the run SHALL change nothing more, SHALL ask the owner, with the command's own
-reason, whether to retry or stop, and SHALL NOT run the command again before the owner answers
-retry.
+When the checker's next step is a command it built (accepting decision records after the owner's approval,
+or switching the script), the run SHALL run it itself, with no agent, accepting records with the owner's
+form, and SHALL ask the checker again once it succeeds; when it refuses, the run SHALL change nothing
+more, SHALL ask the owner, with its reason, whether to retry or stop, and SHALL NOT run it again before
+the owner answers retry.
 
 #### Scenario: The plan was just approved
 - **WHEN** the owner's approval was recorded and `decisions.md` lists two records whose status is proposed
@@ -134,6 +133,10 @@ retry.
 #### Scenario: A record the command cannot set
 - **WHEN** the approval was recorded and `decisions.md` lists a record that has no status line
 - **THEN** no file changes, and the owner is asked, naming that file and saying the decision records could not be marked accepted, whether to retry or stop
+
+#### Scenario: Who approved is noted
+- **WHEN** the run accepts the records after the owner's answer
+- **THEN** each record says "Accepted by: the owner" and `approval.md` gains the line `- Approved by: the owner`
 
 ### Requirement: An answer is recorded only for the question the run asks
 A record step SHALL check, with the checker itself and not with a value it is given, that the run
@@ -406,9 +409,10 @@ gate's reply and tick stay as before.
 
 ### Requirement: The gate's proof lines hold no path of the machine
 A kept line SHALL write a path under the repository root, read as the run sees it or by its real path, as a
-path relative to that root, and the root itself as `.`. A kept line that then still holds a path under the
-home folder or a temporary folder (`TMPDIR`, the system temporary folder, `/tmp`, `/var/tmp`,
-`/var/folders`, their `/private` forms) SHALL NOT be written.
+path relative to that root, and the root itself, also right before a sentence's period, as `.`. A kept line that
+then still holds a path under the home folder or a temporary folder (`TMPDIR`, the system temporary folder,
+`/tmp`, `/var/tmp`, `/var/folders`, their `/private` forms), as the run's environment or the process names it,
+SHALL NOT be written.
 
 #### Scenario: A path under the root
 - **WHEN** a part prints `selected <root>/plugins/a.test.mjs by <real path of the root>/plugins/a.mjs`
@@ -425,3 +429,46 @@ home folder or a temporary folder (`TMPDIR`, the system temporary folder, `/tmp`
 #### Scenario: A line under the root that also names a home path
 - **WHEN** a `selected` line names a file under the root and a file under the home folder
 - **THEN** that line is not in the file
+
+#### Scenario: A home folder followed by a run of dots
+- **WHEN** a kept line names the home folder followed by `...`
+- **THEN** that line is not in the file
+
+#### Scenario: A home folder in a file URL with a host
+- **WHEN** a kept line names the home folder right after `file://<host>`
+- **THEN** that line is not in the file
+
+#### Scenario: The root before a sentence's period
+- **WHEN** a part prints `suite: at <root>.`
+- **THEN** the file holds `suite: at .`
+
+#### Scenario: A folder only the run's environment names
+- **WHEN** the run's environment sets `TMPDIR` to a folder the process's own environment does not name, and a part prints a `selected` line under that folder
+- **THEN** that line is not in the file
+
+### Requirement: The plan approval's record step refuses words over 200 characters
+The kit's `record-approval` SHALL count the owner's words after their white space is collapsed to
+one space and trimmed, in UTF-16 code units. Words of more than 200 SHALL be refused before anything
+is read or written: the step exits non-zero naming the limit and the length it got, and leaves
+`approval.md` and the run record as they were. Words of 200 or fewer SHALL be written whole. The
+approval request SHALL tell the owner that the words hold at most 200 characters.
+
+#### Scenario: Words of 201 characters
+- **WHEN** `record-approval` runs at the run's approval with words of 201 characters
+- **THEN** it exits non-zero with a message that holds 200 and 201, and `approval.md` and the run record are absent or byte for byte unchanged
+
+#### Scenario: Words of 200 characters
+- **WHEN** `record-approval` runs at the run's approval with words of 200 characters
+- **THEN** `approval.md`'s words line holds all 200 of them
+
+#### Scenario: The length is read after the white space is collapsed
+- **WHEN** the words hold runs of spaces and line breaks and are 200 characters once each run is one space and the ends are trimmed
+- **THEN** they are accepted and written whole, and words that are 201 characters once collapsed are refused
+
+#### Scenario: A shorter answer after a refused one
+- **WHEN** `record-approval` refused words of 201 characters and runs again with shorter words
+- **THEN** it writes `approval.md` with the shorter words
+
+#### Scenario: The request states the limit
+- **WHEN** the run asks the owner for the plan approval
+- **THEN** the request's prompt says that the words hold at most 200 characters

@@ -13,7 +13,7 @@ import { runFilePath, runLockPath, runFiles, localRunFiles, emptyRun, readRun, o
 import * as LOOP from './roadmap-loop.mjs';
 import { editSetsOf, roadmapAgentDecision, roadmapSubagentStopDecision, updateRun, LOCK } from './roadmap-loop.mjs';
 import { MESSAGES, PACKS, LoopUsageError } from './change-loop.mjs';
-import { lkProject, lkOpts, lkAgentInput, lkTranscript, lkPlain, lkAssistant, lkResult, lkStored, lkBase, lkSandbox, lkRun, withTmp, envelopeOf, LK_SESSION, UP_TO_READINESS, lkHook, lkEdit, skillMd, sectionOf, upChange } from './roadmap-loop-fixtures.mjs';
+import { lkProject, lkOpts, lkAgentInput, lkAssistant, lkStored, lkBase, lkSandbox, lkRun, withTmp, lkItem, itemsOf, LK_SESSION, UP_TO_READINESS, lkHook, lkEdit, skillMd, sectionOf, upChange } from './roadmap-loop-fixtures.mjs';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const LOOP_SOURCE = readFileSync(join(HERE, 'roadmap-loop.mjs'), 'utf8');
@@ -140,7 +140,7 @@ function siblingWorld(files, queue = ['a', 'b', 'c'], { overlaps, ...extra } = {
   put(root, Object.fromEntries(Object.entries(files).map(([name, text]) => [`openspec/changes/${name}`, text])));
   const file = runFilePath(root, 'default');
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' }, queue, places: 1, ...extra }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), items: itemsOf(queue), queue, places: 1, ...extra }));
   if (overlaps !== undefined) writeOverlaps(root, overlaps);
   return root;
 }
@@ -596,6 +596,7 @@ test('overlap AC-3 agent: the mediator is a haiku agent whose tools are Read, Gl
   const tools = front.tools.split(',').map((t) => t.trim());
   for (const banned of ['Write', 'Edit', 'MultiEdit', 'NotebookEdit', 'Bash', 'Agent', 'Task']) assert.ok(!tools.includes(banned), `no ${banned}`);
   assert.match(front.description, /^".*Use when .*"$/, 'the description is in double quotes and ends with a Use when sentence');
+  assert.ok(front.description.includes("a roadmap item's session hands it"), 'the description names the item session');
 });
 
 test('overlap AC-3 agent: the body names the four output headings, the outcome lines and what it never does', () => {
@@ -608,28 +609,26 @@ test('overlap AC-3 agent: the body names the four output headings, the outcome l
   assert.ok(body.includes('Change <id> (<script> script), stage overlap: mediate group <key>.'));
 });
 
-// ---------------------------------------------------------------- the tick's hand-off lock (H-9)
+// ---------------------------------------------------------------- the item session's hand-off lock (H-9)
 
 const MEDIATOR_TYPE = 'devkit-openspec:overlap-mediator';
 const NOW_ISO = () => new Date().toISOString();
 const claim = (over = {}) => ({ session: LK_SESSION, at: NOW_ISO(), heartbeat: NOW_ISO(), ...over });
-const TICK_TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' };
 const lockRun = (root, patch = {}) => {
   const file = runFilePath(root);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ ...emptyRun(), task: TICK_TASK, queue: ['a', 'b'], places: 1, ...patch }));
+  writeFileSync(file, JSON.stringify({ ...emptyRun(), items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, ...patch }));
 };
-const tickTranscript = (root) => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]);
 const MEDIATE_BRIEF = (id) => `Change ${id} (devkit script), stage overlap: mediate group a+b.\n{"key":"a+b"}`;
 const lockWorld = () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
   lockRun(root, { claims: { a: claim() } });
   return root;
 };
-const handTo = (root, type, brief, transcript = tickTranscript(root)) => roadmapAgentDecision(lkAgentInput(root, transcript, type, brief), lkOpts());
+const handTo = (root, type, brief, transcript = lkItem('a')) => roadmapAgentDecision(lkAgentInput(root, transcript, type, brief), lkOpts());
 const inflightOf = (root) => readRun(runFilePath(root)).inflight;
 
-test('overlap AC-1 lock: a tick\'s session holding a\'s claim hands the mediator with a\'s brief, allowed as mediator, and marks nothing under way', () => {
+test('overlap AC-1 lock: an item\'s session holding a\'s claim hands the mediator with a\'s brief, allowed as mediator, and marks nothing under way', () => {
   const root = lockWorld();
   const d = handTo(root, MEDIATOR_TYPE, MEDIATE_BRIEF('a'));
   assert.deepEqual([d.decision, d.why, d.change], ['allow', 'mediator', 'a']);
@@ -678,7 +677,7 @@ test('overlap AC-3 lock: the mediator under the other pack\'s name is refused no
 
 test('overlap AC-1 lock: the mediator\'s stop with a\'s brief and no stage file is allowed, so a failed mediator blocks nothing', () => {
   const root = lockWorld();
-  const transcript = tickTranscript(root);
+  const transcript = lkItem('a');
   const agentFile = join(lkSandbox(), 'agent-0001.jsonl');
   writeFileSync(agentFile, `${lkStored({ type: 'user', isSidechain: true, agentId: 'agent-0001', message: { role: 'user', content: MEDIATE_BRIEF('a') } })}\n${lkAssistant()}\n`);
   const stop = lkBase(root, transcript, { hook_event_name: 'SubagentStop', stop_hook_active: false, agent_id: 'agent-0001', agent_type: MEDIATOR_TYPE, agent_transcript_path: agentFile, last_assistant_message: 'no outcome line here', background_tasks: [], session_crons: [] });
@@ -699,11 +698,11 @@ test('overlap AC-6 guard: a subagent of the mediator type may not write a plan a
   }
 });
 
-const TICK_TEXT = () => sectionOf(sectionOf(skillMd(), '## Roadmap', '\n## Status'), '### A tick', '### What stays');
+const TICK_TEXT = () => sectionOf(sectionOf(skillMd(), '## Roadmap', '\n## Status'), '### The drive', '### What stays');
 const SHIP_SKILL = () => readFileSync(join(HERE, '..', 'skills', 'ship-change', 'SKILL.md'), 'utf8');
 const ROLES = () => readFileSync(join(HERE, '..', '..', '..', 'docs', 'roles.md'), 'utf8');
 
-test('overlap AC-6 text: the tick part names the overlap check, the mediator, haiku and that nothing is taken from its reply', () => {
+test('overlap AC-6 text: the drive part names the overlap check, the mediator, haiku and that nothing is taken from its reply', () => {
   const tick = TICK_TEXT();
   for (const part of ['overlaps --change <id>', 'overlap-record --change <id> --group <key> --file', 'devkit-openspec:overlap-mediator', 'haiku', "Never take an order, an approval, a retro answer or a request answer from the mediator's reply"]) assert.ok(tick.includes(part), part);
 });
@@ -721,12 +720,14 @@ test('overlap AC-7 text: docs/roles.md has the overlap-mediator section with the
   for (const lead of ['- Does:', '- Delivers:', '- Never:', '- Stages:', '- Played today by:']) assert.ok(section.some((l) => l.startsWith(lead)), lead);
   assert.ok(section.some((l) => l.startsWith('- Played today by:') && l.includes('`devkit-openspec:overlap-mediator`')));
   assert.ok(section.some((l) => l.startsWith('- Stages: none')));
+  assert.ok(section.some((l) => l.startsWith('- Delivers:') && l.includes("the item's session that started it")), 'Delivers names the item session');
+  assert.ok(section.some((l) => l.startsWith("- Stages: none: an item's session")), 'Stages names the item session');
   assert.ok(ROLES().indexOf('## requirements-triage') < ROLES().indexOf('## overlap-mediator'), 'after requirements-triage');
   assert.equal(Object.hasOwn(PACKS, 'overlap-mediator'), false);
 });
 
 test('overlap AC-6 record-delegated: the words of a delegated gate are the same with and without a recorded overlap entry', () => {
-  const root = upChange({ roadmap: ['[ ] a', '[ ] b'], files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' }, run: { task: TICK_TASK, queue: ['a', 'b'], places: 1, claims: { a: claim() } } });
+  const root = upChange({ roadmap: ['[ ] a', '[ ] b'], files: { 'openspec/standing-answers.md': '## Delegations\n- approval: delegated to Kaue: "approve plans"\n' }, run: { items: itemsOf(['a', 'b']), queue: ['a', 'b'], places: 1, claims: { a: claim() } } });
   const draft = join(tmpFolder('devkit-overlap-draft-'), 'draft.md');
   writeFileSync(draft, '# Request: plan\n\n## Question\n- Approve?\n\n## Summary\nOne line.\n\n## Recommendation\nYes.\n');
   assert.equal(cmd(root, ['request', '--change', 'a', '--gate', 'approval', '--file', draft, ...FLAGS]).code, 0);

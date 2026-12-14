@@ -215,10 +215,10 @@ test('coordinator-loop-fixes AC-1 T12 the skills name reply waiting-pause and wa
   for (const key of ['reply waiting-pause --param id=<id>', 'reply waiting-owner-decision --param id=<id> --param decision=']) {
     assert.ok(loop.includes(key), `the Loop names ${key}`);
   }
-  // helper-conductor D-9 (class E): a tick never gets a pause, and a decision only the owner can take is a request of gate `decision` that ends the drive.
-  const tick = section(md, '### A tick', '### What stays');
-  assert.ok(tick.includes('A decision only the owner can take, outside the gates: `request --change <id> --gate decision --file <draft>`'), 'the tick names the decision request');
-  assert.doesNotMatch(tick, /waiting-pause|waiting-owner-decision/, 'the tick declares neither reply');
+  // helper-conductor D-9 (class E): a drive never gets a pause, and a decision only the owner can take is a request of gate `decision` that ends the drive.
+  const tick = section(md, '### The drive', '### What stays');
+  assert.ok(tick.includes('A decision only the owner can take, outside the gates: `request --change <id> --gate decision --file <draft>`'), 'the drive names the decision request');
+  assert.doesNotMatch(tick, /waiting-pause|waiting-owner-decision/, 'the drive declares neither reply');
   assert.doesNotMatch(md, /waiting-owner-decision[^\n]*--param what=/, 'the devkit skill passes no --param what= to waiting-owner-decision');
 });
 
@@ -334,9 +334,9 @@ test('coordinator-loop-fixes AC-10 T31 the skill\'s gate item and the roadmap it
   assert.ok(gate.includes('reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), 'the exit-3 fallback');
   assert.match(gate, /exit 3/);
   assert.match(gate, /Declare once per red run of the gate/);
-  // helper-conductor D-9 (class E): the tick's `gate` item (in `### A tick`) holds the same two commands as the old roadmap item 3.
-  const tickGate = section(md, '### A tick', '### What stays').split('\n').find((l) => l.trimStart().startsWith('- `gate`:'));
-  assert.ok(tickGate, 'the tick has a gate item');
+  // helper-conductor D-9 (class E): the drive's `gate` item (in `### The drive`) holds the same two commands as the old roadmap item 3.
+  const tickGate = section(md, '### The drive', '### What stays').split('\n').find((l) => l.trimStart().startsWith('- `gate`:'));
+  assert.ok(tickGate, 'the drive has a gate item');
   assert.ok(tickGate.includes('change-loop.mjs" declare <id> gate-red --param phase=<n>'), tickGate);
   assert.ok(tickGate.includes('roadmap-loop.mjs" reply blocked --param id=<id> --param why=tests-red --param phase=<n>'), tickGate);
 });
@@ -426,7 +426,7 @@ test('coordinator-loop-fixes AC-8 T61 ship-change\'s stop-plan-approval row writ
   assert.ok(row.indexOf('`- Plan: <next.plan>`') < row.indexOf('`- Date: <YYYY-MM-DD>`'), 'the plan line comes before the date');
   assert.ok(ship.includes('A change whose tasks are already ticked is resumed without it, unless its approval records a plan the plan files no longer match.'));
   // helper-conductor D-9 (class E): the typed command part names the plan digest beside the readiness hash of the change's own next.
-  const typed = section(skillText(), '### The typed command', '### A tick');
+  const typed = section(skillText(), '### The typed command', '### The drive');
   assert.ok(typed.includes('`detail.readiness` and `detail.plan`'), 'The typed command names the plan digest beside the readiness hash');
 });
 

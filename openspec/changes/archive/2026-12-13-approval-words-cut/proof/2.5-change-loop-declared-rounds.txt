@@ -1,0 +1,2 @@
+# 2.5 green run (change-loop-declared-rounds), exit 0
+suite: 1 files, 14 tests, 14 pass, 0 fail, 65.8s, concurrency 3

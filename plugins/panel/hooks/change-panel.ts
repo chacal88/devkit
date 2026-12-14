@@ -3,8 +3,8 @@
 // driver and the delivery), the Now box, one row per stage of the state's `stages` marked from its stage results, the agents the flow
 // names, the documents present (each a press that opens its text, D-20), "› Roadmap" with the figures of every board (D-13), the help
 // link and the footer. A change whose state
-// read failed, passed its limit or named no worktree draws one line and no stage rows (D-4 step 3). Also the helpers the stage detail
-// draws with. Pure: the view and the labels in, rows out.
+// read failed, passed its limit or named no worktree draws one line and no stage rows (D-4 step 3); a state that lists no stages draws,
+// in their place, one line that names its cause. Also the helpers the stage detail draws with. Pure: the view and the labels in, rows out.
 
 import type { PanelsChange, PanelsPhases, PanelsReadError, PanelsStageResult, PanelsState, PanelsView } from '../types'
 import { deliveryWord, driverWord } from './help-panel'
@@ -57,6 +57,26 @@ export const unreadLine = (change: PanelsChange, error: PanelsReadError | undefi
   return change.state?.value.root === null ? text.change.noRoot(change.id) : undefined
 }
 
+/**
+ * The line in place of the stage rows, naming why the stages cannot be read: an archived change first (its state, or its own archive
+ * branch), then the state's reason code; with no known cause, or with stages listed, the line that names none.
+ */
+export const noStagesLine = (state: PanelsState, text: PanelText): string => {
+  const n = text.change.noStages
+  if (state.stages !== null) return n.unknown
+  if (state.state === 'archived' || state.branch === `chore/archive-${state.change}`) return n.archived
+  switch (state.reason.code) {
+    case 'wrong-branch':
+      return n.branch
+    case 'previous-script':
+      return n.previous
+    case 'marker-missing':
+      return n.marker
+    default:
+      return n.unknown
+  }
+}
+
 const space = (key: string): Row => ({ kind: 'space', key, rows: 1 })
 
 /** The Now box (D-8 #7 to #9): who acts, the stage with its phase, the role at it and the next three stages, or the state's reason. */
@@ -106,7 +126,7 @@ const stageFact = (id: string, s: PanelsStageResult | undefined, isCurrent: bool
 /** The stage rows (D-8 #10, #11): one per stage of the state, marked from the stage results, or from the state alone before they are read. */
 const stageRowsOf = (state: PanelsState, phases: PanelsPhases | undefined, text: PanelText): Row[] => {
   const c = text.change
-  if (state.stages === null) return [{ kind: 'heading', key: 'stages', text: c.stagesHeading }, { kind: 'text', key: 'stages:none', text: c.noStages }]
+  if (state.stages === null) return [{ kind: 'heading', key: 'stages', text: c.stagesHeading }, { kind: 'text', key: 'stages:none', text: noStagesLine(state, text) }]
   const done = stageCount(state.stages, state.stage)
   const rows: Row[] = [{ kind: 'heading', key: 'stages', text: c.stagesHeading, ...(done !== undefined ? { right: c.count(done, state.stages.length) } : {}) }]
   state.stages.forEach((id, i) => {

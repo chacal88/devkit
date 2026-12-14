@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+ℹ tests 59
+ℹ pass 59
+ℹ fail 0
+ℹ duration_ms 86333.882792
+suite: 1 files, 59 tests, 59 pass, 0 fail, 86.4s, concurrency 3

@@ -21,7 +21,7 @@ import {
 } from './change-loop-fixtures.mjs';
 import { TASK_REQUIREMENTS, recordFile, asked, usageLine, budgetEnv } from './change-loop-remote-fixtures.mjs';
 import {
-  changeState, runFactsOf, githubSilent, titleOf, STATE_ICON, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, writeRunFile, TASK_REC, roadmapOfIds, withRoadmap, OPEN,
+  changeState, runFactsOf, githubSilent, titleOf, STATE_ICON, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, writeRunFile, ITEM_REC, roadmapOfIds, withRoadmap, OPEN,
 } from './change-loop-remote-state-fixtures.mjs';
 import { fakeGitFile, fakeGitEnv, afterChild, spawnNode, spawnNodeSync } from '../../../scripts/git-fake.mjs';
 import { fitTitle } from './title-fixtures.mjs';
@@ -1028,12 +1028,12 @@ test('change-state AC-4 facts: runFactsOf reads each field of the run file', asy
     assert.deepEqual(runFactsOf(file({ declared: { a: d } }), 'a', {}).declared, d);
     assert.equal(runFactsOf(file({ declared: { b: d } }), 'a', {}).declared, null);
   });
-  await t.test('conducted needs the run\'s recorded task and the roadmap line', () => {
-    const task = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' };
-    assert.equal(runFactsOf(file({ task }), 'a', { onRoadmap: true }).conducted, true);
-    assert.equal(runFactsOf(file({ task }), 'a', { onRoadmap: false }).conducted, false, 'no roadmap line');
-    assert.equal(runFactsOf(file(), 'a', { onRoadmap: true }).conducted, false, 'no task recorded');
-    assert.equal('sessionMode' in runFactsOf(file({ task }), 'a', { onRoadmap: true }) || 'started' in runFactsOf(file({ task }), 'a', {}), false, 'the session mode and its started record are no facts any more');
+  await t.test('conducted needs the run\'s items and the roadmap line', () => {
+    const items = ITEM_REC;
+    assert.equal(runFactsOf(file({ items }), 'a', { onRoadmap: true }).conducted, true);
+    assert.equal(runFactsOf(file({ items }), 'a', { onRoadmap: false }).conducted, false, 'no roadmap line');
+    assert.equal(runFactsOf(file(), 'a', { onRoadmap: true }).conducted, false, 'no item recorded');
+    assert.equal('sessionMode' in runFactsOf(file({ items }), 'a', { onRoadmap: true }) || 'started' in runFactsOf(file({ items }), 'a', {}), false, 'the session mode and its started record are no facts any more');
   });
   await t.test('claimed is a live claim on the change, hold its hold, line its line for the owner', () => {
     const live = { session: 's', at: new Date().toISOString(), heartbeat: new Date().toISOString() };
@@ -1523,7 +1523,7 @@ test('change-state AC-1 command: nothing is written', () => {
   entriesOfRun(stateCmd(root));
   entriesOfRun(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual(snapshot(root), before, 'no run file is created');
-  writeRunFile(root, { task: TASK_REC, declared: { feat: { state: 'blocked', why: 'tests-red', params: { phase: 1 } } } });
+  writeRunFile(root, { items: ITEM_REC, declared: { feat: { state: 'blocked', why: 'tests-red', params: { phase: 1 } } } });
   const withRun = snapshot(root);
   assert.ok(withRun.run.includes('tests-red'));
   entriesOfRun(stateCmd(root));

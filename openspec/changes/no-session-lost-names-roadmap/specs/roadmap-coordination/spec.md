@@ -3,15 +3,14 @@
 
 ## MODIFIED Requirements
 
-### Requirement: The row of a ready change says how it goes on
+### Requirement: The row of a ready change says whether a session goes on with it
 On the board of a conducted run, the row of an open roadmap change with no claim, no wait and no line
-SHALL say how it goes on: at the next tick when the run records its scheduled task; when the run records
-no task and the change's item holds a session not marked lost, in its own session, or that the run is
-stopping while it is; else that it has no session and that typing its run's command again starts one,
-in English and in Brazilian Portuguese.
+SHALL say how it goes on: when the change's item holds a session not marked lost, in its own session,
+or that the run is stopping while it is; else that it has no session and that typing its run's command
+again starts one, in English and in Brazilian Portuguese. No row SHALL name a tick.
 
 #### Scenario: An item with a live session
-- **WHEN** a run of item sessions with no scheduled task records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
+- **WHEN** a run of item sessions records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
 - **THEN** `a`'s row is under "Under way", says in English and in Brazilian Portuguese that `a` goes on in its own session, and says nothing about a tick
 
 #### Scenario: An item whose session was lost
@@ -35,16 +34,20 @@ in English and in Brazilian Portuguese.
 - **THEN** `a1`'s row on the board says that `a1` has no session and that typing `/devkit roadmap alpha` again starts one, while a change of the default roadmap in the same case still reads, byte for byte, that typing `/devkit roadmap` again starts one
 
 #### Scenario: An item with a live session while the run stops
-- **WHEN** the same run, with no scheduled task, is stopping and records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
+- **WHEN** the same run is stopping and records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
 - **THEN** `a`'s row says, in English and in Brazilian Portuguese, that the run is stopping, and does not say that `a` goes on in its own session
 
 #### Scenario: An item with no session while the run stops
 - **WHEN** the same stopping run records no live session for `a`'s item
 - **THEN** `a`'s row says, as when the run is not stopping, that `a` has no session and that typing its run's command again starts one
 
-#### Scenario: A run with its scheduled task
-- **WHEN** a run whose file records its scheduled task, with or without a live session recorded for `a`'s item, holds `a` open with no claim, no wait and no line
-- **THEN** `a`'s row says, as before and byte for byte, that it goes on at the next tick of the run
+#### Scenario: A stopping run with a task an earlier version left
+- **WHEN** the same stopping run also records, beside its items, a scheduled task an earlier version left
+- **THEN** `a`'s row says that the run is stopping, as for the items alone
+
+#### Scenario: A run file that records only a task
+- **WHEN** a run file written by an earlier version records its scheduled task and no item, and holds `a` open with no claim, no wait and no line
+- **THEN** the run is not conducted, and `a`'s row is the row of a change outside a conducted run
 
 #### Scenario: The state keeps its reason
 - **WHEN** `/devkit status` prints its JSON board for a run of item sessions whose open change `a` is ready

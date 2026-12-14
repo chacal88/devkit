@@ -1,0 +1,13 @@
+HEAD: c49e52b2806cea2e741c6787093f51981ab86f3e
+
+$ node -e "const fs = require('fs'); for (const p of ['/tmp', '/var/tmp', '/var/tmp/d', '/var/tmp/ds', '/var/tmp/sm']) { let r; try { r = fs.realpathSync(p); } catch { r = fs.realpathSync('/var/tmp') + p.slice('/var/tmp'.length); } console.log(p + ' ' + r + ' ' + Buffer.byteLength(r)); }"
+/tmp /private/tmp 12
+/var/tmp /private/var/tmp 16
+/var/tmp/d /private/var/tmp/d 18
+/var/tmp/ds /private/var/tmp/ds 19
+/var/tmp/sm /private/var/tmp/sm 19
+exit 0
+
+$ uname -s
+Darwin
+exit 0

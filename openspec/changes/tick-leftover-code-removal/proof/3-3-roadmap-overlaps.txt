@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/roadmap-overlaps.test.mjs
+ℹ tests 78
+ℹ pass 78
+ℹ fail 0
+ℹ duration_ms 39274.887334
+suite: 1 files, 78 tests, 78 pass, 0 fail, 39.3s, concurrency 3
