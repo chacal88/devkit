@@ -927,7 +927,7 @@ function joinContinued(text) {
 
 // A command's own words: a redirection and its target are no word, and the words end at an unescaped `|` or `&` and at a comment.
 function destinationWords(text) {
-  return beforeComment(text.replace(REDIRECTION, ' ').split(/(?<!\\)[|&]/)[0]).split(/\s+/).filter(Boolean);
+  return beforeComment(groupsAsWords(text).replace(REDIRECTION, ' ').split(/(?<!\\)[|&]/)[0]).split(/\s+/).filter(Boolean);
 }
 
 // Paths a command writes to (redirections, tee, sed -i, cp/mv/install/touch/
@@ -1227,8 +1227,9 @@ function prHead(text, branch) {
 }
 
 // A `gh pr merge` call, which may name its repository before `merge`, and its options that take the next word. Every group of
-// the pattern is non-capturing.
-const REPO_OPT = String.raw`(?:-R(?:=|\s+)?|--repo(?:=|\s+))[^\s;&|<>()]+`;
+// the pattern is non-capturing. A repository's value may hold a `$( )` group with no parenthesis inside and a backtick group
+// (`\x60`), spaces included.
+const REPO_OPT = String.raw`(?:-R(?:=|\s+)?|--repo(?:=|\s+))(?:\$\([^()]*\)|\x60[^\x60]*\x60|[^\s;&|<>()])+`;
 const PR_MERGE = new RegExp(String.raw`\bgh(?:\s+${REPO_OPT})*\s+pr(?:\s+${REPO_OPT})*\s+merge(?=\s|$)`);
 const MERGE_VALUE_OPTIONS = new Set(['--body', '-b', '--body-file', '-F', '--subject', '-t', '--author-email', '-A', '--match-head-commit', '--repo', '-R']);
 // A redirection with its target: `2>&1`, `> file`, `&>file`, `>|file`, `< file`.
@@ -1243,6 +1244,54 @@ function substitutionsAsWords(text) {
     else if (depth === 0) out += text[i];
     else if (text[i] === '(') depth++;
     else if (text[i] === ')') depth--;
+  }
+  return out;
+}
+
+// `text` with each substitution or expansion as the word part `$`: `$(`, `<(`, `>(` and `${` to their matching close (one depth
+// count over both pairs) and a backtick to the next one; an unclosed group takes the rest.
+function groupsAsWords(text) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (depth > 0) {
+      if (text[i] === '(' || text[i] === '{') depth++;
+      else if (text[i] === ')' || text[i] === '}') depth--;
+    } else if (/^(?:[$<>]\(|\$\{)/.test(text.slice(i, i + 2))) {
+      out += '$';
+      depth = 1;
+      i++;
+    } else if (text[i] === '`') {
+      out += '$';
+      const end = text.indexOf('`', i + 1);
+      i = end === -1 ? text.length : end;
+    } else out += text[i];
+  }
+  return out;
+}
+
+// The index of the parenthesis that closes the one at `open`, or -1.
+function closingParenthesis(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+// `text` with each closed `$( )` group and each closed backtick group as the word part `$`; an unclosed one stays as written.
+function closedGroupsAsWords(text) {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    let end = -1;
+    if (text.startsWith('$(', i)) end = closingParenthesis(text, i + 1);
+    else if (text[i] === '`') end = text.indexOf('`', i + 1);
+    if (end === -1) out += text[i];
+    else {
+      out += '$';
+      i = end;
+    }
   }
   return out;
 }
@@ -1273,7 +1322,7 @@ function optionOf(word) {
 
 // The repository the matched `gh ... merge` names before `merge`; the last one wins.
 function repositoryBeforeMerge(matched) {
-  const words = matched.split(/\s+/);
+  const words = closedGroupsAsWords(matched).split(/\s+/);
   let repo = null;
   for (let i = 0; i < words.length; i++) {
     const [name, attached] = optionOf(words[i]);
@@ -1285,7 +1334,7 @@ function repositoryBeforeMerge(matched) {
 // The simple command that runs `gh`, read from the text `before` it: { program, ghRepo }, its first word that is no `NAME=value`
 // assignment (undefined when `gh` itself is that word) and the `GH_REPO` those assignments give it.
 function commandBefore(before) {
-  const words = before.split(/[|&()`]/).pop().split(/\s+/).filter(Boolean);
+  const words = closedGroupsAsWords(before).split(/[|&()`]/).pop().split(/\s+/).filter(Boolean);
   let ghRepo = null;
   let first = 0;
   for (; first < words.length && /^[A-Za-z_]\w*=/.test(words[first]); first++) {

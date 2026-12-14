@@ -4533,6 +4533,20 @@ describe('guard-other-modes-crash AC-1 shell destinations', () => {
     assert.deepEqual(bashWrites("cat > a.md <<'EOF'\nbody \\\nEOF\ncp c src/d.js", '/r'), ['/r/a.md', '/r/src/d.js']);
   });
 
+  test('guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution or an expansion ends no word', () => {
+    for (const command of [
+      'cp $(ls | head -1) src/a.ts',
+      'cp $(a 2>&1 & b) src/a.ts',
+      'cp `ls | head -1` src/a.ts',
+      'cp <(ls | head -1) src/a.ts',
+      'cp >(cat | wc) src/a.ts',
+      'cp $(cat <(ls | head)) src/a.ts',
+      'mv $((1|2)) src/a.ts',
+      'cp ${x:-a|b} src/a.ts',
+    ]) assert.deepEqual(bashWrites(command, '/r'), ['/r/src/a.ts'], command);
+    assert.deepEqual(bashWrites('cp $(ls | head -1) /x/body.md | cat', '/r'), ['/x/body.md'], 'a | after the group still ends the words');
+  });
+
   test('guard-other-modes-crash AC-1 hook: each command into an outside file passes and into src/a.ts is refused', () => {
     const { other } = siblingWorld();
     const out = tmpFolder('devkit-out-');

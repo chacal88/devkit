@@ -816,6 +816,34 @@ describe('guard-other-modes-crash AC-4 repository forms', () => {
     refused(bash(t.gh, t.root, 'gh -R $R pr merge 7'), REASON.prView('the repository $R is not plain text'), 'a bare variable');
     assert.deepEqual(t.gh.calls(), []);
   });
+
+  const SUBSTITUTED = REASON.prView('the repository $ is not plain text');
+
+  test('guard-other-modes-crash AC-4 a substituted GH_REPO is unreadable and asks no gh', () => {
+    const t = opened();
+    for (const command of [
+      'GH_REPO=$(cmd) gh pr merge 7 --auto',
+      'GH_REPO=`cmd` gh pr merge 7 --auto',
+      'GH_REPO=`git config x` gh pr merge 7 --auto',
+    ]) refused(bash(t.gh, t.root, command), SUBSTITUTED, command);
+    assert.deepEqual(t.gh.calls(), []);
+    const other = 'X=$(cmd) GH_REPO=acme/widgets gh pr merge 7 --auto';
+    refused(bash(t.gh, t.root, other), REASON.unassigned(sha(t.root)), other);
+    assert.deepEqual(t.gh.calls(), [['pr', 'view', '7', '--repo', 'acme/widgets', '--json', FIELDS]]);
+  });
+
+  test('guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh', () => {
+    const t = opened();
+    for (const command of [
+      'gh -R $(cmd) pr merge 7 --auto',
+      'gh pr -R $(cmd) merge 7 --auto',
+      'gh -R `git config x` pr merge 7 --auto',
+      'gh pr -R `git config x` merge 7 --auto',
+      'gh -R $(pick -R a/b) pr merge 7 --auto',
+    ]) refused(bash(t.gh, t.root, command), SUBSTITUTED, command);
+    passes(bash(t.gh, t.root, 'gh -R $(cmd) pr view 7'), 'no merge');
+    assert.deepEqual(t.gh.calls(), []);
+  });
 });
 
 // Invariant: only a merge the shell would run is judged. Layer: `prMergeCall` and `prMergeCalls` of guard.mjs. Suite: guard-pr-merge.
