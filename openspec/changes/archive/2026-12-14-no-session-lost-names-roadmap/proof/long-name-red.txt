@@ -1,0 +1,28 @@
+Task 3.1 red run, preload of H-13 (64-character hostname), exit 1; T23, T35, T37 and T38 pass at this state
+✖ followups AC-14 next: every action of change-loop next carries the icon of its stage and its session title
+✖ session-titles T34 AC-2 reply: each end a session declares carries the title of a person's wait, and a change with no folder none
+✖ session-titles T13 AC-2 next: a boarded change's title is 🚂, its machine, delivery #<n> and its id
+✖ session-titles T30 AC-2 next: a change on an open train, or waiting for one, is 🚂 with its own pull request number
+✖ sessions T-3 run: two pending items give two start-session actions with exactly D-3's fields, distinct markers and no task
+✖ sessions T-3 run: the name keeps an id of 30 characters to 19, the title to 59, and any character outside a-z, 0-9 and the dash becomes a dash
+✖ session-titles T16 AC-1 AC-5 run: each start input is titled with the waiting mark, this machine and the request word, its keys unchanged
+✖ session-titles T17 AC-7 started: the start title is recorded for a started session and nothing for a refused one
+✖ session-titles T18 AC-6 AC-7 helper-next: only the item's own session, known by its live claim and its order, is given the title, once
+✖ session-titles T19 AC-7 conduct: each idle item whose title moved is renamed, recorded before it is printed, once
+✖ session-titles T20 AC-6 AC-7 conduct: an item with no record, a lost or another session, a live claim or a hold of its own drive is not renamed
+✖ session-titles T21 AC-7 conduct: the turn that ends the run also gives its renames
+✔ session-titles T23 AC-2 AC-8 sessionDecide: a held action keeps its title with the waiting mark, the state its own; the merge-base action keeps its title
+✖ session-titles T27 AC-2 AC-6 helper-next: the end at the plan approval gives the item's own session the title of a person's wait
+✖ session-titles T28 AC-2 AC-6 helper-next: a change held for the load gives the item's own session the waiting title
+✖ session-titles T29 AC-7 conduct: an ordered item with no hold and no live claim is not renamed
+✖ session-titles T33 AC-3 AC-7 conduct: the rename of an archived item keeps the task key, and an item with no task gets none
+✔ session-titles T35 AC-2 AC-6 commands that end an item's drive: each gives the session with an order the title of the state it records
+✖ session-titles T36 AC-2 AC-6 change-loop reply: an item's end is recorded and printed once, another change prints it and records nothing
+✔ session-titles T37 AC-2 AC-6 helper-next: a drive the run already stops gives the item's own session the waiting title, and no other
+✔ session-titles T38 AC-2 AC-6 helperNext: a run that becomes stopping during the call gives the item's own session the waiting title, and no other
+✖ change-state AC-7 next: every action carries its state and its sessionTitle is the session's own title
+✖ session-titles T10 AC-1 next: the session's title beside the state's title, which keeps its form
+✖ session-titles T11 AC-1 next: the stage word is in the call's language
+✖ session-titles T12 AC-5 next: the machine is the one the claim names, else this one
+✖ session-titles T14 AC-3 next: a change opened from a task shows its key and the id less the prefix
+suite: 5 files, 26 tests, 4 pass, 22 fail, 18.1s, concurrency 3

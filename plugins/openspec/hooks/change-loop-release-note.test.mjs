@@ -59,14 +59,14 @@ test('release-note AC-12 accept: accept-decisions refuses a note changed after t
   });
   put(root, { 'openspec/changes/feat/approval.md': `# Plan approval: feat\n\n- Status: APPROVED\n- Readiness: ${approvalState(dir, { release: false }).readiness}\n- Release note: ${noteHash(root)}\n- Date: 2026-11-24\n- Owner's words: "go"\n` });
   put(root, { 'openspec/changes/feat/release.md': REVISED_NOTE });
-  const r = main(['accept-decisions', 'feat', '--lang', 'en'], { cwd: root, env: cleanEnv });
+  const r = main(['accept-decisions', 'feat', '--approved-by', 'owner', '--lang', 'en'], { cwd: root, env: cleanEnv });
   assert.equal(r.code, 3, r.stdout);
   const out = JSON.parse(r.stdout);
   assert.equal(out.error, 'release note changed after approval');
   assert.equal(out.reply, render('en', 'blocked', { id: 'feat', why: 'cannot-accept', error: out.error }));
   assert.match(readFileSync(join(root, 'docs', 'adr', 'feat.md'), 'utf8'), /- Status: proposed\n/, 'the refusal changes no record');
   put(root, { 'openspec/changes/feat/release.md': NOTE_OK });
-  const again = main(['accept-decisions', 'feat', '--lang', 'en'], { cwd: root, env: cleanEnv });
+  const again = main(['accept-decisions', 'feat', '--approved-by', 'owner', '--lang', 'en'], { cwd: root, env: cleanEnv });
   assert.equal(again.code, 0, again.stdout);
   assert.deepEqual(JSON.parse(again.stdout).accepted, ['docs/adr/feat.md'], 'the note the owner approved: accepted');
 });
@@ -419,7 +419,7 @@ test('fresh-base-check 11: the docs and the skills state the rule of the fetch',
     'each poll fetches the base first, as `next` does, and a failed fetch alone is no new decision;',
     'and never fetches: the loops of `/devkit change` and `/devkit roadmap` fetch the base before they ask it, and a run by hand needs `git fetch origin --prune --quiet` first',
     'and `deliver-check` never fetches (the loop of `/devkit change` fetches `origin/<base>` before it asks, but the archive state is still read from GitHub)',
-    '`tick`, `helper-next` and `next` fetch the base once per call before they decide a change in delivery, as the change loop\'s `next` does; `status`, `status --json`, `draft` and the locks never fetch.', // helper-conductor D-16 (class E): the conductor\'s verbs replace `run` and `wait` in the sentence
+    '`helper-next` and `next` fetch the base once per call before they decide a change in delivery, as the change loop\'s `next` does; `status`, `status --json`, `draft` and the locks never fetch.', // helper-conductor D-16 (class E): the conductor\'s verbs replace `run` and `wait` in the sentence
   ];
   for (const text of texts) assert.ok(flow.includes(text), `docs/openspec-flow.md: ${text.slice(0, 60)}`);
   assert.doesNotMatch(flow, /never fetches \(run/);

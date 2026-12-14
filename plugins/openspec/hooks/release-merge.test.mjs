@@ -1124,6 +1124,38 @@ test('train-citation-scan-added-lines AC-6 step and join: a git diff of the scan
   assert.equal(git(root, 'status', '--porcelain'), '');
 });
 
+// ---- citation-scan-oversized-file: a changed file the scan cannot read
+
+// One byte over the read buffer of `repoReader` in deliver-check.mjs, so `git show` cannot read a file that holds this many.
+const OVER_BUFFER = 64 * 1024 * 1024 + 1;
+const UNREADABLE_BIG = 'cannot read the ADR citations: git show cannot read docs/big.md at the head';
+// The noted branch adds docs/big.md, which cites `other` and is over the read buffer.
+const bigRepo = () => notedRepo({ adr: false, files: { 'docs/big.md': `Keep.\nAmends ADR [other].\n${'x'.repeat(OVER_BUFFER)}` } });
+
+// Invariant: a file the scan cannot read refuses the step, which commits nothing; layer: release-merge.mjs --assign; suite: this file.
+test('citation-scan-oversized-file AC-2 assign: a changed file over the read buffer refuses --assign, which commits nothing', () => {
+  const { root } = bigRepo();
+  const oldHead = sha(root);
+  const r = assign(root);
+  assert.equal(r.code, 2, r.stderr + r.stdout);
+  assert.equal(r.out.error, UNREADABLE_BIG);
+  asItWas(root, oldHead);
+});
+
+// Invariant: a file the scan cannot read refuses the train's join, which commits nothing; layer: numberRelease (the core of --merge);
+// suite: this file.
+test('citation-scan-oversized-file AC-2 join: a changed file over the read buffer refuses the train\'s join, which commits nothing', () => {
+  const { root } = bigRepo();
+  const oldHead = sha(root);
+  const tip = sha(root, 'origin/main');
+  git(root, 'checkout', '-q', '--detach', tip);
+  const joined = R.numberRelease(root, { side: oldHead, target: tip, id: 'feat', file: D.releaseTagOf(root), merging: true, label: 'the train' });
+  assert.equal(joined.code, 2, JSON.stringify(joined.out));
+  assert.equal(joined.out.error, UNREADABLE_BIG);
+  assert.equal(sha(root), tip);
+  assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
 // Review round 1 (D-19; D-20, "The `Amended by` line"): the first record's header names the second record of the same change in both
 // citation forms; the bare `(feat-store.md)` stands in a file of an ADR folder, so it is rewritten with the record's number.
 test('release-note AC-5 assign: the first record\'s Amended by header line naming the second record of the same change takes the second\'s number in both tokens', () => {

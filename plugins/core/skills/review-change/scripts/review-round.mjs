@@ -11,7 +11,7 @@ export const SCRIPT_FILE = join(here, 'review-round.workflow.js');
 
 const NAMES = [
   'VERIFIERS', 'verifyJobs', 'groupVotes', 'writeMismatch', 'STAGE1_SCHEMA', 'VOTE_SCHEMA', 'WRITE_SCHEMA', 'validateArgs', 'validateStage1', 'needsVerification', 'isRefutation',
-  'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine', 'writeJobs', 'ownerLine', 'verdictFileOf',
+  'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine', 'writeJobs', 'ownerLine', 'verdictFileOf', 'withReviewSection',
 ];
 const BEGIN = /^\/\/ ---- rules: begin.*$/m;
 const END = /^\/\/ ---- rules: end.*$/m;
@@ -35,12 +35,14 @@ export function loadRules(file = SCRIPT_FILE) {
 
 export const {
   VERIFIERS, verifyJobs, groupVotes, writeMismatch, STAGE1_SCHEMA, VOTE_SCHEMA, WRITE_SCHEMA, validateArgs, validateStage1, needsVerification, isRefutation,
-  decide, oneLine, findingLine, outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, routeLine, consolidate, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine, writeJobs, ownerLine, verdictFileOf,
+  decide, oneLine, findingLine, outcomeOf, consensusOf, reviewerPrompt, verifierPrompt, writerPrompt, routeLine, consolidate, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine, writeJobs, ownerLine, verdictFileOf, withReviewSection,
 } = loadRules();
 
 // ---- the CLI --------------------------------------------------------------
-// node review-round.mjs <stage1|verify|outcomes|consolidate|check-file|tree> --input <json file>
+// node review-round.mjs <stage1|verify|outcomes|consolidate|review-md|check-file|tree> --input <json file>
 // JSON on stdout; exit 0 ok, 2 check-file mismatch, 3 usage or input error.
+// review-md: { file, args, consensus, text } -> { file, header }: writes the round's section and the stage header on line 1 of `file`
+// (review.md, created when missing); nothing is written on an error.
 // tree: { root } -> { head, dirty }, the worktree's head sha and the uncommitted paths that mark a verdict's
 // Commit: line (args.head and args.dirty of a round).
 // stage1: { args, answerDir? } -> each job gains answerFile (<answerDir>/<reviewer>.json), the answer-file line in its prompt
@@ -61,7 +63,7 @@ export const {
 // Every subcommand passes `args` through the rules' validateArgs unchanged: an optional `args.limit` (the loop's round limit,
 // 2 when absent) reaches the prompts and the consolidated text as it does on the workflow path.
 
-const SUBCOMMANDS = ['stage1', 'verify', 'outcomes', 'consolidate', 'check-file', 'tree', 'owner', 'inputs'];
+const SUBCOMMANDS = ['stage1', 'verify', 'outcomes', 'consolidate', 'review-md', 'check-file', 'tree', 'owner', 'inputs'];
 const VERIFIER = 'devkit-core:finding-verifier';
 
 const usage = (what) => new Error(`review usage: ${what}`);
@@ -233,6 +235,13 @@ function consolidateCommand({ args, outcomes, failed, notes }) {
   return consolidate({ args: a, outcomes, failed: failed || [], notes: notes || [] });
 }
 
+function reviewMdCommand({ file, args, consensus, text }) {
+  if (typeof file !== 'string' || !file) throw invalid('file must be a path');
+  const next = withReviewSection(existsSync(file) ? readFileSync(file, 'utf8') : '', { args, consensus, text });
+  writeFileSync(file, next);
+  return { file, header: next.split('\n', 1)[0] };
+}
+
 // Line 1, line 2 and every blocking or important line of the outcome, as the writer was asked to write them.
 function checkFileCommand({ file, outcome }) {
   if (typeof file !== 'string' || !file) throw invalid('file must be a path');
@@ -320,7 +329,7 @@ export function recordedOwner({ changeDir, scope, round }) {
 
 const COMMANDS = {
   stage1: stage1Command, verify: verifyCommand, outcomes: outcomesCommand,
-  consolidate: consolidateCommand, 'check-file': checkFileCommand, tree: treeCommand, owner: recordedOwner, inputs: inputsCommand,
+  consolidate: consolidateCommand, 'review-md': reviewMdCommand, 'check-file': checkFileCommand, tree: treeCommand, owner: recordedOwner, inputs: inputsCommand,
 };
 
 function readInput(file) {

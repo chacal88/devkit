@@ -297,3 +297,30 @@ test('board-run-index-nits AC-3 N10 crossProblems names the first of two malform
   assert.deepEqual(nitItemOf(line).afterMalformed, ['Alpha/x', 'Beta/y']);
   assert.deepEqual(GUARD.crossProblems(listing({ alpha: ROUND_ONE(line) })).get('alpha').get('a1'), { why: 'after-malformed', params: { after: 'Alpha/x' } });
 });
+
+// ---------------------------------------------------------------- the run index's small lines (no-session-lost-names-roadmap)
+
+// Invariant (AC-8): a collection that asks for no state facts reads each run file one time fewer than one that does. Layer: roadmap-loop.mjs#collectRoadmap. Suite: roadmap-named-readers.
+test('lost-names AC-8 collectRoadmap with neither stages nor outside reads each run file one time fewer than with stages', () => {
+  assert.deepEqual(collected(three, {}).reads, [0, 1]);
+  assert.deepEqual(collected(three, { stages: true }).reads, [1, 2]);
+});
+
+// Invariant (AC-8): with an index, a run file the index lacks is not read and gives the facts of an empty run. Layer: change-loop.mjs#stateFactsOf. Suite: roadmap-named-readers.
+test('lost-names AC-8 stateFactsOf with an index reads no named run file the index lacks and gives an empty run\'s facts', () => {
+  const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a1', '[ ] a2', '[ ] a3') }, { roadmap: ROUND_ONE('[ ] d1') });
+  writeRunAt(RUN.runFilePath(root), {});
+  const alphaFile = RUN.runFilePath(root, 'alpha');
+  const index = RUN.runIndexOf(root);
+  assert.equal(index.some((e) => e.file === alphaFile), false, 'the index has no alpha entry');
+  const ids = ['a1', 'a2', 'a3'];
+  const roadmapIds = new Set([...ids, 'd1']);
+  const factsOfIds = (opts) => {
+    let facts;
+    const counts = countReads([alphaFile], () => { facts = ids.map((id) => CHANGE.stateFactsOf(root, id, { roadmapIds, ...opts })); });
+    return { facts, reads: counts[alphaFile] };
+  };
+  const empty = ids.map((id) => CHANGE.runFactsOf(RUN.emptyRun(), id, { onRoadmap: true }));
+  assert.deepEqual(factsOfIds({ index }), { facts: empty, reads: 0 });
+  assert.deepEqual(factsOfIds({}), { facts: empty, reads: 3 });
+});

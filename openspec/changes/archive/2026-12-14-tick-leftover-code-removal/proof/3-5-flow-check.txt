@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/flow-check.test.mjs
+ℹ tests 235
+ℹ pass 235
+ℹ fail 0
+ℹ duration_ms 78627.748125
+suite: 1 files, 235 tests, 235 pass, 0 fail, 78.7s, concurrency 3

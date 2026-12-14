@@ -1,0 +1,16 @@
+Task 1.5 green run (command of 1.2), exit 0; load 8.05
+✔ sessions T-24 lost: marks the session lost, keeps the order and the wake, prints the lost line; a typed run starts a new session that conduct wakes
+✔ sessions T-24 lost: an unknown id, an item with no session and an item already lost write nothing and print lost null
+✔ sessions T-24 lost: a --change that is no change id is a usage error and writes nothing
+✔ sessions T-26 the nine keys: en exactly as D-13, pt-BR present and different, rendered with their own parameters
+✔ lost-names AC-1 lost: an item of the named roadmap alpha names /devkit roadmap alpha, in en and pt-BR
+✔ lost-names AC-1 lost: an item of the default roadmap names /devkit roadmap, byte for byte, in en and pt-BR
+✔ lost-names AC-2 lost: an item kept by a round run names its round, on the default and on a named roadmap
+✔ lost-names AC-2 run: a round run records its round on each item of its queue, started and kept
+✔ lost-names AC-2 readRun: an item keeps a round that is a round label and drops any other, the item kept
+✔ lost-names AC-3 board: after a round run an item with no session names the command with its round, on the default roadmap's row and on a named roadmap's row
+✔ lost-names AC-4 run: a typed run with no round removes the round of each item it keeps, and a stop leaves it
+✔ lost-names AC-4 lost and board: a run typed after a round run, a run file with no round and a change that is no item name no round
+✔ lost-names AC-5 board: a ready item with a live session of a stopping items run reads that the run is stopping, and the other rows keep their words
+✔ lost-names AC-5 texts: running.item-stopping renders its text in en and pt-BR, and the two differ
+suite: 1 files, 14 tests, 14 pass, 0 fail, 156.1s, concurrency 3

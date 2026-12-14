@@ -1,0 +1,16 @@
+Red run of task 1.3, on the code of plan base 9e941496 (tests written, no product edit).
+Command: node scripts/test-suite.mjs <the five test files of task 1.3> (TMPDIR=/var/tmp/co, --concurrency=3)
+
+✖ citation-scan-oversized-file AC-1 row N4: a changed head file over the read buffer blocks the delivery naming it
+✖ citation-scan-oversized-file AC-1 state: a changed head file over the read buffer makes the release state an error naming it
+✖ citation-scan-oversized-file AC-2 assign: a changed file over the read buffer refuses --assign, which commits nothing
+✖ citation-scan-oversized-file AC-2 join: a changed file over the read buffer refuses the train's join, which commits nothing
+✖ citation-scan-oversized-file AC-3 state: a binary head file over the read buffer makes the release state an error naming it
+✖ citation-scan-oversized-file AC-5 contentTouched: a merge that changes the branch's lines is touched whatever diff.external, a textconv driver or color.diff say
+✖ citation-scan-oversized-file AC-5 contentTouched: with diff.interHunkContext set, a merge between two of the branch's hunks is not touched
+✖ citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the ADR line is refused
+✖ citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the bracket line is refused while its ADR has not landed, and numbered once it has
+✖ citation-scan-oversized-file AC-7 citation: with diff.interHunkContext set, two added lines of different hunks are no wrapped citation
+
+suite: 5 files, 441 tests, 431 pass, 10 fail, 180.9s, concurrency 3
+exit: non-zero (10 failed tests)

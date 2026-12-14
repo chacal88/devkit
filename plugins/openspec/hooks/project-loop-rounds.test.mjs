@@ -224,16 +224,22 @@ test('project-loop archive: it is refused while a stage is unsettled and leaves 
   assert.deepEqual(readdirSync(join(wt, 'openspec/changes/archive')).filter((n) => n !== '.gitkeep'), []);
 });
 
-// Invariant: the slice archive refuses, before `openspec archive`, a slice whose stage check cannot read its stages (previous script, lost marker), with the checker's reason, and leaves the folder active. Layer: project-loop.mjs#archiveCommand. Suite: project-loop-rounds.
-// A slice with its review recorded whose business.md then lost its header; `pinned: false` also drops the pin `open` writes. Returns its worktree.
-function unreadableSlice(t, { pinned = true } = {}) {
+// Invariant: a slice whose stage check cannot read its stages (lost marker, read as previous script) gets, from `status`, `next`, `wait` and `archive`, the one reason that names the file to restore and `/devkit project`, in both languages, and a readable slice and a change keep what they had. Layer: project-loop.mjs#unreadableOf through `PL.main` and `PL.runCommand`. Suite: project-loop-rounds.
+const LOST = 'openspec/changes/billing/business.md';
+
+// A slice with its review recorded whose business.md then lost its header; `pinned: false` also drops the pin `open` writes, `machine: false` the machine line. Returns its worktree.
+function unreadableSlice(t, { pinned = true, machine = true } = {}) {
   const wt = readySlice(t);
   verdictFor(wt, 'billing', headOf2(wt));
   assert.equal(lp(wt, ['record-review', 'billing']).code, 0);
   const config = 'openspec/changes/billing/.openspec.yaml';
   const yaml = readFileSync(join(wt, config), 'utf8');
   assert.match(yaml, /^x-devkit-flow: 1$/m);
-  put(wt, { 'openspec/changes/billing/business.md': '# business\n', ...(pinned ? {} : { [config]: yaml.replace(/^x-devkit-flow:.*\n?/m, '') }) });
+  assert.match(yaml, /^x-devkit-machine: /m);
+  let edited = yaml;
+  if (!pinned) edited = edited.replace(/^x-devkit-flow:.*\n?/m, '');
+  if (!machine) edited = edited.replace(/^x-devkit-machine:.*\n?/m, '');
+  put(wt, { [LOST]: '# business\n', ...(edited === yaml ? {} : { [config]: edited }) });
   commitAll(wt, 'the slice the check cannot read');
   return wt;
 }
@@ -250,12 +256,126 @@ function refusedWith(wt, why) {
 
 test('null-stages AC-2 archive: a slice whose first stage file lost its marker is refused archive-refused with the checker\'s reason and stays active', () => {
   const t = loopProject();
-  refusedWith(unreadableSlice(t), { why: 'marker-missing', file: 'openspec/changes/billing/business.md' });
+  refusedWith(unreadableSlice(t), { why: 'slice-marker-missing', file: 'openspec/changes/billing/business.md' });
 });
 
 test('null-stages AC-2 archive: a slice begun under the previous script is refused archive-refused with the checker\'s reason and stays active', () => {
   const t = loopProject();
-  refusedWith(unreadableSlice(t, { pinned: false }), { why: 'previous-script' });
+  refusedWith(unreadableSlice(t, { pinned: false }), { why: 'slice-marker-missing', file: 'openspec/changes/billing/business.md' });
+});
+
+// `status` of an unreadable slice in both languages: the title, the machine line when the metadata names one, and the line naming the file.
+function statusNamesTheFile(wt, { machine = true } = {}) {
+  for (const lang of ['en', 'pt-BR']) {
+    const r = lp(wt, ['status', 'billing'], { lang });
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    assert.deepEqual(r.stdout.trimEnd().split('\n'), [
+      CL.render(lang, 'slice-title', { id: 'billing' }),
+      ...(machine ? [CL.render(lang, 'slice-machine', { machine: CL.thisMachine() })] : []),
+      CL.render(lang, 'slice-unreadable', { id: 'billing', file: LOST }),
+    ]);
+  }
+}
+
+test('slice-unreadable AC-1 status of a slice whose first stage file lost its marker prints the title, the machine line and the line that names the file, and no stage line', () => {
+  const t = loopProject();
+  statusNamesTheFile(unreadableSlice(t));
+});
+
+test('slice-unreadable AC-1 status of a slice read as begun under the previous script prints the same three lines', () => {
+  const t = loopProject();
+  statusNamesTheFile(unreadableSlice(t, { pinned: false }));
+});
+
+test('slice-unreadable AC-1 status of an unreadable slice whose metadata names no machine prints the title and the file\'s line only', () => {
+  const t = loopProject();
+  statusNamesTheFile(unreadableSlice(t, { machine: false }), { machine: false });
+});
+
+// `next` of an unreadable slice in both languages: the blocked end with exit 2 and the reply that names the file and /devkit project.
+function nextEndsBlocked(wt) {
+  for (const lang of ['en', 'pt-BR']) {
+    const r = lp(wt, ['next', '--slice', 'billing'], { lang });
+    assert.equal(r.code, 2, r.stdout + r.stderr);
+    const b = body(r);
+    assert.deepEqual([b.kind, b.end.state, b.end.why, b.stage], ['end', 'blocked', 'slice-marker-missing', 'business']);
+    assert.equal(b.reply, CL.render(lang, 'blocked', { id: 'billing', why: 'slice-marker-missing', file: LOST }));
+    assert.ok(b.reply.includes(LOST), b.reply);
+    assert.ok(b.reply.includes('/devkit project billing'), b.reply);
+    assert.ok(!b.reply.includes('/ship-change'), b.reply);
+  }
+}
+
+test('slice-unreadable AC-2 AC-3 next of a slice whose first stage file lost its marker ends blocked with exit 2 and the reply that names the file and /devkit project, in both languages', () => {
+  const t = loopProject();
+  nextEndsBlocked(unreadableSlice(t));
+});
+
+test('slice-unreadable AC-2 AC-3 next of a slice read as begun under the previous script ends the same way, naming the same file, in both languages', () => {
+  const t = loopProject();
+  nextEndsBlocked(unreadableSlice(t, { pinned: false }));
+});
+
+test('slice-unreadable AC-2 wait --slice returns the blocked end of either unreadable slice at once', async () => {
+  for (const pinned of [true, false]) {
+    const t = loopProject();
+    const wt = unreadableSlice(t, { pinned });
+    const r = await PL.runCommand(['wait', '--slice', 'billing', '--lang', 'en', '--interval', '5'],
+      { cwd: wt, env: ENV, gh: OFFLINE, sleep: async () => { throw new Error('no wait'); } });
+    assert.equal(r.code, 2, `pinned ${pinned}: ${r.stdout}${r.stderr}`);
+    assert.equal(body(r).end.why, 'slice-marker-missing', `pinned ${pinned}`);
+    assert.equal(body(r).reply, CL.render('en', 'blocked', { id: 'billing', why: 'slice-marker-missing', file: LOST }), `pinned ${pinned}`);
+  }
+});
+
+test('slice-unreadable AC-3 the two slice texts name the file, the line to restore and /devkit project, and neither /ship-change nor git, in both languages', () => {
+  assert.equal(CL.MESSAGES.en['slice-unreadable'],
+    'The stages cannot be read: the first line of {file}, its devkit-stage comment, is missing. Restore that line from the last commit of that file that has it, then type /devkit project {id}.');
+  assert.equal(CL.MESSAGES.en['blocked-why.slice-marker-missing'],
+    'the first line of {file}, its devkit-stage comment, is missing: restore that line from the last commit of that file that has it, then type /devkit project {id}');
+  for (const key of ['slice-unreadable', 'blocked-why.slice-marker-missing']) {
+    for (const lang of ['en', 'pt-BR']) {
+      const text = CL.render(lang, key, { id: 'billing', file: LOST });
+      for (const part of [LOST, 'devkit-stage', '/devkit project billing']) assert.ok(text.includes(part), `${lang} ${key} lacks ${part}: ${text}`);
+      assert.ok(!text.includes('/ship-change'), `${lang} ${key}: ${text}`);
+      assert.ok(!/\bgit\b/.test(text), `${lang} ${key}: ${text}`);
+    }
+    assert.notEqual(CL.MESSAGES['pt-BR'][key], CL.MESSAGES.en[key], key);
+  }
+});
+
+test('slice-unreadable AC-4 a change keeps its two texts: the previous script and the lost marker still say /ship-change, in both languages', () => {
+  const kept = {
+    en: [
+      'it began under the previous script; finish it with /ship-change {id}',
+      'the first line of {file}, its devkit-stage comment, is missing: restore it from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change {id}',
+    ],
+    'pt-BR': [
+      'ela começou no roteiro anterior; termine-a com /ship-change {id}',
+      'falta a primeira linha de {file}, o comentário devkit-stage: restaure-a a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change {id}',
+    ],
+  };
+  for (const [lang, [previous, lost]] of Object.entries(kept)) {
+    assert.equal(CL.MESSAGES[lang]['blocked-why.previous-script'], previous, lang);
+    assert.equal(CL.MESSAGES[lang]['blocked-why.marker-missing'], lost, lang);
+  }
+});
+
+test('slice-unreadable AC-5 a readable slice: status lists the five stages, next gives the archive step and archive archives the folder', () => {
+  const t = loopProject();
+  const wt = readySlice(t);
+  verdictFor(wt, 'billing', headOf2(wt));
+  assert.equal(lp(wt, ['record-review', 'billing']).code, 0);
+  const status = lp(wt, ['status', 'billing']);
+  assert.equal(status.code, 0, status.stdout + status.stderr);
+  assert.deepEqual(status.stdout.trimEnd().split('\n'), ['Slice billing', `Machine: ${CL.thisMachine()}`, 'Business: passed', 'Domain model: passed',
+    'Architecture: passed', 'Implementation plan: passed', 'Roadmap: passed', 'next: the pull request']);
+  const next = lp(wt, ['next', '--slice', 'billing']);
+  assert.equal(next.code, 0, next.stdout + next.stderr);
+  assert.deepEqual([body(next).kind, body(next).step, body(next).stage], ['session', 'archive', 'delivery']);
+  const archived = lp(wt, ['archive', 'billing']);
+  assert.equal(archived.code, 0, archived.stdout + archived.stderr);
+  assert.equal(body(archived).result, 'archived');
 });
 
 test('project-loop archive: with every stage settled it archives the folder on the branch', () => {
@@ -379,7 +499,8 @@ const NEW_KEYS = ['project-opened', 'project-resumed', 'project-choose', 'projec
   'project-delivered-no-rounds', 'where.slice-pr', 'where.slice-archived', 'project-not-found', 'rounds-missing', 'rounds-ok', 'rounds-already', 'archived-slice',
   'verdict-unusable', 'project-unreadable', 'slice-title', 'slice-passed', 'slice-na', 'slice-ready', 'slice-blocked', 'slice-next-review', 'slice-next-pr', 'slice-pr',
   'slice-delivered', 'state.github', 'state.owner', 'state.blocked', 'verdict-unusable', 'blocked-why.checks-failing', 'blocked-why.merge-setup-missing',
-  'blocked-why.branch-conflict', 'blocked-why.archive-refused', 'blocked-why.undeclared-stage'];
+  'blocked-why.branch-conflict', 'blocked-why.archive-refused', 'blocked-why.undeclared-stage',
+  'slice-unreadable', 'blocked-why.slice-marker-missing'];
 
 test('project-loop start: every new message key renders in both languages with no internal term', () => {
   const projectFlow = flowOf(PLUGIN_SCHEMAS);

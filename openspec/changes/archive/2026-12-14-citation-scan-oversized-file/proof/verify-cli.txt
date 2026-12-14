@@ -1,0 +1,8 @@
+Real run of the two commands at verification, at commit 38095752 (not a test run).
+Setup: a scratch repository per command, built by the noteRepo fixture without an ADR, whose branch adds docs/big.md:
+a citation line of another change's unlanded ADR followed by 64 MiB + 1 of filler. Real git.
+Commands: release-merge.mjs --assign --base main --json on the branch, and release-merge.mjs --merge <change head>
+--json on a detached origin/main.
+
+--assign --base main: exit 2; error "cannot read the ADR citations: git show cannot read docs/big.md at the head"; head unchanged true; status lines 0
+--merge <change head> on a detached origin/main: exit 2; error "cannot read the ADR citations: git show cannot read docs/big.md at the head"; head unchanged true; status lines 0

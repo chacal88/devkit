@@ -14,6 +14,7 @@ import {
   STAGE1_SCHEMA, VOTE_SCHEMA, WRITE_SCHEMA, writeJobs, isHeaderLine, withoutHeaderLines, withoutSummary, summaryLine,
 } from './review-round.mjs';
 import { fakeGitFile, spawnNodeSync } from '../../../../../scripts/git-fake.mjs';
+import { parseStageHeader } from '../../../../openspec/hooks/guard.mjs';
 
 fakeGitFile();
 
@@ -39,7 +40,7 @@ const keep = () => ({ refuted: false, evidence: '' });
 
 test('review round: the rules section loads and exports every name', () => {
   const rules = loadRules();
-  for (const name of ['STAGE1_SCHEMA', 'VOTE_SCHEMA', 'WRITE_SCHEMA', 'validateArgs', 'validateStage1', 'needsVerification', 'isRefutation', 'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'writeJobs', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine']) {
+  for (const name of ['STAGE1_SCHEMA', 'VOTE_SCHEMA', 'WRITE_SCHEMA', 'validateArgs', 'validateStage1', 'needsVerification', 'isRefutation', 'decide', 'oneLine', 'findingLine', 'outcomeOf', 'consensusOf', 'reviewerPrompt', 'verifierPrompt', 'writerPrompt', 'routeLine', 'consolidate', 'writeJobs', 'isHeaderLine', 'withoutHeaderLines', 'withoutSummary', 'summaryLine', 'withReviewSection']) {
     assert.ok(rules[name] !== undefined, name);
   }
   assert.ok(STAGE1_SCHEMA.required.includes('findings'));
@@ -2044,23 +2045,22 @@ test('review-owner-rounds with review-writer-text: a round 3 quotes the owner an
   assert.ok(!prompt.includes('F1 is open'));
 });
 
-// ---- helper-conductor: the review round in a tick's session (D-7, D-9) ----
-// Invariant: the Workflow path also runs on the scheduled prompt of a conducted /devkit roadmap run, in that run's tick session
-// (probe 2 ran the Workflow there), and the skill still uses the Workflow tool for nothing but this round. Layer: the review-change
-// skill's text. Suite: review-round.
-// Invariant: the `workflow` path also runs on the scheduled prompt of a conducted `/devkit roadmap` run in its tick session, besides the owner's typed message,
-// and the Never list keeps the Workflow tool for this round only and the `workflow` path off untyped turns except that tick session. Layer: the
-// review-change skill's text (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
-test('review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only', () => {
+// ---- which turns run the Workflow path ----
+// Invariant: the `workflow` path runs only on a turn the owner typed (a scheduled prompt is not one, and no roadmap session is an exception), and the Never list keeps
+// the Workflow tool for this round only and the `workflow` path off every untyped turn. Layer: the review-change skill's text
+// (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
+test('review-round conductor text: Which path runs counts no scheduled prompt, and Never keeps the Workflow tool for this round only', () => {
   const s = readRoot('plugins/core/skills/review-change/SKILL.md');
   const para = s.split('\n').find((l) => l.startsWith('**Which path runs.**'));
   assert.ok(para);
-  for (const m of ['`/devkit roadmap`', 'scheduled prompt', 'conducted', 'tick session', 'typed']) assert.ok(para.includes(m), m);
-  assert.match(para, /`devkit-roadmap-tick: <root>`/);
+  for (const m of ['scheduled prompt', 'typed']) assert.ok(para.includes(m), m);
+  assert.doesNotMatch(para, /devkit-roadmap-tick|tick session|conducted/);
   const never = s.slice(s.indexOf('\n## Never'));
   const rules = never.split('\n').filter((l) => l.startsWith('- '));
   assert.equal(rules.filter((l) => l.includes('Workflow tool') && l.includes('this round')).length, 1, 'one rule keeps the Workflow tool for this round');
-  assert.equal(rules.filter((l) => ['`workflow` path', 'except', 'tick session', 'conducted'].every((m) => l.includes(m))).length, 1, 'one rule keeps the workflow path off untyped turns');
+  const untyped = rules.filter((l) => l.includes('`workflow` path') && l.includes('owner did not type'));
+  assert.equal(untyped.length, 1, 'one rule keeps the workflow path off untyped turns');
+  assert.doesNotMatch(untyped[0], /except|tick session|conducted/);
 });
 
 // ---- review-round-agents-path-input-helper: the agents path inputs written by the script (AC-1 to AC-7) ----
@@ -2400,4 +2400,106 @@ test('review-round-verdict-path-one-source AC-3 inputs finish writes the path th
       assert.notEqual(rules.verdictFileOf(args, reviewer), markerOf(args, reviewer), message);
     }
   }
+});
+
+// ---- review.md and its stage header ---------------------------------------
+// Invariant: one command writes the round's section and the `devkit-stage review` header the stage checker reads, on both paths of a
+// round (delivered-change-release-asked-again D-5). Layer: `review-round.mjs review-md` and the two skills' text. Suite: review-round.
+
+const stageHeader = (result, round) => `<!-- devkit-stage review result=${result} attempt=${round} commit=${SHA} -->`;
+const reviewSection = (round, body) => `# Review: demo, round ${round}\n\n${body}\n`;
+const reviewFile = (existing) => {
+  const file = join(tmpFolder('devkit-review-round-md-'), 'review.md');
+  if (existing !== undefined) writeFileSync(file, existing);
+  return file;
+};
+const writeReviewMd = (file, over = {}) => cli('review-md', { file, args: baseArgs(), consensus: 'PASS', text: reviewSection(1, 'first'), ...over });
+
+test('delivered-change-release-asked-again AC-6 review-md writes a new review.md with the stage header on line 1, passed on PASS, then the round\'s section', () => {
+  const file = reviewFile();
+  const r = writeReviewMd(file);
+  assert.equal(r.status, 0, r.stderr);
+  const header = stageHeader('passed', 1);
+  assert.deepEqual(r.json, { file, header });
+  const written = readFileSync(file, 'utf8');
+  assert.equal(written.split('\n')[0], header);
+  assert.equal(written.slice(header.length).trim(), reviewSection(1, 'first').trim());
+});
+
+test('delivered-change-release-asked-again AC-6 review-md on FAIL writes result=failed with the round as attempt and the head as commit', () => {
+  const file = reviewFile(`${stageHeader('passed', 1)}\n\n${reviewSection(1, 'first')}`);
+  const r = writeReviewMd(file, { args: baseArgs({ round: 2 }), consensus: 'FAIL', text: reviewSection(2, 'second') });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(file, 'utf8').split('\n')[0], stageHeader('failed', 2));
+});
+
+test('delivered-change-release-asked-again AC-6 review-md replaces a header on line 1, inserts one over a file with none, a malformed one or an empty file, and keeps every earlier section', () => {
+  const earlier = reviewSection(1, 'first');
+  const cases = {
+    'a header': `<!-- devkit-stage review result=failed attempt=1 commit=abcdef1 -->\n${earlier}`,
+    'no header': earlier,
+    'a malformed header': `<!-- devkit-stage review result=maybe -->\n${earlier}`,
+    'an empty file': '',
+  };
+  const header = stageHeader('passed', 2);
+  for (const [label, existing] of Object.entries(cases)) {
+    const file = reviewFile(existing);
+    const r = writeReviewMd(file, { args: baseArgs({ round: 2 }), text: reviewSection(2, 'second') });
+    assert.equal(r.status, 0, `${label}: ${r.stderr}`);
+    const written = readFileSync(file, 'utf8');
+    assert.equal(written.split('\n')[0], header, label);
+    assert.equal(written.split('<!-- devkit-stage').length - 1, 1, `${label}: one header\n${written}`);
+    assert.ok(written.includes(reviewSection(2, 'second')), `${label}: ${written}`);
+    if (existing !== '') assert.ok(written.includes(`${earlier}\n${reviewSection(2, 'second')}`), `${label}: the earlier section, one blank line, the new one\n${written}`);
+  }
+});
+
+test('delivered-change-release-asked-again AC-6 the reader: parseStageHeader reads what review-md writes from the Workflow result\'s reviewMd and from the agents path\'s consolidate text as stage review with the round\'s result, attempt and commit', () => {
+  const outcomesFor = (args, findings, votes) => [outcomeOf(args, validateStage1(cq, stage1Of(cq, findings), SHA), votes)];
+  const failing = baseArgs({ round: 2 });
+  const workflow = consolidate({ args: failing, outcomes: outcomesFor(failing, [finding()], { F1: [keep(), keep(), keep()] }), failed: [], notes: [] });
+  const workflowResult = { consensus: workflow.consensus, reviewMd: workflow.text };
+  const passing = baseArgs();
+  const agents = cli('consolidate', { args: passing, outcomes: outcomesFor(passing, [], {}), failed: [], notes: [] });
+  assert.equal(agents.status, 0, agents.stderr);
+  const cases = [
+    ['workflow', failing, workflowResult.consensus, workflowResult.reviewMd, { stage: 'review', result: 'failed', attempt: 2, commit: SHA }],
+    ['agents', passing, agents.json.consensus, agents.json.text, { stage: 'review', result: 'passed', attempt: 1, commit: SHA }],
+  ];
+  for (const [path, args, consensus, text, want] of cases) {
+    const file = reviewFile();
+    const r = writeReviewMd(file, { args, consensus, text });
+    assert.equal(r.status, 0, `${path}: ${r.stderr}`);
+    assert.deepEqual(parseStageHeader(readFileSync(file, 'utf8')), want, path);
+  }
+});
+
+test('delivered-change-release-asked-again AC-6 review-md refuses a consensus other than PASS or FAIL, a text that is not a string and invalid args, and writes nothing', () => {
+  const control = writeReviewMd(reviewFile());
+  assert.equal(control.status, 0, control.stderr);
+  const cases = [
+    ['a consensus', { consensus: 'MAYBE' }, /consensus/],
+    ['a text', { text: 7 }, /text/],
+    ['args', { args: { change: 'demo' } }, /args/],
+  ];
+  for (const [label, over, named] of cases) {
+    for (const existing of [undefined, reviewSection(1, 'kept')]) {
+      const file = reviewFile(existing);
+      const r = writeReviewMd(file, over);
+      assert.equal(r.status, 3, `${label}: ${r.stderr}`);
+      assert.match(r.stderr, named, label);
+      assert.equal(existsSync(file) ? readFileSync(file, 'utf8') : undefined, existing, label);
+    }
+  }
+});
+
+test('delivered-change-release-asked-again AC-6 review-change names review-md on both paths and the ship-change review row leaves the header to it', () => {
+  const bullet = readRoot('plugins/core/skills/review-change/SKILL.md').split('\n').find((l) => l.startsWith('- Append this skill\'s consolidated report')) ?? '';
+  for (const part of ['review-round.mjs review-md --input <json>', '{ file, args, consensus, text }', '`agents` path', 'Workflow path', '`consolidate`', '`reviewMd`']) {
+    assert.ok(bullet.includes(part), part);
+  }
+  const row = readRoot('plugins/openspec/skills/ship-change/SKILL.md').split('\n').find((l) => l.startsWith('| `review` |')) ?? '';
+  assert.ok(row.includes('The `review-change` skill\'s `review-md` command writes the round\'s section and the stage header on line 1 of `review.md`.'), row);
+  assert.ok(!row.includes('set its line 1'), row);
+  for (const part of ['`review-round.mjs review-md --input <json>`', '`devkit-kit review-round review-md --input <json>`', '`{ file, args, consensus, text }`', '`consensus` and `text` come from `consolidate`']) assert.ok(row.includes(part), part);
 });

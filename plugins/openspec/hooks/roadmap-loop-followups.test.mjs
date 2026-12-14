@@ -34,7 +34,7 @@ const SK_MACHINES = "--machines '${user_config.machines}'";
 
 test('roadmap-loop skill: every roadmap-loop command carries the person\'s language and the load limit', () => {
   const md = skillMd();
-  // helper-conductor (class E): the typed command's verbs replace the coordinator's `wait` and `hold`; the tick's own calls name `<pack>` and take their settings from the note.
+  // helper-conductor (class E): the typed command's verbs replace the coordinator's `wait` and `hold`; the drive's own calls name `<pack>` and carry the settings of the message's call.
   const calls = md.slice(0, md.indexOf('\n## Never')).split('\n').filter((l) => /roadmap-loop\.mjs (run|next|status|draft|reply|owner-watch|owner-waits|answered)\b/.test(l));
   for (const sub of ['run', 'next', 'status', 'draft', 'reply', 'owner-watch', 'owner-waits', 'answered']) assert.ok(calls.some((l) => l.includes(`roadmap-loop.mjs ${sub}`)), `the body runs ${sub}`);
   for (const l of calls) {
@@ -55,7 +55,7 @@ test('roadmap-loop skill: every roadmap-loop command carries the person\'s langu
 test('roadmap-loop skill: the frontmatter and the start modes name the roadmap and the status', () => {
   const md = skillMd();
   const fm = md.split('---')[1];
-  assert.match(fm, /^argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| roadmap tick \| status \| setup \| train \| project \[<name>\]"$/m); // project-setup T-29: setup right after status
+  assert.match(fm, /^argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"$/m); // project-setup T-29: setup right after status
   const desc = /^description: (.*)$/m.exec(fm)[1];
   assert.match(desc, /\/devkit roadmap \[<name>\] \[round <k>\] \[<n>\] runs a roadmap's ready changes, several at once, and \/devkit status shows where everything is/);
   assert.match(desc, /Use when the owner types \/devkit.*\/devkit roadmap.*\/devkit status/);
@@ -76,7 +76,7 @@ test('roadmap-loop setting: the load_limit user setting', () => {
   assert.equal(limitOf(limit.default), 80, 'the default reads as the default limit');
   assert.deepEqual(plugin.userConfig.machines, {
     type: 'string', title: 'Machines',
-    description: 'Other machines /devkit roadmap may open changes on, as a JSON list: [{"host": "<the app\'s SSH connection name>", "folder": "<the repository folder there>", "places": <how many changes may implement there at once>}]. Empty runs every change on this machine',
+    description: 'Other machines /devkit status asks, as a JSON list: [{"host": "<the app\'s SSH connection name>", "folder": "<the repository folder there>", "places": <how many changes may implement there at once>}]. The list places no change: /devkit status lists what is open on each, and the checkout verb reaches a change claimed on one. Empty lists none',
     default: '[]',
   });
   assert.deepEqual(loopModule.parseMachines(plugin.userConfig.machines.default), { machines: [] }, 'the default reads as unset');
@@ -537,7 +537,7 @@ test('followups AC-13 decide: a change under way counts for the end of the run, 
   assert.deepEqual(stopped.actions, [], 'nothing is started');
 });
 
-// Class M (helper-conductor D-15): the decision of a run that records no task; a change archived frees its place and the next ready line starts at once (no turn rule).
+// Class M (helper-conductor D-15): the decision of a run that is not conducted; a change archived frees its place and the next ready line starts at once (no turn rule).
 test('followups AC-13 decide: a change archived frees its place, and the next ready line gets its start', () => {
   const facts = (announced = { a: 'started' }) => world({ lines: ['[ ] a', '[ ] c'], archived: ['a'], places: 1, announced });
   const decided = decideRoadmap(facts());
@@ -562,7 +562,7 @@ test('followups AC-15 decide: a start held by the load has its line in the decis
   assert.equal(eased.state.held, false);
 });
 
-// Class E (helper-conductor D-15): the rows of a run that records no task; the line that waited for the owner's next message and the change with no session are gone.
+// Class E (helper-conductor D-15): the rows of a run that is not conducted; the line that waited for the owner's next message and the change with no session are gone.
 test('followups AC-15 status: a ready line reads ready to start in the queue, and an open change shows its stage or its gate', () => {
   const lines = ['[ ] a', '[ ] c', '[ ] d', '[ ] e'];
   const text = boardOf(world({ lines, places: 4, actions: { c: agentAct('c'), d: ownerAct('d'), e: agentAct('e') } }));
@@ -578,14 +578,14 @@ test('followups AC-13 skill: the typed command part names the one place the owne
   const md = skillMd();
   const roadmap = sectionOf(md, '## Roadmap', '## Status');
   assert.ok(!roadmap.includes('### A session per change') && !roadmap.includes('### Every change in this session'), 'the two old parts are gone');
-  const typed = sectionOf(roadmap, '### The typed command', '### A tick');
+  const typed = sectionOf(roadmap, '### The typed command', '### The drive');
   assert.match(typed, /The session never starts a change itself, hands no stage/);
   assert.match(typed, /Ask the head line \(the roadmap's order\) as the owner's gate, one change at a time/);
-  // roadmap-run-preopens-sessions: the typed part and the item's part start and message sessions now; the tick part still names no message tool and no session start.
-  const tick = sectionOf(roadmap, '### A tick', '### What stays');
-  assert.doesNotMatch(tick, /wake_when_done|SendMessage|session-start|start_session/, 'the tick part: no message tool and no session start');
+  // roadmap-run-preopens-sessions: the typed part and the item's part start and message sessions now; the drive part names no message tool and no session start.
+  const drive = sectionOf(roadmap, '### The drive', '### What stays');
+  assert.doesNotMatch(drive, /wake_when_done|SendMessage|session-start|start_session/, 'the drive part: no message tool and no session start');
   const never = md.slice(md.indexOf('## Never'));
-  assert.ok(never.includes('In a tick: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the tick');
+  assert.ok(never.includes('In a drive: ask the owner, call AskUserQuestion, start a session, write a gate file or a request answer outside the sweep'), 'the Never item of the drive');
 });
 
 // ================================================================ roadmap-coordinator-followups: phase 4 (the ADRs and the documents)
@@ -794,13 +794,62 @@ test('roadmap-loop compozy tick: a loaded machine starts none and prints the hel
   const held = czTick(p, 2, { load: 95 });
   assert.equal(held.code, 0);
   assert.equal(calls(p, 'run').length, 0);
-  assert.equal(held.stdout, `${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}\n`);
+  assert.equal(held.stdout, `${render('en', 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}\n`);
   const eased = czTick(p, 1, { load: 80 });
   assert.equal(eased.code, 0);
   assert.deepEqual(calls(p, 'run').map((a) => inputsIn(a).change_id), ['a'], 'the limit itself is not loaded');
   const idle = await czProject(t, { lines: ['[ ] a'] });
   addOpen(idle.root, 'a');
   assert.equal(czTick(idle, 1, { load: 99 }).stdout, '', 'nothing ready, so nothing is held');
+});
+
+// Invariant (load-and-machines-stale-texts AC-2): the held line of an item not yet ordered names the item, the load and the limit, and offers no start anyway. Layer: `change-loop.mjs#MESSAGES`. Suite: this file.
+test('load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR', () => {
+  const expected = {
+    en: 'a is ready to start, but the machine is loaded (processor at 95%, limit 80%): I hold the start, and start it once I look again and the load is below the limit.',
+    'pt-BR': 'a está pronta para começar, mas a máquina está carregada (processador em 95%, limite 80%): seguro o começo, e começo quando eu voltar a olhar e a carga estiver abaixo do limite.',
+  };
+  for (const lang of ['en', 'pt-BR']) {
+    const line = render(lang, 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 });
+    assert.equal(line, expected[lang], lang);
+    for (const part of ['a', '95%', '80%']) assert.ok(line.includes(part), `${lang} names ${part}`);
+    assert.doesNotMatch(line, /start anyway/i, lang);
+    assert.doesNotMatch(line, /mesmo assim/i, lang);
+    assert.notEqual(line, render(lang, 'roadmap-held', { id: 'a', load: 95, limit: 80 }), lang);
+  }
+});
+
+// Invariant (load-and-machines-stale-texts AC-3): the held line of a held change keeps its offer to start anyway. Layer: `change-loop.mjs#MESSAGES`. Suite: this file.
+test('load-and-machines-stale-texts AC-3 key: roadmap-held keeps its offer to start anyway, in en and pt-BR', () => {
+  assert.equal(MESSAGES.en['roadmap-held'], '{id} is ready to start, but the machine is loaded (processor at {load}%, limit {limit}%): I hold the start until it eases. Tell me to start anyway and it starts now.');
+  assert.equal(MESSAGES['pt-BR']['roadmap-held'], '{id} está pronta para começar, mas a máquina está carregada (processador em {load}%, limite {limit}%): seguro o começo até aliviar. Se quiser começar mesmo assim, é só dizer.');
+});
+
+// Invariant (load-and-machines-stale-texts AC-2): the CompozyOS tick, which has no start anyway, offers none. Layer: `roadmap-loop.mjs#compozyTickCmd`. Suite: this file.
+test('load-and-machines-stale-texts AC-2 compozy-tick: a loaded machine prints roadmap-held-unordered, with no offer to start anyway, in en and pt-BR', async (t) => {
+  for (const lang of ['en', 'pt-BR']) {
+    const p = await czProject(t);
+    const held = czCmd(p, ['compozy-tick', '--places', '2', '--load-limit', '80', '--lang', lang], { load: 95 });
+    assert.equal(held.code, 0, lang);
+    assert.equal(calls(p, 'run').length, 0, lang);
+    assert.equal(held.stdout, `${render(lang, 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}\n`, lang);
+    for (const part of ['a', '95%', '80%']) assert.ok(held.stdout.includes(part), `${lang} names ${part}`);
+    assert.doesNotMatch(held.stdout, /start anyway/i, lang);
+    assert.doesNotMatch(held.stdout, /mesmo assim/i, lang);
+  }
+});
+
+// Invariant (load-and-machines-stale-texts AC-3): the `next` decision, whose verb takes start anyway, keeps its offer. Layer: `roadmap-loop.mjs#decideRoadmap`. Suite: this file.
+test('load-and-machines-stale-texts AC-3 next: a loaded machine\'s next prints roadmap-held with its offer to start anyway, in en and pt-BR', () => {
+  const offer = { en: /Tell me to start anyway and it starts now\.$/, 'pt-BR': /Se quiser começar mesmo assim, é só dizer\.$/ };
+  for (const lang of ['en', 'pt-BR']) {
+    const root = projectWith(roadmapText('[ ] a'));
+    putRun(root, { places: 3, placed: {} });
+    const next = cmd(root, ['next', '--lang', lang, '--load-limit', '80'], { load: 95 });
+    const line = `▸ ${render(lang, 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`;
+    assert.ok(events(next.stdout).includes(line), lang);
+    assert.match(line, offer[lang], lang);
+  }
 });
 
 test('roadmap-loop compozy tick: a line whose run is live fills a place even with its folder absent', async (t) => {
@@ -1219,7 +1268,7 @@ test('upfront AC-9 messages: the held and base-conflict messages exist in both l
 
 // ================================================================ roadmap-sessions-upfront, phase 3: the coordinating session and the periodic check (design D-2, D-3, D-5, D-9, D-11)
 
-// Class E (helper-conductor D-15): the grills of a run that records no task are asked in the coordinating session in roadmap order, one change at a time.
+// Class E (helper-conductor D-15): the grills of a run that is not conducted are asked in the coordinating session in roadmap order, one change at a time.
 test('upfront AC-4 decide: the grills of the run are asked in roadmap order, one change at a time, with their gate line', () => {
   const facts = (over = {}) => world({ lines: ['[ ] a', '[ ] b'], places: 2, actions: { a: grillAct('a'), b: grillAct('b') }, announced: { a: 'started', b: 'started' }, ...over });
   const r = decideRoadmap(facts());
@@ -1234,7 +1283,7 @@ test('upfront AC-4 decide: the grills of the run are asked in roadmap order, one
   assert.equal(decideRoadmap(facts({ stopping: true })).ask, null, 'a stop asks nothing');
 });
 
-// Class E (helper-conductor D-15): in a run that records no task every owner gate is asked in the coordinating session, the merge left to the owner included.
+// Class E (helper-conductor D-15): in a run that is not conducted every owner gate is asked in the coordinating session, the merge left to the owner included.
 test('upfront AC-7 decide: a plan approval and the retro answers are asked here, in roadmap order, one change at a time', () => {
   const facts = (over = {}) => world({ lines: ['[ ] a', '[ ] b'], places: 2, actions: { a: ownerAct('a'), b: retroAct('b') }, announced: { a: 'started', b: 'started' }, ...over });
   const r = decideRoadmap(facts());

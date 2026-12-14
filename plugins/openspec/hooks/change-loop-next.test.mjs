@@ -78,8 +78,8 @@ const SAMPLE = {
 };
 // The replies that name a file: the budget stop names the change's settings file, where the owner raises the cap, and the lost stage
 // marker names the stage file whose first line is restored, also as the reason inside the keys that hold `{why}`.
-const NAMES_ITS_FILE = ['waiting-budget', 'blocked-why.marker-missing'];
-const WHY_NAMES_ITS_FILE = ['marker-missing'];
+const NAMES_ITS_FILE = ['waiting-budget', 'blocked-why.marker-missing', 'blocked-why.slice-marker-missing', 'slice-unreadable'];
+const WHY_NAMES_ITS_FILE = ['marker-missing', 'slice-marker-missing'];
 const STAGE_SAMPLE = { en: 'Code review', 'pt-BR': 'Revisão de código' };
 const tokensOf = (template) => [...new Set([...template.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))];
 const codes = (lang, prefix) => Object.keys(MESSAGES[lang]).filter((k) => k.startsWith(prefix)).map((k) => k.slice(prefix.length));
@@ -403,15 +403,27 @@ test('release-merge-conflict 14: a push row with a plain command goes to the com
 // pr-ready-before-owed-steps: the hand-offs that open or update the pull request say when the change is ready.
 const ONLY_END_IS_READY = 'The change is not ready when this agent returns: nobody calls the pull request ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready` in `pr` mode, `boarded` with a delivery train).';
 
+// The sentence of the four two-pull-request hand-offs, which name other ends (delivered-change-release-asked-again D-4).
+const TWO_PRS_ONLY_END_IS_READY = 'The change is not ready when this agent returns: nobody calls a pull request of the change ready until `change-loop.mjs next` returns an action of kind `end`, and that action says where the change stands (`ready-test-branch` while the pull request to the test branch waits for the owner\'s merge, `ready-base` once only the pull request to the base branch does).';
+const SAYS_NOT_READY = ['open-pr', 'push', 'open-prs', 'open-test-pr', 'push-support', 'move-test-pr'];
+const builtStep = (step) => build(rowOf(step, { phase: 1, number: 12, paths: ['src/a.ts'], branch: 'develop', base: 'main', list: '#12 to main' }));
+// The steps of the row table the commit agent gets, read from the built action.
+const commitSteps = () => ROW_STEPS.filter((step) => builtStep(step).agent === COMMIT);
+
 const saysOnlyEndIsReady = (step) => {
   const a = build(rowOf(step, { paths: ['src/a.ts'] }));
   assert.equal(a.brief.split(ONLY_END_IS_READY).length - 1, 1, a.brief);
   assert.ok(a.brief.endsWith(changeLoopModule.ATTRIBUTION_ASK), a.brief);
-  for (const other of ['commit', 'open-archive-pr']) {
-    const b = build(rowOf(other, { paths: ['src/a.ts'] }));
-    assert.ok(!b.brief.includes(ONLY_END_IS_READY), b.brief);
+  for (const other of commitSteps().filter((s) => !SAYS_NOT_READY.includes(s))) {
+    const b = builtStep(other);
+    assert.ok(!b.brief.includes(ONLY_END_IS_READY), `${other}: ${b.brief}`);
+    assert.ok(!b.brief.includes(TWO_PRS_ONLY_END_IS_READY), `${other}: ${b.brief}`);
   }
 };
+
+test('delivered-change-release-asked-again AC-4 the commit-agent steps of the row table are the nine the not-ready rule classifies', () => {
+  assert.deepEqual(commitSteps().sort(), [...SAYS_NOT_READY, 'commit', 'open-archive-pr', 'open-test-archive-pr'].sort());
+});
 
 test('change-loop brief: the open-pr hand-off says only an end of next is ready', () => {
   saysOnlyEndIsReady('open-pr');
@@ -432,8 +444,11 @@ test('pr-ready skills: the open-pr row asks for the criterion ids and both skill
   const row = skill('ship-change').split('\n').find((l) => l.startsWith('| `open-pr`, `push` |'));
   const dispatch = /"([^"]*)"/.exec(row ?? '')?.[1] ?? '';
   assert.ok(dispatch.includes('When it opens the pull request, the body carries each `AC-<n>` id of the change\'s acceptance criteria.'), row);
-  const asksForIds = dispatch.split(/(?<=\.) /).find((sentence) => sentence.includes('`AC-<n>`')) ?? '';
-  assert.ok(asksForIds.startsWith('When it opens the pull request'), `a push to an open pull request must be asked for no body edit: ${asksForIds}`);
+  const asksForIds = dispatch.split(/(?<=\.) /).filter((sentence) => sentence.includes('`AC-<n>`'));
+  assert.ok(asksForIds.length > 0, row);
+  for (const sentence of asksForIds) {
+    assert.ok(sentence.startsWith('When it opens the pull request'), `a push to an open pull request must be asked for no body edit: ${sentence}`);
+  }
   const never = 'Never report a pull request ready before an action of kind `end`';
   assert.ok(section(skill('ship-change'), 'Report').includes(never), 'ship-change, Report');
   assert.ok(section(skill('devkit'), 'Loop').includes(never), 'devkit, Loop');

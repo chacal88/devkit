@@ -3,7 +3,7 @@
 // The header of the file before the split: change-coordinator, part 2 of 3 (suite-speed D-11; the others are change-loop.test.mjs and change-loop-remote.test.mjs): the command and the wiring, the skill and the documents, the field-fixes, stage-roles, the compozy driver's view and record steps, and the triage as flow version 2. What the three parts share is in change-loop-fixtures.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, symlinkSync, writeFileSync, readFileSync, existsSync, readdirSync, rmSync, utimesSync } from 'node:fs';
+import { mkdirSync, symlinkSync, writeFileSync, readFileSync, existsSync, readdirSync, renameSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
 import {
@@ -16,18 +16,19 @@ import * as guardModule from './guard.mjs';
 import * as changeLoopModule from './change-loop.mjs';
 import { main as compozyDriverMain } from './compozy-driver.mjs';
 import {
-  readDevkitSettings, MESSAGES, render, exitCodeOf, ROW_STEPS, main, HOOKS_DIR, LoopUsageError, PACKS, withLockFile, openChange,
+  readDevkitSettings, MESSAGES, render, exitCodeOf, ROW_STEPS, main, HOOKS_DIR, LoopUsageError, PACKS, withLockFile, openChange, approvalText,
 } from './change-loop.mjs';
 import {
   HERE, LOOP, TDD, read, configRepo, shape, says, build, next, parsed, startRun, body, snapshot, addChange,
   devkitRepo, freshProject, runOf, plainLine, skillBodyLine, runTranscript, hook, subInput, PLAN_UP_TO_TASKS, editInput, bashInput,
   REPO_ROOT, readRepo, SKILL_FILE, skillText, LANG_FLAG, section, IDENT, pmvFacts, PR_CONFIG,
 } from './change-loop-fixtures.mjs';
-import { planDigest } from './deliver-check.mjs';
+import { planDigest, approvalState, changeApproval } from './deliver-check.mjs';
 import {
   frontmatterOf, agentSkills, assetOf, neverOf, planNext, ADR_FOLDER, adrRecord, adrChange, treeOf, emptyRec, rec, cview, endAction, recFile, viewOf, readRec, approvalPlan, confirmRun,
 } from './change-loop-compozy-fixtures.mjs';
 import { fakeGitFile, realGit, spawnNode } from '../../../scripts/git-fake.mjs';
+import { fitTitle } from './title-fixtures.mjs';
 
 fakeGitFile();
 
@@ -831,7 +832,7 @@ test('stage-roles loop: the loop\'s own hand-offs of the test stages carry a rol
   for (const role of ['screen-designer', 'adr-author', 'test-runner', 'e2e-tester']) assert.equal(PACKS[role], 'devkit-core', role);
 });
 
-const accept = (root, extra = []) => main(['accept-decisions', 'feat', '--lang', 'en', ...extra], { cwd: root, env: cleanEnv });
+const accept = (root, extra = []) => main(['accept-decisions', 'feat', '--lang', 'en', '--approved-by', 'owner', ...extra], { cwd: root, env: cleanEnv });
 const refused = (root, why) => {
   const before = treeOf(root);
   const r = accept(root);
@@ -950,7 +951,7 @@ test('stage-roles loop: accept-decisions names itself in the usage line and need
   const r = main(['accept-decisions', '--lang', 'en'], { cwd: tmpFolder('devkit-loop-nocwd-'), env: cleanEnv });
   assert.equal(r.code, 3);
   assert.match(JSON.parse(r.stdout).error, /accept-decisions <id>/);
-  assert.match(read('change-loop.mjs'), /accept-decisions <id> --lang/);
+  assert.match(read('change-loop.mjs'), /accept-decisions <id> --approved-by <owner\|delegate> \[--words <text>\] --lang/);
 });
 
 const APPROVED = { status: 'APPROVED', recorded: 'sha256:abcdef012345', readiness: 'sha256:abcdef012345', ok: true };
@@ -960,7 +961,8 @@ const afterApproval = (facts) => run({ rep: { next: nextOf(FLOWS.devkit, 'implem
 test('stage-roles loop: the accept-decisions step comes with a current approval and a proposed record, carrying its command', () => {
   const a = afterApproval({});
   assert.deepEqual([a.kind, a.step, a.stage, exitCodeOf(a)], ['session', 'accept-decisions', 'approval', 0]);
-  assert.deepEqual(a.detail.command, ['node', join(HOOKS_DIR, 'change-loop.mjs'), 'accept-decisions', 'feat', '--lang', 'en']);
+  assert.deepEqual(a.detail.command, ['node', join(HOOKS_DIR, 'change-loop.mjs'), 'accept-decisions', 'feat', '--approved-by', 'delegate', '--lang', 'en']);
+  assert.deepEqual(a.detail.ownerCommand, ['node', join(HOOKS_DIR, 'change-loop.mjs'), 'accept-decisions', 'feat', '--approved-by', 'owner', '--lang', 'en']);
   assert.deepEqual(a.detail.records, [`${ADR_FOLDER}/a.md`]);
   assert.equal(a.progressKey, 'approval/accept-decisions@abc123');
 });
@@ -997,6 +999,159 @@ test('stage-roles loop: after accept-decisions the next call offers the implemen
   assert.equal(accept(root).code, 0);
   const a2 = actionOf(next(root).stdout);
   assert.notEqual(a2.step, 'accept-decisions');
+});
+
+// ---- delivered-change-release-asked-again: who approved decides who accepted
+// Invariant (AC-7, D-6): the record says the owner accepted only when the owner did; a delegate's approval leaves it proposed and
+// says so in approval.md. Layer: `accept-decisions` and the loop's step. Suite: change-loop-compozy.
+const acceptAs = (root, ...flags) => main(['accept-decisions', 'feat', '--lang', 'en', ...flags], { cwd: root, env: cleanEnv });
+const FEAT_DIR = 'openspec/changes/feat';
+const approvalOf = (root) => readFileSync(join(root, FEAT_DIR, 'approval.md'), 'utf8');
+const approveFeat = (root, words, attempt = 1) => put(root, {
+  [`${FEAT_DIR}/approval.md`]: approvalText({ id: 'feat', attempt, commit: 'none', readiness: approvalState(join(root, FEAT_DIR)).readiness, date: '2026-11-22', words }),
+});
+const timesLine = (text, line) => text.split('\n').filter((l) => l === line).length;
+const todayDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const TWO_RECORDS = () => ({ [`${ADR_FOLDER}/0001-a.md`]: adrRecord('Status: proposed'), [`${ADR_FOLDER}/0002-b.md`]: adrRecord('Status: proposed') });
+
+function delegateRun(root) {
+  const records = Object.keys(TWO_RECORDS());
+  const before = records.map((p) => readFileSync(join(root, p), 'utf8'));
+  const approval = approvalOf(root);
+  for (const run of ['first', 'second']) {
+    const r = acceptAs(root, '--approved-by', 'delegate');
+    assert.equal(r.code, 0, `${run}: ${r.stdout}`);
+  }
+  assert.deepEqual(records.map((p) => readFileSync(join(root, p), 'utf8')), before, 'no record changes');
+  const after = approvalOf(root);
+  assert.ok(after.startsWith(approval), after);
+  assert.equal(timesLine(after, '- Approved by: a delegate'), 1, after);
+  for (const path of records) assert.equal(timesLine(after, `- Left proposed: \`${path}\``), 1, after);
+  assert.equal(timesLine(after, '- Approved by: the owner'), 0, after);
+  assert.equal(changeApproval(root, join(root, FEAT_DIR)).ok, true, 'the approval stays current');
+}
+
+test('delivered-change-release-asked-again AC-7 owner: --approved-by owner accepts every proposed record with the approval\'s date and appends "- Approved by: the owner" once', () => {
+  const root = adrChange({ records: TWO_RECORDS() });
+  const approval = approvalOf(root);
+  for (const run of ['first', 'second']) {
+    const r = acceptAs(root, '--approved-by', 'owner');
+    assert.equal(r.code, 0, `${run}: ${r.stdout}`);
+  }
+  const by = 'Accepted by: the owner, on 2026-11-22, in the approval of the plan of change feat (openspec/changes/feat/approval.md)';
+  for (const path of Object.keys(TWO_RECORDS())) {
+    const record = readFileSync(join(root, path), 'utf8');
+    assert.ok(record.includes(`\nStatus: accepted\nStatus: ${by}\n`), record);
+  }
+  const after = approvalOf(root);
+  assert.ok(after.startsWith(approval), after);
+  assert.equal(timesLine(after, '- Approved by: the owner'), 1, after);
+});
+
+test('delivered-change-release-asked-again AC-7 delegate: --approved-by delegate changes no record, appends "- Approved by: a delegate" and one "- Left proposed:" line per record, and the approval stays current', () => {
+  const root = adrChange({ records: TWO_RECORDS() });
+  approveFeat(root, 'go');
+  delegateRun(root);
+});
+
+test('delivered-change-release-asked-again AC-7 standing answer: an approval holding the sweep\'s delegated words, run with --approved-by delegate, does what a delegation does', () => {
+  const root = adrChange({ records: TWO_RECORDS() });
+  approveFeat(root, 'delegated to the coordinator in openspec/standing-answers.md:3: "approve plans"');
+  delegateRun(root);
+});
+
+test('delivered-change-release-asked-again AC-7 loop: after a delegate\'s run no accept-decisions step is offered for the records left proposed, a record the note does not name still is, and a new approval asks again', () => {
+  const [a, b] = [`${ADR_FOLDER}/a.md`, `${ADR_FOLDER}/b.md`];
+  const root = adrChange({ records: { [a]: adrRecord('Status: proposed') } });
+  const stepNow = () => actionOf(next(root).stdout);
+  assert.equal(stepNow().step, 'accept-decisions');
+  assert.equal(acceptAs(root, '--approved-by', 'delegate').code, 0);
+  assert.notEqual(stepNow().step, 'accept-decisions', 'the record left proposed is not offered again');
+  put(root, {
+    [`${FEAT_DIR}/decisions.md`]: `<!-- devkit-stage decisions result=passed attempt=1 commit=none -->\n# Decisions\n\n- ADR: \`${a}\` — a record\n- ADR: \`${b}\` — a record\n`,
+    [b]: adrRecord('Status: proposed'),
+  });
+  const other = stepNow();
+  assert.deepEqual([other.step, other.detail?.records], ['accept-decisions', [b]], 'a record the note does not name');
+  approveFeat(root, 'go again', 2);
+  const again = stepNow();
+  assert.deepEqual([again.step, again.detail?.records], ['accept-decisions', [a, b]], 'a new approval asks again');
+});
+
+test('delivered-change-release-asked-again AC-7 loop: the accept-decisions step carries the delegate\'s form as detail.command and the owner\'s form as detail.ownerCommand', () => {
+  const action = afterApproval({ leftProposed: [] });
+  const base = ['node', join(HOOKS_DIR, 'change-loop.mjs'), 'accept-decisions', 'feat', '--approved-by'];
+  assert.equal(action.step, 'accept-decisions');
+  assert.deepEqual(action.detail.command, [...base, 'delegate', '--lang', 'en']);
+  assert.deepEqual(action.detail.ownerCommand, [...base, 'owner', '--lang', 'en']);
+  assert.deepEqual(action.detail.records, [`${ADR_FOLDER}/a.md`]);
+});
+
+test('delivered-change-release-asked-again AC-7 later: --approved-by owner --words accepts the proposed records with the owner\'s words and the date, with no current approval, on an active change, an archived change and a record the release step numbered', () => {
+  const listed = `${ADR_FOLDER}/a.md`;
+  const numbered = `${ADR_FOLDER}/0001-a.md`;
+  const cases = [
+    ['an active change', listed, () => adrChange({ approval: 'none', records: { [listed]: adrRecord('Status: proposed') } })],
+    ['an archived change', listed, () => {
+      const root = adrChange({ approval: 'earlier', records: { [listed]: adrRecord('Status: proposed') } });
+      mkdirSync(join(root, 'openspec', 'changes', 'archive'), { recursive: true });
+      renameSync(join(root, FEAT_DIR), join(root, 'openspec', 'changes', 'archive', '2026-12-13-feat'));
+      return root;
+    }],
+    ['a numbered record', numbered, () => adrChange({ approval: 'none', records: { [numbered]: adrRecord('Status: proposed') }, listed: [listed] })],
+  ];
+  for (const [label, file, make] of cases) {
+    const root = make();
+    const r = acceptAs(root, '--approved-by', 'owner', '--words', 'I accept the record');
+    assert.equal(r.code, 0, `${label}: ${r.stdout}`);
+    const record = readFileSync(join(root, file), 'utf8');
+    assert.match(record, /\nStatus: accepted\n/, label);
+    assert.ok(record.includes(`Accepted by: the owner, on ${todayDate()}, in their own words: \`I accept the record\``), `${label}: ${record}`);
+  }
+});
+
+test('delivered-change-release-asked-again AC-7 refusals: no --approved-by, another value, --words with delegate, empty words, and the owner\'s form with no current approval and no words each exit 3 and change no file', () => {
+  const cases = [
+    ['no --approved-by', 'current', []],
+    ['another value', 'current', ['--approved-by', 'coordinator']],
+    ['--words with delegate', 'current', ['--approved-by', 'delegate', '--words', 'I accept']],
+    ['empty words', 'current', ['--approved-by', 'owner', '--words', '']],
+    ['the owner\'s form with no approval and no words', 'none', ['--approved-by', 'owner']],
+    ['the delegate\'s form with no approval', 'none', ['--approved-by', 'delegate']],
+    ['the delegate\'s form with a stale approval', 'earlier', ['--approved-by', 'delegate']],
+  ];
+  for (const [label, approval, flags] of cases) {
+    const root = adrChange({ approval, records: TWO_RECORDS() });
+    const before = treeOf(root);
+    const r = acceptAs(root, ...flags);
+    assert.equal(r.code, 3, `${label}: ${r.stdout}`);
+    assert.equal(treeOf(root), before, `${label}: a refusal changes no file`);
+  }
+});
+
+test('delivered-change-release-asked-again AC-7 words over 200 characters are refused and change no file', () => {
+  const root = adrChange({ approval: 'none', records: TWO_RECORDS() });
+  const before = treeOf(root);
+  const long = acceptAs(root, '--approved-by', 'owner', '--words', 'x'.repeat(201));
+  assert.equal(long.code, 3, long.stdout);
+  assert.match(JSON.parse(long.stdout).error, /201 characters, more than the 200/);
+  assert.equal(treeOf(root), before, 'a refusal changes no file');
+  const fits = acceptAs(root, '--approved-by', 'owner', '--words', 'x'.repeat(200));
+  assert.equal(fits.code, 0, fits.stdout);
+  assert.ok(readFileSync(join(root, Object.keys(TWO_RECORDS())[0]), 'utf8').includes('x'.repeat(200)));
+});
+
+// Invariant (AC-7, D-6): the session takes the owner's form only for the owner's own words. Layer: the `devkit` skill's text.
+test('delivered-change-release-asked-again AC-7 the devkit skill picks the accept form by who typed the approval and states the later acceptance', () => {
+  const session = skillText().split('\n').find((l) => l.startsWith('- `session`')) ?? '';
+  assert.ok(session.includes('An `accept-decisions` step runs `detail.ownerCommand` only when this session recorded the current approval from the owner\'s own message typed in this session.'), session);
+  assert.ok(session.includes('Otherwise it runs `detail.command`, the delegate\'s form, which leaves the records proposed'), session);
+  const gates = section(skillText(), '## Owner gates', '## Waiting on GitHub');
+  for (const part of [
+    'When the owner\'s own words accept a proposed record of a change, typed in this session or quoted verbatim by a coordinator as the owner\'s, run',
+    'accept-decisions <id> --approved-by owner --words "<the words>"',
+    'The command refuses more than 200 characters: ask the owner for a shorter acceptance, never cut their words.',
+  ]) assert.ok(gates.includes(part), part);
 });
 
 test('stage-roles loop: setting-unknown a coverage target that is not a whole number from 0 to 100 stops the command like any unknown setting', () => {
@@ -1240,7 +1395,7 @@ test('followups AC-14 next: every action of change-loop next carries the icon of
   const seen = [];
   const wanted = ['🙋 ❓ feat', '📝 feat', '📝 feat', '📝 feat', '🙋 📝 feat'];
   const M = changeLoopModule.thisMachine();
-  const titled = [`🙋 ${M} · request · feat`, `🏃 ${M} · plan · feat`, `🏃 ${M} · plan · feat`, `🏃 ${M} · plan · feat`, `🙋 ${M} · plan · feat`];
+  const titled = [fitTitle(`🙋 ${M} · request · feat`), fitTitle(`🏃 ${M} · plan · feat`), fitTitle(`🏃 ${M} · plan · feat`), fitTitle(`🏃 ${M} · plan · feat`), fitTitle(`🙋 ${M} · plan · feat`)];
   for (const [i, have] of [[], ['requirements'], ['requirements', 'proposal'], PLAN_UP_TO_TASKS, [...PLAN_UP_TO_TASKS, 'readiness']].entries()) {
     const { action } = parsed(next(planChange({ have })));
     seen.push(action);
@@ -1252,11 +1407,11 @@ test('followups AC-14 next: every action of change-loop next carries the icon of
   assert.ok(seen.some((a) => a.icon === '❓') && seen.some((a) => a.icon === '📝'), 'the grill and the plan stages');
   const archived = gitRepo({ config: 'schema: devkit\n', changes: { 'archive/2026-11-19-feat': { '.openspec.yaml': 'schema: devkit\n' } } });
   const done = parsed(next(archived, [], cleanEnv, { openspec: () => ({ status: 1, stdout: '', stderr: '' }), gh: () => ({ status: 1, stdout: '', stderr: '' }) })).action;
-  assert.deepEqual([done.icon, done.sessionTitle, done.state.title], ['📦', `🏁 ${M} · archiving · feat`, '📦 feat'], 'an archived end');
+  assert.deepEqual([done.icon, done.sessionTitle, done.state.title], ['📦', fitTitle(`🏁 ${M} · archiving · feat`), '📦 feat'], 'an archived end');
   // An action with no stage has no icon; its titles have no stage part.
   const previous = parsed(next(planChange({ have: ['requirements', 'proposal'], headerless: true }))).action;
   assert.equal(previous.icon, null);
-  assert.equal(previous.sessionTitle, `🙋 ${M} · feat`);
+  assert.equal(previous.sessionTitle, fitTitle(`🙋 ${M} · feat`));
   assert.equal(previous.state.title, '⛔ feat');
 });
 
