@@ -1,4 +1,4 @@
-Gate 1.12: env TMPDIR=/var/tmp/lamst node scripts/test-suite.mjs --own-files --concurrency=3, after the merge of origin/main b95450bf, exit 0.
+head d45d1228; env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --own-files --concurrency=3
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
@@ -59,7 +59,7 @@ selected plugins/openspec/hooks/roadmap-board-gh-once.test.mjs by plugins/opensp
 selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop-followups.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs
-selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
@@ -70,7 +70,7 @@ selected plugins/openspec/hooks/roadmap-named-status-runs.test.mjs by plugins/op
 selected plugins/openspec/hooks/roadmap-named-status.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/roadmap-overlaps.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
-selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/load-and-machines-stale-texts/.openspec.yaml, openspec/changes/load-and-machines-stale-texts/approval.md, openspec/changes/load-and-machines-stale-texts/proof/green.txt, openspec/changes/load-and-machines-stale-texts/proof/merge-red.txt, openspec/changes/load-and-machines-stale-texts/proof/mutations.txt, openspec/changes/load-and-machines-stale-texts/proof/red.txt, openspec/changes/load-and-machines-stale-texts/proposal.md, openspec/changes/load-and-machines-stale-texts/release.md, openspec/changes/load-and-machines-stale-texts/requirements.md, openspec/changes/load-and-machines-stale-texts/specs/roadmap-conductor/spec.md, openspec/changes/load-and-machines-stale-texts/tasks.md
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/load-and-machines-stale-texts/.openspec.yaml, openspec/changes/load-and-machines-stale-texts/approval.md, openspec/changes/load-and-machines-stale-texts/evidence.md, openspec/changes/load-and-machines-stale-texts/merge-check.json, openspec/changes/load-and-machines-stale-texts/proof/green.txt, openspec/changes/load-and-machines-stale-texts/proof/merge-red.txt, openspec/changes/load-and-machines-stale-texts/proof/mutations.txt, openspec/changes/load-and-machines-stale-texts/proof/own-files.txt, openspec/changes/load-and-machines-stale-texts/proof/red.txt, openspec/changes/load-and-machines-stale-texts/proposal.md, openspec/changes/load-and-machines-stale-texts/release.md, openspec/changes/load-and-machines-stale-texts/requirements.md, openspec/changes/load-and-machines-stale-texts/review.md, openspec/changes/load-and-machines-stale-texts/reviews/adr-reviewer.md, openspec/changes/load-and-machines-stale-texts/reviews/code-quality-reviewer.md, openspec/changes/load-and-machines-stale-texts/reviews/spec-reviewer.md, openspec/changes/load-and-machines-stale-texts/reviews/test-coverage-reviewer.md, openspec/changes/load-and-machines-stale-texts/specs/roadmap-conductor/spec.md, openspec/changes/load-and-machines-stale-texts/tasks.md
 selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
@@ -87,4 +87,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
-suite: 88 files, 5952 tests, 5952 pass, 0 fail, 1413.6s, concurrency 3
+suite: 88 files, 5932 tests, 5932 pass, 0 fail, 1768.4s, concurrency 3
+exit 0
