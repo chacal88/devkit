@@ -29,3 +29,29 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: suite-lock-in-runner, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | rejected | 1 | 0 | 1 | 0 | 3807ac2 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 3807ac2 |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 3807ac2 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 3807ac2 |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | 3807ac2 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- adr-reviewer — [blocking] openspec/changes/suite-lock-in-runner/evidence.md:17 (Gates table, `train head` row) — Violates ADR 0046 (`docs/adr/0046-train-head-gate.md`), decisions 4 and 5: the passing train head row is from branch 91d339b, the product commit d2c327f5 (runner, ledger, test-run, tests) made it stale, and the redone evidence carries it forward unrun (its notes say so) although the delivery checker still accepts it; fix: run train-head.mjs again on the current head and replace proof/train-head.txt and the row before the pull request.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.

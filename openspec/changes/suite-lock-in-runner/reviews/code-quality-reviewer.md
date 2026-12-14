@@ -1,35 +1,32 @@
-Verdict: rejected
-Commit: e3477b1d1554598d75124f3c41a87dbe6d29117c
+Verdict: approved
+Commit: 3807ac2f784aa5343e3c067a23b4bc801450998d
 
-## Quality review — suite-lock-in-runner (round 1)
+## Quality review — suite-lock-in-runner (round 2)
 
 ### Findings
-- [important] scripts/test-suite.mjs:814 — The direct runner's 2-gate cap (gates: runFile.DEFAULT_GATES) has no test and no real run: the declared scenarios 'A third direct gate' and 'A direct run with both gate slots taken' are unproven, since no runner test or R-n waits on 'waiting for a gate slot (2 of 2 in flight)' and a larger or undefined cap would pass every S-n; fix: add a test-suite.test.mjs case with two sibling gate holders and a named-file run that waits with that line and starts after one release.
-- [nit] plugins/openspec/hooks/test-slots.mjs:94 — processTable runs ps with execFileSync and no timeout, so a hung ps blocks the runner and test-run with their signal handlers unable to run; fix: pass a timeout as the existing ps call of roadmap-loop.mjs does (timeout: 2000), the throw already giving an empty ancestor set.
-- [nit] plugins/openspec/hooks/test-slots.mjs:123 — A whole run under a caller's gate removes that gate and never restores it, so whatever the caller's command does after the inner run ends holds no slot and a whole suite can start beside it; ADR decision 3 decides the drop but its Consequences do not state this window; fix: record it as a follow-up or a documented limit.
-- [nit] CONTRIBUTING.md:66 — The paragraph still opens by telling a session to run the whole suite through test-run --kind suite and then says the runner takes the slot itself and needs no test-run; fix: lead with the plain runner and keep test-run for other commands.
-- [nit] openspec/changes/suite-lock-in-runner/evidence.md:53 — The note says proof/own-files.txt does not state the scratch DEVKIT_STATE_DIR, but its third line does: e3477b1d added that line by hand in the same commit as the note; it understates the proof and changes no result; fix: drop that clause and say the header line was added after the run.
-- [nit] scripts/test-suite.mjs:953 — machineSlot is outside the try that names slot errors and now runs for whole and named-file runs too, so a checkout whose deliver-check.mjs, change-loop.mjs, run-file.mjs or test-slots.mjs does not load (a change mid-edit) runs no test and ends with a raw stack; fix: catch it and print one devkit-test: line naming the module that failed to load.
-- [praise] plugins/openspec/hooks/test-suite.test.mjs:3332 — Held slots belong to a sibling process, never to the test's own pid (an ancestor of the run), and S-9 asserts both that a parent's slot is used and that a sibling's is waited on, so the caller detection cannot pass for the wrong reason.
+- [important] scripts/test-suite.mjs:814 — The direct runner's 2-gate cap had no test and no real run; S-13 (test-suite.test.mjs:3703) now starts beside one held gate, waits with the 2-of-2 line beside two and starts after one release, and proof/fix-1.txt shows it passing. · fixed in d2c327f5
+- [nit] plugins/openspec/hooks/test-slots.mjs:94 — processTable ran ps with no timeout; it now passes timeout: 2000 and the throw still gives an empty ancestor set. · fixed in d2c327f5
+- [nit] docs/adr/suite-lock-in-runner.md:146 — The ADR did not state the window after a whole run drops its caller's gate; its Consequences now do. · fixed in 9003e69c
+- [nit] CONTRIBUTING.md:66 — The paragraph opened with test-run for the whole suite; it now leads with the plain runner and keeps test-run for other commands. · fixed in d2c327f5
+- [nit] openspec/changes/suite-lock-in-runner/evidence.md:15 — The evidence note said proof/own-files.txt did not state the scratch DEVKIT_STATE_DIR; the clause is gone and the gate row agrees with the file's header. · fixed in 3807ac2f
+- [nit] scripts/test-suite.mjs:942 — machineSlot is still outside the try that names slot errors, so a checkout whose deliver-check.mjs, change-loop.mjs, run-file.mjs or test-slots.mjs does not load runs no test and ends with a raw stack; fix: catch it and print one devkit-test: line naming the module.
+- [praise] plugins/openspec/hooks/test-suite.test.mjs:3332 — Held slots belong to a sibling process, never to the test's own pid, and S-9 asserts both that a parent's slot is used and that a sibling's is waited on, so caller detection cannot pass for the wrong reason.
+- [praise] plugins/openspec/hooks/test-slots.mjs:193 — slotHold puts the whole take-and-give-back protocol in the ledger module for both callers, reading owner and clone only when the run asks for its own slot.
 
-### Context and task check
-- The diff matches the proposal: the eleven files of design.md outside the change folder and the ADR; test-map.json gains the two runner test files under test-slots.mjs.
-- No file outside openspec/ differs between the evidence gate's commit 92cda273 and HEAD.
-- The one test removed on each side (a gate beside a whole suite; a plain run takes no slot) pins the rule this change reverses, and new tests assert the reverse.
+### Round 2 scope
+- Range e3477b1d..HEAD: the previous findings and the lines changed since. The working tree was clean.
+- Code change: `slotHold` in `test-slots.mjs`, used by `scripts/test-suite.mjs#machineSlot` and `roadmap-loop.mjs#testRunCmd`; a 2 s `ps` timeout; tests S-12 and S-13; the lead of one `CONTRIBUTING.md` paragraph.
 
-### Architecture
-- The rule stays in its owner, test-slots.mjs, shared by test-run and the runner; no second lock file.
-- ADR suite-lock-in-runner amends ADR 0044 decision 13 and stays on its stated side of ADR 0037 (two gates still run together). No locked decision is contradicted.
-- Ledger readers: an added suiteWaiting key with no version change; an older pack drops it on write, which release.md and the ADR state.
+### Changed lines
+- `slotHold` keeps the order of both former callers: plan, owner and clone only when asking, `asked` set before the wait so a signal during the wait gives back what was recorded. An absent `ctx.slotSleep` arrives as `undefined` and `waitForSlot` falls back to its default.
+- `roadmap-loop.mjs` holds no other reference to the four imports it dropped.
+- The revised scope sentences (spec delta, ADR, design, proposal) match the code: the runner's slot step runs only where `deliver-check.mjs` exists, `testRunCmd` takes a slot only when `slotted`, and `ancestorPids` stops before pid 1.
+- No new defect found in the changed lines; no locked decision is contradicted.
 
-### Line-by-line
-- Checked the wait order in tryTakeSlot for deadlocks between a waiting whole suite, the train and nested callers: none found with a readable process tree.
-- Signal paths: the abort ends a wait at once, the kill timer is unref'd, and a run releases only when it asked for its own slot.
-- Reuse: no existing process-tree helper; the only other ps call reads one process's command.
-
-### Acceptance
-- AC-1 to AC-8 each have real output in proof/real-run.txt, proof/own-files.txt (88 files, 5972 pass) and proof/train-head.txt, or a grep in proof/greps.txt. No test was run by this review.
-- The direct runner's gate cap is a spec scenario outside the AC list and has no demonstration (F1).
+### Claims checked against the tree
+- No file outside `openspec/` differs between `d2c327f5` and `c14cb130` except the ADR.
+- The counts in tasks.md (13 lock-in tests and 168 `test(` in test-suite.test.mjs, 53 in test-slots.test.mjs, 145 in roadmap-loop-conductor.test.mjs) match.
+- `proof/fix-1.txt` and `proof/own-files.txt` (88 files, 5974 pass) and the R-1 to R-11 runs in `proof/real-run.txt`, every CHECK line `pass`, are the real output relied on. No test was run by this review.
 
 ### Summary
-- 6 findings (0 blocking, 1 important, 5 nit) + 1 praise; open: F1, F2, F3, F4, F5, F6; fixed: none; refuted: none
+- 6 findings (0 blocking, 1 important, 5 nit) + 2 praise; open: F6; fixed: F1, F2, F3, F4, F5; refuted: none
