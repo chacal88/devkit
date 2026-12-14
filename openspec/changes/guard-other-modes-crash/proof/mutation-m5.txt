@@ -1,7 +1,7 @@
 mutation M5: in guard.mjs, `const COMMENT_START = /(^|[\s;&|()])#/;` -> `const COMMENT_START = /#/;`
-command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
-HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
-suite: 1 files, 15 tests, 14 pass, 1 fail, 16.9s, concurrency 3
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30 (mutation applied in a scratch clone)
+suite: 1 files, 16 tests, 15 pass, 1 fail, 17.3s, concurrency 3
 ✖ guard-other-modes-crash AC-5 merges after a comment, a semicolon, a substitution or a pipe are still judged
 ✖ guard-other-modes-crash AC-5 words that merge nothing
 AssertionError [ERR_ASSERTION]: echo a#b; gh pr merge 7:

@@ -1,0 +1,10 @@
+mutation M14: in guard.mjs, `[^\s;&|<>()\x60])+` -> `[^\s;&|<>()])+`
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30 (mutation applied in a scratch clone)
+suite: 1 files, 16 tests, 15 pass, 1 fail, 82.0s, concurrency 3
+✖ guard-other-modes-crash AC-4 prMergeCall: a run of backtick groups returns at once and an unclosed backtick stays unreadable
+✖ guard-other-modes-crash AC-4 repository forms
+AssertionError [ERR_ASSERTION]: 24 of `a` took 62520 ms
+actual: false,
+expected: true,
+exit 1

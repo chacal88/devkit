@@ -1,10 +1,10 @@
 mutation M10: in guard.mjs, `const words = closedGroupsAsWords(before)` -> `const words = before`
-command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
-HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
-suite: 1 files, 15 tests, 14 pass, 1 fail, 15.2s, concurrency 3
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30 (mutation applied in a scratch clone)
+suite: 1 files, 16 tests, 15 pass, 1 fail, 16.9s, concurrency 3
 ✖ guard-other-modes-crash AC-4 a substituted GH_REPO is unreadable and asks no gh
 ✖ guard-other-modes-crash AC-4 repository forms
 AssertionError [ERR_ASSERTION]: GH_REPO=$(cmd) gh pr merge 7 --auto
-actual: "devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head aa7fd9e; run node <path> --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.\n",
+actual: "devkit guard: gh pr merge of pull request #7 (feat): the release of change feat is unassigned at the pull request's head 3b454f9; run node <scratch clone>/plugins/openspec/hooks/release-merge.mjs --assign --base main in the change's worktree, push, then merge. gh pr merge 7 --disable-auto still runs.\n",
 expected: 'devkit guard: gh pr merge: the guard cannot read the pull request (the repository $ is not plain text). gh pr merge --disable-auto still runs.\n',
 exit 1

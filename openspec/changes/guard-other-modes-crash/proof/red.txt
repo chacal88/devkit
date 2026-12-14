@@ -1,2 +1,2 @@
 Tasks 1.2 and 1.4 landed in one pass, so no separate red run was taken: mutation M8 (mutation-m8.txt) stands as the red run, as task 1.3 states.
-The red of the tests of task 1.10 is mutations M9 to M13 (mutation-m9.txt to mutation-m13.txt).
+The red of the tests of tasks 1.10 and 1.11 is mutations M9 to M14 (mutation-m9.txt to mutation-m14.txt).
