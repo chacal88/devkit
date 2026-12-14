@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+ℹ tests 181
+ℹ pass 181
+ℹ fail 0
+ℹ duration_ms 66492.469542
+suite: 1 files, 181 tests, 181 pass, 0 fail, 66.5s, concurrency 3

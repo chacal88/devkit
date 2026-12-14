@@ -194,15 +194,15 @@ test('capacity AC-22 ledger: a ledger written by a take is the version-1 shape o
 // ---------------------------------------------------------------- the test-run verb (D-25)
 
 const LOOP = fileURLToPath(new URL('./roadmap-loop.mjs', import.meta.url));
-const TASK = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: NOW.toISOString() };
+const ITEMS = { a: { session: 'local_a', marker: '0123456789abcdef', at: NOW.toISOString(), refused: null, lost: null } };
 const sleepMs = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-// A clone with a run file that records a task and the caps `capacity`, and a state folder of its own for the ledger.
+// A clone with a run file that records an item and the caps `capacity`, and a state folder of its own for the ledger.
 function clone(options = {}) {
-  const task = 'task' in options ? options.task : TASK; // `task: undefined` is no run file at all, `task: null` a run file with no task
+  const items = 'items' in options ? options.items : ITEMS; // `items: undefined` is no run file at all, `items: {}` a run file with no item
   const capacity = 'capacity' in options ? options.capacity : { suites: 1, gates: 2, concurrency: 3, at: NOW.toISOString() };
   const root = gitRepo({ config: 'schema: devkit\n', files: { 'openspec/roadmap.md': '# Roadmap\n\n## Round 1: x\n- [ ] a\n' } });
-  if (task !== undefined) putRun(root, { task, capacity, queue: ['a'] });
+  if (items !== undefined) putRun(root, { items, capacity, queue: ['a'] });
   const state = tmpFolder('devkit-slots-state-');
   return { root, state, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: state }, out: tmpFolder('devkit-slots-out-') };
 }
@@ -222,8 +222,8 @@ async function until(check, what) {
   assert.fail(`timed out waiting for ${what}`);
 }
 
-test('capacity AC-22 test-run: no run file, or no task in any run file, runs the command at once with no slot', async () => {
-  for (const world of [clone({ task: undefined }), clone({ task: null })]) {
+test('capacity AC-22 test-run: no run file, or no item in any run file, runs the command at once with no slot', async () => {
+  for (const world of [clone({ items: undefined }), clone({ items: {} })]) {
     const { done } = testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo ran > ${join(world.out, 'ran')}`]);
     const r = await done;
     assert.equal(r.code, 0, r.stderr);
@@ -233,7 +233,7 @@ test('capacity AC-22 test-run: no run file, or no task in any run file, runs the
 });
 
 test('capacity AC-22 test-run: a command given as several words runs as that program with no shell, each word whole', async () => {
-  const world = clone({ task: undefined });
+  const world = clone({ items: undefined });
   const out = join(world.out, 'words');
   const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', 'sh', '-c', `printf "%s\\n" a > ${out}`]).done;
   assert.equal(r.code, 0, r.stderr);
@@ -243,14 +243,14 @@ test('capacity AC-22 test-run: a command given as several words runs as that pro
 });
 
 test('capacity AC-22 test-run: one argument after -- runs under sh -c, its pipe and redirection kept', async () => {
-  const world = clone({ task: undefined });
+  const world = clone({ items: undefined });
   const out = join(world.out, 'one');
   const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `printf "%s\\n" a | grep a > ${out}`]).done;
   assert.equal(r.code, 0, r.stderr);
   assert.equal(readFileSync(out, 'utf8'), 'a\n');
 });
 
-test('capacity AC-22 test-run: with a task it takes its slot, the child sees the files cap, and the exit code is the child\'s', async () => {
+test('capacity AC-22 test-run: with an item it takes its slot, the child sees the files cap, and the exit code is the child\'s', async () => {
   const world = clone();
   const seen = join(world.out, 'seen');
   const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}; exit 7`]).done;
@@ -271,10 +271,10 @@ test('capacity AC-22 test-run: a whole suite takes the suite slot while it runs,
   assert.equal(readSlots({ env: world.env }).suite, null);
 });
 
-test('capacity AC-22 test-run: with only roadmap-run-alpha.json recording a task, a default change\'s gate is capped by alpha\'s caps', async () => {
-  const world = clone({ task: undefined });
+test('capacity AC-22 test-run: with only roadmap-run-alpha.json recording an item, a default change\'s gate is capped by alpha\'s caps', async () => {
+  const world = clone({ items: undefined });
   mkdirSync(dirname(runFileOf(world.root)), { recursive: true });
-  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, task: TASK, capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
+  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, items: ITEMS, capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
   const seen = join(world.out, 'seen');
   const r = await testRun(world, ['--change', 'a', '--kind', 'gate', '--', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`]).done;
   assert.equal(r.code, 0, r.stderr);
@@ -346,7 +346,7 @@ function calls(t, world) {
 const textOf = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '');
 
 test('suite-slot-outside-a-run AC-1 T-1 test-run: with no run file two typed whole-suite calls run one after the other, the second waits naming the worktree folder, and no slot is left', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const { start, holding } = calls(t, world);
   const order = join(world.out, 'order');
   const first = holding('a', `echo a-start >> ${order}`, `; echo a-end >> ${order}`);
@@ -368,7 +368,7 @@ test('suite-slot-outside-a-run AC-1 T-1 test-run: with no run file two typed who
 });
 
 test('suite-slot-outside-a-run AC-2 T-2 test-run: with no run file two typed gates run at once, a third waits at 2 of 2, and the call sets no DEVKIT_TEST_CONCURRENCY', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const { start, holding } = calls(t, world);
   const seenBy = (name) => join(world.out, `seen-${name}`);
   const write = (name) => `echo \${DEVKIT_TEST_CONCURRENCY-unset} > ${seenBy(name)}`;
@@ -425,10 +425,10 @@ test('suite-slot-outside-a-run AC-3 T-3 test-run: inside a conducted run a typed
 });
 
 test('suite-slot-outside-a-run AC-4 T-4 test-run: with no conducted run --change and --train run at once, make no ledger and leave a held one as it was', async (t) => {
-  for (const [label, task] of [['no run file', undefined], ['a run file with no task', null]]) {
+  for (const [label, items] of [['no run file', undefined], ['a run file with no item', {}]]) {
     for (const form of [['--change', 'a', '--kind', 'suite'], ['--train', '--kind', 'suite']]) {
       const what = `${label}, ${form.join(' ')}`;
-      const world = uncapped(clone({ task }));
+      const world = uncapped(clone({ items }));
       const { start } = calls(t, world);
       const file = join(world.state, 'test-slots.json');
       const free = join(world.out, 'ran-free');

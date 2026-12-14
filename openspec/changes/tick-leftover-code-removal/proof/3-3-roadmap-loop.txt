@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/roadmap-loop.test.mjs
+ℹ tests 125
+ℹ pass 125
+ℹ fail 0
+ℹ duration_ms 185978.472125
+suite: 1 files, 125 tests, 125 pass, 0 fail, 186.0s, concurrency 3

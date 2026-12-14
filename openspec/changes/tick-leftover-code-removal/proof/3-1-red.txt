@@ -1,0 +1,25 @@
+✖ tick-leftover-code-removal T5 run stop clears a leftover task and names it once, with no @run line and no ended.task (155.236083ms)
+✖ tick-leftover-code-removal T8 no skill, agent or document of the packs tells anyone to run or expect a tick (5.852167ms)
+ℹ tests 2
+ℹ pass 0
+ℹ fail 2
+ℹ duration_ms 228.281
+✖ failing tests:
+✖ tick-leftover-code-removal T5 run stop clears a leftover task and names it once, with no @run line and no ended.task (155.236083ms)
+  AssertionError [ERR_ASSERTION]: a task alone: no @run line
+  + actual - expected
+  + {
+✖ tick-leftover-code-removal T8 no skill, agent or document of the packs tells anyone to run or expect a tick (5.852167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  + [
+✖ tick-leftover-code-removal T6 a task alone makes no conducted run, a task beside items does: conductedOf and isConducted (123.954833ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ duration_ms 196.185292
+✖ failing tests:
+✖ tick-leftover-code-removal T6 a task alone makes no conducted run, a task beside items does: conductedOf and isConducted (123.954833ms)
+  AssertionError [ERR_ASSERTION]: conductedOf: a task alone
+  true !== false
+      at agreeOnRunFiles (file:///private/var/tmp/tlcr3/plugins/openspec/hooks/guard.test.mjs:2991:12)

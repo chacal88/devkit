@@ -14,7 +14,7 @@ import * as changeLoopModule from './change-loop.mjs';
 import * as loopModule from './roadmap-loop.mjs';
 import { decideRoadmap, boardOf } from './roadmap-loop.mjs';
 import {
-  HERE, say, changesOf, inFlight, lkSandbox, lkRun, lkProject, LK_PLAN, skillMd, sectionOf, lockFileOf, conductedRun, helperNextOf, AT, stopOf, sd, implAct, upChange, approve, upBase, AT2, upPushed, PUSH_OPTS,
+  HERE, say, changesOf, inFlight, lkSandbox, lkRun, lkProject, LK_PLAN, skillMd, sectionOf, lockFileOf, conductedRun, itemsOf, helperNextOf, AT, stopOf, sd, implAct, upChange, approve, upBase, AT2, upPushed, PUSH_OPTS,
 } from './roadmap-loop-fixtures.mjs';
 import {
   avelSilent, machinesWorld, startsOf, placedOn,
@@ -137,7 +137,7 @@ test('unlocated 2: the board follows the run file first for an unplaced line, as
 // The state changeState derives for a change of a conducted run that records the hold `why` (with `after` for a dependency), as the drive's held end leaves it (S13).
 const heldStateOf = (action, why, after = null, lang = 'en') => changeLoopModule.changeState(
   action,
-  changeLoopModule.runFactsOf({ task: { id: 'devkit-roadmap-tick-repo-1a2b3c4d', cron: '*/5 * * * *', at: AT }, holds: { [action.change]: { kind: why, at: AT, recheckAt: null, params: after === null ? {} : { after } } } }, action.change, { onRoadmap: true }),
+  changeLoopModule.runFactsOf({ items: itemsOf([action.change]), holds: { [action.change]: { kind: why, at: AT, recheckAt: null, params: after === null ? {} : { after } } } }, action.change, { onRoadmap: true }),
   { lang },
 );
 
@@ -165,7 +165,6 @@ test('upfront AC-10 helper-next: every held end carries the state changeState de
 // Class M (helper-conductor D-15): the board of a conducted run, whose holds are the run file's own.
 test('upfront AC-10 status: a held row is placed by the state\'s reason, in the queue with its words', () => {
   const impl = (id) => agentAct(id, 'implementation', { stageTitle: 'Implementation' });
-  const task = { id: 'devkit-roadmap-tick-repo-1a2b3c4d', cron: '*/5 * * * *', at: AT };
   const holds = {
     b: { kind: 'place', at: AT, recheckAt: null, params: {} }, c: { kind: 'after', at: AT, recheckAt: null, params: { after: 'a' } }, d: { kind: 'load', at: AT2, recheckAt: null, params: {} },
   };
@@ -173,7 +172,7 @@ test('upfront AC-10 status: a held row is placed by the state\'s reason, in the 
     const facts = world({
       lang, lines: ['[ ] a', '[ ] b', '[ ] c (after: a)', '[ ] d'], places: 1,
       actions: { a: impl('a'), b: impl('b'), c: agentAct('c'), d: impl('d') },
-      run: { task, claims: {}, holds, ownerWaits: {} },
+      run: { items: itemsOf(['a', 'b', 'c', 'd']), claims: {}, holds, ownerWaits: {} },
     });
     const rows = boardOf(facts).split('\n');
     const queueAt = rows.indexOf(render(lang, 'status-queue'));
@@ -275,7 +274,7 @@ test('upfront AC-8 skill: after a merge-base exit 3 the tick\'s drive declares t
   assert.ok(item, 'the drive names the merge-base step');
   assert.ok(item.includes('on exit 3 records'), 'it says when');
   assert.ok(item.includes('change-loop.mjs" reply blocked --param id=<id> --param why=base-conflict --param error='), 'it names the declaration');
-  assert.ok(item.includes('--lang <the note\'s language>'), 'in the person\'s language');
+  assert.ok(item.includes('--lang <l>'), 'in the person\'s language');
   const root = projectWith(roadmapText('[ ] a'));
   addOpen(root, 'a');
   const r = changeMain(['reply', 'blocked', '--param', 'id=a', '--param', 'why=base-conflict', '--param', 'error=x', '--lang', 'en'], { cwd: root, env: cleanEnv, gh: OFFLINE });
@@ -389,7 +388,7 @@ const d18Claims = (root) => Object.fromEntries(changeLoopModule.remoteClaims(roo
 function d18Row(root, { occupied = {}, ids = ['aa', 'bb'] }) {
   const f = machinesWorld({
     lines: ids.map((id) => `[ ] ${id}`), local: Object.fromEntries(ids.map((id) => [id, agentAct(id)])), places: 1, claims: d18Claims(root), occupied, queued: {}, thisMachine: thisMachine(),
-    run: { task: { id: 'devkit-roadmap-tick-repo-1a2b3c4d', cron: '*/5 * * * *', at: AT }, claims: {}, holds: {}, ownerWaits: {} },
+    run: { items: itemsOf(ids), claims: {}, holds: {}, ownerWaits: {} },
   });
   const name = render('en', 'machine.this', { name: thisMachine() });
   const row = boardOf(f).split('\n').find((l) => l.trim().startsWith(name));

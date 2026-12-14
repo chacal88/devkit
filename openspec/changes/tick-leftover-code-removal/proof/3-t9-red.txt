@@ -1,0 +1,12 @@
+start plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+✖ tick-leftover-code-removal T9 every gate id has its phrase in both languages (0.93ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ duration_ms 62.371958
+✖ failing tests:
+✖ tick-leftover-code-removal T9 every gate id has its phrase in both languages (0.93ms)
+  Error [LoopUsageError]: unknown reply key gate.task-left
+      at render (file://<worktree>/plugins/openspec/hooks/change-loop.mjs:904:37)
+      at TestContext.<anonymous> (file://<worktree>/plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2258:78)
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 10

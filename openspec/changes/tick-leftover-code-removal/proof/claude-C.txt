@@ -1,0 +1,10 @@
+case C: the scheduler's envelope as the first message
+exit 0; devkit packs: devkit-openspec@<worktree>/plugins/openspec, devkit-core@<worktree>/plugins/core
+
+tool calls:
+(none)
+hook log modes: stop; prompt lines: 0
+run file byte for byte: true
+
+last message:
+Não há nota de tick do devkit neste prompt, então não alterei nada e encerro o turno.
