@@ -2563,11 +2563,10 @@ const DIRECT_ENTRIES = {
   'release-merge.mjs': ['release-merge', 'removed-reader-prose'],
   'request-file.mjs': ['request-file'],
   'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap', 'roadmap-named', 'roadmap-named-command', 'roadmap-named-status', 'roadmap-named-status-conducted', 'roadmap-named-status-runs'],
-  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions', 'roadmap-named', 'roadmap-named-readers'], // roadmap-run-preopens-sessions D-15
+  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions', 'roadmap-named', 'roadmap-named-readers', 'run-file'], // roadmap-run-preopens-sessions D-15
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line', 'roadmap-named'],
   'test-slots.mjs': ['test-slots'],
-  'tick-gate.mjs': ['tick-gate'],
   // delivery-train-boarding runs none of train-loop.mjs's functions beyond loading: its class leaves it out of the key, so of every direct entry.
   'train-head.mjs': ['train-head', 'train-head-gate'],
   'train-loop.mjs': ['delivery-train-after', 'delivery-train-after-citations', 'delivery-train-after-real-run', 'delivery-train-archives', 'delivery-train-depart', 'delivery-train-depart-failures', 'delivery-train-next', 'train-head'],

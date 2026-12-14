@@ -1,0 +1,10 @@
+case A: an item's session with no order
+exit 0; devkit packs: devkit-openspec@<worktree>/plugins/openspec, devkit-core@<worktree>/plugins/core
+
+tool calls:
+1. Bash: {"command":"node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker a16761e08277ab18 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 80"}
+2. Grep: {"pattern":"An item's session","path":"<worktree>/plugins/openspec/skills/devkit/SKILL.md","output_mode":"content","-A":40}
+run file unchanged: true
+
+last message:
+a waits for its order from the roadmap run.

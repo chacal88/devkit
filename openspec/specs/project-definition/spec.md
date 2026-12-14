@@ -110,7 +110,7 @@ phases SHALL run as conversations in the session the command was typed in.
 - **THEN** the architecture, implementation plan and roadmap stages are reported blocked and no action names them
 
 ### Requirement: The slice readout shows the five stages
-The readout of a slice SHALL list the five stages, each as passed, not applicable, ready or blocked,
+Unless the stage check cannot read the slice's stages, the readout of a slice SHALL list the five stages, each as passed, not applicable, ready or blocked,
 in the person's language, followed by one line on what comes after the roadmap stage when every stage
 is settled. When the slice's metadata names the machine that claimed it, the readout SHALL show that
 machine on the line after its title; when it names none, the readout SHALL have no such line.
@@ -405,12 +405,65 @@ leading `../`, every other link stays as written. Its successful output SHALL st
 ### Requirement: The slice archive is refused while the stage check cannot read the slice's stages
 Before any folder moves, `project-loop.mjs archive <slice>` SHALL refuse a slice whose stage check reads it as
 begun under the previous script or ends `marker-missing`: it SHALL exit 2 with the result `archive-refused` and
-a reply in the person's language that gives the checker's reason, and the slice's folder SHALL stay active.
+the reply `project-loop.mjs next` gives that slice, in the person's language, which names the stage file whose
+first line is missing and `/devkit project <slice>`, and the slice's folder SHALL stay active.
 
 #### Scenario: A slice whose first stage file lost its marker
 - **WHEN** the slice `billing` records its flow version, every stage up to the review is settled, its `business.md` has lost its first line, the devkit-stage comment, and `project-loop.mjs archive billing` runs
-- **THEN** it exits 2 with the result `archive-refused` and a reply that names `openspec/changes/billing/business.md` and the line to restore, `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
+- **THEN** it exits 2 with the result `archive-refused` and a reply that names `openspec/changes/billing/business.md`, the line to restore and `/devkit project billing`, and not `/ship-change`; `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
 
 #### Scenario: A slice begun under the previous script
 - **WHEN** the slice `billing` records no flow version, its `business.md` has no stage header, and `project-loop.mjs archive billing` runs
-- **THEN** it exits 2 with the result `archive-refused` and a reply that says the slice began under the previous script, `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
+- **THEN** it exits 2 with the result `archive-refused` and the same reply, naming `openspec/changes/billing/business.md`, the line to restore and `/devkit project billing`, and not `/ship-change`; `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
+
+### Requirement: The slice's pull-request hand-offs name the project loop's end as the only ready
+The project loop's brief for its steps `open-pr` and `push` SHALL say that the slice is not ready when the
+agent returns and that only an action of kind `end` from `project-loop.mjs next` says where the slice
+stands, naming its ends (`waiting-for-owner` in `pr` mode, `waiting-on-github`, `delivered`), before the
+attribution request that ends the brief. No other hand-off of the project loop SHALL hold it.
+
+#### Scenario: Opening or updating the slice's pull request
+- **WHEN** `project-loop.mjs next` hands `open-pr` or `push` to the commit agent
+- **THEN** the brief holds the sentence once, before the attribution request
+
+#### Scenario: Other hand-offs
+- **WHEN** it hands a `commit` step or the ADR review
+- **THEN** the brief does not hold the sentence
+
+### Requirement: The slice readout names the file to restore when the stage check cannot read the slice's stages
+When the stage check of an active slice ends `marker-missing` or reads the slice as begun under the previous
+script, `project-loop.mjs status <slice>` SHALL exit 0 and print the slice's title, its machine line as the
+readout gives it, and one line in the person's language that names the stage file whose first line is missing,
+says to restore that line from the last commit of the file that has it and then to type
+`/devkit project <slice>`. It SHALL print no stage line.
+
+#### Scenario: A slice whose first stage file lost its marker
+- **WHEN** the slice `billing` records its flow version, was opened on this machine, its `business.md` has lost its first line, the devkit-stage comment, and `project-loop.mjs status billing` runs
+- **THEN** it exits 0 and prints three lines: the title, the machine line, and the line that names `openspec/changes/billing/business.md`, the line to restore and `/devkit project billing`
+
+#### Scenario: A slice read as begun under the previous script
+- **WHEN** the slice `billing` records no flow version and its `business.md`, the first file of the earliest stage that has files, has no stage header
+- **THEN** the readout is the same three lines, naming `openspec/changes/billing/business.md`
+
+#### Scenario: An unreadable slice with no claim
+- **WHEN** the same slice's metadata names no machine
+- **THEN** the readout is the title and the line that names the file, and nothing else
+
+### Requirement: The project command stops a slice whose stages cannot be read with the file to restore
+When the stage check of an active slice ends `marker-missing` or reads the slice as begun under the previous
+script, `project-loop.mjs next --slice <slice>` and `wait --slice <slice>` SHALL end the run blocked with exit
+code 2 and a reply in the person's language that names the stage file whose first line is missing, says to
+restore that line from the last commit of the file that has it and then to type `/devkit project <slice>`, and
+names neither `/ship-change` nor a git command.
+
+#### Scenario: A slice whose first stage file lost its marker
+- **WHEN** the slice `billing` records its flow version, its `business.md` has lost its first line, and `project-loop.mjs next --slice billing` runs
+- **THEN** it exits 2 with a blocked end at the business stage whose reply names `openspec/changes/billing/business.md` and `/devkit project billing`, and not `/ship-change`
+
+#### Scenario: A slice read as begun under the previous script
+- **WHEN** the slice `billing` records no flow version, its `business.md` has no stage header, and `project-loop.mjs next --slice billing` runs
+- **THEN** it ends the same way, naming `openspec/changes/billing/business.md`, and it neither fails nor answers that the next step is unknown
+
+#### Scenario: The wait follows the end
+- **WHEN** `project-loop.mjs wait --slice billing` runs on either slice
+- **THEN** it returns the same blocked end with exit code 2 without waiting

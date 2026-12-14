@@ -1,0 +1,16 @@
+$ git grep -n -i -o -E ".{0,70}(roadmap tick|devkit-roadmap-tick|next tick|conductor's tick).{0,50}" -- 'plugins/openspec/*.md' 'plugins/core/*.md' docs/openspec-flow.md docs/roles.md
+docs/openspec-flow.md:287:e only ticks lines is resolved by rule. Release files, the CI pin and roadmap ticks only (or no conflict at all) give `rejoin-archiv
+docs/openspec-flow.md:297:- **The roadmap ticks.** Under the flag `--roadmap-ticks` (and always 
+docs/openspec-flow.md:298:do (exit 0), a conflict outside the release files, the CI pin and the roadmap ticks undoes the merge (exit 2). Its `--json` adds `mo
+docs/openspec-flow.md:507: not done: its retro, the owner's answers, `openspec archive` and the roadmap tick still have to land, and they land through a pull 
+docs/openspec-flow.md:511:hen one is due, then the retro, the owner's answers, the archive, the roadmap tick, the approved proposals and the archive PR. The r
+docs/openspec-flow.md:716:rges the base into its branch when only release files, the CI pin and roadmap ticks conflict, and one that left for a red suite or f
+plugins/core/agents/commit-and-pr.md:22:ive of a change that already merged: the moved folder, the retro, the roadmap tick and the files of the proposals the owner approved
+plugins/openspec/skills/ship-change/SKILL.md:8:e retro, the owner's answer to each proposal, `openspec archive`, the roadmap tick, the approved proposals, and an archive PR on `ch
+
+Each hit is a tick of a roadmap line, none is a tick of the run:
+- docs/openspec-flow.md 287, 297, 298, 716: the ticked roadmap lines that the release merge resolves by rule ("roadmap ticks").
+- docs/openspec-flow.md 507, 511, plugins/core/agents/commit-and-pr.md 22, plugins/openspec/skills/ship-change/SKILL.md 8: the archive's "the roadmap tick".
+
+$ git diff origin/main --name-only -- docs/adr
+(no line)

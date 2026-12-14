@@ -1,0 +1,4 @@
+$ env TMPDIR=/var/tmp/tr node scripts/test-suite.mjs --own-files --concurrency=3   (at f42a1a2f, red; fixed in 7be8a113)
+suite: 97 files, 6173 tests, 6168 pass, 1 fail, 1433.1s, concurrency 3
+✖ failing tests:
+✖ test-map-document-keys AC-1 AC-4 AC-5 T-10 every document a test reads in the repository is keyed or excluded, and no exclusion is stale (58.525833ms)

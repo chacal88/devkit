@@ -1,0 +1,17 @@
+P5: the same CLI sequence on origin/main's hooks and on the branch's
+## run (exit 0)
+## started (exit 0)
+## conduct (exit 0)
+## item-turn (exit 0)
+## helper-next (exit 2)
+## tick-recorded (exit 0)
+## run stop (exit 0)
+
+diff (base to branch):
+@@ -112,4 +112,3 @@
+     "why": "stopped",
+-    "task": "t-1",
+-    "reply": "The run stopped. Call /devkit roadmap to go on from where each change stayed.\nThe run is over. Delete its scheduled task t-1 with one click in the app's scheduled tasks; until then each of its firings is refused before the model and costs nothing."
++    "reply": "The run stopped. Call /devkit roadmap to go on from where each change stayed.\nDelete the scheduled task t-1 an earlier version of the run left, with one click in the app's scheduled tasks: this version no longer reads its firings."
+   }
+

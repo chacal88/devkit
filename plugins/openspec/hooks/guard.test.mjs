@@ -2,9 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, cpSync, symlinkSync, readFileSync, existsSync, readdirSync, realpathSync, renameSync } from 'node:fs';
-import { join, dirname, posix } from 'node:path';
+import { join, dirname, posix, basename } from 'node:path';
 import { tmpFolder, tmpRoot } from './test-tmp.mjs';
 import { spawnSync, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gitViolation, readValue, resolveChange, sanitize, bashWrites, reviewConsensus, readRoadmap, findRoot, changeSchema, changeDir, archiveBranchChange, commandSegments, classify, DEVKIT_SCHEMAS, projectSchema, optedIn } from './guard.mjs';
 
@@ -15,7 +16,7 @@ import { isConducted, readRun } from './run-file.mjs';
 import { selectTests, sharedUses, suiteFiles } from '../../../scripts/test-suite.mjs';
 import { gitRepo, put, commitAll, git as gitIn, openspecStub, typedLine, toolResultLine, transcriptOf, roundRepo } from './test-fixtures.mjs'; // ship-modes tests ride on the same command
 import { startRun, openRun, body as startBody } from './change-loop-fixtures.mjs'; // setup AC-8: an old project opens a change
-import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, envelopeOf } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
+import { lkProject, lkTranscript, lkPlain, lkAssistant, lkResult, lkRun, lkTyped, lkMarker, itemsOf, BRIEF, PLANNER_TYPE } from './roadmap-loop-fixtures.mjs'; // conductor AC-6 ask
 
 const here = dirname(fileURLToPath(import.meta.url));
 const guard = join(here, 'guard.mjs');
@@ -2326,7 +2327,7 @@ function skillPart(from, to) {
 // section whatever the driver, so a re-run on the compozy driver runs the setup. Layer: skill text. Suite: guard.
 test('setup AC-1 skill: the hint lists setup right after status, the description names /devkit setup, the skill stays not model-invocable, and Start sends setup to the Setup section on every driver', () => {
   const fm = skillPart('---\n', '\n---\n').split('\n');
-  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | roadmap tick | status | setup | train | project [<name>]"'), 'the hint'); // helper-conductor D-9: the tick joins the hint (class E)
+  assert.ok(fm.includes('argument-hint: "change [<request> | <change-id> | <Jira key or link>] | roadmap [<name>] [round <k>] [<n> | stop] | status | setup | train | project [<name>]"'), 'the hint'); // the hint names no tick word
   assert.ok(fm.includes('disable-model-invocation: true'), 'typed only');
   const description = /^description: "(.*)"$/m.exec(fm.join('\n'))?.[1] ?? '';
   assert.ok(description.includes('/devkit train departs the boarded changes of a project with a delivery train, together on one train. /devkit setup sets the project up for the devkit flow, or updates its setup.'), 'the setup sentence right after the train sentence');
@@ -3145,19 +3146,19 @@ test('fixtures-key-floor-nits F-4 SUITE_TEST_FOLDERS equals the SUITE_FOLDERS li
     `missing from SUITE_TEST_FOLDERS: ${missing(runner, SUITE_TEST_FOLDERS)}; missing from SUITE_FOLDERS: ${missing(SUITE_TEST_FOLDERS, runner)}`);
 });
 
-test('conductor AC-22 conductedOf: some run file of the clone parses and holds an object task, or items with no end (roadmap-run-preopens-sessions D-1)', () => {
+test('conductor AC-22 conductedOf: some run file of the clone parses and holds items with no end (roadmap-run-preopens-sessions D-1)', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
   const put1 = (name, text) => { mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, name), text); };
   assert.equal(GUARD.conductedOf(root), false, 'no run file');
   put1('roadmap-run.json', '{"task":null}');
-  assert.equal(GUARD.conductedOf(root), false, 'a run file with no task');
+  assert.equal(GUARD.conductedOf(root), false, 'a run file with a null task');
   put1('roadmap-run.json', 'not json');
   assert.equal(GUARD.conductedOf(root), false, 'a run file that does not parse');
   put1('roadmap-run.json', '{"task":"x"}');
   assert.equal(GUARD.conductedOf(root), false, 'a task that is no object');
   put1('roadmap-run-alpha.json', '{"task":{"id":"devkit-roadmap-tick-x-1"}}');
-  assert.equal(GUARD.conductedOf(root), true, 'a named run with a task and a default with none');
+  assert.equal(GUARD.conductedOf(root), false, 'a named run with only a task');
   assert.equal(GUARD.conductedOf(tmpFolder('devkit-live-')), false, 'no git folder');
   const wholeItem = { session: 'local_a', marker: '0123456789abcdef', at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
   put1('roadmap-run-alpha.json', '{"task":null}');
@@ -3169,7 +3170,7 @@ test('conductor AC-22 conductedOf: some run file of the clone parses and holds a
   assert.equal(GUARD.conductedOf(root), false, 'items with an end');
 });
 
-// roadmap-run-preopens-sessions T-36 (D-1, D-15). Invariant: a clone's run is conducted when a run file records a task, or holds items and has not ended; an items run that ended, or holds no item, is not. Layer: `conductedOf` of guard.mjs. Suite: guard.
+// roadmap-run-preopens-sessions T-36 (D-1, D-15). Invariant: a clone's run is conducted when a run file holds items and has not ended; an items run that ended, or holds no item, is not. Layer: `conductedOf` of guard.mjs. Suite: guard.
 test('roadmap-run-preopens-sessions T-36 conductedOf: a run file that holds items and has no end is conducted; empty items, or an end, is not', () => {
   const root = gitRepo({ config: 'schema: devkit\n' });
   const dir = join(root, '.git', 'devkit');
@@ -3206,18 +3207,40 @@ function agreeOnRunFiles(cases) {
   }
 }
 
+// tick-leftover-code-removal T6 (AC-2, AC-5). Invariant: a `task` left by an earlier version makes no run conducted: alone it is none, and beside item sessions the items decide. Layer:
+// `guard.mjs#conductedOf`, `run-file.mjs#isConducted`. Suite: guard.
+test('tick-leftover-code-removal T6 a task alone makes no conducted run, a task beside items does: conductedOf and isConducted', () => {
+  const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
+  const task = { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' };
+  agreeOnRunFiles([
+    ['a task alone', { task }, false],
+    ['a task beside items', { task, items: { a: entry } }, true],
+  ]);
+});
+
+// tick-leftover-code-removal (AC-2). Invariant: an end is whole on `why` and `at` alone: one with no `task`, and one an earlier version wrote with its task id, both end the run. Layer:
+// `guard.mjs#conductedOf`, `run-file.mjs#isConducted`. Suite: guard.
+test('tick-leftover-code-removal an end with no task, or with a string task, ends the run: conductedOf and isConducted', () => {
+  const items = { a: { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null } };
+  const ended = { why: 'done', at: '2026-12-06T11:00:00.000Z' };
+  agreeOnRunFiles([
+    ['an end with no task', { items, ended }, false],
+    ['an end with a string task', { items, ended: { ...ended, task: 'devkit-roadmap-tick-x-1' } }, false],
+  ]);
+});
+
 // roadmap-run-preopens-sessions T-36. Invariant: the guard's file-only predicate and the loop's `isConducted` agree on the same run files. Layer: `conductedOf`, `isConducted`. Suite: guard.
 test('roadmap-run-preopens-sessions T-36 conductedOf and isConducted agree on a task, items with and without an end, neither and a broken file', () => {
   const entry = { session: 'local_a', marker: ITEM_MARKER, at: '2026-12-06T10:00:00.000Z', refused: null, lost: null };
   const ended = { why: 'stopped', at: '2026-12-06T11:00:00.000Z', task: null };
   const cases = [
-    ['a task', { task: { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' } }, true],
+    ['a task', { task: { id: 'devkit-roadmap-tick-x-1', cron: '*/5 * * * *', at: '2026-12-06T09:00:00.000Z' } }, false],
     ['items with no end', { items: { a: entry } }, true],
     ['items with an end', { items: { a: entry }, ended }, false],
     ['items with a malformed end', { items: { a: entry }, ended: 'yes' }, true],
     ['items that are not whole', { items: { a: { ...entry, marker: 'abc' } } }, false],
     ['neither', { queue: ['a'] }, false],
-    ['a task and an ended items run', { task: { id: 'devkit-roadmap-tick-x-1' }, items: { a: entry }, ended }, true],
+    ['a task and an ended items run', { task: { id: 'devkit-roadmap-tick-x-1' }, items: { a: entry }, ended }, false],
     ['a broken file', 'not json', false],
   ];
   agreeOnRunFiles(cases);
@@ -3301,24 +3324,14 @@ test('multi-roadmaps D-14 skill: the Roadmap section names the files, the flags,
   const form = roadmap.split('\n').find((l) => l.startsWith('`/devkit roadmap '));
   assert.ok(form, 'the line of the command form');
   for (const key of ['`/devkit roadmap [<name>] [round <k>] [<n> | stop]`', '`openspec/roadmap.md`', '`openspec/roadmaps/<name>.md`']) assert.ok(form.includes(key), `${key} in ${form}`);
-  for (const key of ['--gate task-left', '--roadmap <name>']) assert.ok(roadmap.includes(key), key); // helper-conductor (class E): after `run` only the `@run` line's verbs name the roadmap; no call carries `--round`
+  assert.ok(roadmap.includes('--roadmap <name, or default>'), 'the calls after `run` name the roadmap'); // helper-conductor (class E): no call carries `--round`
+  assert.doesNotMatch(roadmap, /@run|task-left/);
   assert.equal(roadmap.includes('--round'), false);
   const replies = roadmap.match(/[^.]*`roadmap-round-none`[^.]*\./)?.[0];
   assert.ok(replies, 'the sentence of the three replies');
   for (const key of ['`roadmap-unknown`', '`roadmap-round-unknown`', 'end the turn']) assert.ok(replies.includes(key), `${key} in ${replies}`);
   for (const key of ['`devkit-roadmap: <n>`', '`devkit-roadmap: alpha round 2 3`']) assert.ok(roadmap.includes(key), key);
   assert.ok(skillPart('\n## Status\n', '\n## Project\n').includes('roadmaps lines come first'));
-});
-
-// Invariant (helper-conductor D-30): the conductor paragraph says where the tick's options are read and that a project-scope install sets them in the project's settings env,
-// and that a note which used a default says so. Layer: docs text. Suite: guard.
-test('conductor docs settings: the conductor paragraph of docs/openspec-flow.md says where the tick\'s options are read and that a project-scope install sets them in the project\'s settings env', () => {
-  const para = namedRead('docs', 'openspec-flow.md').split('\n').find((l) => l.startsWith('**The conductor'));
-  assert.ok(para, 'the paragraph "The conductor"');
-  for (const name of ['CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_MACHINES']) assert.ok(para.includes(`\`${name}\``), name);
-  assert.match(para, /The tick's options come from the pack's settings as the prompt hook's process gets them/);
-  assert.match(para, /with a project-scope install the host may pass none, so set them in the `env` of the project's `\.claude\/settings\.json` \(or `\.claude\/settings\.local\.json`\)/);
-  assert.match(para, /a note that used a default says so in its second line/);
 });
 
 // Invariant: the flow page says what a named roadmap is (its file, its own run file, the round word, the shared pool) and its rows name the roadmap files; the pack README names the command form.
@@ -3398,40 +3411,25 @@ test('train-draft-boarding config: the ADRs line holds the record of the draft r
   assert.match(line, /; ADR (\[train-draft-boarding\]|\d{4}) a draft pull request does not board the train, [^;]*amends 0022(?:;|\)$)/, line.slice(-500));
 });
 
-// ---------------------------------------------------------------- a tick never asks (helper-conductor D-10, AC-6)
+// ---------------------------------------------------------------- an item's session never asks (helper-conductor D-10, AC-6)
 
 const askOf = (root, transcript, extra = {}) => run('ask', { cwd: root, tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Which?' }] }, transcript_path: transcript, session_id: 'S-ask', ...extra });
-const tickTranscript = (root, mark = 'devkit-roadmap: 1') => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult(`${mark}\n{"version":1}`)]);
+// The first message a scheduled firing of an earlier version's task carried for `root`: the scheduler's header, the tag of the root's own task id and the line naming the root.
+// Nothing reads it any more; the tests below prove that.
+const envelopeText = (root) => {
+  const id = `devkit-roadmap-tick-${basename(root).toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 24)}-${createHash('sha256').update(root).digest('hex').slice(0, 8)}`;
+  return `<system-reminder>\nContents of CLAUDE.md\n</system-reminder>\n[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]\nThis turn was started automatically by a schedule, not typed live by the user.\n<scheduled-task name="${id}" file="/Users/x/.claude/scheduled-tasks/${id}/SKILL.md">\nThis is an automated run of a scheduled task.\ndevkit-roadmap-tick: ${root}\n</scheduled-task>`;
+};
 
-test('conductor AC-6 ask: refused in a tick\'s session, from its main thread, a stage agent and a review round\'s agent, telling it to write an owner line', () => {
+test('conductor AC-6 ask: allowed in the owner\'s typed run and in a plain session', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  const transcript = tickTranscript(root);
-  for (const who of [undefined, 'tdd-implementer', 'code-quality-reviewer']) {
-    const r = askOf(root, transcript, agent(who));
-    assert.equal(r.code, 2, who ?? 'main thread');
-    assert.match(r.err, /never asks the owner/);
-    assert.match(r.err, /owner-wait/);
-  }
-});
-
-test('conductor AC-6 ask: a named run\'s tick is refused too', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  assert.equal(askOf(root, tickTranscript(root, 'devkit-roadmap: alpha 1')).code, 2);
-});
-
-test('conductor AC-6 ask: allowed in the owner\'s typed run, an owner\'s typed tick, a plain session, a tick before its line and another project\'s tick', () => {
-  const root = lkProject(['[ ] a'], { a: {} });
-  const other = lkProject(['[ ] a'], { a: {} });
   assert.equal(askOf(root, lkRun(2)).code, 0, 'the session the run was typed in');
   assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant()])).code, 0, 'a plain session');
-  assert.equal(askOf(root, lkTranscript([lkPlain(envelopeOf(root)), lkAssistant()])).code, 0, 'a tick that has not printed its line is no run yet');
-  assert.equal(askOf(root, tickTranscript(other)).code, 0, 'the tick of another root');
-  assert.equal(askOf(root, lkTranscript([lkTyped('roadmap tick'), lkAssistant(), lkMarker(1)])).code, 2, 'a typed roadmap tick is a tick\'s session as before');
 });
 
 test('conductor AC-6 ask: an error, a project not opted in and the bypass let the call through', () => {
   const root = lkProject(['[ ] a'], { a: {} });
-  const transcript = tickTranscript(root);
+  const transcript = itemWith();
   assert.equal(askOf(root, join(root, 'missing.jsonl')).code, 0, 'an unreadable transcript');
   assert.equal(run('ask', 'not an object').code, 0, 'an input that is no object');
   assert.equal(run('ask', { cwd: root, tool_name: 'AskUserQuestion' }, { DEVKIT_BYPASS: '1' }).code, 0);
@@ -3441,19 +3439,18 @@ test('conductor AC-6 ask: an error, a project not opted in and the bypass let th
 // ---------------------------------------------------------------- who writes the owner's files and the delegated gates (helper-conductor D-8, D-11, D-17, AC-8)
 
 const delegation = (change, gate) => lkResult(`devkit-roadmap: 1\n${JSON.stringify({ version: 1, action: { kind: 'record-delegated', change, gate, quote: 'ship it', line: 12, who: 'the coordinator' } }, null, 2)}\n`);
-const tickWith = (root, ...extra) => lkTranscript([lkPlain(envelopeOf(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}'), ...extra]);
 const write = (root, file, transcript, who) => run('edit', { cwd: root, tool_name: 'Write', tool_input: { file_path: join(root, file) }, transcript_path: transcript, session_id: 'S-w', ...agent(who) });
 const STANDING = 'openspec/standing-answers.md';
 const ANSWER = 'openspec/changes/a/requests/1-approval.answer.md';
 
-test('conductor writers standing answers: the owner\'s file is written by the main session of a typed run and of no run, not by a tick\'s session or an agent', () => {
+test('conductor writers standing answers: the owner\'s file is written by the main session of a typed run and of no run, not by an item\'s session or an agent', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   assert.equal(write(root, STANDING, lkRun(2)).code, 0, 'the typed run\'s session');
   assert.equal(write(root, STANDING, lkTranscript([lkPlain('edit it'), lkAssistant()])).code, 0, 'a session in no run');
-  const tick = write(root, STANDING, tickWith(root));
-  assert.equal(tick.code, 2);
-  assert.match(tick.err, /standing-answers\.md/);
-  assert.match(tick.err, /owner/);
+  const item = write(root, STANDING, itemWith());
+  assert.equal(item.code, 2);
+  assert.match(item.err, /standing-answers\.md/);
+  assert.match(item.err, /owner/);
   assert.equal(write(root, STANDING, lkRun(2), 'tdd-implementer').code, 2, 'a stage agent');
   assert.equal(write(root, STANDING, lkRun(2), 'change-coordinator').code, 2, 'any agent');
 });
@@ -3462,7 +3459,7 @@ test('conductor writers standing answers: the shell is gated the same way', () =
   const root = lkProject(['[ ] a'], { a: {} });
   const sh = (transcript, who) => run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: transcript, session_id: 'S-w', ...agent(who) });
   assert.equal(sh(lkRun(2)).code, 0);
-  assert.equal(sh(tickWith(root)).code, 2);
+  assert.equal(sh(itemWith()).code, 2);
   assert.equal(sh(lkRun(2), 'tdd-implementer').code, 2);
 });
 
@@ -3477,50 +3474,50 @@ test('conductor writers answer files: requests/*.answer.md is main-session only,
   assert.equal(write(root, 'openspec/changes/a/requests/1-approval.md', lkRun(2), 'tdd-implementer').code, 0, 'the request itself is no answer');
 });
 
-test('conductor writers delegated: a tick\'s session writes approval.md, retro.md or an answer only after the record-delegated action for that change and gate', () => {
+test('conductor writers delegated: an item\'s session holding a\'s claim writes no approval.md, retro.md or answer file, before or after a record-delegated action for any change and gate', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
-  const refused = (file, transcript) => { const r = write(root, file, transcript); assert.equal(r.code, 2, file); assert.match(r.err, /record-delegated/); };
-  for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER]) refused(file, tickWith(root));
-  refused('openspec/changes/a/approval.md', tickWith(root, delegation('b', 'approval')));
-  refused('openspec/changes/a/approval.md', tickWith(root, delegation('a', 'retro')));
-  refused('openspec/changes/a/retro.md', tickWith(root, delegation('a', 'approval')));
-  refused('openspec/changes/a/requests/2-decision.answer.md', tickWith(root, delegation('a', 'approval')));
-  assert.equal(write(root, 'openspec/changes/a/approval.md', tickWith(root, delegation('a', 'approval'))).code, 0);
-  assert.equal(write(root, 'openspec/changes/a/retro.md', tickWith(root, delegation('a', 'retro'))).code, 0);
-  assert.equal(write(root, ANSWER, tickWith(root, delegation('a', 'approval'))).code, 0);
+  putClaims(root, { a: claimOf() });
+  const transcripts = [['no action', itemWith()], ['another change\'s', itemWith(delegation('b', 'approval'))], ['this change\'s', itemWith(delegation('a', 'approval'), delegation('a', 'retro'))]];
+  for (const [what, transcript] of transcripts) {
+    for (const file of ['openspec/changes/a/approval.md', 'openspec/changes/a/retro.md', ANSWER, 'openspec/changes/a/requests/2-decision.answer.md']) {
+      const r = write(root, file, transcript);
+      assert.equal(r.code, 2, `${file}, ${what}`);
+      assert.match(r.err, /never a roadmap item's session/, `${file}, ${what}`);
+    }
+  }
 });
 
-// helper-conductor D-38 (b): a tick's session that holds the live claim of a change writes that change's retro.md proposals with no record-delegated action.
+// helper-conductor D-38 (b): an item's session that holds the live claim of a change writes that change's retro.md proposals with no record-delegated action.
 const RETRO = 'openspec/changes/a/retro.md';
 const ago = (m) => new Date(Date.now() - m * 60_000).toISOString();
 const claimOf = (session = 'S-w', heartbeat = ago(1)) => ({ session, at: ago(30), heartbeat });
 const putClaims = (root, claims, roadmap = 'default', train) => {
   const file = GUARD.localRunFilePath(root, roadmap);
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: ago(60) }, queue: ['a', 'b'], claims, ...(train === undefined ? {} : { train }), holds: {}, ownerWaits: {} }));
+  writeFileSync(file, JSON.stringify({ version: 1, queue: ['a', 'b'], claims, ...(train === undefined ? {} : { train }), holds: {}, ownerWaits: {} }));
 };
 const writeTool = (root, file, transcript, tool, input, who, session = 'S-w') => run('edit', { cwd: root, tool_name: tool, tool_input: { file_path: join(root, file), ...input }, transcript_path: transcript, session_id: session, ...agent(who) });
 const PROPOSALS = '<!-- devkit-stage retro result=pending attempt=1 commit=none -->\n# Retro: a\n\n## Proposed updates\n\n- Proposal 1: tighten the guard.\n';
 
-test("conductor writers delegated: a tick's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action", () => {
+test("conductor writers delegated: an item's session holding a's live claim writes a's retro.md proposals with Write, Edit or MultiEdit before any record-delegated action", () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
   putClaims(root, { a: claimOf() });
-  const tick = tickWith(root);
+  const item = itemWith();
   const tools = [
     ['Write', { content: PROPOSALS }],
     ['Edit', { old_string: '- Proposal 1: tighten the guard.', new_string: '- Proposal 1: tighten the guard.\n- Proposal 2: name the refusal.' }],
     ['MultiEdit', { edits: [{ old_string: 'Proposal 1', new_string: 'Proposal one' }, { old_string: 'guard.', new_string: 'guard!' }] }],
   ];
   for (const [tool, input] of tools) {
-    const r = writeTool(root, RETRO, tick, tool, input);
+    const r = writeTool(root, RETRO, item, tool, input);
     assert.equal(r.code, 0, `${tool}: ${r.err}`);
   }
   // A named run's file of the same clone holds the claim: the guard reads every run file of the clone.
   putClaims(root, {});
   putClaims(root, { a: claimOf() }, 'alpha');
-  assert.equal(writeTool(root, RETRO, tick, 'Write', { content: PROPOSALS }).code, 0, "a named roadmap's run file");
+  assert.equal(writeTool(root, RETRO, item, 'Write', { content: PROPOSALS }).code, 0, "a named roadmap's run file");
   // A write through the shell is refused, and the refusal says where the proposals go.
-  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: tick, session_id: 'S-w' });
+  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: item, session_id: 'S-w' });
   assert.equal(shell.code, 2);
   assert.match(shell.err, /with the Write tool/, 'the refusal says to write the proposals with the Write tool');
 });
@@ -3528,8 +3525,8 @@ test("conductor writers delegated: a tick's session holding a's live claim write
 test('conductor writers delegated: with a\'s claim, a text holding an Answer line, a passed retro header, or an Edit removing an Answer line is refused', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
   putClaims(root, { a: claimOf() });
-  const tick = tickWith(root);
-  const refused = (label, tool, input) => { const r = writeTool(root, RETRO, tick, tool, input); assert.equal(r.code, 2, label); assert.match(r.err, /record-delegated/, label); };
+  const item = itemWith();
+  const refused = (label, tool, input) => { const r = writeTool(root, RETRO, item, tool, input); assert.equal(r.code, 2, label); assert.match(r.err, /never a roadmap item's session/, label); };
   refused('Write with an Answer line', 'Write', { content: `${PROPOSALS}\n- Answer: yes, apply them\n` });
   refused('Write with an indented Answer line', 'Write', { content: `${PROPOSALS}\n  - Answer: yes\n` });
   refused('Write with the passed header', 'Write', { content: PROPOSALS.replace('result=pending', 'result=passed') });
@@ -3543,86 +3540,86 @@ test('conductor writers delegated: with a\'s claim, a text holding an Answer lin
 
 test('conductor writers delegated: retro.md stays refused with no claim, another session\'s claim, a stale claim, b\'s claim, or a shell write, and approval.md and an answer file stay refused with the claim', () => {
   const root = lkProject(['[ ] a', '[ ] b'], { a: {}, b: {} });
-  const tick = tickWith(root);
-  const refusedWith = (claims, label) => { putClaims(root, claims); const r = writeTool(root, RETRO, tick, 'Write', { content: PROPOSALS }); assert.equal(r.code, 2, label); assert.match(r.err, /record-delegated/, label); };
+  const item = itemWith();
+  const refusedWith = (claims, label) => { putClaims(root, claims); const r = writeTool(root, RETRO, item, 'Write', { content: PROPOSALS }); assert.equal(r.code, 2, label); assert.match(r.err, /never a roadmap item's session/, label); };
   refusedWith({}, 'no claim');
   refusedWith({ a: claimOf('someone-else') }, "another session's claim");
   refusedWith({ a: claimOf('S-w', ago(600)) }, 'a stale claim');
   refusedWith({ b: claimOf() }, "b's claim");
   putClaims(root, { a: claimOf() });
-  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: tick, session_id: 'S-w' });
+  const shell = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `printf 'x\\n' >> ${RETRO}` }, transcript_path: item, session_id: 'S-w' });
   assert.equal(shell.code, 2, 'a shell write');
   for (const file of ['openspec/changes/a/approval.md', ANSWER]) {
-    const r = writeTool(root, file, tick, 'Write', { content: 'x\n' });
+    const r = writeTool(root, file, item, 'Write', { content: 'x\n' });
     assert.equal(r.code, 2, file);
-    assert.match(r.err, /record-delegated/, file);
+    assert.match(r.err, /never a roadmap item's session/, file);
   }
 });
 
-test('conductor writers delegated: with a\'s live claim, the tick\'s session and a stage agent still cannot write openspec/standing-answers.md, so no agent writes a delegation of a\'s retro, and an answer in a\'s retro.md stays refused until the record-delegated action for a and retro', () => {
+test('conductor writers delegated: with a\'s live claim, the item\'s session and a stage agent still cannot write openspec/standing-answers.md, so no agent writes a delegation of a\'s retro, and an answer in a\'s retro.md stays refused even after a record-delegated action for a and retro', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   putClaims(root, { a: claimOf() });
-  const tick = tickWith(root);
+  const item = itemWith();
   for (const who of [undefined, 'tdd-implementer', 'change-coordinator']) {
     for (const [tool, input] of [['Write', { content: '- a: retro answers delegated\n' }], ['Edit', { old_string: 'x', new_string: '- a: retro answers delegated' }]]) {
-      const r = writeTool(root, STANDING, tick, tool, input, who);
-      assert.equal(r.code, 2, `${who ?? 'the tick'} ${tool}`);
+      const r = writeTool(root, STANDING, item, tool, input, who);
+      assert.equal(r.code, 2, `${who ?? 'the item'} ${tool}`);
       assert.match(r.err, /standing-answers\.md/);
     }
   }
   const answer = { content: `${PROPOSALS}\n- Answer: apply all\n` };
-  assert.equal(writeTool(root, RETRO, tick, 'Write', answer).code, 2, 'an answer before the record-delegated action');
-  assert.equal(writeTool(root, RETRO, tickWith(root, delegation('a', 'retro')), 'Write', answer).code, 0, 'after it, the answers are written as before');
+  assert.equal(writeTool(root, RETRO, item, 'Write', answer).code, 2, 'an answer before the record-delegated action');
+  assert.equal(writeTool(root, RETRO, itemWith(delegation('a', 'retro')), 'Write', answer).code, 2, 'and after it: only the run\'s session records');
 });
 
-// helper-conductor D-39: the tick's session that holds the train's live claim opens train/<n>'s pull request, whatever changes are active.
+// helper-conductor D-39: the session that holds the train's live claim opens train/<n>'s pull request, whatever changes are active.
 const TRAIN_PR = 'gh pr create --base main --head train/3 --title "train 3: a, b" --body-file /x/openspec/trains/3.md';
-const TRAIN_REFUSAL = /the pull request of train\/3 is opened only by the tick's session that holds the train's live claim; this session does not hold it/;
+const TRAIN_REFUSAL = /the pull request of train\/3 is opened only by the session that holds the train's live claim; this session does not hold it/;
 const prAs = (root, command, transcript, who, session = 'S-w') => run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command }, ...(transcript ? { transcript_path: transcript } : {}), session_id: session, ...agent(who) });
 const trainOf = (claim) => ({ claim, hold: null });
 
-test("conductor train pr: the tick's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review", () => {
+test("conductor train pr: the run's session holding the live train claim opens train/<n>'s pull request, the command exactly as open-train-pr gives it, with two active changes on the base, and with one active change that has no review", () => {
   const two = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
   const one = lkProject(['[ ] item-g'], { 'item-g': {} });
   for (const root of [two, one]) putClaims(root, {}, 'default', trainOf(claimOf()));
-  assert.equal(prAs(two, TRAIN_PR, tickWith(two)).code, 0, 'two active changes');
-  assert.equal(prAs(one, TRAIN_PR, tickWith(one)).code, 0, 'one active change with no review');
+  assert.equal(prAs(two, TRAIN_PR, lkRun(2)).code, 0, 'two active changes');
+  assert.equal(prAs(one, TRAIN_PR, lkRun(2)).code, 0, 'one active change with no review');
 });
 
 test("conductor train pr: the head is read from --head, --head=, -H and <owner>:train/<n>, and from the checkout's branch train/<n> with no --head", () => {
   const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
   putClaims(root, {}, 'default', trainOf(claimOf()));
-  const tick = tickWith(root);
+  const run = lkRun(2);
   for (const head of ['--head train/3', '--head=train/3', '-H train/3', '--head octo:train/3', '-H octo:train/3']) {
-    assert.equal(prAs(root, `gh pr create --base main ${head} --title t --body b`, tick).code, 0, head);
+    assert.equal(prAs(root, `gh pr create --base main ${head} --title t --body b`, run).code, 0, head);
   }
-  assert.match(prAs(root, 'gh pr create --base main --head feat --title t --body b', tick).err, /several active OpenSpec changes \(item-g, item-k\)/, 'another head keeps the rule of today');
-  assert.match(prAs(root, 'gh pr create --base main --head=train/x --title t --body b', tick).err, /several active OpenSpec changes \(item-g, item-k\)/, 'train/x is no train');
+  assert.match(prAs(root, 'gh pr create --base main --head feat --title t --body b', run).err, /several active OpenSpec changes \(item-g, item-k\)/, 'another head keeps the rule of today');
+  assert.match(prAs(root, 'gh pr create --base main --head=train/x --title t --body b', run).err, /several active OpenSpec changes \(item-g, item-k\)/, 'train/x is no train');
   gitIn(root, 'checkout', '-b', 'train/3');
-  assert.equal(prAs(root, 'gh pr create --base main --title t --body b', tick).code, 0, "the checkout's branch");
+  assert.equal(prAs(root, 'gh pr create --base main --title t --body b', run).code, 0, "the checkout's branch");
 });
 
-test("conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to a tick's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim", () => {
+test("conductor train pr: train/<n>'s pull request is refused to another session and to an agent of the holder while the train claim is live, and to an item's session with no train claim, a released one, a stale one or only a change's claim, with no active change too, naming the train's live claim", () => {
   for (const changes of [{}, { 'item-g': {} }, { 'item-g': {}, 'item-k': {} }]) {
     const names = Object.keys(changes);
     const root = lkProject(names.map((n) => `[ ] ${n}`), changes);
-    const tick = tickWith(root);
+    const item = itemWith();
     const label = `${names.length} active`;
     const refused = (what, r) => { assert.equal(r.code, 2, `${what}, ${label}`); assert.match(r.err, TRAIN_REFUSAL, `${what}, ${label}`); };
     putClaims(root, {}, 'default', trainOf(claimOf()));
-    refused('another session in a tick', prAs(root, TRAIN_PR, tick, undefined, 'S-other'));
+    refused('another session, an item\'s', prAs(root, TRAIN_PR, item, undefined, 'S-other'));
     refused('a session of no run', prAs(root, TRAIN_PR, undefined, undefined, 'S-other'));
-    refused('an agent of the holder', prAs(root, TRAIN_PR, tick, 'tdd-implementer'));
+    refused('an agent of the holder', prAs(root, TRAIN_PR, lkRun(2), 'tdd-implementer'));
     putClaims(root, {}, 'default', trainOf(null));
-    refused('no train claim', prAs(root, TRAIN_PR, tick));
+    refused('no train claim', prAs(root, TRAIN_PR, item));
     putClaims(root, {}, 'default', trainOf(claimOf('S-w', ago(600))));
-    refused('a stale claim', prAs(root, TRAIN_PR, tick));
+    refused('a stale claim', prAs(root, TRAIN_PR, item));
     putClaims(root, {});
-    refused('no train field', prAs(root, TRAIN_PR, tick));
+    refused('no train field', prAs(root, TRAIN_PR, item));
     putClaims(root, { 'item-g': claimOf() });
-    refused("only a change's claim", prAs(root, TRAIN_PR, tick));
+    refused("only a change's claim", prAs(root, TRAIN_PR, item));
     putClaims(root, {}, 'alpha', trainOf(claimOf()));
-    refused("a train claim in a named roadmap's run file only", prAs(root, TRAIN_PR, tick));
+    refused("a train claim in a named roadmap's run file only", prAs(root, TRAIN_PR, item));
   }
 });
 
@@ -3650,7 +3647,7 @@ const noSeveral = (r, what) => assert.doesNotMatch(r.err, /several active OpenSp
 const activeSets = { two: { 'item-g': {}, 'item-k': {} }, one: { 'item-g': {} }, none: {} };
 const projectOf = (changes) => lkProject(Object.keys(changes).map((n) => `[ ] ${n}`), changes);
 
-test("conductor train pr: with no live train claim, a session that is no tick's opens train/<n>'s pull request on its record, with two, one or no active change", () => {
+test("conductor train pr: with no live train claim, a session that is no item's opens train/<n>'s pull request on its record, with two, one or no active change", () => {
   for (const [label, changes] of Object.entries(activeSets)) {
     const root = projectOf(changes);
     trainBranchWith(root, 3, RECORD_FILE);
@@ -3658,7 +3655,7 @@ test("conductor train pr: with no live train claim, a session that is no tick's 
   }
 });
 
-test('conductor train pr: with no live train claim and outside a tick, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change', () => {
+test('conductor train pr: with no live train claim and outside an item\'s session, no train/<n> branch or a branch with no record is refused naming the record, with two or no active change', () => {
   for (const label of ['two', 'none']) {
     const missing = projectOf(activeSets[label]);
     const bare = projectOf(activeSets[label]);
@@ -3674,7 +3671,7 @@ test('conductor train pr: with no live train claim and outside a tick, no train/
 
 // Invariant: a root whose .git cannot be read holds no train record, so the train's pull request is refused with the absent-record message and never let through.
 // Layer: the bash hook of guard.mjs, trainRecordProblem's commonDirOf null branch. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
-test('conductor train pr: with no live train claim and outside a tick, a project folder with no readable .git is refused naming the record', () => {
+test('conductor train pr: with no live train claim and outside an item\'s session, a project folder with no readable .git is refused naming the record', () => {
   const root = project({ config: 'schema: devkit\n' });
   assert.equal(GUARD.commonDirOf(root), null, 'the folder has no readable .git');
   const r = prAs(root, TRAIN_PR);
@@ -3683,7 +3680,7 @@ test('conductor train pr: with no live train claim and outside a tick, a project
   noSeveral(r, 'no readable .git');
 });
 
-test("conductor train pr: with no live train claim and outside a tick, a record of another train is refused naming its number", () => {
+test("conductor train pr: with no live train claim and outside an item's session, a record of another train is refused naming its number", () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, { 'openspec/trains/3.md': TRAIN_RECORD(4) });
   const r = prAs(root, TRAIN_PR);
@@ -3692,7 +3689,7 @@ test("conductor train pr: with no live train claim and outside a tick, a record 
   noSeveral(r, 'another train');
 });
 
-test('conductor train pr: with no live train claim and outside a tick, a record parseTrainRecord cannot read is refused with its reason', () => {
+test('conductor train pr: with no live train claim and outside an item\'s session, a record parseTrainRecord cannot read is refused with its reason', () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, { 'openspec/trains/3.md': TRAIN_RECORD(3).split('\n').slice(1).join('\n') });
   const r = prAs(root, TRAIN_PR);
@@ -3885,7 +3882,7 @@ test("guard bash dispatch: a crash judging a devkit project's train pull request
   assert.equal(r.stderr, 'devkit guard: stub reader failed\n');
 });
 
-test('conductor train pr: with no live train claim and outside a tick, a head that is no train keeps the several-changes refusal', () => {
+test('conductor train pr: with no live train claim and outside an item\'s session, a head that is no train keeps the several-changes refusal', () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);
   for (const head of ['--head feat', '--head=train/x']) {
@@ -3895,18 +3892,18 @@ test('conductor train pr: with no live train claim and outside a tick, a head th
   }
 });
 
-test("conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to a tick's session with no claim", () => {
+test("conductor train pr: a valid record does not open train/<n>'s pull request to another session while the claim is live, nor to an item's session with no claim", () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);
-  const tick = tickWith(root);
+  const item = itemWith();
   putClaims(root, {}, 'default', trainOf(claimOf()));
   const other = prAs(root, TRAIN_PR, undefined, undefined, 'S-other');
   assert.equal(other.code, 2, 'another session while the claim is live');
   assert.match(other.err, TRAIN_REFUSAL);
   putClaims(root, {}, 'default', trainOf(null));
-  const ticked = prAs(root, TRAIN_PR, tick);
-  assert.equal(ticked.code, 2, "a tick's session with no claim");
-  assert.match(ticked.err, TRAIN_REFUSAL);
+  const unclaimed = prAs(root, TRAIN_PR, item);
+  assert.equal(unclaimed.code, 2, "an item's session with no claim");
+  assert.match(unclaimed.err, TRAIN_REFUSAL);
 });
 
 test("conductor train pr: the root checkout and the train's worktree give the same verdict on the same input", () => {
@@ -3931,10 +3928,10 @@ test("conductor train pr: the root checkout and the train's worktree give the sa
 test("conductor train pr: a change branch's pull request is judged by its change's reviews and evidence as before while the train claim is live, the holder's included", () => {
   const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
   putClaims(root, {}, 'default', trainOf(claimOf()));
-  const tick = tickWith(root);
+  const holder = lkRun(2);
   gitIn(root, 'checkout', '-b', 'item-g');
   const plain = 'gh pr create --base main --title t --body b';
-  for (const [who, transcript, session] of [['the holder', tick, 'S-w'], ['another session', undefined, 'S-other']]) {
+  for (const [who, transcript, session] of [['the holder', holder, 'S-w'], ['another session', undefined, 'S-other']]) {
     const r = prAs(root, plain, transcript, undefined, session);
     assert.equal(r.code, 2, who);
     assert.match(r.err, /change "item-g": review not approved/, who);
@@ -3942,12 +3939,12 @@ test("conductor train pr: a change branch's pull request is judged by its change
   mkdirSync(join(root, 'openspec/changes/item-g/reviews'), { recursive: true });
   for (const [f, b] of Object.entries(goodReviews)) writeFileSync(join(root, 'openspec/changes/item-g', f), b);
   writeFileSync(join(root, 'openspec/changes/item-g/evidence.md'), evidence['evidence.md']);
-  assert.equal(prAs(root, plain, tick).code, 0, 'approved and with evidence');
+  assert.equal(prAs(root, plain, holder).code, 0, 'approved and with evidence');
   assert.equal(prAs(root, plain, undefined, undefined, 'S-other').code, 0, 'approved and with evidence, another session');
 });
 
-// helper-conductor D-38 (c): every refusal a tick's session gets from the guard is also a line of tick-refusals.jsonl.
-test("conductor writers refusals: a refusal in a tick's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing", () => {
+// helper-conductor D-38 (c): every refusal an item's session gets from the guard is also a line of tick-refusals.jsonl.
+test("conductor writers refusals: a refusal in an item's session appends one line with the session, the file and the reason; a typed session's or a no-run session's refusal appends nothing", () => {
   const root = lkProject(['[ ] a'], { a: {} });
   const log = join(GUARD.commonDirOf(root), 'devkit', 'tick-refusals.jsonl');
   const lines = () => (existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
@@ -3955,9 +3952,9 @@ test("conductor writers refusals: a refusal in a tick's session appends one line
   const plain = write(root, STANDING, lkTranscript([lkPlain('edit it'), lkAssistant()]), 'tdd-implementer');
   assert.deepEqual([typed.code, plain.code], [2, 2], 'both are refused');
   assert.deepEqual(lines(), [], 'a typed session and a session in no run write nothing');
-  const tick = tickWith(root);
+  const item = itemWith();
   const before = Date.now();
-  const r = write(root, 'openspec/changes/a/approval.md', tick);
+  const r = write(root, 'openspec/changes/a/approval.md', item);
   assert.equal(r.code, 2);
   const [only, ...rest] = lines();
   assert.deepEqual(rest, []);
@@ -3965,11 +3962,11 @@ test("conductor writers refusals: a refusal in a tick's session appends one line
   assert.deepEqual([only.session, only.file], ['S-w', 'openspec/changes/a/approval.md']);
   assert.ok(Date.parse(only.at) >= before - 1000);
   assert.ok(r.err.includes(only.reason), `the line holds the refusal's text: ${only.reason}`);
-  const sh = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: tick, session_id: 'S-sh' });
+  const sh = run('bash', { cwd: root, tool_name: 'Bash', tool_input: { command: `echo x >> ${STANDING}` }, transcript_path: item, session_id: 'S-sh' });
   assert.equal(sh.code, 2);
   const all = lines();
   assert.deepEqual([all.length, all[1].session, all[1].file], [2, 'S-sh', STANDING], 'a refusal of the shell too');
-  assert.equal(write(root, 'openspec/changes/a/proposal.md', tick).code, 0, 'a write the guard lets through');
+  assert.equal(write(root, 'openspec/changes/a/proposal.md', item).code, 0, 'a write the guard lets through');
   assert.equal(lines().length, 2, 'a write let through appends nothing');
 });
 
@@ -4131,7 +4128,7 @@ test('roadmap-run-preopens-sessions T-30 itemOfMessage reads the started form, l
   assert.deepEqual(GUARD.itemOfMessage('devkit-roadmap-item: alpha c-1.x 00ff00ff00ff00ff'), { roadmap: 'alpha', change: 'c-1.x', marker: '00ff00ff00ff00ff' }, 'a named roadmap');
 });
 
-test('roadmap-run-preopens-sessions T-30 itemOfMessage: a malformed marker, a tick envelope, a later line and a list with a tool result give no item', () => {
+test('roadmap-run-preopens-sessions T-30 itemOfMessage: a malformed marker, a scheduled envelope, a later line and a list with a tool result give no item', () => {
   for (const [what, text] of [
     ['a marker of 15 digits', 'devkit-roadmap-item: default a 0123456789abcde'],
     ['a marker of 17 digits', 'devkit-roadmap-item: default a 0123456789abcdef0'],
@@ -4144,7 +4141,7 @@ test('roadmap-run-preopens-sessions T-30 itemOfMessage: a malformed marker, a ti
     ['a plain first line', 'hello there'],
     ['the line after a first line', `hello\n${ITEM_FIRST}`],
     ['the line after the first task line', startedForm(`hello\n${ITEM_FIRST}`)],
-    ['a tick envelope', envelopeOf('/scratch/project')],
+    ['an envelope', envelopeText('/scratch/project')],
   ]) assert.equal(GUARD.itemOfMessage(text), null, what);
   assert.equal(GUARD.itemOfMessage([{ type: 'tool_result', content: ITEM_FIRST }]), null, 'a list that is no text block');
   assert.equal(GUARD.itemOfMessage(null), null, 'no content');
@@ -4186,7 +4183,7 @@ test('roadmap-run-preopens-sessions T-31 itemSessionOf reads the first message o
   assert.deepEqual(GUARD.itemSessionOf(events(lkPlain(startedForm(ITEM_FIRST)), lkAssistant())), { change: 'a', marker: ITEM_MARKER }, 'before any run line');
   assert.equal(GUARD.itemSessionOf(events(lkPlain('hello'), lkPlain(ITEM_FIRST))), null, 'a later message');
   assert.equal(GUARD.itemSessionOf(events(lkTyped('roadmap'), lkAssistant())), null, 'a typed run');
-  assert.equal(GUARD.itemSessionOf(events(lkPlain(envelopeOf(root)), lkAssistant())), null, 'a tick');
+  assert.equal(GUARD.itemSessionOf(events(lkPlain(envelopeText(root)), lkAssistant())), null, 'an envelope');
   assert.equal(GUARD.itemSessionOf(null), null, 'an unreadable transcript');
 });
 
@@ -4206,15 +4203,12 @@ test('roadmap-run-preopens-sessions T-32 ask: refused in an item\'s session befo
   }
 });
 
-test('roadmap-run-preopens-sessions T-32 ask: allowed in the typed run\'s session, a plain session and a session whose later message holds the line; the tick\'s refusal is unchanged', () => {
+test('roadmap-run-preopens-sessions T-32 ask: allowed in the typed run\'s session, a plain session and a session whose later message holds the line', () => {
   const root = lkProject(['[ ] a'], { a: {} });
   assert.equal(askOf(root, lkRun(2)).code, 0, 'the session the run was typed in');
   assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant()])).code, 0, 'a plain session');
   assert.equal(askOf(root, lkTranscript([lkPlain('hello'), lkAssistant(), lkPlain(ITEM_FIRST), lkResult('devkit-roadmap: 1\n{}')])).code, 0, 'the line in a later message');
   assert.equal(askOf(root, lkTranscript([lkPlain(ITEM_FIRST.replace('0123456789abcdef', '0123456789abcde')), lkAssistant()])).code, 0, 'a malformed marker');
-  const tick = askOf(root, tickTranscript(root));
-  assert.equal(tick.code, 2, 'a tick is still refused');
-  assert.match(tick.err, /a roadmap tick never asks the owner/, 'with the tick\'s own words');
 });
 
 // roadmap-run-preopens-sessions T-33. Invariant: an item's session writes no gate file and no standing answer, never even after a record-delegated action; it writes the retro proposals of the change whose claim it holds; its refusals are lines of tick-refusals.jsonl. Layer: `writerViolation`, `recordRefusal`. Suite: guard.
@@ -4265,12 +4259,35 @@ test('roadmap-run-preopens-sessions T-33 writers: a refusal in an item\'s sessio
   assert.equal(lines().length, 2);
 });
 
-// roadmap-run-preopens-sessions T-38. Invariant: train/<n>'s pull request is opened by the session that holds the train's live claim (the typed run's session or a tick's); an item's session, a plain session and a stage agent of the holder are refused with the train refusal while the claim is live, and an item's session with no live claim is refused too. Layer: the pull request rule of guard.mjs. Suite: guard.
-test('roadmap-run-preopens-sessions T-38 train pr: the typed run\'s session that holds the live train claim opens it with two active changes, and a tick\'s session holding it still may', () => {
+// tick-leftover-code-removal T7 (AC-5). Invariant: the scheduler's envelope gets no lock of its own: a session that opens with it is judged as a plain session, whatever the run file records. Layer: the `stop`,
+// `ask`, `agent` and `write` hooks of guard.mjs. Suite: guard.
+test('tick-leftover-code-removal T7 a session opened by the scheduler\'s envelope is judged as a plain session: stop, ask, hand-off and approval.md, and the log records no prompt', () => {
+  const root = lkProject(['[ ] a'], { a: {} });
+  const file = GUARD.localRunFilePath(root);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ version: 1, items: itemsOf(['a']), queue: ['a'], places: 1, claims: { a: { session: 'S-tick', at: ago(30), heartbeat: ago(1) } }, holds: {}, ownerWaits: {} }));
+  const transcript = lkTranscript([lkPlain(envelopeText(root)), lkAssistant(), lkResult('devkit-roadmap: 1\n{"version":1}')]);
+  const log = join(tmpFolder('devkit-t7-'), 'hooks.jsonl');
+  const env = { DEVKIT_HOOK_LOG: log };
+  const input = { cwd: root, transcript_path: transcript, session_id: 'S-tick' };
+  const ask = run('ask', { ...input, tool_name: 'AskUserQuestion', tool_input: { questions: [{ question: 'Which?' }] } }, env);
+  assert.equal(ask.code, 0, `ask: ${ask.err}`);
+  const stop = run('stop', { ...input, hook_event_name: 'Stop', stop_hook_active: false, background_tasks: [] }, env);
+  assert.equal(stop.code, 0, `stop: ${stop.err}`);
+  const hand = run('agent', { ...input, tool_name: 'Agent', tool_input: { subagent_type: PLANNER_TYPE, prompt: BRIEF('b') } }, env);
+  assert.equal(hand.code, 0, `agent: ${hand.err}`);
+  const write = run('edit', { ...input, tool_name: 'Write', tool_input: { file_path: join(root, 'openspec/changes/a/approval.md') } }, env);
+  assert.equal(write.code, 0, `write of approval.md: ${write.err}`);
+  const modes = readFileSync(log, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line).mode);
+  assert.deepEqual(modes.filter((mode) => mode === 'prompt'), [], 'no prompt line');
+  assert.ok(modes.includes('stop') && modes.includes('ask') && modes.includes('agent'), 'the three locks ran');
+});
+
+// roadmap-run-preopens-sessions T-38. Invariant: train/<n>'s pull request is opened by the session that holds the train's live claim (the typed run's session); an item's session, a plain session and a stage agent of the holder are refused with the train refusal while the claim is live, and an item's session with no live claim is refused too. Layer: the pull request rule of guard.mjs. Suite: guard.
+test('roadmap-run-preopens-sessions T-38 train pr: the typed run\'s session that holds the live train claim opens it with two active changes', () => {
   const root = lkProject(['[ ] item-g', '[ ] item-k'], { 'item-g': {}, 'item-k': {} });
   putClaims(root, {}, 'default', trainOf(claimOf()));
   assert.equal(prAs(root, TRAIN_PR, lkRun(2)).code, 0, 'the typed run\'s session');
-  assert.equal(prAs(root, TRAIN_PR, tickWith(root)).code, 0, 'a tick\'s session');
 });
 
 test('roadmap-run-preopens-sessions T-38 train pr: while the claim is live, an item\'s session, a plain session and a stage agent of the holder are refused with the train refusal', () => {
@@ -4649,7 +4666,7 @@ test('roadmap line pr: a train/<n> head that changes only roadmap files is judge
   const item = prAs(root, TRAIN_PR, itemWith(), undefined, 'S-other');
   assert.equal(item.code, 2, 'an item\'s session');
   assert.match(item.err, TRAIN_REFUSAL);
-  assert.equal(prAs(root, TRAIN_PR, tickWith(root)).code, 0, 'the holder');
+  assert.equal(prAs(root, TRAIN_PR, lkRun(2)).code, 0, 'the holder');
 });
 
 // implementer-hand-off-end D-5. Invariant: FAILURE_LINE reads the word `failure` at the start of a line, whatever sentence follows it, and a `success`
@@ -4670,4 +4687,18 @@ test('implementer-hand-off-end AC-4 T5 subagentRun reads a failure line followed
 test('implementer-hand-off-end AC-4 T6 subagentRun reads a success line followed by a sentence as no failure', () => {
   assert.equal(runEndingIn('Done.\n\nOutcome: success — the merge is committed').failed, false);
   assert.equal(runEndingIn('Done.\n\nOutcome: success — no Outcome: failure was needed').failed, false, 'the word mid-line');
+});
+
+// tick-leftover-code-removal T2 (AC-1). Invariant: the plugin registers no `UserPromptSubmit` hook, and every hook command names a script that exists in the hooks folder. Layer: hooks.json.
+// Suite: guard.
+test('tick-leftover-code-removal T2 hooks.json: no UserPromptSubmit hook, and every command names a script of the hooks folder that exists', () => {
+  const { hooks } = JSON.parse(readFileSync(join(here, 'hooks.json'), 'utf8'));
+  assert.equal('UserPromptSubmit' in hooks, false);
+  const commands = Object.values(hooks).flat().flatMap((group) => group.hooks.map((h) => h.command));
+  assert.ok(commands.length > 0);
+  for (const command of commands) {
+    const script = /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/([a-z0-9-]+\.mjs)\b/.exec(command)?.[1];
+    assert.ok(script, command);
+    assert.ok(existsSync(join(here, script)), `${script} exists`);
+  }
 });

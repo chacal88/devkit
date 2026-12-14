@@ -1,0 +1,44 @@
+=== lost marker
+-- status billing --lang en -> exit 3
+{"reply":"I could not read that request. Type /devkit project and the name of the slice to plan, or /devkit project alone to continue.","error":"Cannot read properties of undefined (reading 'id')"}
+-- status billing --lang pt-BR -> exit 3
+{"reply":"Não consegui ler esse pedido. Digite /devkit project e o nome da fatia a planejar, ou só /devkit project para continuar.","error":"Cannot read properties of undefined (reading 'id')"}
+-- next --slice billing --lang en -> exit 2
+{"kind":"end","end":{"state":"blocked","why":"unknown-step"},"stage":"business","reply":"The change billing stopped: the next step is one this version does not know. Nothing more runs until this is sorted out."}
+-- next --slice billing --lang pt-BR -> exit 2
+{"kind":"end","end":{"state":"blocked","why":"unknown-step"},"stage":"business","reply":"A change billing parou: o próximo passo é um que esta versão não conhece. Nada mais roda até isso ser resolvido."}
+-- wait --slice billing --lang en --interval 5 -> exit 2
+{"kind":"end","end":{"state":"blocked","why":"unknown-step"},"stage":"business","reply":"The change billing stopped: the next step is one this version does not know. Nothing more runs until this is sorted out."}
+-- archive billing --lang en -> exit 2
+{"result":"archive-refused","reply":"The change billing stopped: the first line of openspec/changes/billing/business.md, its devkit-stage comment, is missing: restore it from the last commit of that file that has it; a change that did begin under the previous script never had one and is finished with /ship-change billing. Nothing more runs until this is sorted out."}
+-- archive billing --lang pt-BR -> exit 2
+{"result":"archive-refused","reply":"A change billing parou: falta a primeira linha de openspec/changes/billing/business.md, o comentário devkit-stage: restaure-a a partir do último commit desse arquivo que a tem; uma change que começou mesmo no roteiro anterior nunca teve essa linha e é terminada com /ship-change billing. Nada mais roda até isso ser resolvido."}
+=== previous script
+-- status billing --lang en -> exit 3
+{"reply":"I could not read that request. Type /devkit project and the name of the slice to plan, or /devkit project alone to continue.","error":"Cannot read properties of undefined (reading 'id')"}
+-- status billing --lang pt-BR -> exit 3
+{"reply":"Não consegui ler esse pedido. Digite /devkit project e o nome da fatia a planejar, ou só /devkit project para continuar.","error":"Cannot read properties of undefined (reading 'id')"}
+-- next --slice billing --lang en -> exit 3
+{"reply":"I could not read that request. Type /devkit project and the name of the slice to plan, or /devkit project alone to continue.","error":"Cannot read properties of null (reading 'state')"}
+-- next --slice billing --lang pt-BR -> exit 3
+{"reply":"Não consegui ler esse pedido. Digite /devkit project e o nome da fatia a planejar, ou só /devkit project para continuar.","error":"Cannot read properties of null (reading 'state')"}
+-- wait --slice billing --lang en --interval 5 -> exit 3
+{"reply":"I could not read that request. Type /devkit project and the name of the slice to plan, or /devkit project alone to continue.","error":"Cannot read properties of null (reading 'state')"}
+-- archive billing --lang en -> exit 2
+{"result":"archive-refused","reply":"The change billing stopped: it began under the previous script; finish it with /ship-change billing. Nothing more runs until this is sorted out."}
+-- archive billing --lang pt-BR -> exit 2
+{"result":"archive-refused","reply":"A change billing parou: ela começou no roteiro anterior; termine-a com /ship-change billing. Nada mais roda até isso ser resolvido."}
+=== readable
+-- status billing --lang en -> exit 0
+Slice billing
+Machine: <machine>
+Business: passed
+Domain model: passed
+Architecture: passed
+Implementation plan: passed
+Roadmap: passed
+next: the pull request
+-- next --slice billing --lang en -> exit 0
+{"kind":"session","stage":"delivery","step":"archive"}
+-- archive billing --lang en -> exit 0
+{"result":"archived","reply":"The slice billing is archived on its branch; its pull request comes next."}

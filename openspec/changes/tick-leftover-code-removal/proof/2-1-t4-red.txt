@@ -1,0 +1,26 @@
+✖ tick-leftover-code-removal T4 skill: --machines goes only to run, next, status and checkout, and The drive names none (1.74975ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.492875
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2209:1
+✖ tick-leftover-code-removal T4 skill: --machines goes only to run, next, status and checkout, and The drive names none (1.74975ms)
+  AssertionError [ERR_ASSERTION]:    - Run `node "<pack>/hooks/roadmap-loop.mjs" helper-next --change <id> --session <session> --after <progressKey> <settings> <machines>`, `--after` and the `progressKey` of the action being reported after every `agent` or `session` action (none on the first call). An action is reported with `--after` only after its last tool call has returned, never in the same message as that call. It prints `devkit-run: <id>` and one JSON action; never show those lines.
+      at TestContext.<anonymous> (file:///private/var/tmp/tlcr2/plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2215:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '   - Run `node "<pack>/hooks/roadmap-loop.mjs" helper-next --change <id> --session <session> --after <progressKey> <settings> <machines>`, `--after` and the `progressKey` of the action being reported after every `agent` or `session` action (none on the first call). An action is reported with `--after` only after its last tool call has returned, never in the same message as that call. It prints `devkit-run: <id>` and one JSON action; never show those lines.',
+    expected: /roadmap-loop\.mjs"? (helper-next|conduct)\b/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

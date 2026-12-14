@@ -1,0 +1,8 @@
+Red runs of review round 1: each line is one source mutation, the named test run alone, and the source put back.
+endRun without task null: tests 1, pass 0, fail 1 (run-file.test.mjs, 'run-file endRun: the written end carries task null')
+wholeEnd requiring a null task: tests 1, pass 0, fail 1 (guard.test.mjs, 'an end with no task, or with a string task')
+a task makes a run conducted: tests 1, pass 0, fail 1 (roadmap-loop-sessions.test.mjs, 'records only a task decides the stop')
+conduct keeps the hand-off mark: tests 1, pass 0, fail 1 (roadmap-loop-sessions.test.mjs, 'delegated: conduct hands a delegated hold once')
+endRun leaves stopping: tests 1, pass 0, fail 1 (roadmap-loop-sessions.test.mjs, 'tick-leftover-code-removal T5')
+one note language left in the skill: tests 1, pass 0, fail 1 (roadmap-loop-sessions.test.mjs, 'tick-leftover-code-removal T8')
+elsewhere kind back: tests 2, pass 1, fail 1 (roadmap-loop-conductor.test.mjs, 'conductor AC-4 run file')

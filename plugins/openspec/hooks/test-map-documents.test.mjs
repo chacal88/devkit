@@ -41,7 +41,6 @@ const EXCLUDED = {
   'docs/adr/0019-the-delivery-loop-tags-the-release-it-merged.md': 'read only by slow tests: release-tags',
   'docs/adr/0027-the-archive-check-lets-the-release-pin-lines-pass-unnamed.md': 'read only by slow tests: deliver-check-archive-summary',
   'docs/compozy-kit.md': 'read only by slow tests: change-loop-declared-ends',
-  'docs/coordination-design.md': 'read only by slow tests: change-loop-compozy, change-loop-declared-ends, change-loop-remote-state-budget, delivery-models-archive, project-loop-documents, roadmap-loop-followups, stage-models-spend',
 };
 
 const ARGUMENT_FORM = /(['"])docs\1\s*,\s*(?:(['"])[^'"\n]+\2\s*,\s*)*(['"])[^'"\n]+\.md\3/g;

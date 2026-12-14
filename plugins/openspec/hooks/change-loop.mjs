@@ -269,7 +269,7 @@ export const MESSAGES = {
     'waiting-merge-test-branch': 'Pull request #{number} of {id} to {branch} is ready: in this project, merging it is up to you. The pull request to {base} waits for it.',
     'waiting-merge-base': 'Pull request #{number} of {id} to {base} is ready: in this project, merging it is up to you.',
     'waiting-archive-merges': 'The archive pull requests of {id} are ready: {list}. In this project, merging them is up to you.',
-    'waiting-train': "{id} is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the conductor's tick.",
+    'waiting-train': "{id} is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the run's session.",
     'waiting-draft': 'Pull request #{number} of {id} is a draft, so it does not board the train: it boards once you mark it ready for review on GitHub; devkit never marks it ready.',
     'train-off': 'This project has no delivery train: devkit.delivery.train in its devkit settings switches it on. Nothing was created.',
     'train-running': 'A train is departing now, so no second one starts. When no departure is running (a session ended in the middle of one), delete the lock file ({where}) or wait: after six hours a new departure takes it over.',
@@ -338,11 +338,6 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Every change of the roadmap is archived. The run is over.',
     'roadmap-ended-stopped': 'The run stopped. Call /devkit roadmap to go on from where each change stayed.',
     'roadmap-ended-stuck': 'Nothing more can start or run on its own. Each open change needs: {list}.',
-    'roadmap-no-task': 'The app refused the run\'s scheduled task: nothing was started.',
-    'roadmap-task-id-unread': 'The app gave the run\'s scheduled task the id {id}, which the hooks do not read as this project\'s task ({task}, or {task} followed by a dash and a number): nothing was started; delete that task in the app and type /devkit roadmap again.',
-    'roadmap-no-run': 'No roadmap run is under way here: type /devkit roadmap to start one.',
-    'roadmap-no-scheduler': '/devkit roadmap needs the app\'s scheduled tasks, which this session does not have: nothing was started.',
-    'roadmap-task-installed': 'The run is under way: a scheduled task of this project moves each change by itself, and what needs you is asked here.',
     'roadmap-owner-line': '{id} waits for {gate}: answer here, and the run goes on.',
     'roadmap-no-session-tool': '/devkit roadmap needs the app\'s session tools, which this session does not have: nothing was started.',
     'roadmap-sessions-under-way': 'The run is under way: {count} sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here.',
@@ -353,7 +348,7 @@ export const MESSAGES = {
     'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
     'roadmap-no-session-lost': '{id} lost its session: type /devkit roadmap again to start a new one.',
     'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
-    'roadmap-task-left': 'The run is over. Delete its scheduled task {task} with one click in the app\'s scheduled tasks; until then each of its firings is refused before the model and costs nothing.',
+    'roadmap-task-left': 'Delete the scheduled task {task} an earlier version of the run left, with one click in the app\'s scheduled tasks: this version no longer reads its firings.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, a fix: {why}',
     'need.after': '{id}, {after} archived first',
@@ -408,7 +403,6 @@ export const MESSAGES = {
     'running.phase': '{title}, phase {phase} of {phases}',
     'running.github': 'waiting on GitHub ({what})',
     'running.ready': 'ready, waiting for someone to continue',
-    'running.next-tick': 'goes on at the next tick of the run',
     'running.item-session': 'goes on in its own session',
     'running.item-no-session': 'has no session: type {command} again to start one',
     'status-no-roadmap': 'This project has no roadmap. Unfinished changes:',
@@ -528,6 +522,7 @@ export const MESSAGES = {
     'slice-next-pr': 'next: the pull request',
     'slice-pr': 'pull request #{number}: {state}',
     'slice-delivered': 'delivered',
+    'slice-unreadable': 'The stages cannot be read: the first line of {file}, its devkit-stage comment, is missing. Restore that line from the last commit of that file that has it, then type /devkit project {id}.',
     'state.github': 'waits on GitHub',
     'state.owner': 'waits for you',
     'state.blocked': 'is blocked',
@@ -548,6 +543,7 @@ export const MESSAGES = {
     'blocked-why.branch-conflict': 'pull request #{number} conflicts with {base}: resolve the conflict on the slice\'s branch, then call /devkit project {id} again',
     'blocked-why.archive-refused': 'the slice cannot be archived yet: {list} not settled',
     'blocked-why.undeclared-stage': 'the flow asked for {stage}, which this project script does not declare',
+    'blocked-why.slice-marker-missing': 'the first line of {file}, its devkit-stage comment, is missing: restore that line from the last commit of that file that has it, then type /devkit project {id}',
     ...SPEND_MESSAGES.en,
   },
   'pt-BR': {
@@ -617,7 +613,7 @@ export const MESSAGES = {
     'waiting-merge-test-branch': 'O pull request #{number} de {id} para {branch} está pronto: neste projeto, o merge é com você. O pull request para {base} espera por ele.',
     'waiting-merge-base': 'O pull request #{number} de {id} para {base} está pronto: neste projeto, o merge é com você.',
     'waiting-archive-merges': 'Os pull requests de arquivo de {id} estão prontos: {list}. Neste projeto, o merge deles é com você.',
-    'waiting-train': '{id} está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pelo tick do condutor.',
+    'waiting-train': '{id} está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pela sessão da rodada.',
     'waiting-draft': 'O pull request #{number} de {id} é um rascunho, então não embarca no trem: ele embarca quando você o marcar como pronto para revisão no GitHub; o devkit nunca o marca como pronto.',
     'train-off': 'Este projeto não tem trem de entrega: devkit.delivery.train nas configurações devkit do projeto o liga. Nada foi criado.',
     'train-running': 'Um trem está saindo agora, então um segundo não começa. Se nenhuma saída estiver rodando (uma sessão acabou no meio de uma), apague o arquivo de trava ({where}) ou espere: depois de seis horas uma nova saída assume a trava.',
@@ -686,11 +682,6 @@ export const MESSAGES = {
     'roadmap-ended-done': 'Todas as changes do roadmap estão arquivadas. A rodada terminou.',
     'roadmap-ended-stopped': 'A rodada parou. Chame /devkit roadmap para seguir de onde cada change ficou.',
     'roadmap-ended-stuck': 'Nada mais pode começar ou rodar sozinho. Cada change aberta precisa de: {list}.',
-    'roadmap-no-task': 'O app recusou a tarefa agendada da rodada: nada foi começado.',
-    'roadmap-task-id-unread': 'O app deu à tarefa agendada da rodada o id {id}, que os hooks não leem como a tarefa deste projeto ({task}, ou {task} seguido de um traço e um número): nada foi começado; apague essa tarefa no app e digite /devkit roadmap de novo.',
-    'roadmap-no-run': 'Nenhuma rodada de roadmap está em andamento aqui: digite /devkit roadmap para começar uma.',
-    'roadmap-no-scheduler': '/devkit roadmap precisa das tarefas agendadas do app, que esta sessão não tem: nada foi começado.',
-    'roadmap-task-installed': 'A rodada está em andamento: uma tarefa agendada deste projeto leva cada change adiante sozinha, e o que precisa de você é perguntado aqui.',
     'roadmap-owner-line': '{id} espera {gate}: responda aqui, e a rodada segue.',
     'roadmap-no-session-tool': '/devkit roadmap precisa das ferramentas de sessão do app, que esta sessão não tem: nada foi começado.',
     'roadmap-sessions-under-way': 'A rodada está em andamento: {count} sessões esperam a sua vez, cada uma começa a sua change quando chegar a hora, e o que precisa de você é perguntado aqui.',
@@ -701,7 +692,7 @@ export const MESSAGES = {
     'roadmap-no-session-elsewhere': '{id} não tem sessão aqui: outra máquina cuida dela.',
     'roadmap-no-session-lost': '{id} perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova.',
     'roadmap-sessions-kept': 'As sessões já abertas foram mantidas: esta sessão não conseguiu conferir quais ainda estão abertas.',
-    'roadmap-task-left': 'A rodada terminou. Apague a tarefa agendada {task} com um clique nas tarefas agendadas do app; até lá cada disparo dela é recusado antes do modelo e não custa nada.',
+    'roadmap-task-left': 'Apague a tarefa agendada {task}, que uma versão anterior da rodada deixou, com um clique nas tarefas agendadas do app: esta versão já não lê os disparos dela.',
     'need.owner': '{id}, {gate}',
     'need.blocked': '{id}, uma correção: {why}',
     'need.after': '{id}, que {after} seja arquivada antes',
@@ -756,7 +747,6 @@ export const MESSAGES = {
     'running.phase': '{title}, fase {phase} de {phases}',
     'running.github': 'esperando o GitHub ({what})',
     'running.ready': 'pronta, esperando alguém continuar',
-    'running.next-tick': 'segue no próximo disparo da rodada',
     'running.item-session': 'segue na própria sessão',
     'running.item-no-session': 'não tem sessão: digite {command} de novo para abrir uma',
     'status-no-roadmap': 'Este projeto não tem roadmap. Changes por terminar:',
@@ -876,6 +866,7 @@ export const MESSAGES = {
     'slice-next-pr': 'próximo: o pull request',
     'slice-pr': 'o pull request #{number} {state}',
     'slice-delivered': 'entregue',
+    'slice-unreadable': 'As etapas não podem ser lidas: falta a primeira linha de {file}, o comentário devkit-stage. Restaure essa linha a partir do último commit desse arquivo que a tem e depois digite /devkit project {id}.',
     'state.github': 'espera o GitHub',
     'state.owner': 'espera você',
     'state.blocked': 'está travado',
@@ -895,6 +886,7 @@ export const MESSAGES = {
     'blocked-why.branch-conflict': 'o pull request #{number} tem conflito com {base}: resolva o conflito no branch da fatia e chame /devkit project {id} de novo',
     'blocked-why.archive-refused': 'a fatia ainda não pode ser arquivada: {list} não resolvidas',
     'blocked-why.undeclared-stage': 'o fluxo pediu {stage}, que este roteiro de projeto não declara',
+    'blocked-why.slice-marker-missing': 'falta a primeira linha de {file}, o comentário devkit-stage: restaure essa linha a partir do último commit desse arquivo que a tem e depois digite /devkit project {id}',
     ...SPEND_MESSAGES['pt-BR'],
   },
 };
@@ -955,7 +947,7 @@ export function gateOf(action) {
 }
 
 // What a new coordinating session keeps of the run file: what outlives the session that started it (D-1, D-9; `placed` is the changes opened for another machine, remote-worker D-8).
-// The conductor's task, queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them.
+// The conductor's queue, claims, holds, owner lines and train outlive it too (helper-conductor D-5): a run typed again from another session keeps them. `task`, left by an earlier version, is kept until the typed run clears it.
 export const OUTLIVES = ['occupied', 'placed', 'queued', 'waits', 'task', 'queue', 'claims', 'holds', 'ownerWaits', 'train', 'capacity', 'liveChecked', 'items', 'orders', 'wakes', 'titles'];
 
 // The run file's shape and its reading live in run-file.mjs (remote-worker D-9); this module and its callers read them from here.
@@ -1082,7 +1074,7 @@ export const HELD_TEXT = { 'held-place': 'queue.held-place', 'held-load': 'queue
 // fields and an `after`); `onRoadmap` says the id is a line of the roadmap.
 export function runFactsOf(run, id, { onRoadmap = false } = {}) {
   const after = run.after ?? {};
-  const conducted = isConducted(run) && onRoadmap === true; // the run records its scheduled task, or holds the sessions of its items: they drive the change (helper-conductor D-2, roadmap-run-preopens-sessions D-1)
+  const conducted = isConducted(run) && onRoadmap === true; // the run holds the sessions of its items: they drive the change (helper-conductor D-2, roadmap-run-preopens-sessions D-1)
   return {
     conducted,
     claimed: liveClaim(run.claims?.[id]),
