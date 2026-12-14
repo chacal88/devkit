@@ -1,5 +1,5 @@
 mutation M1: in guard.mjs, `const REMOTE_URL = /^` -> `const REMOTE_URL = /`
-command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
 HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
 suite: 1 files, 15 tests, 14 pass, 1 fail, 15.6s, concurrency 3
 ✖ guard-other-modes-crash AC-6 a folder remote with a colon in its path names no repository

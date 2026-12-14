@@ -1,5 +1,5 @@
 mutation M8: in guard.mjs, `{ edit: guardEdit, bash: guardBash, agent: (input) => lock('agent', input) }` -> `{ bash: guardBash }`
-command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
 HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
 suite: 1 files, 20 tests, 9 pass, 11 fail, 3.1s, concurrency 3
 ✖ guard-other-modes-crash AC-8 edit dispatch: a crash in an adopted project exits 2 with one guard line

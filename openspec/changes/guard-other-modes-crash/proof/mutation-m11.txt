@@ -1,5 +1,5 @@
 mutation M11: in guard.mjs, `(?:\$\([^()]*\)|\x60` -> `(?:\x60`
-command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
 HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
 suite: 1 files, 15 tests, 14 pass, 1 fail, 13.9s, concurrency 3
 ✖ guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh
