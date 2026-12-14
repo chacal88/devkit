@@ -40,7 +40,7 @@ A plan that splits a test file at section headings lists the helpers each part u
 
 A plan check on a record listed in the change's `decisions.md` expects `- Status: accepted`: the plan's approval marks it so, and a check for `proposed` cannot hold afterwards.
 
-A change that deletes a test file lists, for every kept symbol the file covered, the test that covers it afterwards, or the invariant it drops and why. A removal change merges the base before its first review round, because the removed names can return from it.
+A change that deletes a test file lists, for every kept symbol the file covered, the test that covers it afterwards, or the invariant it drops and why. A removal change merges the base before its first review round, because the removed names can return from it, and greps every canonical spec under `openspec/specs/` for the removed names and words before that round: each hit is in a delta (MODIFIED, or REMOVED and ADDED under a new name) or in a proof file that lists the kept wording and why.
 
 ## Adding or changing an asset
 

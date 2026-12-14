@@ -83,24 +83,6 @@ default instead, so that a typing error in one change stops no other.
 - **WHEN** change `a`'s `models:` holds `design: gpt`, the project's holds none, and a roadmap run or a lock reads `a`'s next action at its design stage
 - **THEN** that reading does not stop, and the action it reads carries the default model `opus`
 
-### Requirement: The 1M variant is an explicit opt-in
-A `models:` value of `opus[1m]` or `sonnet[1m]` SHALL be accepted and carried by the loop's actions
-exactly as written. The suffix SHALL reach only the retry's mapping on the action; a roadmap run's
-stage agents and every other stage subagent SHALL run on the plain family, since the session drops
-the suffix on the call that starts them.
-
-#### Scenario: A 1M variant for one stage
-- **WHEN** the project's `models:` holds `implementation: sonnet[1m]`
-- **THEN** the implementation's hand-offs carry the model `sonnet[1m]`
-
-#### Scenario: A 1M variant on a stage subagent
-- **WHEN** the implementation's hand-off carries `sonnet[1m]` and the `devkit` skill's Loop is followed
-- **THEN** the Agent call's `model` is `sonnet`, and the documents say the opt-in never reaches a stage subagent
-
-#### Scenario: A 1M variant on a roadmap tick's stage agent
-- **WHEN** the project's `models:` holds `implementation: sonnet[1m]` and a roadmap tick's session hands a claimed change's implementation
-- **THEN** the implementation agent's Agent call's `model` is `sonnet`
-
 ### Requirement: Every action at a stage carries the stage's model
 Every action the loop prints whose stage has a row SHALL carry a `model` field, the stage's model.
 The session SHALL pass an `agent` action's model on its Agent call, without a `[1m]` suffix, so the
@@ -212,3 +194,21 @@ them.
 #### Scenario: A lock reads no hand-off
 - **WHEN** in a roadmap run handled in one session a stage subagent failed, and the session's stop lock or `/devkit status` reads the run
 - **THEN** each decides and prints what it would with no subagent transcript at all
+
+### Requirement: The 1M variant is an explicit opt-in on every stage agent
+A `models:` value of `opus[1m]` or `sonnet[1m]` SHALL be accepted and carried by the loop's actions
+exactly as written. The suffix SHALL reach only the retry's mapping on the action; a roadmap run's
+stage agents and every other stage subagent SHALL run on the plain family, since the session drops
+the suffix on the call that starts them.
+
+#### Scenario: A 1M variant for one stage
+- **WHEN** the project's `models:` holds `implementation: sonnet[1m]`
+- **THEN** the implementation's hand-offs carry the model `sonnet[1m]`
+
+#### Scenario: A 1M variant on a stage subagent
+- **WHEN** the implementation's hand-off carries `sonnet[1m]` and the `devkit` skill's Loop is followed
+- **THEN** the Agent call's `model` is `sonnet`, and the documents say the opt-in never reaches a stage subagent
+
+#### Scenario: A 1M variant on a roadmap item's stage agent
+- **WHEN** the project's `models:` holds `implementation: sonnet[1m]` and a roadmap item's session hands a claimed change's implementation
+- **THEN** the implementation agent's Agent call's `model` is `sonnet`
