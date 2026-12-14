@@ -131,7 +131,8 @@ function skillForms(skill) {
 // constant whose statement holds a read form of the skill, or a call of a helper already found, is found, so a new one needs no edit here.
 // Out of reach: a read built at run time (a path a helper builds from a name or a root it is given), a helper that reads the skill
 // through an unexported function of its module, a re-export (`export { x } from`), and an exported constant that holds the skill's
-// text or path. A test calling its own function of a found helper's name counts as a reader, which only over-selects.
+// text or path. Also out of reach: a local `export { name }` list, `export default`, a path held in an unexported constant, and a
+// caller through an import alias. A test calling its own function of a found helper's name counts as a reader, which only over-selects.
 function skillHelpers(root, skill) {
   const isModule = (name) => name.endsWith('.mjs') && !name.endsWith('.test.mjs');
   let others = ['plugins', 'scripts']
@@ -392,6 +393,12 @@ const HELPER_MODULES = {
     'export const viaHidden = () => hidden();',
     "export const otherSkill = () => readFileSync('skills/other/SKILL.md', 'utf8');",
     'export const near = () => myshipSkill();',
+    "export let shipLet = () => readFileSync('skills/ship-change/SKILL.md', 'utf8');",
+    'export function* shipEach() {',
+    "  yield readFileSync('skills/ship-change/SKILL.md', 'utf8');",
+    '}',
+    'export const plain = () => 1;',
+    "const concealed = () => readFileSync('skills/ship-change/SKILL.md', 'utf8');",
     '',
   ].join('\n'),
   'scripts/b.mjs': "export async function shipText() {\n  return readFileSync(new URL('../plugins/openspec/skills/ship-change/SKILL.md', import.meta.url), 'utf8');\n}\n",
@@ -402,6 +409,8 @@ const HELPER_MODULES = {
 test('ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not', () => {
   const root = makeRoot({ tests: HELPER_MODULES });
   assert.deepEqual(skillHelpers(root, SHIP_X), [
+    `${at('a-fixtures.mjs')}#shipEach`,
+    `${at('a-fixtures.mjs')}#shipLet`,
     `${at('a-fixtures.mjs')}#shipLines`,
     `${at('a-fixtures.mjs')}#shipRow`,
     `${at('a-fixtures.mjs')}#shipSkill`,
