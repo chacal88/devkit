@@ -1,7 +1,7 @@
 <!-- devkit-stage proposal result=passed attempt=1 commit=0712f742614410be23ea95100314a1acdedcd430 -->
 # Proposal
 
-Change: `guard-other-modes-crash` · Date: 2026-12-13 · Owner: the project owner · PRD / tech spec: n/a
+Change: `guard-other-modes-crash` · Date: 2026-12-13, revised 2026-12-14 for review round 1 · Owner: the project owner · PRD / tech spec: n/a
 (sources: [requirements.md](requirements.md), [decisions.md](decisions.md), ADR
 [guard-edit-agent-crash-fails-closed] in `docs/adr/guard-edit-agent-crash-fails-closed.md`,
 [release.md](release.md)). Script: `devkit-lite` (no `design.md`: the how is in [tasks.md](tasks.md),
@@ -37,7 +37,9 @@ inside a 10 s hook.
   targets do not count, and the words stop at an unescaped `|` or `&` and at a `#` that starts a
   word. A `|`, `&` or `#` inside `$( )`, backticks, `<( )`, `>( )` or `${ }` ends no word. Continued
   lines are joined after the here-documents are removed, and never inside a comment.
-  The redirection and `tee` captures are unchanged.
+  The redirection and `tee` captures are unchanged. A line continues only on an odd number of `\`,
+  joined with nothing between. A command that holds a `\` escape, a substitution, an expansion or a
+  quote the guard cannot pair is judged by the base's last words as well (tasks.md H-9).
 - **Sibling rule (AC-2, AC-3).** The reason of `siblingApprovalViolation` ends with `Judged: <path>.`
   The rule also adds one exemption: a checkout whose own branch is `chore/archive-<id>`, with `<id>`
   in its `openspec/changes/archive/`, is not refused.
@@ -48,10 +50,15 @@ inside a 10 s hook.
   after `-R`/`--repo`, a parenthesis is not read (tasks.md H-4). These are no merge: `--help`/`-h`, a match
   whose simple command starts with `echo` or `printf` (unless a `|` follows it), and a match inside
   a comment. `REMOTE_URL` reads `host:owner/name` with or without `user@`, and a trailing slash. All
-  `gh pr view` calls of one command share one 6 s bound (`boundedGhRunner`).
+  `gh pr view` calls of one command share one 6 s bound (`boundedGhRunner`). The `--help`, `echo`,
+  `printf` and comment readings apply only to a command the guard reads exactly (no `\` escape,
+  substitution, expansion, function or alias definition, or quote it cannot pair); any other command is
+  read as the base read it, with every merge judged. A reserved word such as `then` or `{` before
+  `GH_REPO=` or `echo` is skipped (tasks.md H-9).
 - **Docs.** `docs/openspec-flow.md`: the release-rule row of "The gates", the "Where the hooks act"
-  crash sentence, its Troubleshooting row and the shell-writes bullet of the limits. The two broken
-  ADR 0058 links on those lines are repaired. The hooks row of `plugins/openspec/README.md` stays
+  crash sentence, its Troubleshooting row and the shell-writes bullet of the limits. The one broken
+  ADR 0058 link, in "Where the hooks act", is repaired; the Troubleshooting row's link was already well
+  formed. The hooks row of `plugins/openspec/README.md` stays
   true, and no other document states these rules (checked with `grep`).
 
 Non-goals: `gh pr merge --admin` (`GIT_RULES`); `gh pr merge` through `xargs`, `env`, `sudo`, a script
@@ -61,11 +68,11 @@ retro).
 
 ## Acceptance criteria
 
-- AC-1 `trailing-syntax-is-no-target`: with a sibling worktree's change unapproved, `sed -i` or `cp` whose destination is outside the repository and is followed by `2>/dev/null`, `2>&1`, `| cat`, `&`, a comment or a continued line is not refused; the same command with a product-code destination inside the checkout is refused; a `|`, `&` or `#` inside a substitution or an expansion does not end the command's words.
+- AC-1 `trailing-syntax-is-no-target`: with a sibling worktree's change unapproved, `sed -i` or `cp` whose destination is outside the repository and is followed by `2>/dev/null`, `2>&1`, `| cat`, `&`, a comment or a continued line is not refused; the same command with a product-code destination inside the checkout is refused; a `|`, `&` or `#` inside a substitution or an expansion does not end the command's words; a command that holds a `\` escape, a substitution, an expansion or a quote the guard cannot pair is judged by its last word as written as well.
 - AC-2 `refusal-names-the-path`: the refusal for a sibling worktree's unapproved change names the path it judged.
 - AC-3 `archive-branch-writes`: in a checkout on `chore/archive-<id>` with `<id>` in its archive and no active change, a write to product code is not refused because of a sibling's change; on a `chore/archive-<id>` branch whose archive lacks `<id>`, and on any other branch with `<id>` archived, it is refused as today.
-- AC-4 `repo-forms-are-judged`: `gh -R o/r pr merge <n>`, `gh pr -R o/r merge <n>` (and `--repo`) and `GH_REPO=o/r gh pr merge <n>` are judged by the release rule against `o/r`; a `$( )` or backtick substitution as that value is unreadable, but for the limits of H-4 in tasks.md.
-- AC-5 `words-that-merge-nothing`: `gh pr merge --help` (and `-h`), an `echo` or `printf` of the words, and the words in a comment are not judged as a merge; a merge followed by a comment, after a `;` that follows an `echo`, inside `$( )` of an `echo`, or echoed into a pipe is still judged.
+- AC-4 `repo-forms-are-judged`: `gh -R o/r pr merge <n>`, `gh pr -R o/r merge <n>` (and `--repo`) and `GH_REPO=o/r gh pr merge <n>` are judged by the release rule against `o/r`; a `$( )` or backtick substitution as that value is unreadable, but for the limits of H-4 in tasks.md; a `GH_REPO=` after a reserved word that starts the simple command (`then`, `{`) is read too.
+- AC-5 `words-that-merge-nothing`: `gh pr merge --help` (and `-h`), an `echo` or `printf` of the words, and the words in a comment are not judged as a merge; a merge followed by a comment, after a `;` that follows an `echo`, inside `$( )` of an `echo`, or echoed into a pipe is still judged; these readings apply only to a command with no `\` escape, substitution, expansion, function or alias definition, or quote the guard cannot pair, and an `echo` after a reserved word (`then`, `{`) is an echo too.
 - AC-6 `remote-forms-are-read`: a remote written `host:owner/name` without `git@`, or with a trailing slash, names its repository, so the clone's own pull request is judged.
 - AC-7 `one-time-bound`: all `gh pr view` calls of one command share one 6 s bound; a merge whose view does not fit in it is refused as timed out.
 - AC-8 `edit-crash-blocks`: an uncaught crash of `guard.mjs edit` exits 2 when the session's project adopted devkit or adoption cannot be told, exits 1 when it clearly did not, and writes one line `devkit guard: <err>`.
@@ -81,10 +88,13 @@ None.
 
 ### Modified Capabilities
 
-- `shell-writes`: adds the destination rule of copy, move and in-place edits (AC-1).
+- `shell-writes`: adds the destination rule of copy, move and in-place edits, the join of a continued
+  line, and the words as written of a command the hook cannot read exactly (AC-1).
 - `change-stages`: modifies "The product-code gate looks at the sibling worktrees" (the reason names the path, the archive-branch exemption: AC-2, AC-3). Adds the crash rule of the edit hook (AC-8).
 - `coordination-locks`: adds the crash rule of the hand-off hook (AC-9) and the open failure of the ask hook (AC-10).
-- `change-delivery`: adds four requirements to the release rule of `gh pr merge` (AC-4 to AC-7).
+- `change-delivery`: adds seven requirements to the release rule of `gh pr merge` (AC-4 to AC-7): the
+  repository forms, the reserved word, the words that merge nothing, the command it cannot read
+  exactly, the continued lines, the remote forms and the one bound.
 
 ## Impact
 
@@ -92,7 +102,8 @@ None.
   in a devkit project reaches the new dispatch. Every Bash call with a destination command or
   `gh ... pr ... merge` reaches the new readers.
 - Tests: `plugins/openspec/hooks/guard.test.mjs` and `plugins/openspec/hooks/guard-pr-merge.test.mjs`,
-  new `describe` blocks only, plus eight `Layer:` comment lines that name `bashCrashExit`. No test
+  new `describe` blocks only, plus eight `Layer:` comment lines that name `bashCrashExit` and, in review
+  round 1, the negative assertion of T20, a line this change itself added. No test
   file is added, so `scripts/test-map.json` is not edited. Both files are `direct` entries of
   `guard.mjs` in the map.
 - Docs: `docs/openspec-flow.md`, the ADR file (the adr-author's). CI, schemas, other packs: none.
