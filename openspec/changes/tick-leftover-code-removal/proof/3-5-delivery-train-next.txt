@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/delivery-train-next.test.mjs
+ℹ tests 52
+ℹ pass 52
+ℹ fail 0
+ℹ duration_ms 114181.789833
+suite: 1 files, 52 tests, 52 pass, 0 fail, 114.2s, concurrency 3

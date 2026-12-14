@@ -17,7 +17,7 @@ import {
   addChange, runTranscript, archiveGh, archivedFolder, archiveOnOrigin, withCreated,
 } from './change-loop-fixtures.mjs';
 import {
-  changeState, runFactsOf, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, answeringGh, writeRunFile, TASK_REC, nowIso, roadmapOfIds, withRoadmap, OPEN,
+  changeState, runFactsOf, stateOf, planStage, grillOf, approvalEnd, ceilingEnd, stateCmd, entriesOfRun, entryOf, noGh, answeringGh, writeRunFile, ITEM_REC, nowIso, roadmapOfIds, withRoadmap, OPEN,
 } from './change-loop-remote-state-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
 
@@ -108,15 +108,15 @@ test('change-state AC-5 build: with GitHub silent the implementation and the cod
 
 // ---------------------------------------------------------------- change-state AC-4: the run file through the command
 
-test('change-state AC-4 command: a roadmap change of a conducted run is running, ready, until a tick claims it', () => {
+test('change-state AC-4 command: a roadmap change of a conducted run is running, ready, until its session claims it', () => {
   const root = withRoadmap(approvedChange(), 'feat');
-  writeRunFile(root, { task: TASK_REC });
+  writeRunFile(root, { items: ITEM_REC });
   const e = entryOf(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual([e.state, e.reason, e.stage, e.title], ['running', { code: 'ready', text: 'ready, waiting for someone to continue' }, 'approval', '📝 feat']);
-  writeRunFile(root, { task: TASK_REC, claims: { feat: { session: 'T1', at: nowIso(), heartbeat: nowIso() } } });
+  writeRunFile(root, { items: ITEM_REC, claims: { feat: { session: 'T1', at: nowIso(), heartbeat: nowIso() } } });
   const claimed = entryOf(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual([claimed.state, claimed.reason.code, claimed.title], ['waiting-for-owner', 'waiting-approval', '🙋 📝 feat'], 'with its claim the state is the loop\'s');
-  writeRunFile(root, { task: TASK_REC, ownerWaits: { feat: { gate: 'approval', questions: [], request: null, summary: null, at: nowIso(), shown: [], pushedAt: null } } });
+  writeRunFile(root, { items: ITEM_REC, ownerWaits: { feat: { gate: 'approval', questions: [], request: null, summary: null, at: nowIso(), shown: [], pushedAt: null } } });
   const line = entryOf(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual([line.state, line.reason.code, line.reason.text], ['waiting-for-owner', 'approval', 'your approval of the plan'], 'a line for the owner');
 });
@@ -141,7 +141,7 @@ test('change-state AC-4 command: no run file gives the loop\'s plain state', () 
 
 test('change-state AC-4 command: a change off the roadmap gets no ready reason in a conducted run', () => {
   const root = withRoadmap(approvedChange(), 'other');
-  writeRunFile(root, { task: TASK_REC });
+  writeRunFile(root, { items: ITEM_REC });
   const e = entryOf(stateCmd(root, ['--change', 'feat']));
   assert.deepEqual([e.state, e.reason.code, e.title], ['waiting-for-owner', 'waiting-approval', '🙋 📝 feat']);
 });
@@ -911,14 +911,14 @@ test('delivered-change-release-asked-again AC-5 the commit agent takes the crite
 const heldFacts = (over = {}) => ({ conducted: true, claimed: false, hold: null, line: null, inflight: null, declared: null, waits: false, ...over });
 const AT_HELD = '2026-11-21T10:00:00.000Z';
 const heldBy = (kind, params = {}) => ({ kind, at: AT_HELD, recheckAt: null, params });
-const TASK_HELD = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: AT_HELD };
+const HELD_ITEMS = { a: {}, b: {} };
 
 test('upfront AC-10 facts: runFactsOf reads the change\'s hold, and no other change\'s', () => {
-  const file = (over = {}) => ({ task: TASK_HELD, inflight: {}, declared: {}, announced: {}, starting: [], holds: { a: heldBy('load'), b: heldBy('place') }, ...over });
+  const file = (over = {}) => ({ items: HELD_ITEMS, inflight: {}, declared: {}, announced: {}, starting: [], holds: { a: heldBy('load'), b: heldBy('place') }, ...over });
   assert.deepEqual(runFactsOf(file(), 'a', { onRoadmap: true }).hold, heldBy('load'));
   assert.deepEqual(runFactsOf(file(), 'b', { onRoadmap: true }).hold, heldBy('place'));
   assert.equal(runFactsOf(file(), 'd', { onRoadmap: true }).hold, null, 'another change\'s hold is not this one\'s');
-  assert.equal(runFactsOf({ task: TASK_HELD }, 'a', { onRoadmap: true }).hold, null, 'a run file with no holds');
+  assert.equal(runFactsOf({ items: HELD_ITEMS }, 'a', { onRoadmap: true }).hold, null, 'a run file with no holds');
   const facts = runFactsOf(file(), 'a', { onRoadmap: true });
   assert.equal('queued' in facts || 'occupied' in facts || 'waitsFor' in facts, false, 'the queue entry, the place and the dependency are no fact of a change any more');
 });
@@ -978,7 +978,7 @@ test('upfront AC-10 state: outside a conducted run a hold gives no held reason',
   assert.deepEqual([noTask.state, noTask.reason, noTask.title], ['running', null, '📝 feat']);
   assert.deepEqual(stateOf(planStage(), null).reason, null, 'no facts at all');
   const file = { inflight: {}, declared: {}, announced: {}, starting: [], holds: { feat: heldBy('place') } };
-  assert.equal(stateOf(planStage(), runFactsOf(file, 'feat', { onRoadmap: true })).reason, null, 'a run file that records no task');
+  assert.equal(stateOf(planStage(), runFactsOf(file, 'feat', { onRoadmap: true })).reason, null, 'a run file that records no item');
 });
 
 test('upfront AC-10 state: a held title of a 70-character id is cut to 59 code points', () => {

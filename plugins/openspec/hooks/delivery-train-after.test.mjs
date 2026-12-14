@@ -528,7 +528,7 @@ test('delivery-train docs: the documents follow', () => {
   assert.equal(heads.indexOf('## Train'), heads.indexOf('## Waiting on GitHub') + 1, 'it sits right after Waiting on GitHub');
   const train = sliceOf(skill, '## Train', '## Roadmap');
   for (const re of [/train-loop\.mjs next/, /depart/, /update-train/, /background/, /`end`/, /wait/]) assert.match(train, re, String(re));
-  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| roadmap tick \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
+  assert.match(skill, /argument-hint: "change \[<request> \| <change-id> \| <Jira key or link>\] \| roadmap \[<name>\] \[round <k>\] \[<n> \| stop\] \| status \| setup \| train \| project \[<name>\]"/); // project-setup T-30: setup right after status
   assert.match(skill, /\/devkit train departs the boarded changes of a project with a delivery train, together on one train\./);
   for (const mode of ['train', 'train-args']) assert.ok(sliceOf(skill, '## Start', '## A new change').includes(`\`${mode}\``), `the start mode ${mode}`);
 
@@ -553,7 +553,7 @@ test('delivery-train docs: the documents follow', () => {
   assert.match(sliceOf(section, '**A red train.**', '**'), /held/, 'A red train names the held entries beside the red ones');
   for (const [what, re] of [
     ['the flags', /`--leave <number> --why <reason>`/], ['the written request', /only on the owner's written request/], ['a message of its own', /message of its own.*`\/devkit train` takes nothing after it/],
-    ['the owner\'s words', /in the owner's words/], ['the quoting', /single quotes.*`'\\''`/], ['the tick', /tick.*adds no flag/],
+    ['the owner\'s words', /in the owner's words/], ['the quoting', /single quotes.*`'\\''`/],
   ]) assert.match(train, re, `the Train section names ${what}`);
 });
 

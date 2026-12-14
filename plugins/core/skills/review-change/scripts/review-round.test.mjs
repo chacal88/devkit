@@ -2045,23 +2045,22 @@ test('review-owner-rounds with review-writer-text: a round 3 quotes the owner an
   assert.ok(!prompt.includes('F1 is open'));
 });
 
-// ---- helper-conductor: the review round in a tick's session (D-7, D-9) ----
-// Invariant: the Workflow path also runs on the scheduled prompt of a conducted /devkit roadmap run, in that run's tick session
-// (probe 2 ran the Workflow there), and the skill still uses the Workflow tool for nothing but this round. Layer: the review-change
-// skill's text. Suite: review-round.
-// Invariant: the `workflow` path also runs on the scheduled prompt of a conducted `/devkit roadmap` run in its tick session, besides the owner's typed message,
-// and the Never list keeps the Workflow tool for this round only and the `workflow` path off untyped turns except that tick session. Layer: the
-// review-change skill's text (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
-test('review-round conductor text: Which path runs counts the scheduled prompt of a conducted roadmap run, and Never keeps the Workflow tool for this round only', () => {
+// ---- which turns run the Workflow path ----
+// Invariant: the `workflow` path runs only on a turn the owner typed (a scheduled prompt is not one, and no roadmap session is an exception), and the Never list keeps
+// the Workflow tool for this round only and the `workflow` path off every untyped turn. Layer: the review-change skill's text
+// (plugins/core/skills/review-change/SKILL.md). Suite: review-round. (helper-conductor-nits AC-3: marks, not sentences)
+test('review-round conductor text: Which path runs counts no scheduled prompt, and Never keeps the Workflow tool for this round only', () => {
   const s = readRoot('plugins/core/skills/review-change/SKILL.md');
   const para = s.split('\n').find((l) => l.startsWith('**Which path runs.**'));
   assert.ok(para);
-  for (const m of ['`/devkit roadmap`', 'scheduled prompt', 'conducted', 'tick session', 'typed']) assert.ok(para.includes(m), m);
-  assert.match(para, /`devkit-roadmap-tick: <root>`/);
+  for (const m of ['scheduled prompt', 'typed']) assert.ok(para.includes(m), m);
+  assert.doesNotMatch(para, /devkit-roadmap-tick|tick session|conducted/);
   const never = s.slice(s.indexOf('\n## Never'));
   const rules = never.split('\n').filter((l) => l.startsWith('- '));
   assert.equal(rules.filter((l) => l.includes('Workflow tool') && l.includes('this round')).length, 1, 'one rule keeps the Workflow tool for this round');
-  assert.equal(rules.filter((l) => ['`workflow` path', 'except', 'tick session', 'conducted'].every((m) => l.includes(m))).length, 1, 'one rule keeps the workflow path off untyped turns');
+  const untyped = rules.filter((l) => l.includes('`workflow` path') && l.includes('owner did not type'));
+  assert.equal(untyped.length, 1, 'one rule keeps the workflow path off untyped turns');
+  assert.doesNotMatch(untyped[0], /except|tick session|conducted/);
 });
 
 // ---- review-round-agents-path-input-helper: the agents path inputs written by the script (AC-1 to AC-7) ----

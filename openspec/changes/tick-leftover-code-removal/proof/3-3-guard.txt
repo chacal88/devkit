@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/guard.test.mjs
+ℹ tests 342
+ℹ pass 342
+ℹ fail 0
+ℹ duration_ms 73039.052541
+suite: 1 files, 342 tests, 342 pass, 0 fail, 73.1s, concurrency 3

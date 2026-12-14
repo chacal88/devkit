@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/test-slots.test.mjs
+ℹ tests 40
+ℹ pass 40
+ℹ fail 0
+ℹ duration_ms 19748.293958
+suite: 1 files, 40 tests, 40 pass, 0 fail, 19.8s, concurrency 3

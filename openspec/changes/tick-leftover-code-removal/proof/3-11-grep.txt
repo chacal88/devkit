@@ -1,0 +1,1 @@
+$ git grep -n -e takeOver -e "lines.*claim: null" -- plugins/openspec/hooks/roadmap-loop.mjs

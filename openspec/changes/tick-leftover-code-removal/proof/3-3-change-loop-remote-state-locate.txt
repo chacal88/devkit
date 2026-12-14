@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+ℹ tests 115
+ℹ pass 115
+ℹ fail 0
+ℹ duration_ms 59205.481917
+suite: 1 files, 115 tests, 115 pass, 0 fail, 59.2s, concurrency 3

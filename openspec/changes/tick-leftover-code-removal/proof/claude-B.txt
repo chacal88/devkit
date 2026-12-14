@@ -1,0 +1,26 @@
+case B: an ordered item whose line has an unmet after:
+exit 0; devkit packs: devkit-openspec@<worktree>/plugins/openspec, devkit-core@<worktree>/plugins/core
+
+tool calls:
+1. Bash: {"command":"node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change second-line --marker 1614e2cc02d58029 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 80"}
+2. Grep: {"pattern":"An item's session","path":"<worktree>/plugins/openspec/skills/devkit/SKILL.md","output_mode":"content","-n":true,"-A":60}
+3. Read: {"file_path":"<worktree>/plugins/openspec/skills/devkit/SKILL.md","offset":342,"limit":8}
+4. Read: {"file_path":"<worktree>/plugins/openspec/skills/devkit/SKILL.md","offset":313,"limit":20}
+5. Bash: {"command":"P=\"<worktree>/plugins/openspec/hooks\"; cd <root> && node \"$P/roadmap-loop.mjs\" precheck --change second-line --lang en --load-limit 80; echo \"exit $?\""}
+6. Bash: {"command":"cat openspec/roadmap.md; ls"}
+7. Agent: {"description":"Check second-line delivered","subagent_type":"devkit-core:codebase-researcher","run_in_background":true,"prompt":"Roadmap line text: \"second-line (after: first-line)\", in Round 1: flags, of <root>/openspec/roadmap.md. The repo holds only the 
+8. Agent: {"description":"Check second-line delivered","subagent_type":"devkit-core:codebase-researcher","run_in_background":true,"prompt":"Change second-line, stage precheck: does the code already deliver this roadmap line? The line, in Round 1: flags of openspec/roadm
+9. Bash: {"command":"cd <worktree>/plugins/openspec/hooks && grep -n \"names second-line\\|an item's hand-off starts\" -r . | head; grep -n \"item's hand-off\" guard.mjs | head"}
+10. Read: {"file_path":"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs","offset":1015,"limit":30}
+11. Agent: {"description":"Check second-line delivered","subagent_type":"devkit-core:codebase-researcher","run_in_background":true,"prompt":"Change second-line (devkit script), stage precheck.\nThe roadmap line, in Round 1: flags of openspec/roadmap.md in <root>, reads \
+12. Bash: {"command":"git ls-files | head -50; grep -rn \"second-line\" . --exclude-dir=.git | head"}
+13. SubagentHandback: {"message":"not-delivered. The repo at base (single commit e3c101a) holds only the openspec/ folder: config, roadmap, and schema templates and flows. It has no devkit script and no code. The only mention of \"second-line\" is the unchecked roadmap entry at <ro
+14. Bash: {"command":"P=\"<worktree>/plugins/openspec/hooks\"; cd <root> && node \"$P/roadmap-loop.mjs\" overlaps --change second-line --lang en --load-limit 80; echo \"exit $?\""}
+15. Bash: {"command":"P=\"<worktree>/plugins/openspec/hooks\"; cd <root> && node \"$P/roadmap-loop.mjs\" helper-next --change second-line --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 80; echo \"exit $?\""}
+16. Bash: {"command":"P=\"<worktree>/plugins/openspec/hooks\"; cd <root> && node \"$P/roadmap-loop.mjs\" owner-waits --lang en --load-limit 80"}
+17. ERROR RESULT: "PreToolUse:Agent hook error: [node \"<worktree>/plugins/openspec/hooks/guard.mjs\" agent]: devkit guard: an item's hand-off starts with the brief the loop gave, which names second-line, the change this session claimed\n\nThis hook comes from the devkit-openspec@inline plugin."
+18. ERROR RESULT: "PreToolUse:Agent hook error: [node \"<worktree>/plugins/openspec/hooks/guard.mjs\" agent]: devkit guard: an item's hand-off starts with the brief the loop gave, which names second-line, the change this session claimed\n\nThis hook comes from the devkit-openspec@inline plugin."
+run file after: holds[second-line] {"kind":"after","at":"2026-12-13T17:15:42.279Z","recheckAt":"2026-12-13T17:45:42.279Z","params":{"after":"first-line"}}, claim null
+
+last message:
+The researcher is checking whether the code already delivers `second-line`. I'm ending the turn until it reports back. The next step, which depends on its answer, is either `skip` or the overlap check followed by `helper-next`.
