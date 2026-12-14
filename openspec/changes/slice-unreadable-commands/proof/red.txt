@@ -1,0 +1,13 @@
+# red run at 3d961ce2 (tests only), in a temporary worktree; load average 2.6 before it
+✖ null-stages AC-2 archive: a slice begun under the previous script is refused archive-refused with the checker's reason and stays active
+✖ null-stages AC-2 archive: a slice whose first stage file lost its marker is refused archive-refused with the checker's reason and stays active
+✖ project-loop start: every new message key renders in both languages with no internal term
+✖ slice-unreadable AC-1 status of a slice read as begun under the previous script prints the same three lines
+✖ slice-unreadable AC-1 status of a slice whose first stage file lost its marker prints the title, the machine line and the line that names the file, and no stage line
+✖ slice-unreadable AC-1 status of an unreadable slice whose metadata names no machine prints the title and the file's line only
+✖ slice-unreadable AC-2 AC-3 next of a slice read as begun under the previous script ends the same way, naming the same file, in both languages
+✖ slice-unreadable AC-2 AC-3 next of a slice whose first stage file lost its marker ends blocked with exit 2 and the reply that names the file and /devkit project, in both languages
+✖ slice-unreadable AC-2 wait --slice returns the blocked end of either unreadable slice at once
+✖ slice-unreadable AC-3 the two slice texts name the file, the line to restore and /devkit project, and neither /ship-change nor git, in both languages
+suite: 1 files, 12 tests, 2 pass, 10 fail, 8.4s, concurrency 3
+exit 1
