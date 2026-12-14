@@ -1,0 +1,37 @@
+commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8; origin/main b3470f61; 2026-12-14
+== 4.1 git diff --name-only origin/main (change folder left out)
+docs/openspec-flow.md
+plugins/openspec/hooks/change-loop-compozy.test.mjs
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+plugins/openspec/hooks/change-loop.mjs
+plugins/openspec/hooks/delivery-train-boarding.test.mjs
+plugins/openspec/hooks/guard.mjs
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/roadmap-named-readers.test.mjs
+plugins/openspec/hooks/run-file.mjs
+plugins/openspec/hooks/title-fixtures.mjs
+plugins/openspec/skills/devkit/SKILL.md
+scripts/test-map.json
+== git status --porcelain
+?? openspec/changes/no-session-lost-names-roadmap/proof/real-run.txt
+?? openspec/changes/no-session-lost-names-roadmap/proof/static-checks.txt
+== test-map +/- lines (7)
+7
+== test-slots.mjs stat (empty)
+== testRunCmd hunks (0)
+0
+== 4.2 emptyRun lines (0)
+0
+== 4.2 OUTLIVES lines (0)
+0
+== 4.4 merge-base --is-ancestor origin/main HEAD
+exit 0
+== 4.5 openspec validate
+Change 'no-session-lost-names-roadmap' is valid
+ℹ [INFO] roadmap-coordination/spec.md: Archive would refuse this delta: roadmap-coordination MODIFIED failed for header "### Requirement: The row of a ready change says whether a session goes on with it" - not found
+exit 0
+== 4.6 check.py
+all checks passed
+exit 0

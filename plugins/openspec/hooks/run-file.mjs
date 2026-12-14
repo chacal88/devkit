@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSync, renameSync, rmSync } from 'node:fs';
 import { join, dirname, basename } from 'node:path';
 import { loadavg, cpus } from 'node:os';
-import { isChangeId, isRoadmapName, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
+import { isChangeId, isRoadmapName, isRoundLabel, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
 import { LoopUsageError, withLockFile } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
 
@@ -258,12 +258,13 @@ function readConductor(parsed, run) {
 }
 
 // items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt } }, wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
+// An item also keeps `round`, the round of the round run that kept it, when it is a round label; any other value is dropped and the item kept.
 const isNullOrString = (v) => v === null || typeof v === 'string';
 function readSessions(parsed, run) {
   const entries = (value) => (isObject(value) ? Object.entries(value).filter(([id, e]) => isChangeId(id) && isObject(e)) : []);
   for (const [id, e] of entries(parsed.items)) {
     if (isNullOrString(e.session) && typeof e.marker === 'string' && /^[0-9a-f]{16}$/.test(e.marker) && typeof e.at === 'string' && isNullOrString(e.refused) && isNullOrString(e.lost)) {
-      run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost };
+      run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost, ...(isRoundLabel(e.round) ? { round: e.round } : {}) };
     }
   }
   for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt };

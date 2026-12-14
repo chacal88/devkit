@@ -27,6 +27,7 @@ import * as DC from './deliver-check.mjs';
 import * as GUARD from './guard.mjs';
 import { errorOf, declare, linesOf, recordOf, stepsOf, withTasks } from './change-loop-declared-fixtures.mjs';
 import { fakeGitFile } from '../../../scripts/git-fake.mjs';
+import { fitTitle } from './title-fixtures.mjs';
 
 fakeGitFile();
 
@@ -1218,7 +1219,7 @@ test('session-titles T34 AC-2 reply: each end a session declares carries the tit
     assert.equal(r.code, 0, `${argv.join(' ')}: ${r.stdout}`);
     return r.stdout;
   };
-  const title = `devkit-title: 🙋 ${M} · plan · feat`;
+  const title = `devkit-title: ${fitTitle(`🙋 ${M} · plan · feat`)}`;
   const paused = declare(['waiting-pause', '--param', 'id=feat']);
   assert.equal(paused, `devkit-end: feat waiting-for-owner\n${CL.render('en', 'waiting-pause', { id: 'feat' })}\n${title}\n`);
   const others = [
@@ -1232,7 +1233,7 @@ test('session-titles T34 AC-2 reply: each end a session declares carries the tit
     assert.ok(lines[0].startsWith('devkit-end: feat '), `${argv.join(' ')}: ${lines[0]}`);
     assert.equal(lines.at(-1), title, argv.join(' '));
   }
-  assert.equal(declare(['waiting-pause', '--param', 'id=feat'], 'pt-BR').trimEnd().split('\n').at(-1), `devkit-title: 🙋 ${M} · plano · feat`);
+  assert.equal(declare(['waiting-pause', '--param', 'id=feat'], 'pt-BR').trimEnd().split('\n').at(-1), `devkit-title: ${fitTitle(`🙋 ${M} · plano · feat`)}`);
   const stopped = stopAfter(root, [toolResultLine(paused)]);
   assert.equal(stopped.code, 0, stopped.err);
   assert.equal(stopped.why, 'end-recorded');
