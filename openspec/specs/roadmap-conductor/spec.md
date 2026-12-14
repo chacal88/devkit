@@ -10,81 +10,6 @@ the stage agents.
 
 ## Requirements
 
-### Requirement: An empty tick is refused before the model
-A prompt hook SHALL recognise only the scheduled task's prompt envelope for this project. For it the
-hook SHALL read only local files (the run file of every roadmap's run of the clone), start no process
-and call no model, and SHALL block when no item of any run is ready, unless a run's roadmap is done or
-a run is stopping with no helper in flight. After the recorded end of every run, and with no run file,
-it SHALL block every firing. Every other prompt, and any error,
-SHALL pass with no output.
-
-#### Scenario: Nothing is ready
-- **WHEN** the task fires while the queue's only open item has a live claim and the other waits for its dependency, which is not due for a new look
-- **THEN** the hook prints `{"decision":"block"}` with a one-line reason, and no model call is made
-
-#### Scenario: An item is ready
-- **WHEN** the task fires while one queued item has no claim and no wait
-- **THEN** the hook adds only the tick's note (the session's id, the installed pack's paths and the tick's call) and the prompt reaches the model
-
-#### Scenario: Any other prompt
-- **WHEN** the owner types any message, `/devkit roadmap tick` included, or another scheduled task fires
-- **THEN** the hook prints nothing
-
-#### Scenario: The roadmap is done or the run is stopping
-- **WHEN** the task fires and every queued item is archived, or the run file says the run is stopping and no claim is live
-- **THEN** the hook prints nothing, so that the tick can record the run's end
-
-#### Scenario: A stopping run with a helper in flight
-- **WHEN** the task fires, the run file says the run is stopping, and `a`'s claim is live
-- **THEN** the hook prints `{"decision":"block"}`, and no model call is made
-
-#### Scenario: After the run's end
-- **WHEN** the task fires after the run file recorded the run's end
-- **THEN** the hook prints `{"decision":"block"}` with a reason saying the run is over and its task is to be deleted in the app, and no model call is made
-
-#### Scenario: No git on the path
-- **WHEN** the task fires with nothing ready, in a linked worktree of the project, and the `git` and `gh` on the hook's path exit with an error
-- **THEN** the hook prints `{"decision":"block"}`, having read the run files of the repository's common git folder and the change folders of every worktree
-
-#### Scenario: Two roadmaps' runs
-- **WHEN** the task fires while the default roadmap's run has nothing ready and `alpha`'s run has one queued item with no claim and no wait
-- **THEN** the hook adds only the tick's note, and the prompt reaches the model
-
-#### Scenario: No run file
-- **WHEN** the task fires and the project's run file does not exist
-- **THEN** the hook prints `{"decision":"block"}`, as for a run with no task, and no model call is made
-
-#### Scenario: A run file that cannot be read
-- **WHEN** the task fires and the run file exists but is empty, is not JSON or is JSON that is not an object
-- **THEN** the hook prints nothing
-
-### Requirement: A tick claims at most one item
-A tick SHALL record, under its run file's lock, a claim on exactly one item (its session, when, and a
-heartbeat): the first ready item in roadmap order with no claim or a stale one, of the first run that
-has one, the default roadmap's run first. A claim SHALL be stale when its heartbeat is older than the
-stale bound. A tick SHALL claim nothing in a run whose places all have a helper in flight on this
-machine, and SHALL never run two helpers on one change.
-
-#### Scenario: Two ready items
-- **WHEN** a tick fires with items `a` and `b` ready, no claim, and 2 places
-- **THEN** the run file records one claim, on `a`, and `b` stays unclaimed for the next tick
-
-#### Scenario: A live claim
-- **WHEN** a second tick fires while `a`'s claim has a fresh heartbeat and `b` is ready
-- **THEN** the second tick leaves `a` alone and claims `b`
-
-#### Scenario: Every place has a helper
-- **WHEN** a tick fires with 1 place, `a` claimed with a fresh heartbeat, and `b` ready
-- **THEN** no claim is recorded and the tick ends
-
-#### Scenario: Two ticks at once
-- **WHEN** two ticks try to claim the last free item at the same moment
-- **THEN** one claim is recorded and the other tick claims nothing
-
-#### Scenario: Items ready in two runs
-- **WHEN** a tick fires with `a` ready in the default roadmap's run and `x` ready in `alpha`'s run
-- **THEN** the default run's file records one claim, on `a`, and `x` stays unclaimed for the next tick
-
 ### Requirement: A helper drives its item to its next wait and releases it
 The tick's own session SHALL drive the claimed item, with no session started and no ticket, through
 the change loop in its worktree, renewing the claim's heartbeat at each step, up to its next wait:
@@ -117,18 +42,18 @@ SHALL also become a line for the owner; an archived end SHALL write no line and 
 - **THEN** the run file records `a` archived, no line for the owner and no push are written for it, `a` has no claim, and no later tick claims `a`
 
 ### Requirement: A tick's session hands each stage one level below it
-A tick's session SHALL hand each stage of its claimed item to that stage's role as an agent one level
+An item's session SHALL hand each stage of its claimed item to that stage's role as an agent one level
 below it, in the background, with no agent in between, ending its turn after each hand-off and going
-on when the agent's completion notice wakes it. It SHALL run the review round as the review bench's
-Workflow, or with the Agent tool where the host refuses the Workflow.
+on when the agent's completion notice wakes it. It SHALL run the review round with the Agent
+tool, never as a Workflow.
 
 #### Scenario: The stages of a drive
-- **WHEN** a tick's session drives `a` from its approved plan
+- **WHEN** an item's session drives `a` from its approved plan
 - **THEN** each stage of `a` is handed by that session to its role's agent in the background, the session ends its turn and goes on at each completion notice, no agent hands a stage of `a` on for it, and the session itself writes no product code
 
 #### Scenario: The review round of a drive
-- **WHEN** a tick's drive of `a` reaches its review
-- **THEN** the round runs from the tick's session as the review bench's Workflow, or with the Agent tool where the host refuses it, each reviewer's file is written by its own agent, and `review.md` names the path that ran
+- **WHEN** an item's drive of `a` reaches its review
+- **THEN** the round runs from the item's session with the Agent tool, each reviewer's file is written by its own agent, and `review.md` names the path that ran
 
 ### Requirement: The next tick goes on from the files
 No state of a change SHALL live in a session: a tick SHALL decide from the change's folder and the run
@@ -208,63 +133,6 @@ SHALL be recorded and make the item ready.
 - **WHEN** the host offers a notification tool and two ticks see the same line
 - **THEN** one push was sent for it
 
-### Requirement: A delegated gate is recorded with the quoted standing answer
-A gate the standing answers delegate by name SHALL be recorded by a tick's session in its sweep,
-never by the drive that reached it or a stage agent, quoting the standing answer and its line and
-naming who decides; a gate not delegated SHALL never be recorded by the conductor. A gate the
-session did not record SHALL NOT be handed again while another item can be claimed, SHALL be handed
-again by a tick that finds nothing else to claim, and its item SHALL never be claimed.
-
-#### Scenario: A delegated plan approval
-- **WHEN** the standing answers delegate the plan approval to the coordinator on line 12 and `a`'s plan is ready
-- **THEN** `a`'s drive ends with the gate waiting, a later tick's sweep writes `a`'s `approval.md` quoting line 12 and naming who decides, and no line for the owner is written for it
-
-#### Scenario: A delegated gate the session does not record
-- **WHEN** a tick hands `b`'s delegated plan approval, its session does not record it, and `c` is ready
-- **THEN** the next tick claims `c` and hands no gate, and a tick after that claim hands `b`'s gate again
-
-#### Scenario: A delegated gate with nothing else to claim
-- **WHEN** a tick hands `b`'s delegated plan approval, its session does not record it, and no other item can be claimed
-- **THEN** the next tick hands `b`'s gate again and claims nothing
-
-#### Scenario: A delegated item is never claimed
-- **WHEN** `b`'s plan approval is delegated and handed already, and a tick looks for an item to claim
-- **THEN** that tick does not claim `b`, whether or not another item is claimed
-
-#### Scenario: A retro not delegated
-- **WHEN** the standing answers delegate only the plan approval and `a`'s retro waits for answers
-- **THEN** no retro answer is written, and the run file holds one line for `a`'s retro answers
-
-### Requirement: A tick's prompt is the run's command
-The scheduled task's prompt SHALL name the project's root on its first line and ask the session to run
-the tick as the hook's note says, with no slash command and no entry skill; the session the task
-starts SHALL be in the roadmap run for the locks. A tick's session SHALL claim, drive its claimed
-item, record the delegated gates of its sweep and send the pushes for lines, and nothing else.
-
-#### Scenario: The tick's session
-- **WHEN** the task fires with an item ready
-- **THEN** the session is in the roadmap run, claims the item, drives it to its next wait and writes no product code
-
-#### Scenario: A firing with no note
-- **WHEN** the task's prompt reaches a session with no tick's note
-- **THEN** the session changes nothing and ends its turn
-
-#### Scenario: A pack update
-- **WHEN** the pack is updated to a new version while the run's task exists
-- **THEN** the next firing's note names the new version's paths, and the task is not changed
-
-#### Scenario: The tick's steps outside a tick
-- **WHEN** a session that the task's prompt did not start, and in which the owner did not type `/devkit roadmap tick`, tries to run the tick's steps
-- **THEN** its hand-offs and gate writes are judged as outside a tick, and nothing is claimed for it
-
-#### Scenario: The owner types the tick's words
-- **WHEN** the owner types `/devkit roadmap tick` while the run's task exists
-- **THEN** the session acts as a firing of the task would, under the same claim rules
-
-#### Scenario: A tick with no run
-- **WHEN** `/devkit roadmap tick` runs while the run file records no scheduled task
-- **THEN** nothing is claimed, and the reply says no roadmap run is under way
-
 ### Requirement: A tick's stage agents run on their stages' models
 Each stage agent a tick's session hands a stage to SHALL run on that stage's own model, as the stage
 table gives it, with a `[1m]` suffix dropped on the call. The tick's session SHALL run on the model the
@@ -300,24 +168,6 @@ No decision of a conducted run SHALL travel by a message between sessions.
 #### Scenario: Another machine
 - **WHEN** `e` runs on `avel` and its helper writes a request
 - **THEN** the request reaches this machine only through `e`'s branch and the board, never as a session message
-
-### Requirement: The task fires every five minutes and a tick sweeps the run
-A scheduled task an earlier run installed SHALL fire every five minutes. A tick that passes the
-prompt hook SHALL first read each queued change's state, record the holds that state settles, answer
-the pending request files it may answer, take over the stale claims, and only then claim one item.
-The typed run SHALL install no task.
-
-#### Scenario: The schedule
-- **WHEN** a run file records a scheduled task an earlier run installed
-- **THEN** the task's schedule is every five minutes
-
-#### Scenario: A pull request merged between ticks
-- **WHEN** `a` waits on GitHub and its pull request merged since the last tick
-- **THEN** the tick's sweep records `a`'s new state, and `a` is claimable in the same tick
-
-#### Scenario: A change that stopped with work left
-- **WHEN** `a`'s helper released its claim without recording a wait, and `a`'s next stage is ready
-- **THEN** the tick claims `a` and its helper goes on from the files
 
 ### Requirement: A plan approval is asked with a short summary
 A line for a plan approval SHALL carry a summary of at most 12 lines: what is built, the acceptance
@@ -438,33 +288,6 @@ next step, and the stage SHALL be handed again.
 - **WHEN** the answer is written into `a`'s `requirements.md`
 - **THEN** the next tick claims `a`, and its helper hands the proposal to the planner again
 
-### Requirement: A change splits over machines by its pushed branch
-A tick SHALL open every item on its own machine and push its branch to `origin` after the opening. A
-change claimed by another machine SHALL not be driven here while that claim stands; once it is
-released or stale, a conductor SHALL claim it and add its worktree from the pushed branch. No step
-SHALL run on another machine from this one, and a machine the app reaches as an SSH host, which
-holds no task, SHALL run no conductor.
-
-#### Scenario: Opened here
-- **WHEN** the machines setting lists `avel` and a tick opens `e`
-- **THEN** `e` is opened on this machine, its branch is on `origin` and its claim names this machine
-
-#### Scenario: Loaded with another machine listed
-- **WHEN** the machines setting lists `avel`, this machine's load is above the limit and `e`'s implementation is ready
-- **THEN** `e` is held for the load and not opened for `avel`
-
-#### Scenario: Taken over from the pushed branch
-- **WHEN** `e` was claimed by `avel` on `origin` and that claim is released, with `e`'s branch on `origin`
-- **THEN** this machine's tick claims `e`, adds its worktree from `origin/e` and drives it
-
-#### Scenario: Claimed elsewhere
-- **WHEN** this machine's tick finds `e` in its queue with no local folder and its claim on `origin` naming `avel`
-- **THEN** the run file records `e` waiting elsewhere with a new look in 30 minutes, no worktree is added, no helper is started and no place is taken; the firings before that time are blocked by the hook
-
-#### Scenario: Claimed elsewhere, then released
-- **WHEN** the 30 minutes have passed and `e`'s claim on `origin` is gone or stale
-- **THEN** the next tick may claim `e` for this machine as any ready item
-
 ### Requirement: One whole suite at a time on a machine, the train's first
 In a conducted run, at most one whole-suite run SHALL be in flight on one machine at a time, across
 every clone of that machine. While the train's suite runs or waits to run, no other test run SHALL
@@ -540,20 +363,6 @@ Every brief that carries the cap SHALL say both forms.
 - **WHEN** `test-run --change a --kind gate -- '' true` is run
 - **THEN** it exits 3 and takes no slot
 
-### Requirement: A run's places count the changes that load the tests
-A conducted run's places SHALL count the changes whose current stage loads the tests (the
-implementation, a test stage, the evidence or the review), whether a helper runs for them or not, and
-never sessions or helpers as such. The tick's prompt hook and the tick SHALL count the same changes
-from the same record of the run file.
-
-#### Scenario: Places count test load
-- **WHEN** the number is 1, `a` is at its review waiting on GitHub with no helper, `b` reaches its implementation, and `c`'s helper drives its grill
-- **THEN** `b` waits for a place, and `c`'s grill goes on
-
-#### Scenario: The hook and the tick agree
-- **WHEN** the number is 1, `a` holds the place at its review with its next look on GitHub not yet due, and `b` waits for a place
-- **THEN** the hook blocks the firing, and a `tick` run on the same run file claims nothing; once `a` is archived both let `b` go
-
 ### Requirement: A pull request of openspec files only boards no train
 In a conducted run of a project with a delivery train, a ready pull request whose every changed file
 is under `openspec/` (an archive, a roadmap edit) SHALL NOT board a train and SHALL NOT run a whole
@@ -603,33 +412,6 @@ not be opened.
 #### Scenario: An id the opening refuses
 - **WHEN** item `a`, an id of one letter, is claimed and its drive starts
 - **THEN** `a` is not opened, it ends blocked with the reason that `a` cannot be a change name, its claim is released in the same write, the owner's line names it, and the next tick claims the next ready item
-
-### Requirement: The tick's note says which pack settings it did not get
-The tick's note SHALL carry the pack's language, load limit and machines as the prompt hook's process
-receives them. For each one the process does not receive, the note SHALL name the default the tick
-then uses and where a project-scope install sets it.
-
-#### Scenario: A pack setting the hook does not receive
-- **WHEN** the task fires with an item ready and the hook's process has no load limit and no machines setting
-- **THEN** the note's call carries no load-limit and no machines flag, and the note names the load limit 80 and no other machine as the defaults used, and the project's settings `env` as where to set them
-
-#### Scenario: Every pack setting received
-- **WHEN** the task fires with an item ready and the hook's process has the language, the load limit and the machines settings
-- **THEN** the note's call carries the three flags, and the note names no default
-
-### Requirement: A firing is read by its task's id or that id with the app's suffix
-The prompt hook SHALL read a firing as the project's tick when its tag's name is the project's task
-id or that id followed by `-<n>`. A firing whose tag names a `devkit-roadmap-tick-` task that is
-neither, its line naming this project, SHALL be blocked with a reason naming the task and the ids the
-hook reads, and SHALL be logged with that reason when the hook's decisions are logged.
-
-#### Scenario: The task's id with the app's suffix
-- **WHEN** the project's task, named the project's task id followed by `-2`, fires while one queued item has no claim and no wait
-- **THEN** the hook adds the tick's note and the prompt reaches the model, as for the task named the project's task id
-
-#### Scenario: A task of this project whose id the hook cannot read
-- **WHEN** a task whose name starts with `devkit-roadmap-tick-` but is neither the project's task id nor that id followed by `-<n>` fires with its line naming this project
-- **THEN** the hook prints `{"decision":"block"}` with a reason naming the task and the ids it reads, the decision log records the reason `task-id-unread`, and no model call is made
 
 ### Requirement: Every end of the train's drive releases the train's claim
 Every end of the train's drive SHALL release the train's claim with a recorded wait or a line for
@@ -693,80 +475,6 @@ that is neither a tick's nor an item's while no train claim is live SHALL be jud
 #### Scenario: A train's pull request typed by a session that does not hold the train
 - **WHEN** another session, an item's session or a stage agent runs `gh pr create --head train/3` while the train's claim is live, or a tick's session or an item's session runs it with no live train claim, with or without an active change
 - **THEN** the hook refuses it, naming the pull request of `train/3` and saying that this session does not hold the train's live claim
-
-### Requirement: A train's pull request outside a conducted train passes on its record
-With no live train claim and outside a tick, the pull request hook SHALL judge a `train/<n>` pull
-request by the train's record alone, whatever changes are active. It SHALL let it through only when
-the branch `train/<n>` holds `openspec/trains/<n>.md`, that file reads as a train record, and the
-record names train `<n>`. Otherwise it SHALL refuse it with a message naming the missing or invalid
-record. The verdict SHALL NOT depend on the folder the command runs in.
-
-#### Scenario: A valid record with two active changes
-- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` at the root checkout while two change folders are active on `main`, and the branch `train/3` holds `openspec/trains/3.md` recording train 3
-- **THEN** the hook does not refuse it
-
-#### Scenario: No record on the train's branch
-- **WHEN** the same command runs while the branch `train/3` does not exist, or exists and holds no `openspec/trains/3.md`
-- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, and the message does not name several active OpenSpec changes
-
-#### Scenario: No record and no active change
-- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while no change folder is active on `main` and the branch `train/3` holds no `openspec/trains/3.md`
-- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, where it let it through before
-
-#### Scenario: A record of another train
-- **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` records train 4
-- **THEN** the hook refuses it with a message saying that the file is the record of train 4
-
-#### Scenario: A record that cannot be read
-- **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` does not read as a train record (its first line is not the train's header)
-- **THEN** the hook refuses it with a message saying that the file cannot be read and giving the reader's reason
-
-#### Scenario: The record reader cannot be loaded
-- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while the branch `train/3` holds `openspec/trains/3.md`, and `deliver-check.mjs` cannot be loaded beside `guard.mjs`
-- **THEN** the hook refuses it with a message saying that `deliver-check.mjs`, which reads the record, could not be loaded beside `guard.mjs`, and giving the load error, and the message does not name several active OpenSpec changes
-
-#### Scenario: A head that is no train
-- **WHEN** a session that is no tick's, with no live train claim, runs `gh pr create --head feat` or `gh pr create --head train/x` while two change folders are active on `main`
-- **THEN** the hook refuses it naming the several active OpenSpec changes, as before
-
-#### Scenario: The claim and tick rules stay
-- **WHEN** a session runs `gh pr create --head train/3` while another session holds the train's live claim, or a tick's session runs it with no live train claim, and the branch `train/3` holds a valid record of train 3
-- **THEN** the hook refuses it, saying that the pull request of `train/3` is opened only by the tick's session that holds the train's live claim
-
-#### Scenario: The same verdict in every folder of the clone
-- **WHEN** the same `gh pr create --head train/3` input reaches the hook once at the root checkout and once in the worktree of `train/3`, with no live train claim and outside a tick
-- **THEN** both runs give the same verdict: both let it through when `train/3` holds a valid record of train 3, and both refuse it with the same message when it does not
-
-### Requirement: A firing in another folder is refused naming both folders
-A tick's firing whose root chose devkit SHALL be blocked before the model when its session runs
-outside that project, with a one-line reason naming the session's folder and the root and saying to
-type `/devkit roadmap` in a session of that project, and logged with the reason `folder-mismatch`. A
-root that did not choose devkit SHALL get no output. This rule takes precedence, for such a firing,
-over the last sentence of "An empty tick is refused before the model".
-
-#### Scenario: Fired in another project's folder
-- **WHEN** the project's task fires in a session whose folder is inside another project, whatever that project's own choice of devkit
-- **THEN** the hook prints `{"decision":"block"}` with a one-line reason naming the session's folder, the project's root and `/devkit roadmap` and saying to delete the task in the app, and no model call is made, even while an item of the run is ready
-
-#### Scenario: Fired in a folder in no project
-- **WHEN** the project's task fires in a session whose folder has no `openspec/changes` folder at or above it
-- **THEN** the hook prints the same block, naming that folder as the folder it fired in
-
-#### Scenario: The envelope and the bare prompt
-- **WHEN** the same firing arrives in the scheduler's envelope and as the bare stored prompt, in the same folder outside the project
-- **THEN** the hook prints the same block for both
-
-#### Scenario: A root that did not choose devkit
-- **WHEN** a firing's prompt names a root whose `openspec/config.yaml` selects no devkit schema, or that has none, and it fires in that root, in another project's folder, or in a folder in no project
-- **THEN** the hook prints nothing and logs nothing
-
-#### Scenario: The block is logged
-- **WHEN** the hook's decisions are logged and a firing is refused because it runs outside its project
-- **THEN** the log gets one line with the decision `block` and the reason `folder-mismatch`
-
-#### Scenario: The project's own folder and an unread task id
-- **WHEN** the project's task fires in the project's own folder or a folder inside it, or a task whose name is no task id of the project fires with its line naming the project
-- **THEN** the hook answers as before this requirement: the tick's note or its block when the task is the project's, and for the unread name the block with the reason `task-id-unread` in the project's folder and no output elsewhere
 
 ### Requirement: The owner's roadmap-line pull request is judged by its files
 The pull request hook SHALL let through a pull request whose head differs from the default branch
@@ -853,7 +561,7 @@ group.
 - **THEN** `b` is in no group
 
 ### Requirement: One read-only mediator per overlapping group
-A driver's session (a tick's or an item's) SHALL start exactly one mediator for a group of the change
+An item's session SHALL start exactly one mediator for a group of the change
 it holds when the group has no recorded map or a member's plan changed since the map was recorded, and
 none otherwise. The mediator SHALL run on `haiku`, hold no tool that writes, edits or runs commands,
 and dispatch no agent. A change in no group SHALL get no mediator.
@@ -875,7 +583,7 @@ and dispatch no agent. A change in no group SHALL get no mediator.
 - **THEN** its model is `haiku` and its tools are only Read, Glob and Grep
 
 #### Scenario: The mediator for another change
-- **WHEN** a tick's session that holds `a`'s claim hands the mediator with the brief of `c`
+- **WHEN** an item's session that holds `a`'s claim hands the mediator with the brief of `c`
 - **THEN** the hand-off is refused, naming `a`
 
 #### Scenario: The mediator from an item's session
@@ -890,7 +598,7 @@ the next mediator SHALL be given the recorded map; a member that merged or was a
 its group.
 
 #### Scenario: The map is recorded
-- **WHEN** the mediator of the group of `a` and `b` returns its map and the driver's session that started it (a tick's or an item's) records it
+- **WHEN** the mediator of the group of `a` and `b` returns its map and the item's session that started it records it
 - **THEN** the run's overlaps file holds one entry for `a` and `b` with that map
 
 #### Scenario: The run file holds no overlap field
@@ -906,7 +614,7 @@ its group.
 - **THEN** one mediator is started with the recorded map and the names of the members whose plan moved, and the entry holds its new map once recorded
 
 #### Scenario: A map for a group that does not exist
-- **WHEN** the driver's session (a tick's or an item's) records a map for a group key that is not a current group of the change it names
+- **WHEN** the item's session records a map for a group key that is not a current group of the change it names
 - **THEN** the command exits 3 and the overlaps file and the run file are unchanged
 
 ### Requirement: A superseded overlap entry is kept until its group's new map is recorded
@@ -929,7 +637,7 @@ map. It SHALL be removed when that group's map is recorded, or when no such grou
 ### Requirement: The mediator's proposal decides nothing
 No plan approval, retro answer, request answer, delegation or other gate file SHALL be written from
 the mediator's proposal, and the mediator SHALL write no file. Its proposal SHALL go only to the
-driver's session (a tick's or an item's) that started it; the planner and the owner's approval decide
+item's session that started it; the planner and the owner's approval decide
 what a plan takes from it.
 
 #### Scenario: The mediator tries a gate file
@@ -937,7 +645,7 @@ what a plan takes from it.
 - **THEN** the write is refused
 
 #### Scenario: A recorded map and a delegated approval
-- **WHEN** the run's overlaps file holds a map proposing `b first` and the tick's sweep records `a`'s delegated plan approval
+- **WHEN** the run's overlaps file holds a map proposing `b first` and the sweep of the run's session records `a`'s delegated plan approval
 - **THEN** the recorded words are the standing answer's, and the siblings line's order is the default rule
 
 ### Requirement: A mediator's failure blocks no change
@@ -1250,35 +958,6 @@ task. A stop SHALL let each drive in flight finish its step and record its wait.
 - **WHEN** a run of item sessions has recorded its end and the session the owner typed it in watches the owner's list
 - **THEN** the watch ends saying no run is under way, and no boarded change of that run gets a train dispatched by it
 
-### Requirement: A task an earlier run left is blocked and named once
-A run whose file still records a scheduled task an earlier version installed SHALL end as before:
-once no run records the task, the hook SHALL block every later firing before the model, the owner's
-one list SHALL say once that the owner deletes the task with one click in the app, and no session
-SHALL delete, pause or run it.
-
-#### Scenario: A run that still records an earlier task
-- **WHEN** a run file written by an earlier version records a scheduled task, a tick finds every queued item archived, and no other run records the task
-- **THEN** the run file records the run's end, the owner's list holds one line saying to delete the task in the app, and no call to delete, pause or run the task is made
-
-#### Scenario: Every firing after the end
-- **WHEN** that task fires three times after the recorded end of every run
-- **THEN** each firing is blocked by the hook with no model call, and the task stays in the app's list until the owner deletes it
-
-### Requirement: In a run of item sessions the run's session and the item's session do the tick's work
-In a run whose file records item sessions and no scheduled task, wherever a requirement of this
-capability names a tick or the next tick, the sweep, the delegated gates, the train's dispatch and the
-orders SHALL be done by the run's session on its next turn, and a change's drive SHALL be done by its
-item's session on its turn after its order or a wake-up, under the same rules. No tick SHALL serve
-such a run.
-
-#### Scenario: A change that stopped with work left
-- **WHEN** `a`'s session released its claim without recording a wait, and `a`'s next stage is ready
-- **THEN** the run session's next call wakes `a`'s session once, and `a`'s session claims `a` and goes on from its files
-
-#### Scenario: A firing of a task an earlier run left
-- **WHEN** a scheduled task an earlier run left fires while the only run file of the project records item sessions and no task
-- **THEN** the firing is blocked by the hook with no model call, and no item is claimed by a tick
-
 ### Requirement: A typed test run takes the machine's slot outside a run
 A call of the run's test command that names neither a change nor the train SHALL take its slot of the
 machine's test slots in every project, whether a run is conducted on the clone or not, under the same
@@ -1532,3 +1211,120 @@ whose change is not open yet SHALL be ordered and claimed as before.
 #### Scenario: A change not open yet
 - **WHEN** `a` is ready and its change has no folder in any checkout of the clone
 - **THEN** `a` gets its order, and `a`'s session gets the claim
+
+### Requirement: A delegated gate is recorded by the run's session quoting the standing answer
+A gate the standing answers delegate by name SHALL be recorded by the run's session on its turn, never
+by the drive that reached it or a stage agent, quoting the standing answer and its line and naming who
+decides; a gate not delegated SHALL never be recorded by the conductor. A gate handed and not recorded
+SHALL NOT be handed again until a turn of the run takes the train's claim. A claim of its item SHALL
+drop the delegated wait, and a drive that reaches the gate again records the wait anew.
+
+#### Scenario: A delegated plan approval
+- **WHEN** the standing answers delegate the plan approval to the coordinator on line 12 and `a`'s plan is ready
+- **THEN** `a`'s drive ends with the gate waiting, the run session's next turn is asked to write `a`'s `approval.md` quoting line 12 and naming who decides, and no line for the owner is written for it
+
+#### Scenario: A delegated gate the run's session does not record
+- **WHEN** a turn of the run hands `b`'s delegated plan approval and its session does not record it
+- **THEN** the next turn hands it no more, and a turn after one that takes the train's claim hands it again
+
+#### Scenario: An item's session claims a delegated item
+- **WHEN** `b`'s item holds an order and a delegated wait, and its session runs `item-turn`
+- **THEN** the session claims `b` and the delegated wait is gone
+
+#### Scenario: A retro not delegated
+- **WHEN** the standing answers delegate only the plan approval and `a`'s retro waits for answers
+- **THEN** no retro answer is written, and the run file holds one line for `a`'s retro answers
+
+### Requirement: A change opens on its own machine and is left to the machine that claims it
+A change SHALL be opened on the machine whose session drives it, and its branch SHALL be pushed to
+`origin` after the opening. A typed run SHALL start no session for a queued change whose claim on
+`origin` names another machine, and SHALL say once that another machine holds it. No step SHALL run on
+another machine from this one, and no session of this machine SHALL take over a change that another
+machine claimed.
+
+#### Scenario: Opened here
+- **WHEN** the machines setting lists `avel` and the item's session of `e` opens `e`
+- **THEN** `e` is opened on this machine, its branch is on `origin` and its claim names this machine
+
+#### Scenario: Loaded with another machine listed
+- **WHEN** the machines setting lists `avel`, this machine's load is above the limit and `e`'s implementation is ready
+- **THEN** `e` is held for the load and not opened for `avel`
+
+#### Scenario: Claimed by another machine
+- **WHEN** the owner types `/devkit roadmap` while `e` is queued with no local folder and its claim on `origin` names `avel`
+- **THEN** no session is started for `e`, the reply says once that another machine holds `e`, and the run file records no hold for `e`
+
+### Requirement: A run's places count the changes whose stage loads the tests
+A conducted run's places SHALL count the changes whose current stage loads the tests (the
+implementation, a test stage, the evidence or the review), whether a session drives them or not, and
+never sessions as such.
+
+#### Scenario: Places count test load
+- **WHEN** the number is 1, `a` is at its review waiting on GitHub with no session driving it, `b` reaches its implementation, and `c`'s session drives its grill
+- **THEN** `b` waits for a place, and `c`'s grill goes on
+
+#### Scenario: The place freed by an archive
+- **WHEN** the number is 1, `a` holds the place at its review and `b` waits for a place, and then `a` is archived
+- **THEN** the run's session's next call orders `b`'s session, and `b`'s next `helper-next` takes the place
+
+### Requirement: A tick a requirement names is the work of the run's session or the item's session
+Every roadmap run SHALL be a run of item sessions. Wherever a requirement of this capability names a
+tick, a tick's session, a firing or the next tick, the sweep, the delegated gates, the train's dispatch
+and the orders SHALL be done by the run's session on its next turn, and a change's drive SHALL be done
+by its item's session on its turn after its order or a wake-up, under the same rules. No scheduled task
+SHALL serve a run, and no hook SHALL read a firing.
+
+#### Scenario: A change that stopped with work left
+- **WHEN** `a`'s session released its claim without recording a wait, and `a`'s next stage is ready
+- **THEN** the run session's next call wakes `a`'s session once, and `a`'s session claims `a` and goes on from its files
+
+#### Scenario: A firing of a task an earlier version left
+- **WHEN** a scheduled task an earlier version left fires in a project whose run files record item sessions
+- **THEN** no hook of the pack reads its prompt, no item is claimed for it, and the run files are byte for byte as before
+
+#### Scenario: The tick verb
+- **WHEN** a session runs `roadmap-loop.mjs tick --session T1`
+- **THEN** it exits 3 with the usage error of an unknown verb, and no run file is written
+
+### Requirement: A train's pull request outside a conducted train passes on its train record
+With no live train claim and outside an item's session, the pull request hook SHALL judge a `train/<n>` pull
+request by the train's record alone, whatever changes are active. It SHALL let it through only when
+the branch `train/<n>` holds `openspec/trains/<n>.md`, that file reads as a train record, and the
+record names train `<n>`. Otherwise it SHALL refuse it with a message naming the missing or invalid
+record. The verdict SHALL NOT depend on the folder the command runs in.
+
+#### Scenario: A valid record with two active changes
+- **WHEN** a session that is no item's, with no live train claim, runs `gh pr create --base main --head train/3 ...` at the root checkout while two change folders are active on `main`, and the branch `train/3` holds `openspec/trains/3.md` recording train 3
+- **THEN** the hook does not refuse it
+
+#### Scenario: No record on the train's branch
+- **WHEN** the same command runs while the branch `train/3` does not exist, or exists and holds no `openspec/trains/3.md`
+- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, and the message does not name several active OpenSpec changes
+
+#### Scenario: No record and no active change
+- **WHEN** a session that is no item's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while no change folder is active on `main` and the branch `train/3` holds no `openspec/trains/3.md`
+- **THEN** the hook refuses it with a message saying that the branch `train/3` holds no `openspec/trains/3.md`, where it let it through before
+
+#### Scenario: A record of another train
+- **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` records train 4
+- **THEN** the hook refuses it with a message saying that the file is the record of train 4
+
+#### Scenario: A record that cannot be read
+- **WHEN** the same command runs while `openspec/trains/3.md` on `train/3` does not read as a train record (its first line is not the train's header)
+- **THEN** the hook refuses it with a message saying that the file cannot be read and giving the reader's reason
+
+#### Scenario: The record reader cannot be loaded
+- **WHEN** a session that is no item's, with no live train claim, runs `gh pr create --base main --head train/3 ...` while the branch `train/3` holds `openspec/trains/3.md`, and `deliver-check.mjs` cannot be loaded beside `guard.mjs`
+- **THEN** the hook refuses it with a message saying that `deliver-check.mjs`, which reads the record, could not be loaded beside `guard.mjs`, and giving the load error, and the message does not name several active OpenSpec changes
+
+#### Scenario: A head that is no train
+- **WHEN** a session that is no item's, with no live train claim, runs `gh pr create --head feat` or `gh pr create --head train/x` while two change folders are active on `main`
+- **THEN** the hook refuses it naming the several active OpenSpec changes, as before
+
+#### Scenario: The claim rules stay
+- **WHEN** a session runs `gh pr create --head train/3` while another session holds the train's live claim, or an item's session runs it with no live train claim, and the branch `train/3` holds a valid record of train 3
+- **THEN** the hook refuses it, saying that the pull request of `train/3` is opened only by the session that holds the train's live claim
+
+#### Scenario: The same verdict in every folder of the clone
+- **WHEN** the same `gh pr create --head train/3` input reaches the hook once at the root checkout and once in the worktree of `train/3`, with no live train claim and outside an item's session
+- **THEN** both runs give the same verdict: both let it through when `train/3` holds a valid record of train 3, and both refuse it with the same message when it does not

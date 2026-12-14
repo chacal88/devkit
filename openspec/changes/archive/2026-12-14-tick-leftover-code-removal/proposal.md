@@ -3,9 +3,9 @@
 
 Change: `tick-leftover-code-removal` · Date: 2026-12-13 · Owner: the coordinating session (delegated) · Script:
 `devkit-lite` · Requirements: [requirements.md](requirements.md) · Tasks: [tasks.md](tasks.md) · Release note:
-[release.md](release.md) · PRD / tech spec: n/a · Decisions: [ADR 0054](../../../docs/adr/0054-roadmap-run-preopens-sessions.md)
-decisions 8, 9 and 10, [ADR 0044](../../../docs/adr/0044-helper-conductor.md) decisions 1, 2 and 10 (reversed by ADR 0054
-decision 9), [ADR 0051](../../../docs/adr/0051-tick-firing-in-another-folder.md) (moot once its hook is gone).
+[release.md](release.md) · PRD / tech spec: n/a · Decisions: [ADR 0054](../../../../docs/adr/0054-roadmap-run-preopens-sessions.md)
+decisions 8, 9 and 10, [ADR 0044](../../../../docs/adr/0044-helper-conductor.md) decisions 1, 2 and 10 (reversed by ADR 0054
+decision 9), [ADR 0051](../../../../docs/adr/0051-tick-firing-in-another-folder.md) (moot once its hook is gone).
 
 ## Why
 
