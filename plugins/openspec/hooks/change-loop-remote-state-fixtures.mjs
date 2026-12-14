@@ -25,7 +25,7 @@ export const writeRunFile = (cwd, patch) => {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, JSON.stringify({ version: 1, places: 1, ...patch }));
 };
-export const TASK_REC = { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T15:00:00.000Z' };
+export const ITEM_REC = { a: { session: 'local_a', marker: '0123456789abcdef', at: '2026-11-28T15:00:00.000Z', refused: null, lost: null } };
 export const nowIso = () => new Date().toISOString();
 export const roadmapOfIds = (...ids) => `# Roadmap\n\n## Round 1: x\n${ids.map((id) => `- [ ] ${id}`).join('\n')}\n`;
 export const withRoadmap = (root, ...ids) => { put(root, { 'openspec/roadmap.md': roadmapOfIds(...ids) }); commitAll(root, 'roadmap'); return root; };

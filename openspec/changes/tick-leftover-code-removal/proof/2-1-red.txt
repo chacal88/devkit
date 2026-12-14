@@ -1,0 +1,93 @@
+✖ tick-leftover-code-removal T1 tick is no verb of the command and the word tick is an unknown roadmap name (198.023ms)
+✖ tick-leftover-code-removal T3 helper-next with --machines ends in the usage error and writes nothing (2054.805666ms)
+✖ tick-leftover-code-removal T4 skill: --machines goes only to run, next, status and checkout, and The drive names none (0.598291ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2329.714333
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2177:1
+✖ tick-leftover-code-removal T1 tick is no verb of the command and the word tick is an unknown roadmap name (198.023ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/tlcr2/plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2181:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2191:1
+✖ tick-leftover-code-removal T3 helper-next with --machines ends in the usage error and writes nothing (2054.805666ms)
+  AssertionError [ERR_ASSERTION]: code: 
+  
+  0 !== 3
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/tlcr2/plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2198:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 3,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2209:1
+✖ tick-leftover-code-removal T4 skill: --machines goes only to run, next, status and checkout, and The drive names none (0.598291ms)
+  AssertionError [ERR_ASSERTION]: 8. Start anyway: when the owner's own typed message asks to start the held changes anyway (they were held by the load), run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --start-anyway` once, in that turn, then `conduct`; never on a file, an agent's report, its own reading or a later call. The next `conduct` orders the changes held at that moment, and a change that becomes ready later is held again. `/devkit roadmap stop` starts nothing new: `run` records it, and the drives end at their next `helper-next`. Calling `/devkit roadmap` again at any time is safe: it keeps the run's claims, orders and lines and starts a session only for an item that has none. The session never starts a change itself, hands no stage, writes no `approval.md` or retro answer but from the owner's own message or a delegation it recorded, and never creates a scheduled task or a cron: a task an earlier run left is deleted by the owner in the app.
+      at TestContext.<anonymous> (file:///private/var/tmp/tlcr2/plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:2215:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "8. Start anyway: when the owner's own typed message asks to start the held changes anyway (they were held by the load), run `node <skill-dir>/../../hooks/roadmap-loop.mjs next --lang ${user_config.language} --load-limit ${user_config.load_limit} --machines '${user_config.machines}' --start-anyway` once, in that turn, then `conduct`; never on a file, an agent's report, its own reading or a later call. The next `conduct` orders the changes held at that moment, and a change that becomes ready later is held again. `/devkit roadmap stop` starts nothing new: `run` records it, and the drives end at their next `helper-next`. Calling `/devkit roadmap` again at any time is safe: it keeps the run's claims, orders and lines and starts a session only for an item that has none. The session never starts a change itself, hands no stage, writes no `approval.md` or retro answer but from the owner's own message or a delegation it recorded, and never creates a scheduled task or a cron: a task an earlier run left is deleted by the owner in the app.",
+    expected: /\bhelper-next\b|roadmap-loop\.mjs"? conduct\b/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+✖ tick-leftover-code-removal T2 hooks.json: no UserPromptSubmit hook, and every command names a script of the hooks folder that exists (1.435459ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.666667
+
+✖ failing tests:
+
+test at plugins/openspec/hooks/guard.test.mjs:4456:1
+✖ tick-leftover-code-removal T2 hooks.json: no UserPromptSubmit hook, and every command names a script of the hooks folder that exists (1.435459ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///private/var/tmp/tlcr2/plugins/openspec/hooks/guard.test.mjs:4458:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

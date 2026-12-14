@@ -14,7 +14,6 @@ import * as guardModule from './guard.mjs';
 import { render } from './change-loop.mjs';
 import { approvalState } from './deliver-check.mjs';
 import * as loopModule from './roadmap-loop.mjs';
-import { taskIdOf, promptOf } from './tick-gate.mjs';
 import { makeOpenspec } from './flow-check.mjs';
 
 export const HERE = dirname(fileURLToPath(import.meta.url));
@@ -62,6 +61,26 @@ export const lkTranscript = (lines) => {
   return file;
 };
 export const lkRun = (places = 2) => lkTranscript([lkTyped('roadmap'), lkSkillBody(), lkAssistant(), lkMarker(places)]);
+
+// A roadmap item of a run of item sessions (roadmap-run-preopens-sessions D-2) and the session of one. `MARKER` is the marker every fixture item carries.
+export const MARKER = '0123456789abcdef';
+export const ITEM = (over = {}) => ({ session: 'local_a', marker: MARKER, at: '2026-12-06T11:55:00.000Z', refused: null, lost: null, ...over });
+export const itemsOf = (ids) => Object.fromEntries(ids.map((id) => [id, ITEM({ session: `local_${id}` })]));
+export const itemTurn = (root, id, { marker = MARKER, session = 'local_a', roadmap = 'default', openspec } = {}) => cmd(root, ['item-turn', '--roadmap', roadmap, '--change', id, '--marker', marker, '--session', session, ...FLAGS], { openspec });
+// The claim of `id` for `session`, taken as an item's session takes it: an order for the item (and the item, when the run records none), then `item-turn`
+// with the marker the run records for it.
+export function claimFor(root, id, session) {
+  let marker = MARKER;
+  loopModule.updateRun(loopModule.runFilePath(root), (run) => {
+    run.items[id] ??= ITEM({ session });
+    marker = run.items[id].marker;
+    run.orders[id] = { at: new Date().toISOString(), session, claimedAt: null };
+    return run;
+  });
+  return itemTurn(root, id, { session, marker });
+}
+// The transcript of an item's session: its first message is the item's line, then the run line `mark` printed.
+export const lkItem = (id, marker = MARKER, mark = 'devkit-roadmap: 1') => lkTranscript([lkPlain(`devkit-roadmap-item: default ${id} ${marker}`), lkAssistant(), lkResult(`${mark}\n{"version":1}`)]);
 
 export const RUNNING = [{ id: 'agent-0001', type: 'subagent', status: 'running', description: 'Change a stage proposal', agent_type: 'devkit-core:change-planner' }];
 export const lkBase = (root, transcript, extra = {}) => ({ session_id: LK_SESSION, transcript_path: transcript, cwd: root, permission_mode: 'bypassPermissions', ...extra });
@@ -200,11 +219,11 @@ export function upBase({ archive = true, conflict = false } = {}) {
   return { root, wt };
 }
 
-// The run record of a conducted run (helper-conductor D-2): its task, its queue and one live claim of the tick session T1 for each id; `over` replaces any of it.
+// The run record of a conducted run (helper-conductor D-2): the sessions of its items, its queue and one live claim of the session T1 for each id; `over` replaces any of it.
 export const conductedRun = (ids = ['a'], over = {}) => {
   const now = new Date().toISOString();
   return {
-    places: 1, queue: ids, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: now },
+    places: 1, queue: ids, items: itemsOf(ids),
     claims: Object.fromEntries(ids.map((id) => [id, { session: 'T1', at: now, heartbeat: now }])), ...over,
   };
 };
@@ -236,13 +255,6 @@ export const projectWithRoadmaps = (named = {}, { roadmap = null, config = 'sche
     ...Object.fromEntries(Object.entries(named).map(([stem, text]) => [`openspec/roadmaps/${stem}.md`, text])),
   },
 });
-
-// The first message of a scheduled tick's session in the shape probe 2 recorded (`proof/p2-result.md`, `envelope`).
-export const SCHEDULED_HEADER = '[SCHEDULED TASK - AUTOMATED FIRING OF A CONFIGURED PROMPT]';
-export const envelopeOf = (root, { name = taskIdOf(root), body = promptOf(root), header = SCHEDULED_HEADER, outside = '' } = {}) => `<system-reminder>\nContents of CLAUDE.md\n</system-reminder>\n${header}\nThis turn was started automatically by a schedule, not typed live by the user.\n${outside}<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task.\n${body}\n</scheduled-task>`;
-// The first message of a real firing (`proof/run-real-2/prompt-ticks.jsonl`, `proof/run-1.md` "Payload form"): the tag first, no scheduler header, the host's
-// sentence, an empty line and the stored prompt (helper-conductor D-26).
-export const firingOf = (root, { name = taskIdOf(root), body = promptOf(root) } = {}) => `<scheduled-task name="${name}" file="/Users/x/.claude/scheduled-tasks/${name}/SKILL.md">\nThis is an automated run of a scheduled task. The user is not present to answer questions. For implementation details, execute autonomously without asking clarifying questions.\n\n${body}</scheduled-task>`;
 
 // An `openspec` runner for the tests of an own line the read cannot read (board-survives-unreadable-line): it throws `error` for every call whose
 // arguments name `id` and counts those calls in `calls` (a test asserts it above 0, so a run that never reached the line fails). Every other call goes to

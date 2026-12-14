@@ -27,10 +27,10 @@ const here = dirname(fileURLToPath(import.meta.url));
 
 // Invariant: a roadmap's name is a lower-case word that no command word or round number can be mistaken for.
 // Layer: guard.mjs#isRoadmapName. Suite: roadmap-named.
-for (const name of ['alpha', 'a-1', '18c']) {
+for (const name of ['alpha', 'a-1', '18c', 'tick']) {
   test(`D-1 isRoadmapName accepts ${name}`, () => assert.equal(GUARD.isRoadmapName(name), true));
 }
-for (const name of ['stop', 'round', 'default', 'tick', '12', 'Beta', '-a', 'a_b', '']) {
+for (const name of ['stop', 'round', 'default', '12', 'Beta', '-a', 'a_b', '']) {
   test(`D-1 isRoadmapName refuses ${JSON.stringify(name)}`, () => assert.equal(GUARD.isRoadmapName(name), false));
 }
 
@@ -139,11 +139,11 @@ test('D-1 listRoadmaps of a project with no folder lists the default alone', () 
   const root = projectWithRoadmaps({}, { roadmap: ROUND_ONE('[ ] d') });
   assert.deepEqual(GUARD.listRoadmaps(root).roadmaps.map((r) => r.name), ['default']);
 });
-test('D-1 listRoadmaps lists the file openspec/roadmaps/tick.md as invalid: tick is a reserved word (helper-conductor D-5)', () => {
+test('D-1 listRoadmaps lists the file openspec/roadmaps/tick.md as a roadmap: tick is no reserved word (ADR 0054 decision 9)', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a'), tick: ROUND_ONE('[ ] t') });
   const { roadmaps, invalid } = GUARD.listRoadmaps(root);
-  assert.deepEqual(roadmaps.map((r) => r.name), ['alpha']);
-  assert.deepEqual(invalid, [{ file: 'openspec/roadmaps/tick.md', why: 'name' }]);
+  assert.deepEqual(roadmaps.map((r) => r.name), ['alpha', 'tick']);
+  assert.deepEqual(invalid, []);
 });
 test('D-1 listRoadmaps of a project with named files and no default file lists the named ones', () => {
   const root = projectWithRoadmaps({ alpha: ROUND_ONE('[ ] a') });
