@@ -130,6 +130,8 @@ caller's run, and any other test command SHALL take no slot.
 Among the test runs that take a slot, a whole-suite run and a gate SHALL never be in flight together
 on one machine: a gate SHALL wait while a whole suite runs or waits for the gates to end, and a
 change's whole suite SHALL wait for the gates in flight, holding back every new gate while it waits.
+Excepted is the rest of a caller's run after a whole run under its gates ended: it holds no slot
+(test-suite, "A whole run under its callers' gates takes the whole-suite slot").
 
 #### Scenario: A gate beside a whole suite
 - **WHEN** `a`'s whole suite runs and `b`'s gate asks to start
