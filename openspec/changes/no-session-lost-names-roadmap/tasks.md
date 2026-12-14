@@ -452,7 +452,7 @@ merges the base and the plan is checked again).
 - [x] 4.4 Conductor: merge the base (`origin/main`, fetched by the conducting session) right before the evidence gate; if the merge brings an edit of a file of 4.1, run the gate commands of 1.7, 2.11 and 3.6 again first; check: `git merge-base --is-ancestor origin/main HEAD` exits 0
 - [x] 4.5 Gate: `openspec validate no-session-lost-names-roadmap --type change --strict` exits 0, its own `pass` row of `evidence.md`
 - [x] 4.6 Gate: `python3 scripts/check.py` exits 0 after the last merge of the base, its own `pass` row of `evidence.md`
-- [ ] 4.7 Gate: `env TMPDIR=/var/tmp/ns node scripts/test-suite.mjs --own-files --concurrency=3` green, run after the last merge of the base (the evidence gate); its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10
+- [x] 4.7 Gate: `env TMPDIR=/var/tmp/ns node scripts/test-suite.mjs --own-files --concurrency=3` green, run after the last merge of the base (the evidence gate); its `selected` lines, `suite:` line and exit line saved in `proof/own-files.txt` and copied into its own `pass` row of `evidence.md`; covers AC-1, AC-2, AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, AC-9, AC-10
 
 ## Workflow follow-up
 
