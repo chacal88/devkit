@@ -1,4 +1,4 @@
-<!-- devkit-stage readiness result=passed attempt=8 commit=e508bf7254a884785d536b3ef6bff94fb9b02697 -->
+<!-- devkit-stage readiness result=passed attempt=9 commit=37eb73a87d61acffe78b3c725eabea01ea232d05 -->
 # Readiness review: suite-lock-in-runner
 
 ## 1. Decision
@@ -6,16 +6,16 @@
 - Confidence: medium
 - Ready to implement: yes
 
-Round 8, checked at `e508bf72`, with `origin/main` `0390a133` (local ref, not fetched; already merged by `4cc8e4c1`). Tasks 1.1 to 2.10 are ticked. Run here: `openspec validate suite-lock-in-runner --type change --strict` (valid), `python3 scripts/check.py` (all checks passed), `python3 scripts/gen-catalog.py --check` (exit 0). No test file and no `scripts/test-suite.mjs` was run, as the caller required, so no gate was run at the base and `proof/` was read, not reproduced. That is why confidence is medium.
+Round 9, checked at `37eb73a8`, with `origin/main` `0390a133` (local ref, not fetched; already merged by `4cc8e4c1`). Tasks 1.1 to 2.10 are ticked. Run again here: `openspec validate suite-lock-in-runner --type change --strict` (valid), `python3 scripts/check.py` (all checks passed), `python3 scripts/gen-catalog.py --check` (exit 0). No test file and no `scripts/test-suite.mjs` was run, as the caller required, so no gate was run at the base and `proof/` was read, not reproduced. That is why confidence is medium.
 
-The caller asked for an independent judgement of `e508bf72` and of the plan and gave no verdict to reach.
+Since round 8 (`e508bf72`) one commit, `37eb73a8`, changes the plan by one sentence: `specs/test-suite/spec.md:61`, the requirement "A runner does not wait for its own caller", now opens "Save for a whole run under only gates". It also commits round 8's report. `git diff --stat e508bf72 HEAD` names no other file, so the code checks of round 8 are carried over.
 
-Both texts `e508bf72` changed are right:
-- `tasks.md` tasks 1.4 and 2.8 (G-6): `grep -c "rootOf(ctx.cwd)" plugins/openspec/hooks/roadmap-loop.mjs` gives 38 at HEAD and 39 on `origin/main` (40 at the old plan base `d0cfa26e`). `grep -c "change === ''"` gives 1.
-- `specs/test-suite/spec.md:84`, "starts another selective run": the old "another runner" was false for a whole inner run, which drops the outer gate and takes the whole-suite slot (`test-slots.mjs:112-114`). Test S-6 (`test-suite.test.mjs:3512`) asserts exactly this: the named inner run sees only the outer gate, the whole inner run sees only its own suite. The whole half stays covered by the requirement "A whole run under its callers' gates takes the whole-suite slot".
+The new opening is right. It matches `test-slots.mjs#callerPlan` (lines 109-115): a suite slot of an ancestor gives "run under it" for both kinds, a gate slot of an ancestor does so for a gate run only, and a whole run under gates alone drops them and takes its own. "Only gates" keeps a whole run under an ancestor's suite and gate inside the requirement, as the scenario "Under an ancestor's suite and an ancestor's gate" needs. It closes round 8's optional item on this requirement.
+
+The two texts round 8 judged (`e508bf72`) stand: the count 38 in tasks 1.4 and 2.8, and "starts another selective run" (`specs/test-suite/spec.md:84`).
 
 ## 2. Scope validation
-Classification: correct. The commit adds no behaviour. AC-1 to AC-8 keep their tasks and ways to be verified.
+Classification: correct. The edit adds no behaviour. AC-1 to AC-8 keep their tasks and ways to be verified.
 
 ## 3. Proposal review
 No findings. `proposal.md` is unchanged since the approval commit `55aa5dd6`.
@@ -30,7 +30,7 @@ No findings. `design.md` is unchanged since `55aa5dd6`. Claims re-derived at HEA
 - D-10: the map's entry for `test-slots.mjs` holds 5 files. The branch changes exactly the eleven files of the implementation plan, plus the ADR and the change folder.
 
 ## 5. Specs review
-One Low finding (section 10): the requirement "A runner does not wait for its own caller" states no exception for a whole run under gates, which the next requirement states. It does not change what was built: D-4, L-10, S-6 and S-9 fix the behaviour, and the second requirement is the more specific one. The `roadmap-conductor` delta states the same rule with its exception in one place.
+No findings. The requirement and the one on a whole run under its callers' gates (line 91) now agree, as does the `roadmap-conductor` delta.
 
 ## 6. Tasks review
 - G-1 to G-4 and G-6 give the named counts at HEAD. Every hit of the G-5 grep falls under a verdict task 2.8 names; `proof/greps.txt` is task 2.8's to write.
@@ -55,9 +55,7 @@ One Low finding (section 10): the requirement "A runner does not wait for its ow
 None.
 
 ## 10. Optional improvements (within scope)
-Both edit plan files, so make them, if at all, before the owner renews the approval.
-- [ ] Low, nice to have. `tasks.md:63` (task 1.1) says `grep -c "^test("` in `roadmap-loop-conductor.test.mjs` gives 177; it gives 145 at HEAD (177 before the merge `4cc8e4c1`, which moved tests out; `origin/main` has 144). No open task runs that check again. Smallest correction: 145, saying it is after the merge.
-- [ ] Low, nice to have. `specs/test-suite/spec.md:60-65`: "SHALL run under that slot and take none of its own" reads as covering a whole run under a gate, which the requirement at line 91 reverses, and both would reach the canonical spec. Smallest correction: add "except as the requirement on a whole run under its callers' gates states".
+- [ ] Low, nice to have. `tasks.md:63` (task 1.1) says `grep -c "^test("` in `roadmap-loop-conductor.test.mjs` gives 177; it gives 145 (177 before the merge `4cc8e4c1`, which moved tests out; `origin/main` has 144). The author keeps it as the historical check of a ticked task. No open task runs it again, so nothing depends on it.
 
 ## 11. Explicitly out of scope
 - [ ] A lock across machines, the hand-kept `whole-suite.lock`, the CompozyOS loops.
@@ -76,5 +74,5 @@ Both edit plan files, so make them, if at all, before the owner renews the appro
 
 ## 13. Final conclusion
 - Can we start? Yes; the open tasks (2.8, 2.11 to 2.13) can continue once the owner renews the approval.
-- What must be fixed? Nothing that blocks. `approval.md` records the plan digest of `55aa5dd6`; `e508bf72` edited `tasks.md` beyond ticks and edited `specs/test-suite/spec.md`, so the owner's plan approval has to be renewed.
+- What must be fixed? Nothing that blocks. `approval.md` records the plan digest of `55aa5dd6`; since then `e508bf72` and `37eb73a8` edited `specs/test-suite/spec.md`, and `e508bf72` edited `tasks.md` beyond ticks, so the owner's plan approval has to be renewed.
 - Main risk if ignored? Work continues on a plan the owner has not approved in its current text.
