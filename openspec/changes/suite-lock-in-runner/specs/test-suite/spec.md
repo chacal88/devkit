@@ -81,7 +81,7 @@ that is not an ancestor SHALL be no caller.
 - **THEN** the runner starts at once with no wait line, and while it runs the machine records only that process's gate slot
 
 #### Scenario: A runner started by a test file
-- **WHEN** a test file of a selective run starts another runner on the same machine's record of test slots
+- **WHEN** a test file of a selective run starts another selective run on the same machine's record of test slots
 - **THEN** the inner runner starts at once with no wait line, and while it runs the machine records only the outer run's gate slot
 
 #### Scenario: A sibling's slot
