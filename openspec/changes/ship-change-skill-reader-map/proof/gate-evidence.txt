@@ -1,19 +1,22 @@
-## 2.11 gate part 1
-$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --own-files
-# HEAD bf0e193e4a90123a61583f14d3bcf579a3f3a00a (uncommitted edits in the tree)
-# load 0.72; other suite runs on the machine at start: 0
+## 2.11 gate part 1 (again, task 3.5)
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --own-files
+# HEAD 013ee27771687b0dd1f4a862768f8decde1060dc
+# load 1.80; other suite runs on the machine at start: 1
 selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
 selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
-selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/ship-change-skill-reader-map/.openspec.yaml, openspec/changes/ship-change-skill-reader-map/approval.md, openspec/changes/ship-change-skill-reader-map/proof/gate-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/green-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/green-phase2.txt, openspec/changes/ship-change-skill-reader-map/proof/greps.txt, openspec/changes/ship-change-skill-reader-map/proof/mutations-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/mutations-phase2.txt, op
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/ship-change-skill-reader-map/.openspec.yaml, openspec/changes/ship-change-skill-reader-map/approval.md, openspec/changes/ship-change-skill-reader-map/evidence.md, openspec/changes/ship-change-skill-reader-map/merge-check.json, openspec/changes/ship-change-skill-reader-map/proof/gate-evidence.txt, openspec/changes/ship-change-skill-reader-map/proof/gate-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/green-phase1.txt, openspec/changes/ship-change-skill-reader-map/proof/green-phase2.txt, openspec/changes/sh
 selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
 selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
 selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
 selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
 selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/guard.test.mjs, plugins/openspec/hooks/test-map-documents.test.mjs, plugins/openspec/hooks/test-suite.test.mjs
-✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (118.172227ms)
-✔ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (2.576101ms)
-✔ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (2.722415ms)
-suite: 8 files, 579 tests, 579 pass, 0 fail, 91.9s, concurrency 3
+✔ specs-strict-map-every-spec AC-4 skillReaders and skillKeyProblems: each read form of a skill is found, a near name is not, and a reader the key leaves out is named (8.756591ms)
+✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (162.646516ms)
+✔ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (3.414542ms)
+✔ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (3.146508ms)
+✔ ship-change-skill-reader-map AC-1 skillHelpers on the tree finds shipSkill of deliver-check-archive-fixtures.mjs (219.715901ms)
+✔ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (317.862121ms)
+suite: 8 files, 580 tests, 580 pass, 0 fail, 91.0s, concurrency 3
 # exit 0
 
 ## 2.11 gate part 2
