@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.79.2 — A slice whose stages cannot be read says which file to restore
+
+- **devkit-openspec** 0.73.2: on a slice whose stage check ends `marker-missing` or reads it as begun under the
+  previous script, `project-loop.mjs status` no longer fails: it prints the slice's title, its machine line and
+  one line that names the stage file whose first line, the devkit-stage comment, is missing, and says to restore
+  that line from the last commit of the file that has it and then to type `/devkit project <slice>`. `next`
+  (and `wait`) ends such a slice blocked with the same reason instead of failing or answering that the next step
+  is unknown, and the `archive` refusal gives that reply too, instead of naming `/ship-change`, which finishes a
+  change and not a slice. A slice never begins under the previous script, so both cases name the file the same
+  way. Both languages; a change's replies and readout are unchanged.
+
 ## 0.79.1 — The delivery blocks on a changed file it cannot read and reads both lines of a wrapped citation
 
 - **devkit-openspec** 0.73.1: the ADR citation scan of the delivery checker, the `assign-release` step and the train's

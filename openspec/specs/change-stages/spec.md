@@ -1018,7 +1018,8 @@ reviewed.
 An approval of a `devkit-lite` change whose flow declares an approval stage SHALL hold
 `- Status: APPROVED`, `- Plan:` with the plan's digest, `- Release note:` with the note's hash when the
 change carries a note, the date and the owner's words, and no `- Readiness:` line. It SHALL be current
-exactly when its status, plan digest and note hash match the change now.
+exactly when its status, plan digest and note hash match the change now. The lines `accept-decisions`
+appends (`- Approved by:`, `- Left proposed:`) SHALL leave it current.
 
 #### Scenario: The record step writes it
 - **WHEN** `change-loop.mjs record-approval` runs on a `devkit-lite` change on flow version 3 that has no `readiness.md`
@@ -1029,8 +1030,8 @@ exactly when its status, plan digest and note hash match the change now.
 - **THEN** its result has the same keys and values as before this rule
 
 #### Scenario: The acceptance of the records
-- **WHEN** `change-loop.mjs accept-decisions` runs on a `devkit-lite` change on flow version 3 whose current approval records the plan's digest
-- **THEN** the approval is read as current and the records are accepted, as on the full script
+- **WHEN** `change-loop.mjs accept-decisions --approved-by owner` runs on a `devkit-lite` change on flow version 3 whose current approval records the plan's digest
+- **THEN** the approval is read as current and the records are accepted, as on the full script, and the approval is still current after the line the command appends
 
 ### Requirement: The short script's approval goes stale on a plan edit, before and after the start
 On a `devkit-lite` change on flow version 3, an edit of `proposal.md`, of `tasks.md` other than a tick,

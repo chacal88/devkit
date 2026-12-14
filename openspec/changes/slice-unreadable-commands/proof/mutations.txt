@@ -1,0 +1,17 @@
+## M-1: the marker-missing branch of unreadableOf is skipped
+suite: 1 files, 9 tests, 5 pass, 4 fail, 7.6s, concurrency 3
+✖ slice-unreadable AC-1 status of a slice whose first stage file lost its marker prints the title, the machine line and the line that names the file, and no stage line
+✖ slice-unreadable AC-1 status of an unreadable slice whose metadata names no machine prints the title and the file's line only
+✖ slice-unreadable AC-2 AC-3 next of a slice whose first stage file lost its marker ends blocked with exit 2 and the reply that names the file and /devkit project, in both languages
+✖ slice-unreadable AC-2 wait --slice returns the blocked end of either unreadable slice at once
+exit 1
+## M-2: unreadableOf returns null for every report that is not marker-missing
+suite: 1 files, 9 tests, 6 pass, 3 fail, 7.8s, concurrency 3
+✖ slice-unreadable AC-1 status of a slice read as begun under the previous script prints the same three lines
+✖ slice-unreadable AC-2 AC-3 next of a slice read as begun under the previous script ends the same way, naming the same file, in both languages
+✖ slice-unreadable AC-2 wait --slice returns the blocked end of either unreadable slice at once
+exit 1
+## M-3: unreadableOf treats a readable report as previous
+suite: 1 files, 9 tests, 8 pass, 1 fail, 5.8s, concurrency 3
+✖ slice-unreadable AC-5 a readable slice: status lists the five stages, next gives the archive step and archive archives the folder
+exit 1

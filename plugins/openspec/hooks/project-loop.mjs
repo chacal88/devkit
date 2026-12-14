@@ -105,7 +105,7 @@ const cmdOf = (slice, lang, ...args) => ['node', LOOP, ...args.slice(0, 1), slic
 const SLICE_ONLY_END_IS_READY = ' The slice is not ready when this agent returns: nobody calls its pull request ready until `project-loop.mjs next` returns an action of kind `end`, and that action says where the slice stands (`waiting-for-owner` for the owner\'s merge in `pr` mode, `waiting-on-github` while the checks or the auto-merge run, `delivered` once it merged).';
 
 // facts: { ctx: { slice, root, branch, lang, filesLanguage, base, ship, method }, flow, after, fingerprint, kind: 'default' | 'active' | 'archived',
-// noRounds, notOpened, report, dirty, docs, flat, adrFolder, nextRound, rounds: { passed, ids, missing }, verdict, reviewMd, archived }.
+// noRounds, notOpened, report, unreadable, dirty, docs, flat, adrFolder, nextRound, rounds: { passed, ids, missing }, verdict, reviewMd, archived }.
 // Returns the action of D-6; pure.
 export function decideSlice(facts) {
   const { ctx, flow } = facts;
@@ -188,6 +188,7 @@ export function decideSlice(facts) {
     const r = facts.report;
     const n = r.next;
     const e = r.end;
+    if (facts.unreadable) return blocked('slice-marker-missing', { file: facts.unreadable.file }, facts.unreadable.stage);
     if (n?.stage === 'open') return blocked('not-opened', {}, 'open');
     if (n) {
       if (n.reasonCode === 'fix-after-failure') return phase(n.stage, 'revise', { findings: join(recordDir, 'reviews', 'adr-reviewer.md') });
@@ -271,6 +272,16 @@ export function exitCodeOf(action) {
 
 // ---------------------------------------------------------------- reading the slice (D-6)
 
+// The stage file whose first line a slice lost, when the stage check cannot read the slice's stages: { stage, file }, or null for a
+// readable slice. A slice never begins under the previous script, so a report read as previous is read again as a lost marker:
+// computeFlow on the same facts with the flow version pinned names the first file of the earliest stage that has files.
+export function unreadableOf(report, facts, flow) {
+  if (report.end?.reasonCode === 'marker-missing') return { stage: report.end.stage, file: report.end.params.file };
+  if (report.script !== 'previous') return null;
+  const lost = computeFlow({ ...facts, flowVersion: { ...facts.flowVersion, pinned: true } }, flow, {}).end;
+  return { stage: lost.stage, file: lost.params.file };
+}
+
 // What kind of slice `slice` is in this project and where: { start, known (the checkout), located, kind } or null when no checkout holds
 // a slice of that name. `kind` is `default` (archived on the default branch), `active` or `archived` (archived on its own branch).
 function findSlice(start, slice, { env, gh }) {
@@ -339,7 +350,7 @@ function readFacts(cwd, slice, { env, lang, after, openspec, gh }) {
   const ids = block.block ? parseRoadmap(block.block).flatMap((r) => r.items.map((i) => i.id)) : [];
   const docsDir = join(root, 'docs', 'design', slice);
   return {
-    ...common, flow, fingerprint: fp, report, dirty: facts.dirty ?? [],
+    ...common, flow, fingerprint: fp, report, unreadable: unreadableOf(report, facts, flow), dirty: facts.dirty ?? [],
     docs: existsSync(docsDir) ? readdirSync(docsDir) : [],
     flat: existsSync(join(root, 'docs', 'design', '1-business-vision.md')),
     adrFolder: !existsSync(join(root, 'docs', 'adr')) && existsSync(join(root, 'docs', 'decisions')) ? 'docs/decisions' : 'docs/adr',
@@ -573,10 +584,9 @@ export function archiveCommand(cwd, slice, { lang = 'pt-BR', env = process.env, 
   const { facts, flow } = collectFlow(root, slice, { env: clean, openspec: run, gh: gh ?? makeGh(root, clean) });
   facts.delivery = () => ({ next: { stage: 'delivery', reasonCode: 'no-pr', params: {} } });
   const report = computeFlow(facts, flow, {});
-  // a slice whose stages the check cannot read lists none of them as open: it is refused with the checker's reason, before anything runs
-  const refused = (why) => ({ code: 2, body: { version: 1, slice, result: 'archive-refused', reply: render(l, 'blocked', { id: slice, ...why }) } });
-  if (report.script === 'previous') return refused({ why: 'previous-script' });
-  if (report.end?.reasonCode === 'marker-missing') return refused({ why: 'marker-missing', file: report.end.params.file });
+  // a slice whose stages the check cannot read lists none of them as open: it is refused with the file to restore, before anything runs
+  const lost = unreadableOf(report, facts, flow);
+  if (lost) return { code: 2, body: { version: 1, slice, result: 'archive-refused', reply: render(l, 'blocked', { id: slice, why: 'slice-marker-missing', file: lost.file }) } };
   const open = report.stages.filter((s) => [...SETTLED_STAGES, 'review'].includes(s.id) && s.state !== 'passed' && s.state !== 'not-applicable');
   if (open.length) {
     const list = open.map((s) => stagePhrase(l, flow.stages.find((x) => x.id === s.id).title[l])).join(', ');
@@ -606,6 +616,7 @@ export function statusText(cwd, slice, { lang = 'pt-BR', env = process.env, open
   const lines = [say('slice-title', { id: slice })];
   const machine = claimMachineOf(facts.folder);
   if (machine) lines.push(say('slice-machine', { machine }));
+  if (facts.kind === 'active' && facts.unreadable) return `${[...lines, say('slice-unreadable', { id: slice, file: facts.unreadable.file })].join('\n')}\n`;
   const names = Object.fromEntries((flow?.stages ?? []).map((s) => [s.id, inSentence(s.title.en)]));
   const states = SETTLED_STAGES.map((id) => {
     if (facts.kind === 'active') return facts.report.stages.find((s) => s.id === id);
