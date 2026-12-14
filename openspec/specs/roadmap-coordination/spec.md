@@ -1350,9 +1350,9 @@ item ready. A wait on GitHub SHALL have no time limit.
 
 ### Requirement: The row of a ready change says whether a session goes on with it
 On the board of a conducted run, the row of an open roadmap change with no claim, no wait and no line
-SHALL say how it goes on: in its own session when the change's item holds a session not marked lost;
-else that it has no session and that typing `/devkit roadmap` again, with the roadmap's name for a named
-roadmap, starts one, in English and in Brazilian Portuguese. No row SHALL name a tick.
+SHALL say how it goes on: when the change's item holds a session not marked lost, in its own session,
+or that the run is stopping while it is; else that it has no session and that typing its run's command
+again starts one, in English and in Brazilian Portuguese. No row SHALL name a tick.
 
 #### Scenario: An item with a live session
 - **WHEN** a run of item sessions records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
@@ -1378,6 +1378,18 @@ roadmap, starts one, in English and in Brazilian Portuguese. No row SHALL name a
 - **WHEN** the named roadmap `alpha` lists `a1`, its run of item sessions records no session for `a1`'s item, and `a1` is open with no claim, no wait and no line
 - **THEN** `a1`'s row on the board says that `a1` has no session and that typing `/devkit roadmap alpha` again starts one, while a change of the default roadmap in the same case still reads, byte for byte, that typing `/devkit roadmap` again starts one
 
+#### Scenario: An item with a live session while the run stops
+- **WHEN** the same run is stopping and records a session for `a`'s item, not marked lost, and `a` is open with no claim, no wait and no line
+- **THEN** `a`'s row says, in English and in Brazilian Portuguese, that the run is stopping, and does not say that `a` goes on in its own session
+
+#### Scenario: An item with no session while the run stops
+- **WHEN** the same stopping run records no live session for `a`'s item
+- **THEN** `a`'s row says, as when the run is not stopping, that `a` has no session and that typing its run's command again starts one
+
+#### Scenario: A stopping run with a task an earlier version left
+- **WHEN** the same stopping run also records, beside its items, a scheduled task an earlier version left
+- **THEN** `a`'s row says that the run is stopping, as for the items alone
+
 #### Scenario: A run file that records only a task
 - **WHEN** a run file written by an earlier version records its scheduled task and no item, and holds `a` open with no claim, no wait and no line
 - **THEN** the run is not conducted, and `a`'s row is the row of a change outside a conducted run
@@ -1394,3 +1406,33 @@ item's session's next turn for a change's drive. No scheduled task SHALL be crea
 #### Scenario: A requirement that names the next tick
 - **WHEN** a requirement of this capability says a change goes on at the next tick
 - **THEN** the change goes on at its item's session's next turn after an order or a wake-up of the run's session
+
+### Requirement: The command to type again names the item's roadmap and round
+The command that the board's no-session row and the lost-session line name SHALL be `/devkit roadmap`,
+then ` <name>` for a named roadmap, then ` round <k>` when the item's record was kept by a round run;
+`default` and the number of places SHALL never be written. A typed run SHALL record its round on each
+item of its queue it keeps, a typed run with no round SHALL remove it, and a stop SHALL change neither.
+
+#### Scenario: An item of a round run of the default roadmap
+- **WHEN** the owner typed `/devkit roadmap round 1` and `a`, an item of that run, has no live session
+- **THEN** `a`'s board row and its lost-session line name `/devkit roadmap round 1`, in English and in Brazilian Portuguese
+
+#### Scenario: An item of a round run of a named roadmap
+- **WHEN** the owner typed `/devkit roadmap alpha round 2` and `a1`, an item of that run, has no live session
+- **THEN** `a1`'s board row and its lost-session line name `/devkit roadmap alpha round 2`
+
+#### Scenario: A run typed with no round after a round run
+- **WHEN** the owner typed `/devkit roadmap round 1`, then `/devkit roadmap`, and `a` is an item of both runs with no live session
+- **THEN** `a`'s board row and its lost-session line name `/devkit roadmap`, with no round
+
+#### Scenario: A stop keeps the round
+- **WHEN** the owner typed `/devkit roadmap round 1`, then `/devkit roadmap stop`, while another item's session holds a live claim
+- **THEN** the run file still records round `1` on each item of the run
+
+#### Scenario: A run file that records no round
+- **WHEN** the run file of a named roadmap `alpha` records `a1`'s item with no round, as every run file written before this requirement does
+- **THEN** `a1`'s board row and its lost-session line name `/devkit roadmap alpha`
+
+#### Scenario: A change that is no item of the run
+- **WHEN** after `/devkit roadmap round 1` the board reads `b`, open on the roadmap and no item of that run
+- **THEN** `b`'s row names `/devkit roadmap`, with no round
