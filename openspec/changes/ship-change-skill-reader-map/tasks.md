@@ -352,7 +352,7 @@ Every run goes through the run rules above (slot, `--concurrency=3`, extracted l
 - [x] 3.2 The red half: the 2.3 command and the 1.3 command, saved as `proof/red-phase3.txt`. Check: the guard run fails in T-4a on the `x-inline-reader` row only; the skill-test run passes, because its new rows pin behaviour the code already has (each is proved by its mutation in 3.4).
 - [x] 3.3 Write p4 in `plugins/openspec/hooks/guard.test.mjs`, and state the new limits in both comments: the static forms of T-4b in the guard's comment; a local `export { name }` list, `export default`, a path held in an unexported constant and a caller through an import alias in the skill guard's comment. Check: the 2.3 and 1.3 commands exit 0, saved as `proof/green-phase3.txt`; `git diff --numstat -- scripts/test-map.json` against the branch prints nothing, so p4 finds no new gap.
 - [x] 3.4 The mutations, saved as `proof/mutations-phase3.txt`, each red and each undone: MB-11 p4 left out (T-4a), MB-12 the `resolve` arm left out (T-4a), MB-13 the fixtures closure cut to direct imports (T-4a), MA-7 the `export let` arm left out (T-1), MA-8 the `function*` arm left out (T-1), MA-9 `const` left out of the statement starts (T-1).
-- [ ] 3.5 Conductor: the slot, then the evidence gate of 2.11 again, saved over `proof/gate-evidence.txt`, and `python3 scripts/check.py`.
+- [x] 3.5 Conductor: the slot, then the evidence gate of 2.11 again, saved over `proof/gate-evidence.txt`, and `python3 scripts/check.py`.
 
 ## Workflow follow-up
 
