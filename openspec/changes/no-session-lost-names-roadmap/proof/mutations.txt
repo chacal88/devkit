@@ -1,0 +1,25 @@
+Tasks 2.6-2.8 mutation proofs: each scratch edit ran its named tests and was edited back
+2.6 N11: releaseTrainClaimOnStop writes without if (mine(run)): exit 1; diff of plugins/openspec/hooks/roadmap-loop.mjs equal after the edit back: True
+✖ lost-names AC-6 stop: a train claim another session takes between the first read and the locked update stays that session's
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 3
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  actual: undefined,
+  expected: 'someone-else',
+2.7a N19: declaredTitle returns mutant instead of null: exit 1; diff of plugins/openspec/hooks/change-loop.mjs equal after the edit back: True
+✖ lost-names AC-9 reply: with no title to tell, no project or a change the loop cannot read, the reply exits 0 with the end line and no title line
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+  AssertionError [ERR_ASSERTION]: no project
+  actual: true,
+  expected: false,
+2.7b N20: the catch around writeRun returns the title line: exit 1; diff of plugins/openspec/hooks/change-loop.mjs equal after the edit back: True
+✖ lost-names AC-9 reply: an item whose run file stays locked gets exit 0, the end line and no title line, and the run file as it was
+suite: 1 files, 1 tests, 0 pass, 1 fail, 5.1s, concurrency 3
+  AssertionError [ERR_ASSERTION]: devkit-end: a blocked
+  actual: true,
+  expected: false,
+2.8 N21: item-turn claim reads held from a stale claim: exit 1; diff of plugins/openspec/hooks/roadmap-loop.mjs equal after the edit back: True
+✖ lost-names AC-10 item-turn: this session's own stale claim taken again carries no mark
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  actual: [ 'session', 'at', 'heartbeat', 'held' ],
+  expected: [ 'session', 'at', 'heartbeat' ],

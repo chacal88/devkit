@@ -347,7 +347,7 @@ export const MESSAGES = {
     'roadmap-session-replaced': 'This session is no longer the session of {id}: it does nothing more.',
     'roadmap-no-session-refused': '{id} has no session: the app refused to start it ({error}).',
     'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
-    'roadmap-no-session-lost': '{id} lost its session: type /devkit roadmap again to start a new one.',
+    'roadmap-no-session-lost': '{id} lost its session: type {command} again to start a new one.',
     'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
     'roadmap-task-left': 'Delete the scheduled task {task} an earlier version of the run left, with one click in the app\'s scheduled tasks: this version no longer reads its firings.',
     'need.owner': '{id}, {gate}',
@@ -405,6 +405,7 @@ export const MESSAGES = {
     'running.github': 'waiting on GitHub ({what})',
     'running.ready': 'ready, waiting for someone to continue',
     'running.item-session': 'goes on in its own session',
+    'running.item-stopping': 'waits: the run is stopping',
     'running.item-no-session': 'has no session: type {command} again to start one',
     'status-no-roadmap': 'This project has no roadmap. Unfinished changes:',
     'status-nothing': 'This project has no roadmap and no unfinished change.',
@@ -692,7 +693,7 @@ export const MESSAGES = {
     'roadmap-session-replaced': 'Esta sessão não é mais a sessão de {id}: ela não faz mais nada.',
     'roadmap-no-session-refused': '{id} ficou sem sessão: o app recusou abri-la ({error}).',
     'roadmap-no-session-elsewhere': '{id} não tem sessão aqui: outra máquina cuida dela.',
-    'roadmap-no-session-lost': '{id} perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova.',
+    'roadmap-no-session-lost': '{id} perdeu a sessão: digite {command} de novo para abrir uma nova.',
     'roadmap-sessions-kept': 'As sessões já abertas foram mantidas: esta sessão não conseguiu conferir quais ainda estão abertas.',
     'roadmap-task-left': 'Apague a tarefa agendada {task}, que uma versão anterior da rodada deixou, com um clique nas tarefas agendadas do app: esta versão já não lê os disparos dela.',
     'need.owner': '{id}, {gate}',
@@ -750,6 +751,7 @@ export const MESSAGES = {
     'running.github': 'esperando o GitHub ({what})',
     'running.ready': 'pronta, esperando alguém continuar',
     'running.item-session': 'segue na própria sessão',
+    'running.item-stopping': 'espera: a rodada está parando',
     'running.item-no-session': 'não tem sessão: digite {command} de novo para abrir uma',
     'status-no-roadmap': 'Este projeto não tem roadmap. Changes por terminar:',
     'status-nothing': 'Este projeto não tem roadmap nem change por terminar.',
@@ -2479,8 +2481,10 @@ export function stateEntryOf(action, facts, { lang, stageResults = false } = {})
 // roadmap's line ids. A run holds no session per change any more, so no fact waits on a line's `after:` here (helper-conductor D-1).
 export function stateFactsOf(start, id, { roadmapIds, index = null }) {
   const file = runFileOfChange(start, id, index);
-  // No index, or a file the index lacks (a named roadmap's run file not written yet): the file itself is read.
-  return runFactsOf(index?.find((e) => e.file === file)?.run ?? readRun(file), id, { onRoadmap: roadmapIds.has(id) });
+  // With an index, a file it lacks is a named roadmap's run file not written yet (the index lists the default file and every named one that
+  // existed when it was built), so it reads as an empty run; with no index the file itself is read.
+  const run = index ? index.find((e) => e.file === file)?.run ?? emptyRun() : readRun(file);
+  return runFactsOf(run, id, { onRoadmap: roadmapIds.has(id) });
 }
 
 // The state of each change in play (every unfinished change and every change the run file names, or just `id`, or just the `ids` given, in
