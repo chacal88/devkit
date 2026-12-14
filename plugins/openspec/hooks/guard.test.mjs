@@ -2978,17 +2978,20 @@ test('ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suit
     'x-inline-reader': "const repoFile = (path) => readFileSync(join(HERE, '..', '..', '..', path), 'utf8');\nrepoFile('docs/adr/x-0001-a.md');",
     'x-inline-resolve': "readFileSync(resolve(HERE, '..', '..', '..', 'openspec', 'config.yaml'), 'utf8');",
     'x-two-hop': "import { deepText } from './x-hop-fixtures.mjs';\ndeepText('docs/adr/x-0002-b.md');",
+    'x-inline-rest': "const restFile = (...p) => readFileSync(join(HERE, '..', '..', '..', ...p), 'utf8');\nrestFile('docs/adr/x-0003-c.md');",
+    'x-inline-let': "let liveText = async p => readFile(join(HERE, '..', '..', '..', p), 'utf8');\nawait liveText('openspec/config.yaml');",
+    'x-inline-var': "var varFile = (path) => readFileSync(join(HERE, '..', '..', '..', path), 'utf8');\nvarFile('openspec/roadmap.md');",
   }, {
     [hook('x-live-fixtures.mjs')]: "export const REPO = join(HERE, '..', '..', '..');\nexport const repoText = (...p) => readFileSync(join(REPO, ...p), 'utf8');",
     [hook('x-hop-fixtures.mjs')]: "import { deepText } from './x-deep-fixtures.mjs';\nexport { deepText };",
     [hook('x-deep-fixtures.mjs')]: "export const DEEP = join(HERE, '..', '..', '..');\nexport const deepText = (...p) => readFileSync(join(DEEP, ...p), 'utf8');",
   });
   assert.deepEqual(found, {
-    'openspec/config.yaml': [hook('x-inline-nested.test.mjs'), hook('x-inline-resolve.test.mjs'), hook('x-root-segments.test.mjs')],
-    'openspec/roadmap.md': [hook('x-reader-slash.test.mjs')],
+    'openspec/config.yaml': [hook('x-inline-let.test.mjs'), hook('x-inline-nested.test.mjs'), hook('x-inline-resolve.test.mjs'), hook('x-root-segments.test.mjs')],
+    'openspec/roadmap.md': [hook('x-inline-var.test.mjs'), hook('x-reader-slash.test.mjs')],
     [ADR_X('0001-a')]: [hook('x-inline-adr.test.mjs'), hook('x-inline-reader.test.mjs')],
     [ADR_X('0002-b')]: [hook('x-imported.test.mjs'), hook('x-two-hop.test.mjs')],
-    [ADR_X('0003-c')]: [hook('x-imported.test.mjs')],
+    [ADR_X('0003-c')]: [hook('x-imported.test.mjs'), hook('x-inline-rest.test.mjs')],
   }, 'T-4a: each read form finds the document it names');
 
   assert.deepEqual(readsOf({
@@ -3004,6 +3007,7 @@ test('ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suit
     'x-one-segment': "readFileSync(join(HERE, '../../..', 'openspec', 'config.yaml'), 'utf8');",
     'x-folder-constant': "const ADR_DIR = join(HERE, '..', '..', '..', 'docs', 'adr');\nreadFileSync(join(ADR_DIR, 'x-0001-a.md'), 'utf8');",
     'x-adr-one-segment': "const REPO_ROOT = join(HERE, '..', '..', '..');\nreadFileSync(join(REPO_ROOT, 'docs', 'adr/x-0001-a.md'), 'utf8');",
+    'x-inline-quoted-part': "const settings = () => readFileSync(join(HERE, '..', '..', '..', 'openspec', 'x-settings.yaml'), 'utf8');\nsettings('openspec/roadmap.md');",
   }), {}, 'T-4b: nothing else is a read');
 
   const [a, b, slowTest] = ['x-a', 'x-b', 'x-slow'].map((name) => hook(`${name}.test.mjs`));
