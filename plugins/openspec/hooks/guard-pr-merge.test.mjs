@@ -844,6 +844,17 @@ describe('guard-other-modes-crash AC-4 repository forms', () => {
     passes(bash(t.gh, t.root, 'gh -R $(cmd) pr view 7'), 'no merge');
     assert.deepEqual(t.gh.calls(), []);
   });
+
+  test('guard-other-modes-crash AC-4 prMergeCall: a run of backtick groups returns at once and an unclosed backtick stays unreadable', () => {
+    for (const run of ['`a`', '``']) {
+      const began = Date.now();
+      assert.equal(GUARD.prMergeCall(`gh -R ${run.repeat(24)} x`), null, run);
+      assert.ok(Date.now() - began < 2000, `24 of ${run} took ${Date.now() - began} ms`);
+    }
+    for (const text of ['gh -R `abc pr merge 7', 'gh pr -R `abc merge 7']) {
+      assert.deepEqual(GUARD.prMergeCall(text), { selector: '7', repo: '`abc', unreadable: 'the repository `abc is not plain text' }, text);
+    }
+  });
 });
 
 // Invariant: only a merge the shell would run is judged. Layer: `prMergeCall` and `prMergeCalls` of guard.mjs. Suite: guard-pr-merge.

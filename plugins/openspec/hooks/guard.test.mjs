@@ -4543,6 +4543,7 @@ describe('guard-other-modes-crash AC-1 shell destinations', () => {
       'cp $(cat <(ls | head)) src/a.ts',
       'mv $((1|2)) src/a.ts',
       'cp ${x:-a|b} src/a.ts',
+      'cp `a # b` src/a.ts',
     ]) assert.deepEqual(bashWrites(command, '/r'), ['/r/src/a.ts'], command);
     assert.deepEqual(bashWrites('cp $(ls | head -1) /x/body.md | cat', '/r'), ['/x/body.md'], 'a | after the group still ends the words');
   });

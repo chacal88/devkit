@@ -1228,8 +1228,8 @@ function prHead(text, branch) {
 
 // A `gh pr merge` call, which may name its repository before `merge`, and its options that take the next word. Every group of
 // the pattern is non-capturing. A repository's value may hold a `$( )` group with no parenthesis inside and a backtick group
-// (`\x60`), spaces included.
-const REPO_OPT = String.raw`(?:-R(?:=|\s+)?|--repo(?:=|\s+))(?:\$\([^()]*\)|\x60[^\x60]*\x60|[^\s;&|<>()])+`;
+// (`\x60`), spaces included. A backtick has one reading, a group's or an unclosed one's: two readings backtrack exponentially.
+const REPO_OPT = String.raw`(?:-R(?:=|\s+)?|--repo(?:=|\s+))(?:\$\([^()]*\)|\x60[^\x60]*\x60|\x60(?![^\x60]*\x60)|[^\s;&|<>()\x60])+`;
 const PR_MERGE = new RegExp(String.raw`\bgh(?:\s+${REPO_OPT})*\s+pr(?:\s+${REPO_OPT})*\s+merge(?=\s|$)`);
 const MERGE_VALUE_OPTIONS = new Set(['--body', '-b', '--body-file', '-F', '--subject', '-t', '--author-email', '-A', '--match-head-commit', '--repo', '-R']);
 // A redirection with its target: `2>&1`, `> file`, `&>file`, `>|file`, `< file`.
