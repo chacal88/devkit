@@ -528,6 +528,7 @@ export const MESSAGES = {
     'slice-next-pr': 'next: the pull request',
     'slice-pr': 'pull request #{number}: {state}',
     'slice-delivered': 'delivered',
+    'slice-unreadable': 'The stages cannot be read: the first line of {file}, its devkit-stage comment, is missing. Restore that line from the last commit of that file that has it, then type /devkit project {id}.',
     'state.github': 'waits on GitHub',
     'state.owner': 'waits for you',
     'state.blocked': 'is blocked',
@@ -548,6 +549,7 @@ export const MESSAGES = {
     'blocked-why.branch-conflict': 'pull request #{number} conflicts with {base}: resolve the conflict on the slice\'s branch, then call /devkit project {id} again',
     'blocked-why.archive-refused': 'the slice cannot be archived yet: {list} not settled',
     'blocked-why.undeclared-stage': 'the flow asked for {stage}, which this project script does not declare',
+    'blocked-why.slice-marker-missing': 'the first line of {file}, its devkit-stage comment, is missing: restore that line from the last commit of that file that has it, then type /devkit project {id}',
     ...SPEND_MESSAGES.en,
   },
   'pt-BR': {
@@ -876,6 +878,7 @@ export const MESSAGES = {
     'slice-next-pr': 'próximo: o pull request',
     'slice-pr': 'o pull request #{number} {state}',
     'slice-delivered': 'entregue',
+    'slice-unreadable': 'As etapas não podem ser lidas: falta a primeira linha de {file}, o comentário devkit-stage. Restaure essa linha a partir do último commit desse arquivo que a tem e depois digite /devkit project {id}.',
     'state.github': 'espera o GitHub',
     'state.owner': 'espera você',
     'state.blocked': 'está travado',
@@ -895,6 +898,7 @@ export const MESSAGES = {
     'blocked-why.branch-conflict': 'o pull request #{number} tem conflito com {base}: resolva o conflito no branch da fatia e chame /devkit project {id} de novo',
     'blocked-why.archive-refused': 'a fatia ainda não pode ser arquivada: {list} não resolvidas',
     'blocked-why.undeclared-stage': 'o fluxo pediu {stage}, que este roteiro de projeto não declara',
+    'blocked-why.slice-marker-missing': 'falta a primeira linha de {file}, o comentário devkit-stage: restaure essa linha a partir do último commit desse arquivo que a tem e depois digite /devkit project {id}',
     ...SPEND_MESSAGES['pt-BR'],
   },
 };
