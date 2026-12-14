@@ -1556,8 +1556,8 @@ test('flow-check readout: both languages cover every reason code', () => {
 });
 
 test('flow-check boarded-change-own-pr-path T5: the boarded readout names who departs the train, in both languages', () => {
-  assert.equal(reasonText('en', 'boarded'), "every check of the contract is met; the change waits for the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick");
-  assert.equal(reasonText('pt-BR', 'boarded'), 'todos os itens do contrato estão cumpridos; a change espera o trem do dono, despachado pelo /devkit train digitado pelo dono ou, numa execução conduzida, pelo tick do condutor');
+  assert.equal(reasonText('en', 'boarded'), "every check of the contract is met; the change waits for the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the run's session");
+  assert.equal(reasonText('pt-BR', 'boarded'), 'todos os itens do contrato estão cumpridos; a change espera o trem do dono, despachado pelo /devkit train digitado pelo dono ou, numa execução conduzida, pela sessão da rodada');
 });
 
 // ---- a draft pull request in a train project (train-draft-boarding D-2)
@@ -1582,15 +1582,16 @@ test('flow-check delivery train: a draft change waits for the owner, and a draft
 
 // ---- an openspec/-only pull request of a conducted run boards no train (flow-readout-openspec-only)
 
-// A run file recording a task in the clone of `root`: what makes the run conducted.
-const conduct = (root, text = '{"version":1,"task":{}}') => {
+// A run file recording an item session in the clone of `root`: what makes the run conducted.
+const ITEMS_RUN = JSON.stringify({ version: 1, items: { docs: { session: 'local_docs', marker: '0123456789abcdef', at: '2026-11-28T16:00:00.000Z', refused: null, lost: null } } });
+const conduct = (root, text = ITEMS_RUN) => {
   const dir = join(root, '.git', 'devkit');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'roadmap-run.json'), text);
 };
 
 // The predicate on one pull request, with a `gh` that answers every call with `answer` and records what it was asked.
-const askOpenspecOnly = ({ trainOn = true, run = '{"version":1,"task":{}}', pr = { state: 'OPEN', number: 12 }, answer = { status: 0, stdout: 'openspec/changes/feat/tasks.md\nopenspec/roadmap.md\n', stderr: '' } } = {}) => {
+const askOpenspecOnly = ({ trainOn = true, run = ITEMS_RUN, pr = { state: 'OPEN', number: 12 }, answer = { status: 0, stdout: 'openspec/changes/feat/tasks.md\nopenspec/roadmap.md\n', stderr: '' } } = {}) => {
   const root = gitRepo();
   if (run !== null) conduct(root, run);
   const calls = [];
@@ -1614,7 +1615,7 @@ test('flow-check openspec-only predicate: with no delivery train it is never ope
 
 test('flow-check openspec-only predicate: outside a conducted run it is never openspec-only and GitHub is not asked', () => {
   assert.deepEqual(askOpenspecOnly({ run: null }), { only: false, calls: [] }, 'no run file');
-  assert.deepEqual(askOpenspecOnly({ run: '{"version":1,"task":null}' }), { only: false, calls: [] }, 'a run file with no task');
+  assert.deepEqual(askOpenspecOnly({ run: '{"version":1,"task":{}}' }), { only: false, calls: [] }, 'a run file that records only a task');
 });
 
 test('flow-check openspec-only predicate: a pull request that is not open is not openspec-only', () => {
@@ -1720,8 +1721,8 @@ test('flow-check delivery train: outside a conducted run an openspec/-only pull 
     assert.deepEqual(short(), ['waiting-for-owner', 'draft-pr', number], why);
   };
   check('no run file');
-  conduct(p.t.main, '{"version":1,"task":null}');
-  check('a run file with no task');
+  conduct(p.t.main, '{"version":1,"task":{}}');
+  check('a run file that records only a task');
 });
 
 test('flow-check delivery train: in a conducted run a pull request with a file outside openspec/ keeps the train readout', (t) => {

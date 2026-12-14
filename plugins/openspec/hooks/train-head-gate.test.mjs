@@ -861,7 +861,7 @@ test('train-head-gate T14 pr-verifier and its copies run the step through the te
     assert.notEqual(end, -1, `${path}: no exit 0 line after the trainHead bullet`);
     const bullet = text.slice(start, end);
     for (const part of [
-      'In a conducted run (a roadmap tick\'s session',
+      'In a conducted run (a roadmap item\'s session',
       'node <pack>/hooks/roadmap-loop.mjs test-run --change <id> --kind gate -- <trainHead.command>',
       'the test slot of ADR 0044 decision 13',
     ]) assert.ok(bullet.includes(part), `${path}: the trainHead bullet lacks ${part}`);

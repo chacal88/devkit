@@ -19,7 +19,7 @@ In `docs/coordination-design.md` this role is the team's `tech-lead`; the first 
 - Delivers: The change folder, `requirements.md` and `retro.md`, each with its stage header.
 - Never: Writes product code, approves its own change, or skips a stage the checker has not passed.
 - Stages: `open`, `requirements`, `retro` (both scripts).
-- Played today by: The agent `devkit-openspec:change-coordinator` on the CompozyOS driver; in Claude Code, the main session running `/devkit change` (the `devkit` skill of devkit-openspec), or `/devkit roadmap` for every open change of its run, held by the stop and hand-off locks (in a roadmap run each item's session, started on the owner's typed `/devkit roadmap`, claims its change on the run's order and plays its change coordinator through the drive of that change, [ADR 0054](adr/0054-roadmap-run-preopens-sessions.md), which brings back the session per change of [ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md) that [ADR 0044](adr/0044-helper-conductor.md) had replaced by the ticks of a scheduled task, ADR 0044 superseding [ADR 0021](adr/0021-a-roadmap-run-opens-every-change-at-its-start.md); a tick of a task an earlier run left plays it the same way); `ship-change` still finishes a change begun under the previous script. The `requirements-grill` and `retro` skills carry its two writing steps.
+- Played today by: The agent `devkit-openspec:change-coordinator` on the CompozyOS driver; in Claude Code, the main session running `/devkit change` (the `devkit` skill of devkit-openspec), or `/devkit roadmap` for every open change of its run, held by the stop and hand-off locks (in a roadmap run each item's session, started on the owner's typed `/devkit roadmap`, claims its change on the run's order and plays its change coordinator through the drive of that change, [ADR 0054](adr/0054-roadmap-run-preopens-sessions.md), which replaces the scheduled task of [ADR 0044](adr/0044-helper-conductor.md) and gives each change a session of its own again, as [ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md) decided); `ship-change` still finishes a change begun under the previous script. The `requirements-grill` and `retro` skills carry its two writing steps.
 
 ## roadmap-coordinator
 
@@ -29,7 +29,7 @@ In `docs/coordination-design.md` this role is the team's `manager`.
 - Delivers: Nothing of its own: the changes it starts, and the run's event lines and board.
 - Never: Writes product code, starts a change the loop did not return, hands two stages of one change at once, or answers an owner gate itself.
 - Stages: none; it starts changes.
-- Played today by: The main session running `/devkit roadmap` (the `devkit` skill of devkit-openspec), held by the roadmap run's locks, which starts one session per item and orders each, and is the owner's one place ([ADR 0054](adr/0054-roadmap-run-preopens-sessions.md), [ADR 0044](adr/0044-helper-conductor.md)): it asks the grill, the plan approval, the retro answers and every other line for the owner, hands no stage, and writes no gate file but from the owner's own message or for a gate the owner delegated by name in `openspec/standing-answers.md`, which it records in its sweep on its own turns; each item's session claims its change on its order and drives it with `helper-next`, each stage a subagent in the background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)), and asks nothing; a tick of a task an earlier run left does the same and records a delegated gate only in its sweep.
+- Played today by: The main session running `/devkit roadmap` (the `devkit` skill of devkit-openspec), held by the roadmap run's locks, which starts one session per item and orders each, and is the owner's one place ([ADR 0054](adr/0054-roadmap-run-preopens-sessions.md), [ADR 0044](adr/0044-helper-conductor.md)): it asks the grill, the plan approval, the retro answers and every other line for the owner, hands no stage, and writes no gate file but from the owner's own message or for a gate the owner delegated by name in `openspec/standing-answers.md`, which it records in its sweep on its own turns; each item's session claims its change on its order and drives it with `helper-next`, each stage a subagent in the background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)), and asks nothing.
 
 ## project-coordinator
 
@@ -148,9 +148,9 @@ In `docs/coordination-design.md` this role is the team's `tech-lead` for a new p
 ## overlap-mediator
 
 - Does: Reads one overlap group of a roadmap run and proposes the landing order, the shared helper's owner and what moved.
-- Delivers: The overlap map, the landing order, the shared helper and what moved, with the outcome line, as text handed back to the driver's session that started it (a tick's or an item's), which records the map through `overlap-record`.
+- Delivers: The overlap map, the landing order, the shared helper and what moved, with the outcome line, as text handed back to the item's session that started it, which records the map through `overlap-record`.
 - Never: Edits any file, runs a command, or writes or suggests a plan approval, a retro answer or an order as decided.
-- Stages: none: a driver's session (a tick's or an item's) starts it outside the stages, one per overlapping group.
+- Stages: none: an item's session starts it outside the stages, one per overlapping group.
 - Played today by: The agent `devkit-openspec:overlap-mediator`.
 
 ## openspec-validator

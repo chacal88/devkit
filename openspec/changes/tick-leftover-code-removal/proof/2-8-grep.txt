@@ -1,0 +1,26 @@
+$ git grep -n -e tickCmd -e TICK_CRON -e takeOver -e readyIds -e tickReady -e "'elsewhere'" -e unreadTaskOf -- plugins/openspec/hooks/*.mjs
+plugins/openspec/hooks/change-loop-open.test.mjs:50:    'a folder in another worktree': (t) => put(t.addWt('elsewhere'), { 'openspec/changes/taken-x/.openspec.yaml': 'schema: devkit\n' }),
+plugins/openspec/hooks/change-loop-remote-worker.test.mjs:343:  otherChangeOnAvel(f.t, 'elsewhere', { approved: true, machine: 'mac' });
+plugins/openspec/hooks/deliver-check.mjs:2162:// { state: 'elsewhere', tag, sha, at, number, merged } or { state: 'unreadable', number, reason }.
+plugins/openspec/hooks/deliver-check.mjs:2215:  return at === sha ? { state: 'done', tag, sha, number, merged } : { state: 'elsewhere', tag, sha, at, number, merged };
+plugins/openspec/hooks/deliver-check.mjs:3153:  if (release?.state === 'elsewhere') {
+plugins/openspec/hooks/git-fake.test.mjs:1307:  const twin = w.git(['-C', '$R', '-c', 'user.name=t', '-c', 'user.email=t@t.t', 'commit-tree', 'HEAD^{tree}', '-m', 'elsewhere']).stdout.trim();
+plugins/openspec/hooks/project-loop-start.test.mjs:313:    side.sha = gitq(r, 'commit-tree', 'HEAD^{tree}', '-m', 'elsewhere').trim();
+plugins/openspec/hooks/refused-commit.test.mjs:101:  mark(root, commit(root, 'elsewhere'));
+plugins/openspec/hooks/refused-commit.test.mjs:317:  fallback(root, commit(root, 'elsewhere'));
+plugins/openspec/hooks/roadmap-board.test.mjs:1132:// `blocked-why.unreadable` reads as before. Layer: change-loop.mjs#MESSAGES and #render, as roadmap-loop.mjs#boardPlaces and #tickCmd call them. Sui
+plugins/openspec/hooks/roadmap-loop-followups.test.mjs:737:      ...czRuns('devkit-change', czRun('cr-1', 'running', 'a'), czRun('cr-2', 'watching', 'elsewhere'), czRun('cr-3', 'done', 'b')),
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:259:  assert.deepEqual(out.noSession, [{ change: 'a', why: 'elsewhere' }, { change: 'b', why: 'elsewhere' }]);
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:157:  assert.equal(classesOf(t.main).aaa, 'elsewhere');
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:207:  assert.deepEqual(classesOf(t.main), { aaa: 'elsewhere', bbb: 'ready', ccc: 'waiting' });
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:218:  assert.equal(classesOf(t.main).aaa, 'elsewhere');
+plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:509:  const elsewhere = sayPack('elsewhere');
+plugins/openspec/hooks/roadmap-loop.mjs:188:      else if (elsewhere?.has(item.id)) { line.cls = 'elsewhere'; line.machine = elsewhere.get(item.id).machine ?? null; }
+plugins/openspec/hooks/roadmap-loop.mjs:225:    if (line.cls === 'elsewhere') {
+plugins/openspec/hooks/roadmap-loop.mjs:391:      clearDeclared: f.lines.filter((l) => l.cls === 'elsewhere' && f.declared?.[l.id]).map((l) => l.id),
+plugins/openspec/hooks/roadmap-loop.mjs:392:      openLines: f.lines.filter((l) => l.cls === 'open' || l.cls === 'elsewhere').map((l) => l.id), elsewhere: remote.map((e) => e.id),
+plugins/openspec/hooks/roadmap-loop.mjs:1418:    if ((placed && placed.machine !== where.machine) || where.remote(id).kind === 'elsewhere') return 'elsewhere';
+plugins/openspec/hooks/roadmap-loop.mjs:1560:  const noSession = (queue ?? []).filter((id) => needs.get(id) === 'elsewhere').map((id) => ({ change: id, why: 'elsewhere' }));
+plugins/openspec/hooks/roadmap-loop.mjs:1601:  if (claim.placed === null) return { kind: 'elsewhere', machine: null };
+plugins/openspec/hooks/roadmap-loop.mjs:1602:  if (claim.machine && claim.machine !== thisMachine()) return { kind: 'elsewhere', machine: claim.machine };
+plugins/openspec/hooks/roadmap-named-command.test.mjs:373:  ['a line open on another machine', { elsewhere: new Map([['a1', { machine: 'avel' }]]) }, 'elsewhere'],

@@ -461,8 +461,7 @@ All proposed. The three drivers are to be built in rounds 15, 21 and 22.
   app, each tick driving one change from its own session; since ADR 0054
   ([ADR 0054](adr/0054-roadmap-run-preopens-sessions.md)) the typed run starts one session per item
   on the owner's typed turn, the run's session orders each by message when its item is ready, and
-  the item's session drives its change, with no scheduled task (a task an earlier run left still
-  ticks until the owner deletes it). The session per change of ADR 0014
+  the item's session drives its change, with no scheduled task. The session per change of ADR 0014
   ([ADR 0014](adr/0014-each-roadmap-change-runs-in-a-session-of-its-own.md)) is back as those item
   sessions; the run's ticket of ADR 0021 stays removed. Either way each stage runs as a subagent in the
   background ([ADR 0013](adr/0013-the-roadmap-coordinator-is-the-owners-session.md)). When one

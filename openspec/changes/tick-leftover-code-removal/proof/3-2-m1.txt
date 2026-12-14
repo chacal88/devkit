@@ -1,0 +1,12 @@
+start plugins/openspec/hooks/guard.test.mjs
+✖ tick-leftover-code-removal T6 a task alone makes no conducted run, a task beside items does: conductedOf and isConducted (116.334291ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+ℹ duration_ms 183.630917
+✖ failing tests:
+✖ tick-leftover-code-removal T6 a task alone makes no conducted run, a task beside items does: conductedOf and isConducted (116.334291ms)
+  AssertionError [ERR_ASSERTION]: isConducted: a task alone
+  true !== false
+      at agreeOnRunFiles (file://<worktree>/plugins/openspec/hooks/guard.test.mjs:2992:12)
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 10

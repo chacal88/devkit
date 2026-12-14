@@ -1,0 +1,8 @@
+Touched test files after the fixes of review round 1, each run alone with node scripts/test-suite.mjs <file> --concurrency=3.
+run-file: suite: 1 files, 23 tests, 23 pass, 0 fail, 1.3s, concurrency 3
+test-map-skills: suite: 1 files, 6 tests, 6 pass, 0 fail, 0.4s, concurrency 3
+roadmap-loop-followups: suite: 1 files, 79 tests, 79 pass, 0 fail, 46.3s, concurrency 3
+roadmap-loop-sessions: suite: 1 files, 178 tests, 178 pass, 0 fail, 144.7s, concurrency 3
+roadmap-loop-conductor: suite: 1 files, 144 tests, 144 pass, 0 fail, 100.6s, concurrency 3
+guard: suite: 1 files, 351 tests, 351 pass, 0 fail, 79.4s, concurrency 3
+specs-strict: suite: 1 files, 8 tests, 8 pass, 0 fail, 5.8s, concurrency 3

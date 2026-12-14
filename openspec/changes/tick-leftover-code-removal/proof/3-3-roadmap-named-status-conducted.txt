@@ -1,0 +1,6 @@
+start plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ duration_ms 20027.382541
+suite: 1 files, 4 tests, 4 pass, 0 fail, 20.1s, concurrency 3

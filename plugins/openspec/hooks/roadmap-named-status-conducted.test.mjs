@@ -15,13 +15,13 @@ fakeGitFile();
 // ---------------------------------------------------------------- D-12: /devkit status lists every roadmap (conducted runs)
 
 // Invariant (round-29 AC-4 and helper-conductor D-36): a named roadmap's change takes its state from that roadmap's own run file, conducted or not; a conducted run
-// (one that records a `task`) never lends its task, holds or owner lines to another roadmap's change. Layer: roadmap-loop.mjs#collectRoadmap and #boardRows, through `status`.
+// (one that holds item sessions) never lends its items, holds or owner lines to another roadmap's change. Layer: roadmap-loop.mjs#collectRoadmap and #boardRows, through `status`.
 // Suite: roadmap-named-status-conducted.
-const TASK = (at = new Date().toISOString()) => ({ id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at });
-const heldRun = (kind, over = {}) => ({ task: TASK(), holds: { a1: { kind, at: new Date().toISOString(), recheckAt: null, params: {} } }, ...over });
+const ITEMS = () => ({ a1: { session: 'local_a1', marker: '0123456789abcdef', at: new Date().toISOString(), refused: null, lost: null } });
+const heldRun = (kind, over = {}) => ({ items: ITEMS(), holds: { a1: { kind, at: new Date().toISOString(), recheckAt: null, params: {} } }, ...over });
 const lineOf = (gate) => ({ gate, questions: [], request: null, summary: null, at: new Date().toISOString(), shown: [], pushedAt: null });
 
-test('conductor AC-7 board: a conducted default run judges an alpha change from the alpha run file, not from its own task, holds and owner line', () => {
+test('conductor AC-7 board: a conducted default run judges an alpha change from the alpha run file, not from its own items, holds and owner line', () => {
   const root = openOnAlpha();
   writeRunAt(RUN.runFilePath(root), { ...heldRun('place'), ownerWaits: { a1: lineOf('merge') } });
   const out = statusOf(root);
@@ -41,7 +41,7 @@ test('conductor AC-7 board: with both runs conducted, an alpha change reads the 
 
 test('conductor AC-7 board: a conducted alpha run\'s owner line puts its change in "Waiting for you", answered in the session the run was typed in', () => {
   const root = openOnAlpha();
-  writeRunAt(alphaFile(root), { task: TASK(), ownerWaits: { a1: lineOf('merge') } });
+  writeRunAt(alphaFile(root), { items: ITEMS(), ownerWaits: { a1: lineOf('merge') } });
   const out = statusOf(root);
   assert.match(blockOf(out, 'a1') ?? '', /^Waiting for you/, out);
   assert.ok(rowsOf(out).some((r) => /^a1 .* · answer in the session the run was typed in · roadmap alpha$/.test(r)), out);
