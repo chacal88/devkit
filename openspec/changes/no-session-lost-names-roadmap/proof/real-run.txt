@@ -1,0 +1,881 @@
+# Real run: no-session-lost-names-roadmap (task 4.3)
+
+Commit: afff2e52360ccc39ff3b40c43c6c41beaef3bba8
+Commands: this worktree's plugins/openspec/hooks/roadmap-loop.mjs, each run as a child process with HOME and TMPDIR inside a scratch folder made with mktemp -d under /var/tmp. Every call takes --load-limit 1000, so the machine's load decides nothing. Redacted: <worktree>, <scratch>, <home>, <host> (the machine name), <user>.
+Scratch project: default roadmap Round 1: a, b / Round 2: c; named roadmap alpha with Round 1: a1 / Round 2: a2; each item a change folder; openspec/schemas copied from this worktree. No remote.
+
+## Case 1: default roadmap typed with no round, lost of a (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' '' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a",
+    "b",
+    "c"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a",
+        "name": "a-ca97",
+        "prompt": "devkit-roadmap-item: default a 010718a4b7c6d46a\nThis session is the session of the roadmap item a of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker 010718a4b7c6d46a --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item a. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "b",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · b",
+        "name": "b-3e23",
+        "prompt": "devkit-roadmap-item: default b 9d52aa4c1b4d5bca\nThis session is the session of the roadmap item b of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change b --marker 9d52aa4c1b4d5bca --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item b. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "c",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · c",
+        "name": "c-2e7d",
+        "prompt": "devkit-roadmap-item: default c e248f7c919f280f6\nThis session is the session of the roadmap item c of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change c --marker e248f7c919f280f6 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item c. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ printf '%s' '[{"change":"a","session":"local_a"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap default --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "a"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap default --change a --lang en --load-limit 1000
+{
+  "version": 1,
+  "lost": "a",
+  "lines": [
+    "a lost its session: type /devkit roadmap again to start a new one."
+  ]
+}
+exit: 0
+
+(by hand, between the two languages: the run file's items.a.lost set back to null, so the same lost session is marked again)
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap default --change a --lang pt-BR --load-limit 1000
+{
+  "version": 1,
+  "lost": "a",
+  "lines": [
+    "a perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova."
+  ]
+}
+exit: 0
+
+## Case 2: alpha typed with no round, lost of a1 (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' 'alpha' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: alpha 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a1",
+    "a2"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a1",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a1",
+        "name": "a1-f55f",
+        "prompt": "devkit-roadmap-item: alpha a1 8ad90e5cec74e42f\nThis session is the session of the roadmap item a1 of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap alpha --change a1 --marker 8ad90e5cec74e42f --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of alpha that the owner typed in session S1, for the item a1. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "a2",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a2",
+        "name": "a2-2c3a",
+        "prompt": "devkit-roadmap-item: alpha a2 74dd0dec7bf47acb\nThis session is the session of the roadmap item a2 of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap alpha --change a2 --marker 74dd0dec7bf47acb --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of alpha that the owner typed in session S1, for the item a2. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ printf '%s' '[{"change":"a1","session":"local_a1"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap alpha --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "a1"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap alpha --change a1 --lang en --load-limit 1000
+{
+  "version": 1,
+  "lost": "a1",
+  "lines": [
+    "a1 lost its session: type /devkit roadmap alpha again to start a new one."
+  ]
+}
+exit: 0
+
+(by hand, between the two languages: the run file's items.a1.lost set back to null, so the same lost session is marked again)
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap alpha --change a1 --lang pt-BR --load-limit 1000
+{
+  "version": 1,
+  "lost": "a1",
+  "lines": [
+    "a1 perdeu a sessão: digite /devkit roadmap alpha de novo para abrir uma nova."
+  ]
+}
+exit: 0
+
+## Case 3: round 1 typed, the board row of a before started, lost of a after it (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' 'round 1' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: round 1 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a",
+    "b"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a",
+        "name": "a-ca97",
+        "prompt": "devkit-roadmap-item: default a 39466a6c0e9d8571\nThis session is the session of the roadmap item a of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker 39466a6c0e9d8571 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item a. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "b",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · b",
+        "name": "b-3e23",
+        "prompt": "devkit-roadmap-item: default b 6c61e0f590964076\nThis session is the session of the roadmap item b of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change b --marker 6c61e0f590964076 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item b. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 1000
+Roadmaps in this project
+  default   0 of 3 done
+  alpha     0 of 2 done
+
+Roadmap: 3 open of 1 · 0 in the queue · 0 archived
+
+Under way
+  a    has no session: type /devkit roadmap round 1 again to start one
+  b    has no session: type /devkit roadmap round 1 again to start one
+  c    has no session: type /devkit roadmap again to start one
+  a1   has no session: type /devkit roadmap alpha again to start one · roadmap alpha
+  a2   has no session: type /devkit roadmap alpha again to start one · roadmap alpha
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 1000
+Roadmaps deste projeto
+  default   0 de 3 prontas
+  alpha     0 de 2 prontas
+
+Roadmap: 3 abertas de 1 · 0 na fila · 0 arquivadas
+
+Em andamento
+  a    não tem sessão: digite /devkit roadmap round 1 de novo para abrir uma
+  b    não tem sessão: digite /devkit roadmap round 1 de novo para abrir uma
+  c    não tem sessão: digite /devkit roadmap de novo para abrir uma
+  a1   não tem sessão: digite /devkit roadmap alpha de novo para abrir uma · do roadmap alpha
+  a2   não tem sessão: digite /devkit roadmap alpha de novo para abrir uma · do roadmap alpha
+exit: 0
+
+$ printf '%s' '[{"change":"a","session":"local_a_r1"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap default --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "a"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap default --change a --lang en --load-limit 1000
+{
+  "version": 1,
+  "lost": "a",
+  "lines": [
+    "a lost its session: type /devkit roadmap round 1 again to start a new one."
+  ]
+}
+exit: 0
+
+(by hand, between the two languages: the run file's items.a.lost set back to null, so the same lost session is marked again)
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap default --change a --lang pt-BR --load-limit 1000
+{
+  "version": 1,
+  "lost": "a",
+  "lines": [
+    "a perdeu a sessão: digite /devkit roadmap round 1 de novo para abrir uma nova."
+  ]
+}
+exit: 0
+
+## Case 4: alpha round 2 typed, the default board's row of a2 and its lost (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' 'alpha round 2' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: alpha round 2 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a2"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a2",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a2",
+        "name": "a2-2c3a",
+        "prompt": "devkit-roadmap-item: alpha a2 4b21d8d6351e1cac\nThis session is the session of the roadmap item a2 of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap alpha --change a2 --marker 4b21d8d6351e1cac --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of alpha that the owner typed in session S1, for the item a2. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 1000
+Roadmaps in this project
+  default   0 of 3 done
+  alpha     0 of 2 done
+
+Roadmap: 3 open of 1 · 0 in the queue · 0 archived
+
+Under way
+  a    has no session: type /devkit roadmap round 1 again to start one
+  b    has no session: type /devkit roadmap round 1 again to start one
+  c    has no session: type /devkit roadmap again to start one
+  a1   has no session: type /devkit roadmap alpha again to start one · roadmap alpha
+  a2   has no session: type /devkit roadmap alpha round 2 again to start one · roadmap alpha
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 1000
+Roadmaps deste projeto
+  default   0 de 3 prontas
+  alpha     0 de 2 prontas
+
+Roadmap: 3 abertas de 1 · 0 na fila · 0 arquivadas
+
+Em andamento
+  a    não tem sessão: digite /devkit roadmap round 1 de novo para abrir uma
+  b    não tem sessão: digite /devkit roadmap round 1 de novo para abrir uma
+  c    não tem sessão: digite /devkit roadmap de novo para abrir uma
+  a1   não tem sessão: digite /devkit roadmap alpha de novo para abrir uma · do roadmap alpha
+  a2   não tem sessão: digite /devkit roadmap alpha round 2 de novo para abrir uma · do roadmap alpha
+exit: 0
+
+$ printf '%s' '[{"change":"a2","session":"local_a2"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap alpha --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "a2"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap alpha --change a2 --lang en --load-limit 1000
+{
+  "version": 1,
+  "lost": "a2",
+  "lines": [
+    "a2 lost its session: type /devkit roadmap alpha round 2 again to start a new one."
+  ]
+}
+exit: 0
+
+(by hand, between the two languages: the run file's items.a2.lost set back to null, so the same lost session is marked again)
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap alpha --change a2 --lang pt-BR --load-limit 1000
+{
+  "version": 1,
+  "lost": "a2",
+  "lines": [
+    "a2 perdeu a sessão: digite /devkit roadmap alpha round 2 de novo para abrir uma nova."
+  ]
+}
+exit: 0
+
+## Case 5: default typed again with no round, the row and lost of b (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' '' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a",
+    "b",
+    "c"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a",
+        "name": "a-ca97",
+        "prompt": "devkit-roadmap-item: default a 06301d52c0d58d76\nThis session is the session of the roadmap item a of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker 06301d52c0d58d76 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item a. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "b",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · b",
+        "name": "b-3e23",
+        "prompt": "devkit-roadmap-item: default b 270191f3616e1468\nThis session is the session of the roadmap item b of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change b --marker 270191f3616e1468 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item b. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "c",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · c",
+        "name": "c-2e7d",
+        "prompt": "devkit-roadmap-item: default c f923965f1d8b3711\nThis session is the session of the roadmap item c of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change c --marker f923965f1d8b3711 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item c. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 1000
+Roadmaps in this project
+  default   0 of 3 done
+  alpha     0 of 2 done
+
+Roadmap: 3 open of 1 · 0 in the queue · 0 archived
+
+Under way
+  a    has no session: type /devkit roadmap again to start one
+  b    has no session: type /devkit roadmap again to start one
+  c    has no session: type /devkit roadmap again to start one
+  a1   has no session: type /devkit roadmap alpha again to start one · roadmap alpha
+  a2   has no session: type /devkit roadmap alpha round 2 again to start one · roadmap alpha
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 1000
+Roadmaps deste projeto
+  default   0 de 3 prontas
+  alpha     0 de 2 prontas
+
+Roadmap: 3 abertas de 1 · 0 na fila · 0 arquivadas
+
+Em andamento
+  a    não tem sessão: digite /devkit roadmap de novo para abrir uma
+  b    não tem sessão: digite /devkit roadmap de novo para abrir uma
+  c    não tem sessão: digite /devkit roadmap de novo para abrir uma
+  a1   não tem sessão: digite /devkit roadmap alpha de novo para abrir uma · do roadmap alpha
+  a2   não tem sessão: digite /devkit roadmap alpha round 2 de novo para abrir uma · do roadmap alpha
+exit: 0
+
+$ printf '%s' '[{"change":"b","session":"local_b"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap default --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "b"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap default --change b --lang en --load-limit 1000
+{
+  "version": 1,
+  "lost": "b",
+  "lines": [
+    "b lost its session: type /devkit roadmap again to start a new one."
+  ]
+}
+exit: 0
+
+(by hand, between the two languages: the run file's items.b.lost set back to null, so the same lost session is marked again)
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs lost --roadmap default --change b --lang pt-BR --load-limit 1000
+{
+  "version": 1,
+  "lost": "b",
+  "lines": [
+    "b perdeu a sessão: digite /devkit roadmap de novo para abrir uma nova."
+  ]
+}
+exit: 0
+
+## Case 6: a stopping run (fresh scratch project): 2 places, a and b started, c never reported, a claimed, stop typed (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' '2' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: 2
+{
+  "version": 1,
+  "places": 2,
+  "open": [
+    "a",
+    "b",
+    "c"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a",
+        "name": "a-ca97",
+        "prompt": "devkit-roadmap-item: default a e9990ab1e72b6fc7\nThis session is the session of the roadmap item a of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker e9990ab1e72b6fc7 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item a. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "b",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · b",
+        "name": "b-3e23",
+        "prompt": "devkit-roadmap-item: default b f437f39b515bb757\nThis session is the session of the roadmap item b of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change b --marker f437f39b515bb757 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item b. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "c",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · c",
+        "name": "c-2e7d",
+        "prompt": "devkit-roadmap-item: default c 40d9afcae89e6fb2\nThis session is the session of the roadmap item c of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change c --marker 40d9afcae89e6fb2 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item c. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ printf '%s' '[{"change":"a","session":"local_a"},{"change":"b","session":"local_b"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap default --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "a",
+    "b"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 2 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs conduct --roadmap default --session S1 --lang en --load-limit 1000
+devkit-roadmap: 2
+{
+  "version": 1,
+  "actions": [
+    {
+      "kind": "order",
+      "change": "a",
+      "to": "local_a",
+      "message": "The devkit roadmap run has news for a: read your files again with your item turn.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker e9990ab1e72b6fc7 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output.",
+      "summary": "devkit: a may go on"
+    },
+    {
+      "kind": "order",
+      "change": "b",
+      "to": "local_b",
+      "message": "The devkit roadmap run has news for b: read your files again with your item turn.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change b --marker f437f39b515bb757 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output.",
+      "summary": "devkit: b may go on"
+    }
+  ],
+  "lines": [],
+  "end": null
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs item-turn --change a --marker e9990ab1e72b6fc7 --session session-a --lang en --load-limit 1000
+devkit-roadmap: 2
+{
+  "claim": {
+    "change": "a",
+    "root": "<scratch>/p2"
+  }
+}
+exit: 0
+
+$ printf '%s' 'stop' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: stop
+Stopping: nothing new starts, and each change finishes the stage it is in.
+{
+  "version": 1,
+  "open": [],
+  "stopping": true,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 1000
+Roadmaps in this project
+  default   0 of 3 done
+  alpha     0 of 2 done
+
+Roadmap: 3 open of 2 · 0 in the queue · 0 archived
+
+Waiting for you
+  a1   your answers about its request · roadmap alpha
+  a2   your answers about its request · roadmap alpha
+Under way
+  a    Requirements (grill)
+  b    waits: the run is stopping
+  c    has no session: type /devkit roadmap again to start one
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 1000
+Roadmaps deste projeto
+  default   0 de 3 prontas
+  alpha     0 de 2 prontas
+
+Roadmap: 3 abertas de 2 · 0 na fila · 0 arquivadas
+
+Esperando você
+  a1   as suas respostas sobre o pedido · do roadmap alpha
+  a2   as suas respostas sobre o pedido · do roadmap alpha
+Em andamento
+  a    Requisitos (grill)
+  b    espera: a rodada está parando
+  c    não tem sessão: digite /devkit roadmap de novo para abrir uma
+exit: 0
+
+Run file after case 6: orders {"a":{"at":"2026-12-14T12:03:48.818Z","session":"local_a","claimedAt":"2026-12-14T12:03:51.092Z"},"b":{"at":"2026-12-14T12:03:48.818Z","session":"local_b","claimedAt":null}}
+claims {"a":{"session":"session-a","at":"2026-12-14T12:03:51.092Z","heartbeat":"2026-12-14T12:03:51.092Z"}}
+stopping true, task null, items.c {"session":null,"marker":"<marker>","at":"2026-12-14T12:03:48.228Z","refused":null,"lost":null}
+
+## Case 7: the run file of case 6 given a task record by hand, the real status read (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+(by hand) task: {"id":"devkit-roadmap-tick-x-00000000","cron":"*/5 * * * *","at":"2026-12-14T11:04:10.474Z"}
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang en --load-limit 1000
+Roadmaps in this project
+  default   0 of 3 done
+  alpha     0 of 2 done
+
+Roadmap: 3 open of 2 · 0 in the queue · 0 archived
+
+Waiting for you
+  a1   your answers about its request · roadmap alpha
+  a2   your answers about its request · roadmap alpha
+Under way
+  a    Requirements (grill)
+  b    waits: the run is stopping
+  c    has no session: type /devkit roadmap again to start one
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs status --lang pt-BR --load-limit 1000
+Roadmaps deste projeto
+  default   0 de 3 prontas
+  alpha     0 de 2 prontas
+
+Roadmap: 3 abertas de 2 · 0 na fila · 0 arquivadas
+
+Esperando você
+  a1   as suas respostas sobre o pedido · do roadmap alpha
+  a2   as suas respostas sobre o pedido · do roadmap alpha
+Em andamento
+  a    Requisitos (grill)
+  b    espera: a rodada está parando
+  c    não tem sessão: digite /devkit roadmap de novo para abrir uma
+exit: 0
+
+task still in the run file after status: {"id":"devkit-roadmap-tick-x-00000000","cron":"*/5 * * * *","at":"2026-12-14T11:04:10.474Z"}
+
+## Case 8: a fresh scratch run typed round 1, a started, ordered, claimed, stop typed; items.a.round (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+$ printf '%s' 'round 1' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: round 1 1
+{
+  "version": 1,
+  "places": 1,
+  "open": [
+    "a",
+    "b"
+  ],
+  "stopping": false,
+  "lines": [],
+  "actions": [
+    {
+      "change": "a",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · a",
+        "name": "a-ca97",
+        "prompt": "devkit-roadmap-item: default a de29c0e29050fc77\nThis session is the session of the roadmap item a of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker de29c0e29050fc77 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item a. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    },
+    {
+      "change": "b",
+      "kind": "start-session",
+      "input": {
+        "initiation": "user_asked",
+        "title": "💤 <host> · request · b",
+        "name": "b-3e23",
+        "prompt": "devkit-roadmap-item: default b 9b212de741cca9c0\nThis session is the session of the roadmap item b of the devkit roadmap run; it waits for its order and asks nothing.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change b --marker 9b212de741cca9c0 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.",
+        "background": "Started by the devkit roadmap run of default that the owner typed in session S1, for the item b. It waits for the run's order and asks the owner nothing.",
+        "context": "fresh",
+        "use_worktree": false,
+        "model": "opus",
+        "wake_when_done": true
+      }
+    }
+  ],
+  "noSession": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ printf '%s' '[{"change":"a","session":"local_a"}]' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs started --roadmap default --lang en --load-limit 1000
+{
+  "version": 1,
+  "started": [
+    "a"
+  ],
+  "refused": [],
+  "ignored": [],
+  "lines": [
+    "The run is under way: 1 sessions wait for their order, each starts its change when its turn comes, and what needs you is asked here."
+  ]
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs conduct --roadmap default --session S1 --lang en --load-limit 1000
+devkit-roadmap: 1
+{
+  "version": 1,
+  "actions": [
+    {
+      "kind": "order",
+      "change": "a",
+      "to": "local_a",
+      "message": "The devkit roadmap run has news for a: read your files again with your item turn.\nRun: node \"<worktree>/plugins/openspec/hooks/roadmap-loop.mjs\" item-turn --roadmap default --change a --marker de29c0e29050fc77 --session \"$CLAUDE_CODE_SESSION_ID\" --lang en --load-limit 1000, then do what the part \"An item's session\" of <worktree>/plugins/openspec/hooks/../skills/devkit/SKILL.md says for its output.",
+      "summary": "devkit: a may go on"
+    }
+  ],
+  "lines": [],
+  "end": null
+}
+exit: 0
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs item-turn --change a --marker de29c0e29050fc77 --session session-a --lang en --load-limit 1000
+devkit-roadmap: 1
+{
+  "claim": {
+    "change": "a",
+    "root": "<scratch>/p3"
+  }
+}
+exit: 0
+
+$ printf '%s' 'stop' | node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs run --lang en --load-limit 1000 --session S1
+devkit-roadmap: stop
+Stopping: nothing new starts, and each change finishes the stage it is in.
+{
+  "version": 1,
+  "open": [],
+  "stopping": true,
+  "lines": [],
+  "actions": [],
+  "ask": null,
+  "end": null
+}
+exit: 0
+
+$ node -e "console.log(JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8')).items.a.round)" <scratch>/p3/.git/devkit/roadmap-run.json
+1
+exit: 0
+
+## Case 9: the stopping run of case 6 with orders.b.claimedAt set and wakes.b holding the free key of b recorded 40 minutes ago (commit afff2e52360ccc39ff3b40c43c6c41beaef3bba8)
+
+(by hand: the run file put back as it was after case 6, without case 7's task record, then orders.b.claimedAt and wakes.b written)
+orders.b before: {"at":"2026-12-14T12:03:48.818Z","session":"local_b","claimedAt":"2026-12-14T11:24:28.560Z"}
+wakes.b before: {"key":"local_b|free@2026-12-14T11:24:28.560Z","at":"2026-12-14T11:24:28.560Z"}
+
+$ node <worktree>/plugins/openspec/hooks/roadmap-loop.mjs conduct --roadmap default --session S1 --lang en --load-limit 1000
+devkit-roadmap: 2
+{
+  "version": 1,
+  "actions": [],
+  "lines": [],
+  "end": null
+}
+exit: 0
+
+wakes.b after: {"key":"local_b|free@2026-12-14T11:24:28.560Z","at":"2026-12-14T11:24:28.560Z"}
+wakes.b unchanged: true; stopping true
