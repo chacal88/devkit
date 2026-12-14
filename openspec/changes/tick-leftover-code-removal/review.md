@@ -48,3 +48,32 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: tick-leftover-code-removal, round 2
+
+Path: agents · range `b95450bfb747f512d5e40c999cb5a038f95af39a..217bb0dff6546ab45a369bfff324b270e1a9fba4` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 217bb0d |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 217bb0d |
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 217bb0d |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 217bb0d |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | 217bb0d |
+| architecture-reviewer | approved | 0 | 0 | 0 | 0 | 217bb0d |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+- Finding verification: none needed; no blocking or important finding was left open without a disposition.
+- Round 2 ran while a delivery train held the machine: no reviewer ran a test; the evidence gate of `7be8a113` (`proof/gate.txt`) is the conducting session's.
+- Open nits, none blocking, kept for the retro: `task.cron` and `task.at` still parsed by `readConductor`; `run stop` on a task-only file replies stopped, writes no end; two scenario titles of the coordination-locks delta (lines 254, 278) name the task; comments that still describe a tick as the actor (`change-loop.mjs`, `roadmap-loop.mjs`); `inDrive` alias; `remoteVerdict` take/free leftover; `no-task` word of the owner-watch; one scenario for the typed stop on a task-only file; `ended.task: null` compatibility stated in the proposal, not in a requirement; `item-turn` pruning old refusal lines, a provisional decision in the proposal.
+
+## Next
+Ready to ship.
