@@ -40,7 +40,7 @@ import { fileURLToPath } from 'node:url';
 import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
-import { waitForSlot, releaseSlots, readSlots, ancestorPids, callerPlan } from './test-slots.mjs';
+import { slotHold } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } from './flow-check.mjs';
@@ -2760,8 +2760,8 @@ async function testRunCmd(args, ctx) {
   const caps = source ? capacityOf(source.run) : null;
   const pid = process.pid;
   let child = null;
-  let asked = false;
-  const give = () => { if (asked) releaseSlots({ pid, env: ctx.env }); };
+  const slot = slotHold({ kind, pid, env: ctx.env });
+  const give = () => slot.give();
   // The train's suite renews the heartbeat of the train claim (D-38 (a)3) when its slot is taken and when its command ends, so a long suite never reads idle; a claim that is not there is not made.
   const beat = () => {
     if (!opts.flag['--train'] || !readRun(runFilePath(start)).train?.claim) return;
@@ -2775,11 +2775,7 @@ async function testRunCmd(args, ctx) {
   const handlers = { SIGINT: onSignal('SIGINT'), SIGTERM: onSignal('SIGTERM'), SIGHUP: onSignal('SIGHUP') };
   for (const [signal, handler] of Object.entries(handlers)) process.on(signal, handler);
   try {
-    const plan = slotted ? callerPlan({ ledger: readSlots({ env: ctx.env }), ancestors: ancestorPids(), kind }) : null;
-    if (plan && !plan.under) {
-      asked = true;
-      await waitForSlot({ owner, kind, clone: realpathSync(mainRoot(start)), pid, gates: caps?.gates ?? DEFAULT_GATES, callers: plan.drop, env: ctx.env, ...(ctx.slotSleep ? { sleep: ctx.slotSleep } : {}) });
-    }
+    if (slotted) await slot.take({ who: () => ({ owner, clone: realpathSync(mainRoot(start)) }), gates: caps?.gates ?? DEFAULT_GATES, sleep: ctx.slotSleep });
     beat();
     const code = await new Promise((resolve) => {
       const [program, programArgs] = words.length === 1 ? ['sh', ['-c', words[0].trim()]] : [words[0], words.slice(1)];

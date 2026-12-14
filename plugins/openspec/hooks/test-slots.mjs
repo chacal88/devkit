@@ -1,7 +1,7 @@
 // The machine's test-slot ledger (helper-conductor D-25, AC-22): which whole-suite and gate test runs are in flight on this machine,
 // so that a conducted roadmap run, a typed `test-run` with neither `--change` nor `--train`, and devkit's runner cap them. One ledger per machine, not per run file, so two clones share it:
 // `$DEVKIT_STATE_DIR`, else `$XDG_STATE_HOME/devkit`, else `~/.local/state/devkit`, file `test-slots.json` under the lock
-// `test-slots.lock`. Its callers are the `test-run` verb of `roadmap-loop.mjs` and `scripts/test-suite.mjs`. Runs nothing when imported.
+// `test-slots.lock`. Its callers are the `test-run` verb of `roadmap-loop.mjs` and `scripts/test-suite.mjs`, both through `slotHold`. Runs nothing when imported.
 //
 // Shape: `{ version: 1, suite: { owner, pid, clone, at } | null, trainWaiting: { pid, clone, at } | null, suiteWaiting: { owner,
 // pid, clone, at } | null, gates: [{ owner, pid, clone, at }] }`, `owner` a change id, `@train`, or the folder name of the worktree a
@@ -91,7 +91,7 @@ function underLock(env, work) {
 }
 
 // The parent of every process, one `<pid> <ppid>` line each; the same options on Linux and macOS.
-const processTable = () => execFileSync('ps', ['-A', '-o', 'pid=,ppid='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const processTable = () => execFileSync('ps', ['-A', '-o', 'pid=,ppid='], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000 });
 
 // The pids above `pid` in the process tree, up to and not with pid 1. A table that cannot be read, or that has no line for `pid`, gives
 // an empty set: no caller is known.
@@ -185,4 +185,25 @@ export async function waitForSlot({ owner, kind, clone, pid, gates, callers, env
     if (round === 0) log(result.wait);
     await sleep(stepMs);
   }
+}
+
+// One run's hold on a slot of `kind`, for the process `pid`. `take` returns once the run may start its tests: at once under a slot of a
+// process above it, else when its own slot is taken, waiting as `waitForSlot` does; `who()` → `{ owner, clone }` is read only when the run
+// asks for its own. `give` removes what the run recorded, once, and only when it asked; it may be called while `take` waits (a signal).
+export function slotHold({ kind, pid, env = process.env }) {
+  let asked = false;
+  return {
+    async take({ who, gates, sleep }) {
+      const plan = callerPlan({ ledger: readSlots({ env }), ancestors: ancestorPids({ pid }), kind });
+      if (plan.under !== null) return;
+      const { owner, clone } = who();
+      asked = true;
+      await waitForSlot({ owner, kind, clone, pid, gates, callers: plan.drop, env, sleep });
+    },
+    give() {
+      if (!asked) return;
+      asked = false;
+      releaseSlots({ pid, env });
+    },
+  };
 }

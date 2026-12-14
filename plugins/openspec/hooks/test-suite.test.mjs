@@ -3681,3 +3681,50 @@ test('suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run b
   assert.match(slotLines(out)[0], /^devkit-test: the test slot could not be given back: ./);
   assert.match(out.stdout, /^suite: 1 files, 1 tests, 1 pass, 0 fail,/m);
 });
+
+test('suite-lock-in-runner AC-1 S-12 an --own-files selection, direct tier or not, takes a gate slot and starts beside a held gate', async (t) => {
+  const root = tree(eFiles(undefined, { [E_A]: recording }));
+  commitOnBranch(root, { [E_MOD]: 'export const m = 2;\n' });
+  for (const args of [['--own-files'], ['--own-files', '--direct']]) {
+    const what = args.join(' ');
+    const state = newState();
+    const gate = holder(t, state, { kind: 'gate', owner: 'g' });
+    const seenFile = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+    const running = launch(t, root, args, { state, env: { PROBE_LEDGER: ledgerIn(state), PROBE_SEEN: seenFile } });
+    const out = await endsSoon(running, what);
+    assert.equal(out.code, 0, `${what}: ${either(out)}`);
+    assert.deepEqual(selectedLines(out), [`selected ${E_A} by ${E_MOD}`], what);
+    assert.deepEqual(slotLines(out), [], what);
+    assert.deepEqual(heldIn(seenFile), held({ gates: [gate.pid, running.child.pid] }), what);
+    assert.deepEqual(heldIn(ledgerIn(state)), held({ gates: [gate.pid] }), what);
+  }
+});
+
+test('suite-lock-in-runner AC-1 S-13 a direct start counts 2 gate slots: it starts beside one held gate and waits for one of two', async (t) => {
+  const root = tree({ [A_FILE]: recording });
+  const runBeside = (state, seenFile) => launch(t, root, [A_FILE], { state, env: { PROBE_LEDGER: ledgerIn(state), PROBE_SEEN: seenFile } });
+
+  const one = newState();
+  const single = holder(t, one, { kind: 'gate', owner: 'g1' });
+  const seenBesideOne = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+  const second = runBeside(one, seenBesideOne);
+  const beside = await endsSoon(second, 'beside one gate');
+  assert.equal(beside.code, 0, either(beside));
+  assert.deepEqual(slotLines(beside), []);
+  assert.deepEqual(heldIn(seenBesideOne), held({ gates: [single.pid, second.child.pid] }));
+
+  const two = newState();
+  const [first, other] = ['g1', 'g2'].map((owner) => holder(t, two, { kind: 'gate', owner }));
+  const seenAfter = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+  const third = runBeside(two, seenAfter);
+  const line = 'devkit-test: waiting for a gate slot (2 of 2 in flight)';
+  await waitsOn(third, line, 'beside two gates');
+  assert.deepEqual(heldIn(ledgerIn(two)), held({ gates: [first.pid, other.pid] }));
+  first.release();
+  const out = await endsSoon(third, 'after one release');
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(startLines(out), [A_FILE]);
+  assert.deepEqual(slotLines(out), [line]);
+  assert.deepEqual(heldIn(seenAfter), held({ gates: [other.pid, third.child.pid] }));
+  assert.deepEqual(heldIn(ledgerIn(two)), held({ gates: [other.pid] }));
+});

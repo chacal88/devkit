@@ -796,30 +796,19 @@ async function hookModules(root) {
   return { deliver, beside };
 }
 
-// This run's part in the machine's test slots, `kind` 'suite' or 'gate'. `take` returns once the run may start its files: at once under a
-// slot of a process above this one, else when its own slot is taken; `signal` ends a wait. `give` removes what the run recorded in the
-// ledger, once, and only when it asked for a slot of its own.
+// This run's part in the machine's test slots, `kind` 'suite' or 'gate' (test-slots.mjs#slotHold): `take` returns once the run may start
+// its files, `signal` ending a wait, and `give` removes what the run recorded.
 async function machineSlot(root, kind) {
   const { deliver, beside } = await hookModules(root);
   const [slots, runFile, changeLoop] = await Promise.all(['test-slots.mjs', 'run-file.mjs', 'change-loop.mjs'].map(beside));
-  let asked = false;
+  const hold = slots.slotHold({ kind, pid: process.pid });
+  const who = () => {
+    const train = Boolean(process.env[REPORT_VARIABLE]) || deliver.TRAIN_BRANCH.test(deliver.currentBranch(root, process.env));
+    return { owner: train ? '@train' : basename(root), clone: realpathSync(changeLoop.mainRoot(root)) };
+  };
   return {
-    async take(signal) {
-      const plan = slots.callerPlan({ ledger: slots.readSlots(), ancestors: slots.ancestorPids(), kind });
-      if (plan.under !== null) return;
-      const train = Boolean(process.env[REPORT_VARIABLE]) || deliver.TRAIN_BRANCH.test(deliver.currentBranch(root, process.env));
-      const clone = realpathSync(changeLoop.mainRoot(root));
-      asked = true;
-      await slots.waitForSlot({
-        owner: train ? '@train' : basename(root), kind, clone, pid: process.pid, gates: runFile.DEFAULT_GATES, callers: plan.drop,
-        sleep: (ms) => delay(ms, undefined, { signal }),
-      });
-    },
-    give() {
-      if (!asked) return;
-      asked = false;
-      slots.releaseSlots({ pid: process.pid });
-    },
+    take: (signal) => hold.take({ who, gates: runFile.DEFAULT_GATES, sleep: (ms) => delay(ms, undefined, { signal }) }),
+    give: hold.give,
   };
 }
 
