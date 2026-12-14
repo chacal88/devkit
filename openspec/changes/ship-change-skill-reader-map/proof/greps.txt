@@ -1,0 +1,44 @@
+## Task 2.1: the new names are free before any edit of guard.test.mjs
+$ git grep -n "ship-change-skill-reader-map AC-2\|liveDocumentReads\|liveKeyProblems\|INLINE_ROOT_JOIN\|LIVE_DOCUMENT" -- plugins scripts
+HEAD fbf17316a2a7e26cec6dc707831906969963d744
+load 2.40
+# exit 1 (printed nothing)
+
+## Task 2.7: the greps of the Existing tests rule
+$ git grep -n "shipSkill" -- plugins scripts
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+plugins/openspec/hooks/deliver-check-archive-fixtures.mjs:55:export const shipSkill = () => readFileSync(join(repoRoot, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8');
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:21:  onArchiveBranch, AUTO, AUTO_ARCHIVE, AUTO_DOCS, findRepo, shipSkill, skillRow, FEAT_TASKS, SIX, TEST_READERS, staleOf, sixRepo, testOnlyCommit,
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:377:  const md = shipSkill();
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:454:    assert.ok(skillRow(shipSkill(), step).includes('End the prompt with the attribution block (Attribution, above).'));
+plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs:459:  const md = shipSkill();
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:26:  archiveFolder, ticked, onArchiveBranch, merges, AUTO, findRepo, pinArchive, shipSkill, skillRow, FEAT_TASKS, SIX, TEST_READERS, staleOf, sixRepo,
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:211:  const row = skillRow(shipSkill(), 'archive');
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:230:  const md = shipSkill();
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:247:  const row = skillRow(shipSkill(), 'retro');
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:258:  const md = shipSkill();
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs:266:  const md = shipSkill();
+plugins/openspec/hooks/test-map-documents.test.mjs:335:  // An exported helper shipSkill() of a module reads the ship-change skill and no other.
+plugins/openspec/hooks/test-map-documents.test.mjs:337:  const shipCall = { [hook('s1-ship-call')]: 'const md = shipSkill();\n' };
+plugins/openspec/hooks/test-map-documents.test.mjs:339:    [hook('s2-import-only')]: "import { shipSkill } from './helpers.mjs';\n",
+plugins/openspec/hooks/test-map-documents.test.mjs:340:    [hook('s3-suffix')]: 'shipSkillX();\n',
+plugins/openspec/hooks/test-map-documents.test.mjs:341:    [hook('s4-prefix')]: 'myshipSkill();\n',
+plugins/openspec/hooks/test-map-documents.test.mjs:344:    'plugins/openspec/hooks/x-helpers.mjs': "export const shipSkill = () => readFileSync(join(ROOT, 'skills', 'ship-change', 'SKILL.md'), 'utf8');\n",
+plugins/openspec/hooks/test-map-documents.test.mjs:348:  assert.deepEqual(skillReaders(shipRoot, skill, Object.keys(shipCall)), [], 'shipSkill() reads no other skill');
+plugins/openspec/hooks/test-map-documents.test.mjs:372:  assert.ok(readers.includes(hook('deliver-check-archive-review-fix')), 'the shipSkill( form is found on the real tree');
+plugins/openspec/hooks/test-map-documents.test.mjs:387:    "export const shipSkill = () => readFileSync(join(ROOT, 'plugins', 'openspec', 'skills', 'ship-change', 'SKILL.md'), 'utf8');",
+plugins/openspec/hooks/test-map-documents.test.mjs:388:    "export const shipRow = (step) => shipSkill().split('\\n').find((line) => line.includes(step));",
+plugins/openspec/hooks/test-map-documents.test.mjs:395:    'export const near = () => myshipSkill();',
+plugins/openspec/hooks/test-map-documents.test.mjs:408:    `${at('a-fixtures.mjs')}#shipSkill`,
+plugins/openspec/hooks/test-map-documents.test.mjs:423:    [at('n1-import-only.test.mjs')]: "import { shipSkill, shipRow } from './a-fixtures.mjs';\n",
+plugins/openspec/hooks/test-map-documents.test.mjs:434:test('ship-change-skill-reader-map AC-1 skillHelpers on the tree finds shipSkill of deliver-check-archive-fixtures.mjs', () => {
+plugins/openspec/hooks/test-map-documents.test.mjs:436:  assert.ok(helpers.includes('plugins/openspec/hooks/deliver-check-archive-fixtures.mjs#shipSkill'), `found: ${helpers.join(', ')}`);
+
+$ git grep -nE "files\[['\"]openspec/(config\.yaml|roadmap\.md)['\"]\]|CONFIG_LIVE_READERS|LIVE_FILES" -- plugins scripts
+plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs:731:  if (project !== null) files['openspec/config.yaml'] = block(`budget: ${project}`);
+plugins/openspec/hooks/test-suite.test.mjs:1533:  const LIVE_FILES = ['openspec/roadmap.md', 'openspec/config.yaml'];
+plugins/openspec/hooks/test-suite.test.mjs:1534:  assert.deepEqual(slowDocumentLinks(map).filter((link) => !LIVE_FILES.some((key) => link.startsWith(`${key}: `))), [], 'a document key other than a live file lists no slow
+plugins/openspec/hooks/test-suite.test.mjs:2386:const CONFIG_LIVE_READERS = [
+plugins/openspec/hooks/test-suite.test.mjs:2399:    assert.ok((map.files['openspec/roadmap.md'] ?? []).includes(suiteStem(listed, name)), `openspec/roadmap.md lists ${name}`);
+plugins/openspec/hooks/test-suite.test.mjs:2401:  const config = map.files['openspec/config.yaml'] ?? [];
+plugins/openspec/hooks/test-suite.test.mjs:2402:  assert.deepEqual(CONFIG_LIVE_READERS.filter((name) => !config.includes(suiteStem(listed, name))), [], 'openspec/config.yaml lists every live reader');

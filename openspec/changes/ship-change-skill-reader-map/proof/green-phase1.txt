@@ -1,0 +1,22 @@
+Named runs of single test files, beside another session's gate by the coordinator's grant: the plan's "no other run" line is overridden for them.
+
+## 1.5 green
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^\(ship-change-skill-reader-map\|specs-strict-map-every-spec\)\ AC- plugins/openspec/hooks/test-map-documents.test.mjs
+# HEAD fbf17316a2a7e26cec6dc707831906969963d744 (uncommitted edits in the tree)
+# load 1.86; other suite runs on the machine at start: 2
+✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (116.894162ms)
+✔ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (3.289539ms)
+✔ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (2.715197ms)
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.5s, concurrency 3
+# exit 0
+
+## 1.6 after the last undo, the 1.5 command again
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^\(ship-change-skill-reader-map\|specs-strict-map-every-spec\)\ AC- plugins/openspec/hooks/test-map-documents.test.mjs
+# HEAD fbf17316a2a7e26cec6dc707831906969963d744 (uncommitted edits in the tree)
+# load 2.02; other suite runs on the machine at start: 2
+✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (155.736487ms)
+✔ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (4.459102ms)
+✔ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (4.502223ms)
+suite: 1 files, 5 tests, 5 pass, 0 fail, 0.5s, concurrency 3
+# exit 0
+

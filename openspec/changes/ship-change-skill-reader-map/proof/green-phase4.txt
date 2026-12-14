@@ -1,0 +1,14 @@
+## F6 rows green
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 5.23; other suite runs on the machine at start: 1
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.5s, concurrency 3
+# exit 0
+
+## F6 green after the last undo
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 4.97; other suite runs on the machine at start: 1
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.5s, concurrency 3
+# exit 0
+

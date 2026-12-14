@@ -1,0 +1,143 @@
+Named runs of single test files, beside another session's gate by the coordinator's grant: the plan's "no other run" line is overridden for them.
+
+## MB-1: p3 (INLINE_ROOT_JOIN) is left out of the prefixes
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.552202ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-2: d1 is left out of LIVE_DOCUMENT
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.193229ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-3: d2 is left out of LIVE_DOCUMENT
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.858534ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-4: d3 is left out of LIVE_DOCUMENT
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.217926ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-5: d4 is left out of LIVE_DOCUMENT
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.990311ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-6: d5 is left out of LIVE_DOCUMENT
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.37; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.564797ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-7: the exists check is left out
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.718342ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4b: nothing else is a read
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-8: the slow exception for an ADR is left out
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (10.742415ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4c r2
+  +   'plugins/openspec/hooks/x-slow.test.mjs reads docs/adr/x-0001-a.md and files["docs/adr/x-0001-a.md"] of scripts/test-map.json leaves it out'
+    actual: [ 'plugins/openspec/hooks/x-slow.test.mjs reads docs/adr/x-0001-a.md and files["docs/adr/x-0001-a.md"] of scripts/test-map.json leaves it out' ],
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-9: the slow exception also skips the live files
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.687853ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4c r1
+  -   'plugins/openspec/hooks/x-slow.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out'
+    expected: [ 'plugins/openspec/hooks/x-slow.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out' ],
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MB-10: d1 and d2 no longer need the closing quote after the file name
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (9.753837ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4b: nothing else is a read
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+## MM-2: stage-models-spend.test.mjs removed from files openspec/config.yaml
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (228.837001ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4d: plugins/openspec/hooks/stage-models-spend.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out: list each reader under its document key of scripts/test-map.json; a slow test that reads an ADR stays out of the key, and an ADR only slow tests read is an EXCLUDED entry of test-map-documents.test.mjs
+  +   'plugins/openspec/hooks/stage-models-spend.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out'
+    actual: [ 'plugins/openspec/hooks/stage-models-spend.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out' ],
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 3
+# exit 1
+
+## MM-3: the key docs/adr/0046-train-head-gate.md and its list removed
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (223.399594ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4d: plugins/openspec/hooks/train-head-gate.test.mjs reads docs/adr/0046-train-head-gate.md and files["docs/adr/0046-train-head-gate.md"] of scripts/test-map.json leaves it out: list each reader under its document key of scripts/test-map.json; a slow test that reads an ADR stays out of the key, and an ADR only slow tests read is an EXCLUDED entry of test-map-documents.test.mjs
+  +   'plugins/openspec/hooks/train-head-gate.test.mjs reads docs/adr/0046-train-head-gate.md and files["docs/adr/0046-train-head-gate.md"] of scripts/test-map.json leaves it out'
+    actual: [ 'plugins/openspec/hooks/train-head-gate.test.mjs reads docs/adr/0046-train-head-gate.md and files["docs/adr/0046-train-head-gate.md"] of scripts/test-map.json leaves it out' ],
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+# exit 1
+
+## MM-4: change-loop-post-merge.test.mjs removed from files openspec/roadmap.md
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.42; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (225.337498ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4d: plugins/openspec/hooks/change-loop-post-merge.test.mjs reads openspec/roadmap.md and files["openspec/roadmap.md"] of scripts/test-map.json leaves it out: list each reader under its document key of scripts/test-map.json; a slow test that reads an ADR stays out of the key, and an ADR only slow tests read is an EXCLUDED entry of test-map-documents.test.mjs
+  +   'plugins/openspec/hooks/change-loop-post-merge.test.mjs reads openspec/roadmap.md and files["openspec/roadmap.md"] of scripts/test-map.json leaves it out'
+    actual: [ 'plugins/openspec/hooks/change-loop-post-merge.test.mjs reads openspec/roadmap.md and files["openspec/roadmap.md"] of scripts/test-map.json leaves it out' ],
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+# exit 1
+
+Note: a first MB-1 run, before the matching went one prefix at a time, failed T-4b and not T-4a: with p3 removed, a test with no other prefix got the empty group (?:), which read every bare document string. The sections above are the runs on the final code.
