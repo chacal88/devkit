@@ -1,16 +1,23 @@
 Verdict: rejected
-Commit: 747adca9971c0ca58ba246282357b9174a4bf138
+Commit: 19e8e498a5106c422ec9c7df36be7c97d5933e36
 
-## Quality review — ship-change-skill-reader-map (round 1)
+## Quality review — ship-change-skill-reader-map (round 2)
 
 ### Findings
-- [important] plugins/openspec/hooks/test-map-documents.test.mjs:136 — An exported helper that reads the skill through an unexported module constant (`const SKILL = join(..., 'skills', 'ship-change', 'SKILL.md'); export const shipText = () => readFileSync(SKILL)`) or that is exported by a list (`export { shipText };`) is silently not found (probed: both return []), and neither shape is among the limits in the comment at lines 133-135 or in proposal.md (AC-1, AC-4) - fix: treat a top-level unexported statement that holds a read form as a carrier whose name, referenced by an exported helper, makes it a reader, and add a fixture row for it (or, if it stays out of reach, state both shapes in the comment and in the proposal's Limit item)
-- [important] plugins/openspec/hooks/guard.test.mjs:2913 — Declared variants have no test: the `resolve(` arm of INLINE_ROOT_JOIN (removing it gives the same result on the tree, and no T-4 case uses it), and the `function*` and `export let` arms of EXPORTED_HELPER (test-map-documents.test.mjs:117; HELPER_MODULES has neither), so deleting any of the three keeps the suite green - fix: add one `resolve(..'..','..','..', 'openspec', 'config.yaml')` case to T-4a and one `export let` and one `export function*` reader to HELPER_MODULES
-- [nit] plugins/openspec/hooks/test-map-documents.test.mjs:116 — A statement runs up to the next declaration line, so a doc comment above the next declaration that names the skill path or calls `shipSkill()` is attributed to the previous export (probed: `export const put` becomes a helper), and every test calling `put(` then turns red with a misleading message - fix: drop whole-line `//` comments from each statement before matching
-- [nit] plugins/openspec/hooks/guard.test.mjs:2911 — Static, non-run-time reads are not seen and not listed in the limits: inline `new URL('../../../openspec/config.yaml', import.meta.url)`, `resolve(REPO_ROOT, ...)`, a `${REPO_ROOT}/openspec/...` template and `join(HERE, '../../..', ...)` (probed: all return {}; no such reader found on the tree by grep) - fix: name these forms in the Limits line
-- [nit] plugins/openspec/hooks/guard.test.mjs:2922 — liveDocumentReads repeats the closure, roots and readers walk of liveReaders, and LIVE_DOCUMENT is a second definition of a live read next to readsLiveDocument, so the two guards can drift - fix: note both in the retro cleanup the plan already names
-- [praise] plugins/openspec/hooks/guard.test.mjs:2937 — One pattern per prefix, with the reason in a comment, so a test with no prefix reads nothing instead of matching every bare document string through an empty alternation
-- [praise] openspec/changes/ship-change-skill-reader-map/proof/mutations-phase1.txt:67 — The mutations run against the real tree as well as synthetic strings (MA-6, MM-2 to MM-4), and the red run on the base map names exactly the four missing readers
+- [important] plugins/openspec/hooks/test-map-documents.test.mjs:136 — An exported helper that reads the skill through an unexported module constant, or that is exported by a list, was silently not found and neither shape was stated as a limit; both are now named in the skillHelpers comment and in the proposal's Limit item, the second option the finding offered. · fixed in 013ee277
+- [important] plugins/openspec/hooks/guard.test.mjs:2915 — The resolve( arm of INLINE_ROOT_JOIN and the export let and function* arms of EXPORTED_HELPER had no test; x-inline-resolve and the shipLet and shipEach rows were added, each red under its mutation (proof/mutations-phase3.txt MB-12, MA-7, MA-8). · fixed in 013ee277
+- [nit] plugins/openspec/hooks/test-map-documents.test.mjs:115 — A statement runs up to the next declaration line, so a doc comment above that declaration is attributed to the previous export and can make it a helper; unchanged, and tasks.md leaves it to the retro.
+- [nit] plugins/openspec/hooks/guard.test.mjs:2913 — Static reads not named in the limits: new URL, template string, '../../..' and folder constant are now named, but resolve(REPO_ROOT, 'openspec', 'config.yaml') still reads nothing (probed: {}; no such reader on the tree by grep) and is not named - fix: add it to the static-forms line.
+- [nit] plugins/openspec/hooks/guard.test.mjs:2926 — liveDocumentReads repeats the closure, roots and readers walk of liveReaders and defines a live read a second time, so the two guards can drift; unchanged, and tasks.md leaves it to the retro.
+- [important] plugins/openspec/hooks/guard.test.mjs:2917 — Most declared variants of the new p4 form (H-3) have no test: with let|var, async, the bare-identifier parameter or the ...name arm removed, or with the 'never a quoted part' rule removed, the tree gives no new problem and T-4a/T-4b use only one const (path) reader (probed on copied functions; dropping ...name silently loses release-note.test.mjs as a config reader) - fix: add T-4a rows for a (...p) reader and a let or var 'async p =>' reader, and a T-4b row whose join is followed by a quoted part.
+- [praise] plugins/openspec/hooks/guard.test.mjs:2941 — One pattern per prefix, with the reason in a comment, so a test with no prefix reads nothing instead of matching every bare document string through an empty alternation.
+- [praise] openspec/changes/ship-change-skill-reader-map/proof/mutations-phase3.txt:1 — Each row added for round 1 is proved by its own mutation with the restored file's sha256 recorded, and the rows that pin existing behaviour are declared green in the red run instead of being passed off as red.
+
+### What was checked
+- No test file and no suite was run, as the round asked. The gate results come from `proof/gate-evidence.txt` (8 files, 580 pass, exit 0 at 013ee277) and `evidence.md`.
+- A scratch probe outside the tree evaluated the copied functions of the guard over the tree's suite files: 18 readers of `openspec/config.yaml`, 4 of `openspec/roadmap.md`, 19 ADR files, no key problem. These match the H-6 bullet, and leaving p4 out loses exactly the two reads the plan states.
+- The count of 11 of the 18 config readers outside `delivery.live` matches `openspec/config.yaml`.
+- Outside the change folder the diff touches only the four declared files.
 
 ### Summary
-- 5 findings (0 blocking, 2 important, 3 nit) + 2 praise; open: F1, F2, F3, F4, F5; fixed: none; refuted: none
+- 6 findings (0 blocking, 3 important, 3 nit) + 2 praise; open: F3, F4, F5, F6; fixed: F1, F2; refuted: none

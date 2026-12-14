@@ -1,4 +1,4 @@
-<!-- devkit-stage review result=failed attempt=1 commit=747adca9971c0ca58ba246282357b9174a4bf138 -->
+<!-- devkit-stage review result=failed attempt=2 commit=19e8e498a5106c422ec9c7df36be7c97d5933e36 -->
 # Review: ship-change-skill-reader-map
 
 # Review: ship-change-skill-reader-map, round 1
@@ -29,3 +29,28 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: ship-change-skill-reader-map, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | rejected | 0 | 1 | 1 | 0 | 19e8e49 |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 19e8e49 |
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 19e8e49 |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 19e8e49 |
+
+Consensus: FAIL (round 2/2)
+
+## Open findings
+- code-quality-reviewer — [important] plugins/openspec/hooks/guard.test.mjs:2917 — Most declared variants of the new p4 form (H-3) have no test: with let|var, async, the bare-identifier parameter or the ...name arm removed, or with the 'never a quoted part' rule removed, the tree gives no new problem and T-4a/T-4b use only one const (path) reader (probed on copied functions; dropping ...name silently loses release-note.test.mjs as a config reader) - fix: add T-4a rows for a (...p) reader and a let or var 'async p =>' reader, and a T-4b row whose join is followed by a quoted part.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Consensus deadlock after round 2: the owner decides.
