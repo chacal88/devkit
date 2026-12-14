@@ -1,0 +1,29 @@
+$ git diff --name-only origin/main
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree); origin/main 7f88c3140201a1db9de4e95cb3783144bccefdae
+openspec/changes/ship-change-skill-reader-map/.openspec.yaml
+openspec/changes/ship-change-skill-reader-map/approval.md
+openspec/changes/ship-change-skill-reader-map/proof/gate-phase1.txt
+openspec/changes/ship-change-skill-reader-map/proof/green-phase1.txt
+openspec/changes/ship-change-skill-reader-map/proof/greps.txt
+openspec/changes/ship-change-skill-reader-map/proof/mutations-phase1.txt
+openspec/changes/ship-change-skill-reader-map/proof/red-phase1.txt
+openspec/changes/ship-change-skill-reader-map/proof/red-phase2-tests.txt
+openspec/changes/ship-change-skill-reader-map/proposal.md
+openspec/changes/ship-change-skill-reader-map/release.md
+openspec/changes/ship-change-skill-reader-map/requirements.md
+openspec/changes/ship-change-skill-reader-map/tasks.md
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+scripts/test-map.json
+
+$ git status --short
+ M openspec/changes/ship-change-skill-reader-map/proof/greps.txt
+ M openspec/changes/ship-change-skill-reader-map/tasks.md
+ M plugins/openspec/hooks/guard.test.mjs
+ M plugins/openspec/hooks/test-suite.test.mjs
+ M scripts/test-map.json
+?? openspec/changes/ship-change-skill-reader-map/proof/green-phase2.txt
+?? openspec/changes/ship-change-skill-reader-map/proof/mutations-phase2.txt
+?? openspec/changes/ship-change-skill-reader-map/proof/red-phase2-map.txt
+?? openspec/changes/ship-change-skill-reader-map/proof/scope.txt

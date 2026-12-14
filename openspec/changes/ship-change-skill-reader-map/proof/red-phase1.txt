@@ -1,0 +1,16 @@
+Named runs of single test files, beside another session's gate by the coordinator's grant: the plan's "no other run" line is overridden for them.
+
+## 1.3 red
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^\(ship-change-skill-reader-map\|specs-strict-map-every-spec\)\ AC- plugins/openspec/hooks/test-map-documents.test.mjs
+# HEAD fbf17316a2a7e26cec6dc707831906969963d744 (uncommitted edits in the tree)
+# load 1.60; other suite runs on the machine at start: 3
+✔ specs-strict-map-every-spec AC-4 the ship-change skill key lists guard.test.mjs and every suite test that reads the skill, but the excluded ones (118.406733ms)
+✖ ship-change-skill-reader-map AC-1 skillHelpers: an exported helper of a module under plugins or scripts that reads the skill, directly or through another found helper, is found, and an unexported one, a helper of another skill, a test file and a module elsewhere are not (2.321759ms)
+✖ ship-change-skill-reader-map AC-1 skillReaders: a test that calls a found helper, by its name or through a namespace, reads the skill, and one that only imports it, calls a near name, an unexported function or a helper of another skill does not (4.731623ms)
+✖ ship-change-skill-reader-map AC-1 skillHelpers on the tree finds shipSkill of deliver-check-archive-fixtures.mjs (0.405105ms)
+✖ failing tests:
+  ReferenceError: skillHelpers is not defined
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+suite: 1 files, 5 tests, 2 pass, 3 fail, 0.3s, concurrency 3
+# exit 1
+
