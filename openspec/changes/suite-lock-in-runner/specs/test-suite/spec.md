@@ -58,8 +58,8 @@ the branch is `train/<n>`, and otherwise the folder name of the checkout it runs
 - **THEN** the run prints one line `devkit-test: the test-slot ledger cannot be used: <why>` on stderr, starts no test file and exits 1
 
 ### Requirement: A runner does not wait for its own caller
-A runner whose ancestor process holds a whole-suite or gate slot the machine records SHALL run under
-that slot and take none of its own, whether that ancestor is a call of the run's test command of any
+Save for a whole run under only gates, a runner whose ancestor process holds a whole-suite or gate
+slot the machine records SHALL run under that slot and take none of its own, whether that ancestor is a call of the run's test command of any
 version, another runner, or any process that recorded the slot; an ancestor's whole-suite slot SHALL
 win over an ancestor's gate slot. With an unreadable process tree no caller SHALL be known; a process
 that is not an ancestor SHALL be no caller.
