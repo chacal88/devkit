@@ -3585,7 +3585,7 @@ test('suite-lock-in-runner AC-1 S-8 a run that starts no test file, or runs wher
   holder(t, state);
   const before = readFileSync(ledgerIn(state), 'utf8');
   const nothing = tree(eFiles());
-  commitOnBranch(nothing, { 'CHANGELOG.md': '# Changelog\n\nmore\n' });
+  commitOnBranch(nothing, { 'docs/guide.md': '# guide\n' });
   for (const { what, root, args, code, selected, started } of [
     { what: 'no file selected', root: nothing, args: ['--own-files'], code: 0, selected: ['selected no test file: 1 own files, none maps to a test'], started: [] },
     { what: 'an unknown option', root: nothing, args: ['--no-such-option'], code: 2, selected: [], started: [] },
