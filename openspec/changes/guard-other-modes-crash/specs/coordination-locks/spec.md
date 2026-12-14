@@ -33,7 +33,7 @@ and `DEVKIT_BYPASS=1` SHALL still let it run.
 ### Requirement: A failure of the ask hook lets the question through
 The hook on `AskUserQuestion` SHALL let the question through (exit 0) on any error of its own,
 including a payload that is not an object or whose `cwd` is not a path; it blocks only by its own
-refusal of a roadmap tick's or item's question.
+refusal of an item's question.
 
 #### Scenario: A payload that makes the hook fail
 - **WHEN** the payload is the JSON `null`, or `{"cwd":5}`, in the folder of an opted-in project

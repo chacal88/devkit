@@ -23,7 +23,7 @@ redirection and `tee` targets are read as before.
 - **THEN** the destination is `b#c` or `a\&b`
 
 #### Scenario: A sign inside a substitution or an expansion
-- **WHEN** the command is `cp $(ls | head -1) src/a.ts`, `cp $(a 2>&1 & b) src/a.ts`, ``cp `ls | head -1` src/a.ts``, `cp <(ls | head -1) src/a.ts`, `cp >(cat | wc) src/a.ts`, `cp $(cat <(ls | head)) src/a.ts`, `mv $((1|2)) src/a.ts` or `cp ${x:-a|b} src/a.ts`
+- **WHEN** the command is `cp $(ls | head -1) src/a.ts`, `cp $(a 2>&1 & b) src/a.ts`, ``cp `ls | head -1` src/a.ts``, `cp <(ls | head -1) src/a.ts`, `cp >(cat | wc) src/a.ts`, `cp $(cat <(ls | head)) src/a.ts`, `mv $((1|2)) src/a.ts`, `cp ${x:-a|b} src/a.ts` or ``cp `a # b` src/a.ts``
 - **THEN** the destination is `src/a.ts`
 - **AND** for `cp $(ls | head -1) /x/body.md | cat` the destination is `/x/body.md`: a `|` after the group still ends the words
 
