@@ -414,3 +414,17 @@ a reply in the person's language that gives the checker's reason, and the slice'
 #### Scenario: A slice begun under the previous script
 - **WHEN** the slice `billing` records no flow version, its `business.md` has no stage header, and `project-loop.mjs archive billing` runs
 - **THEN** it exits 2 with the result `archive-refused` and a reply that says the slice began under the previous script, `openspec/changes/billing/` stays, and nothing is added under `openspec/changes/archive/`
+
+### Requirement: The slice's pull-request hand-offs name the project loop's end as the only ready
+The project loop's brief for its steps `open-pr` and `push` SHALL say that the slice is not ready when the
+agent returns and that only an action of kind `end` from `project-loop.mjs next` says where the slice
+stands, naming its ends (`waiting-for-owner` in `pr` mode, `waiting-on-github`, `delivered`), before the
+attribution request that ends the brief. No other hand-off of the project loop SHALL hold it.
+
+#### Scenario: Opening or updating the slice's pull request
+- **WHEN** `project-loop.mjs next` hands `open-pr` or `push` to the commit agent
+- **THEN** the brief holds the sentence once, before the attribution request
+
+#### Scenario: Other hand-offs
+- **WHEN** it hands a `commit` step or the ADR review
+- **THEN** the brief does not hold the sentence
