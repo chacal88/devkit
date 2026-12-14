@@ -22,6 +22,7 @@ import {
   project, addChange, headOf, launchTrain, boardedOf, RELEASE_BASE, bumpFiles,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync, realGit } from '../../../scripts/git-fake.mjs';
+import { fitTitle } from './title-fixtures.mjs';
 
 fakeGitFile();
 
@@ -1422,7 +1423,7 @@ test('session-titles T13 AC-2 next: a boarded change\'s title is 🚂, its machi
   p.sim.setPr(number, { mergeStateStatus: 'BEHIND' });
   const action = changeLoopModule.nextAction(p.t.main, 'feat', { env: p.env, lang: 'en' });
   assert.deepEqual([action.end?.state, action.end?.why], ['waiting-for-owner', 'waiting-train']);
-  assert.equal(action.sessionTitle, `🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`);
+  assert.equal(action.sessionTitle, fitTitle(`🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`));
 });
 
 test('session-titles T30 AC-2 next: a change on an open train, or waiting for one, is 🚂 with its own pull request number', (t) => {
@@ -1440,7 +1441,7 @@ test('session-titles T30 AC-2 next: a change on an open train, or waiting for on
     const action = changeLoopModule.nextAction(p.t.main, 'feat', { env: p.env, lang: 'en' });
     assert.deepEqual([action.end?.state, action.params?.what, action.params?.number], ['waiting-on-github', 'train', undefined], name);
     assert.notEqual(train.number, number, name);
-    assert.equal(action.sessionTitle, `🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`, name);
+    assert.equal(action.sessionTitle, fitTitle(`🚂 ${changeLoopModule.thisMachine()} · delivery #${number} · feat`), name);
   }
 });
 

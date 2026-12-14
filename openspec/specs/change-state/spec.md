@@ -120,27 +120,6 @@ owner gives `waiting-for-owner` with that gate; a live claim gives `running` at 
 - **WHEN** the run file holds a stage of `a` in flight, or a wait on GitHub of `b`
 - **THEN** `a` is `running` at that stage and `b` is `waiting-on-github`
 
-### Requirement: A ready roadmap change with no claim is running with the reason ready
-In a roadmap run, an open roadmap change with no claim, no wait and no line, and a start not yet
-open, SHALL give `running` with the reason `ready`, "ready, waiting for someone to continue", and
-only its stage icon in the title.
-
-#### Scenario: Waiting for the next tick
-- **WHEN** in a run whose file records its task, roadmap change `a` is open at its design with no claim, no wait and no line
-- **THEN** `a` is `running`, its reason is `ready` with "ready, waiting for someone to continue", and its title is `📝 a`
-
-#### Scenario: A start waiting for a place
-- **WHEN** the run file records change `x`, which has no folder yet, as a start handed
-- **THEN** `x` is `running` with the reason `ready`, its stage is the opening of the change, and its title is `❓ x`
-
-#### Scenario: No roadmap run file
-- **WHEN** the project has no run file and the loop hands `a`'s proposal to its agent
-- **THEN** `a` is plain `running`, with no reason
-
-#### Scenario: A change outside the roadmap
-- **WHEN** in a run whose file records its task, open change `z` is not a line of the roadmap
-- **THEN** `z`'s state is the loop's, with no `ready` reason
-
 ### Requirement: A GitHub that does not answer reads as a wait on GitHub
 When the change's stage needs GitHub and GitHub does not answer, the state SHALL be
 `waiting-on-github` with the reason `silent`, "GitHub did not answer"; a change whose stage does not
@@ -322,8 +301,8 @@ the command with exit 3.
 Each entry of the state command SHALL carry `since`: the ISO UTC time of the roadmap run file's record
 that decided its state (a stage or a wait in flight, a declared end, a line for the owner, a hold for a
 place, the load or a dependency), or `null` when no such record decided it or the record holds no
-readable time. A hold for a place, the load or a dependency SHALL keep its start time while the same
-hold is recorded again. The time SHALL never come from the clock, file times, git or GitHub.
+readable time. A hold for a place, the load or a dependency SHALL keep its start time only through
+its claim's mark. The time SHALL never come from the clock, file times, git or GitHub.
 
 #### Scenario: A stage in flight
 - **WHEN** the run file holds a stage of `a` in flight recorded at `2026-12-06T09:48:00.000Z`
@@ -334,11 +313,11 @@ hold is recorded again. The time SHALL never come from the clock, file times, gi
 - **THEN** `b` is `waiting-on-github` and its `since` is `2026-12-06T08:00:00.000Z`
 
 #### Scenario: A line for the owner
-- **WHEN** in a run whose file records its task, the run file holds a line for `a`'s plan approval written at `2026-12-06T05:00:00.000Z`
+- **WHEN** in a run whose file records item sessions and no end, the run file holds a line for `a`'s plan approval written at `2026-12-06T05:00:00.000Z`
 - **THEN** `a` is `waiting-for-owner` and its `since` is `2026-12-06T05:00:00.000Z`
 
 #### Scenario: A held change
-- **WHEN** in a run whose file records its task, the run file holds a hold of `c` for a place, the load or a dependency recorded at `2026-12-06T10:00:00.000Z`
+- **WHEN** in a run whose file records item sessions and no end, the run file holds a hold of `c` for a place, the load or a dependency recorded at `2026-12-06T10:00:00.000Z`
 - **THEN** `c` is `running` with that hold's reason and its `since` is the hold's time
 
 #### Scenario: A declared end
@@ -362,7 +341,7 @@ hold is recorded again. The time SHALL never come from the clock, file times, gi
 - **THEN** the row's state entry carries the same `since` as the state command's entry for that change, and the action's `state` carries `since` `null`
 
 #### Scenario: The same hold recorded again
-- **WHEN** in a conducted run a hold of `c` for a place, the load or a dependency is recorded at `2026-12-06T10:00:00.000Z`, a tick or `c`'s own item turn claims `c`, and the drive records the same hold again at `2026-12-06T10:05:00.000Z` with no work handed to `c`'s session in between
+- **WHEN** in a conducted run a hold of `c` for a place, the load or a dependency is recorded at `2026-12-06T10:00:00.000Z`, `c`'s own item turn claims `c`, and the drive records the same hold again at `2026-12-06T10:05:00.000Z` with no work handed to `c`'s session in between
 - **THEN** `c`'s `since` is `2026-12-06T10:00:00.000Z`, and the hold's own record time is `2026-12-06T10:05:00.000Z`, so a wake-up of `c`'s session is given exactly as it was before the hold kept its first time
 
 #### Scenario: Another hold, or work in between
@@ -370,7 +349,7 @@ hold is recorded again. The time SHALL never come from the clock, file times, gi
 - **THEN** `c`'s `since` is the second record's time
 
 #### Scenario: The change's opening is work handed
-- **WHEN** a hold of `c` for the load is recorded, a tick claims `c`, the drive gives the session `c`'s opening, and a later call of the same drive records the hold for the load again
+- **WHEN** a hold of `c` for the load is recorded, `c`'s item turn claims `c`, the drive gives the session `c`'s opening, and a later call of the same drive records the hold for the load again
 - **THEN** `c`'s `since` is the second record's time, and the same pair of records with no opening between them gives the first record's time
 
 #### Scenario: A hold that does not say when it began
@@ -388,7 +367,7 @@ the declaration writes or prints SHALL change.
 - **THEN** each record holds a time between the start and the end of its command, each command prints what it printed before, and `state --change a` gives `since` equal to `a`'s record's time
 
 #### Scenario: The loop declares an end
-- **WHEN** a tick's drive ends `x` blocked because the change loop cannot open its id, or because only the base holds its folder
+- **WHEN** an item's drive ends `x` blocked because the change loop cannot open its id, or because only the base holds its folder
 - **THEN** the declared record's time is the time the same write gives the hold and the line for the owner
 
 ### Requirement: The time changes no text output
@@ -563,3 +542,46 @@ The machine SHALL be the name the change's `.openspec.yaml` records in `x-devkit
 #### Scenario: An archived change
 - **WHEN** `next` runs on an archived change
 - **THEN** its `state.title` is `📦 <id>`
+
+### Requirement: A ready roadmap change of a run of item sessions is running with the reason ready
+In a conducted roadmap run, a run of item sessions, an open roadmap change with no claim, no wait and no line, and a start not yet
+open, SHALL give `running` with the reason `ready`, "ready, waiting for someone to continue", and
+only its stage icon in the title.
+
+#### Scenario: Waiting for its session
+- **WHEN** in a run whose file records item sessions, roadmap change `a` is open at its design with no claim, no wait and no line
+- **THEN** `a` is `running`, its reason is `ready` with "ready, waiting for someone to continue", and its title is `📝 a`
+
+#### Scenario: A start waiting for a place
+- **WHEN** the run file records change `x`, which has no folder yet, as a start handed
+- **THEN** `x` is `running` with the reason `ready`, its stage is the opening of the change, and its title is `❓ x`
+
+#### Scenario: No roadmap run file
+- **WHEN** the project has no run file and the loop hands `a`'s proposal to its agent
+- **THEN** `a` is plain `running`, with no reason
+
+#### Scenario: A change outside the roadmap
+- **WHEN** in a run whose file records item sessions, open change `z` is not a line of the roadmap
+- **THEN** `z`'s state is the loop's, with no `ready` reason
+
+#### Scenario: A run file that records only a task
+- **WHEN** the only run file records a scheduled task an earlier version installed and no item, and roadmap change `a` is open at its design with no claim, no wait and no line
+- **THEN** `a`'s state is the loop's, with no `ready` reason
+
+### Requirement: A hold keeps its start time only through its claim's mark
+A hold for a place, the load or a dependency SHALL keep its start time only when the drive that records
+it again holds a claim taken from that hold, of the same reason and dependency, with no work handed to
+the session in between. A hold recorded with no such claim (none, one the sweep or `helper-release`
+dropped, or a session's own stale claim taken again) SHALL start a new time.
+
+#### Scenario: A session's own stale claim taken again
+- **WHEN** `c`'s item turn runs in the session whose own claim of `c`, marked from a hold, is stale, and the run file holds no hold of `c`
+- **THEN** the claim the turn records carries no mark, and the hold its drive records next starts a new time
+
+#### Scenario: A claim given back before the hold is recorded again
+- **WHEN** a hold of `c` for the load is recorded, `c`'s item turn claims `c`, `helper-release` gives the claim back, and the next item turn's drive records the hold for the load again
+- **THEN** `c`'s `since` is the time of that last record
+
+#### Scenario: A hold recorded with no claim
+- **WHEN** the run file holds a hold of `c` for the load that began earlier, no claim of `c`, and a drive's end records the same hold again
+- **THEN** the hold records no start time of its own, and `c`'s `since` is the time of that record

@@ -1047,6 +1047,18 @@ its `release.md`.
 - **WHEN** the `git diff` that lists the changed files or reads their added lines exits non-zero, as it does with a `diff.orderFile` that names a missing file
 - **THEN** the release state is an error naming git's failure, not an empty list of citations: the delivery checker answers `blocked` with it, and the step and the join refuse the change
 
+#### Scenario: A changed file the scan cannot read
+- **WHEN** the branch adds the line `Amends ADR [other].` to `docs/spec.md`, whose text at the head is over the 64 MiB read buffer of `git show`
+- **THEN** the release state is an error that reads `cannot read the ADR citations: git show cannot read docs/spec.md at the head`: the delivery checker answers `blocked` with it, and `--assign` and the train's join exit 2 with it, commit nothing and leave the worktree as it was
+
+#### Scenario: A binary file over the read buffer
+- **WHEN** the branch changes `docs/data.md`, whose text at the head holds a NUL byte and is over the 64 MiB read buffer
+- **THEN** the release state is the same error, naming `docs/data.md`, and the delivery is blocked in the same way
+
+#### Scenario: Paths the scan skips
+- **WHEN** the branch deletes `docs/old.md`, moves `docs/a.md` to `docs/b.md`, changes the gitlink `vendor/lib`, or changes `docs/c.md` to a text under the buffer that holds a NUL byte
+- **THEN** none of these paths makes the release state an error, and none is read for citations but `docs/b.md`, whose lines are added
+
 ### Requirement: The file form of a citation is rewritten only where it names an ADR folder's file
 The citation form `<slug>.md` SHALL be rewritten to `<NNNN>-<slug>.md`, and masked back, only where
 it names a file of an ADR folder: its folder part ends in `adr/` or `decisions/`, or it has no folder
@@ -1146,7 +1158,7 @@ across `docs/adr/` and `docs/decisions/`, and an unnumbered record that no activ
 When the delivery checker cannot compare the lines the branch changed in an own file that a merge of
 the base brings, it SHALL count that file as touched, and the reason SHALL name the merge commit and
 that file. It cannot compare a moved, binary or deleted file, a file the merge resolved by hand, or
-any file when a git read of the comparison fails.
+any file when a git read of the comparison fails. Its diffs SHALL be read whatever git's diff settings say.
 
 #### Scenario: A binary own file
 - **WHEN** the branch changed the binary file `assets/a.png` and a merge of `origin/<base>` after R brings another change to it
@@ -1167,6 +1179,18 @@ any file when a git read of the comparison fails.
 #### Scenario: Locally and in CI
 - **WHEN** `deliver-check.mjs <id>` and `deliver-check.mjs --ci` judge the same merge of `origin/<base>` after R
 - **THEN** both give the same verdict and the same reason
+
+#### Scenario: Git's diff settings
+- **WHEN** the repository sets `diff.external`, a textconv driver for `src/a.ts` or `color.diff=always`, and a merge of `origin/<base>` after R changes the lines the branch changed in `src/a.ts` (the branch deleted a line the base rewrote, merged by a `merge=union` attribute)
+- **THEN** `src/a.ts` counts as touched, as it does with no setting
+
+#### Scenario: Inter-hunk context
+- **WHEN** the repository sets `diff.interHunkContext` to 10, the branch changed the first and the last line of a twelve-line `src/a.ts`, and a merge of `origin/<base>` after R changes only its sixth line
+- **THEN** `src/a.ts` does not count as touched, as with no setting
+
+#### Scenario: A git diff of the comparison that fails
+- **WHEN** the repository sets `diff.orderFile` to a file that does not exist, and a merge of `origin/<base>` after R changes other lines of an own file
+- **THEN** that file counts as touched
 
 ### Requirement: The roadmap tick goes to the roadmap file that lists the change
 After the archive, the delivery checker SHALL look for the change's line in `openspec/roadmap.md` and in
@@ -1721,7 +1745,7 @@ A citation that wraps after the word `ADR` SHALL be read as the one-line form: t
 or tabs, one line break, spaces or tabs and at most one prefix `//`, `#`, `*` or `>`, then the
 bracketed slug. A blank line between the two parts is no citation, nor is `ADR` after a letter or
 digit. The number SHALL replace the slug, keeping the break, indentation and prefix. A citation
-of another change's ADR SHALL count only when the branch adds both of its lines.
+of another change's ADR SHALL count when the branch adds at least one of its lines.
 
 #### Scenario: A wrapped citation in a document
 - **WHEN** the base's highest ADR is `0026` and `docs/x.md`, holding no other citation of `feat`, ends a line with `(see ADR` and starts the next with `[feat]).`
@@ -1745,7 +1769,7 @@ of another change's ADR SHALL count only when the branch adds both of its lines.
 
 #### Scenario: A wrapped citation of which the branch adds one line
 - **WHEN** the base's `docs/y.md` ends a line with `Amends ADR` and holds `TBD.` on the next, and the branch changes `TBD.` to `[other].`
-- **THEN** the step does not refuse the change for `other` while `other` has not landed, and leaves that citation as written once it has; the same edit citing the change's own `feat` is numbered, because the rewrite reads whole files
+- **THEN** the step refuses the change naming `other` while `other` has not landed, and numbers that citation once it has; the same edit citing the change's own `feat` is numbered
 
 #### Scenario: A wrapped citation still standing
 - **WHEN** a head holds `docs/adr/0027-feat.md` with the release written and `docs/z.md` still holds a wrapped citation of `feat`
@@ -1755,8 +1779,20 @@ of another change's ADR SHALL count only when the branch adds both of its lines.
 - **WHEN** the step numbered a wrapped citation of `feat` in `docs/x.md` and in the change's own `design.md`, and the base then numbered another record `0027`
 - **THEN** the step's commit stales neither the evidence nor the plan approval, the train's line rule accepts it, and the next run gives both back and writes `0028`, the break kept
 
+#### Scenario: A wrapped citation of which the branch adds only the word's line
+- **WHEN** the base's `docs/y.md` holds `Keep.` on a line and `[other].` on the next, the branch changes `Keep.` to `Amends ADR`, and the base has no `docs/adr/<NNNN>-other.md`
+- **THEN** the step refuses naming `other`, and nothing changes
+
+#### Scenario: A wrapped citation the base holds whole
+- **WHEN** the base's `docs/y.md` holds a line ending with `Amends ADR` and the next starting with `[other].`, the branch adds a line just before the first and a line just after the second, and the base has no `docs/adr/<NNNN>-other.md`
+- **THEN** the step does not refuse the change for `other`, and `docs/y.md` does not change
+
+#### Scenario: Inter-hunk context set
+- **WHEN** the repository sets `diff.interHunkContext` to 5, and the branch adds a line ending with `see ADR` to `docs/y.md` and, four unchanged lines further down, a line starting with `[other]`
+- **THEN** the two lines are no citation: the step does not refuse the change for `other`, and `docs/y.md` does not change
+
 ### Requirement: A change with a release note assigns its release when only the base holds the reviews workflow
-In `merge` mode with no train, for a change with a release note whose one missing setup fact is the reviews workflow, which the local `origin/<default branch>` holds, the checker SHALL let the change pass the merge setup row when its pull request is open without a conflict and no release row blocks its release, and SHALL answer `assign-release` at the place of row N5 once the pull request is at the local head with the change folder committed; no step that waits for checks or merges comes first.
+In `merge` mode with no train, for a change with a release note whose one missing setup fact is the reviews workflow, which the local `origin/<default branch>` holds, the checker SHALL let the change pass the merge setup row when its pull request is open, item 5 not blocked and no release row blocks its release, and SHALL answer `assign-release` at the place of row N5 once the pull request is at the local head with the change folder committed; no step that waits for checks or merges comes first.
 
 #### Scenario: The noted change's pull request
 - **WHEN** a change with a release note, in `merge` mode with no train, has auto-merge, its merge method and the required `devkit-reviews` rule allowed, `.github/workflows/devkit-reviews.yml` absent at the branch's head and present on the local `origin/main`, its tasks done, its evidence and reviews current, its pull request #12 open at the local head, nothing uncommitted, no conflict and a release not yet assigned
@@ -1789,6 +1825,10 @@ In `merge` mode with no train, for a change with a release note whose one missin
 #### Scenario: A change with no release note
 - **WHEN** the change of the first scenario has no release note, or its project names no `devkit.release_tag`
 - **THEN** the next step is `update-branch` with `number` 12, as before, also with a file uncommitted outside `openspec/`
+
+#### Scenario: A pull request head not in local history
+- **WHEN** the change of the first scenario has an open pull request whose head is not in local history, so item 5 is blocked
+- **THEN** the next step is `stop-merge-setup`, with `missing` unchanged and the reason ending `the branch must merge origin/main, which holds .github/workflows/devkit-reviews.yml`, never `assign-release`
 
 ### Requirement: A change's held release keeps the merge setup stop
 When a change with a release note in `merge` mode with no train has the reviews workflow as its one missing setup fact, held by the local `origin/<default branch>`, and an open pull request, but a release row blocks its release, the next step SHALL stay `stop-merge-setup`, with `missing` unchanged and the reason ending `the branch must merge origin/<base>, which holds .github/workflows/devkit-reviews.yml`.
@@ -1958,15 +1998,16 @@ missing. A head that shares no commit with it is refused too, with no change nam
 ### Requirement: A delivery hand-off names the loop's end as the only ready
 The change loop's brief for the steps `open-pr` and `push` SHALL say the change is not ready when the
 agent returns and that only an action of kind `end` from `next` says where it stands. No other hand-off
-to the commit agent gains the sentence.
+to the commit agent gains the sentence; the `two-prs` hand-offs carry their own sentence, which names
+the ends of that model.
 
 #### Scenario: Opening or updating the pull request
 - **WHEN** `next` hands the step `open-pr` or `push` to the commit agent
 - **THEN** the brief says so before the attribution request that ends it
 
 #### Scenario: Other commits
-- **WHEN** `next` hands the step `commit` or `open-archive-pr`
-- **THEN** the brief does not hold the sentence
+- **WHEN** `next` hands the step `commit`, `open-archive-pr` or `open-test-archive-pr`
+- **THEN** the brief holds neither the sentence nor the `two-prs` one
 
 ### Requirement: The pull request body is asked to carry the criterion ids
 The dispatch sentence of the `ship-change` row for `open-pr` and `push` SHALL ask for each `AC-<n>` id
@@ -1979,3 +2020,68 @@ of the change's acceptance criteria in the body of a pull request it opens, and 
 #### Scenario: Pushing to an open pull request
 - **WHEN** the commit agent pushes on that sentence and the pull request is open
 - **THEN** it does not edit the body
+
+### Requirement: A change whose release note the base already holds is asked for no release
+When the merge base of the branch's head and `origin/<base>` holds `openspec/changes/<id>/release.md`,
+the delivery checker SHALL treat the change as one with no release rule: no row that reads the release
+state SHALL ask it to assign a release, to write a release note, or stop it for its release. Any other
+change SHALL be judged as before.
+
+#### Scenario: A further pull request of a delivered change
+- **WHEN** the base holds the change's note at the branch's merge base, and a further pull request of the change (a tick, the retro) has every item met
+- **THEN** the next step is `enable-auto-merge` in `merge` mode, `ready` in `pr` mode, or `ready-base` in a `two-prs` project, never `assign-release`
+
+#### Scenario: Behind or in conflict
+- **WHEN** that pull request is behind the base, or GitHub reports it in conflict with the base
+- **THEN** the next step is `update-branch`, or the item-5 stop with `conflict` true, as for a change with no note
+
+#### Scenario: No release lines asked
+- **WHEN** that branch changes a pack file with no bump of its own, edits a release line, or cites an ADR the base does not hold
+- **THEN** no release row stops it
+
+#### Scenario: The note on the tip only
+- **WHEN** `origin/<base>` holds the note at its tip and not at the branch's merge base, as after a squash merge the branch has not merged
+- **THEN** the change is judged as a noted change, as before
+
+#### Scenario: No base to read
+- **WHEN** `origin/<base>` is missing
+- **THEN** the release is judged as before: the checker blocks naming the fetch
+
+#### Scenario: The loop and the guard agree
+- **WHEN** the loop and the guard's merge rule judge the same branch
+- **THEN** the loop treats the change as having no release rule exactly when the guard passes the change as delivered
+
+### Requirement: The two-pull-request hand-offs name the loop's end as the only ready
+The change loop's brief for the `two-prs` steps `open-prs`, `open-test-pr`, `push-support` and
+`move-test-pr` SHALL say that the change is not ready when the agent returns and that only an action of
+kind `end` from `change-loop.mjs next` says where it stands, naming `ready-test-branch` and `ready-base`,
+before the attribution request that ends it.
+
+#### Scenario: Each of the four steps
+- **WHEN** `next` hands one of the four steps to the commit agent
+- **THEN** its brief holds that sentence once, before the attribution request, and not the one-pull-request sentence
+
+### Requirement: The two-pull-request rows ask for the criterion ids where they open a pull request
+The `ship-change` rows of `open-prs`, `open-test-pr` and `move-test-pr` SHALL ask for each `AC-<n>` id of
+the change's acceptance criteria in the body of the pull request they open. The `push-support` row SHALL
+ask for a push only.
+
+#### Scenario: A pull request opened from a row
+- **WHEN** the commit agent opens a pull request on one of the three rows
+- **THEN** its body carries each `AC-<n>` id of the change
+
+#### Scenario: The support branch is pushed
+- **WHEN** the commit agent runs the `push-support` row
+- **THEN** it pushes the branch and opens or edits no pull request
+
+### Requirement: The commit agent reads the criteria from the file the change's script keeps them in
+The commit agent SHALL take the acceptance criteria that the body of a change's pull request lists from
+`requirements.md` when the change's script is `devkit-lite`, and from `proposal.md` when it is `devkit`.
+
+#### Scenario: A short-script change
+- **WHEN** a `devkit-lite` change's `requirements.md` lists criteria that its `proposal.md` does not
+- **THEN** the body carries each id of `requirements.md`
+
+#### Scenario: A full-script change
+- **WHEN** a `devkit` change's `proposal.md` lists criteria that its `requirements.md` does not
+- **THEN** the body carries each id of `proposal.md`

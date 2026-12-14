@@ -71,6 +71,8 @@ description: <What it does>. Use when <concrete triggers, including phrases a us
 - A change that narrows or anchors a detection pattern lists the lines it stops reporting as well as the ones it newly reports, from a run over every tracked file on main at a named commit.
 - Path and host examples in a change's own files use `<name>` and `<host>` placeholders, never a literal sample, because the home-path check reads the change folder.
 - A plan that adds a guard predicate reading a command lists the ways around the rule (chained segments, flags such as `-a`, pathspecs, quoting) and covers each with a test or names it as a declared limit.
+- A hook that reads `git diff` output as data passes `--no-ext-diff --no-textconv`, turns colour off and treats a failing `git` as an error, never as an empty result.
+- A plan of a check that blocks does not list a way to pass it unread as an accepted limit: it closes that way, or asks the owner or their delegate by name before the plan approval.
 - When the mutated line of a scratch edit exists in more than one function, the mutation row names the function and the test that must go red.
 - A plan's list of scratch mutations is a floor, not an exact set; the implementer may add one per guard it finds, and the evidence row lists the mutations actually run.
 - A mutation row of a plan names the literal replacement text of the scratch edit, and states its expected result only in what the extracted proof lines carry (test names and the `suite:` line), never the case inside an assertion.

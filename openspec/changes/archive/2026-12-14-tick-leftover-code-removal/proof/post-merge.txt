@@ -1,0 +1,4 @@
+change-loop-declared-ends: suite: 1 files, 65 tests, 65 pass, 0 fail, 72.4s, concurrency 3
+specs-strict: suite: 1 files, 8 tests, 8 pass, 0 fail, 5.2s, concurrency 3
+test-map-skills: suite: 1 files, 6 tests, 6 pass, 0 fail, 0.4s, concurrency 3
+train-head-gate: suite: 1 files, 82 tests, 82 pass, 0 fail, 2.9s, concurrency 3

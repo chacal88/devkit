@@ -586,3 +586,94 @@ test('train-citation-scan-added-lines AC-6 row N4: an error state of the citatio
     assert.equal(n.reason, error, JSON.stringify(opts));
   }
 });
+
+// ---- citation-scan-oversized-file: a changed file the scan cannot read, and the diffs of contentTouched under git's diff settings
+
+// One byte over the read buffer of `repoReader` in deliver-check.mjs, so `git show` cannot read a file that holds this many.
+const OVER_BUFFER = 64 * 1024 * 1024 + 1;
+
+// Invariant: a changed head file the scan cannot read blocks the delivery with a message naming it; layer: collectState and nextStep;
+// suite: this file. Real git: the fake applies no `maxBuffer`.
+test('citation-scan-oversized-file AC-1 row N4: a changed head file over the read buffer blocks the delivery naming it', (t) => {
+  realGit(t);
+  const error = 'cannot read the ADR citations: git show cannot read docs/spec.md at the head';
+  const repo = noteShip({ files: { ...releaseLayout(), 'docs/spec.md': 'Keep.\n' } });
+  put(repo.root, { 'docs/spec.md': `Keep.\nAmends ADR [other].\n${'x'.repeat(OVER_BUFFER)}` });
+  commitAll(repo.root, 'a file over the read buffer');
+  tickAll(repo);
+  const { state } = collectState(repo.root, 'feat', { env: repo.env }).release;
+  assert.deepEqual([state.kind, state.why, state.error], ['error', 'release', error]);
+  const n = relNext(repo);
+  assert.deepEqual([n.step, n.reason], ['blocked', error]);
+});
+
+// A repository whose main holds `files`, with `branch` committed on feat, then `main` committed on main and merged clean into feat.
+function mergedRepo({ files, branch, main }) {
+  const root = gitRepo({ files });
+  git(root, 'switch', '-q', '-c', 'feat');
+  put(root, branch);
+  commitAll(root, 'branch change');
+  git(root, 'switch', '-q', 'main');
+  put(root, main);
+  commitAll(root, 'main change');
+  git(root, 'switch', '-q', 'feat');
+  git(root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  return { root, merged: head(root) };
+}
+
+// Invariant: a user's diff setting never hides a line the merge changed where the branch deleted one; layer: contentTouched; suite: this
+// file. The union driver merges the deletion and the rewrite without a conflict. Real git: the fake reads no diff setting.
+test('citation-scan-oversized-file AC-5 contentTouched: a merge that changes the branch\'s lines is touched whatever diff.external, a textconv driver or color.diff say', (t) => {
+  realGit(t);
+  const { root, merged } = mergedRepo({
+    files: { '.gitattributes': 'src/a.ts merge=union diff=empty\n', 'src/a.ts': ownLines() },
+    branch: { 'src/a.ts': ownLines().replace('line 5\n', '') },
+    main: { 'src/a.ts': ownLines().replace('line 5\n', 'main 5\n') },
+  });
+  assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), true, 'no setting');
+  for (const [key, value] of [['diff.external', 'true'], ['diff.empty.textconv', 'true'], ['color.diff', 'always']]) {
+    git(root, 'config', key, value);
+    assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), true, key);
+    git(root, 'config', '--unset', key);
+  }
+});
+
+// Invariant: a comparison git cannot make counts the file as touched; layer: contentTouched; suite: this file. Real git: the fake reads
+// no diff setting.
+test('citation-scan-oversized-file AC-5 contentTouched: a git diff of the comparison that fails answers touched', (t) => {
+  realGit(t);
+  const { root, merged } = ownFilesRepo({ onMain: ownBrings({ 'src/a.ts': ownLines('line 1', 'main 12') }) });
+  git(root, 'config', 'diff.orderFile', join(root, 'no-order-file'));
+  assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), true);
+});
+
+// Invariant: a user's inter-hunk context never joins the branch's two hunks over a line only the base changed; layer: contentTouched;
+// suite: this file. Real git: the fake reads no diff setting.
+test('citation-scan-oversized-file AC-5 contentTouched: with diff.interHunkContext set, a merge between two of the branch\'s hunks is not touched', (t) => {
+  realGit(t);
+  const { root, merged } = mergedRepo({
+    files: { 'src/a.ts': ownLines() },
+    branch: { 'src/a.ts': ownLines('branch 1', 'branch 12') },
+    main: { 'src/a.ts': ownLines().replace('line 6\n', 'main 6\n') },
+  });
+  git(root, 'config', 'diff.interHunkContext', '10');
+  assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), false);
+});
+
+// Invariant: a context width set in the environment never widens the branch's lines over a line only the base changed; layer:
+// contentTouched; suite: this file. Real git: the fake refuses the variable.
+test('citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch\'s hunks is not touched', (t) => {
+  realGit(t);
+  const { root, merged } = mergedRepo({
+    files: { 'src/a.ts': ownLines() },
+    branch: { 'src/a.ts': ownLines('branch 1', 'branch 12') },
+    main: { 'src/a.ts': ownLines().replace('line 6\n', 'main 6\n') },
+  });
+  const before = process.env.GIT_DIFF_OPTS;
+  t.after(() => {
+    if (before === undefined) delete process.env.GIT_DIFF_OPTS;
+    else process.env.GIT_DIFF_OPTS = before;
+  });
+  process.env.GIT_DIFF_OPTS = '-u10';
+  assert.equal(DC.contentTouched(root, merged, 'src/a.ts'), false);
+});

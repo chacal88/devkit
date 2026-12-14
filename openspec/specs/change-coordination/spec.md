@@ -687,18 +687,19 @@ owner's notes; an answer recorded as approval SHALL let the walk go on.
 - **THEN** the next stage is offered as for any passed stage
 
 ### Requirement: Approved decisions are accepted before the implementation
-When the owner's plan approval is current and `decisions.md` lists an ADR whose status is still
-proposed, and the change is not being archived, the next action SHALL be the session step
-`accept-decisions` carrying the command that sets every listed ADR to accepted; that command SHALL
-refuse, changing nothing, while the approval is not current.
+When the plan approval is current and `decisions.md` lists a proposed ADR that `approval.md` does not note
+as left proposed, and the change is not being archived, the next action SHALL be the session step
+`accept-decisions`, with a delegate's and an owner's form of the command. Only the owner's approval or
+quoted words SHALL set an ADR accepted; a delegation or a standing answer SHALL leave it proposed, noted
+in `approval.md`. A proposed ADR SHALL hold no delivery step.
 
 #### Scenario: The plan was just approved
 - **WHEN** `approval.md` is current for `readiness.md` and `decisions.md` lists two ADRs with status proposed
-- **THEN** the next action is the session step `accept-decisions`, whose command, run, sets both to accepted with the approval's date and the change's id, and the next call offers the implementation
+- **THEN** the next action is the session step `accept-decisions`, whose owner's form, run, sets both to accepted with the approval's date and the change's id, and the next call offers the implementation
 
 #### Scenario: The plan is under revision
 - **WHEN** `decisions.md` lists an ADR with status proposed and `approval.md` is missing or for an earlier `readiness.md`
-- **THEN** no action is `accept-decisions`, and the command, run by hand, exits 3 naming the missing approval and leaves the ADR proposed
+- **THEN** no action is `accept-decisions`, and either form, run by hand, exits 3 naming the missing approval and leaves the ADR proposed
 
 #### Scenario: A record the command cannot set
 - **WHEN** a listed ADR has no status line, or lies outside a folder named `adr`, `adrs` or `decisions`
@@ -715,6 +716,30 @@ refuse, changing nothing, while the approval is not current.
 #### Scenario: The change is being archived
 - **WHEN** the session is on the change's archive branch (`chore/archive-<id>`), `approval.md` is current for `readiness.md` and `decisions.md` lists an ADR with status proposed
 - **THEN** no action is `accept-decisions`, and the loop goes on to the archive steps
+
+#### Scenario: The owner typed the approval
+- **WHEN** the session recorded the current approval from the owner's own message typed in that session, and runs the owner's form
+- **THEN** each proposed ADR says accepted with "Accepted by: the owner" and the approval's date, and `approval.md` gains the line `- Approved by: the owner`
+
+#### Scenario: A coordinator approved the plan
+- **WHEN** the approval was relayed or given by a coordinator, and the session runs the delegate's form
+- **THEN** no ADR changes, `approval.md` gains `- Approved by: a delegate` and one `- Left proposed:` line naming each ADR, the approval stays current, and the next call offers the implementation with no `accept-decisions` step
+
+#### Scenario: A standing answer approved the plan
+- **WHEN** a roadmap run's sweep recorded the approval from the standing answers, and the session runs the delegate's form
+- **THEN** the result is the same as for a coordinator's approval
+
+#### Scenario: A new approval asks again
+- **WHEN** `approval.md` noted ADRs as left proposed and a new approval is recorded in its place
+- **THEN** the next action is `accept-decisions` again for those ADRs
+
+#### Scenario: A call the command refuses
+- **WHEN** the command is run with no `--approved-by`, with another value, with `--words` and `--approved-by delegate`, or with empty words
+- **THEN** it exits 3 and changes no file
+
+#### Scenario: The delivery does not wait for the record
+- **WHEN** an ADR stays proposed after a delegate's approval and the implementation is done
+- **THEN** the delivery's next step is the one it would be with the ADR accepted
 
 ### Requirement: The test settings are read from the devkit block
 The loop and the checker SHALL read `devkit.tests.unit`, `devkit.tests.coverage.command`,
@@ -2091,7 +2116,7 @@ The `devkit` skill SHALL tell a `/devkit change` session and an item's session, 
 - **THEN** it says to carry out a `rename` action with that tool, the action's `to` as `session_id` and its title exactly, once, saying nothing when it fails
 
 #### Scenario: No other session
-- **WHEN** the skill's tick, train, CompozyOS and project parts are read
+- **WHEN** the skill's drive, train, CompozyOS and project parts are read
 - **THEN** none of them names `set_session_title`
 
 ### Requirement: An item's session sets every title printed for it
@@ -2106,12 +2131,37 @@ The skill SHALL tell an item's session to set, as the `## Loop` part says, every
 - **THEN** by the skill's rule the session sets that title again
 
 ### Requirement: Only a change's own sessions set their title
-The skill's rule for a session's own title SHALL name only a `/devkit change` session and an item's session: the run's session, a tick's session, the train's session and a CompozyOS run SHALL NOT set their own title, whatever an action they read carries.
+The skill's rule for a session's own title SHALL name only a `/devkit change` session and an item's session: the run's session, the train's session and a CompozyOS run SHALL NOT set their own title, whatever an action they read carries.
 
 #### Scenario: The sessions the rule names
 - **WHEN** the skill's `## Loop` part is read
-- **THEN** its title rule names a `/devkit change` session and an item's session, and says that the run's session, a tick's session, the train's session and a CompozyOS run never set their own title, whatever an action they read carries
+- **THEN** its title rule names a `/devkit change` session and an item's session, and says that the run's session, the train's session and a CompozyOS run never set their own title, whatever an action they read carries
 
 #### Scenario: The run's session reads a change's action
 - **WHEN** the run's session runs `change-loop.mjs next --change <id>` to record an owner's gate, and the action carries a `sessionTitle`
 - **THEN** by the skill's rule it does not set its own title
+
+### Requirement: The forms of accept-decisions refuse or accept on the owner's words
+`accept-decisions` has a delegate's and an owner's form. Without `--words`, each SHALL refuse, changing
+nothing, while the approval is not current. With `--approved-by owner` and the owner's quoted words it SHALL
+set each listed proposed ADR to accepted, by the owner, with the date and those words, approval current or
+not, change active or archived, ADR numbered or not. Words over 200 characters SHALL be refused, changing
+nothing.
+
+#### Scenario: The owner accepts later with their words
+- **WHEN** an ADR stayed proposed and the owner's own words accept it, after the change's delivery, after its archive, or after the release step numbered the ADR
+- **THEN** the command run with `--approved-by owner --words "<the words>"` sets it accepted with "Accepted by: the owner", the date and the words, with no current approval needed
+
+#### Scenario: The owner's words are too long
+- **WHEN** `accept-decisions <id> --approved-by owner --words <text>` holds more than 200 characters once
+  its whitespace is collapsed
+- **THEN** it exits 3 naming both lengths, and no record and no `approval.md` changes
+
+### Requirement: A session sets its title before it carries out the action
+The `devkit` skill SHALL tell a session that sets its own title to set it before it carries out the
+action that carries the title, so that the session shows the new stage while a long action, such as an
+`agent` action's stage agent, runs.
+
+#### Scenario: The loop part
+- **WHEN** the skill's `## Loop` part is read
+- **THEN** it says that the session's own title is set before the action that carries it is carried out

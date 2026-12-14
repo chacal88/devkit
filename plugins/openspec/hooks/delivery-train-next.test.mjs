@@ -790,12 +790,13 @@ test('delivery-train P9 next: the same session step twice in a row ends blocked,
 
 // ---------------------------------------------------------------- an openspec/-only pull request boards no train in a conducted run (helper-conductor D-25, field fact 13)
 
-// Invariant: in a clone whose run file records a task, a pull request whose every file is under openspec/ takes the path of a project with no train; a pull request with a file outside it,
+// Invariant: in a clone whose run file records item sessions, a pull request whose every file is under openspec/ takes the path of a project with no train; a pull request with a file outside it,
 // and every pull request outside a conducted run, boards as ADR 0022 decision 2 says. Layer: deliver-check.mjs#collectState. Suite: delivery-train.
+const ITEMS = { alpha: { session: 'local_alpha', marker: '0123456789abcdef', at: '2026-11-28T16:00:00.000Z', refused: null, lost: null } };
 const conduct = (p, over = {}) => {
   const dir = join(p.t.main, '.git', 'devkit');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, over.file ?? 'roadmap-run.json'), over.text ?? JSON.stringify({ version: 1, task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: '2026-11-28T16:00:00.000Z' } }));
+  writeFileSync(join(dir, over.file ?? 'roadmap-run.json'), over.text ?? JSON.stringify({ version: 1, items: ITEMS }));
 };
 
 for (const [model, step] of [['trunk-auto', 'enable-auto-merge'], ['trunk', 'archive-pr-ready']]) {
@@ -861,17 +862,17 @@ test('train AC-22 openspec-only: a draft change pull request of openspec/ files 
   assert.deepEqual(read(true), ready);
 });
 
-test('train AC-22 openspec-only: with no run file, a run file with no task, one that does not parse or no run at all, the archive boards as before; a named run with a task makes the run conducted', () => {
+test('train AC-22 openspec-only: with no run file, a run file with no item, one that does not parse or no run at all, the archive boards as before; a named run with items makes the run conducted', () => {
   const p = project();
   addArchive(p, 'gamma');
   const step = () => deliver.nextStep(deliver.collectState(p.archives.gamma.wt, 'gamma', { env: p.env })).step;
   assert.equal(step(), 'boarded', 'no run file');
-  conduct(p, { text: '{"version":1,"task":null}' });
-  assert.equal(step(), 'boarded', 'no task');
+  conduct(p, { text: '{"version":1,"items":{}}' });
+  assert.equal(step(), 'boarded', 'no item');
   conduct(p, { text: 'not json' });
   assert.equal(step(), 'boarded', 'a file that does not parse');
   conduct(p, { file: 'roadmap-run-alpha.json' });
-  assert.equal(step(), 'enable-auto-merge', 'alpha records the task, the default one none');
+  assert.equal(step(), 'enable-auto-merge', 'alpha records the items, the default one none');
 });
 
 // Invariant: the delivery-train requirement "Auto-merge is never enabled on a boarded pull request" states the conducted run's openspec/-only
@@ -906,7 +907,7 @@ test('delivery-train auto-merge-requirement-openspec-only T1: the never-enable-a
 
 // Invariant: in a train project the `boarded` step of a change and of an archive, the loop's end on it and the flow readout name who departs the train, with no step or field changed; in a project with no train no text names it.
 // Layers: the delivery checker's report (collectState, nextStep, buildReport, renderHuman) on the fake git and the simulated GitHub of delivery-train-fixtures.mjs; the loop's message table (render). Suite: delivery-train.
-const TAIL = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the conductor's tick";
+const TAIL = "the owner's train, departed by /devkit train typed by the owner or, in a conducted run, by the run's session";
 
 test('delivery-train boarded-change-own-pr-path T1: a boarded change names who departs its train, in the report and the readout, in and outside a conducted run', () => {
   const p = project();
@@ -953,12 +954,12 @@ test('delivery-train boarded-change-own-pr-path T3: with no train no text of a c
     assert.equal(report.next.step, 'enable-auto-merge');
     for (const text of [report.next.reason, report.summary, deliver.renderHuman(report)]) {
       assert.ok(!text.includes("owner's train"), text);
-      assert.ok(!text.includes("conductor's tick"), text);
+      assert.ok(!text.includes("run's session"), text);
     }
   }
 });
 
 test('delivery-train boarded-change-own-pr-path T4: the loop reply of a boarded change names who departs its train, in both languages', () => {
-  assert.equal(render('en', 'waiting-train', { id: 'feat' }), "feat is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the conductor's tick.");
-  assert.equal(render('pt-BR', 'waiting-train', { id: 'feat' }), 'feat está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pelo tick do condutor.');
+  assert.equal(render('en', 'waiting-train', { id: 'feat' }), "feat is boarded: it waits for your train, departed by /devkit train when you type it or, in a conducted run, by the run's session.");
+  assert.equal(render('pt-BR', 'waiting-train', { id: 'feat' }), 'feat está embarcada: ela espera o seu trem, despachado pelo /devkit train quando você o digita ou, numa execução conduzida, pela sessão da rodada.');
 });

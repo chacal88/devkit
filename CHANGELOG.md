@@ -1,5 +1,116 @@
 # Changelog
 
+## 0.80.2 — The lost-session line and the board name the command of the item's own run
+
+- **devkit-openspec** 0.74.2: when the roadmap run cannot reach an item's session, the line it says now names
+  the command that starts a new session for that item: `/devkit roadmap <name>` for an item of a named
+  roadmap (the bare `/devkit roadmap` runs only the default one), with `round <k>` after a round run, in
+  English and in Brazilian Portuguese. The `/devkit status` row of an item with no session names the
+  round the same way. The round is kept on each item of the run file (a run typed with no round removes
+  it, a stop keeps it), and the run file gains no field. While a run of item sessions is stopping, a
+  ready item with a live session reads "waits: the run is stopping" instead of "goes on in its own
+  session". A run typed again also drops the session titles of the items that left its queue. The
+  `/devkit` skill sets a session's title before it carries out the action, so a long stage shows its
+  own title meanwhile. Tests added for the train claim's recheck at a stop, the wake-up repeats, the run
+  index's reads and the kept hold time, which now reads, in the flow page and the change-state spec, as
+  kept only through the mark of the claim taken from the hold.
+
+## 0.80.1 — The held line of an item not yet ordered no longer offers to start anyway
+
+- **devkit-openspec** 0.74.1: while the machine is loaded, the line the run's session says for a ready item
+  not yet ordered (`conduct`) and the held line of the CompozyOS tick (`compozy-tick`) now say that the
+  session starts the item once it looks again and the load is below the limit, and no longer offer to start anyway, which never reaches
+  such an item. The `next` decision keeps its line and its offer, where start anyway does start the
+  held changes. The description of the `machines` setting now says that the list places no change:
+  `/devkit status` asks each listed machine and the `checkout` verb reaches a change claimed on one.
+  The troubleshooting row of the held start in `docs/openspec-flow.md` says the same. No condition,
+  order, hold or exit code changes.
+
+## 0.80.0 — The roadmap tick's leftover code is removed
+
+- **devkit-openspec** 0.74.0: the `tick` verb of `roadmap-loop.mjs` is removed, and so is the prompt hook `tick-gate.mjs`
+  (the `UserPromptSubmit` entry of `hooks.json`). No hook of the pack reads a prompt any more. A call of
+  `roadmap-loop.mjs tick` now ends in the usage error of an unknown verb (exit 3) and writes nothing, and `tick` is no
+  longer a reserved word of `/devkit roadmap`: it reads as a roadmap name like any other. A scheduled task that an
+  earlier version created no longer has its firings read or refused. The typed `/devkit roadmap` (and
+  `/devkit roadmap stop`, and a run with `--fresh`) still clears the task from the run file and names it once, and the
+  owner deletes it in the app's scheduled tasks.
+- **devkit-openspec** 0.74.0: the guard no longer reads the scheduler's envelope. A session whose first message carries it is
+  judged as any other session. An item's session and the run's session are held as before. A run file that records
+  only a scheduled task, with no item session under way, is no longer a conducted run. The `elsewhere` hold, the
+  takeover of a change released by another machine, the `@run` owner line and the board's "goes on at the next tick"
+  row are removed. An old run file's `@run` line and `elsewhere` hold are dropped when the file is read.
+- **devkit-openspec** 0.74.0: `roadmap-loop.mjs helper-next` no longer accepts `--machines`, which it never read. A call that
+  passes it ends in the usage error (exit 3, `unknown option --machines`), and the `devkit` skill no longer passes it.
+  An item's claim through `item-turn` now prunes `tick-refusals.jsonl` as the tick's claim did. `tick-recorded` and
+  `tick-refusals.jsonl` keep their names.
+- **devkit-openspec** 0.74.0: the `devkit` skill's part "A tick" is now "The drive", followed by an item's session and by the
+  run's session. The boarded messages say that in a conducted run the run's session departs the train, the guard's
+  train pull-request refusal names the session that holds the train's live claim, and the message about a scheduled
+  task left by an earlier version says this version no longer reads its firings. The messages that only the tick
+  printed are removed, in both languages.
+- **devkit-core** 0.21.1: the `review-change` skill's `workflow` path no longer has an exception for a roadmap tick's
+  scheduled prompt, and the `requirements-grill` skill names a roadmap item's session where it named a tick's.
+- **devkit-compozy** 0.8.18: the kit's `pr-verifier` agent template no longer names a roadmap tick's session, as the agent of
+  devkit-core no longer does.
+
+## 0.79.2 — A slice whose stages cannot be read says which file to restore
+
+- **devkit-openspec** 0.73.2: on a slice whose stage check ends `marker-missing` or reads it as begun under the
+  previous script, `project-loop.mjs status` no longer fails: it prints the slice's title, its machine line and
+  one line that names the stage file whose first line, the devkit-stage comment, is missing, and says to restore
+  that line from the last commit of the file that has it and then to type `/devkit project <slice>`. `next`
+  (and `wait`) ends such a slice blocked with the same reason instead of failing or answering that the next step
+  is unknown, and the `archive` refusal gives that reply too, instead of naming `/ship-change`, which finishes a
+  change and not a slice. A slice never begins under the previous script, so both cases name the file the same
+  way. Both languages; a change's replies and readout are unchanged.
+
+## 0.79.1 — The delivery blocks on a changed file it cannot read and reads both lines of a wrapped citation
+
+- **devkit-openspec** 0.73.1: the ADR citation scan of the delivery checker, the `assign-release` step and the train's
+  join no longer skips a changed file that `git show` cannot read. A head file over the 64 MiB read buffer, text
+  or binary, is an error of the release state (`cannot read the ADR citations: git show cannot read <path> at the
+  head`), so the checker blocks and the step and the join refuse. A deleted path, the old name of a rename, a
+  gitlink and a binary file under the buffer are still skipped. The scan now reads each added line with its
+  neighbouring lines, so a citation of another change's ADR that wraps after the word `ADR` counts when the
+  branch adds either of its two lines. A citation the base holds whole still does not count, and two added
+  lines of different hunks are never read as one citation, whatever `diff.interHunkContext` says. The content
+  rule of a merge of the base (`contentTouched`) reads its diffs with `--no-ext-diff --no-textconv`, colour off
+  and no inter-hunk context, so a user's diff setting can no longer make a merge that changed the branch's lines
+  read as not touched.
+- Repository: `docs/conventions.md` states two rules: a hook that reads `git diff` output as data passes those
+  flags and treats a failing `git` as an error, and a plan of a blocking check lists no way to pass it unread as
+  an accepted limit. `docs/openspec-flow.md` says where a change's own citations are read. There are new
+  tests, and the test of the old wrapped-citation limit is replaced, in `release-note.test.mjs`, `release-merge.test.mjs`,
+  `deliver-check-own-files.test.mjs`, `deliver-check-merge-mode.test.mjs` and `git-fake.test.mjs`, and a T10
+  assertion that could not fail is dropped.
+
+## 0.79.0 — A delivered change is left alone, and an ADR is accepted only with the owner's words
+
+- **devkit-openspec** 0.73.0: a further pull request of a change whose release note the base already holds is no
+  longer asked to assign its release again. The project loop's and the two-pull-request hand-offs now say
+  that only an end of `next` says the work is ready, and the two-pull-request rows ask for each acceptance
+  criterion id. `accept-decisions` now takes `--approved-by owner|delegate`: only the owner's approval, or
+  the owner's own words given later with `--words`, marks a decision record accepted. A delegated or
+  standing approval leaves the record proposed and says so in `approval.md`. A proposed record never holds
+  the delivery.
+- **devkit-core** 0.21.0: the commit agent takes the pull request's acceptance criteria from `requirements.md` on
+  the short script and from `proposal.md` on the full one. A review round now writes `review.md` with its
+  stage header on line 1 through the new `review-round.mjs review-md` command, on both review paths.
+- **devkit-compozy** 0.8.17: the CompozyOS copy of the commit agent follows the new criteria rule.
+
+## 0.78.12 — A roadmap run gives an unsent order again and leaves a line it cannot read
+
+- **devkit-openspec** 0.72.12: in a roadmap run of item sessions, `conduct` gives an item's order again when
+  no session took it up 30 minutes or more after it was recorded (or its recorded time cannot be
+  read), to the item's current session, while the item is still ready; the order's own record takes
+  no place from it. An order the run's session recorded but did not send no longer leaves the item
+  waiting for ever. Nothing runs on a timer.
+- **devkit-openspec** 0.72.12: `conduct` gives an open line whose next step this checkout cannot read no
+  order and no wake-up, says why with the board's own words, and orders the next ready line;
+  `item-turn` of such a line waits, says why and writes nothing, unless its session already holds the
+  item's live claim. A change not open yet is unaffected.
+
 ## 0.78.11 — The panel says why a change's stages cannot be read, and a slice that lost its marker is not archived
 
 - **devkit-panel** 0.9.2: a change whose state lists no stages no longer reads as a branch problem in every case.

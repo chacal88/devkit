@@ -1,0 +1,31 @@
+Green run of task 1.6, after the code (tasks 1.4, 1.5 and the blank-context-line fix).
+Command: node scripts/test-suite.mjs <the five test files of task 1.3> (TMPDIR=/var/tmp/co, --concurrency=3)
+
+✔ citation-scan-oversized-file F-1 reads: diff -U1 with diff.interHunkContext pinned, and ls-tree -z of one path, answer as git does (230.853ms)
+✔ citation-scan-oversized-file AC-9 a noted change whose pull request head is not in local history keeps stop-merge-setup (562.492541ms)
+✔ citation-scan-oversized-file AC-1 state: a changed head file over the read buffer makes the release state an error naming it (1368.951375ms)
+✔ citation-scan-oversized-file AC-3 state: a binary head file over the read buffer makes the release state an error naming it (1520.473708ms)
+✔ citation-scan-oversized-file AC-4 state: a deleted path, the old name of a rename and a binary file under the buffer do not block (85.981375ms)
+✔ citation-scan-oversized-file AC-4 state: a changed gitlink does not block (1115.604333ms)
+✔ citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the ADR line is refused (74.540583ms)
+✔ citation-scan-oversized-file AC-6 citation: a wrapped citation of which the branch adds only the bracket line is refused while its ADR has not landed, and numbered once it has (289.169ms)
+✔ citation-scan-oversized-file AC-6 citation (guard): a wrapped citation the base holds whole, between two added lines, is not refused (105.320917ms)
+✔ citation-scan-oversized-file AC-7 citation: with diff.interHunkContext set, two added lines of different hunks are no wrapped citation (1630.423208ms)
+✔ citation-scan-oversized-file AC-7 citation: with diff.suppressBlankEmpty set, a blank context line still separates ADR from a bracket (1607.910209ms)
+✔ citation-scan-oversized-file AC-1 row N4: a changed head file over the read buffer blocks the delivery naming it (2639.746042ms)
+✔ citation-scan-oversized-file AC-5 contentTouched: a merge that changes the branch's lines is touched whatever diff.external, a textconv driver or color.diff say (1053.026958ms)
+✔ citation-scan-oversized-file AC-5 contentTouched: a git diff of the comparison that fails answers touched (550.365166ms)
+✔ citation-scan-oversized-file AC-5 contentTouched: with diff.interHunkContext set, a merge between two of the branch's hunks is not touched (457.45425ms)
+✔ citation-scan-oversized-file AC-2 assign: a changed file over the read buffer refuses --assign, which commits nothing (1327.781417ms)
+✔ citation-scan-oversized-file AC-2 join: a changed file over the read buffer refuses the train's join, which commits nothing (1210.609208ms)
+
+suite: 5 files, 442 tests, 442 pass, 0 fail, 182.7s, concurrency 3
+exit=0
+
+After the review round 1 fixes (deliver-check.mjs with diffEnv, tests T18 to T21):
+✔ citation-scan-oversized-file review-1 AC-6 citation: with GIT_DIFF_OPTS set, a wrapped citation of which the branch adds only the ADR line is still read (1101.236833ms)
+✔ citation-scan-oversized-file review-1 AC-6 citation: a citation added in a second hunk of a file is refused (77.397708ms)
+✔ citation-scan-oversized-file review-1 AC-6 citation: a wrapped citation across the no-newline marker is refused (80.126833ms)
+✔ citation-scan-oversized-file review-1 AC-5 contentTouched: with GIT_DIFF_OPTS set, a merge between two of the branch's hunks is not touched (509.072083ms)
+suite: 5 files, 446 tests, 446 pass, 0 fail, 199.5s, concurrency 3
+exit=0

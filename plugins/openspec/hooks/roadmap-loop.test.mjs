@@ -1421,7 +1421,7 @@ test('roadmap-loop lock stop: RS5 any error lets the stop through and records no
 
 // ---------------------------------------------------------------- an own line whose next step cannot be read (board-survives-unreadable-line)
 
-// Invariant: an open line whose next action throws a LoopUsageError or a FlowUsageError keeps its place in a run that records no task, gets no stage and
+// Invariant: an open line whose next action throws a LoopUsageError or a FlowUsageError keeps its place in a run that is not conducted, gets no stage and
 // no start, and is announced once as blocked; the stop lock then decides over the other lines; any other error still stops `next` and lets the lock
 // through (RS5). Layer: roadmap-loop.mjs#nextCmd through #main, and #roadmapStopDecision. Suite: roadmap-loop.
 const UNREAD_ERROR = 'injected loop failure';
@@ -1812,7 +1812,7 @@ test('fresh-base-check 12: roadmap next fetches the base once for the changes it
 test('fresh-base-check 21: helper-next fetches the base once per call before it judges its change, and a fetch that fails judges from the local copy', (ctx) => {
   realGit(ctx);
   const { t, remote, stale } = staleRoadmap();
-  putRun(t.main, { task: { id: 'devkit-roadmap-tick-x-00000000', cron: '*/5 * * * *', at: new Date().toISOString() }, queue: ['a'], places: 1, claims: { a: { session: 'T1', at: new Date().toISOString(), heartbeat: new Date().toISOString() } } });
+  putRun(t.main, { items: { a: { session: 'local_a', marker: '0123456789abcdef', at: new Date().toISOString(), refused: null, lost: null } }, queue: ['a'], places: 1, claims: { a: { session: 'T1', at: new Date().toISOString(), heartbeat: new Date().toISOString() } } });
   const shim = gitShim();
   const next = () => cmd(t.main, ['helper-next', '--change', 'a', '--session', 'T1', ...FLAGS], { env: shim.env(cleanEnv) });
   assert.notEqual(next().code, 3);

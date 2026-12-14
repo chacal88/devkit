@@ -1,0 +1,3 @@
+command: git grep -n -e TICK_TAG -e tickTaskId -e isTickTaskIdOf -e rootOfTickPrompt -e tickRootOf -e sameClone -e "inTick" -e recordedDelegation -e "[^_]ASK_REFUSAL" -e "roadmap tick" -e tickRoot -- plugins/openspec/hooks/guard.mjs plugins/openspec/hooks/roadmap-loop.mjs
+output: (none)
+exit: 1 (git grep found no match)

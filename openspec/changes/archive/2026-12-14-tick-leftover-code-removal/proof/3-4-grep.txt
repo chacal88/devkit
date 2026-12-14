@@ -1,0 +1,12 @@
+$ git grep -n -e "run\.task" -e "\.task?\.id" -e "task: TASK" -- plugins/openspec/hooks/*.mjs ':!*.test.mjs' ':!*fixtures*.mjs'
+plugins/openspec/hooks/roadmap-loop.mjs:1530:    taskLeft = run.task?.id ?? null; // a task an earlier version scheduled: cleared here and named once (D-2)
+plugins/openspec/hooks/roadmap-loop.mjs:1531:    run.task = null;
+plugins/openspec/hooks/run-file.mjs:227:  if (isObject(parsed.task) && typeof parsed.task.id === 'string') run.task = { id: parsed.task.id, cron: stringOrNull(parsed.task.cron), at: stringOrNull(parsed.task.at) };
+
+$ git grep -n "'@run'" -- plugins/openspec/hooks/*.mjs ':!*.test.mjs'
+(no line)
+
+Note: the first two lines are the runCmd lines of H-2. The run-file.mjs line is readConductor keeping the task, which H-2 asks for; the check's text does not name it.
+A fourth read the patterns do not match is in runCmd, which keeps a run file that records only a task out of the legacy stop, so that run stop clears it (T5):
+$ git grep -n "before\.task" -- plugins/openspec/hooks/roadmap-loop.mjs
+plugins/openspec/hooks/roadmap-loop.mjs:1509:  if (before !== null && !isConducted(before) && before.task === null) return legacyStop(ctx, { opts, start, lang, listed, roadmap, round });

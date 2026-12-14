@@ -1,0 +1,2 @@
+selected the whole suite: no entry of scripts/test-map.json covers plugins/openspec/hooks/tick-gate.mjs (deleted, and no entry or test at origin/main names: plugins/openspec/hooks/tick-gate.mjs)
+suite: 109 files, 6357 tests, 6353 pass, 0 fail, 1712.4s, concurrency 3

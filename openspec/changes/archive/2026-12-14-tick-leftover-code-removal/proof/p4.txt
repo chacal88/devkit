@@ -1,0 +1,3 @@
+P4: AskUserQuestion in a session opened by the scheduler's envelope
+origin/main guard: exit 2: devkit guard: a roadmap tick never asks the owner: write the question as a line for the owner (owner-wait)
+branch guard: exit 0

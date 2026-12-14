@@ -1,0 +1,6 @@
+# Task 5.1: the four AC-1 test files under DEVKIT_SUITE_GIT=real. Exit 0.
+pass 175.1s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+pass 260.9s plugins/openspec/hooks/deliver-check-update-step.test.mjs
+pass 45.7s plugins/openspec/hooks/delivery-row-release.test.mjs
+pass 126.4s plugins/openspec/hooks/guard-pr-merge.test.mjs
+suite: 4 files, 163 tests, 163 pass, 0 fail, 306.6s, concurrency 3
