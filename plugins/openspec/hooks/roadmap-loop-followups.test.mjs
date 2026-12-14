@@ -806,8 +806,8 @@ test('roadmap-loop compozy tick: a loaded machine starts none and prints the hel
 // Invariant (load-and-machines-stale-texts AC-2): the held line of an item not yet ordered names the item, the load and the limit, and offers no start anyway. Layer: `change-loop.mjs#MESSAGES`. Suite: this file.
 test('load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR', () => {
   const expected = {
-    en: 'a is ready to start, but the machine is loaded (processor at 95%, limit 80%): I hold the start until it eases, and then it starts by itself.',
-    'pt-BR': 'a está pronta para começar, mas a máquina está carregada (processador em 95%, limite 80%): seguro o começo até aliviar, e então ela começa sozinha.',
+    en: 'a is ready to start, but the machine is loaded (processor at 95%, limit 80%): I hold the start, and start it once I look again and the load is below the limit.',
+    'pt-BR': 'a está pronta para começar, mas a máquina está carregada (processador em 95%, limite 80%): seguro o começo, e começo quando eu voltar a olhar e a carga estiver abaixo do limite.',
   };
   for (const lang of ['en', 'pt-BR']) {
     const line = render(lang, 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 });

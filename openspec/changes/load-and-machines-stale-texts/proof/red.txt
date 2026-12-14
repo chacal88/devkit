@@ -11,3 +11,10 @@ roadmap-loop-sessions.test.mjs, --test-name-pattern of task 1.3, --concurrency=3
 ✖ sessions T-19 conduct: a ready item with the load at the limit gets no order and one held line naming the load and the limit
 ✖ load-and-machines-stale-texts AC-2 conduct: a ready item not yet ordered with the load above the limit gets one roadmap-held-unordered line, with no offer to start anyway, in en and pt-BR
 suite: 1 files, 2 tests, 0 pass, 2 fail, 0.4s, concurrency 3
+
+review round 1 fix
+tests edited (T1 literal texts of H-1, sessions T-19 at load 80), code still with the old texts
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --concurrency=3
+✖ load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR
+suite: 2 files, 285 tests, 284 pass, 1 fail, 129.2s, concurrency 3
+exit 1

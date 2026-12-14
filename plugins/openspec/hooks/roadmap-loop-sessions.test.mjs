@@ -939,9 +939,9 @@ test('sessions T-19 conduct: two ready items with two places are ordered in queu
 test('sessions T-19 conduct: a ready item with the load at the limit gets no order and one held line naming the load and the limit', () => {
   const root = itemsRoot(['a']);
   const before = rawOf(root);
-  const r = conducted(conduct(root, { load: 95 }));
+  const r = conducted(conduct(root, { load: 80 }));
   assert.deepEqual(r.actions, []);
-  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}`]);
+  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held-unordered', { id: 'a', load: 80, limit: 80 })}`]);
   assert.deepEqual(fileOf(root).orders, {}, 'orders unchanged');
   assert.equal(rawOf(root), before, 'the run file is untouched');
 });

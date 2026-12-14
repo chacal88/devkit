@@ -14,3 +14,9 @@ suite: 1 files, 196 tests, 196 pass, 0 fail, 117.3s, concurrency 3
 
 roadmap-loop-followups.test.mjs, --concurrency=3, exit 0
 suite: 1 files, 83 tests, 83 pass, 0 fail, 52.6s, concurrency 3
+
+review round 1 fix
+after H-1 and H-6, mutation reverted
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --concurrency=3
+suite: 2 files, 285 tests, 285 pass, 0 fail, 150.5s, concurrency 3
+exit 0
