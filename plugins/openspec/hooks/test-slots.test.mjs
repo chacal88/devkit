@@ -736,7 +736,7 @@ async function waitsWith(call, line, marker, meanwhile = () => {}) {
 }
 
 test('suite-lock-in-runner AC-3 P-1 test-run: a typed gate waits while a typed whole suite holds the slot, naming its folder', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const { start, holding } = calls(t, world);
   const first = holding('a', 'true');
   const a = start(['--kind', 'suite', '--', first.command]);
@@ -752,7 +752,7 @@ test('suite-lock-in-runner AC-3 P-1 test-run: a typed gate waits while a typed w
 });
 
 test('suite-lock-in-runner AC-3 P-2 test-run: a typed whole suite waits for a typed gate naming it', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const { start, holding } = calls(t, world);
   const first = holding('a', 'true');
   const a = start(['--kind', 'gate', '--', first.command]);
@@ -770,7 +770,7 @@ test('suite-lock-in-runner AC-3 P-2 test-run: a typed whole suite waits for a ty
 });
 
 test('suite-lock-in-runner AC-7 P-3 test-run: a call inside another\'s command runs under the outer slot, and a whole suite under a gate drops it and takes the whole-suite slot', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const { start } = calls(t, world);
   for (const [outer, inner] of [['suite', 'suite'], ['gate', 'gate'], ['suite', 'gate'], ['gate', 'suite']]) {
     const what = `${inner} under ${outer}`;
@@ -811,7 +811,7 @@ function installedCaller(t, world, kind, seen) {
 }
 
 test('suite-lock-in-runner AC-7 P-4 test-run: a call whose parent process holds a slot and hands it nothing runs under that slot', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const underSuite = join(world.out, 'seen-suite');
   const a = installedCaller(t, world, 'suite', underSuite);
   await atOnce(a, 'a suite call under its caller\'s suite');
@@ -829,7 +829,7 @@ test('suite-lock-in-runner AC-7 P-4 test-run: a call whose parent process holds 
 });
 
 test('suite-lock-in-runner AC-8 P-5 test-run: SIGHUP gives the slot back, ends the command\'s process group and exits 129', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   const { start } = calls(t, world);
   const pidFile = join(world.out, 'sleeper');
   let sleeper = null;
@@ -848,7 +848,7 @@ test('suite-lock-in-runner AC-8 P-5 test-run: SIGHUP gives the slot back, ends t
 });
 
 test('suite-lock-in-runner AC-8 P-6 test-run: a typed call in a linked worktree, and in a folder below it, records the worktree\'s folder name', async (t) => {
-  const world = uncapped(clone({ task: undefined }));
+  const world = uncapped(clone({ items: undefined }));
   // git carries no empty folder into a linked worktree, and `openspec/changes` is what makes a folder a root.
   mkdirSync(join(world.root, 'openspec', 'changes'), { recursive: true });
   writeFileSync(join(world.root, 'openspec', 'changes', '.keep'), '');
@@ -869,7 +869,7 @@ test('suite-lock-in-runner AC-8 P-6 test-run: a typed call in a linked worktree,
 
 test('suite-lock-in-runner AC-8 P-7 test-run: a typed call with two conducted run files takes the caps of the default run file', async (t) => {
   const world = uncapped(clone({ capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
-  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, task: TASK, capacity: { suites: 1, gates: 2, concurrency: 7, at: NOW.toISOString() } }));
+  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, items: ITEMS, capacity: { suites: 1, gates: 2, concurrency: 7, at: NOW.toISOString() } }));
   const { start, holding } = calls(t, world);
   const seen = join(world.out, 'seen');
   const first = holding('a', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`);
