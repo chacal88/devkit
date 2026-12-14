@@ -1,14 +1,22 @@
-Verdict: rejected
-Commit: 2b54a1f4488f1fe0a62913cb1a7773ce70421488
+Verdict: approved
+Commit: 735b00e7c793759d25f6192b978615fb8addf25c
 
-## Quality review — load-and-machines-stale-texts (round 1)
+## Quality review — load-and-machines-stale-texts (round 2)
 
 ### Findings
+- [important] plugins/openspec/hooks/change-loop.mjs:330 — The new promise "then it starts by itself" (en, pt-BR and the delta's THEN) was not true of `conduct` when no other turn comes, since nothing wakes the run's session when the load falls. · fixed in d45d1228
+- [important] openspec/changes/load-and-machines-stale-texts/evidence.md (AC-2 row) — The AC-2 row cited `sessions T-19` as the proof of `conduct` at the limit, but that test ran at load 95 against the limit 80 and no test drove the new line at load 80. · fixed in d45d1228
+- [nit] plugins/openspec/hooks/roadmap-loop.mjs:300 — Pre-existing comment in decideRoadmap still says a line goes to the machine with the fewest open changes, while the only candidate the code builds is this machine - fix: reword it here or in a follow-up.
+- [nit] plugins/openspec/hooks/change-loop.mjs:330 — The reworded line says the start happens once the load is "below the limit", but `compozy-tick`, which prints the same key, holds only when `load > limit` and so also starts at the limit (threshold already a stated non-goal) - fix: add it to the retro note on that threshold.
+- [praise] plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:939 — The boundary test now runs at load 80 with limit 80, matching its name, and a mutation of `orderReady` (equal load not held) is recorded in proof/mutations.txt as turning it red.
 
-- [important] plugins/openspec/hooks/change-loop.mjs:330 — The new promise "then it starts by itself" (pt-BR at :679, and the delta's THEN "its start begins by itself") is not true of `conduct` when no other turn comes: orderReady runs only inside conductCmd, owner-watch ends only on an owner line or no-task, nothing watches the load, and ADR 0054 says "nothing periodic wakes the run's session; an order waits for its next turn"; with every item held from the start, nothing is ordered after the load falls until the owner types something - fix: say that the start happens on a later turn of this session once the load eases (for example, send any message), in the key, the delta scenario, the tests and the troubleshooting row (the compozy-tick line may keep "by itself", its loop ticks on a timer); this edits H-1 and a spec scenario, so it is a plan revision
-- [important] openspec/changes/load-and-machines-stale-texts/evidence.md:28 — The AC-2 row says `conduct` at the limit is proven by `sessions T-19`, but that test passes load 95 against the limit 80 (roadmap-loop-sessions.test.mjs, its `conduct(root, { load: 95 })` call), despite "at the limit" in its name; no test drives the new conduct line at load 80 - fix: have the row cite `sessions T-17 orderReady condition 7` (load 80) for the boundary and T-19 for above it, or run T-19 at load 80
-- [nit] plugins/openspec/hooks/roadmap-loop.mjs:299 — Pre-existing comment in decideRoadmap still says "With the machines setting set a line goes to the machine with the fewest open changes", while the only candidate the code builds is this machine, the opposite of the new setting description - fix: reword the comment here or in a follow-up
-- [praise] plugins/openspec/hooks/roadmap-loop-followups.test.mjs:785 — A second message key instead of a rewrite of the shared one, pinned per key and per caller in both languages, with the kept `next` offer proven by mutations (M2, M5) and not only by a green run
+### Re-review scope
+
+The two `important` findings of round 1 and the lines changed since (`d45d1228`, the plan revision `c164a2a3` and `85bb0673`).
+
+- The held line in both languages, its literal expectations, the troubleshooting row and the delta's THEN no longer say the start begins by itself. The new wording agrees with "The load." of `docs/openspec-flow.md`, with `orderReady` running inside `conduct`, and with step 7 of the run's session in `skills/devkit/SKILL.md` (every later turn, the owner's message included, starts with `conduct`).
+- The delta's requirement differs from `openspec/specs/roadmap-conductor/spec.md` on `origin/main` (`b3470f61`) only in the THEN of "The machine loaded" and one trailing blank line, so the 30-minute redo exception of `unsent-order-redo` is kept.
+- No test or suite was run in this review, as the conducting session asked. The test results relied on are the saved ones: `proof/own-files.txt` (head `d45d1228`, 88 files, 5932 tests, 0 fail) and `proof/green.txt` (285 pass). The commits after `d45d1228` change only files of this change's folder.
 
 ### Summary
-- 3 findings (0 blocking, 2 important, 1 nit) + 1 praise; open: F1, F2, F3; fixed: none; refuted: none
+- 4 findings (0 blocking, 2 important, 2 nit) + 1 praise; open: F3, F4; fixed: F1, F2; refuted: none
