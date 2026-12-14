@@ -25,7 +25,7 @@ start anyway at all.
   7: a ready item not yet ordered) and `#compozyTickCmd` (the `compozy-tick` verb's held line) say
   `roadmap-held-unordered`. `#decideRoadmap` keeps `roadmap-held`: it is the decision of `#decide`,
   which `#nextCmd` (the `next` verb, the one that takes `--start-anyway`) and `#legacyStop` (a `run
-  stop` on a run that is not conducted) print. `#tickCmd` prints no held line. No condition, order,
+  stop` on a run that is not conducted) print. No condition, order,
   hold or exit code changes.
 - `plugins/openspec/.claude-plugin/plugin.json`, `userConfig.machines.description`: says what "Other
   machines." says: the list places no change, `/devkit status` asks each listed machine and the
@@ -64,7 +64,7 @@ specs-strict-map-every-spec, AC-9).
 
 AC-2 for `compozy-tick` is proven at a load above the limit (95 with the limit 80): it prints a held
 line only above the limit. AC-3's "`next`/`tick` decision" is `roadmap-loop.mjs#decide`, reached by
-the `next` verb; the `tick` verb of a run that records a task prints no held line.
+the `next` verb; the `tick` in that name is the verb `tick-leftover-code-removal` took out.
 
 Exit criteria (`tasks.md` gate 1.12, each literal command its own `evidence.md` row):
 `env TMPDIR=/var/tmp/lamst node scripts/test-suite.mjs --own-files --concurrency=3` (the evidence gate,
