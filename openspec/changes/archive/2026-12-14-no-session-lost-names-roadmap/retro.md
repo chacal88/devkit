@@ -30,4 +30,5 @@ A plan that modifies a requirement checks the other open changes' deltas for it
 - before: under `rules.proposal`, after "A change to a text that tells the person to type a command ...", no rule names other changes' spec deltas
 + after: one more item under `rules.proposal`: "For each requirement a spec delta modifies or removes, search its header in `openspec/changes/*/specs/` of origin/main too; when another open change removes or rewrites it, write the delta from that change's text and name in proposal.md which change is archived first"
 - Answer: approved
+- Applied: yes
 - Answered by: the coordinator, delegated by the owner: "approved (delegated by the coordinator)"
