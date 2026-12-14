@@ -1,0 +1,75 @@
+Task 1.8, mutations of H-1 and H-2, one at a time, each run on the two test files one at a time with
+--test-name-pattern="^load-and-machines-stale-texts" --concurrency=3, then edited back.
+
+M1-en
+roadmap-loop-followups.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR
+✖ load-and-machines-stale-texts AC-2 compozy-tick: a loaded machine prints roadmap-held-unordered, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 4 tests, 2 pass, 2 fail, 0.4s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-2 conduct: a ready item not yet ordered with the load above the limit gets one roadmap-held-unordered line, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+
+M1-pt
+roadmap-loop-followups.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-2 key: roadmap-held-unordered names the item, the load and the limit and offers no start anyway, in en and pt-BR
+✖ load-and-machines-stale-texts AC-2 compozy-tick: a loaded machine prints roadmap-held-unordered, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 4 tests, 2 pass, 2 fail, 0.6s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-2 conduct: a ready item not yet ordered with the load above the limit gets one roadmap-held-unordered line, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+
+M2-en
+roadmap-loop-followups.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-3 key: roadmap-held keeps its offer to start anyway, in en and pt-BR
+✖ load-and-machines-stale-texts AC-3 next: a loaded machine's next prints roadmap-held with its offer to start anyway, in en and pt-BR
+suite: 1 files, 4 tests, 2 pass, 2 fail, 0.6s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.4s, concurrency 3
+
+M2-pt
+roadmap-loop-followups.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-3 key: roadmap-held keeps its offer to start anyway, in en and pt-BR
+✖ load-and-machines-stale-texts AC-3 next: a loaded machine's next prints roadmap-held with its offer to start anyway, in en and pt-BR
+suite: 1 files, 4 tests, 2 pass, 2 fail, 0.6s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.3s, concurrency 3
+
+M3
+roadmap-loop-followups.test.mjs, exit 0
+suite: 1 files, 4 tests, 4 pass, 0 fail, 0.6s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-2 conduct: a ready item not yet ordered with the load above the limit gets one roadmap-held-unordered line, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+
+M4
+roadmap-loop-followups.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-2 compozy-tick: a loaded machine prints roadmap-held-unordered, with no offer to start anyway, in en and pt-BR
+suite: 1 files, 4 tests, 3 pass, 1 fail, 0.5s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.3s, concurrency 3
+
+M5
+roadmap-loop-followups.test.mjs, exit 1
+✖ load-and-machines-stale-texts AC-3 next: a loaded machine's next prints roadmap-held with its offer to start anyway, in en and pt-BR
+suite: 1 files, 4 tests, 3 pass, 1 fail, 0.6s, concurrency 3
+roadmap-loop-sessions.test.mjs, exit 0
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.3s, concurrency 3
+
+After the merge of train 142: the conduct held line says roadmap-held again, run on the sessions test file with
+--test-name-pattern="^sessions T-45 unreadable line: conduct says the load holds" --concurrency=3, then edited back.
+
+M6
+roadmap-loop-sessions.test.mjs, exit 1
+✖ sessions T-45 unreadable line: conduct says the load holds the ready line and still names the unreadable one
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+
+review round 1 fix
+run-file.mjs#orderReady, facts.load < facts.limit changed to <= (a load equal to the limit is not held), then reverted by hand
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-followups.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --concurrency=3
+✖ sessions T-17 orderReady condition 7: a load at the limit gives no order, below it does, and start anyway does at any load
+✖ sessions T-44 order redo: an order given again meets every condition of a first order
+✖ sessions T-45 unreadable line: orderReady reads only a pending order for the place count and an id that passed every other check
+✖ sessions T-19 conduct: a ready item with the load at the limit gets no order and one held line naming the load and the limit
+suite: 2 files, 285 tests, 281 pass, 4 fail, 139.5s, concurrency 3
+exit 1

@@ -2252,7 +2252,7 @@ function ask(input) {
 
 // ---------------------------------------------------------------- roadmap
 
-// openspec/roadmap.md: rounds ("## " headings) of checklist lines ("- [ ] <change-id> (after: a, b)"), read for the session report only (it gates
+// openspec/roadmap.md: rounds ("## " headings) of checklist lines ("- [ ] <change-id> (after: a, b)") (it gates
 // nothing and is never written here; an unrecognised line is skipped). Returns [{ title, items: [{ id, done, after, text, notes }] }], plus
 // `afterMalformed` (the tokens neither `<id>` nor `<roadmap>/<id>`, as written) on an item that has one, or null when there is no roadmap.
 export function readRoadmap(root, name = 'default') {

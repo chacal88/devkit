@@ -2116,7 +2116,7 @@ The `devkit` skill SHALL tell a `/devkit change` session and an item's session, 
 - **THEN** it says to carry out a `rename` action with that tool, the action's `to` as `session_id` and its title exactly, once, saying nothing when it fails
 
 #### Scenario: No other session
-- **WHEN** the skill's tick, train, CompozyOS and project parts are read
+- **WHEN** the skill's drive, train, CompozyOS and project parts are read
 - **THEN** none of them names `set_session_title`
 
 ### Requirement: An item's session sets every title printed for it
@@ -2131,11 +2131,11 @@ The skill SHALL tell an item's session to set, as the `## Loop` part says, every
 - **THEN** by the skill's rule the session sets that title again
 
 ### Requirement: Only a change's own sessions set their title
-The skill's rule for a session's own title SHALL name only a `/devkit change` session and an item's session: the run's session, a tick's session, the train's session and a CompozyOS run SHALL NOT set their own title, whatever an action they read carries.
+The skill's rule for a session's own title SHALL name only a `/devkit change` session and an item's session: the run's session, the train's session and a CompozyOS run SHALL NOT set their own title, whatever an action they read carries.
 
 #### Scenario: The sessions the rule names
 - **WHEN** the skill's `## Loop` part is read
-- **THEN** its title rule names a `/devkit change` session and an item's session, and says that the run's session, a tick's session, the train's session and a CompozyOS run never set their own title, whatever an action they read carries
+- **THEN** its title rule names a `/devkit change` session and an item's session, and says that the run's session, the train's session and a CompozyOS run never set their own title, whatever an action they read carries
 
 #### Scenario: The run's session reads a change's action
 - **WHEN** the run's session runs `change-loop.mjs next --change <id>` to record an owner's gate, and the action carries a `sessionTitle`
@@ -2156,3 +2156,12 @@ nothing.
 - **WHEN** `accept-decisions <id> --approved-by owner --words <text>` holds more than 200 characters once
   its whitespace is collapsed
 - **THEN** it exits 3 naming both lengths, and no record and no `approval.md` changes
+
+### Requirement: A session sets its title before it carries out the action
+The `devkit` skill SHALL tell a session that sets its own title to set it before it carries out the
+action that carries the title, so that the session shows the new stage while a long action, such as an
+`agent` action's stage agent, runs.
+
+#### Scenario: The loop part
+- **WHEN** the skill's `## Loop` part is read
+- **THEN** it says that the session's own title is set before the action that carries it is carried out

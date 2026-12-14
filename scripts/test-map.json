@@ -1761,6 +1761,13 @@
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
       "plugins/openspec/hooks/test-slots.test.mjs"
     ],
+    "plugins/openspec/hooks/title-fixtures.mjs": [
+      "plugins/openspec/hooks/change-loop-compozy.test.mjs",
+      "plugins/openspec/hooks/change-loop-declared-ends.test.mjs",
+      "plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs",
+      "plugins/openspec/hooks/delivery-train-boarding.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-sessions.test.mjs"
+    ],
     "plugins/openspec/hooks/train-head-scratch-fixtures.mjs": [
       "plugins/openspec/hooks/train-head.test.mjs"
     ],

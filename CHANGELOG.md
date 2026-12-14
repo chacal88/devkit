@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.80.2 — The lost-session line and the board name the command of the item's own run
+
+- **devkit-openspec** 0.74.2: when the roadmap run cannot reach an item's session, the line it says now names
+  the command that starts a new session for that item: `/devkit roadmap <name>` for an item of a named
+  roadmap (the bare `/devkit roadmap` runs only the default one), with `round <k>` after a round run, in
+  English and in Brazilian Portuguese. The `/devkit status` row of an item with no session names the
+  round the same way. The round is kept on each item of the run file (a run typed with no round removes
+  it, a stop keeps it), and the run file gains no field. While a run of item sessions is stopping, a
+  ready item with a live session reads "waits: the run is stopping" instead of "goes on in its own
+  session". A run typed again also drops the session titles of the items that left its queue. The
+  `/devkit` skill sets a session's title before it carries out the action, so a long stage shows its
+  own title meanwhile. Tests added for the train claim's recheck at a stop, the wake-up repeats, the run
+  index's reads and the kept hold time, which now reads, in the flow page and the change-state spec, as
+  kept only through the mark of the claim taken from the hold.
+
+## 0.80.1 — The held line of an item not yet ordered no longer offers to start anyway
+
+- **devkit-openspec** 0.74.1: while the machine is loaded, the line the run's session says for a ready item
+  not yet ordered (`conduct`) and the held line of the CompozyOS tick (`compozy-tick`) now say that the
+  session starts the item once it looks again and the load is below the limit, and no longer offer to start anyway, which never reaches
+  such an item. The `next` decision keeps its line and its offer, where start anyway does start the
+  held changes. The description of the `machines` setting now says that the list places no change:
+  `/devkit status` asks each listed machine and the `checkout` verb reaches a change claimed on one.
+  The troubleshooting row of the held start in `docs/openspec-flow.md` says the same. No condition,
+  order, hold or exit code changes.
+
 ## 0.80.0 — The roadmap tick's leftover code is removed
 
 - **devkit-openspec** 0.74.0: the `tick` verb of `roadmap-loop.mjs` is removed, and so is the prompt hook `tick-gate.mjs`
