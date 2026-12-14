@@ -53,6 +53,7 @@ code closed until the plan is ready, reviewer agents, checkers and a side panel.
 - A plan rule that reacts to a stage agent's failure names the hook that sees the failure (the stop hook refuses a first stop without a stage file) and the files the agent leaves, and its real run proves the failure path as well as the success path.
 - Each selective gate part (`node scripts/test-suite.mjs --own-files --direct` at a phase gate, `node scripts/test-suite.mjs --own-files` at the evidence gate; full `devkit` script, a devkit-lite plan: see `docs/conventions.md`) is its own `pass` row in `evidence.md`, never a whole-suite pass: the row's summary copies the run's `selected` lines, or names the file under `proof/` that holds them, together with the `suite:` line. A run that selected nothing reads `pass: selected no test file (<n> own files)`. A gate part run with `DEVKIT_SUITE_GIT=real` is its own row too, with its own `selected` and `suite:` lines.
 - A change that adds or moves a script or a test under the suite's folders edits `scripts/test-map.json` in the same commit: `node scripts/test-suite.mjs --own-files` refuses a map that misses the file, so the gate of that change fails until the map is edited.
+- A plan whose message or scenario says something happens later names what wakes it (the hook, the verb or the turn), checked against the newest ADR of the command; with nothing that wakes it, the text says when the next look happens instead.
 
 ## Gates
 
