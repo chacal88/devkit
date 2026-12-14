@@ -1,0 +1,7 @@
+mutation M3: in guard.mjs, `if (timeout <= 0)` -> `if (timeout < 0)`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 15 tests, 14 pass, 1 fail, 17.8s, concurrency 3
+✖ guard-other-modes-crash AC-7 boundedGhRunner gives each call the time left and spawns none at zero
+✖ guard-other-modes-crash AC-7 one bound
+exit 1

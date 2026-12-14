@@ -1,0 +1,16 @@
+mutation M2: in guard.mjs, `(?:\.git)?\/?$/;` -> `(?:\.git)?\/?/;`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 15 tests, 11 pass, 4 fail, 16.8s, concurrency 3
+✖ guard-other-modes-crash AC-6 a short-form remote without a user leaves another repository alone and judges its own
+✖ guard-other-modes-crash AC-6 a short-form remote with another user names its repository
+✖ guard-other-modes-crash AC-6 a remote ending in a slash names its repository
+✖ guard-other-modes-crash AC-6 a short-form remote with a longer path names no repository
+✖ guard-other-modes-crash AC-6 remote forms
+AssertionError [ERR_ASSERTION]: github.com:acme/widgets: its own repository:
+actual: 0,
+expected: 2,
+AssertionError [ERR_ASSERTION]: org-123@github.com:acme/widgets.git: its own repository:
+AssertionError [ERR_ASSERTION]: https://github.com/acme/widgets/: its own repository:
+AssertionError [ERR_ASSERTION]: not to the end:
+exit 1

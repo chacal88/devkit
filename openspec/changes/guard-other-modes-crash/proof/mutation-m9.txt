@@ -1,0 +1,10 @@
+mutation M9: in guard.mjs, `beforeComment(groupsAsWords(text).replace` -> `beforeComment(text.replace`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 20 tests, 19 pass, 1 fail, 3.8s, concurrency 3
+✖ guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution or an expansion ends no word
+✖ guard-other-modes-crash AC-1 shell destinations
+AssertionError [ERR_ASSERTION]: cp $(ls | head -1) src/a.ts
+actual: [],
+expected: [ '/r/src/a.ts' ],
+exit 1

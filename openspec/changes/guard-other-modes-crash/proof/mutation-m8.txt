@@ -1,0 +1,27 @@
+mutation M8: in guard.mjs, `{ edit: guardEdit, bash: guardBash, agent: (input) => lock('agent', input) }` -> `{ bash: guardBash }`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 20 tests, 9 pass, 11 fail, 3.1s, concurrency 3
+✖ guard-other-modes-crash AC-8 edit dispatch: a crash in an adopted project exits 2 with one guard line
+✖ guard-other-modes-crash AC-8 edit dispatch: adoption that cannot be told exits 2
+✖ guard-other-modes-crash AC-8 edit dispatch: a crash outside devkit stays exit 1
+✖ guard-other-modes-crash AC-8 edit dispatch: a JSON null payload exits 2 in an adopted folder and 1 outside
+✖ guard-other-modes-crash AC-8 edit dispatch: the bypass and the normal verdicts keep their exits
+✖ guard-other-modes-crash AC-9 agent dispatch: a JSON null payload in an adopted folder exits 2 with one guard line
+✖ guard-other-modes-crash AC-9 agent dispatch: adoption that cannot be told exits 2
+✖ guard-other-modes-crash AC-9 agent dispatch: a crash outside devkit stays exit 1
+✖ guard-other-modes-crash AC-8 AC-9 AC-10 edit, agent and ask dispatch
+✖ guard-other-modes-crash AC-2 the refusal names the judged path, for an edit, a shell write and an unreadable patch
+✖ guard-other-modes-crash AC-2 the sibling reason
+✖ guard-other-modes-crash AC-3 on chore/archive-old with no old archived the write is refused
+✖ guard-other-modes-crash AC-3 on other and on wip/chore/archive-old with old archived the write is refused
+✖ guard-other-modes-crash AC-3 an archive branch
+AssertionError [ERR_ASSERTION]: schema: devkit
+actual: 0,
+expected: 2,
+AssertionError [ERR_ASSERTION]: cwd 5:
+AssertionError [ERR_ASSERTION]: no project root:
+expected: 1,
+AssertionError [ERR_ASSERTION]: an adopted project:
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+exit 1

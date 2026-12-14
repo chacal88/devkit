@@ -1,0 +1,10 @@
+mutation M12: in guard.mjs, `\x60[^\x60]*\x60|[^\s;&|<>()]` -> `[^\s;&|<>()]`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 15 tests, 14 pass, 1 fail, 14.2s, concurrency 3
+✖ guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh
+✖ guard-other-modes-crash AC-4 repository forms
+AssertionError [ERR_ASSERTION]: gh -R `git config x` pr merge 7 --auto:
+actual: 0,
+expected: 2,
+exit 1

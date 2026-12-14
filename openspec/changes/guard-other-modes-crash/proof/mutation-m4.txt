@@ -1,0 +1,14 @@
+mutation M4: in guard.mjs, `  const gh = boundedGhRunner();
+  for (const { root, dir, call } of merges) {
+` -> `  for (const { root, dir, call } of merges) {
+    const gh = boundedGhRunner();
+`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 15 tests, 14 pass, 1 fail, 19.1s, concurrency 3
+✖ guard-other-modes-crash AC-7 two 4 s views in one command: the second is refused as timed out
+✖ guard-other-modes-crash AC-7 one bound
+AssertionError [ERR_ASSERTION]: two views:
+actual: 0,
+expected: 2,
+exit 1

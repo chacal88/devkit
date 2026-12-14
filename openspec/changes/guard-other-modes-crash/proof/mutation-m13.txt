@@ -1,0 +1,10 @@
+mutation M13: in guard.mjs, `const words = closedGroupsAsWords(matched)` -> `const words = matched`
+command: env TMPDIR=<path> node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 30ea9faac51cc21757a0fbdcfe98c00ebe1e1434 (mutation applied in a scratch clone)
+suite: 1 files, 15 tests, 14 pass, 1 fail, 16.0s, concurrency 3
+✖ guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh
+✖ guard-other-modes-crash AC-4 repository forms
+AssertionError [ERR_ASSERTION]: gh -R $(cmd) pr merge 7 --auto
+actual: 'devkit guard: gh pr merge: the guard cannot read the pull request (the repository $(cmd) is not plain text). gh pr merge --disable-auto still runs.\n',
+expected: 'devkit guard: gh pr merge: the guard cannot read the pull request (the repository $ is not plain text). gh pr merge --disable-auto still runs.\n',
+exit 1
