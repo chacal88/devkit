@@ -745,8 +745,8 @@ jobs:
         with: { node-version: 22 }
       - name: Download the checker (outside the workspace, so no review goes stale)
         run: |
-          # pinned to the commit of v0.74.0 (a tag can move; a commit cannot)
-          base=https://raw.githubusercontent.com/chacal88/devkit/<commit sha of v0.74.0>/plugins/openspec/hooks
+          # pinned to the commit of v0.74.1 (a tag can move; a commit cannot)
+          base=https://raw.githubusercontent.com/chacal88/devkit/<commit sha of v0.74.1>/plugins/openspec/hooks
           curl -fsSL "$base/guard.mjs" -o "$RUNNER_TEMP/guard.mjs"
           curl -fsSL "$base/deliver-check.mjs" -o "$RUNNER_TEMP/deliver-check.mjs"
           curl -fsSL "$base/merge-setup.mjs" -o "$RUNNER_TEMP/merge-setup.mjs"
@@ -759,7 +759,7 @@ The readiness is asked of a change when the flow it follows declares it, read fr
 
 The check also judges the archived folder of a `devkit-project` slice by the slice contract (see "Defining a project"); a project that sets `ship: devkit-project: merge` moves this pin to `v0.20.0` or later first, because older releases pass a slice with a note.
 
-Pin the commit sha of the release tag (`v0.74.0` above), not the tag: a tag can be moved, and this job's output gates the merge. The GitHub step of `/devkit setup` resolves the tag to its sha for you (and defers the workflow if the tag does not exist yet); by hand, run `gh api repos/chacal88/devkit/git/ref/tags/v0.74.0` (for an annotated tag, follow `object.sha` through `git/tags/<sha>`). Bump it on purpose. The job id is the check's name (`devkit-reviews`), so give the job no `name:`; and keep the trigger `pull_request` with no `paths:` filter, because a required check that is filtered out never reports. The files are downloaded into `$RUNNER_TEMP`, never into the workspace: a file added to the repository would make every review stale.
+Pin the commit sha of the release tag (`v0.74.1` above), not the tag: a tag can be moved, and this job's output gates the merge. The GitHub step of `/devkit setup` resolves the tag to its sha for you (and defers the workflow if the tag does not exist yet); by hand, run `gh api repos/chacal88/devkit/git/ref/tags/v0.74.1` (for an annotated tag, follow `object.sha` through `git/tags/<sha>`). Bump it on purpose. The job id is the check's name (`devkit-reviews`), so give the job no `name:`; and keep the trigger `pull_request` with no `paths:` filter, because a required check that is filtered out never reports. The files are downloaded into `$RUNNER_TEMP`, never into the workspace: a file added to the repository would make every review stale.
 
 If your CI also validates the OpenSpec files, keep that step in a job of its own (for example `npm i -g @fission-ai/openspec@2` then `openspec validate --all --strict`); `deliver-check --ci` does not call the OpenSpec CLI, so the snippet this section used to show for it is unchanged and still valid:
 
@@ -853,7 +853,7 @@ Exit codes: `0` pass, `1` something failed, `3` setup or usage error. `--json` p
 | A stage agent's stop was refused: "<file> of stage <stage> does not exist" | The agent tried to end without writing its stage file or its header | Write the file with its stage header (`result=passed`, or the result the stage has) before stopping; a second stop with nothing changed goes through and the run ends blocked |
 | `claimed`: "<id> is already open on <machine>" | The branch of that id is on `origin` with a change folder: another machine opened it first | Continue it there, or choose another id |
 | `/devkit status` reads "no answer" for a machine and its changes | The machine did not answer the SSH call within 20 s (asleep, network down), or has another devkit-openspec version | Wake it or fix its connection; its changes are kept, and the run opens other lines elsewhere. Install the same pack version on both |
-| "<id> is ready to start, but the machine is loaded (processor at <n>%, limit <m>%)" | `/devkit roadmap` holds new starts while the load per core is at or above `load_limit` (80 by default) | Wait: the start begins by itself when the load falls; or tell the session to start anyway; or raise the `load_limit` option above 100 to force it |
+| "<id> is ready to start, but the machine is loaded (processor at <n>%, limit <m>%)" | `/devkit roadmap` holds new starts while the load per core is at or above `load_limit` (80 by default) | Wait: a later turn of the run's session starts it once the load is below the limit (a message from you gives it a turn); or raise the `load_limit` option above 100 to force it. Start anyway reaches only a change that holds `load` ("The load." above), never an item not yet ordered |
 | The stop was refused in a roadmap run: "the change <id> has the stage <stage> ready" | A `/devkit roadmap` run is under way and some change has a stage ready that is not under way, or a start could happen | Run the command the message names (`roadmap-loop.mjs next`) and carry out what it prints; the lock refuses once per unchanged state |
 | A change shows under way in `/devkit status` but nothing runs | The session that handed its stage died, so the run file still holds it | Call `/devkit roadmap` from a new session: it starts the file from empty and hands the stage again |
 | The session refused to edit code in a `/devkit change` run | The coordinator is your session and writes no product code (ADR 0011) | Nothing to fix: the loop hands the implementation to `tdd-implementer`; to edit by hand, type another slash command first (it ends the run for the hooks) |

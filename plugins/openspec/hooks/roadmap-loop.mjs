@@ -1840,7 +1840,7 @@ function conductCmd(args, ctx) {
   // 7: a ready item the load holds is said, with the load and the limit.
   if (ordered.length === 0) {
     const [held] = orderReady(run, withWaiting({ ...factsOf(run), load: 0 }), at);
-    if (held !== undefined) lines.push(`▸ ${say('roadmap-held', { id: held, load, limit })}`);
+    if (held !== undefined) lines.push(`▸ ${say('roadmap-held-unordered', { id: held, load, limit })}`);
   }
   for (const [id, error] of unreadable) if (typeof error === 'string') lines.push(say('roadmap-blocked', { id, why: 'unreadable', error }));
   return finish();
@@ -3036,7 +3036,7 @@ function compozyTickCmd(args, ctx) {
   const free = places - facts.filled.length;
   if (free <= 0 || facts.ready.length === 0) return { code: 0, stdout: '', stderr: '' };
   const load = ctx.load();
-  if (load > limit) return plain(render(lang, 'roadmap-held', { id: facts.ready[0].id, load, limit }));
+  if (load > limit) return plain(render(lang, 'roadmap-held-unordered', { id: facts.ready[0].id, load, limit }));
   const out = facts.ready.slice(0, free).map((line, i) => {
     startRun(main, CHANGE_LOOP, { change_id: line.id, request: requestOf(line), lang }, { env: ctx.env });
     return render(lang, 'roadmap-started', { id: line.id, open: facts.filled.length + i + 1, places });

@@ -939,11 +939,27 @@ test('sessions T-19 conduct: two ready items with two places are ordered in queu
 test('sessions T-19 conduct: a ready item with the load at the limit gets no order and one held line naming the load and the limit', () => {
   const root = itemsRoot(['a']);
   const before = rawOf(root);
-  const r = conducted(conduct(root, { load: 95 }));
+  const r = conducted(conduct(root, { load: 80 }));
   assert.deepEqual(r.actions, []);
-  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`]);
+  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held-unordered', { id: 'a', load: 80, limit: 80 })}`]);
   assert.deepEqual(fileOf(root).orders, {}, 'orders unchanged');
   assert.equal(rawOf(root), before, 'the run file is untouched');
+});
+
+// Invariant (load-and-machines-stale-texts AC-2): an item not yet ordered, which start anyway never reaches, is held with no offer of it. Layer: `roadmap-loop.mjs#conductCmd`. Suite: this file.
+test('load-and-machines-stale-texts AC-2 conduct: a ready item not yet ordered with the load above the limit gets one roadmap-held-unordered line, with no offer to start anyway, in en and pt-BR', () => {
+  for (const lang of ['en', 'pt-BR']) {
+    const root = itemsRoot(['a']);
+    const r = conducted(lang === 'en'
+      ? conduct(root, { load: 95 })
+      : cmd(root, ['conduct', '--roadmap', 'default', '--session', 'S1', '--lang', 'pt-BR', '--load-limit', '80'], { load: 95 }));
+    assert.deepEqual(r.actions, [], lang);
+    const line = `▸ ${render(lang, 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}`;
+    assert.deepEqual(r.lines, [line], lang);
+    for (const part of ['a', '95%', '80%']) assert.ok(line.includes(part), `${lang} names ${part}`);
+    assert.doesNotMatch(line, /start anyway/i, lang);
+    assert.doesNotMatch(line, /mesmo assim/i, lang);
+  }
 });
 
 test('sessions T-19 conduct: load below the limit gives the order and no line', () => {
@@ -1271,7 +1287,7 @@ test('sessions T-45 unreadable line: conduct says the load holds the ready line 
   addOpen(root, 'x');
   const r = conducted(conduct(root, { load: 95, openspec: openspecFailingFor(root, 'x', new LoopUsageError(UNREAD)) }));
   assert.deepEqual(r.actions.filter((a) => a.kind === 'order' || a.kind === 'wake'), []);
-  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held', { id: 'a', load: 95, limit: 80 })}`, unreadLine('x')]);
+  assert.deepEqual(r.lines, [`▸ ${render('en', 'roadmap-held-unordered', { id: 'a', load: 95, limit: 80 })}`, unreadLine('x')]);
 });
 
 // Invariant (AC-5): a conduct call acts on its own roadmap's run file. Layer: `conductCmd`. Suite: this file.
