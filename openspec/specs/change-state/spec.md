@@ -301,8 +301,8 @@ the command with exit 3.
 Each entry of the state command SHALL carry `since`: the ISO UTC time of the roadmap run file's record
 that decided its state (a stage or a wait in flight, a declared end, a line for the owner, a hold for a
 place, the load or a dependency), or `null` when no such record decided it or the record holds no
-readable time. A hold for a place, the load or a dependency SHALL keep its start time while the same
-hold is recorded again. The time SHALL never come from the clock, file times, git or GitHub.
+readable time. A hold for a place, the load or a dependency SHALL keep its start time only through
+its claim's mark. The time SHALL never come from the clock, file times, git or GitHub.
 
 #### Scenario: A stage in flight
 - **WHEN** the run file holds a stage of `a` in flight recorded at `2026-12-06T09:48:00.000Z`
@@ -567,3 +567,21 @@ only its stage icon in the title.
 #### Scenario: A run file that records only a task
 - **WHEN** the only run file records a scheduled task an earlier version installed and no item, and roadmap change `a` is open at its design with no claim, no wait and no line
 - **THEN** `a`'s state is the loop's, with no `ready` reason
+
+### Requirement: A hold keeps its start time only through its claim's mark
+A hold for a place, the load or a dependency SHALL keep its start time only when the drive that records
+it again holds a claim taken from that hold, of the same reason and dependency, with no work handed to
+the session in between. A hold recorded with no such claim (none, one the sweep or `helper-release`
+dropped, or a session's own stale claim taken again) SHALL start a new time.
+
+#### Scenario: A session's own stale claim taken again
+- **WHEN** `c`'s item turn runs in the session whose own claim of `c`, marked from a hold, is stale, and the run file holds no hold of `c`
+- **THEN** the claim the turn records carries no mark, and the hold its drive records next starts a new time
+
+#### Scenario: A claim given back before the hold is recorded again
+- **WHEN** a hold of `c` for the load is recorded, `c`'s item turn claims `c`, `helper-release` gives the claim back, and the next item turn's drive records the hold for the load again
+- **THEN** `c`'s `since` is the time of that last record
+
+#### Scenario: A hold recorded with no claim
+- **WHEN** the run file holds a hold of `c` for the load that began earlier, no claim of `c`, and a drive's end records the same hold again
+- **THEN** the hold records no start time of its own, and `c`'s `since` is the time of that record
