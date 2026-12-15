@@ -1,42 +1,29 @@
-Verdict: rejected
-Commit: 35ba5682d5de713d40d6704a012c7a45dd7af411
+Verdict: approved
+Commit: 57a7c0a65c138539a2c40fec97324181efe87bab
 
-## Coverage analysis — guard-other-modes-crash (origin/main...HEAD)
+## Coverage analysis — guard-other-modes-crash (round 2, 35ba5682..HEAD)
 
 ### Findings
-- [important] plugins/openspec/hooks/guard.mjs:924 — [7] No test puts a destination on the continued line: every continuation case ends right after the backslash or is a comment or here-document, so if joinContinued stripped the backslash but kept the newline, `sed -i 's/a/b/' \<newline> src/a.ts` would report no write and `cp a.txt \<newline> src/a.ts` would report a.txt, with the listed cases unchanged (probed on a scratch copy) - write in: plugins/openspec/hooks/guard.test.mjs, block 'AC-1 shell destinations', a bashWrites assertion with both commands giving ['/r/src/a.ts'] · refuted: joinContinued also serves prMergeCalls, so guard-pr-merge.test.mjs:340 (gh pr merge 7 backslash-newline --disable-auto must pass) fails under the described mutant / joinContinued also serves prMergeCalls, so guard-pr-merge.test.mjs:340 (gh pr merge 7 backslash-newline --disable-auto must pass) fails under the described mutant / joinContinued also serves prMergeCalls, so guard-pr-merge.test.mjs:340 (gh pr merge 7 backslash-newline --disable-auto must pass) fails under the described mutant
-- [important] plugins/openspec/hooks/guard.mjs:1337 — [6] The spec says a merge after `&` or a backtick is still judged, but no test does it behind an echo or printf: with `&` and the backtick dropped from the split of commandBefore, `echo ok & gh pr merge 7` returns null (the merge skips the release rule) and no test input changes (probed on a scratch copy) - write in: plugins/openspec/hooks/guard-pr-merge.test.mjs, the list of 'AC-5 merges after a comment, a semicolon, a substitution or a pipe are still judged' (add `echo ok & gh pr merge 7` and an echo with a backtick before the merge)
-- [nit] plugins/openspec/hooks/guard.mjs:1274 — [4] The nested-parenthesis count of closingParenthesis is unpinned: cutting at the first `)` makes `GH_REPO=$(a $(b)) gh pr merge 7` judged with no repository instead of refused as unreadable, and no test nests a substitution there - write in: plugins/openspec/hooks/guard-pr-merge.test.mjs, 'AC-4 a substituted GH_REPO is unreadable and asks no gh'
-- [nit] plugins/openspec/hooks/guard.mjs:836 — [4] No test pins that the archive exemption reads the checkout's own git branch: reading DEVKIT_BRANCH first would stay green, and DEVKIT_BRANCH=chore/archive-old on another branch would open product code - write in: plugins/openspec/hooks/guard.test.mjs, block 'AC-3 an archive branch'
-- [nit] plugins/openspec/hooks/guard.mjs:837 — [3] The `archivedIds(root).includes(archiving)` half of the exemption, which tasks.md H-3 keeps for a direct call, has no test: no case calls siblingApprovalViolation with `old` active and not archived on chore/archive-old - write in: plugins/openspec/hooks/guard.test.mjs, beside the direct siblingApprovalViolation test
-- [nit] plugins/openspec/hooks/guard-pr-merge.test.mjs:915 — [3] Timing-bound test: the single 4 s view must fit the 6 s bound with about 2 s of margin for the fake gh's start-up, so it can fail on a loaded machine; it is the only end-to-end proof of the shared runner (M4) and the plan declares the risk
+- [important] plugins/openspec/hooks/guard.mjs:924 joinContinued — [7] No test put a destination on the continued line (round 1 F1) · fixed in 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+- [important] plugins/openspec/hooks/guard.mjs:1337 commandBefore — [6] A merge after & behind an echo had no test (round 1 F2) · fixed in 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+- [nit] plugins/openspec/hooks/guard.mjs:1274 closingParenthesis — [4] Nested substitution in GH_REPO unpinned (round 1 F3) · fixed in 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+- [nit] plugins/openspec/hooks/guard.mjs:836 — [4] Archive exemption reading DEVKIT_BRANCH was unpinned (round 1 F4) · fixed in 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+- [nit] plugins/openspec/hooks/guard.mjs:837 — [3] archivedIds half of the archive exemption had no direct-call test (round 1 F5) · fixed in 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+- [nit] plugins/openspec/hooks/guard-pr-merge.test.mjs:915 — [3] Timing-bound test (single 4 s view in a 6 s bound) can fail on a loaded machine; unchanged in this range (round 1 F6)
+- [nit] plugins/openspec/hooks/guard.mjs prMergeCall `exempt && (words[i] === '--help' ...)` — [3] The --help/-h half of the exempt=false branch has no test: unsure-command tests assert the echo/printf half only, so ignoring exempt for --help stays green; write in guard-pr-merge.test.mjs, block 'AC-5 words that merge nothing', e.g. `echo() { gh "$@"; }; gh pr merge 7 --help` refused
+- [praise] guard.test.mjs T20-T29, guard-pr-merge.test.mjs P17-P24 — Every new seam of 3b129855 (plainText, quotesSure, UNSURE_REDIRECTION, pipe/& pieces, RESERVED_STARTS, REPO_OPT lookahead, sure/unsure fallback) has a test and a recorded red mutation (M15-M31)
 
-In-scope surfaces: devkit-openspec hook (`plugins/openspec/hooks/guard.mjs`, tests `guard.test.mjs` and `guard-pr-merge.test.mjs` on node:test), `docs/openspec-flow.md`.
+In-scope surfaces: devkit-openspec hook (plugins/openspec/hooks/guard.mjs; tests guard.test.mjs and guard-pr-merge.test.mjs on node:test), docs/openspec-flow.md.
 
 Blocking gaps (8-10 without a plan): 0
 
-Seams checked (by reading the tests and the recorded proof; no test file was run):
-- `CRASH_GUARDED` edit entry to `crashExit` -> T9 to T13 (exit code and one guard line)
-- `CRASH_GUARDED` agent entry, rejection awaited -> T14 to T16; lock's own catch -> T17 (asserts `why: error` in the hook log)
-- `bashWrites` -> `joinContinued(sanitize)` and `destinationWords` -> T1, T3, T4 (through the hook), T20; continued destination: gap (F1)
-- `siblingApprovalViolation` reason and archive exemption -> T5 to T8; own-branch source and direct-call half: gap (F4, F5)
-- `prMergeCalls` -> `prMergeCall(text, before)` -> P7, P9, P10, and the existing second-merge-after-pipe and `--disable-auto` continued-line cases; `&` and backtick before an echo: gap (F2)
-- repository precedence and substituted values -> P6, P8, P14, P15, P16; nested substitution: gap (F3)
-- `REMOTE_URL` -> `namesAnotherRepository` -> P1 to P5 (through the hook)
-- `judgeLate` -> one `boundedGhRunner` -> P13; deadline arithmetic -> P12
+Seams checked (by reading the tests and the recorded proof; no test file was run, mutation runs 0): bashWrites sure/unsure -> T21 to T26, T29 (M15 to M20, M29, M30, M31 red); continued-line join -> T25 (M19); prMergeCalls sure/unsure split -> P17 to P19 (M15, M16, M23); commandBefore reserved words and & -> P21, P22 (M25, M26); GH_REPO nested substitution -> P23 (M27); REPO_OPT -R= backtracking -> P24 (M28); archive branch source and direct call -> T27, T28 (M21, M22); exempt=false help/-h half -> gap (F7).
 
-Mutation runs: 0 suite runs. Three mutations behind F1 to F3 were probed by calling `bashWrites` and `prMergeCall` of a scratch copy outside the repository; that is a function call, not a test run. The 14 recorded mutations (`proof/mutation-m1.txt` to `m14.txt`) each show the named test red.
+Proof read: proof/green-r1.txt shows both guard files green at 3b129855 (483 tests, 0 fail); proof/mutation-m31.txt shows the accepted narrowing pinned (10 of 29 red).
 
-No mock-only test found: P12 injects `spawn` and `now` and asserts on the timeouts the runner computes, and P13 covers its wiring.
+Well covered: the pipe/& piece reading with its accepted narrowing (T29, M29, M30, M31); the double-quoted backslash at a line end (P20, M24); the escape, substitution and function/alias fallbacks with negatives that stay unjudged.
 
-On the red run: `proof/red.txt` uses M8, which removes the `edit` and `agent` entries altogether rather than restoring the base dispatch. By reading, the base dispatch exits 1 where T9 and T14 expect 2, so they would be red at the base too; no finding.
-
-### Well covered
-- Crash exit by adoption for `edit` and `agent`, including a JSON null payload, an unreadable config and the bypass (T9 to T18).
-- Shell syntax after a destination, both as a pure function and through the hook, allow and refuse sides (T1, T4).
-- Signs inside substitutions and expansions (T20, red under M9).
-- Both anchors of `REMOTE_URL` and of the archive-branch pattern's start (P4, P5, T8; red under M1, M2, M6).
-- The shared 6 s bound, end to end (P13, red under M4).
+Summary: 8 entries (0 blocking, 2 important fixed, 3 nit fixed, 2 nit open, 1 praise); previous blocking: none. Verdict suggested: approved.
 
 ### Summary
-- 6 findings (0 blocking, 2 important, 4 nit) + 0 praise; open: F2, F3, F4, F5, F6; fixed: none; refuted: F1
+- 7 findings (0 blocking, 2 important, 5 nit) + 1 praise; open: F6, F7; fixed: F1, F2, F3, F4, F5; refuted: none

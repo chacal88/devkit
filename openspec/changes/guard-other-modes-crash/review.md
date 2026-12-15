@@ -30,3 +30,29 @@ None.
 
 ## Next
 Fix the open findings, then run review-change again (round 2).
+
+# Review: guard-other-modes-crash, round 2
+
+Path: agents · range `origin/main...HEAD` · structural: PASS
+
+| Reviewer | Verdict | Blocking open | Important open | Verified | Refuted | Commit |
+|---|---|---|---|---|---|---|
+| code-quality-reviewer | approved | 0 | 0 | 0 | 0 | 57a7c0a |
+| test-coverage-reviewer | approved | 0 | 0 | 0 | 0 | 57a7c0a |
+| adr-reviewer | approved | 0 | 0 | 0 | 0 | 57a7c0a |
+| spec-reviewer | approved | 0 | 0 | 0 | 0 | 57a7c0a |
+| security-reviewer | approved | 0 | 0 | 0 | 0 | 57a7c0a |
+
+Consensus: PASS (round 2/2)
+
+## Open findings
+None.
+
+## Refuted by verification
+None.
+
+## Notes
+None.
+
+## Next
+Ready to ship.
