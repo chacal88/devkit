@@ -882,6 +882,17 @@ export function sanitize(cmd) {
   return withoutHeredocs(cmd).replace(/'[^']*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
 }
 
+// `sanitize` for the readers that cut a command at `|`, `&` and a comment: a `\` and a new line inside double quotes stay in the string, as
+// in the shell. `quotesSure` is false when a single-quoted string holds a `"`, or a double-quoted string holds `$(`, `${` or a backtick:
+// the two ways these patterns pair quotes otherwise than the shell does.
+function blankQuotes(cmd) {
+  let quotesSure = true;
+  const text = withoutHeredocs(cmd)
+    .replace(/'[^']*'/g, (quoted) => { if (quoted.includes('"')) quotesSure = false; return "''"; })
+    .replace(/"(?:[^"\\]|\\[\s\S])*"/g, (quoted) => { if (/\$\(|\$\{|`/.test(quoted)) quotesSure = false; return '""'; });
+  return { text, quotesSure };
+}
+
 // Why `actor` may not run the command `cmd` for `change-loop.mjs declare`, or null: the steps it records are the main session's
 // (coordinator-loop-fixes D-1), so a subagent's call is refused, wherever it runs. The quotes are kept, so a quoted plugin path is seen;
 // node's option words before the script (`--no-warnings`, `--`) are skipped.
@@ -920,32 +931,61 @@ function beforeComment(line) {
 
 const withoutComments = (text) => text.split('\n').map(beforeComment).join('\n');
 
-// Each `\` that ends a line joins it to the next one, except on a line that holds a comment: a comment does not continue.
+// Each `\` that ends a line, after an even number of `\`, joins it to the next one with nothing between, as the shell does; a comment
+// does not continue, and a line ending in an escaped `\` does not either.
 function joinContinued(text) {
-  return text.replace(/^(.*)\\\r?\n/gm, (whole, line) => (beforeComment(line) === line ? `${line} ` : whole));
+  return text.replace(/^(.*)\\\r?\n/gm, (whole, line) => (beforeComment(line) === line && /(?:^|[^\\])(?:\\\\)*$/.test(line) ? line : whole));
 }
 
-// A command's own words: a redirection and its target are no word, and the words end at an unescaped `|` or `&` and at a comment.
-function destinationWords(text) {
-  return beforeComment(groupsAsWords(text).replace(REDIRECTION, ' ').split(/(?<!\\)[|&]/)[0]).split(/\s+/).filter(Boolean);
+// `text` holds no `\`, no backtick and no `$(`, `${`, `<(` or `>(`: no spelling the readers above may misread.
+const plainText = (text) => !/[\\`]|\$\(|\$\{|<\(|>\(/.test(text);
+
+// A redirection the base's capture of a destination misses: `&>file`, `>|file` and `>&file`; `2>&1`, `>&2` and `>&-` are not one.
+const UNSURE_REDIRECTION = /&>|>\||>&(?![\d-])/;
+
+// The word lists of a segment's commands: a redirection and its target are no word, a comment ends the text, and each unescaped `|` or `&`
+// starts a command of its own.
+function destinationPieces(text) {
+  return beforeComment(groupsAsWords(text).replace(REDIRECTION, ' '))
+    .split(/(?<!\\)[|&]/)
+    .map((piece) => piece.split(/\s+/).filter(Boolean))
+    .filter((words) => words.length);
 }
 
-// Paths a command writes to (redirections, tee, sed -i, cp/mv/install/touch/
-// truncate destinations), resolved against `cwd` and any `cd <dir>` earlier in
-// the command. Returns absolute paths when `cwd` is given.
-export function bashWrites(cmd, cwd) {
+// The paths one segment writes to: its redirections and `tee`, and for each of `pieces` the last word of `sed -i`, `perl -i`, `cp`, `mv`,
+// `install`, `touch` and `truncate`.
+function segmentTargets(text, dir, pieces) {
   const targets = [];
-  for (const { text, dir } of commandSegments(cmd, cwd, (c) => joinContinued(sanitize(c)))) {
-    const at = (t) => (dir ? resolve(dir, t) : t);
-    for (const m of text.matchAll(/(?:^|[^<>&\d])\d?>>?\s*([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
-    for (const m of text.matchAll(/\btee\s+(?:-a\s+)?([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
-    const words = destinationWords(text);
+  const at = (t) => (dir ? resolve(dir, t) : t);
+  for (const m of text.matchAll(/(?:^|[^<>&\d])\d?>>?\s*([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
+  for (const m of text.matchAll(/\btee\s+(?:-a\s+)?([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
+  for (const words of pieces) {
     const c = words[0];
     const inPlace = (c === 'sed' || c === 'perl') && words.some((w) => /^-[a-zA-Z]*i/.test(w));
     if ((inPlace || ['cp', 'mv', 'install', 'touch', 'truncate'].includes(c)) && words.length > 1) {
       targets.push(at(words[words.length - 1]));
     }
   }
+  return targets;
+}
+
+// The destinations as the base read them, before the filter: each segment of the sanitized command, its words split on white space.
+function baseWrites(cmd, cwd) {
+  return commandSegments(cmd, cwd).flatMap(({ text, dir }) => segmentTargets(text, dir, [text.split(/\s+/).filter(Boolean)]));
+}
+
+// Paths a command writes to (redirections, tee, sed -i, cp/mv/install/touch/
+// truncate destinations), resolved against `cwd` and any `cd <dir>` earlier in
+// the command. Returns absolute paths when `cwd` is given. A command that holds a `\` escape, a substitution or an expansion, a quote the
+// reader cannot pair, or a `&>`, `>|` or `>&` redirection to a file, is not read with certainty: it also gets each destination the base read.
+export function bashWrites(cmd, cwd) {
+  const targets = [];
+  let sure = blankQuotes(cmd).quotesSure;
+  for (const { text, dir } of commandSegments(cmd, cwd, (c) => joinContinued(blankQuotes(c).text))) {
+    if (!plainText(beforeComment(text)) || UNSURE_REDIRECTION.test(beforeComment(text))) sure = false;
+    targets.push(...segmentTargets(text, dir, destinationPieces(text)));
+  }
+  if (!sure) for (const t of baseWrites(cmd, cwd)) if (!targets.includes(t)) targets.push(t);
   // A target built from a variable or a quoted string can't be resolved from
   // the command text: skip it (CI is the backstop) rather than guess.
   return targets.filter((t) => {
@@ -1228,8 +1268,9 @@ function prHead(text, branch) {
 
 // A `gh pr merge` call, which may name its repository before `merge`, and its options that take the next word. Every group of
 // the pattern is non-capturing. A repository's value may hold a `$( )` group with no parenthesis inside and a backtick group
-// (`\x60`), spaces included. A backtick has one reading, a group's or an unclosed one's: two readings backtrack exponentially.
-const REPO_OPT = String.raw`(?:-R(?:=|\s+)?|--repo(?:=|\s+))(?:\$\([^()]*\)|\x60[^\x60]*\x60|\x60(?![^\x60]*\x60)|[^\s;&|<>()\x60])+`;
+// (`\x60`), spaces included. A backtick has one reading, a group's or an unclosed one's: two readings backtrack exponentially,
+// and so does a `=` after `-R` that the separator and the value both take, so the separator is `=`, white space or nothing before a non-`=`.
+const REPO_OPT = String.raw`(?:-R(?:=|\s+|(?!=))|--repo(?:=|\s+))(?:\$\([^()]*\)|\x60[^\x60]*\x60|\x60(?![^\x60]*\x60)|[^\s;&|<>()\x60])+`;
 const PR_MERGE = new RegExp(String.raw`\bgh(?:\s+${REPO_OPT})*\s+pr(?:\s+${REPO_OPT})*\s+merge(?=\s|$)`);
 const MERGE_VALUE_OPTIONS = new Set(['--body', '-b', '--body-file', '-F', '--subject', '-t', '--author-email', '-A', '--match-head-commit', '--repo', '-R']);
 // A redirection with its target: `2>&1`, `> file`, `&>file`, `>|file`, `< file`.
@@ -1331,12 +1372,16 @@ function repositoryBeforeMerge(matched) {
   return repo;
 }
 
+// The words that may start a simple command without being its program: `then GH_REPO=x gh pr merge` runs `gh`.
+const RESERVED_STARTS = new Set(['!', '{', 'if', 'then', 'elif', 'else', 'do', 'while', 'until', 'time']);
+
 // The simple command that runs `gh`, read from the text `before` it: { program, ghRepo }, its first word that is no `NAME=value`
 // assignment (undefined when `gh` itself is that word) and the `GH_REPO` those assignments give it.
 function commandBefore(before) {
   const words = closedGroupsAsWords(before).split(/[|&()`]/).pop().split(/\s+/).filter(Boolean);
   let ghRepo = null;
   let first = 0;
+  while (first < words.length && RESERVED_STARTS.has(words[first])) first++;
   for (; first < words.length && /^[A-Za-z_]\w*=/.test(words[first]); first++) {
     if (words[first].startsWith('GH_REPO=')) ghRepo = words[first].slice('GH_REPO='.length) || null;
   }
@@ -1345,18 +1390,19 @@ function commandBefore(before) {
 
 // `gh pr merge` in one segment's text (quoted text blanked): { selector, repo, unreadable }, or null for any other command and for `--disable-auto`.
 // The first of its own words that is no flag and no option's value names the pull request. `before` is the segment's text before
-// the match: an `echo` or `printf` that no pipe follows merges nothing, and so does `--help` or `-h`.
-export function prMergeCall(text, before = '') {
+// the match: an `echo` or `printf` that no pipe follows merges nothing, and so does `--help` or `-h`, unless `exempt` is false (a command
+// the reader is not sure of: every merge is judged).
+export function prMergeCall(text, before = '', exempt = true) {
   const found = PR_MERGE.exec(text);
   if (!found) return null;
   const words = ownWords(text.slice(found.index + found[0].length));
   if (words.includes('--disable-auto')) return null;
   const { program, ghRepo } = commandBefore(before);
-  if ((program === 'echo' || program === 'printf') && !text.slice(found.index).includes('|')) return null;
+  if (exempt && (program === 'echo' || program === 'printf') && !text.slice(found.index).includes('|')) return null;
   let selector = null;
   let repo = null;
   for (let i = 0; i < words.length; i++) {
-    if (words[i] === '--help' || words[i] === '-h') return null;
+    if (exempt && (words[i] === '--help' || words[i] === '-h')) return null;
     const [name, attached] = optionOf(words[i]);
     if (MERGE_VALUE_OPTIONS.has(name)) {
       const value = attached ?? words[++i] ?? null;
@@ -1371,13 +1417,19 @@ export function prMergeCall(text, before = '') {
   return { selector, repo, unreadable };
 }
 
-// The `gh pr merge` calls of a command, each with its segment's folder. A comment is no command, a continued line is one line,
-// and each call ends where the next `gh pr merge` of its segment starts, so a second merge after a pipe is judged on its own.
+// The `gh pr merge` calls of a command, each with its segment's folder. In a command the reader is sure of, a comment is no command, a
+// continued line is one line, and an `echo`, `printf`, `--help` and `-h` merge nothing. Any other command (a `\` escape, a substitution, an
+// expansion, a quote it cannot pair, a function or an alias) is read from the base's segments with every merge judged. Each call ends where the
+// next `gh pr merge` of its segment starts, so a second merge after a pipe is judged on its own.
 function prMergeCalls(cmd, cwd) {
   const eachMerge = new RegExp(PR_MERGE.source, 'g');
-  return commandSegments(cmd, cwd, (c) => joinContinued(withoutComments(sanitize(c)))).flatMap(({ text, dir }) => {
+  const { text: blanked, quotesSure } = blankQuotes(cmd);
+  const cleaned = joinContinued(withoutComments(blanked));
+  const sure = quotesSure && plainText(cleaned) && !/\b(?:alias|function)\b|\w\s*\(\s*\)/.test(cleaned);
+  const segments = sure ? commandSegments(cmd, cwd, () => cleaned) : commandSegments(cmd.replace(/\\\r?\n/g, ' '), cwd);
+  return segments.flatMap(({ text, dir }) => {
     const starts = [...text.matchAll(eachMerge)].map((found) => found.index);
-    return starts.map((at, i) => ({ call: prMergeCall(text.slice(at, starts[i + 1]), text.slice(0, at)), dir })).filter(({ call }) => call);
+    return starts.map((at, i) => ({ call: prMergeCall(text.slice(at, starts[i + 1]), text.slice(0, at), sure), dir })).filter(({ call }) => call);
   });
 }
 

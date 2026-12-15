@@ -4682,7 +4682,7 @@ describe('guard-other-modes-crash AC-1 shell destinations', () => {
       'cp ${x:-a|b} src/a.ts',
       'cp `a # b` src/a.ts',
     ]) assert.deepEqual(bashWrites(command, '/r'), ['/r/src/a.ts'], command);
-    assert.deepEqual(bashWrites('cp $(ls | head -1) /x/body.md | cat', '/r'), ['/x/body.md'], 'a | after the group still ends the words');
+    assert.deepEqual(bashWrites('cp $(ls | head -1) /x/body.md | cat', '/r'), ['/x/body.md', '/r/cat'], 'a | after the group still ends the words, and the base also gives its last word');
   });
 
   test('guard-other-modes-crash AC-1 hook: each command into an outside file passes and into src/a.ts is refused', () => {
@@ -4697,6 +4697,81 @@ describe('guard-other-modes-crash AC-1 shell destinations', () => {
       assert.equal(r.code, 2, `${command}: ${r.err}`);
       assert.match(r.err, sibRefusal('missing'), command);
     }
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a command with a backslash escape is judged by the base\'s destination too', () => {
+    for (const command of [
+      'cp a\\ #1 src/a.ts',
+      'cp \\`x src/a.ts',
+      'cp \\${x src/a.ts',
+      'cp a\\`b src/a.ts',
+      'cp a\\$( src/a.ts',
+    ]) assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = 'cp a.txt /x/body.md 2>/dev/null';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a command with a substitution or an expansion is judged by the base\'s destination too', () => {
+    for (const command of [
+      'cp ${f%(*} src/a.ts',
+      'cp ${x//(/_} src/a.ts',
+      'cp `x src/a.ts',
+      'cp $(x src/a.ts',
+    ]) assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = 'cp a.txt /x/body.md | cat';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a single-quoted string holding a double quote is judged by the base\'s destination too', () => {
+    const command = `cp "a'b" 'c' "d # e" src/a.ts`;
+    assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = `sed -i '' 's/a/b/' /x/body.md 2>/dev/null`;
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a double-quoted string holding a substitution is judged by the base\'s destination too', () => {
+    const command = 'cp "$(a "x | y")" src/a.ts';
+    assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = 'cp "$SCRATCH"/a.js /x/body.md 2>/dev/null';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a continued line is joined to the next with nothing between', () => {
+    for (const [command, written] of [
+      ['cp x /w/src\\\n/a.ts', ['/w/src/a.ts']],
+      ['cp a.txt \\\n/x/body.md', ['/x/body.md']],
+    ]) assert.deepEqual(bashWrites(command, '/r'), written, command);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a line ending in an escaped backslash does not continue', () => {
+    const escaped = 'echo a\\\\\ncp x src/a.ts';
+    assert.ok(bashWrites(escaped, '/r').includes('/r/src/a.ts'), escaped);
+    const negative = 'echo a\\\ncp x src/a.ts';
+    assert.deepEqual(bashWrites(negative, '/r'), [], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a command after a pipe or an & is read as a command of its own', () => {
+    for (const [command, written] of [
+      ['touch a & touch src/x.ts', ['/r/a', '/r/src/x.ts']],
+      ['cp a b & cp c src/d.js', ['/r/b', '/r/src/d.js']],
+      ['cp a b | cp c src/d.js', ['/r/b', '/r/src/d.js']],
+      ['cp a b |& cp c src/d.js', ['/r/b', '/r/src/d.js']],
+    ]) assert.deepEqual(bashWrites(command, '/r'), written, command);
+    for (const [command, junk] of [
+      ['cp a /x/b &>src/x.ts', '/r/&>src/x.ts'],
+      ['cp a /x/b >|src/x.ts', '/r/>|src/x.ts'],
+      ['cp a /x/b >&src/x.ts', '/r/>&src/x.ts'],
+    ]) {
+      const written = bashWrites(command, '/r');
+      assert.ok(written.includes('/x/b') && written.includes(junk), command);
+    }
+    // The accepted narrowing: the last word after a pipe or an & belongs to that command, not to the `cp` before it.
+    for (const [command, written] of [
+      ['cp a b | cat src/x.ts', ['/r/b']],
+      ['cp a b & sudo cp c src/d.js', ['/r/b']],
+    ]) assert.deepEqual(bashWrites(command, '/r'), written, command);
+    const negative = 'cp a.txt /x/body.md 2>&1 | cat &';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
   });
 });
 
@@ -4744,6 +4819,28 @@ describe('guard-other-modes-crash AC-3 an archive branch', () => {
   test('guard-other-modes-crash AC-3 on other and on wip/chore/archive-old with old archived the write is refused', () => {
     refusedWrites(siblingWorld({ extra: ARCHIVED_OLD }).other, 'other');
     refusedWrites(onBranch('wip/chore/archive-old', ARCHIVED_OLD), 'wip/chore/archive-old');
+  });
+
+  test(`guard-other-modes-crash AC-3 siblingApprovalViolation reads the checkout's own git branch, not DEVKIT_BRANCH`, () => {
+    const onOther = siblingWorld({ extra: ARCHIVED_OLD }).other;
+    const onArchive = onBranch('chore/archive-old', ARCHIVED_OLD);
+    const saved = process.env.DEVKIT_BRANCH;
+    try {
+      process.env.DEVKIT_BRANCH = 'chore/archive-old';
+      assert.match(GUARD.siblingApprovalViolation(onOther, { kind: 'code' }, '', 'src/a.ts'), sibRefusal('missing'), 'on other, DEVKIT_BRANCH chore/archive-old');
+      process.env.DEVKIT_BRANCH = 'other';
+      assert.equal(GUARD.siblingApprovalViolation(onArchive, { kind: 'code' }, '', 'src/a.ts'), null, 'on chore/archive-old, DEVKIT_BRANCH other');
+    } finally {
+      if (saved === undefined) delete process.env.DEVKIT_BRANCH;
+      else process.env.DEVKIT_BRANCH = saved;
+    }
+  });
+
+  test(`guard-other-modes-crash AC-3 siblingApprovalViolation on chore/archive-old with old active and not archived refuses`, () => {
+    const active = onBranch('chore/archive-old', { 'openspec/changes/old/proposal.md': '# old\n' });
+    assert.match(GUARD.siblingApprovalViolation(active, { kind: 'code' }, '', 'src/a.ts'), sibRefusal('missing'), 'old active');
+    const archived = onBranch('chore/archive-old', ARCHIVED_OLD);
+    assert.equal(GUARD.siblingApprovalViolation(archived, { kind: 'code' }, '', 'src/a.ts'), null, 'old archived');
   });
 });
 
