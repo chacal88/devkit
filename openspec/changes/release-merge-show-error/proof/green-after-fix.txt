@@ -1,0 +1,5 @@
+command: short run of H-4, green after the fix
+✔ release-merge-show-error AC-2 show: a status-0 result with no error is the file's text, and a non-zero status is no file
+✔ release-merge-show-error AC-1 show: a git show result of status 0 that carries an error is no file to its caller
+suite: 1 files, 2 tests, 2 pass, 0 fail, 0.1s, concurrency 3
+exit 0

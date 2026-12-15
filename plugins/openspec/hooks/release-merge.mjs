@@ -218,10 +218,10 @@ function gitOut(root, args) {
   if (!r.ok) throw new ReleaseError(`git ${args.join(' ')} failed: ${r.err}`);
   return r.out;
 }
-// File text at a revision, or null when the file is not there.
+// File text at a revision, or null when the file is not there or git did not read it whole (a result that carries an error, whatever its status).
 function show(root, rev, path) {
   const r = spawnGit(['-C', root, 'show', `${rev}:${path}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 });
-  return r.status === 0 ? r.stdout : null;
+  return r.status === 0 && !r.error ? r.stdout : null;
 }
 // The index stages of a conflicted path during a merge: :1 the common base, :2 the branch (HEAD), :3 the merged revision.
 // `ours` is the side numbered above, the orientation the delivery row's threeVersions gives: origin/<base> (:3) in --base mode,
