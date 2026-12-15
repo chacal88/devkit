@@ -1,0 +1,14 @@
+green runs on the final code (task 1.11 included)
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30
+
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern="^guard-other-modes-crash" --concurrency=3
+suite: 1 files, 20 tests, 20 pass, 0 fail, 4.6s, concurrency 3
+exit 0
+
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern="^guard-other-modes-crash" --concurrency=3
+suite: 1 files, 16 tests, 16 pass, 0 fail, 18.1s, concurrency 3
+exit 0
+
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --concurrency=3
+suite: 2 files, 465 tests, 465 pass, 0 fail, 130.2s, concurrency 3
+exit 0

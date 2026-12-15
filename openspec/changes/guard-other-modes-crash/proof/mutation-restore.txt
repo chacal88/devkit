@@ -1,0 +1,4 @@
+The mutations ran in a scratch clone of the branch, so this worktree's guard.mjs was never edited.
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30
+git diff origin/main -- plugins/openspec/hooks/guard.mjs | shasum, before M1 and after M14: 33649c7164e221ccab416501a477f5754483f115  -
+scratch clone after the last restore: 0 changed files

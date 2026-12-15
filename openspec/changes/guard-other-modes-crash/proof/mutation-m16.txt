@@ -1,0 +1,22 @@
+mutation M16: `/[\\`]|\$\(|\$\{|<\(|>\(/.test(text)` -> `/[\\]/.test(text)` in guard.mjs
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d (mutation applied in a scratch clone)
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 29 tests, 27 pass, 2 fail, 3.9s, concurrency 3
+✖ guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution or an expansion ends no word
+✖ guard-other-modes-crash AC-1 bashWrites: a command with a substitution or an expansion is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 shell destinations
+AssertionError [ERR_ASSERTION]: a | after the group still ends the words, and the base also gives its last word
+actual: [ '/x/body.md' ],
+expected: [ '/x/body.md', '/r/cat' ],
+AssertionError [ERR_ASSERTION]: cp ${f%(*} src/a.ts
+actual: false,
+expected: true,
+exit 1
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 24 tests, 23 pass, 1 fail, 19.7s, concurrency 3
+✖ guard-other-modes-crash AC-5 merges in a command with a substitution or an expansion are judged
+✖ guard-other-modes-crash AC-5 words that merge nothing
+AssertionError [ERR_ASSERTION]: echo `date # now`; gh pr merge 7:
+actual: 0,
+expected: 2,
+exit 1

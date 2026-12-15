@@ -1,0 +1,51 @@
+head: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+base: 0935ed3ac24524711ef7305209542d4dc8db93b0
+clone: <clone> (deleted after the runs); git status --short in <clone>: M  plugins/openspec/hooks/guard.mjs
+
+command in <clone>: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3 (exit 1, expected red)
+suite: 1 files, 29 tests, 7 pass, 22 fail, 2.3s, concurrency 3
+✖ guard-other-modes-crash AC-1 bashWrites: a command after a pipe or an & is read as a command of its own
+✖ guard-other-modes-crash AC-1 bashWrites: a command with a backslash escape is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a command with a substitution or an expansion is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a comment or a here-document line ending in a backslash does not swallow the next command
+✖ guard-other-modes-crash AC-1 bashWrites: a continued line is joined to the next with nothing between
+✖ guard-other-modes-crash AC-1 bashWrites: a double-quoted string holding a substitution is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a line ending in an escaped backslash does not continue
+✖ guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution or an expansion ends no word
+✖ guard-other-modes-crash AC-1 bashWrites: a single-quoted string holding a double quote is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: shell syntax after a destination is no destination
+✖ guard-other-modes-crash AC-1 hook: each command into an outside file passes and into src/a.ts is refused
+✖ guard-other-modes-crash AC-2 the refusal names the judged path, for an edit, a shell write and an unreadable patch
+✖ guard-other-modes-crash AC-3 on chore/archive-old with old archived an edit and a shell write of src/a.ts pass
+✖ guard-other-modes-crash AC-3 siblingApprovalViolation on chore/archive-old with old active and not archived refuses
+✖ guard-other-modes-crash AC-3 siblingApprovalViolation reads the checkout's own git branch, not DEVKIT_BRANCH
+✖ guard-other-modes-crash AC-8 edit dispatch: a JSON null payload exits 2 in an adopted folder and 1 outside
+✖ guard-other-modes-crash AC-8 edit dispatch: a crash in an adopted project exits 2 with one guard line
+✖ guard-other-modes-crash AC-8 edit dispatch: a crash outside devkit stays exit 1
+✖ guard-other-modes-crash AC-8 edit dispatch: adoption that cannot be told exits 2
+✖ guard-other-modes-crash AC-9 agent dispatch: a JSON null payload in an adopted folder exits 2 with one guard line
+✖ guard-other-modes-crash AC-9 agent dispatch: a crash outside devkit stays exit 1
+✖ guard-other-modes-crash AC-9 agent dispatch: adoption that cannot be told exits 2
+
+command in <clone>: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3 (exit 1, expected red)
+suite: 1 files, 24 tests, 4 pass, 20 fail, 16.3s, concurrency 3
+✖ guard-other-modes-crash AC-4 a GH_REPO after then or { is read and an echo after then is no merge
+✖ guard-other-modes-crash AC-4 a GH_REPO holding a nested substitution is unreadable and asks no gh
+✖ guard-other-modes-crash AC-4 a quoted repository before merge or in GH_REPO is unreadable and asks no gh
+✖ guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh
+✖ guard-other-modes-crash AC-4 a substituted GH_REPO is unreadable and asks no gh
+✖ guard-other-modes-crash AC-4 prMergeCall reads every repository form and its precedence
+✖ guard-other-modes-crash AC-4 prMergeCall: a run of -R= options returns at once and -R= still names the repository
+✖ guard-other-modes-crash AC-4 prMergeCall: a run of backtick groups returns at once and an unclosed backtick stays unreadable
+✖ guard-other-modes-crash AC-4 the five forms are refused unassigned and ask gh with --repo acme/widgets
+✖ guard-other-modes-crash AC-5 a merge after an & that follows an echo is judged
+✖ guard-other-modes-crash AC-5 help, echo, printf and comments are no merge
+✖ guard-other-modes-crash AC-5 merges in a command that defines a function or an alias are judged
+✖ guard-other-modes-crash AC-5 merges in a command with a backslash escape are judged
+✖ guard-other-modes-crash AC-5 merges in a command with a substitution or an expansion are judged
+✖ guard-other-modes-crash AC-5 prMergeCall: --help and -h are no merge, -h as a value is
+✖ guard-other-modes-crash AC-6 a remote ending in a slash names its repository
+✖ guard-other-modes-crash AC-6 a short-form remote with another user names its repository
+✖ guard-other-modes-crash AC-6 a short-form remote without a user leaves another repository alone and judges its own
+✖ guard-other-modes-crash AC-7 boundedGhRunner gives each call the time left and spawns none at zero
+✖ guard-other-modes-crash AC-7 two 4 s views in one command: the second is refused as timed out

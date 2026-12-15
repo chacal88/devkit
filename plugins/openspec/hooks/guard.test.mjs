@@ -1,5 +1,5 @@
 // The guard's own tests. Run by `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs`
-import { test } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync, cpSync, symlinkSync, readFileSync, existsSync, readdirSync, realpathSync, renameSync } from 'node:fs';
 import { join, dirname, posix, basename } from 'node:path';
@@ -3778,7 +3778,7 @@ const oneGuardLine = (err, what) => {
 };
 
 // Invariant: a crash whose session project cannot be told (`findRoot` throws) is blocked (exit 2) with one `devkit guard:` line.
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test('guard bash dispatch: a synchronous error whose project cannot be told exits 2 with one guard line and no stack', () => {
   const r = run('bash', { cwd: 5, tool_input: { command: 'ls' } });
   assert.equal(r.code, 2, r.err);
@@ -3787,7 +3787,7 @@ test('guard bash dispatch: a synchronous error whose project cannot be told exit
 });
 
 // Invariant: a config.yaml that cannot be read leaves adoption untold (`optedIn` throws), and a crash is blocked.
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test('guard bash dispatch: a config.yaml that cannot be read leaves adoption untold, and a crash exits 2', () => {
   const root = project({ config: null });
   mkdirSync(join(root, 'openspec', 'config.yaml'));
@@ -3798,7 +3798,7 @@ test('guard bash dispatch: a config.yaml that cannot be read leaves adoption unt
 });
 
 // Invariant: a synchronous crash in a project that opted in is blocked, under either devkit schema.
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test('guard bash dispatch: a synchronous error in a project that adopted devkit exits 2, under devkit and under devkit-lite', () => {
   for (const config of ['schema: devkit\n', 'schema: devkit-lite\n']) {
     const root = project({ config });
@@ -3809,7 +3809,7 @@ test('guard bash dispatch: a synchronous error in a project that adopted devkit 
 });
 
 // Invariant: a rejection while judging a train's record in a project that opted in is blocked (exit 2) with one `devkit guard:` line, never Node's crash stack.
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test("guard bash dispatch: a rejection while judging a train's record in an adopted project exits 2 with one guard line and no stack", () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);
@@ -3825,7 +3825,7 @@ test("guard bash dispatch: a rejection while judging a train's record in an adop
 });
 
 // Invariant: a crash where the session has no project root does not block the command (exit 1).
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test('guard bash dispatch: a crash in a folder with no project root stays exit 1', () => {
   const r = run('bash', { cwd: noGitHere(), tool_name: 'Bash', tool_input: { command: 5 } });
   assert.equal(r.code, 1, r.err);
@@ -3833,7 +3833,7 @@ test('guard bash dispatch: a crash in a folder with no project root stays exit 1
 });
 
 // Invariant: a crash in a project that did not opt in does not block the command (exit 1).
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test('guard bash dispatch: a crash in a project that did not adopt devkit stays exit 1, with no config.yaml and with another schema', () => {
   for (const config of [null, 'schema: spec-driven\n']) {
     const root = project({ config });
@@ -3874,7 +3874,7 @@ test('guard bash dispatch: a normal refusal keeps its own message and exit 2, on
 });
 
 // Invariant: a payload that is the JSON `null` is judged by the hook's own folder, so its crash blocks only where that folder's project opted in.
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test("guard bash dispatch: a JSON null payload is judged by the hook's own folder: exit 2 in an adopted project, 1 outside", () => {
   const inside = run('bash', null, {}, project({ config: 'schema: devkit\n' }));
   assert.equal(inside.code, 2, inside.err);
@@ -3885,7 +3885,7 @@ test("guard bash dispatch: a JSON null payload is judged by the hook's own folde
 });
 
 // Invariant: the declared limit (ADR 0058): the session's project decides, so a crash from a session outside devkit that reaches into a devkit project is not blocked.
-// Layer: the bash dispatch of guard.mjs and bashCrashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+// Layer: the bash dispatch of guard.mjs and crashExit, which decides. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
 test("guard bash dispatch: a crash judging a devkit project's train pull request from a session outside devkit stays exit 1 (the declared limit)", () => {
   const root = projectOf(activeSets.two);
   trainBranchWith(root, 3, RECORD_FILE);
@@ -3897,6 +3897,93 @@ test("guard bash dispatch: a crash judging a devkit project's train pull request
   const r = spawnSync('node', [copy, 'bash'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean } });
   assert.equal(r.status, 1, r.stderr);
   assert.equal(r.stderr, 'devkit guard: stub reader failed\n');
+});
+
+// Invariant: a crash the guard did not catch never lets an edit or a hand-off run unguarded in a devkit project, and `ask` lets its question through.
+// Layer: the dispatch of guard.mjs. Suite: guard (plugins/openspec/hooks/guard.test.mjs).
+describe('guard-other-modes-crash AC-8 AC-9 AC-10 edit, agent and ask dispatch', () => {
+  const ADOPTED = ['schema: devkit\n', 'schema: devkit-lite\n'];
+  // A payload that makes `guardEdit` throw: a `file_path` that is no text.
+  const crashingEdit = (cwd) => ({ cwd, tool_name: 'Write', tool_input: { file_path: 5 } });
+  const crashes = (r, code, what) => {
+    assert.equal(r.code, code, `${what}: ${r.err}`);
+    oneGuardLine(r.err, what);
+  };
+  const configFolder = () => {
+    const root = project({});
+    mkdirSync(join(root, 'openspec', 'config.yaml'));
+    return root;
+  };
+
+  test('guard-other-modes-crash AC-8 edit dispatch: a crash in an adopted project exits 2 with one guard line', () => {
+    for (const config of ADOPTED) crashes(run('edit', crashingEdit(project({ config }))), 2, config);
+  });
+
+  test('guard-other-modes-crash AC-8 edit dispatch: adoption that cannot be told exits 2', () => {
+    crashes(run('edit', { cwd: 5, tool_name: 'Write', tool_input: { file_path: 'a.txt' } }), 2, 'cwd 5');
+    const root = configFolder();
+    crashes(run('edit', { cwd: root, tool_name: 'Write', tool_input: { file_path: join(root, 'src', 'a.ts') } }), 2, 'config.yaml is a folder');
+  });
+
+  test('guard-other-modes-crash AC-8 edit dispatch: a crash outside devkit stays exit 1', () => {
+    crashes(run('edit', crashingEdit(noGitHere())), 1, 'no project root');
+    crashes(run('edit', crashingEdit(project({}))), 1, 'no config.yaml');
+    crashes(run('edit', crashingEdit(project({ config: 'schema: spec-driven\n' }))), 1, 'spec-driven');
+  });
+
+  test('guard-other-modes-crash AC-8 edit dispatch: a JSON null payload exits 2 in an adopted folder and 1 outside', () => {
+    crashes(run('edit', null, {}, project({ config: 'schema: devkit\n' })), 2, 'an adopted project');
+    crashes(run('edit', null, {}, noGitHere()), 1, 'no project root');
+  });
+
+  test('guard-other-modes-crash AC-8 edit dispatch: the bypass and the normal verdicts keep their exits', () => {
+    const root = repo({ changes: { feat: devkit } });
+    silent(run('edit', crashingEdit(root), { DEVKIT_BYPASS: '1' }), 'bypass');
+    silent(edit(root, 'openspec/changes/feat/tasks.md'), 'an allowed write');
+    const refused = edit(root, 'src/a.ts');
+    assert.equal(refused.code, 2, refused.err);
+    assert.ok(refused.err.startsWith('devkit guard: change "feat" has no approved readiness (Status: missing).'), refused.err);
+  });
+
+  test('guard-other-modes-crash AC-9 agent dispatch: a JSON null payload in an adopted folder exits 2 with one guard line', () => {
+    for (const config of ADOPTED) crashes(run('agent', null, {}, project({ config })), 2, config);
+  });
+
+  test('guard-other-modes-crash AC-9 agent dispatch: adoption that cannot be told exits 2', () => {
+    crashes(run('agent', { cwd: 5, tool_name: 'Agent', tool_input: {} }), 2, 'cwd 5');
+    crashes(run('agent', { cwd: configFolder(), tool_name: 'Agent', tool_input: {} }), 2, 'config.yaml is a folder');
+  });
+
+  test('guard-other-modes-crash AC-9 agent dispatch: a crash outside devkit stays exit 1', () => {
+    crashes(run('agent', null, {}, noGitHere()), 1, 'no project root');
+    crashes(run('agent', null, {}, project({ config: 'schema: spec-driven\n' })), 1, 'spec-driven');
+  });
+
+  test('guard-other-modes-crash AC-9 agent dispatch: a loop that fails to load is caught by the lock and lets the hand-off through', () => {
+    const root = project({ config: 'schema: devkit\n' });
+    const beside = tmpFolder('devkit-lock-');
+    const copy = join(beside, 'guard.mjs');
+    cpSync(guard, copy);
+    writeFileSync(join(beside, 'change-loop.mjs'), "throw new Error('loop exploded');\n");
+    const log = join(beside, 'hooks.log');
+    const input = { cwd: root, tool_name: 'Agent', tool_input: {} };
+    const r = spawnSync('node', [copy, 'agent'], { input: JSON.stringify(input), encoding: 'utf8', env: { ...process.env, ...clean, DEVKIT_HOOK_LOG: log } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stderr, '');
+    assert.equal(JSON.parse(readFileSync(log, 'utf8')).why, 'error', 'the lock reached the loop and caught its error');
+  });
+
+  test('guard-other-modes-crash AC-9 agent dispatch: the bypass exits 0 on a crashing payload', () => {
+    silent(run('agent', null, { DEVKIT_BYPASS: '1' }, project({ config: 'schema: devkit\n' })), 'bypass');
+  });
+
+  test('guard-other-modes-crash AC-10 ask dispatch: a payload that makes it fail exits 0', () => {
+    const root = project({ config: 'schema: devkit\n' });
+    for (const [what, input] of [['null', null], ['cwd 5', { cwd: 5 }]]) {
+      const r = run('ask', input, {}, root);
+      assert.equal(r.code, 0, `${what}: ${r.err}`);
+    }
+  });
 });
 
 test('conductor train pr: with no live train claim and outside an item\'s session, a head that is no train keeps the several-changes refusal', () => {
@@ -4562,6 +4649,199 @@ test(`${SIB} AC-4 siblingApprovalViolation returns null for a path outside code`
   assert.equal(typeof GUARD.siblingApprovalViolation, 'function');
   const { other } = siblingWorld();
   assert.equal(GUARD.siblingApprovalViolation(other, { kind: 'planning' }, '', 'openspec/x.md'), null);
+});
+
+// Invariant: a destination is a path the command itself writes. Layer: `bashWrites` of guard.mjs. Suite: guard.
+describe('guard-other-modes-crash AC-1 shell destinations', () => {
+  const SUFFIXES = [' 2>/dev/null', ' 2>&1', ' | cat', ' &', ' # copy it', ' \\\n'];
+  const commandsInto = (dest) => [`cp a.txt ${dest}`, `sed -i '' 's/a/b/' ${dest}`].flatMap((command) => SUFFIXES.map((suffix) => command + suffix));
+
+  test('guard-other-modes-crash AC-1 bashWrites: shell syntax after a destination is no destination', () => {
+    for (const command of commandsInto('/x/body.md')) assert.deepEqual(bashWrites(command, '/r'), ['/x/body.md'], command);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: an escaped & and a # inside a word stay in the destination', () => {
+    assert.deepEqual(bashWrites('cp a b#c', '/r'), ['/r/b#c']);
+    assert.deepEqual(bashWrites('touch a\\&b', '/r'), ['/r/a\\&b']);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a comment or a here-document line ending in a backslash does not swallow the next command', () => {
+    assert.deepEqual(bashWrites('cp a b # note \\\ncp c src/d.js', '/r'), ['/r/b', '/r/src/d.js']);
+    assert.deepEqual(bashWrites("cat > a.md <<'EOF'\nbody \\\nEOF\ncp c src/d.js", '/r'), ['/r/a.md', '/r/src/d.js']);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a pipe, an & or a # inside a substitution or an expansion ends no word', () => {
+    for (const command of [
+      'cp $(ls | head -1) src/a.ts',
+      'cp $(a 2>&1 & b) src/a.ts',
+      'cp `ls | head -1` src/a.ts',
+      'cp <(ls | head -1) src/a.ts',
+      'cp >(cat | wc) src/a.ts',
+      'cp $(cat <(ls | head)) src/a.ts',
+      'mv $((1|2)) src/a.ts',
+      'cp ${x:-a|b} src/a.ts',
+      'cp `a # b` src/a.ts',
+    ]) assert.deepEqual(bashWrites(command, '/r'), ['/r/src/a.ts'], command);
+    assert.deepEqual(bashWrites('cp $(ls | head -1) /x/body.md | cat', '/r'), ['/x/body.md', '/r/cat'], 'a | after the group still ends the words, and the base also gives its last word');
+  });
+
+  test('guard-other-modes-crash AC-1 hook: each command into an outside file passes and into src/a.ts is refused', () => {
+    const { other } = siblingWorld();
+    const out = tmpFolder('devkit-out-');
+    for (const command of commandsInto(join(out, 'body.md'))) {
+      const r = bashAt(other, command);
+      assert.equal(r.code, 0, `${command}: ${r.err}`);
+    }
+    for (const command of commandsInto(join(other, 'src', 'a.ts'))) {
+      const r = bashAt(other, command);
+      assert.equal(r.code, 2, `${command}: ${r.err}`);
+      assert.match(r.err, sibRefusal('missing'), command);
+    }
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a command with a backslash escape is judged by the base\'s destination too', () => {
+    for (const command of [
+      'cp a\\ #1 src/a.ts',
+      'cp \\`x src/a.ts',
+      'cp \\${x src/a.ts',
+      'cp a\\`b src/a.ts',
+      'cp a\\$( src/a.ts',
+    ]) assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = 'cp a.txt /x/body.md 2>/dev/null';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a command with a substitution or an expansion is judged by the base\'s destination too', () => {
+    for (const command of [
+      'cp ${f%(*} src/a.ts',
+      'cp ${x//(/_} src/a.ts',
+      'cp `x src/a.ts',
+      'cp $(x src/a.ts',
+    ]) assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = 'cp a.txt /x/body.md | cat';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a single-quoted string holding a double quote is judged by the base\'s destination too', () => {
+    const command = `cp "a'b" 'c' "d # e" src/a.ts`;
+    assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = `sed -i '' 's/a/b/' /x/body.md 2>/dev/null`;
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a double-quoted string holding a substitution is judged by the base\'s destination too', () => {
+    const command = 'cp "$(a "x | y")" src/a.ts';
+    assert.ok(bashWrites(command, '/r').includes('/r/src/a.ts'), command);
+    const negative = 'cp "$SCRATCH"/a.js /x/body.md 2>/dev/null';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a continued line is joined to the next with nothing between', () => {
+    for (const [command, written] of [
+      ['cp x /w/src\\\n/a.ts', ['/w/src/a.ts']],
+      ['cp a.txt \\\n/x/body.md', ['/x/body.md']],
+    ]) assert.deepEqual(bashWrites(command, '/r'), written, command);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a line ending in an escaped backslash does not continue', () => {
+    const escaped = 'echo a\\\\\ncp x src/a.ts';
+    assert.ok(bashWrites(escaped, '/r').includes('/r/src/a.ts'), escaped);
+    const negative = 'echo a\\\ncp x src/a.ts';
+    assert.deepEqual(bashWrites(negative, '/r'), [], negative);
+  });
+
+  test('guard-other-modes-crash AC-1 bashWrites: a command after a pipe or an & is read as a command of its own', () => {
+    for (const [command, written] of [
+      ['touch a & touch src/x.ts', ['/r/a', '/r/src/x.ts']],
+      ['cp a b & cp c src/d.js', ['/r/b', '/r/src/d.js']],
+      ['cp a b | cp c src/d.js', ['/r/b', '/r/src/d.js']],
+      ['cp a b |& cp c src/d.js', ['/r/b', '/r/src/d.js']],
+    ]) assert.deepEqual(bashWrites(command, '/r'), written, command);
+    for (const [command, junk] of [
+      ['cp a /x/b &>src/x.ts', '/r/&>src/x.ts'],
+      ['cp a /x/b >|src/x.ts', '/r/>|src/x.ts'],
+      ['cp a /x/b >&src/x.ts', '/r/>&src/x.ts'],
+    ]) {
+      const written = bashWrites(command, '/r');
+      assert.ok(written.includes('/x/b') && written.includes(junk), command);
+    }
+    // The accepted narrowing: the last word after a pipe or an & belongs to that command, not to the `cp` before it.
+    for (const [command, written] of [
+      ['cp a b | cat src/x.ts', ['/r/b']],
+      ['cp a b & sudo cp c src/d.js', ['/r/b']],
+    ]) assert.deepEqual(bashWrites(command, '/r'), written, command);
+    const negative = 'cp a.txt /x/body.md 2>&1 | cat &';
+    assert.deepEqual(bashWrites(negative, '/r'), ['/x/body.md'], negative);
+  });
+});
+
+// Invariant: the refusal of the sibling rule says which path it judged. Layer: `siblingApprovalViolation`. Suite: guard.
+describe('guard-other-modes-crash AC-2 the sibling reason', () => {
+  test('guard-other-modes-crash AC-2 the refusal names the judged path, for an edit, a shell write and an unreadable patch', () => {
+    const { other } = siblingWorld();
+    for (const [what, r, judged] of [
+      ['an edit', editAt(other, join(other, 'src', 'a.ts')), 'src/a.ts'],
+      ['a shell write', bashAt(other, 'echo x > src/a.ts'), 'src/a.ts'],
+      ['an unreadable patch', bashAt(other, 'patch -p1 < missing.diff'), 'the files this patch writes'],
+    ]) {
+      assert.equal(r.code, 2, `${what}: ${r.err}`);
+      assert.match(r.err, sibRefusal('missing'), what);
+      assert.ok(r.err.includes(` Judged: ${judged}.`), `${what}: ${r.err}`);
+    }
+  });
+});
+
+// Invariant: a checkout archiving its own change is not held by another change's plan, and no other branch is exempt.
+// Layer: `siblingApprovalViolation`. Suite: guard.
+describe('guard-other-modes-crash AC-3 an archive branch', () => {
+  const ARCHIVED_OLD = { 'openspec/changes/archive/2026-01-01-old/proposal.md': '# old\n' };
+  const onBranch = (branch, extra) => {
+    const { other } = siblingWorld({ extra });
+    gitIn(other, 'switch', '-c', branch);
+    return other;
+  };
+  const writes = (other) => [['an edit', editAt(other, join(other, 'src', 'a.ts'))], ['a shell write', bashAt(other, 'echo x > src/a.ts')]];
+  const refusedWrites = (other, label) => {
+    for (const [what, r] of writes(other)) {
+      assert.equal(r.code, 2, `${label}, ${what}: ${r.err}`);
+      assert.match(r.err, sibRefusal('missing'), `${label}, ${what}`);
+    }
+  };
+
+  test('guard-other-modes-crash AC-3 on chore/archive-old with old archived an edit and a shell write of src/a.ts pass', () => {
+    for (const [what, r] of writes(onBranch('chore/archive-old', ARCHIVED_OLD))) assert.equal(r.code, 0, `${what}: ${r.err}`);
+  });
+
+  test('guard-other-modes-crash AC-3 on chore/archive-old with no old archived the write is refused', () => {
+    refusedWrites(onBranch('chore/archive-old', {}), 'chore/archive-old');
+  });
+
+  test('guard-other-modes-crash AC-3 on other and on wip/chore/archive-old with old archived the write is refused', () => {
+    refusedWrites(siblingWorld({ extra: ARCHIVED_OLD }).other, 'other');
+    refusedWrites(onBranch('wip/chore/archive-old', ARCHIVED_OLD), 'wip/chore/archive-old');
+  });
+
+  test(`guard-other-modes-crash AC-3 siblingApprovalViolation reads the checkout's own git branch, not DEVKIT_BRANCH`, () => {
+    const onOther = siblingWorld({ extra: ARCHIVED_OLD }).other;
+    const onArchive = onBranch('chore/archive-old', ARCHIVED_OLD);
+    const saved = process.env.DEVKIT_BRANCH;
+    try {
+      process.env.DEVKIT_BRANCH = 'chore/archive-old';
+      assert.match(GUARD.siblingApprovalViolation(onOther, { kind: 'code' }, '', 'src/a.ts'), sibRefusal('missing'), 'on other, DEVKIT_BRANCH chore/archive-old');
+      process.env.DEVKIT_BRANCH = 'other';
+      assert.equal(GUARD.siblingApprovalViolation(onArchive, { kind: 'code' }, '', 'src/a.ts'), null, 'on chore/archive-old, DEVKIT_BRANCH other');
+    } finally {
+      if (saved === undefined) delete process.env.DEVKIT_BRANCH;
+      else process.env.DEVKIT_BRANCH = saved;
+    }
+  });
+
+  test(`guard-other-modes-crash AC-3 siblingApprovalViolation on chore/archive-old with old active and not archived refuses`, () => {
+    const active = onBranch('chore/archive-old', { 'openspec/changes/old/proposal.md': '# old\n' });
+    assert.match(GUARD.siblingApprovalViolation(active, { kind: 'code' }, '', 'src/a.ts'), sibRefusal('missing'), 'old active');
+    const archived = onBranch('chore/archive-old', ARCHIVED_OLD);
+    assert.equal(GUARD.siblingApprovalViolation(archived, { kind: 'code' }, '', 'src/a.ts'), null, 'old archived');
+  });
 });
 
 // train-pr-typed-and-roadmap-line: the owner's roadmap-line pull request (a head that differs from the base only by roadmap files) is judged by that, not by the active changes' reviews.

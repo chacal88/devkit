@@ -1,0 +1,10 @@
+mutation M6: in guard.mjs, `/^chore\/archive-(.+)$/.exec` -> `/chore\/archive-(.+)$/.exec`
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30 (mutation applied in a scratch clone)
+suite: 1 files, 20 tests, 19 pass, 1 fail, 4.5s, concurrency 3
+✖ guard-other-modes-crash AC-3 on other and on wip/chore/archive-old with old archived the write is refused
+✖ guard-other-modes-crash AC-3 an archive branch
+AssertionError [ERR_ASSERTION]: wip/chore/archive-old, an edit:
+actual: 0,
+expected: 2,
+exit 1
