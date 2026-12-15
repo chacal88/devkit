@@ -2907,6 +2907,143 @@ test('split-parts-guard-reach AC-4 liveReaders: a root or a reader declared in t
   ]);
 });
 
+// Invariant: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR file through the read forms below is listed in that document's key of scripts/test-map.json, slow readers of an ADR aside (ship-change-skill-reader-map AC-2, AC-3).
+// Layer: scripts/test-map.json `files` and `slow`, read against the source texts of the suite tests and their fixtures modules. Suite: guard.
+// Limits (AC-4): out of reach are a read built at run time (a folder listing, a file name held in a variable, a path that a product module or a helper builds from a root it is given, such as GUARD.readLiveSetting(repoRoot)), a document named only inside a helper body of a fixtures module, and a call that spans lines.
+// Static forms outside the read forms are not seen either: a new URL(...) path, a template string, '../../..' as one segment, a folder constant, and 'adr/<name>.md' as one segment.
+// A join( or resolve( call three folders up, written in the read itself: the run of arguments is on one line and holds up to two nested parentheses, as in ROOT_CONSTANT.
+const INLINE_ROOT_JOIN = String.raw`\b(?:join|resolve)\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*?(?:,[ \t]*(?:'\.\.'|"\.\.")){3}[ \t]*,[ \t]*`;
+// A reader function built on the inline join: a name given a one-line arrow function whose line holds that join followed by a parameter (a name or ...name, never a quoted part).
+const INLINE_READER = new RegExp(String.raw`\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)[ \t]*=[ \t]*(?:async[ \t]+)?(?:\((?:[^()\n]|\([^()\n]*\))*\)|[A-Za-z_$][\w$]*)[ \t]*=>[^\n]*?${INLINE_ROOT_JOIN}(?:\.\.\.)?[A-Za-z_$][\w$]*[ \t]*[,)]`, 'g');
+// The document part of a read, each quoted part closed by the quote that opened it. The named group that matched gives the document: `file` or `slash` for a live file, `adrParts`, `adrFolder` or `adrPath` for the name of an ADR file.
+const LIVE_DOCUMENT = `(?:${[
+  String.raw`(?<q1>['"])openspec\k<q1>\s*,\s*(?<q2>['"])(?<file>roadmap\.md|config\.yaml)\k<q2>`,
+  String.raw`(?<q3>['"])(?<slash>openspec\/(?:roadmap\.md|config\.yaml))\k<q3>`,
+  String.raw`(?<q4>['"])docs\k<q4>\s*,\s*(?<q5>['"])adr\k<q5>\s*,\s*(?<q6>['"])(?<adrParts>[^'"\/\n]+)\k<q6>`,
+  String.raw`(?<q7>['"])docs\/adr\k<q7>\s*,\s*(?<q8>['"])(?<adrFolder>[^'"\/\n]+)\k<q8>`,
+  String.raw`(?<q9>['"])docs\/adr\/(?<adrPath>[^'"\/\n]+)\k<q9>`,
+].join('|')})`;
+function liveDocumentReads(sources, tests, exists) {
+  const reads = {};
+  for (const test of tests) {
+    const reached = new Set([test]);
+    for (const file of reached) {
+      for (const path of importedPaths(file, sources[file])) if (FIXTURES_MODULE.test(path) && path in sources) reached.add(path);
+    }
+    const texts = [...reached].map((file) => sources[file]);
+    const roots = [...new Set(texts.flatMap(rootConstants))];
+    const readers = [...new Set(texts.flatMap((text) => [...readerFunctions(text, roots), ...[...text.matchAll(INLINE_READER)].map((hit) => hit[1])]))];
+    const prefixes = [
+      ...roots.map((root) => `\\bjoin\\(\\s*${escapeRegExp(root)}\\s*,\\s*`),
+      ...readers.map((reader) => `\\b${escapeRegExp(reader)}\\(\\s*`),
+      INLINE_ROOT_JOIN,
+    ];
+    // One pattern per prefix: a test with no prefix reads nothing, never every document it names.
+    for (const { groups } of prefixes.flatMap((prefix) => [...sources[test].matchAll(new RegExp(`${prefix}${LIVE_DOCUMENT}`, 'g'))])) {
+      const adr = groups.adrParts ?? groups.adrFolder ?? groups.adrPath;
+      const document = adr ? `docs/adr/${adr}` : groups.slash ?? `openspec/${groups.file}`;
+      if (adr && !exists(document)) continue;
+      (reads[document] ??= new Set()).add(test);
+    }
+  }
+  return Object.fromEntries(Object.entries(reads).map(([document, readers]) => [document, [...readers].sort()]));
+}
+function liveKeyProblems({ reads, files, slow }) {
+  const problems = [];
+  for (const document of Object.keys(reads).sort()) {
+    for (const reader of [...reads[document]].sort()) {
+      if (document.startsWith('docs/adr/') && slow.includes(reader)) continue;
+      if (!files[document]?.includes(reader)) problems.push(`${reader} reads ${document} and files["${document}"] of scripts/test-map.json leaves it out`);
+    }
+  }
+  return problems.sort();
+}
+test('ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else', () => {
+  const hook = (name) => `plugins/openspec/hooks/${name}`;
+  const ADR_X = (n) => `docs/adr/x-${n}.md`;
+  const fixtureAdrs = [ADR_X('0001-a'), ADR_X('0002-b'), ADR_X('0003-c')];
+  const exists = (path) => fixtureAdrs.includes(path);
+  const readsOf = (cases, modules = {}) => {
+    const tests = Object.fromEntries(Object.entries(cases).map(([name, text]) => [hook(`${name}.test.mjs`), text]));
+    return liveDocumentReads({ ...tests, ...modules }, Object.keys(tests), exists);
+  };
+
+  assert.deepEqual(readdirSync(join(repoRoot, 'docs', 'adr')).filter((name) => name.startsWith('x-')), [], 'T-4a: no ADR file has a fixture name');
+  const found = readsOf({
+    'x-root-segments': "const REPO_ROOT = join(HERE, '..', '..', '..');\nreadFileSync(join(REPO_ROOT, 'openspec', 'config.yaml'), 'utf8');",
+    'x-reader-slash': "const ROOT = join(HERE, '..', '..', '..');\nconst readRepo = (...p) => readFileSync(join(ROOT, ...p), 'utf8');\nreadRepo(\"openspec/roadmap.md\");",
+    'x-inline-adr': "readFileSync(join(HERE, '..', '..', '..', 'docs', 'adr', 'x-0001-a.md'), 'utf8');",
+    'x-inline-nested': "readFileSync(join(dirname(fileURLToPath(import.meta.url)), \"..\", \"..\", \"..\", \"openspec\", \"config.yaml\"), 'utf8');",
+    'x-imported': "import { repoText } from './x-live-fixtures.mjs';\nrepoText('docs/adr', 'x-0002-b.md');\nrepoText('docs/adr/x-0003-c.md');",
+    'x-inline-reader': "const repoFile = (path) => readFileSync(join(HERE, '..', '..', '..', path), 'utf8');\nrepoFile('docs/adr/x-0001-a.md');",
+    'x-inline-resolve': "readFileSync(resolve(HERE, '..', '..', '..', 'openspec', 'config.yaml'), 'utf8');",
+    'x-two-hop': "import { deepText } from './x-hop-fixtures.mjs';\ndeepText('docs/adr/x-0002-b.md');",
+    'x-inline-rest': "const restFile = (...p) => readFileSync(join(HERE, '..', '..', '..', ...p), 'utf8');\nrestFile('docs/adr/x-0003-c.md');",
+    'x-inline-let': "let liveText = async p => readFile(join(HERE, '..', '..', '..', p), 'utf8');\nawait liveText('openspec/config.yaml');",
+    'x-inline-var': "var varFile = (path) => readFileSync(join(HERE, '..', '..', '..', path), 'utf8');\nvarFile('openspec/roadmap.md');",
+  }, {
+    [hook('x-live-fixtures.mjs')]: "export const REPO = join(HERE, '..', '..', '..');\nexport const repoText = (...p) => readFileSync(join(REPO, ...p), 'utf8');",
+    [hook('x-hop-fixtures.mjs')]: "import { deepText } from './x-deep-fixtures.mjs';\nexport { deepText };",
+    [hook('x-deep-fixtures.mjs')]: "export const DEEP = join(HERE, '..', '..', '..');\nexport const deepText = (...p) => readFileSync(join(DEEP, ...p), 'utf8');",
+  });
+  assert.deepEqual(found, {
+    'openspec/config.yaml': [hook('x-inline-let.test.mjs'), hook('x-inline-nested.test.mjs'), hook('x-inline-resolve.test.mjs'), hook('x-root-segments.test.mjs')],
+    'openspec/roadmap.md': [hook('x-inline-var.test.mjs'), hook('x-reader-slash.test.mjs')],
+    [ADR_X('0001-a')]: [hook('x-inline-adr.test.mjs'), hook('x-inline-reader.test.mjs')],
+    [ADR_X('0002-b')]: [hook('x-imported.test.mjs'), hook('x-two-hop.test.mjs')],
+    [ADR_X('0003-c')]: [hook('x-imported.test.mjs'), hook('x-inline-rest.test.mjs')],
+  }, 'T-4a: each read form finds the document it names');
+
+  assert.deepEqual(readsOf({
+    'x-adr-gone': "readFileSync(join(HERE, '..', '..', '..', 'docs', 'adr', 'x-0009-gone.md'), 'utf8');",
+    'x-adr-folder': "const REPO_ROOT = join(HERE, '..', '..', '..');\nreaddirSync(join(REPO_ROOT, 'docs', 'adr'));",
+    'x-adr-variable': "const REPO_ROOT = join(HERE, '..', '..', '..');\nfor (const name of names) readFileSync(join(REPO_ROOT, 'docs', 'adr', name), 'utf8');",
+    'x-two-up': "readFileSync(join(HERE, '..', '..', 'openspec', 'config.yaml'), 'utf8');",
+    'x-other-root': "const root = makeProject();\nreadFileSync(join(root, 'openspec', 'config.yaml'), 'utf8');",
+    'x-longer-name': "const REPO_ROOT = join(HERE, '..', '..', '..');\nreadFileSync(join(REPO_ROOT, 'openspec', 'roadmap.mdx'), 'utf8');",
+    'x-plain-string': "const key = 'openspec/config.yaml';\nconst adr = 'docs/adr/x-0001-a.md';",
+    'x-new-url': "readFileSync(new URL('../../../openspec/config.yaml', import.meta.url), 'utf8');",
+    'x-template': "const REPO_ROOT = join(HERE, '..', '..', '..');\nreadFileSync(`${REPO_ROOT}/openspec/config.yaml`, 'utf8');",
+    'x-one-segment': "readFileSync(join(HERE, '../../..', 'openspec', 'config.yaml'), 'utf8');",
+    'x-folder-constant': "const ADR_DIR = join(HERE, '..', '..', '..', 'docs', 'adr');\nreadFileSync(join(ADR_DIR, 'x-0001-a.md'), 'utf8');",
+    'x-adr-one-segment': "const REPO_ROOT = join(HERE, '..', '..', '..');\nreadFileSync(join(REPO_ROOT, 'docs', 'adr/x-0001-a.md'), 'utf8');",
+    'x-inline-quoted-part': "const settings = () => readFileSync(join(HERE, '..', '..', '..', 'openspec', 'x-settings.yaml'), 'utf8');\nsettings('openspec/roadmap.md');",
+  }), {}, 'T-4b: nothing else is a read');
+
+  const [a, b, slowTest] = ['x-a', 'x-b', 'x-slow'].map((name) => hook(`${name}.test.mjs`));
+  const adr = ADR_X('0001-a');
+  const missing = (reader, document) => `${reader} reads ${document} and files["${document}"] of scripts/test-map.json leaves it out`;
+  const rows = [
+    ['r1', { 'openspec/config.yaml': [a, slowTest] }, { 'openspec/config.yaml': [a] }, [slowTest], [missing(slowTest, 'openspec/config.yaml')]],
+    ['r2', { [adr]: [a, slowTest] }, { [adr]: [a] }, [slowTest], []],
+    ['r3', { [adr]: [a] }, {}, [], [missing(a, adr)]],
+    ['r4', { 'openspec/roadmap.md': [a] }, { 'openspec/roadmap.md': [a, b] }, [], []],
+    ['r5', { [adr]: [slowTest] }, {}, [slowTest], []],
+    ['r6', { 'openspec/roadmap.md': [a, slowTest] }, {}, [slowTest], [missing(a, 'openspec/roadmap.md'), missing(slowTest, 'openspec/roadmap.md')]],
+  ];
+  for (const [row, reads, files, slow, problems] of rows) assert.deepEqual(liveKeyProblems({ reads, files, slow }), problems, `T-4c ${row}`);
+
+  const tests = suiteFiles(repoRoot);
+  const sources = {};
+  const reached = new Set(tests);
+  for (const file of reached) {
+    sources[file] = readFileSync(join(repoRoot, file), 'utf8');
+    for (const path of importedPaths(file, sources[file])) if (FIXTURES_MODULE.test(path) && existsSync(join(repoRoot, path))) reached.add(path);
+  }
+  const map = JSON.parse(readFileSync(join(repoRoot, 'scripts', 'test-map.json'), 'utf8'));
+  const reads = liveDocumentReads(sources, tests, (path) => existsSync(join(repoRoot, path)));
+  const problems = liveKeyProblems({ reads, files: map.files, slow: map.slow });
+  assert.deepEqual(problems, [], `T-4d: ${problems.join('; ')}: list each reader under its document key of scripts/test-map.json; a slow test that reads an ADR stays out of the key, and an ADR only slow tests read is an EXCLUDED entry of test-map-documents.test.mjs`);
+  const included = [
+    ['openspec/config.yaml', 'compozy-driver', 'the inline form'],
+    ['openspec/config.yaml', 'specs-strict', 'a root join'],
+    ['openspec/config.yaml', 'roadmap-board', 'a reader call'],
+    ['docs/adr/0046-train-head-gate.md', 'train-head-gate', 'the slash ADR form'],
+    ['openspec/roadmap.md', 'change-loop-remote-state-budget', 'a split part'],
+  ];
+  for (const [document, stem, form] of included) assert.ok(reads[document]?.includes(hook(`${stem}.test.mjs`)), `T-4d: ${stem}.test.mjs is a reader of ${document} (${form})`);
+});
+
 // Invariant: the map key of every fixtures module of every suite folder (a *-fixtures.mjs file that is no shared helper) lists every suite test that uses it by the runner's own closure (sharedUses: an import, direct or through another fixtures module), and may list more (fixtures-test-map-importers AC-1 to AC-3).
 // Layer: scripts/test-map.json `files`, against sharedUses and suiteFiles of scripts/test-suite.mjs. Suite: guard.
 // The suite folders of scripts/test-suite.mjs (its SUITE_FOLDERS, which it does not export; F-4 pins this copy to it).

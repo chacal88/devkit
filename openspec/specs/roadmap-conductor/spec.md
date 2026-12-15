@@ -755,7 +755,7 @@ most once, except that an order no session took up SHALL be given again after 30
 
 #### Scenario: The machine loaded
 - **WHEN** `a` is ready but the load is above the limit and the owner did not say to start anyway
-- **THEN** `a` gets no order, and the run's session says that `a` is ready and held by the machine's load, with the load and the limit, and that the owner may say to start anyway
+- **THEN** `a` gets no order, and the run's session says that `a` is ready and held by the machine's load, with the load and the limit, and that it starts once the session looks again with the load below the limit; the line does not offer to start anyway
 
 #### Scenario: The machine no longer loaded
 - **WHEN** the load is below the limit and `a` is ready

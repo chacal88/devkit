@@ -1,0 +1,17 @@
+Named runs of single test files, beside another session's gate by the coordinator's grant: the plan's "no other run" line is overridden for them.
+
+## 2.3b red
+$ env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 994c04833cc99376355049659b6bc7bb56246433 (uncommitted edits in the tree)
+# load 0.77; other suite runs on the machine at start: 0
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (214.588286ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4d: plugins/openspec/hooks/compozy-driver.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out; plugins/openspec/hooks/git-fake.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out; plugins/openspec/hooks/roadmap-board.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out; plugins/openspec/hooks/specs-strict.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-m
+  +   'plugins/openspec/hooks/compozy-driver.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out',
+  +   'plugins/openspec/hooks/git-fake.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out',
+  +   'plugins/openspec/hooks/roadmap-board.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out',
+  +   'plugins/openspec/hooks/specs-strict.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out'
+    actual: [ 'plugins/openspec/hooks/compozy-driver.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out', 'plugins/openspec/hooks/git-fake.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out', 'plugins/openspec/hooks/roadmap-board.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it out', 'plugins/openspec/hooks/specs-strict.test.mjs reads openspec/config.yaml and files["openspec/config.yaml"] of scripts/test-map.json leaves it o
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.4s, concurrency 3
+# exit 1
+
