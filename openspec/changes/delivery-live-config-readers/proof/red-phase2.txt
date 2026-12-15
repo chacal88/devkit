@@ -1,0 +1,18 @@
+✔ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, and nothing for extra or near words (1.598333ms)
+✖ delivery-live-config-readers AC-1 every test scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in devkit.delivery.live (2.359167ms)
+✔ delivery-live-config-readers AC-2 the nine files devkit.delivery.live ran before this change are still in it (0.246167ms)
+✖ delivery-live-config-readers AC-1 every test scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in devkit.delivery.live (2.359167ms)
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.1s, concurrency 3
+# exit 1
+plugins/openspec/hooks/compozy-driver.test.mjs
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+plugins/openspec/hooks/git-fake.test.mjs
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/release-note.test.mjs
+plugins/openspec/hooks/release-tags.test.mjs
+plugins/openspec/hooks/roadmap-board.test.mjs
+plugins/openspec/hooks/specs-strict.test.mjs
+plugins/openspec/hooks/stage-models-spend.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs
+plugins/openspec/hooks/test-suite.test.mjs
+plugins/openspec/hooks/train-head-gate.test.mjs

@@ -1,0 +1,7 @@
+✔ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, and nothing for extra or near words (1.623458ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+pass 0.1s plugins/openspec/hooks/test-map-documents.test.mjs
+suite: 1 files, 1 tests, 1 pass, 0 fail, 0.1s, concurrency 3
+# exit 0

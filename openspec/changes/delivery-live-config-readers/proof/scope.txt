@@ -1,0 +1,19 @@
+$ git diff --name-only origin/main
+openspec/changes/delivery-live-config-readers/.openspec.yaml
+openspec/changes/delivery-live-config-readers/requirements.md
+openspec/config.yaml
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs
+scripts/test-map.json
+$ git status --short
+ M openspec/changes/delivery-live-config-readers/.openspec.yaml
+ M openspec/changes/delivery-live-config-readers/requirements.md
+ M openspec/config.yaml
+ M plugins/openspec/hooks/guard.test.mjs
+ M plugins/openspec/hooks/test-map-documents.test.mjs
+ M scripts/test-map.json
+?? openspec/changes/delivery-live-config-readers/approval.md
+?? openspec/changes/delivery-live-config-readers/proof/
+?? openspec/changes/delivery-live-config-readers/proposal.md
+?? openspec/changes/delivery-live-config-readers/release.md
+?? openspec/changes/delivery-live-config-readers/tasks.md
