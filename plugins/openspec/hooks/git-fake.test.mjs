@@ -1987,7 +1987,8 @@ function runnerTree() {
 
 function runRunner(root, args, env = {}) {
   const base = tmpFolder('devkit-b-');
-  const done = spawnSync(process.execPath, [join(root, 'scripts', 'test-suite.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...RUNNER_ENV, TMPDIR: base, ...env } });
+  const state = tmpFolder('devkit-gitfake-state-'); // no run of this file takes a slot of the user's own ledger (suite-lock-in-runner D-9)
+  const done = spawnSync(process.execPath, [join(root, 'scripts', 'test-suite.mjs'), ...args], { cwd: root, encoding: 'utf8', env: { ...process.env, ...RUNNER_ENV, TMPDIR: base, DEVKIT_STATE_DIR: state, ...env } });
   return { code: done.status, stdout: done.stdout, stderr: done.stderr };
 }
 

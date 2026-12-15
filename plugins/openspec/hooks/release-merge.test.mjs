@@ -11,6 +11,7 @@ import { bumpKind, applyBump, resolveVersion, resolveManifest, manifestEditsBeyo
 import * as D from './deliver-check.mjs';
 import * as R from './release-merge.mjs';
 import { pinDoc, underOwnTmp } from './test-fixtures.mjs';
+import { useGit } from './guard.mjs';
 
 const script = join(dirname(fileURLToPath(import.meta.url)), 'release-merge.mjs');
 const ENV = {
@@ -1894,4 +1895,32 @@ test('join-number-item-nits N1 join: a record whose join item names another chan
   assert.equal(read(root, 'docs/adr/0003-feat.md'), joinedRecord(OTHER_ITEM, '0003'));
   assert.deepEqual(adrNames(root).filter((n) => /feat/.test(n)), ['0003-feat.md']);
   assert.equal(git(root, 'status', '--porcelain'), '');
+});
+
+// ---------------------------------------------------------------- release-merge-show-error: a git show result that carries an error is no file
+// The runner is injected, so both tests spawn no git and run the same on the fake and on real git, on every platform. `show` is not
+// exported: `assignBlocking` reads `show(root, target, 'package.json')` for the conflicted path, and its result shows what `show` returned
+// (text with a version is merged into `masked`, no file makes the path `blocking`).
+const TEXT = '{\n  "name": "app",\n  "version": "1.0.0"\n}\n';
+const ENOBUFS = Object.assign(new Error('spawnSync git ENOBUFS'), { code: 'ENOBUFS' });
+
+const showAnswers = (result) => {
+  const restore = useGit({ spawnSync: (args) => (args[0] === '-C' && args[2] === 'show' ? result : { status: 0, stdout: '' }) });
+  try {
+    const { blocking, masked } = R.assignBlocking(here, { side: 'side', target: 'target', mergeBase: 'base', conflicts: ['package.json'], own: [], file: 'package.json' });
+    return { blocking, masked: [...masked.keys()] };
+  } finally { restore(); }
+};
+
+// Invariant: a `git show` result of status 0 with no error is the file's text, and a non-zero status is no file, whatever its output;
+// layer: `show`, read through `assignBlocking`; suite: this file.
+test('release-merge-show-error AC-2 show: a status-0 result with no error is the file\'s text, and a non-zero status is no file', () => {
+  assert.deepEqual(showAnswers({ status: 0, stdout: TEXT }), { blocking: [], masked: ['package.json'] }, 'status 0 with no error is the text');
+  assert.deepEqual(showAnswers({ status: 128, stdout: TEXT }), { blocking: ['package.json'], masked: [] }, 'a non-zero status is no file, whatever its output');
+});
+
+// Invariant: a `git show` result of status 0 that carries an error (ENOBUFS over the read buffer) is no file, so its caller sees none;
+// layer: `show`, read through `assignBlocking`; suite: this file.
+test('release-merge-show-error AC-1 show: a git show result of status 0 that carries an error is no file to its caller', () => {
+  assert.deepEqual(showAnswers({ status: 0, stdout: TEXT, error: ENOBUFS }), { blocking: ['package.json'], masked: [] });
 });

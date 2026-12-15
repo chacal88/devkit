@@ -1,0 +1,24 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs at 4cc8e4c1
+# load: 3.00, 3.07, 2.56
+ℹ tests 158
+ℹ pass 158
+ℹ fail 0
+pass 45.4s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 158 tests, 158 pass, 0 fail, 45.4s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs at 4cc8e4c1
+# load: 3.41, 3.16, 2.61
+ℹ tests 73
+ℹ pass 73
+ℹ fail 0
+pass 15.2s plugins/openspec/hooks/git-fake.test.mjs
+suite: 1 files, 73 tests, 73 pass, 0 fail, 15.2s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart-failures.test.mjs at 4cc8e4c1
+# load: 4.02, 3.30, 2.66
+ℹ tests 32
+ℹ pass 32
+ℹ fail 0
+pass 80.6s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+suite: 1 files, 32 tests, 32 pass, 0 fail, 80.6s, concurrency 3
+# exit 0
