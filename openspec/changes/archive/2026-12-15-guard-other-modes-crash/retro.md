@@ -35,6 +35,7 @@ A delta that modifies a canonical requirement is run through `specs-strict.test.
 - Answer: approved
   (Answer delegated to the coordinator in openspec/standing-answers.md:7: "the coordinator answers every retro proposal of a coordinated change")
 - Applied: yes
+  (Applied in `CONTRIBUTING.md` as: "runs the test file `plugins/openspec/hooks/specs-strict.test.mjs` through the suite runner before the plan approval"; it differs from the text proposed above because the literal command `node scripts/test-suite.mjs` in the sentence broke the test `suite-speed AC-8`, which reads the paragraph after the first such command of `CONTRIBUTING.md`.)
 ### user memory (memory-only)
 A verification or writer agent is briefed with no command that redirects into a path of a worktree, and a stage-3 writer that refuses a path of another worktree is replaced by a new writer with the same prompt line, never fed a copied verdict.
 - Remember: briefs for verifiers carry "write no file in the worktree"; a refused writer is re-dispatched, not copied.
