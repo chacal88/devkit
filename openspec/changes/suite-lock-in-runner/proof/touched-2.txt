@@ -1,0 +1,49 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs at e3b97f7f
+# load: 2.15, 2.42, 2.63
+ℹ tests 168
+ℹ pass 168
+ℹ fail 0
+pass 95.7s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 168 tests, 168 pass, 0 fail, 95.7s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/git-fake.test.mjs at e3b97f7f
+# load: 2.14, 2.41, 2.61
+ℹ tests 73
+ℹ pass 73
+ℹ fail 0
+pass 15.1s plugins/openspec/hooks/git-fake.test.mjs
+suite: 1 files, 73 tests, 73 pass, 0 fail, 15.1s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/delivery-train-depart-failures.test.mjs at e3b97f7f
+# load: 2.65, 2.51, 2.64
+ℹ tests 32
+ℹ pass 32
+ℹ fail 0
+pass 75.4s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+suite: 1 files, 32 tests, 32 pass, 0 fail, 75.4s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs at e3b97f7f
+# load: 2.90, 2.62, 2.66
+ℹ tests 56
+ℹ pass 55
+ℹ fail 1
+FAIL 26.2s plugins/openspec/hooks/test-slots.test.mjs
+suite: 1 files, 56 tests, 55 pass, 1 fail, 26.2s, concurrency 3
+# exit 1
+# test-slots failed above on P-7 (TASK renamed by the base merge); fixtures fixed, rerun below, with roadmap-loop-conductor added because the merge touched testRunCmd's file
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs at a6456f92
+# load: 2.63, 2.58, 2.64
+ℹ tests 56
+ℹ pass 56
+ℹ fail 0
+pass 22.8s plugins/openspec/hooks/test-slots.test.mjs
+suite: 1 files, 56 tests, 56 pass, 0 fail, 22.8s, concurrency 3
+# exit 0
+# node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs at a6456f92
+# load: 2.64, 2.58, 2.64
+ℹ tests 145
+ℹ pass 145
+ℹ fail 0
+pass 85.4s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 145 tests, 145 pass, 0 fail, 85.4s, concurrency 3
+# exit 0

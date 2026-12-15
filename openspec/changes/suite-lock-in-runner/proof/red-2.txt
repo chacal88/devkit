@@ -1,0 +1,74 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="^suite-lock-in-runner " at ba25cefc + uncommitted S-8 fixture fix (CHANGELOG.md is a release file, not an own file)
+# load: 2.55, 2.90, 2.85
+✖ suite-lock-in-runner AC-1 S-1 a selective run started under a held whole-suite slot waits, names the holder and starts once the slot is free (247.274565ms)
+✖ suite-lock-in-runner AC-1 S-2 every kind of selective run waits under a held whole suite, and under the train's with the train's line (341.301848ms)
+✖ suite-lock-in-runner AC-2 S-3 a whole run waits for held gates naming them, and a selective run started meanwhile waits for it (262.125059ms)
+✖ suite-lock-in-runner AC-3 S-4 a whole run waits for the gates as a change's, and as the train's on a train branch or with a train report folder (390.058622ms)
+✖ suite-lock-in-runner AC-4 S-5 the runner inside a test-run command runs under its slot, and a whole run under a gate takes the whole-suite slot (1118.309072ms)
+✖ suite-lock-in-runner AC-4 S-6 a runner started by a test file runs under the outer run's slot (581.49868ms)
+✖ suite-lock-in-runner AC-5 S-7 a run that gets SIGINT, SIGTERM or SIGHUP waiting or running leaves no entry of its own and keeps the others (235.50476ms)
+✔ suite-lock-in-runner AC-1 S-8 a run that starts no test file, or runs where no ledger module is, takes no slot (399.00863ms)
+✖ suite-lock-in-runner AC-4 S-9 a runner whose parent process holds a slot and hands it nothing runs under that slot (731.134694ms)
+✖ suite-lock-in-runner AC-8 S-10 outside a run the train's runner waits for a typed whole suite and holds a typed gate back (289.56222ms)
+✖ suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run before any file, and one that cannot be given back only warns (210.336866ms)
+ℹ tests 11
+ℹ pass 1
+ℹ fail 10
+✖ failing tests:
+✖ suite-lock-in-runner AC-1 S-1 a selective run started under a held whole-suite slot waits, names the holder and starts once the slot is free (247.274565ms)
+  ✔ suite-speed probe passes (0.738202ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+✖ suite-lock-in-runner AC-1 S-2 every kind of selective run waits under a held whole suite, and under the train's with the train's line (341.301848ms)
+  ✔ suite-speed probe alpha (0.787802ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+✖ suite-lock-in-runner AC-2 S-3 a whole run waits for held gates naming them, and a selective run started meanwhile waits for it (262.125059ms)
+  ✔ suite-speed probe passes (0.770446ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+✖ suite-lock-in-runner AC-3 S-4 a whole run waits for the gates as a change's, and as the train's on a train branch or with a train report folder (390.058622ms)
+  ✔ suite-speed probe gamma (1.000498ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+  ✔ suite-speed probe alpha (0.88004ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+  ✔ suite-speed probe beta (1.001187ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+✖ suite-lock-in-runner AC-4 S-5 the runner inside a test-run command runs under its slot, and a whole run under a gate takes the whole-suite slot (1118.309072ms)
+✖ suite-lock-in-runner AC-4 S-6 a runner started by a test file runs under the outer run's slot (581.49868ms)
+✖ suite-lock-in-runner AC-5 S-7 a run that gets SIGINT, SIGTERM or SIGHUP waiting or running leaves no entry of its own and keeps the others (235.50476ms)
+  ✔ suite-speed probe passes (0.879882ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+✖ suite-lock-in-runner AC-4 S-9 a runner whose parent process holds a slot and hands it nothing runs under that slot (731.134694ms)
+✖ suite-lock-in-runner AC-8 S-10 outside a run the train's runner waits for a typed whole suite and holds a typed gate back (289.56222ms)
+  ✔ suite-speed probe alpha (1.163413ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+  ✔ suite-speed probe gamma (1.26275ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+  ✔ suite-speed probe beta (0.92514ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+✖ suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run before any file, and one that cannot be given back only warns (210.336866ms)
+  ✔ suite-lock-in-runner probe locks the ledger (0.837302ms)
+  ℹ tests 1
+  ℹ pass 1
+  ℹ fail 0
+FAIL 5.0s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 11 tests, 1 pass, 10 fail, 5.0s, concurrency 3
+# exit 1

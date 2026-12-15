@@ -10,6 +10,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
+import { tryTakeSlot, releaseSlots } from './test-slots.mjs';
 import { suiteFiles, testImports } from '../../../scripts/test-suite.mjs';
 import * as suiteScript from '../../../scripts/test-suite.mjs';
 
@@ -120,11 +121,12 @@ const runRootLines = (out) => out.stdout.split('\n').filter((line) => line.start
 
 // Starts the copy of the script in `root`; `done` settles when it has ended. `base` is the TMPDIR the script gets, so the
 // run root it makes lives in a folder this test owns. The default prefix is short (devkit-b-) so that the inner run root
-// fits under the suite's own TMPDIR (suite-socket-path). NODE_TEST_CONTEXT is left in the environment on purpose.
-function start(root, args = [], { env = {}, base = tmpFolder('devkit-b-') } = {}) {
+// fits under the suite's own TMPDIR (suite-socket-path). NODE_TEST_CONTEXT is left in the environment on purpose. `state` is the
+// run's DEVKIT_STATE_DIR, so that no run of this file takes a slot of the user's own ledger (suite-lock-in-runner D-9).
+function start(root, args = [], { env = {}, base = tmpFolder('devkit-b-'), state = tmpFolder('devkit-suite-state-') } = {}) {
   const child = spawn(process.execPath, [join(root, 'scripts', 'test-suite.mjs'), ...args], {
     cwd: root,
-    env: { ...process.env, ...BLANK_ENV, TMPDIR: base, ...env },
+    env: { ...process.env, ...BLANK_ENV, TMPDIR: base, DEVKIT_STATE_DIR: state, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   const seen = { stdout: '', stderr: '' };
@@ -133,7 +135,7 @@ function start(root, args = [], { env = {}, base = tmpFolder('devkit-b-') } = {}
   const done = new Promise((resolve) => {
     child.on('close', (code, signal) => resolve({ code, signal, base, get stdout() { return seen.stdout; }, get stderr() { return seen.stderr; } }));
   });
-  return { child, seen, done, base };
+  return { child, seen, done, base, state };
 }
 
 const run = (root, args, options) => start(root, args, options).done;
@@ -410,7 +412,7 @@ test('suite-speed env: a test file does not see the user settings of the ambient
   const cleared = ['DEVKIT_CLAIM_STALE_MS', 'DEVKIT_STATE_DIR', 'DEVKIT_HOOK_LOG', 'DEVKIT_TRAIN_IDLE_MS', 'DEVKIT_POLL_SECONDS', 'DEVKIT_HOST',
     'DEVKIT_TEST_CONCURRENCY', 'CLAUDE_PLUGIN_OPTION_LOAD_LIMIT', 'CLAUDE_PLUGIN_OPTION_LANGUAGE', 'CLAUDE_PLUGIN_OPTION_MACHINES', 'CLAUDE_CODE_SESSION_ID'];
   const env = { PROBE_MARKS: marks, PROBE_KEPT: 'kept', DEVKIT_SUITE_GIT: 'real' };
-  for (const name of cleared) env[name] = name === 'DEVKIT_TEST_CONCURRENCY' ? '3' : name === 'DEVKIT_HOST' ? 'app' : '1';
+  for (const name of cleared) env[name] = name === 'DEVKIT_TEST_CONCURRENCY' ? '3' : name === 'DEVKIT_HOST' ? 'app' : name === 'DEVKIT_STATE_DIR' ? tmpFolder('devkit-suite-state-') : '1';
   const body = `writeFileSync(join(process.env.PROBE_MARKS, 'seen.json'), JSON.stringify({ seen: Object.keys(process.env).filter((k) => k === 'CLAUDE_CODE_SESSION_ID' || ((k.startsWith('DEVKIT_') || k.startsWith('CLAUDE_PLUGIN_OPTION_')) && process.env[k] !== '')).sort(), kept: process.env.PROBE_KEPT }));`;
   const root = tree({ [`${HOOKS}/a${TEST_EXT}`]: probe({ name: 'suite-speed probe records its environment', body }) });
   const out = await run(root, [], { env });
@@ -3293,19 +3295,438 @@ test('own-files-deleted-path DP-23 a deleted suite test, openspec/ path, root ma
   assert.deepEqual(deletedOf(outE), []);
 });
 
-// ---------------------------------------------------------------- suite-slot-outside-a-run
-// Invariant: `scripts/test-suite.mjs` started on its own takes no test slot: it starts while another process holds the machine's
-// whole-suite slot and leaves the ledger's bytes as they were. Layer: the script, run on a synthetic tree with `DEVKIT_STATE_DIR` set.
-// Suite: test-suite.
+// ---------------------------------------------------------------- suite-lock-in-runner
+// Invariant: scripts/test-suite.mjs takes the machine's test slot after its selection and before its first file, as the train's when a
+// train report folder is set, waits naming the holder, runs under a recorded slot of an ancestor process, fails on a ledger it cannot
+// use, and gives its own slot back on every end. Layer: the script, run on a synthetic tree with its own DEVKIT_STATE_DIR, against
+// test-slots.mjs. Suite: test-suite.
 
-test('suite-slot-outside-a-run AC-4 T-5 a plain run starts while another process holds the whole-suite slot and leaves the ledger as it was', async () => {
-  const state = tmpFolder('devkit-suite-state-');
-  const file = join(state, 'test-slots.json');
-  const written = JSON.stringify({ version: 1, suite: { owner: 'x', pid: process.pid, clone: '/clone-x', at: new Date().toISOString() }, trainWaiting: null, gates: [] });
-  writeFileSync(file, written);
-  const out = await run(tree({ [`${HOOKS}/a${TEST_EXT}`]: probe() }), [], { env: { DEVKIT_STATE_DIR: state } });
+const LOOP = fileURLToPath(new URL('./roadmap-loop.mjs', import.meta.url));
+const LEDGER_MODULE = new URL('./test-slots.mjs', import.meta.url).href;
+const A_FILE = `${HOOKS}/a${TEST_EXT}`;
+const TRAIN_WAITS = 'devkit-test: the train waits for 1 test runs to end';
+const TRAIN_SUITE = "devkit-test: waiting for the train's suite";
+const suiteWait = (owner) => `devkit-test: waiting for a whole-suite slot (${owner})`;
+const pause = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
+const slotLines = (out) => out.stderr.split('\n').filter((line) => line.startsWith('devkit-test:'));
+const ledgerIn = (state) => join(state, 'test-slots.json');
+const newState = () => tmpFolder('devkit-suite-state-');
+
+// The pids a ledger file records, as written (an entry of a process that has ended is not dropped); null where there is no ledger.
+function heldIn(file) {
+  const ledger = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  if (!ledger) return null;
+  return {
+    suite: ledger.suite?.pid ?? null, trainWaiting: ledger.trainWaiting?.pid ?? null, suiteWaiting: ledger.suiteWaiting?.pid ?? null,
+    gates: ledger.gates.map((gate) => gate.pid),
+  };
+}
+const held = (entries = {}) => ({ suite: null, trainWaiting: null, suiteWaiting: null, gates: [], ...entries });
+
+// A process of its own, a sibling of every runner the test starts and never its ancestor (design.md D-4).
+function sibling(t) {
+  const child = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1 << 30)'], { stdio: 'ignore' });
+  t.after(() => child.kill('SIGKILL'));
+  return child.pid;
+}
+
+// A slot a sibling holds in the ledger of `state`, until `release` or the test's end.
+function holder(t, state, { kind = 'suite', owner = 'w' } = {}) {
+  const pid = sibling(t);
+  const env = { DEVKIT_STATE_DIR: state };
+  assert.deepEqual(tryTakeSlot({ owner, kind, clone: '/clone-w', pid, gates: 2, env }), { taken: true });
+  return { pid, release: () => releaseSlots({ pid, env }) };
+}
+
+// A run still going when its test ends is stopped, so that a failed assertion leaves no process behind.
+function stopAfter(t, child, done) {
+  t.after(async () => {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    child.kill('SIGTERM');
+    const late = setTimeout(() => child.kill('SIGKILL'), 15_000);
+    await done;
+    clearTimeout(late);
+  });
+}
+
+// `start`, stopped with the test.
+function launch(t, root, args, options) {
+  const running = start(root, args, options);
+  stopAfter(t, running.child, running.done);
+  return running;
+}
+
+// Any node command, with the shape `start` gives.
+function spawned(t, argv, { cwd, env }) {
+  const child = spawn(process.execPath, argv, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+  const seen = { stdout: '', stderr: '' };
+  child.stdout.on('data', (chunk) => { seen.stdout += chunk; });
+  child.stderr.on('data', (chunk) => { seen.stderr += chunk; });
+  const done = new Promise((resolve) => { child.on('close', (code, signal) => resolve({ code, signal, ...seen })); });
+  stopAfter(t, child, done);
+  return { child, seen, done };
+}
+const callEnv = (state, env = {}) => ({ ...process.env, ...BLANK_ENV, TMPDIR: tmpFolder('devkit-b-'), DEVKIT_STATE_DIR: state, ...env });
+
+// Waits until `check` holds; fails with the run's output when the run ends first or the time runs out.
+async function seenBy(running, check, what) {
+  const deadline = Date.now() + 20_000;
+  let ended = false;
+  running.done.then(() => { ended = true; });
+  while (!check()) {
+    if (ended || Date.now() > deadline) assert.fail(`${what} ${ended ? '(the run ended first)' : '(timed out)'}: ${running.seen.stdout}${running.seen.stderr}`);
+    await pause(50);
+  }
+}
+
+// The end of a run that has nothing, or nothing any more, to wait for.
+async function endsSoon(running, what) {
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(resolve, 60_000, null); });
+  const out = await Promise.race([running.done, late]);
+  clearTimeout(timer);
+  if (!out) assert.fail(`${what}: the run did not end: ${running.seen.stdout}${running.seen.stderr}`);
+  return out;
+}
+
+// The run waits with exactly `line`, printed once, and starts no file while the slot is held.
+async function waitsOn(running, line, what) {
+  await seenBy(running, () => running.seen.stderr.includes(`${line}\n`), `${what}: the wait line ${line}`);
+  await pause(500);
+  assert.deepEqual(slotLines(running.seen), [line], `${what}: one wait line`);
+  assert.deepEqual(startLines(running.seen), [], `${what}: a file started while the slot was held`);
+}
+
+async function stops(running, signal, code, what) {
+  running.child.kill(signal);
+  const out = await endsSoon(running, what);
+  assert.equal(out.code, code, `${what}: ${either(out)}`);
+  return out;
+}
+
+// A probe that copies the ledger at PROBE_LEDGER, as it is while the file runs, to PROBE_SEEN.
+const recording = probe({
+  name: 'suite-lock-in-runner probe records the ledger',
+  body: "writeFileSync(process.env.PROBE_SEEN, existsSync(process.env.PROBE_LEDGER) ? readFileSync(process.env.PROBE_LEDGER, 'utf8') : 'null');",
+});
+
+test('suite-lock-in-runner AC-1 S-1 a selective run started under a held whole-suite slot waits, names the holder and starts once the slot is free', async (t) => {
+  const state = newState();
+  const whole = holder(t, state);
+  const running = launch(t, tree({ [A_FILE]: probe() }), [A_FILE], { state });
+  await waitsOn(running, suiteWait('w'), 'under the whole suite of w');
+  whole.release();
+  const out = await endsSoon(running, 'after the release');
   assert.equal(out.code, 0, either(out));
-  assert.doesNotMatch(either(out), /devkit-test:/);
-  assert.equal(readFileSync(file, 'utf8'), written);
-  assert.deepEqual(readdirSync(state), ['test-slots.json']);
+  assert.deepEqual(startLines(out), [A_FILE]);
+  assert.deepEqual(slotLines(out), [suiteWait('w')]);
+  assert.deepEqual(heldIn(ledgerIn(state)), held());
+});
+
+test('suite-lock-in-runner AC-1 S-2 every kind of selective run waits under a held whole suite, and under the train\'s with the train\'s line', async (t) => {
+  const root = tree(eFiles());
+  commitOnBranch(root, { [E_MOD]: 'export const m = 2;\n' });
+  for (const [args, owner, line, selected] of [
+    [['--own-files'], 'w', suiteWait('w'), [`selected ${E_A} by ${E_MOD}`]],
+    [['--own-files', '--direct'], 'w', suiteWait('w'), [`selected ${E_A} by ${E_MOD}`]],
+    [[E_A], '@train', TRAIN_SUITE, []],
+  ]) {
+    const what = args.join(' ');
+    const state = newState();
+    const whole = holder(t, state, { owner });
+    const running = launch(t, root, args, { state });
+    await waitsOn(running, line, what);
+    assert.deepEqual(selectedLines(running.seen), selected, what);
+    await stops(running, 'SIGTERM', 143, what);
+    assert.deepEqual(startLines(running.seen), [], what);
+    assert.deepEqual(heldIn(ledgerIn(state)), held({ suite: whole.pid }), what);
+  }
+});
+
+test('suite-lock-in-runner AC-2 S-3 a whole run waits for held gates naming them, and a selective run started meanwhile waits for it', async (t) => {
+  const state = newState();
+  const gates = ['g1', 'g2'].map((owner) => holder(t, state, { kind: 'gate', owner }).pid);
+  const root = tree({ [A_FILE]: probe() });
+  const whole = launch(t, root, [], { state });
+  await waitsOn(whole, 'devkit-test: the whole suite waits for 2 test runs to end (g1, g2)', 'the whole run');
+  assert.deepEqual(heldIn(ledgerIn(state)), held({ suiteWaiting: whole.child.pid, gates }));
+  const one = launch(t, root, [A_FILE], { state });
+  await waitsOn(one, suiteWait(basename(root)), 'the selective run behind the waiting whole suite');
+  await stops(one, 'SIGTERM', 143, 'the selective run');
+  await stops(whole, 'SIGTERM', 143, 'the whole run');
+  assert.deepEqual(startLines(whole.seen), []);
+  assert.deepEqual(heldIn(ledgerIn(state)), held({ gates }));
+});
+
+test('suite-lock-in-runner AC-3 S-4 a whole run waits for the gates as a change\'s, and as the train\'s on a train branch or with a train report folder', async (t) => {
+  const detached = tree(eFiles());
+  gitIn(detached, 'switch', '-q', '--detach');
+  for (const { what, root, args, env, line, waits, selected } of [
+    {
+      what: 'git cannot tell the own files', root: tree(eFiles(), { git: false }), args: ['--own-files'], env: {},
+      line: 'devkit-test: the whole suite waits for 1 test runs to end (g)', waits: 'suiteWaiting', selected: /^selected the whole suite: git cannot tell the own files: /,
+    },
+    {
+      what: 'a train branch', root: tree(eFiles()), args: ['--own-files'], env: { GITHUB_HEAD_REF: 'train/7' },
+      line: TRAIN_WAITS, waits: 'trainWaiting', selected: /^selected the whole suite: train\/7 is a train branch$/,
+    },
+    {
+      what: 'a train report folder on a detached HEAD', root: detached, args: [], env: { DEVKIT_TRAIN_REPORT_DIR: tmpFolder('devkit-suite-report-') },
+      line: TRAIN_WAITS, waits: 'trainWaiting', selected: null,
+    },
+  ]) {
+    const state = newState();
+    const gate = holder(t, state, { kind: 'gate', owner: 'g' });
+    const running = launch(t, root, args, { state, env });
+    await waitsOn(running, line, what);
+    if (selected) assert.match(selectedLines(running.seen).join('\n'), selected, what);
+    assert.deepEqual(heldIn(ledgerIn(state)), held({ [waits]: running.child.pid, gates: [gate.pid] }), what);
+    await stops(running, 'SIGTERM', 143, what);
+    assert.deepEqual(startLines(running.seen), [], what);
+    assert.deepEqual(heldIn(ledgerIn(state)), held({ gates: [gate.pid] }), what);
+  }
+});
+
+test('suite-lock-in-runner AC-4 S-5 the runner inside a test-run command runs under its slot, and a whole run under a gate takes the whole-suite slot', async (t) => {
+  const root = tree({ [A_FILE]: recording, 'openspec/changes/.keep': '' });
+  for (const [outer, args] of [['gate', [A_FILE]], ['suite', []], ['suite', [A_FILE]], ['gate', []]]) {
+    const whole = args.length === 0;
+    const what = `${whole ? 'a whole run' : 'a named file'} under a typed ${outer}`;
+    const state = newState();
+    const seenFile = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+    const call = spawned(t, [LOOP, 'test-run', '--kind', outer, '--', process.execPath, join('scripts', 'test-suite.mjs'), ...args],
+      { cwd: root, env: callEnv(state, { PROBE_LEDGER: ledgerIn(state), PROBE_SEEN: seenFile }) });
+    const out = await endsSoon(call, what);
+    assert.equal(out.code, 0, `${what}: ${either(out)}`);
+    assert.deepEqual(slotLines(out), [], what);
+    const seen = heldIn(seenFile);
+    if (whole && outer === 'gate') {
+      assert.deepEqual(seen.gates, [], `${what}: the call's gate is gone`);
+      assert.equal(typeof seen.suite, 'number', `${what}: the runner holds the whole-suite slot`);
+      assert.notEqual(seen.suite, call.child.pid, `${what}: the slot is the runner's`);
+    } else {
+      assert.deepEqual(seen, held(outer === 'suite' ? { suite: call.child.pid } : { gates: [call.child.pid] }), `${what}: only the call's entry`);
+    }
+    assert.deepEqual(heldIn(ledgerIn(state)), held(), what);
+  }
+});
+
+test('suite-lock-in-runner AC-4 S-6 a runner started by a test file runs under the outer run\'s slot', async (t) => {
+  const inner = tree({ [A_FILE]: recording });
+  // The named file first: the whole run takes the outer run's gate out of the ledger.
+  const starting = probe({
+    name: 'suite-lock-in-runner probe starts two runners',
+    body: [
+      `const { spawnSync } = await ${IMPORT}('node:child_process');`,
+      `for (const [name, args] of [['named', [${JSON.stringify(A_FILE)}]], ['whole', []]]) {`,
+      "  const r = spawnSync(process.execPath, [join(process.env.PROBE_INNER, 'scripts', 'test-suite.mjs'), ...args], {",
+      "    cwd: process.env.PROBE_INNER, encoding: 'utf8', timeout: 60_000,",
+      "    env: { ...process.env, DEVKIT_STATE_DIR: process.env.PROBE_STATE, PROBE_SEEN: join(process.env.PROBE_OUT, `${name}.seen`) },",
+      '  });',
+      "  writeFileSync(join(process.env.PROBE_OUT, `${name}.json`), JSON.stringify({ pid: r.pid, status: r.status, stdout: r.stdout, stderr: r.stderr }));",
+      '}',
+    ].join('\n'),
+  });
+  const state = newState();
+  const marks = tmpFolder('devkit-suite-marks-');
+  const running = launch(t, tree({ [A_FILE]: starting }), [A_FILE], {
+    state, env: { PROBE_INNER: inner, PROBE_STATE: state, PROBE_OUT: marks, PROBE_LEDGER: ledgerIn(state) },
+  });
+  const out = await endsSoon(running, 'the outer run');
+  assert.equal(out.code, 0, either(out));
+  for (const name of ['named', 'whole']) {
+    const ran = JSON.parse(readFileSync(join(marks, `${name}.json`), 'utf8'));
+    assert.equal(ran.status, 0, `${name}: ${either(ran)}`);
+    assert.deepEqual(slotLines(ran), [], name);
+    const expected = name === 'named' ? held({ gates: [running.child.pid] }) : held({ suite: ran.pid });
+    assert.deepEqual(heldIn(join(marks, `${name}.seen`)), expected, name);
+  }
+  assert.deepEqual(heldIn(ledgerIn(state)), held());
+});
+
+test('suite-lock-in-runner AC-5 S-7 a run that gets SIGINT, SIGTERM or SIGHUP waiting or running leaves no entry of its own and keeps the others', async (t) => {
+  const one = tree({ [A_FILE]: probe() });
+  for (const [signal, code] of [['SIGINT', 130], ['SIGHUP', 129]]) {
+    const what = `${signal} while waiting`;
+    const state = newState();
+    const whole = holder(t, state);
+    const running = launch(t, one, [A_FILE], { state });
+    await waitsOn(running, suiteWait('w'), what);
+    const out = await stops(running, signal, code, what);
+    assert.deepEqual(startLines(out), [], what);
+    assert.match(out.stdout, /^interrupted; still running: $/m, what);
+    assert.deepEqual(heldIn(ledgerIn(state)), held({ suite: whole.pid }), what);
+  }
+
+  const waiter = tree({
+    [A_FILE]: probe({
+      name: 'suite-lock-in-runner probe waits to be stopped',
+      body: "writeFileSync(process.env.PROBE_MARKER, 'here');\nawait new Promise((resolve) => setTimeout(resolve, 30000));",
+    }),
+  });
+  for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]]) {
+    for (const args of [[], [A_FILE]]) {
+      const what = `${signal} while a ${args.length ? 'selective' : 'whole'} run runs`;
+      const state = newState();
+      const marker = join(tmpFolder('devkit-suite-marks-'), 'running');
+      const running = launch(t, waiter, args, { state, env: { PROBE_MARKER: marker } });
+      await seenBy(running, () => existsSync(marker), `${what}: the file to run`);
+      const own = args.length ? { gates: [running.child.pid] } : { suite: running.child.pid };
+      assert.deepEqual(heldIn(ledgerIn(state)), held(own), what);
+      // Another process's entry, recorded while the run holds its slot: the train's wait.
+      const train = sibling(t);
+      assert.equal(tryTakeSlot({ owner: '@train', kind: 'suite', clone: '/clone-t', pid: train, gates: 2, env: { DEVKIT_STATE_DIR: state } }).taken, false, what);
+      await stops(running, signal, code, what);
+      assert.deepEqual(heldIn(ledgerIn(state)), held({ trainWaiting: train }), what);
+    }
+  }
+});
+
+test('suite-lock-in-runner AC-1 S-8 a run that starts no test file, or runs where no ledger module is, takes no slot', async (t) => {
+  const state = newState();
+  holder(t, state);
+  const before = readFileSync(ledgerIn(state), 'utf8');
+  const nothing = tree(eFiles());
+  commitOnBranch(nothing, { 'docs/guide.md': '# guide\n' });
+  for (const { what, root, args, code, selected, started } of [
+    { what: 'no file selected', root: nothing, args: ['--own-files'], code: 0, selected: ['selected no test file: 1 own files, none maps to a test'], started: [] },
+    { what: 'an unknown option', root: nothing, args: ['--no-such-option'], code: 2, selected: [], started: [] },
+    { what: 'no deliver-check.mjs', root: tree({ [A_FILE]: probe() }, { link: false }), args: [], code: 0, selected: [], started: [A_FILE] },
+  ]) {
+    const out = await endsSoon(launch(t, root, args, { state }), what);
+    assert.equal(out.code, code, `${what}: ${either(out)}`);
+    assert.deepEqual(selectedLines(out), selected, what);
+    assert.deepEqual(startLines(out), started, what);
+    assert.deepEqual(slotLines(out), [], what);
+    assert.equal(readFileSync(ledgerIn(state), 'utf8'), before, what);
+  }
+});
+
+// A caller of the installed pack's kind: a process that writes its own ledger entry and starts the runner as its child, handing it
+// nothing. It passes SIGTERM on to that child and ends with its code.
+function installedCaller(t, root, kind, args, env) {
+  const script = `
+    const { spawn } = require('node:child_process');
+    import(${JSON.stringify(LEDGER_MODULE)}).then(({ tryTakeSlot }) => {
+      tryTakeSlot({ owner: 'caller', kind: ${JSON.stringify(kind)}, clone: '/c', pid: process.pid, gates: 2 });
+      const child = spawn(process.execPath, ${JSON.stringify([join(root, 'scripts', 'test-suite.mjs'), ...args])}, { stdio: 'inherit' });
+      process.on('SIGTERM', () => child.kill('SIGTERM'));
+      child.on('close', (code) => process.exit(code ?? 1));
+    });
+  `;
+  return spawned(t, ['-e', script], { cwd: root, env });
+}
+
+test('suite-lock-in-runner AC-4 S-9 a runner whose parent process holds a slot and hands it nothing runs under that slot', async (t) => {
+  const root = tree({ [A_FILE]: recording });
+  for (const [kind, args] of [['gate', [A_FILE]], ['suite', [A_FILE]], ['gate', []]]) {
+    const whole = args.length === 0;
+    const what = `${whole ? 'a whole run' : 'a named file'} under its parent's ${kind}`;
+    const state = newState();
+    const seenFile = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+    const parent = installedCaller(t, root, kind, args, callEnv(state, { PROBE_LEDGER: ledgerIn(state), PROBE_SEEN: seenFile }));
+    const out = await endsSoon(parent, what);
+    assert.equal(out.code, 0, `${what}: ${either(out)}`);
+    assert.deepEqual(slotLines(out), [], what);
+    const seen = heldIn(seenFile);
+    if (whole) {
+      assert.deepEqual(seen.gates, [], `${what}: the parent's gate is gone`);
+      assert.equal(typeof seen.suite, 'number', `${what}: the runner holds the whole-suite slot`);
+      assert.notEqual(seen.suite, parent.child.pid, `${what}: the slot is the runner's`);
+    } else {
+      assert.deepEqual(seen, held(kind === 'suite' ? { suite: parent.child.pid } : { gates: [parent.child.pid] }), `${what}: only the parent's entry`);
+    }
+  }
+  const state = newState();
+  const other = holder(t, state);
+  const running = launch(t, root, [A_FILE], { state });
+  await waitsOn(running, suiteWait('w'), 'a sibling\'s slot is no caller\'s');
+  await stops(running, 'SIGTERM', 143, 'the run beside a sibling');
+  assert.deepEqual(heldIn(ledgerIn(state)), held({ suite: other.pid }));
+});
+
+test('suite-lock-in-runner AC-8 S-10 outside a run the train\'s runner waits for a typed whole suite and holds a typed gate back', async (t) => {
+  const root = tree(eFiles(undefined, { 'openspec/changes/.keep': '' }));
+  gitIn(root, 'switch', '-q', '-c', 'train/7');
+  const state = newState();
+  const whole = holder(t, state);
+  const train = launch(t, root, ['--own-files'], { state });
+  await waitsOn(train, suiteWait('w'), 'the train\'s runner');
+  assert.deepEqual(selectedLines(train.seen), ['selected the whole suite: train/7 is a train branch']);
+  assert.deepEqual(heldIn(ledgerIn(state)), held({ suite: whole.pid, trainWaiting: train.child.pid }));
+  const gate = spawned(t, [LOOP, 'test-run', '--kind', 'gate', '--', 'true'], { cwd: root, env: callEnv(state) });
+  await seenBy(gate, () => gate.seen.stderr.includes(`${TRAIN_SUITE}\n`), 'the typed gate: the train\'s line');
+  await stops(gate, 'SIGTERM', 143, 'the typed gate');
+  await stops(train, 'SIGTERM', 143, 'the train\'s runner');
+  assert.deepEqual(heldIn(ledgerIn(state)), held({ suite: whole.pid }));
+});
+
+test('suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run before any file, and one that cannot be given back only warns', async (t) => {
+  const root = tree({ [A_FILE]: probe({ name: 'suite-lock-in-runner probe locks the ledger', body: "if (process.env.PROBE_LOCK) writeFileSync(process.env.PROBE_LOCK, '');" }) });
+  const notAFolder = join(newState(), 'file');
+  writeFileSync(notAFolder, '');
+  const locked = newState();
+  writeFileSync(join(locked, 'test-slots.lock'), '');
+  for (const [what, state, why] of [['a state folder that cannot be made', notAFolder, /./], ['a held ledger lock', locked, /the ledger lock .+ is held/]]) {
+    const out = await endsSoon(launch(t, root, [A_FILE], { state }), what);
+    assert.equal(out.code, 1, `${what}: ${either(out)}`);
+    assert.equal(slotLines(out).length, 1, `${what}: ${out.stderr}`);
+    assert.match(slotLines(out)[0], /^devkit-test: the test-slot ledger cannot be used: ./, what);
+    assert.match(slotLines(out)[0], why, what);
+    assert.deepEqual(startLines(out), [], what);
+    assert.deepEqual(readdirSync(out.base), [], `${what}: the run root is left`);
+  }
+  const state = newState();
+  const out = await endsSoon(launch(t, root, [A_FILE], { state, env: { PROBE_LOCK: join(state, 'test-slots.lock') } }), 'the give-back');
+  assert.equal(out.code, 0, either(out));
+  assert.equal(slotLines(out).length, 1, out.stderr);
+  assert.match(slotLines(out)[0], /^devkit-test: the test slot could not be given back: ./);
+  assert.match(out.stdout, /^suite: 1 files, 1 tests, 1 pass, 0 fail,/m);
+});
+
+test('suite-lock-in-runner AC-1 S-12 an --own-files selection, direct tier or not, takes a gate slot and starts beside a held gate', async (t) => {
+  const root = tree(eFiles(undefined, { [E_A]: recording }));
+  commitOnBranch(root, { [E_MOD]: 'export const m = 2;\n' });
+  for (const args of [['--own-files'], ['--own-files', '--direct']]) {
+    const what = args.join(' ');
+    const state = newState();
+    const gate = holder(t, state, { kind: 'gate', owner: 'g' });
+    const seenFile = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+    const running = launch(t, root, args, { state, env: { PROBE_LEDGER: ledgerIn(state), PROBE_SEEN: seenFile } });
+    const out = await endsSoon(running, what);
+    assert.equal(out.code, 0, `${what}: ${either(out)}`);
+    assert.deepEqual(selectedLines(out), [`selected ${E_A} by ${E_MOD}`], what);
+    assert.deepEqual(slotLines(out), [], what);
+    assert.deepEqual(heldIn(seenFile), held({ gates: [gate.pid, running.child.pid] }), what);
+    assert.deepEqual(heldIn(ledgerIn(state)), held({ gates: [gate.pid] }), what);
+  }
+});
+
+test('suite-lock-in-runner AC-1 S-13 a direct start counts 2 gate slots: it starts beside one held gate and waits for one of two', async (t) => {
+  const root = tree({ [A_FILE]: recording });
+  const runBeside = (state, seenFile) => launch(t, root, [A_FILE], { state, env: { PROBE_LEDGER: ledgerIn(state), PROBE_SEEN: seenFile } });
+
+  const one = newState();
+  const single = holder(t, one, { kind: 'gate', owner: 'g1' });
+  const seenBesideOne = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+  const second = runBeside(one, seenBesideOne);
+  const beside = await endsSoon(second, 'beside one gate');
+  assert.equal(beside.code, 0, either(beside));
+  assert.deepEqual(slotLines(beside), []);
+  assert.deepEqual(heldIn(seenBesideOne), held({ gates: [single.pid, second.child.pid] }));
+
+  const two = newState();
+  const [first, other] = ['g1', 'g2'].map((owner) => holder(t, two, { kind: 'gate', owner }));
+  const seenAfter = join(tmpFolder('devkit-suite-marks-'), 'seen.json');
+  const third = runBeside(two, seenAfter);
+  const line = 'devkit-test: waiting for a gate slot (2 of 2 in flight)';
+  await waitsOn(third, line, 'beside two gates');
+  assert.deepEqual(heldIn(ledgerIn(two)), held({ gates: [first.pid, other.pid] }));
+  first.release();
+  const out = await endsSoon(third, 'after one release');
+  assert.equal(out.code, 0, either(out));
+  assert.deepEqual(startLines(out), [A_FILE]);
+  assert.deepEqual(slotLines(out), [line]);
+  assert.deepEqual(heldIn(seenAfter), held({ gates: [other.pid, third.child.pid] }));
+  assert.deepEqual(heldIn(ledgerIn(two)), held({ gates: [other.pid] }));
 });

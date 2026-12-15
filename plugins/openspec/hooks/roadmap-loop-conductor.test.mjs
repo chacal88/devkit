@@ -862,7 +862,7 @@ const idleClaim = (over = {}) => ({ session: 'TT', at: ago(60), heartbeat: ago(2
 const stateEnv = () => { const dir = tmpFolder('devkit-conductor-state-'); return { dir, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: dir } }; };
 const trainLockOf = (root) => join(GUARD.commonDirOf(root), 'devkit', 'train.lock');
 const writeLock = (root, minutesOld) => { const file = trainLockOf(root); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, '1\n'); const at = new Date(Date.now() - minutesOld * 60_000); utimesSync(file, at, at); };
-const writeLedger = (dir, ledger) => writeFileSync(join(dir, 'test-slots.json'), JSON.stringify({ version: 1, suite: null, trainWaiting: null, gates: [], ...ledger }));
+const writeLedger = (dir, ledger) => writeFileSync(join(dir, 'test-slots.json'), JSON.stringify({ version: 1, suite: null, trainWaiting: null, suiteWaiting: null, gates: [], ...ledger }));
 const boardedWithTrain = (root, train) => patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() }, train }));
 
 test('conductor AC-18 train claim: TRAIN_IDLE_MS is fifteen minutes, DEVKIT_TRAIN_IDLE_MS from 1000 up replaces it, and trainClaimBusy reads the heartbeat and the work', async () => {
@@ -926,6 +926,15 @@ test("helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more 
   const { dir, env } = stateEnv();
   writeLedger(dir, { suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(1) } });
   assert.equal(RUN_FILE.trainAtWorkOf(root, env), true, 'a minute old is work');
+});
+
+// Invariant: only the train's own entries of the ledger are a departure at work, so a change's whole suite that waits for gates is none.
+// Layer: run-file.mjs#trainAtWorkOf through test-slots.mjs#readSlots. Suite: roadmap-loop-conductor.
+test('suite-lock-in-runner AC-3 L-9 trainAtWorkOf reads a change\'s waiting whole suite as no train work', () => {
+  const { root } = conducted(['[ ] a']);
+  const { dir, env } = stateEnv();
+  writeLedger(dir, { suiteWaiting: { owner: 'a', pid: process.pid, clone: '/c', at: ago(1) } });
+  assert.equal(RUN_FILE.trainAtWorkOf(root, env), false);
 });
 
 test("conductor AC-18 train claim: mergeGate, the sweep and the stop's end read an idle train claim as no train under way", () => {

@@ -1757,9 +1757,11 @@
       "plugins/openspec/hooks/status-line.test.mjs"
     ],
     "plugins/openspec/hooks/test-slots.mjs": [
+      "plugins/openspec/hooks/git-fake.test.mjs",
       "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/roadmap-loop-conductor.test.mjs",
-      "plugins/openspec/hooks/test-slots.test.mjs"
+      "plugins/openspec/hooks/test-slots.test.mjs",
+      "plugins/openspec/hooks/test-suite.test.mjs"
     ],
     "plugins/openspec/hooks/title-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",

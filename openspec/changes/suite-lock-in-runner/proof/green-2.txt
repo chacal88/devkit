@@ -1,0 +1,19 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --test-name-pattern="^suite-lock-in-runner " at e3b97f7f
+# load: 1.67, 2.39, 2.63
+✔ suite-lock-in-runner AC-1 S-1 a selective run started under a held whole-suite slot waits, names the holder and starts once the slot is free (15405.219906ms)
+✔ suite-lock-in-runner AC-1 S-2 every kind of selective run waits under a held whole suite, and under the train's with the train's line (2195.746974ms)
+✔ suite-lock-in-runner AC-2 S-3 a whole run waits for held gates naming them, and a selective run started meanwhile waits for it (1484.050994ms)
+✔ suite-lock-in-runner AC-3 S-4 a whole run waits for the gates as a change's, and as the train's on a train branch or with a train report folder (2305.789017ms)
+✔ suite-lock-in-runner AC-4 S-5 the runner inside a test-run command runs under its slot, and a whole run under a gate takes the whole-suite slot (2305.055876ms)
+✔ suite-lock-in-runner AC-4 S-6 a runner started by a test file runs under the outer run's slot (699.994816ms)
+✔ suite-lock-in-runner AC-5 S-7 a run that gets SIGINT, SIGTERM or SIGHUP waiting or running leaves no entry of its own and keeps the others (2654.620481ms)
+✔ suite-lock-in-runner AC-1 S-8 a run that starts no test file, or runs where no ledger module is, takes no slot (388.501072ms)
+✔ suite-lock-in-runner AC-4 S-9 a runner whose parent process holds a slot and hands it nothing runs under that slot (1577.637289ms)
+✔ suite-lock-in-runner AC-8 S-10 outside a run the train's runner waits for a typed whole suite and holds a typed gate back (823.131339ms)
+✔ suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run before any file, and one that cannot be given back only warns (15712.619381ms)
+ℹ tests 11
+ℹ pass 11
+ℹ fail 0
+pass 45.9s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 11 tests, 11 pass, 0 fail, 45.9s, concurrency 3
+# exit 0

@@ -1,0 +1,52 @@
+# node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --test-name-pattern="^suite-lock-in-runner |^capacity AC-22 ledger|^capacity AC-22 release" at 84373a09 + uncommitted 1.1 tests
+# load: 0.40, 0.52, 0.36
+✔ suite-lock-in-runner AC-3 L-9 trainAtWorkOf reads a change's waiting whole suite as no train work (134.927414ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+✖ capacity AC-22 ledger: a missing one and one that does not parse read as empty, and reading writes nothing (5.166502ms)
+✖ capacity AC-22 release: it removes that pid's suite, gate and trainWaiting entries and no other, and a missing ledger is no error (5.327172ms)
+✖ capacity AC-22 ledger: a ledger written by a take is the version-1 shape on disk (1.773859ms)
+✖ suite-lock-in-runner AC-1 L-1 tryTakeSlot: a gate waits while a change's whole suite runs, naming its owner, and takes a slot once it is released (1.512368ms)
+✖ suite-lock-in-runner AC-2 L-2 tryTakeSlot: a whole suite waits for the gates in flight naming them, records suiteWaiting, and takes the slot once they end (1.476427ms)
+✖ suite-lock-in-runner AC-2 L-3 tryTakeSlot: while a whole suite waits a new gate waits naming it, even at a full cap, and a second whole suite does not replace it (1.686308ms)
+✖ suite-lock-in-runner AC-3 L-4 tryTakeSlot: the train takes the slot before a waiting whole suite, and the train's line wins over the gates' (1.406714ms)
+✖ suite-lock-in-runner AC-4 L-5 tryTakeSlot: a whole suite drops every gate of its callers and no other, waiting or taking (1.964699ms)
+✖ suite-lock-in-runner AC-5 L-6 releaseSlots removes that pid's suiteWaiting entry and no other (1.922291ms)
+✖ suite-lock-in-runner AC-2 L-7 readSlots drops a suiteWaiting entry of a dead pid or taken more than two hours ago (1.093783ms)
+✖ suite-lock-in-runner AC-4 L-8 waitForSlot drops the callers' gates on its first round (2.050925ms)
+✖ suite-lock-in-runner AC-4 L-10 callerPlan runs under an ancestor's suite or gate slot, drops every ancestor gate for a whole suite, and ignores the rest (0.625385ms)
+✖ suite-lock-in-runner AC-4 L-11 ancestorPids reads the process tree once and gives an empty set when it cannot (0.5252ms)
+✖ suite-lock-in-runner AC-3 P-1 test-run: a typed gate waits while a typed whole suite holds the slot, naming its folder (253.097662ms)
+✖ suite-lock-in-runner AC-3 P-2 test-run: a typed whole suite waits for a typed gate naming it (231.286984ms)
+✖ suite-lock-in-runner AC-7 P-3 test-run: a call inside another's command runs under the outer slot, and a whole suite under a gate drops it and takes the whole-suite slot (230.458383ms)
+✖ suite-lock-in-runner AC-7 P-4 test-run: a call whose parent process holds a slot and hands it nothing runs under that slot (181.91405ms)
+✖ suite-lock-in-runner AC-8 P-5 test-run: SIGHUP gives the slot back, ends the command's process group and exits 129 (133.279893ms)
+✔ suite-lock-in-runner AC-8 P-6 test-run: a typed call in a linked worktree, and in a folder below it, records the worktree's folder name (238.810106ms)
+✔ suite-lock-in-runner AC-8 P-7 test-run: a typed call with two conducted run files takes the caps of the default run file (359.515566ms)
+ℹ tests 20
+ℹ pass 2
+ℹ fail 18
+✖ failing tests:
+✖ capacity AC-22 ledger: a missing one and one that does not parse read as empty, and reading writes nothing (5.166502ms)
+✖ capacity AC-22 release: it removes that pid's suite, gate and trainWaiting entries and no other, and a missing ledger is no error (5.327172ms)
+✖ capacity AC-22 ledger: a ledger written by a take is the version-1 shape on disk (1.773859ms)
+✖ suite-lock-in-runner AC-1 L-1 tryTakeSlot: a gate waits while a change's whole suite runs, naming its owner, and takes a slot once it is released (1.512368ms)
+✖ suite-lock-in-runner AC-2 L-2 tryTakeSlot: a whole suite waits for the gates in flight naming them, records suiteWaiting, and takes the slot once they end (1.476427ms)
+✖ suite-lock-in-runner AC-2 L-3 tryTakeSlot: while a whole suite waits a new gate waits naming it, even at a full cap, and a second whole suite does not replace it (1.686308ms)
+✖ suite-lock-in-runner AC-3 L-4 tryTakeSlot: the train takes the slot before a waiting whole suite, and the train's line wins over the gates' (1.406714ms)
+✖ suite-lock-in-runner AC-4 L-5 tryTakeSlot: a whole suite drops every gate of its callers and no other, waiting or taking (1.964699ms)
+✖ suite-lock-in-runner AC-5 L-6 releaseSlots removes that pid's suiteWaiting entry and no other (1.922291ms)
+✖ suite-lock-in-runner AC-2 L-7 readSlots drops a suiteWaiting entry of a dead pid or taken more than two hours ago (1.093783ms)
+✖ suite-lock-in-runner AC-4 L-8 waitForSlot drops the callers' gates on its first round (2.050925ms)
+✖ suite-lock-in-runner AC-4 L-10 callerPlan runs under an ancestor's suite or gate slot, drops every ancestor gate for a whole suite, and ignores the rest (0.625385ms)
+✖ suite-lock-in-runner AC-4 L-11 ancestorPids reads the process tree once and gives an empty set when it cannot (0.5252ms)
+✖ suite-lock-in-runner AC-3 P-1 test-run: a typed gate waits while a typed whole suite holds the slot, naming its folder (253.097662ms)
+✖ suite-lock-in-runner AC-3 P-2 test-run: a typed whole suite waits for a typed gate naming it (231.286984ms)
+✖ suite-lock-in-runner AC-7 P-3 test-run: a call inside another's command runs under the outer slot, and a whole suite under a gate drops it and takes the whole-suite slot (230.458383ms)
+✖ suite-lock-in-runner AC-7 P-4 test-run: a call whose parent process holds a slot and hands it nothing runs under that slot (181.91405ms)
+✖ suite-lock-in-runner AC-8 P-5 test-run: SIGHUP gives the slot back, ends the command's process group and exits 129 (133.279893ms)
+pass 0.3s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+FAIL 1.9s plugins/openspec/hooks/test-slots.test.mjs left: devkit-slots-state-9AQjgS, devkit-slots-state-HM3CK3, devkit-slots-state-OTQi0o, devkit-slots-state-rZ6vCE
+suite: 2 files, 21 tests, 3 pass, 18 fail, 1.9s, concurrency 3
+# exit 1

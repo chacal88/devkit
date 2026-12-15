@@ -1,7 +1,8 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs
 // helper-conductor D-25 (AC-22): the machine's test-slot ledger, `test-slots.json` in the state folder. It drives the module's
 // exports with `DEVKIT_STATE_DIR` a folder of the test, `gates` passed in, an injected `alive` and `sleep` and a recording `log`.
-// The `test-run` verb of `roadmap-loop.mjs`, which is the module's one caller, is driven below as a process on a fixture clone.
+// The `test-run` verb of `roadmap-loop.mjs`, one of the module's two callers (the other is `scripts/test-suite.mjs`), is driven below
+// as a process on a fixture clone.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { writeFileSync, readFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -9,12 +10,12 @@ import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join, dirname, basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
-import { gitRepo, putRun, runFileOf, cleanEnvLoop } from './test-fixtures.mjs';
+import { git, gitRepo, putRun, runFileOf, cleanEnvLoop } from './test-fixtures.mjs';
 import { SLOTS_LOCK, SLOT_STEP_MS, slotsPaths, readSlots, tryTakeSlot, releaseSlots, waitForSlot } from './test-slots.mjs';
 import * as SLOTS from './test-slots.mjs';
 
 const NOW = new Date('2026-11-28T16:00:00.000Z');
-const EMPTY = { version: 1, suite: null, trainWaiting: null, gates: [] };
+const EMPTY = { version: 1, suite: null, trainWaiting: null, suiteWaiting: null, gates: [] };
 const always = () => true;
 
 function ledger({ clone = '/clone-a' } = {}) {
@@ -105,12 +106,6 @@ test('capacity AC-22 gates: a third gate waits at gates 2 with the count of runs
   assert.equal(take('c', 'gate', 303, { gates: 3 }).taken, true);
 });
 
-test('capacity AC-22 gates: a gate and a whole suite do not hold each other back when no train is involved', () => {
-  const { take } = ledger();
-  assert.equal(take('a', 'suite', 101).taken, true);
-  assert.equal(take('b', 'gate', 301).taken, true);
-});
-
 test('capacity AC-22 dead pid: its slot is taken, the injected alive deciding', () => {
   const { take, read } = ledger();
   take('a', 'suite', 101);
@@ -152,7 +147,7 @@ test('capacity AC-22 release: it removes that pid\'s suite, gate and trainWaitin
     gates: [{ owner: 'g', pid: 7, clone: '/c', at: 't' }, { owner: 'h', pid: 8, clone: '/c', at: 't' }],
   }));
   releaseSlots({ pid: 7, env });
-  assert.deepEqual(read(), { version: 1, suite: null, trainWaiting: null, gates: [{ owner: 'h', pid: 8, clone: '/c', at: 't' }] });
+  assert.deepEqual(read(), { version: 1, suite: null, trainWaiting: null, suiteWaiting: null, gates: [{ owner: 'h', pid: 8, clone: '/c', at: 't' }] });
   const other = ledger();
   writeFileSync(other.file, JSON.stringify({ version: 1, suite: { owner: 'a', pid: 9, clone: '/c', at: 't' }, trainWaiting: null, gates: [] }));
   releaseSlots({ pid: 7, env: other.env });
@@ -187,7 +182,7 @@ test('capacity AC-22 ledger: a ledger written by a take is the version-1 shape o
   const { take, file } = ledger();
   take('a', 'gate', 301);
   const disk = JSON.parse(readFileSync(file, 'utf8'));
-  assert.deepEqual(Object.keys(disk).sort(), ['gates', 'suite', 'trainWaiting', 'version']);
+  assert.deepEqual(Object.keys(disk).sort(), ['gates', 'suite', 'suiteWaiting', 'trainWaiting', 'version']);
   assert.equal(disk.version, 1);
 });
 
@@ -310,8 +305,9 @@ test('capacity AC-22 test-run: no -- or an empty command exits 3 with nothing ta
 // ================================================================ suite-slot-outside-a-run
 // Invariant: a `test-run` that names neither a change nor the train takes its slot of the machine's ledger in every clone, conducted or
 // not, owned by its worktree's folder name, at 2 gates and no files cap of its own outside a run and at the run's caps inside one; every
-// other form, and a test command run without `test-run`, takes no slot outside a run. Layer: roadmap-loop.mjs#testRunCmd, driven as a
-// process on a fixture clone, against test-slots.mjs. Suite: test-slots.
+// other form takes no slot outside a run, and neither does a test command run without `test-run`, but for this repository's runner,
+// `scripts/test-suite.mjs`, which takes its own (suite-lock-in-runner). Layer: roadmap-loop.mjs#testRunCmd, driven as a process on a
+// fixture clone, against test-slots.mjs. Suite: test-slots.
 
 // A world whose env holds no DEVKIT_TEST_CONCURRENCY, whatever the run of this file was started with.
 function uncapped(world) {
@@ -543,4 +539,347 @@ test('helper-conductor-nits AC-1 S10 waitForSlot takes on its first round the sl
   assert.deepEqual(logs, []);
   assert.deepEqual(sleeps, []);
   assert.equal(readSlots({ env: l.env, alive: always }).suite.pid, 102);
+});
+
+// ================================================================ suite-lock-in-runner
+// Invariant: a whole suite and a gate never hold slots together; a whole suite waiting for gates holds back new gates and yields to the
+// train; a run under a recorded slot of an ancestor process takes none, and a whole suite under an ancestor's gate takes the whole-suite
+// slot in its place. Layer: test-slots.mjs#tryTakeSlot, #callerPlan, and roadmap-loop.mjs#testRunCmd as a process on a fixture clone.
+// Suite: test-slots.
+
+const TAKEN = { taken: true };
+const waits = (wait) => ({ taken: false, wait });
+const gatePids = (read) => read().gates.map((g) => g.pid);
+
+test('suite-lock-in-runner AC-1 L-1 tryTakeSlot: a gate waits while a change\'s whole suite runs, naming its owner, and takes a slot once it is released', () => {
+  const { take, read, env } = ledger();
+  assert.deepEqual(take('a', 'suite', 101), TAKEN);
+  assert.deepEqual(take('b', 'gate', 301), waits('devkit-test: waiting for a whole-suite slot (a)'));
+  assert.deepEqual(read().gates, []);
+  releaseSlots({ pid: 101, env });
+  assert.deepEqual(take('b', 'gate', 301), TAKEN);
+});
+
+test('suite-lock-in-runner AC-2 L-2 tryTakeSlot: a whole suite waits for the gates in flight naming them, records suiteWaiting, and takes the slot once they end', () => {
+  const { take, read, env } = ledger();
+  take('a', 'gate', 301);
+  take('b', 'gate', 302);
+  assert.deepEqual(take('c', 'suite', 103), waits('devkit-test: the whole suite waits for 2 test runs to end (a, b)'));
+  assert.deepEqual(read().suiteWaiting, { owner: 'c', pid: 103, clone: '/clone-a', at: NOW.toISOString() });
+  assert.equal(read().suite, null);
+  releaseSlots({ pid: 301, env });
+  assert.deepEqual(take('c', 'suite', 103), waits('devkit-test: the whole suite waits for 1 test runs to end (b)'));
+  releaseSlots({ pid: 302, env });
+  assert.deepEqual(take('c', 'suite', 103), TAKEN);
+  assert.deepEqual({ suite: read().suite.pid, waiting: read().suiteWaiting }, { suite: 103, waiting: null });
+});
+
+test('suite-lock-in-runner AC-2 L-3 tryTakeSlot: while a whole suite waits a new gate waits naming it, even at a full cap, and a second whole suite does not replace it', () => {
+  const { take, read, env } = ledger();
+  take('a', 'gate', 301);
+  take('b', 'gate', 302);
+  take('c', 'suite', 103);
+  const line = waits('devkit-test: waiting for a whole-suite slot (c)');
+  assert.deepEqual(take('d', 'gate', 303), line, 'at a full cap the waiting suite is named, not the cap');
+  releaseSlots({ pid: 301, env });
+  assert.deepEqual(take('d', 'gate', 303), line, 'with room under the cap the gate still waits');
+  assert.deepEqual(take('e', 'suite', 104), line);
+  assert.deepEqual({ owner: read().suiteWaiting.owner, pid: read().suiteWaiting.pid }, { owner: 'c', pid: 103 });
+  assert.deepEqual(gatePids(read), [302]);
+});
+
+test('suite-lock-in-runner AC-3 L-4 tryTakeSlot: the train takes the slot before a waiting whole suite, and the train\'s line wins over the gates\'', () => {
+  const trainLine = waits("devkit-test: waiting for the train's suite");
+  const first = ledger();
+  first.take('a', 'gate', 301);
+  first.take('c', 'suite', 103);
+  assert.deepEqual(first.take('@train', 'suite', 200), waits('devkit-test: the train waits for 1 test runs to end'));
+  releaseSlots({ pid: 301, env: first.env });
+  assert.deepEqual(first.take('@train', 'suite', 200), TAKEN);
+  assert.deepEqual(first.take('c', 'suite', 103), trainLine);
+  assert.equal(first.read().suiteWaiting?.pid, 103, 'the waiting suite keeps its entry while the train runs');
+  releaseSlots({ pid: 200, env: first.env });
+  assert.deepEqual(first.take('c', 'suite', 103), TAKEN);
+
+  const second = ledger();
+  second.take('a', 'gate', 301);
+  second.take('@train', 'suite', 200);
+  assert.deepEqual(second.take('e', 'suite', 105), trainLine);
+  assert.equal(second.read().suiteWaiting, null);
+});
+
+test('suite-lock-in-runner AC-4 L-5 tryTakeSlot: a whole suite drops every gate of its callers and no other, waiting or taking', () => {
+  const waiting = ledger();
+  for (const [owner, pid] of [['a', 301], ['b', 302], ['x', 303]]) waiting.take(owner, 'gate', pid, { gates: 3 });
+  assert.deepEqual(waiting.take('c', 'suite', 103, { callers: [301, 302] }), waits('devkit-test: the whole suite waits for 1 test runs to end (x)'));
+  assert.deepEqual(gatePids(waiting.read), [303]);
+
+  const taking = ledger();
+  taking.take('a', 'gate', 301);
+  taking.take('b', 'gate', 302);
+  assert.deepEqual(taking.take('c', 'suite', 103, { callers: [301, 302] }), TAKEN);
+  assert.deepEqual({ suite: taking.read().suite.pid, gates: gatePids(taking.read) }, { suite: 103, gates: [] });
+
+  const asGate = ledger();
+  asGate.take('a', 'gate', 301);
+  assert.deepEqual(asGate.take('b', 'gate', 302, { callers: [301] }), TAKEN);
+  assert.deepEqual(gatePids(asGate.read), [301, 302], 'a gate ask drops nothing');
+});
+
+test('suite-lock-in-runner AC-5 L-6 releaseSlots removes that pid\'s suiteWaiting entry and no other', () => {
+  const entry = (pid, owner) => ({ owner, pid, clone: '/c', at: NOW.toISOString() });
+  const written = (file, suiteWaiting) => writeFileSync(file, JSON.stringify({ version: 1, suite: null, trainWaiting: null, suiteWaiting, gates: [entry(8, 'h')] }));
+  const mine = ledger();
+  written(mine.file, entry(7, 'a'));
+  releaseSlots({ pid: 7, env: mine.env });
+  assert.equal(mine.read().suiteWaiting, null);
+  assert.deepEqual(gatePids(mine.read), [8]);
+  const other = ledger();
+  written(other.file, entry(9, 'a'));
+  releaseSlots({ pid: 7, env: other.env });
+  assert.deepEqual(other.read().suiteWaiting, entry(9, 'a'));
+  assert.deepEqual(gatePids(other.read), [8]);
+});
+
+test('suite-lock-in-runner AC-2 L-7 readSlots drops a suiteWaiting entry of a dead pid or taken more than two hours ago', () => {
+  const cases = [
+    ['a dead pid', NOW.toISOString(), (pid) => pid !== 101, null],
+    ['taken more than two hours ago', atAgo(TWO_HOURS + 1), always, null],
+    ['live and fresh', NOW.toISOString(), always, 101],
+  ];
+  for (const [what, at, alive, held] of cases) {
+    const l = ledger();
+    writeFileSync(l.file, JSON.stringify({ version: 1, suite: null, trainWaiting: null, suiteWaiting: { owner: 'x', pid: 101, clone: '/c', at }, gates: [] }));
+    const read = readSlots({ env: l.env, alive, now: NOW });
+    assert.equal(read.suiteWaiting && read.suiteWaiting.pid, held, what);
+    if (held === null) assert.deepEqual(l.take('b', 'gate', 301, { alive }), TAKEN, what);
+  }
+});
+
+test('suite-lock-in-runner AC-4 L-8 waitForSlot drops the callers\' gates on its first round', async () => {
+  const { take, env } = ledger();
+  take('a', 'gate', 301, { now: new Date() });
+  const logs = [];
+  const sleep = async () => assert.fail('the first round did not take the slot');
+  await waitForSlot({ owner: 'c', kind: 'suite', clone: '/c', pid: 103, gates: 2, env, alive: always, callers: [301], sleep, log: (line) => logs.push(line) });
+  assert.deepEqual(logs, []);
+  const read = readSlots({ env, alive: always });
+  assert.deepEqual({ suite: read.suite.pid, gates: read.gates }, { suite: 103, gates: [] });
+});
+
+test('suite-lock-in-runner AC-4 L-10 callerPlan runs under an ancestor\'s suite or gate slot, drops every ancestor gate for a whole suite, and ignores the rest', () => {
+  const entry = (pid) => ({ owner: 'o', pid, clone: '/c', at: NOW.toISOString() });
+  const holds = (over) => ({ version: 1, suite: null, trainWaiting: null, suiteWaiting: null, gates: [], ...over });
+  const own = { under: null, drop: [] };
+  const under = (pid) => ({ under: pid, drop: [] });
+  const busy = holds({ suite: entry(10), gates: [entry(20)] });
+  const rows = [
+    ['an empty set', busy, [], 'suite', own],
+    ['an empty set, a gate', busy, [], 'gate', own],
+    ['a set with no entry', busy, [99], 'suite', own],
+    ['a set with no entry, a gate', busy, [99], 'gate', own],
+    ['an ancestor suite, a suite', holds({ suite: entry(10) }), [10], 'suite', under(10)],
+    ['an ancestor suite, a gate', holds({ suite: entry(10) }), [10], 'gate', under(10)],
+    ['an ancestor gate, a gate', holds({ gates: [entry(20)] }), [20], 'gate', under(20)],
+    ['an ancestor gate, a suite', holds({ gates: [entry(20), entry(30)] }), [20], 'suite', { under: null, drop: [20] }],
+    ['two ancestor gates, a suite', holds({ gates: [entry(20), entry(21), entry(30)] }), [20, 21], 'suite', { under: null, drop: [20, 21] }],
+    ['an ancestor only waiting as the train', holds({ trainWaiting: entry(40) }), [40], 'suite', own],
+    ['an ancestor only waiting as a suite', holds({ suiteWaiting: entry(41) }), [41], 'gate', own],
+    ['an ancestor suite and gate, a suite', busy, [10, 20], 'suite', under(10)],
+    ['an ancestor suite and gate, a gate', busy, [10, 20], 'gate', under(10)],
+  ];
+  for (const [what, held, ancestors, kind, plan] of rows) {
+    assert.deepEqual(SLOTS.callerPlan({ ledger: held, ancestors: new Set(ancestors), kind }), plan, what);
+  }
+});
+
+test('suite-lock-in-runner AC-4 L-11 ancestorPids reads the process tree once and gives an empty set when it cannot', () => {
+  const chain = '    1     0\n   10     1\n   20    10\n   30    20\n   99     1\n';
+  let reads = 0;
+  assert.deepEqual(SLOTS.ancestorPids({ pid: 30, read: () => { reads++; return chain; } }), new Set([20, 10]));
+  assert.equal(reads, 1);
+  assert.deepEqual(SLOTS.ancestorPids({ pid: 7, read: () => '7 8\n8 9\n9 8\n' }), new Set([8, 9]), 'a loop stops');
+  assert.deepEqual(SLOTS.ancestorPids({ pid: 40, read: () => '40 50\n50 40\n' }), new Set([50]), 'a loop back to the pid stops');
+  assert.deepEqual(SLOTS.ancestorPids({ pid: 30, read: () => { throw new Error('no ps'); } }), new Set(), 'a read that throws');
+  assert.deepEqual(SLOTS.ancestorPids({ pid: 31, read: () => chain }), new Set(), 'a text without the pid');
+  assert.ok(SLOTS.ancestorPids().has(process.ppid), 'the real call holds the parent');
+});
+
+const LEDGER_MODULE = new URL('./test-slots.mjs', import.meta.url).href;
+const ledgerFile = (world) => join(world.state, 'test-slots.json');
+const rawLedgerOf = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const nothingHeld = (world) => {
+  const left = readSlots({ env: world.env });
+  assert.deepEqual([left.suite, left.trainWaiting, left.suiteWaiting, left.gates], [null, null, null, []]);
+};
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+// A call that must not wait: whichever comes first, its end or a `devkit-test:` line. A call that waits fails here and is left to the
+// clean-up of `calls`.
+async function atOnce(call, what) {
+  let result = null;
+  call.done.then((r) => { result = r; });
+  await until(() => result !== null || call.stderr().includes('devkit-test:'), `${what} to end or to wait`);
+  assert.doesNotMatch(call.stderr(), /devkit-test:/, what);
+  assert.equal(result.code, 0, `${what}: ${result.stderr}`);
+}
+
+// A call that must wait with `line`: it is ended by SIGTERM after the line, and its command never ran.
+async function waitsWith(call, line, marker, meanwhile = () => {}) {
+  await until(() => call.stderr().includes(line) || existsSync(marker), `the call to wait with ${line} or to run`);
+  assert.ok(call.stderr().includes(line), `${line} is missing: ${call.stderr()}`);
+  meanwhile();
+  call.child.kill('SIGTERM');
+  const r = await call.done;
+  assert.equal(r.code, 143, r.stderr);
+  assert.equal(existsSync(marker), false, 'the command never ran');
+}
+
+test('suite-lock-in-runner AC-3 P-1 test-run: a typed gate waits while a typed whole suite holds the slot, naming its folder', async (t) => {
+  const world = uncapped(clone({ items: undefined }));
+  const { start, holding } = calls(t, world);
+  const first = holding('a', 'true');
+  const a = start(['--kind', 'suite', '--', first.command]);
+  await until(() => readSlots({ env: world.env }).suite?.pid === a.child.pid, 'A to hold the suite slot');
+  const marker = join(world.out, 'ran-b');
+  const b = start(['--kind', 'gate', '--', `echo ran > ${marker}`]);
+  await waitsWith(b, `devkit-test: waiting for a whole-suite slot (${basename(world.root)})`, marker);
+  assert.equal(readSlots({ env: world.env }).suite.pid, a.child.pid);
+  first.release();
+  const ra = await a.done;
+  assert.equal(ra.code, 0, ra.stderr);
+  nothingHeld(world);
+});
+
+test('suite-lock-in-runner AC-3 P-2 test-run: a typed whole suite waits for a typed gate naming it', async (t) => {
+  const world = uncapped(clone({ items: undefined }));
+  const { start, holding } = calls(t, world);
+  const first = holding('a', 'true');
+  const a = start(['--kind', 'gate', '--', first.command]);
+  await until(() => readSlots({ env: world.env }).gates.some((g) => g.pid === a.child.pid), 'A to hold a gate slot');
+  const marker = join(world.out, 'ran-b');
+  const b = start(['--kind', 'suite', '--', `echo ran > ${marker}`]);
+  await waitsWith(b, `devkit-test: the whole suite waits for 1 test runs to end (${basename(world.root)})`, marker, () => {
+    assert.equal(readSlots({ env: world.env }).suiteWaiting?.pid, b.child.pid);
+  });
+  assert.equal(readSlots({ env: world.env }).suiteWaiting, null, 'the waiting entry is given back');
+  first.release();
+  const ra = await a.done;
+  assert.equal(ra.code, 0, ra.stderr);
+  nothingHeld(world);
+});
+
+test('suite-lock-in-runner AC-7 P-3 test-run: a call inside another\'s command runs under the outer slot, and a whole suite under a gate drops it and takes the whole-suite slot', async (t) => {
+  const world = uncapped(clone({ items: undefined }));
+  const { start } = calls(t, world);
+  for (const [outer, inner] of [['suite', 'suite'], ['gate', 'gate'], ['suite', 'gate'], ['gate', 'suite']]) {
+    const what = `${inner} under ${outer}`;
+    const seen = join(world.out, `seen-${outer}-${inner}`);
+    const call = start(['--kind', outer, '--', process.execPath, LOOP, 'test-run', '--kind', inner, '--', 'cp', ledgerFile(world), seen]);
+    await atOnce(call, what);
+    const held = rawLedgerOf(seen);
+    if (outer === 'gate' && inner === 'suite') {
+      assert.deepEqual(held.gates, [], `${what}: the outer gate is gone`);
+      assert.equal(typeof held.suite?.pid, 'number', what);
+      assert.notEqual(held.suite.pid, call.child.pid, `${what}: the suite slot is the inner call's`);
+    } else {
+      const outerOnly = outer === 'suite' ? { suite: call.child.pid, gates: [] } : { suite: null, gates: [call.child.pid] };
+      assert.deepEqual({ suite: held.suite && held.suite.pid, gates: held.gates.map((g) => g.pid) }, outerOnly, `${what}: only the outer entry`);
+    }
+    nothingHeld(world);
+  }
+});
+
+// A caller of the installed pack's kind: a process that writes its own ledger entry and spawns `test-run` as its child, handing it
+// nothing. It passes SIGTERM on to that child, and ends with its code.
+function installedCaller(t, world, kind, seen) {
+  const script = `
+    const { spawn } = require('node:child_process');
+    import(${JSON.stringify(LEDGER_MODULE)}).then(({ tryTakeSlot }) => {
+      tryTakeSlot({ owner: 'caller', kind: ${JSON.stringify(kind)}, clone: '/c', pid: process.pid, gates: 2 });
+      const child = spawn(process.execPath, ${JSON.stringify([LOOP, 'test-run', '--kind', 'suite', '--', 'cp', ledgerFile(world), seen])}, { stdio: 'inherit' });
+      process.on('SIGTERM', () => child.kill('SIGTERM'));
+      child.on('close', (code) => process.exit(code ?? 1));
+    });
+  `;
+  const child = spawn(process.execPath, ['-e', script], { cwd: world.root, env: world.env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stderr = '';
+  child.stderr.on('data', (d) => { stderr += d; });
+  const done = new Promise((resolve) => { child.on('close', (code) => resolve({ code, stderr })); });
+  t.after(() => child.kill('SIGTERM'));
+  return { child, done, stderr: () => stderr };
+}
+
+test('suite-lock-in-runner AC-7 P-4 test-run: a call whose parent process holds a slot and hands it nothing runs under that slot', async (t) => {
+  const world = uncapped(clone({ items: undefined }));
+  const underSuite = join(world.out, 'seen-suite');
+  const a = installedCaller(t, world, 'suite', underSuite);
+  await atOnce(a, 'a suite call under its caller\'s suite');
+  const held = rawLedgerOf(underSuite);
+  assert.deepEqual({ suite: held.suite.pid, gates: held.gates }, { suite: a.child.pid, gates: [] });
+
+  const underGate = join(world.out, 'seen-gate');
+  const b = installedCaller(t, world, 'gate', underGate);
+  await atOnce(b, 'a suite call under its caller\'s gate');
+  const taken = rawLedgerOf(underGate);
+  assert.deepEqual(taken.gates, [], 'the caller\'s gate is dropped');
+  assert.equal(typeof taken.suite?.pid, 'number');
+  assert.notEqual(taken.suite.pid, b.child.pid, 'the suite slot is the call\'s own');
+  nothingHeld(world);
+});
+
+test('suite-lock-in-runner AC-8 P-5 test-run: SIGHUP gives the slot back, ends the command\'s process group and exits 129', async (t) => {
+  const world = uncapped(clone({ items: undefined }));
+  const { start } = calls(t, world);
+  const pidFile = join(world.out, 'sleeper');
+  let sleeper = null;
+  t.after(() => { if (sleeper !== null && alive(sleeper)) process.kill(sleeper, 'SIGKILL'); });
+  const call = start(['--kind', 'gate', '--', `sleep 30 & echo $! > ${pidFile}; wait`]);
+  await until(() => textOf(pidFile).endsWith('\n'), 'the command to start');
+  sleeper = Number(textOf(pidFile));
+  assert.deepEqual(readSlots({ env: world.env }).gates.map((g) => g.pid), [call.child.pid]);
+  // The end of the call's own process, not of its pipes: a command that outlived it would hold them open.
+  const exited = new Promise((resolve) => { call.child.on('exit', (code, signal) => resolve({ code, signal })); });
+  call.child.kill('SIGHUP');
+  const r = await exited;
+  assert.equal(r.code, 129, `signal ${r.signal}: ${call.stderr()}`);
+  assert.deepEqual(rawLedgerOf(ledgerFile(world)).gates, [], 'the slot is given back');
+  await until(() => !alive(sleeper), 'the command\'s process group to end');
+});
+
+test('suite-lock-in-runner AC-8 P-6 test-run: a typed call in a linked worktree, and in a folder below it, records the worktree\'s folder name', async (t) => {
+  const world = uncapped(clone({ items: undefined }));
+  // git carries no empty folder into a linked worktree, and `openspec/changes` is what makes a folder a root.
+  mkdirSync(join(world.root, 'openspec', 'changes'), { recursive: true });
+  writeFileSync(join(world.root, 'openspec', 'changes', '.keep'), '');
+  git(world.root, 'add', '-A', 'openspec/changes');
+  git(world.root, 'commit', '-q', '-m', 'keep the changes folder');
+  const linked = join(tmpFolder('devkit-slots-linked-'), 'linked-worktree');
+  git(world.root, 'worktree', 'add', '-q', '-b', 'linked', linked);
+  const below = join(linked, 'below', 'deeper');
+  mkdirSync(below, { recursive: true });
+  for (const [what, cwd] of [['the root of the worktree', linked], ['a folder below it', below]]) {
+    const seen = join(world.out, `seen-${basename(cwd)}`);
+    const { done } = testRun(world, ['--kind', 'gate', '--', 'cp', ledgerFile(world), seen], { cwd });
+    const r = await done;
+    assert.equal(r.code, 0, `${what}: ${r.stderr}`);
+    assert.deepEqual(rawLedgerOf(seen).gates.map((g) => g.owner), ['linked-worktree'], what);
+  }
+});
+
+test('suite-lock-in-runner AC-8 P-7 test-run: a typed call with two conducted run files takes the caps of the default run file', async (t) => {
+  const world = uncapped(clone({ capacity: { suites: 1, gates: 1, concurrency: 5, at: NOW.toISOString() } }));
+  writeFileSync(join(dirname(runFileOf(world.root)), 'roadmap-run-alpha.json'), JSON.stringify({ version: 1, items: ITEMS, capacity: { suites: 1, gates: 2, concurrency: 7, at: NOW.toISOString() } }));
+  const { start, holding } = calls(t, world);
+  const seen = join(world.out, 'seen');
+  const first = holding('a', `echo $DEVKIT_TEST_CONCURRENCY > ${seen}`);
+  const a = start(['--kind', 'gate', '--', first.command]);
+  await until(() => textOf(seen).endsWith('\n'), 'A to run');
+  assert.equal(textOf(seen), '5\n');
+  const marker = join(world.out, 'ran-b');
+  const b = start(['--kind', 'gate', '--', `echo ran > ${marker}`]);
+  await waitsWith(b, 'devkit-test: waiting for a gate slot (1 of 1 in flight)', marker);
+  first.release();
+  const ra = await a.done;
+  assert.equal(ra.code, 0, ra.stderr);
 });
