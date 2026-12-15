@@ -12,8 +12,9 @@ Classification: domain=process, type=bug, flags=[] (confirmed by the coordinator
 - `devkit.delivery.live` of `openspec/config.yaml` stays a literal list of test files (ADR 0044 names the list in the config, not in `scripts/test-map.json`); it is not derived from the map. No ADR changes.
 - The live readers are the tests listed under `files["openspec/config.yaml"]` and `files["openspec/roadmap.md"]` of `scripts/test-map.json`. The ADR index of decision 13 is the ADRs list inside `openspec/config.yaml`, so it is covered by the first key; the map has no separate index key (its `docs/adr/*` keys are per record and a record is not an `openspec/` file).
 - The two entries already in the command that the map does not list under those keys (`change-loop-post-merge.test.mjs`, `change-loop-remote-state-budget.test.mjs`) stay.
-- The 11 tests added: `compozy-driver`, `deliver-check-archive-summary`, `git-fake`, `guard`, `release-note`, `release-tags`, `roadmap-board`, `specs-strict`, `stage-models-spend`, `test-suite` and `train-head-gate` (`plugins/openspec/hooks/*.test.mjs`).
-- The new test lives in `plugins/openspec/hooks/test-map-documents.test.mjs`, which the map already lists.
+- The 11 missing readers added: `compozy-driver`, `deliver-check-archive-summary`, `git-fake`, `guard`, `release-note`, `release-tags`, `roadmap-board`, `specs-strict`, `stage-models-spend`, `test-suite` and `train-head-gate` (`plugins/openspec/hooks/*.test.mjs`), plus the new test itself, `test-map-documents`: 12 files added, 21 in the command.
+- The new test lives in `plugins/openspec/hooks/test-map-documents.test.mjs`. The map lists it under other keys but not under `files["openspec/config.yaml"]`; it reads the config, so this change adds it there (one line of `scripts/test-map.json`).
+- The `conductor AC-22 live-check` test of `plugins/openspec/hooks/guard.test.mjs` takes its mapped set from `map.slow` alone; with fast readers in the command it would go red, so this change widens that set to every list under `map.files` (one line, AC-1's consequence).
 
 ## Acceptance criteria
 
