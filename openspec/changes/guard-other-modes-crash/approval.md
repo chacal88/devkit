@@ -1,8 +1,8 @@
-<!-- devkit-stage approval result=passed attempt=3 commit=0676ce49eb58c2d23b7cb74ec92a307e140d3307 -->
+<!-- devkit-stage approval result=passed attempt=4 commit=22ba8c4ea64e0616f9ce40368a82e369d220aca0 -->
 # Plan approval: guard-other-modes-crash
 
 - Status: APPROVED
-- Plan: sha256:665791a2c329
-- Release note: sha256:dbeefaed24f4
-- Date: 2026-12-14
-- Owner's words: "`Cara, eu já falei que eu aprovo tudo, cara. Vai, segue aí o que tu acha que tem que fazer e faz. Não fica me pedindo essas besteiras aí.`"
+- Plan: sha256:4ba48893a683
+- Release note: sha256:a8b13b21319d
+- Date: 2026-12-15
+- Owner's words: "`Aprovo`"
