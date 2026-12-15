@@ -13,9 +13,10 @@ packs:
   through when their own reads fail. `DEVKIT_BYPASS=1` still lets every call through.
 - **devkit-openspec**: the shell hook reads the destination of `cp`, `mv`, `install`, `touch`,
   `truncate`, `sed -i` and `perl -i` from the command's own words, so `2>/dev/null`, `2>&1`, `| cat`,
-  `&`, a comment or a continued line is no longer judged as a file in the checkout. A command it cannot
-  read exactly (a `\` escape, a substitution or an expansion, a quote it cannot pair) is still judged by
-  its last word as written too.
+  `&`, a comment or a continued line is no longer judged as a file in the checkout, and a command after
+  a `|` or `&` is read as a command of its own. A command it cannot read exactly (a `\` escape, a
+  substitution or an expansion, a quote it cannot pair, a `&>`, `>|` or `>&` redirection to a file) is
+  still judged by its last word as written too.
 - **devkit-openspec**: a checkout with no active change is no longer held by a sibling worktree's
   unapproved change when it is on its own `chore/archive-<id>` branch with `<id>` archived, and the
   refusal names the path it judged.

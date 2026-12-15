@@ -1,7 +1,7 @@
 <!-- devkit-stage proposal result=passed attempt=1 commit=0712f742614410be23ea95100314a1acdedcd430 -->
 # Proposal
 
-Change: `guard-other-modes-crash` · Date: 2026-12-13, revised 2026-12-14 for review round 1 · Owner: the project owner · PRD / tech spec: n/a
+Change: `guard-other-modes-crash` · Date: 2026-12-13, revised 2026-12-14 for review round 1 and 2026-12-15 for the finding of task 1.12 · Owner: the project owner · PRD / tech spec: n/a
 (sources: [requirements.md](requirements.md), [decisions.md](decisions.md), ADR
 [guard-edit-agent-crash-fails-closed] in `docs/adr/guard-edit-agent-crash-fails-closed.md`,
 [release.md](release.md)). Script: `devkit-lite` (no `design.md`: the how is in [tasks.md](tasks.md),
@@ -34,12 +34,13 @@ inside a 10 s hook.
   ADR 0058's rule and does not amend it.
 - **Shell destinations (AC-1).** `bashWrites` reads the destination of `cp`, `mv`, `install`, `touch`,
   `truncate`, `sed -i` and `perl -i` as the last of the command's own words. Redirections and their
-  targets do not count, and the words stop at an unescaped `|` or `&` and at a `#` that starts a
-  word. A `|`, `&` or `#` inside `$( )`, backticks, `<( )`, `>( )` or `${ }` ends no word. Continued
+  targets do not count, the words stop at a `#` that starts a word, and an unescaped `|` or `&` ends
+  one command's words, the command after it read as a command of its own. A `|`, `&` or `#` inside `$( )`, backticks, `<( )`, `>( )` or `${ }` ends no word. Continued
   lines are joined after the here-documents are removed, and never inside a comment.
   The redirection and `tee` captures are unchanged. A line continues only on an odd number of `\`,
-  joined with nothing between. A command that holds a `\` escape, a substitution, an expansion or a
-  quote the guard cannot pair is judged by the base's last words as well (tasks.md H-9).
+  joined with nothing between. A command that holds a `\` escape, a substitution, an expansion, a
+  quote the guard cannot pair or a `&>`, `>|` or `>&` redirection to a file is judged by the base's last
+  words as well (tasks.md H-9).
 - **Sibling rule (AC-2, AC-3).** The reason of `siblingApprovalViolation` ends with `Judged: <path>.`
   The rule also adds one exemption: a checkout whose own branch is `chore/archive-<id>`, with `<id>`
   in its `openspec/changes/archive/`, is not refused.
@@ -68,7 +69,7 @@ retro).
 
 ## Acceptance criteria
 
-- AC-1 `trailing-syntax-is-no-target`: with a sibling worktree's change unapproved, `sed -i` or `cp` whose destination is outside the repository and is followed by `2>/dev/null`, `2>&1`, `| cat`, `&`, a comment or a continued line is not refused; the same command with a product-code destination inside the checkout is refused; a `|`, `&` or `#` inside a substitution or an expansion does not end the command's words; a command that holds a `\` escape, a substitution, an expansion or a quote the guard cannot pair is judged by its last word as written as well.
+- AC-1 `trailing-syntax-is-no-target`: with a sibling worktree's change unapproved, `sed -i` or `cp` whose destination is outside the repository and is followed by `2>/dev/null`, `2>&1`, `| cat`, `&`, a comment or a continued line is not refused; the same command with a product-code destination inside the checkout is refused; a `|`, `&` or `#` inside a substitution or an expansion does not end the command's words; a command after an unescaped `|` or `&` is read as a command of its own, so `touch a & touch src/x.ts` judges `src/x.ts`; a command that holds a `\` escape, a substitution, an expansion, a quote the guard cannot pair or a `&>`, `>|` or `>&` redirection to a file is judged by its last word as written as well.
 - AC-2 `refusal-names-the-path`: the refusal for a sibling worktree's unapproved change names the path it judged.
 - AC-3 `archive-branch-writes`: in a checkout on `chore/archive-<id>` with `<id>` in its archive and no active change, a write to product code is not refused because of a sibling's change; on a `chore/archive-<id>` branch whose archive lacks `<id>`, and on any other branch with `<id>` archived, it is refused as today.
 - AC-4 `repo-forms-are-judged`: `gh -R o/r pr merge <n>`, `gh pr -R o/r merge <n>` (and `--repo`) and `GH_REPO=o/r gh pr merge <n>` are judged by the release rule against `o/r`; a `$( )` or backtick substitution as that value is unreadable, but for the limits of H-4 in tasks.md; a `GH_REPO=` after a reserved word that starts the simple command (`then`, `{`) is read too.
