@@ -1,0 +1,10 @@
+mutation M19: `? line : whole))` -> `? `${line} ` : whole))` in guard.mjs
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d (mutation applied in a scratch clone)
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 29 tests, 28 pass, 1 fail, 4.0s, concurrency 3
+✖ guard-other-modes-crash AC-1 bashWrites: a continued line is joined to the next with nothing between
+✖ guard-other-modes-crash AC-1 shell destinations
+AssertionError [ERR_ASSERTION]: cp x /w/src\
+actual: [ '/a.ts' ],
+expected: [ '/w/src/a.ts' ],
+exit 1

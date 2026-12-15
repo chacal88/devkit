@@ -1,0 +1,12 @@
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 29 tests, 29 pass, 0 fail, 5.1s, concurrency 3
+exit 0
+
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 24 tests, 24 pass, 0 fail, 19.4s, concurrency 3
+exit 0
+
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --concurrency=3
+suite: 2 files, 483 tests, 483 pass, 0 fail, 115.8s, concurrency 3
+exit 0

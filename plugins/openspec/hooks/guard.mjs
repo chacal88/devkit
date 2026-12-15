@@ -45,9 +45,10 @@
 // Only in projects whose openspec/config.yaml selects the devkit or devkit-lite
 // schema (ADR 0004). Anywhere else session, edit and bash print nothing and
 // block nothing, destructive git included, even when the plugin is loaded at
-// user scope. `ci` does not depend on it. A crash of `bash` itself exits 2
+// user scope. `ci` does not depend on it. A crash of `bash`, `edit` or `agent` itself exits 2
 // unless the session's project clearly did not opt in
-// (docs/adr/0058-guard-bash-crash-fails-closed.md).
+// (docs/adr/0058-guard-bash-crash-fails-closed.md, docs/adr/0061-guard-edit-agent-crash-fails-closed.md);
+// `ask` lets the question through on any error of its own.
 //
 // Active change: $DEVKIT_CHANGE, else the change whose name the git branch
 // ends with (or contains), else the only open change. No open change means
@@ -828,9 +829,12 @@ function liteApprovalViolation(root, name) {
 // A checkout with no active change (an app-made worktree beside the change's own) asks its sibling worktrees: product code stays closed there while a sibling's single
 // `devkit-lite` change on flow 3 has no approved approval.md. The approval is read by `liteApprovalViolation`, the reader above; `c` is the classification of the target
 // (`rel`: its path under `root`). A listing that fails, a sibling with no change or with several, and any path but `code` read null; the ADR author's records stay open as in a change.
+// A checkout on the `chore/archive-<id>` branch of its own archived change is not held by another change's plan.
 export function siblingApprovalViolation(root, c, actor, rel) {
   if (c.kind !== 'code') return null;
   if (actor === 'adr-author' && isDecisionRecord(rel)) return null;
+  const archiving = archiveBranchChange(root, gitBranch(root));
+  if (archiving !== null && archivedIds(root).includes(archiving)) return null;
   const real = (p) => { try { return realpathSync(p); } catch { return p; } };
   let listing;
   try { listing = execGit(['-C', root, 'worktree', 'list', '--porcelain'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return null; }
@@ -843,7 +847,7 @@ export function siblingApprovalViolation(root, c, actor, rel) {
       const ch = resolveChange(path, {}, gitBranch(path));
       if (!ch || ch.ambiguous) continue;
       const why = liteApprovalViolation(path, ch.name);
-      if (why) return `${why} The change is in the sibling worktree ${path}.`;
+      if (why) return `${why} The change is in the sibling worktree ${path}. Judged: ${rel}.`;
     } catch { /* a sibling the guard cannot read is no sibling (ADR 0011) */ }
   }
   return null;
@@ -878,6 +882,17 @@ export function sanitize(cmd) {
   return withoutHeredocs(cmd).replace(/'[^']*'/g, "''").replace(/"(?:[^"\\]|\\.)*"/g, '""');
 }
 
+// `sanitize` for the readers that cut a command at `|`, `&` and a comment: a `\` and a new line inside double quotes stay in the string, as
+// in the shell. `quotesSure` is false when a single-quoted string holds a `"`, or a double-quoted string holds `$(`, `${` or a backtick:
+// the two ways these patterns pair quotes otherwise than the shell does.
+function blankQuotes(cmd) {
+  let quotesSure = true;
+  const text = withoutHeredocs(cmd)
+    .replace(/'[^']*'/g, (quoted) => { if (quoted.includes('"')) quotesSure = false; return "''"; })
+    .replace(/"(?:[^"\\]|\\[\s\S])*"/g, (quoted) => { if (/\$\(|\$\{|`/.test(quoted)) quotesSure = false; return '""'; });
+  return { text, quotesSure };
+}
+
 // Why `actor` may not run the command `cmd` for `change-loop.mjs declare`, or null: the steps it records are the main session's
 // (coordinator-loop-fixes D-1), so a subagent's call is refused, wherever it runs. The quotes are kept, so a quoted plugin path is seen;
 // node's option words before the script (`--no-warnings`, `--`) are skipped.
@@ -905,22 +920,72 @@ export function commandSegments(cmd, cwd, clean = sanitize) {
   return out;
 }
 
-// Paths a command writes to (redirections, tee, sed -i, cp/mv/install/touch/
-// truncate destinations), resolved against `cwd` and any `cd <dir>` earlier in
-// the command. Returns absolute paths when `cwd` is given.
-export function bashWrites(cmd, cwd) {
+// A `#` starts a comment when it starts a word: at the start of the text, or after white space or one of `;&|()`.
+const COMMENT_START = /(^|[\s;&|()])#/;
+
+// `line` cut before its comment, the separator that precedes the `#` kept.
+function beforeComment(line) {
+  const found = COMMENT_START.exec(line);
+  return found ? line.slice(0, found.index + found[0].length - 1) : line;
+}
+
+const withoutComments = (text) => text.split('\n').map(beforeComment).join('\n');
+
+// Each `\` that ends a line, after an even number of `\`, joins it to the next one with nothing between, as the shell does; a comment
+// does not continue, and a line ending in an escaped `\` does not either.
+function joinContinued(text) {
+  return text.replace(/^(.*)\\\r?\n/gm, (whole, line) => (beforeComment(line) === line && /(?:^|[^\\])(?:\\\\)*$/.test(line) ? line : whole));
+}
+
+// `text` holds no `\`, no backtick and no `$(`, `${`, `<(` or `>(`: no spelling the readers above may misread.
+const plainText = (text) => !/[\\`]|\$\(|\$\{|<\(|>\(/.test(text);
+
+// A redirection the base's capture of a destination misses: `&>file`, `>|file` and `>&file`; `2>&1`, `>&2` and `>&-` are not one.
+const UNSURE_REDIRECTION = /&>|>\||>&(?![\d-])/;
+
+// The word lists of a segment's commands: a redirection and its target are no word, a comment ends the text, and each unescaped `|` or `&`
+// starts a command of its own.
+function destinationPieces(text) {
+  return beforeComment(groupsAsWords(text).replace(REDIRECTION, ' '))
+    .split(/(?<!\\)[|&]/)
+    .map((piece) => piece.split(/\s+/).filter(Boolean))
+    .filter((words) => words.length);
+}
+
+// The paths one segment writes to: its redirections and `tee`, and for each of `pieces` the last word of `sed -i`, `perl -i`, `cp`, `mv`,
+// `install`, `touch` and `truncate`.
+function segmentTargets(text, dir, pieces) {
   const targets = [];
-  for (const { text, dir } of commandSegments(cmd, cwd)) {
-    const at = (t) => (dir ? resolve(dir, t) : t);
-    for (const m of text.matchAll(/(?:^|[^<>&\d])\d?>>?\s*([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
-    for (const m of text.matchAll(/\btee\s+(?:-a\s+)?([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
-    const words = text.split(/\s+/).filter(Boolean);
+  const at = (t) => (dir ? resolve(dir, t) : t);
+  for (const m of text.matchAll(/(?:^|[^<>&\d])\d?>>?\s*([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
+  for (const m of text.matchAll(/\btee\s+(?:-a\s+)?([^\s;&|<>()]+)/g)) targets.push(at(m[1]));
+  for (const words of pieces) {
     const c = words[0];
     const inPlace = (c === 'sed' || c === 'perl') && words.some((w) => /^-[a-zA-Z]*i/.test(w));
     if ((inPlace || ['cp', 'mv', 'install', 'touch', 'truncate'].includes(c)) && words.length > 1) {
       targets.push(at(words[words.length - 1]));
     }
   }
+  return targets;
+}
+
+// The destinations as the base read them, before the filter: each segment of the sanitized command, its words split on white space.
+function baseWrites(cmd, cwd) {
+  return commandSegments(cmd, cwd).flatMap(({ text, dir }) => segmentTargets(text, dir, [text.split(/\s+/).filter(Boolean)]));
+}
+
+// Paths a command writes to (redirections, tee, sed -i, cp/mv/install/touch/
+// truncate destinations), resolved against `cwd` and any `cd <dir>` earlier in
+// the command. Returns absolute paths when `cwd` is given. A command that holds a `\` escape, a substitution or an expansion, a quote the
+// reader cannot pair, or a `&>`, `>|` or `>&` redirection to a file, is not read with certainty: it also gets each destination the base read.
+export function bashWrites(cmd, cwd) {
+  const targets = [];
+  let sure = blankQuotes(cmd).quotesSure;
+  for (const { text, dir } of commandSegments(cmd, cwd, (c) => joinContinued(blankQuotes(c).text))) {
+    if (!plainText(beforeComment(text)) || UNSURE_REDIRECTION.test(beforeComment(text))) sure = false;
+    targets.push(...segmentTargets(text, dir, destinationPieces(text)));
+  }
+  if (!sure) for (const t of baseWrites(cmd, cwd)) if (!targets.includes(t)) targets.push(t);
   // A target built from a variable or a quoted string can't be resolved from
   // the command text: skip it (CI is the backstop) rather than guess.
   return targets.filter((t) => {
@@ -1201,8 +1266,12 @@ function prHead(text, branch) {
   return branch;
 }
 
-// A `gh pr merge` call and its options that take the next word.
-const PR_MERGE = /\bgh\s+pr\s+merge(?=\s|$)/;
+// A `gh pr merge` call, which may name its repository before `merge`, and its options that take the next word. Every group of
+// the pattern is non-capturing. A repository's value may hold a `$( )` group with no parenthesis inside and a backtick group
+// (`\x60`), spaces included. A backtick has one reading, a group's or an unclosed one's: two readings backtrack exponentially,
+// and so does a `=` after `-R` that the separator and the value both take, so the separator is `=`, white space or nothing before a non-`=`.
+const REPO_OPT = String.raw`(?:-R(?:=|\s+|(?!=))|--repo(?:=|\s+))(?:\$\([^()]*\)|\x60[^\x60]*\x60|\x60(?![^\x60]*\x60)|[^\s;&|<>()\x60])+`;
+const PR_MERGE = new RegExp(String.raw`\bgh(?:\s+${REPO_OPT})*\s+pr(?:\s+${REPO_OPT})*\s+merge(?=\s|$)`);
 const MERGE_VALUE_OPTIONS = new Set(['--body', '-b', '--body-file', '-F', '--subject', '-t', '--author-email', '-A', '--match-head-commit', '--repo', '-R']);
 // A redirection with its target: `2>&1`, `> file`, `&>file`, `>|file`, `< file`.
 const REDIRECTION = /(?:(?<!\S)\d+|&)?(?:>>|>\||>&|<<<|<<|<&|<>|>|<)\s*[^\s|&<>()]*/g;
@@ -1216,6 +1285,54 @@ function substitutionsAsWords(text) {
     else if (depth === 0) out += text[i];
     else if (text[i] === '(') depth++;
     else if (text[i] === ')') depth--;
+  }
+  return out;
+}
+
+// `text` with each substitution or expansion as the word part `$`: `$(`, `<(`, `>(` and `${` to their matching close (one depth
+// count over both pairs) and a backtick to the next one; an unclosed group takes the rest.
+function groupsAsWords(text) {
+  let out = '';
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (depth > 0) {
+      if (text[i] === '(' || text[i] === '{') depth++;
+      else if (text[i] === ')' || text[i] === '}') depth--;
+    } else if (/^(?:[$<>]\(|\$\{)/.test(text.slice(i, i + 2))) {
+      out += '$';
+      depth = 1;
+      i++;
+    } else if (text[i] === '`') {
+      out += '$';
+      const end = text.indexOf('`', i + 1);
+      i = end === -1 ? text.length : end;
+    } else out += text[i];
+  }
+  return out;
+}
+
+// The index of the parenthesis that closes the one at `open`, or -1.
+function closingParenthesis(text, open) {
+  let depth = 0;
+  for (let i = open; i < text.length; i++) {
+    if (text[i] === '(') depth++;
+    else if (text[i] === ')' && --depth === 0) return i;
+  }
+  return -1;
+}
+
+// `text` with each closed `$( )` group and each closed backtick group as the word part `$`; an unclosed one stays as written.
+function closedGroupsAsWords(text) {
+  let out = '';
+  for (let i = 0; i < text.length; i++) {
+    let end = -1;
+    if (text.startsWith('$(', i)) end = closingParenthesis(text, i + 1);
+    else if (text[i] === '`') end = text.indexOf('`', i + 1);
+    if (end === -1) out += text[i];
+    else {
+      out += '$';
+      i = end;
+    }
   }
   return out;
 }
@@ -1244,22 +1361,55 @@ function optionOf(word) {
   return [word, null];
 }
 
+// The repository the matched `gh ... merge` names before `merge`; the last one wins.
+function repositoryBeforeMerge(matched) {
+  const words = closedGroupsAsWords(matched).split(/\s+/);
+  let repo = null;
+  for (let i = 0; i < words.length; i++) {
+    const [name, attached] = optionOf(words[i]);
+    if (name === '--repo' || name === '-R') repo = attached ?? words[++i];
+  }
+  return repo;
+}
+
+// The words that may start a simple command without being its program: `then GH_REPO=x gh pr merge` runs `gh`.
+const RESERVED_STARTS = new Set(['!', '{', 'if', 'then', 'elif', 'else', 'do', 'while', 'until', 'time']);
+
+// The simple command that runs `gh`, read from the text `before` it: { program, ghRepo }, its first word that is no `NAME=value`
+// assignment (undefined when `gh` itself is that word) and the `GH_REPO` those assignments give it.
+function commandBefore(before) {
+  const words = closedGroupsAsWords(before).split(/[|&()`]/).pop().split(/\s+/).filter(Boolean);
+  let ghRepo = null;
+  let first = 0;
+  while (first < words.length && RESERVED_STARTS.has(words[first])) first++;
+  for (; first < words.length && /^[A-Za-z_]\w*=/.test(words[first]); first++) {
+    if (words[first].startsWith('GH_REPO=')) ghRepo = words[first].slice('GH_REPO='.length) || null;
+  }
+  return { program: words[first], ghRepo };
+}
+
 // `gh pr merge` in one segment's text (quoted text blanked): { selector, repo, unreadable }, or null for any other command and for `--disable-auto`.
-// The first of its own words that is no flag and no option's value names the pull request.
-export function prMergeCall(text) {
+// The first of its own words that is no flag and no option's value names the pull request. `before` is the segment's text before
+// the match: an `echo` or `printf` that no pipe follows merges nothing, and so does `--help` or `-h`, unless `exempt` is false (a command
+// the reader is not sure of: every merge is judged).
+export function prMergeCall(text, before = '', exempt = true) {
   const found = PR_MERGE.exec(text);
   if (!found) return null;
   const words = ownWords(text.slice(found.index + found[0].length));
   if (words.includes('--disable-auto')) return null;
+  const { program, ghRepo } = commandBefore(before);
+  if (exempt && (program === 'echo' || program === 'printf') && !text.slice(found.index).includes('|')) return null;
   let selector = null;
   let repo = null;
   for (let i = 0; i < words.length; i++) {
+    if (exempt && (words[i] === '--help' || words[i] === '-h')) return null;
     const [name, attached] = optionOf(words[i]);
     if (MERGE_VALUE_OPTIONS.has(name)) {
       const value = attached ?? words[++i] ?? null;
       if (name === '--repo' || name === '-R') repo = value;
     } else if (!name.startsWith('-')) selector ??= name;
   }
+  repo ??= repositoryBeforeMerge(found[0]) ?? ghRepo;
   const notPlain = (word) => word !== null && (word === "''" || word === '""' || /[$`]/.test(word));
   let unreadable = null;
   if (notPlain(selector)) unreadable = `the selector ${selector} is not plain text`;
@@ -1267,16 +1417,32 @@ export function prMergeCall(text) {
   return { selector, repo, unreadable };
 }
 
-// The `gh pr merge` calls of a command, each with its segment's folder. A continued line is one line, and each segment is cut before
-// every `gh pr merge` it holds, so a second merge after a pipe is judged on its own.
+// The `gh pr merge` calls of a command, each with its segment's folder. In a command the reader is sure of, a comment is no command, a
+// continued line is one line, and an `echo`, `printf`, `--help` and `-h` merge nothing. Any other command (a `\` escape, a substitution, an
+// expansion, a quote it cannot pair, a function or an alias) is read from the base's segments with every merge judged. Each call ends where the
+// next `gh pr merge` of its segment starts, so a second merge after a pipe is judged on its own.
 function prMergeCalls(cmd, cwd) {
-  const eachMerge = new RegExp(`(?=${PR_MERGE.source})`);
-  return commandSegments(cmd.replace(/\\\r?\n/g, ' '), cwd).flatMap(({ text, dir }) =>
-    text.split(eachMerge).map((piece) => ({ call: prMergeCall(piece), dir })).filter(({ call }) => call));
+  const eachMerge = new RegExp(PR_MERGE.source, 'g');
+  const { text: blanked, quotesSure } = blankQuotes(cmd);
+  const cleaned = joinContinued(withoutComments(blanked));
+  const sure = quotesSure && plainText(cleaned) && !/\b(?:alias|function)\b|\w\s*\(\s*\)/.test(cleaned);
+  const segments = sure ? commandSegments(cmd, cwd, () => cleaned) : commandSegments(cmd.replace(/\\\r?\n/g, ' '), cwd);
+  return segments.flatMap(({ text, dir }) => {
+    const starts = [...text.matchAll(eachMerge)].map((found) => found.index);
+    return starts.map((at, i) => ({ call: prMergeCall(text.slice(at, starts[i + 1]), text.slice(0, at), sure), dir })).filter(({ call }) => call);
+  });
 }
 
-// The guard's only `gh` call, bounded inside the hook's own timeout.
-const ghRunner = (dir, args) => spawnSync('gh', args, { cwd: dir, encoding: 'utf8', timeout: 6000, stdio: ['ignore', 'pipe', 'pipe'] });
+// The guard's only `gh` call. All the calls of one runner share `totalMs`, inside the hook's own timeout; with no time left it
+// spawns nothing and answers as a call that timed out (`spawnSync` reads `timeout: 0` as no bound).
+export function boundedGhRunner(totalMs = 6000, { spawn = spawnSync, now = Date.now } = {}) {
+  const deadline = now() + totalMs;
+  return (dir, args) => {
+    const timeout = deadline - now();
+    if (timeout <= 0) return { error: Object.assign(new Error('gh pr view timed out'), { code: 'ETIMEDOUT' }), status: null, stdout: '', stderr: '' };
+    return spawn('gh', args, { cwd: dir, encoding: 'utf8', timeout, stdio: ['ignore', 'pipe', 'pipe'] });
+  };
+}
 
 const mergeOf = ({ n, branch }) => `gh pr merge of pull request #${n} (${branch}): `;
 const BOARD_FIRST = 'a change that leaves on the delivery train is not merged by hand: board it (change-loop.mjs next answers boarded). A change delivered alone: ';
@@ -1301,10 +1467,10 @@ function releaseFileOf(root) {
   try { return releaseTagSetting(parseDevkitBlock(readFileSync(join(root, 'openspec', 'config.yaml'), 'utf8'))).file; } catch { return null; }
 }
 
-// A pull request's URL, and a remote's in the forms that name a repository (`git@`, `ssh://`, `https://`, `.git` cut). Only the owner and
-// the name are read: an SSH alias or `ssh.github.com` names the same repository.
+// A pull request's URL, and a remote's in the forms that name a repository (`ssh://`, `https://` and the short `[user@]host:`, `.git`
+// and one final `/` cut). Only the owner and the name are read: an SSH alias or `ssh.github.com` names the same repository.
 const PULL_URL = /^https:\/\/[^/]+\/([^/]+)\/([^/]+)\/pull\/\d+$/;
-const REMOTE_URL = /^(?:git@[^:]+:|(?:ssh|https):\/\/[^/]+\/)([^/]+)\/([^/]+?)(?:\.git)?$/;
+const REMOTE_URL = /^(?:(?:ssh|https):\/\/[^/]+\/|(?:[^@/:\s]+@)?[^/:\s]+:)([^/]+)\/([^/]+?)(?:\.git)?\/?$/;
 const repositoryOf = (match) => match.slice(1).join('/').toLowerCase();
 
 // Whether `url` names a repository that no remote of the clone names. A URL that cannot be read, and a clone with no remote that names a repository, are not.
@@ -1335,7 +1501,7 @@ function viewPullRequest(gh, dir, { selector, repo }) {
 // Why the pull request `call` names may not merge yet, or null when the release rule adds no refusal: the one predicate is that each
 // noted change the head touches, and the merge base does not already hold, has its release assigned and current there. Nothing is fetched, and neither HEAD nor the working
 // tree's release.md is read.
-export async function releaseMergeProblem(root, dir, call, { gh = ghRunner, load = () => import('./deliver-check.mjs') } = {}) {
+export async function releaseMergeProblem(root, dir, call, { gh = boundedGhRunner(), load = () => import('./deliver-check.mjs') } = {}) {
   if (call.unreadable) return PR_MERGE_REASONS['pr-view'](call.unreadable);
   const { pr, url, why } = viewPullRequest(gh, dir, call);
   if (why) return PR_MERGE_REASONS['pr-view'](why);
@@ -1415,8 +1581,9 @@ async function judgeTrainHeads(trainHeads) {
 // The verdicts `guardBash` leaves for last, after every synchronous rule: the train heads, then each `gh pr merge`.
 async function judgeLate(trainHeads, merges) {
   await judgeTrainHeads(trainHeads);
+  const gh = boundedGhRunner();
   for (const { root, dir, call } of merges) {
-    const problem = await releaseMergeProblem(root, dir, call);
+    const problem = await releaseMergeProblem(root, dir, call, { gh });
     if (problem) block(problem);
   }
 }
@@ -2574,9 +2741,9 @@ async function ci() {
   process.exitCode = r.code;
 }
 
-// The exit code of a crash of `bash` (docs/adr/0058-guard-bash-crash-fails-closed.md): 2, which blocks the command, in a session's project
-// that opted in or where that cannot be told; 1 where it clearly did not. It never throws.
-function bashCrashExit(input) {
+// The exit code of a crash of `bash`, `edit` or `agent` (docs/adr/0058-guard-bash-crash-fails-closed.md, docs/adr/0061-guard-edit-agent-crash-fails-closed.md):
+// 2, which blocks the call, in a session's project that opted in or where that cannot be told; 1 where it clearly did not. It never throws.
+function crashExit(input) {
   try {
     const root = findRoot(input?.cwd);
     return root && optedIn(root) ? 2 : 1;
@@ -2592,18 +2759,20 @@ function isMain() {
   try { return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; }
 }
 
+// The modes whose own crash blocks the call.
+const CRASH_GUARDED = { edit: guardEdit, bash: guardBash, agent: (input) => lock('agent', input) };
+
 if (isMain()) {
   // Not awaited at the top level: deliver-check.mjs imports this file, and a
   // top-level await here would wait on an import that waits on this module.
   if (mode === 'ci') ci().then(() => process.exit(process.exitCode || 0));
   else if (process.env.DEVKIT_BYPASS === '1') process.exit(0);
-  else if (mode === 'edit') guardEdit(readStdin());
-  else if (mode === 'bash') {
+  else if (Object.hasOwn(CRASH_GUARDED, mode)) {
     const input = readStdin();
     Promise.resolve()
-      .then(() => guardBash(input))
+      .then(() => CRASH_GUARDED[mode](input))
       .then(() => process.exit(process.exitCode || 0))
-      .catch((err) => { process.stderr.write(`devkit guard: ${err?.message ?? err}\n`); process.exit(bashCrashExit(input)); });
+      .catch((err) => { process.stderr.write(`devkit guard: ${err?.message ?? err}\n`); process.exit(crashExit(input)); });
   }
   else if (mode === 'session') session(readStdin());
   else if (mode === 'ask') ask(readStdin());
