@@ -1,6 +1,6 @@
 // The release rule of `gh pr merge` in the shell hook (own-pr-auto-merge-before-assign-release, T-1 to T-34, and the cases of review round 1). Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs`
-import { test } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, cpSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -662,6 +662,36 @@ for (const [what, url] of Object.entries({
   });
 }
 
+// Invariant: every remote form that names a repository is read, and nothing else is. Layer: `namesAnotherRepository` of guard.mjs, through the bash hook. Suite: guard-pr-merge.
+describe('guard-other-modes-crash AC-6 remote forms', () => {
+  const ownAndOther = (remote) => {
+    const t = cloneOf(remote, urlOf('other/repo'));
+    leftAlone(t, `${remote}: another repository`);
+    answer(t.gh, t.root, { url: urlOf('acme/widgets') });
+    judged(t, `${remote}: its own repository`);
+  };
+
+  test('guard-other-modes-crash AC-6 a short-form remote without a user leaves another repository alone and judges its own', () => {
+    ownAndOther('github.com:acme/widgets');
+  });
+
+  test('guard-other-modes-crash AC-6 a short-form remote with another user names its repository', () => {
+    ownAndOther('org-123@github.com:acme/widgets.git');
+  });
+
+  test('guard-other-modes-crash AC-6 a remote ending in a slash names its repository', () => {
+    for (const remote of [`${OWN}/`, 'git@github.com:acme/widgets/']) ownAndOther(remote);
+  });
+
+  test('guard-other-modes-crash AC-6 a folder remote with a colon in its path names no repository', () => {
+    judged(cloneOf('/srv/mirrors/host:acme/widgets', urlOf('other/repo')), 'not at the start');
+  });
+
+  test('guard-other-modes-crash AC-6 a short-form remote with a longer path names no repository', () => {
+    judged(cloneOf('git@gitlab.example.com:group/team/widgets', urlOf('other/repo')), 'not to the end');
+  });
+});
+
 // Invariant: a project with a train is told to board first. Layer: the bash hook of guard.mjs. Suite: guard-pr-merge.
 const TRAIN_CONFIG = `schema: devkit-lite\n${REL_CONFIG}  delivery:\n    model: trunk-auto\n    train: "node suite.mjs"\n`;
 test('own-pr-auto-merge-before-assign-release AC-1 in a project with a delivery train the reason says to board first, then the step for a change delivered alone', () => {
@@ -741,4 +771,245 @@ test('own-pr-auto-merge-before-assign-release AC-6 a head the clone lacks is ref
   assert.equal(tracking(), before);
   git(t.root, 'fetch', '-q', 'origin');
   assert.notEqual(tracking(), before, 'a fetch would have moved them');
+});
+
+// Invariant: the repository `gh` would merge in is the one judged. Layer: `prMergeCall` of guard.mjs and the bash hook. Suite: guard-pr-merge.
+describe('guard-other-modes-crash AC-4 repository forms', () => {
+  const FIVE = [
+    'gh -R acme/widgets pr merge 7 --auto',
+    'gh pr -R acme/widgets merge 7 --auto',
+    'gh --repo acme/widgets pr merge 7 --auto',
+    'gh pr --repo=acme/widgets merge 7 --auto',
+    'GH_REPO=acme/widgets gh pr merge 7 --auto',
+  ];
+
+  test('guard-other-modes-crash AC-4 prMergeCall reads every repository form and its precedence', () => {
+    const forms = ['-R o/r', '-Ro/r', '-R=o/r', '--repo o/r', '--repo=o/r'];
+    const rows = [
+      ...forms.flatMap((form) => [[`gh ${form} pr merge 7`, ''], [`gh pr ${form} merge 7`, '']]),
+      ['gh -R a/b pr merge 7 -R o/r', ''],
+      ['gh pr -R a/b merge 7 --repo=o/r', ''],
+      ['gh -R a/b pr -R o/r merge 7', ''],
+      ['gh pr merge 7', 'GH_REPO=o/r '],
+      ['gh pr -R o/r merge 7', 'GH_REPO=a/b '],
+      ['gh pr merge 7 -R o/r', 'GH_REPO=a/b '],
+      ['gh pr merge 7', 'FOO=1 GH_REPO=o/r '],
+      ['gh pr merge 7', 'x=$(GH_REPO=o/r '],
+    ];
+    for (const [text, before] of rows) {
+      assert.deepEqual(GUARD.prMergeCall(text, before), { selector: '7', repo: 'o/r', unreadable: null }, `${before}${text}`);
+    }
+    assert.deepEqual(GUARD.prMergeCall('gh pr merge 7', 'GH_REPO=a/b true | '), { selector: '7', repo: null, unreadable: null }, 'the assignment of an earlier command');
+  });
+
+  test('guard-other-modes-crash AC-4 the five forms are refused unassigned and ask gh with --repo acme/widgets', () => {
+    const t = opened();
+    for (const command of FIVE) refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+    assert.deepEqual(t.gh.calls(), Array(FIVE.length).fill(['pr', 'view', '7', '--repo', 'acme/widgets', '--json', FIELDS]));
+  });
+
+  test('guard-other-modes-crash AC-4 a quoted repository before merge or in GH_REPO is unreadable and asks no gh', () => {
+    const t = opened();
+    for (const command of ['gh -R "$R" pr merge 7', 'GH_REPO="$R" gh pr merge 7']) {
+      refused(bash(t.gh, t.root, command), REASON.prView('the repository "" is not plain text'), command);
+    }
+    refused(bash(t.gh, t.root, 'gh -R $R pr merge 7'), REASON.prView('the repository $R is not plain text'), 'a bare variable');
+    assert.deepEqual(t.gh.calls(), []);
+  });
+
+  const SUBSTITUTED = REASON.prView('the repository $ is not plain text');
+
+  test('guard-other-modes-crash AC-4 a substituted GH_REPO is unreadable and asks no gh', () => {
+    const t = opened();
+    for (const command of [
+      'GH_REPO=$(cmd) gh pr merge 7 --auto',
+      'GH_REPO=`cmd` gh pr merge 7 --auto',
+      'GH_REPO=`git config x` gh pr merge 7 --auto',
+    ]) refused(bash(t.gh, t.root, command), SUBSTITUTED, command);
+    assert.deepEqual(t.gh.calls(), []);
+    const other = 'X=$(cmd) GH_REPO=acme/widgets gh pr merge 7 --auto';
+    refused(bash(t.gh, t.root, other), REASON.unassigned(sha(t.root)), other);
+    assert.deepEqual(t.gh.calls(), [['pr', 'view', '7', '--repo', 'acme/widgets', '--json', FIELDS]]);
+  });
+
+  test('guard-other-modes-crash AC-4 a substituted -R before merge is unreadable and asks no gh', () => {
+    const t = opened();
+    for (const command of [
+      'gh -R $(cmd) pr merge 7 --auto',
+      'gh pr -R $(cmd) merge 7 --auto',
+      'gh -R `git config x` pr merge 7 --auto',
+      'gh pr -R `git config x` merge 7 --auto',
+      'gh -R $(pick -R a/b) pr merge 7 --auto',
+    ]) refused(bash(t.gh, t.root, command), SUBSTITUTED, command);
+    passes(bash(t.gh, t.root, 'gh -R $(cmd) pr view 7'), 'no merge');
+    assert.deepEqual(t.gh.calls(), []);
+  });
+
+  test('guard-other-modes-crash AC-4 prMergeCall: a run of backtick groups returns at once and an unclosed backtick stays unreadable', () => {
+    for (const run of ['`a`', '``']) {
+      const began = Date.now();
+      assert.equal(GUARD.prMergeCall(`gh -R ${run.repeat(24)} x`), null, run);
+      assert.ok(Date.now() - began < 2000, `24 of ${run} took ${Date.now() - began} ms`);
+    }
+    for (const text of ['gh -R `abc pr merge 7', 'gh pr -R `abc merge 7']) {
+      assert.deepEqual(GUARD.prMergeCall(text), { selector: '7', repo: '`abc', unreadable: 'the repository `abc is not plain text' }, text);
+    }
+  });
+
+  test('guard-other-modes-crash AC-4 a GH_REPO after then or { is read and an echo after then is no merge', () => {
+    const t = opened();
+    const askFor = (repo) => ['pr', 'view', '7', '--repo', repo, '--json', FIELDS];
+    for (const command of [
+      'if true; then GH_REPO=acme/widgets gh pr merge 7 --auto; fi',
+      '{ GH_REPO=acme/widgets gh pr merge 7 --auto; }',
+    ]) refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+    assert.deepEqual(t.gh.calls(), [askFor('acme/widgets'), askFor('acme/widgets')]);
+    const echoed = 'if true; then echo gh pr merge 7; fi';
+    passes(bash(t.gh, t.root, echoed), echoed);
+    assert.equal(t.gh.calls().length, 2, echoed);
+    const glued = '{echo gh pr merge 7';
+    refused(bash(t.gh, t.root, glued), REASON.unassigned(sha(t.root)), glued);
+  });
+
+  test('guard-other-modes-crash AC-4 a GH_REPO holding a nested substitution is unreadable and asks no gh', () => {
+    const t = opened();
+    const nested = 'GH_REPO=$(a $(b)) gh pr merge 7 --auto';
+    refused(bash(t.gh, t.root, nested), SUBSTITUTED, nested);
+    assert.deepEqual(t.gh.calls(), [], nested);
+    const plain = 'GH_REPO=acme/widgets gh pr merge 7 --auto';
+    refused(bash(t.gh, t.root, plain), REASON.unassigned(sha(t.root)), plain);
+    assert.deepEqual(t.gh.calls(), [['pr', 'view', '7', '--repo', 'acme/widgets', '--json', FIELDS]], plain);
+  });
+
+  test('guard-other-modes-crash AC-4 prMergeCall: a run of -R= options returns at once and -R= still names the repository', () => {
+    const run = `gh${' -R=a'.repeat(26)} pr view 7`;
+    const began = Date.now();
+    assert.equal(GUARD.prMergeCall(run), null, run);
+    assert.ok(Date.now() - began < 1000, `26 of -R=a took ${Date.now() - began} ms`);
+    const named = 'gh -R=acme/widgets pr merge 7';
+    assert.deepEqual(GUARD.prMergeCall(named), { selector: '7', repo: 'acme/widgets', unreadable: null }, named);
+  });
+});
+
+// Invariant: only a merge the shell would run is judged. Layer: `prMergeCall` and `prMergeCalls` of guard.mjs. Suite: guard-pr-merge.
+describe('guard-other-modes-crash AC-5 words that merge nothing', () => {
+  test('guard-other-modes-crash AC-5 help, echo, printf and comments are no merge', () => {
+    const t = opened();
+    for (const command of [
+      'gh pr merge --help',
+      'gh pr merge 7 -h',
+      'echo gh pr merge 7',
+      'printf gh pr merge 7',
+      'X=1 echo gh pr merge 7',
+      '# gh pr merge 7',
+      'echo hi # ; gh pr merge 7',
+    ]) passes(bash(t.gh, t.root, command), command);
+    assert.deepEqual(t.gh.calls(), []);
+  });
+
+  test('guard-other-modes-crash AC-5 merges after a comment, a semicolon, a substitution or a pipe are still judged', () => {
+    const t = opened();
+    for (const command of [
+      'gh pr merge 7 --auto # a note',
+      'echo hi; gh pr merge 7',
+      'echo $(gh pr merge 7)',
+      'echo gh pr merge 7 | sh',
+      'echo a#b; gh pr merge 7',
+      'gh pr merge 7 --body -h',
+      '# a note \\\ngh pr merge 7',
+    ]) refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+  });
+
+  test('guard-other-modes-crash AC-5 prMergeCall: --help and -h are no merge, -h as a value is', () => {
+    for (const text of ['gh pr merge --help', 'gh pr merge 7 -h']) assert.equal(GUARD.prMergeCall(text), null, text);
+    assert.deepEqual(GUARD.prMergeCall('gh pr merge 7 --body -h'), { selector: '7', repo: null, unreadable: null });
+  });
+
+  test('guard-other-modes-crash AC-5 merges in a command with a backslash escape are judged', () => {
+    const t = opened();
+    for (const command of ['echo a\\ # x; gh pr merge 7', 'echo a\\\\\ngh pr merge 7']) {
+      refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+    }
+    const asked = t.gh.calls().length;
+    const negative = 'echo "a\\"b" gh pr merge 7';
+    passes(bash(t.gh, t.root, negative), negative);
+    assert.equal(t.gh.calls().length, asked, negative);
+  });
+
+  test('guard-other-modes-crash AC-5 merges in a command with a substitution or an expansion are judged', () => {
+    const t = opened();
+    for (const command of [
+      'echo `date # now`; gh pr merge 7',
+      'x=`a # b` && gh pr merge 7',
+      'echo ${x:- #}; gh pr merge 7',
+    ]) refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+    const inside = 'echo `gh pr merge 7`';
+    refused(bash(t.gh, t.root, inside), REASON.prView('the selector 7` is not plain text'), inside);
+    const asked = t.gh.calls().length;
+    const negative = 'echo hi # ; gh pr merge 7';
+    passes(bash(t.gh, t.root, negative), negative);
+    assert.equal(t.gh.calls().length, asked, negative);
+  });
+
+  test('guard-other-modes-crash AC-5 merges in a command that defines a function or an alias are judged', () => {
+    const t = opened();
+    for (const command of [
+      'echo() { gh "$@"; }; echo gh pr merge 7',
+      'alias echo=:; echo gh pr merge 7',
+    ]) refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+    const asked = t.gh.calls().length;
+    const negative = 'printf gh pr merge 7';
+    passes(bash(t.gh, t.root, negative), negative);
+    assert.equal(t.gh.calls().length, asked, negative);
+  });
+
+  test('guard-other-modes-crash AC-5 a double-quoted backslash at a line end hides no merge after the string', () => {
+    const t = opened();
+    const merged = 'gh pr comment 7 --body "one \\\ntwo" && gh pr merge 7 --auto --subject "t"';
+    refused(bash(t.gh, t.root, merged), REASON.unassigned(sha(t.root)), merged);
+    const asked = t.gh.calls().length;
+    const negative = 'gh pr comment 7 --body "one \\\ngh pr merge 7"';
+    passes(bash(t.gh, t.root, negative), negative);
+    assert.equal(t.gh.calls().length, asked, negative);
+  });
+
+  test('guard-other-modes-crash AC-5 a merge after an & that follows an echo is judged', () => {
+    const t = opened();
+    for (const command of ['echo ok & gh pr merge 7', 'echo >&2 gh pr merge 7']) {
+      refused(bash(t.gh, t.root, command), REASON.unassigned(sha(t.root)), command);
+    }
+    const asked = t.gh.calls().length;
+    const negative = 'echo ok gh pr merge 7';
+    passes(bash(t.gh, t.root, negative), negative);
+    assert.equal(t.gh.calls().length, asked, negative);
+  });
+});
+
+// Invariant: the merge rule never outlives the hook's 10 s. Layer: `boundedGhRunner` and `judgeLate` of guard.mjs. Suite: guard-pr-merge.
+describe('guard-other-modes-crash AC-7 one bound', () => {
+  test('guard-other-modes-crash AC-7 boundedGhRunner gives each call the time left and spawns none at zero', () => {
+    let at = 1000;
+    const timeouts = [];
+    const spawn = (command, args, options) => { timeouts.push(options.timeout); return { status: 0, stdout: '', stderr: '' }; };
+    const gh = GUARD.boundedGhRunner(6000, { spawn, now: () => at });
+    gh('/d', ['pr', 'view']);
+    at += 4000;
+    gh('/d', ['pr', 'view']);
+    assert.deepEqual(timeouts, [6000, 2000]);
+    for (const late of [7000, 8000]) {
+      at = late;
+      const r = gh('/d', ['pr', 'view']);
+      assert.equal(r.error.code, 'ETIMEDOUT', `at ${late}`);
+      assert.equal(r.status, null, `at ${late}`);
+    }
+    assert.deepEqual(timeouts, [6000, 2000], 'nothing is spawned with no time left');
+  });
+
+  test('guard-other-modes-crash AC-7 two 4 s views in one command: the second is refused as timed out', () => {
+    const t = opened();
+    assign(t);
+    t.gh.set('pr-view', { stdout: viewOf({ headRefOid: sha(t.root) }), sleep: 4000 });
+    passes(bash(t.gh, t.root, 'gh pr merge 7 --auto'), 'one view');
+    refused(bash(t.gh, t.root, 'gh pr merge 7 --auto; gh pr merge 7 --auto'), REASON.prView('gh pr view timed out after 6 s'), 'two views');
+  });
 });

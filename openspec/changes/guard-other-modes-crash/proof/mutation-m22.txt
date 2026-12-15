@@ -1,0 +1,10 @@
+mutation M22: `archiving !== null && archivedIds(root).includes(archiving)` -> `archiving !== null` in guard.mjs
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d (mutation applied in a scratch clone)
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 29 tests, 28 pass, 1 fail, 6.1s, concurrency 3
+✖ guard-other-modes-crash AC-3 siblingApprovalViolation on chore/archive-old with old active and not archived refuses
+✖ guard-other-modes-crash AC-3 an archive branch
+AssertionError [ERR_ASSERTION]: old active
+actual: null,
+expected: /change "feat" has no recorded plan approval \(Status: missing\)\. Product code stays closed until the owner's approval is recorded in openspec\/changes\/feat\/approval\.md\. Run: openspec status --change feat[^\n]* in the sibling worktree \S*\/feat\b/,
+exit 1

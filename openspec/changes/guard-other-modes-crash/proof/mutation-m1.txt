@@ -1,0 +1,10 @@
+mutation M1: in guard.mjs, `const REMOTE_URL = /^` -> `const REMOTE_URL = /`
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+HEAD: 9b662bbde67aeb96942697459d685b8948063e30 (mutation applied in a scratch clone)
+suite: 1 files, 16 tests, 15 pass, 1 fail, 18.2s, concurrency 3
+✖ guard-other-modes-crash AC-6 a folder remote with a colon in its path names no repository
+✖ guard-other-modes-crash AC-6 remote forms
+AssertionError [ERR_ASSERTION]: not at the start:
+actual: 0,
+expected: 2,
+exit 1
