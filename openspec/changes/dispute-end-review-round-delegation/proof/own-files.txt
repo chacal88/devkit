@@ -1,0 +1,16 @@
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/removed-reader-prose.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/dispute-end-review-round-delegation/.openspec.yaml, openspec/changes/dispute-end-review-round-delegation/requirements.md
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/roadmap-loop-conductor.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+suite: 14 files, 1442 tests, 1442 pass, 0 fail, 390.6s, concurrency 10
+exit 0
