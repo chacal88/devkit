@@ -1,0 +1,19 @@
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --own-files --direct
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/release-merge-show-error/.openspec.yaml, openspec/changes/release-merge-show-error/requirements.md
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/release-merge.test.mjs
+pass 1.2s plugins/openspec/hooks/git-seam.test.mjs
+pass 109.1s plugins/openspec/hooks/guard.test.mjs
+pass 224.9s plugins/openspec/hooks/release-merge.test.mjs
+pass 4.1s plugins/openspec/hooks/specs-strict.test.mjs
+pass 0.4s plugins/openspec/hooks/test-map-documents.test.mjs
+pass 42.0s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.3s plugins/openspec/hooks/test-tmp.test.mjs
+pass 0.1s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+suite: 8 files, 687 tests, 687 pass, 0 fail, 325.0s, concurrency 10
+exit 0

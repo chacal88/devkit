@@ -1,0 +1,22 @@
+M1 (&& !r.error removed): red T1, T2 green
+✔ release-merge-show-error AC-2 show: a status-0 result with no error is the file's text, and a non-zero status is no file
+✖ release-merge-show-error AC-1 show: a git show result of status 0 that carries an error is no file to its caller
+✖ release-merge-show-error AC-1 show: a git show result of status 0 that carries an error is no file to its caller
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+
+M2 (r.status === 0 && removed): red T2, T1 green
+✖ release-merge-show-error AC-2 show: a status-0 result with no error is the file's text, and a non-zero status is no file
+✔ release-merge-show-error AC-1 show: a git show result of status 0 that carries an error is no file to its caller
+✖ release-merge-show-error AC-2 show: a status-0 result with no error is the file's text, and a non-zero status is no file
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+
+M3 (return null): red T2 label 'status 0 with no error is the text', T1 green
+✖ release-merge-show-error AC-2 show: a status-0 result with no error is the file's text, and a non-zero status is no file
+✔ release-merge-show-error AC-1 show: a git show result of status 0 that carries an error is no file to its caller
+✖ release-merge-show-error AC-2 show: a status-0 result with no error is the file's text, and a non-zero status is no file
+  AssertionError [ERR_ASSERTION]: status 0 with no error is the text
+  + actual - expected
+    actual: { blocking: [ 'package.json' ], masked: [] },
+suite: 1 files, 2 tests, 1 pass, 1 fail, 0.1s, concurrency 3
+
+file sha256 before M1 equals after put-back: eb9326df0b88ef4f8cfb069ac03b735804a76d50346a7140091fb3bfed91386e
