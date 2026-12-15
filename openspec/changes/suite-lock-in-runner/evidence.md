@@ -12,9 +12,9 @@ Redone after the fixes of review round 1 (`d2c327f5`) and the plan revision. The
 | Gate | Command | Result |
 | --- | --- | --- |
 | Phase 1 gate (task 1.9) | `node scripts/test-suite.mjs --own-files --direct` | pass: `proof/gate-1.txt` holds the `tier: direct` line and the 24 `selected` lines; `suite: 24 files, 1817 tests, 1817 pass, 0 fail, 412.7s, concurrency 3`, exit 0. Run at `65f0a0c9` with the 1.4 code uncommitted, before the base merge and the review fixes; the evidence gate below covers the current code. |
-| Evidence gate (task 2.12) | `node scripts/test-suite.mjs --own-files` | pass: `proof/own-files.txt` holds the 88 `selected` lines; `suite: 88 files, 5974 tests, 5974 pass, 0 fail, 1695.5s, concurrency 3`, exit 0. Run at `c14cb130` with `origin/main` `0390a133` merged, `DEVKIT_STATE_DIR=/var/tmp/sl/state`, `--concurrency=3` and `TMPDIR=/var/tmp/d` (tasks.md writes `/var/tmp/sl`); load 3.22 at start, 4.99 at end. |
+| Evidence gate (task 2.12) | `node scripts/test-suite.mjs --own-files` | pass: `proof/own-files-merged.txt` holds the 88 `selected` lines; `suite: 88 files, 5978 tests, 5978 pass, 0 fail, 1643.9s, concurrency 3`, exit 0 (its last line is `exit 0`). Run at `585d6663` with `origin/main` `0935ed3a` (train 151) merged (`6be97639`), `DEVKIT_STATE_DIR=/var/tmp/sl/state`, `--concurrency=3` and `TMPDIR=/var/tmp/d` (tasks.md writes `/var/tmp/sl`). Earlier run, before this merge: `proof/own-files.txt`, 88 files, 5974 tests, 1695.5s, at `c14cb130` with `origin/main` `0390a133` merged; load 3.22 at start, 4.99 at end. |
 | Static check (tasks 1.10, 2.13) | `python3 scripts/check.py` | train: proven by the train record |
-| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt`, `result: passed`, exit 0, head `4933fca9cabe5865bf7c28b266e5f2992c9a1a3d`; 88 `selected` lines there; `suite: 88 files, 5974 tests, 5974 pass, 0 fail, 1120.6s, concurrency 6`. The file holds no `numbered` field. (base 9bd927a0, branch 3807ac2) |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: `proof/train-head.txt`, `result: passed`, exit 0, head `f5c16e6051f75abbd43f3497846bd6634fa04083`; 88 `selected` lines there; `suite: 88 files, 5978 tests, 5978 pass, 0 fail, 1042.9s, concurrency 6`. The file holds no `numbered` field. (base 0935ed3, branch 585d666) |
 
 ### Acceptance criteria
 
@@ -60,7 +60,7 @@ At the commit above, each exit 0: `python3 scripts/check.py` (`all checks passed
 
 ### Notes for the approver
 
-- `origin/main` is now `9bd927a0` (train 149), past the `0390a133` merged for the gate; outside `openspec/` it changes `CLAUDE.md` only. The train head row was run on this base.
+- `origin/main` is `0935ed3a` (train 151), merged into the branch at `6be97639` without conflicts; the merge brought changes to `plugins/openspec/hooks/test-suite.test.mjs` and `scripts/test-map.json` (8 and 4 lines) that git merged automatically, and merge-check (`585d6663`) is green.
 - `test-suite.test.mjs` alone took 45.4s before phase 2 (`proof/times-before-2.txt`, load 3.00) and 130.7s at `d2c327f5` (`proof/fix-1.txt`, load 5.89): more than the 60s growth that task 2.7 asks to be noted, under a higher load.
 - After the base merge, `proof/touched-2.txt` shows `test-slots.test.mjs` at 55 of 56; `a6456f92` changed fixture lines and `proof/fix-1.txt` shows 56 of 56.
 - From the previous evidence: commit `205b7638` changed one line of the S-8 fixture, an edit the conducting session reports it made itself through a shell script, outside the implementer, without the guard stopping it.
