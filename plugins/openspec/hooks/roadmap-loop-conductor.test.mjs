@@ -19,6 +19,7 @@ import { OFFLINE_GH } from './merge-setup.mjs';
 import { bothOnTrain, mergeTrain, roadmapOfIds } from './delivery-train-fixtures.mjs';
 import { lkProject, lkStopInput, lkAgentInput, lkOpts, withTmp, recordOf, nothingRecorded, lkTranscript, lkAssistant, lkResult, lkTyped, lkRun, lkItem, itemsOf, claimFor, MARKER, BRIEF, PLANNER_TYPE, LK_SESSION } from './roadmap-loop-fixtures.mjs';
 import { roadmapStopDecision, roadmapAgentDecision, updateRun } from './roadmap-loop.mjs';
+import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 
 const NOW = Date.parse('2026-11-28T16:00:00.000Z');
 const minutes = (n) => new Date(NOW + n * 60_000).toISOString();
@@ -356,6 +357,43 @@ test('conductor AC-7 helperEnd: an owner gate is one line and the owner hold; a 
   assert.deepEqual(delegated.printed.delegated, { gate: 'approval', quote: 'approve plans', line: 4, who: 'Kaue' });
 });
 
+// Invariant: a conducted drive's end waiting on a review dispute is a line for the owner whatever ## Delegations holds. Layer: helperEnd of roadmap-loop.mjs with readStandingAnswers and the two gate tables. Suite: this file.
+const standingOf = (text) => {
+  const root = tmpFolder('devkit-conductor-standing-');
+  mkdirSync(join(root, 'openspec'), { recursive: true });
+  writeFileSync(join(root, 'openspec', 'standing-answers.md'), text);
+  return readStandingAnswers(root);
+};
+const disputeEnd = (standing) => endOf(ownerAct('a', 'waiting-review-dispute'), { standing });
+
+test('dispute-end AC-2 helperEnd: a waiting-review-dispute end with a review-round delegation read from the standing answers is the owner hold and one owner line of gate dispute, and prints no delegated field', () => {
+  const standing = standingOf('## Delegations\n- review-round: delegated to the owner: "one more round"\n');
+  assert.deepEqual(standing.delegations, { 'review-round': { line: 2, who: 'the owner', quote: 'one more round' } });
+  const { run: r, printed } = disputeEnd(standing);
+  assert.equal(r.holds.a.kind, 'owner');
+  assert.equal(r.ownerWaits.a.gate, 'dispute');
+  assert.deepEqual(Object.keys(r.ownerWaits), ['a']);
+  assert.equal(r.claims.a, undefined);
+  assert.equal(printed.gate, 'dispute');
+  assert.equal(Object.hasOwn(printed, 'delegated'), false);
+});
+
+test('dispute-end AC-3 helperEnd: a dispute line under Delegations is not read, and the same end is held for the owner', () => {
+  const standing = standingOf('## Delegations\n- dispute: delegated to the owner: "settle disputes"\n- approval: delegated to the owner: "approve plans"\n');
+  assert.deepEqual(Object.keys(standing.delegations), ['approval']);
+  const { run: r, printed } = disputeEnd(standing);
+  assert.equal(r.holds.a.kind, 'owner');
+  assert.equal(r.ownerWaits.a.gate, 'dispute');
+  assert.equal(Object.hasOwn(printed, 'delegated'), false);
+});
+
+test('dispute-end AC-2 AC-3 gates: no owner wait has gate review-round and no delegation may name dispute', () => {
+  assert.equal(CHANGE_LOOP_MODULE.GATE_OF_WHY['waiting-review-dispute'], 'dispute');
+  assert.equal(Object.values(CHANGE_LOOP_MODULE.GATE_OF_WHY).includes('review-round'), false);
+  assert.equal(GATE_IDS.includes('review-round'), true);
+  assert.equal(GATE_IDS.includes('dispute'), false);
+});
+
 test('conductor AC-4 helperEnd: a held place, load or dependency is the hold of that kind, and the printed action is an end that runs on', () => {
   const held = sessionDecide({ ...sdFacts(implAct('a'), { places: 1, occupied: { b: { at: AT } } }), conducted: true });
   const { run: r, printed } = endOf(held.action);
@@ -560,6 +598,18 @@ test('owner-line-by-hand AC-3 request: dispute, stage, by-hand, pause and draft 
     const run = fileOf(root);
     assert.deepEqual([run.ownerWaits.a?.gate, run.ownerWaits.a?.request, run.holds.a.kind], [gate, request, 'owner'], gate);
   });
+});
+
+// Invariant: a conducted drive's request of gate review-round is still served by the review-round delegation of the standing answers. Layer: the request command of roadmap-loop.mjs with readStandingAnswers. Suite: this file.
+test('dispute-end AC-4 request: a review-round request with the review-round delegation present is the delegated hold with delegated true and no owner line', () => {
+  const root = claimedChange({ files: { 'openspec/standing-answers.md': '## Delegations\n- review-round: delegated to the owner: "one more round"\n' } });
+  const r = requestOf(root, 'review-round', draftOf(REQUEST()));
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(jsonOf(r.stdout), { version: 1, change: 'a', gate: 'review-round', request: '1-review-round', delegated: true });
+  const run = fileOf(root);
+  assert.equal(run.ownerWaits?.a, undefined);
+  assert.equal(run.holds.a.kind, 'delegated');
+  assert.deepEqual(run.holds.a.params, { gate: 'review-round', quote: 'one more round', line: 2, who: 'the owner', request: '1-review-round' });
 });
 
 test('owner-line-by-hand AC-4 request: train exits 3 naming every gate a request accepts, and writes no request and no line', () => {
@@ -862,7 +912,7 @@ const idleClaim = (over = {}) => ({ session: 'TT', at: ago(60), heartbeat: ago(2
 const stateEnv = () => { const dir = tmpFolder('devkit-conductor-state-'); return { dir, env: { ...cleanEnvLoop, DEVKIT_STATE_DIR: dir } }; };
 const trainLockOf = (root) => join(GUARD.commonDirOf(root), 'devkit', 'train.lock');
 const writeLock = (root, minutesOld) => { const file = trainLockOf(root); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, '1\n'); const at = new Date(Date.now() - minutesOld * 60_000); utimesSync(file, at, at); };
-const writeLedger = (dir, ledger) => writeFileSync(join(dir, 'test-slots.json'), JSON.stringify({ version: 1, suite: null, trainWaiting: null, gates: [], ...ledger }));
+const writeLedger = (dir, ledger) => writeFileSync(join(dir, 'test-slots.json'), JSON.stringify({ version: 1, suite: null, trainWaiting: null, suiteWaiting: null, gates: [], ...ledger }));
 const boardedWithTrain = (root, train) => patchFile(root, 'default', (run) => ({ ...run, holds: { b: boardedHold() }, train }));
 
 test('conductor AC-18 train claim: TRAIN_IDLE_MS is fifteen minutes, DEVKIT_TRAIN_IDLE_MS from 1000 up replaces it, and trainClaimBusy reads the heartbeat and the work', async () => {
@@ -926,6 +976,15 @@ test("helper-conductor-nits AC-1 T1 a @train suite or a trainWaiting taken more 
   const { dir, env } = stateEnv();
   writeLedger(dir, { suite: { owner: '@train', pid: process.pid, clone: '/c', at: ago(1) } });
   assert.equal(RUN_FILE.trainAtWorkOf(root, env), true, 'a minute old is work');
+});
+
+// Invariant: only the train's own entries of the ledger are a departure at work, so a change's whole suite that waits for gates is none.
+// Layer: run-file.mjs#trainAtWorkOf through test-slots.mjs#readSlots. Suite: roadmap-loop-conductor.
+test('suite-lock-in-runner AC-3 L-9 trainAtWorkOf reads a change\'s waiting whole suite as no train work', () => {
+  const { root } = conducted(['[ ] a']);
+  const { dir, env } = stateEnv();
+  writeLedger(dir, { suiteWaiting: { owner: 'a', pid: process.pid, clone: '/c', at: ago(1) } });
+  assert.equal(RUN_FILE.trainAtWorkOf(root, env), false);
 });
 
 test("conductor AC-18 train claim: mergeGate, the sweep and the stop's end read an idle train claim as no train under way", () => {

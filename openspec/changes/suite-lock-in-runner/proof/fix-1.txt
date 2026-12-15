@@ -1,0 +1,63 @@
+# DEVKIT_STATE_DIR=/var/tmp/sl/state node scripts/test-suite.mjs plugins/openspec/hooks/test-suite.test.mjs --concurrency=3 at d2c327f5
+# load: 5.89, 6.80, 6.61
+✔ suite-lock-in-runner AC-1 S-1 a selective run started under a held whole-suite slot waits, names the holder and starts once the slot is free (15556.186744ms)
+✔ suite-lock-in-runner AC-1 S-2 every kind of selective run waits under a held whole suite, and under the train's with the train's line (2572.051839ms)
+✔ suite-lock-in-runner AC-2 S-3 a whole run waits for held gates naming them, and a selective run started meanwhile waits for it (1509.348746ms)
+✔ suite-lock-in-runner AC-3 S-4 a whole run waits for the gates as a change's, and as the train's on a train branch or with a train report folder (2084.680443ms)
+✔ suite-lock-in-runner AC-4 S-5 the runner inside a test-run command runs under its slot, and a whole run under a gate takes the whole-suite slot (1636.056332ms)
+✔ suite-lock-in-runner AC-4 S-6 a runner started by a test file runs under the outer run's slot (964.296499ms)
+✔ suite-lock-in-runner AC-5 S-7 a run that gets SIGINT, SIGTERM or SIGHUP waiting or running leaves no entry of its own and keeps the others (3137.213052ms)
+✔ suite-lock-in-runner AC-1 S-8 a run that starts no test file, or runs where no ledger module is, takes no slot (504.741299ms)
+✔ suite-lock-in-runner AC-4 S-9 a runner whose parent process holds a slot and hands it nothing runs under that slot (1830.846688ms)
+✔ suite-lock-in-runner AC-8 S-10 outside a run the train's runner waits for a typed whole suite and holds a typed gate back (1181.162078ms)
+✔ suite-lock-in-runner AC-5 S-11 a ledger that cannot be used ends the run before any file, and one that cannot be given back only warns (15775.612903ms)
+✔ suite-lock-in-runner AC-1 S-12 an --own-files selection, direct tier or not, takes a gate slot and starts beside a held gate (758.297122ms)
+✔ suite-lock-in-runner AC-1 S-13 a direct start counts 2 gate slots: it starts beside one held gate and waits for one of two (15597.929576ms)
+ℹ tests 170
+ℹ pass 170
+ℹ fail 0
+pass 130.7s plugins/openspec/hooks/test-suite.test.mjs
+suite: 1 files, 170 tests, 170 pass, 0 fail, 130.7s, concurrency 3
+# exit 0
+# DEVKIT_STATE_DIR=/var/tmp/sl/state node scripts/test-suite.mjs plugins/openspec/hooks/test-slots.test.mjs --concurrency=3 at d2c327f5
+# load: 6.39, 6.76, 6.62
+✔ suite-lock-in-runner AC-1 L-1 tryTakeSlot: a gate waits while a change's whole suite runs, naming its owner, and takes a slot once it is released (1.444354ms)
+✔ suite-lock-in-runner AC-2 L-2 tryTakeSlot: a whole suite waits for the gates in flight naming them, records suiteWaiting, and takes the slot once they end (2.653125ms)
+✔ suite-lock-in-runner AC-2 L-3 tryTakeSlot: while a whole suite waits a new gate waits naming it, even at a full cap, and a second whole suite does not replace it (2.985016ms)
+✔ suite-lock-in-runner AC-3 L-4 tryTakeSlot: the train takes the slot before a waiting whole suite, and the train's line wins over the gates' (2.783163ms)
+✔ suite-lock-in-runner AC-4 L-5 tryTakeSlot: a whole suite drops every gate of its callers and no other, waiting or taking (3.816689ms)
+✔ suite-lock-in-runner AC-5 L-6 releaseSlots removes that pid's suiteWaiting entry and no other (2.457498ms)
+✔ suite-lock-in-runner AC-2 L-7 readSlots drops a suiteWaiting entry of a dead pid or taken more than two hours ago (2.273966ms)
+✔ suite-lock-in-runner AC-4 L-8 waitForSlot drops the callers' gates on its first round (1.318091ms)
+✔ suite-lock-in-runner AC-4 L-10 callerPlan runs under an ancestor's suite or gate slot, drops every ancestor gate for a whole suite, and ignores the rest (1.292539ms)
+✔ suite-lock-in-runner AC-4 L-11 ancestorPids reads the process tree once and gives an empty set when it cannot (22.44922ms)
+✔ suite-lock-in-runner AC-3 P-1 test-run: a typed gate waits while a typed whole suite holds the slot, naming its folder (383.781315ms)
+✔ suite-lock-in-runner AC-3 P-2 test-run: a typed whole suite waits for a typed gate naming it (382.78016ms)
+✔ suite-lock-in-runner AC-7 P-3 test-run: a call inside another's command runs under the outer slot, and a whole suite under a gate drops it and takes the whole-suite slot (1241.447271ms)
+✔ suite-lock-in-runner AC-7 P-4 test-run: a call whose parent process holds a slot and hands it nothing runs under that slot (488.460859ms)
+✔ suite-lock-in-runner AC-8 P-5 test-run: SIGHUP gives the slot back, ends the command's process group and exits 129 (251.14213ms)
+✔ suite-lock-in-runner AC-8 P-6 test-run: a typed call in a linked worktree, and in a folder below it, records the worktree's folder name (369.928932ms)
+✔ suite-lock-in-runner AC-8 P-7 test-run: a typed call with two conducted run files takes the caps of the default run file (424.871624ms)
+ℹ tests 56
+ℹ pass 56
+ℹ fail 0
+pass 24.4s plugins/openspec/hooks/test-slots.test.mjs
+suite: 1 files, 56 tests, 56 pass, 0 fail, 24.4s, concurrency 3
+# exit 0
+# DEVKIT_STATE_DIR=/var/tmp/sl/state node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-conductor.test.mjs --concurrency=3 at d2c327f5
+# load: 6.15, 6.68, 6.60
+✔ suite-lock-in-runner AC-3 L-9 trainAtWorkOf reads a change's waiting whole suite as no train work (108.981186ms)
+ℹ tests 145
+ℹ pass 145
+ℹ fail 0
+pass 98.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+suite: 1 files, 145 tests, 145 pass, 0 fail, 98.1s, concurrency 3
+# exit 0
+# DEVKIT_STATE_DIR=/var/tmp/sl/state node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --concurrency=3 at d2c327f5
+# load: 7.19, 6.93, 6.70
+ℹ tests 224
+ℹ pass 224
+ℹ fail 0
+pass 313.7s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+suite: 1 files, 224 tests, 224 pass, 0 fail, 313.7s, concurrency 3
+# exit 0

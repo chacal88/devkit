@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "key": "review-round",
+      "scope": "review",
+      "round": 3,
+      "words": "Autorizo",
+      "at": "2026-12-15T10:30:27.155Z"
+    }
+  ]
+}

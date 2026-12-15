@@ -2166,6 +2166,19 @@ test('sessions T-40 roles, README and the capability Purpose name the item sessi
   assert.match(purpose, /remain only for a task an earlier run left/);
 });
 
+// Invariant: the flow page says, right after "Where you answer", that a dispute is never delegated. Layer: documents. Suite: this file.
+test('dispute-end AC-1 flow page: the paragraph after Where you answer says a dispute is never delegated', () => {
+  const paragraphs = docOf('docs', 'openspec-flow.md').split('\n\n');
+  const at = paragraphs.findIndex((p) => p.startsWith('**Where you answer.**'));
+  assert.ok(at >= 0, 'the Where you answer paragraph exists');
+  assert.ok(paragraphs[at].includes('Only your own edit changes that file.'), 'Where you answer keeps its last sentence');
+  const next = paragraphs[at + 1] ?? '';
+  assert.ok(next.startsWith('**A dispute is never delegated.**'), `the next paragraph starts with the dispute rule, not: ${next.slice(0, 60)}`);
+  const words = ['`stop-review-deadlock`', 'is always a line for you', '`## Delegations` names no `dispute` gate', 'a `- dispute:` line there is not read', 'a `review-round` delegation is not applied to it'];
+  const missing = words.filter((w) => !next.includes(w));
+  assert.deepEqual(missing, [], `the paragraph lacks: ${missing.join(' | ')}`);
+});
+
 // ---------------------------------------------------------------- session-titles: the skill and the documents (design D-11, D-12)
 
 const TITLE_LOOP = 'The session\'s own title is set only by a `/devkit change` session and by an item\'s session: the run\'s session, the train\'s session and a CompozyOS run never set their own, whatever an action they read carries (the run\'s session renames item sessions only through `rename` actions). A `/devkit change` session sets it when an action carries a `sessionTitle`, or the `reply` of an end it declares prints a last line `devkit-title: <title>` (a line never shown to the owner), that differs from the last title this session set or tried to set; an item\'s session sets the titles its own part names. It is set once with the app\'s `mcp__ccd_session_mgmt__set_session_title`, `{ "session_id": "self", "title": "<the title, exactly>" }`, loading the tool first with the ToolSearch query `select:mcp__ccd_session_mgmt__set_session_title`. It is set before the action that carries it is carried out, so that the session shows the new stage while a long action, such as an `agent` action\'s stage agent, runs. When the tool does not load, errs or is refused (the person renamed the session by hand), say nothing about it and do not call it again for that title. Only the main session sets it, never a subagent; an action with no `sessionTitle` changes nothing.';

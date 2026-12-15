@@ -1,0 +1,7 @@
+# Run A (M1: GATE_OF_WHY waiting-review-dispute -> review-round), extracted lines
+✖ dispute-end AC-1 flow page: the paragraph after Where you answer says a dispute is never delegated
+✖ dispute-end AC-2 helperEnd: a waiting-review-dispute end with a review-round delegation read from the standing answers is the owner hold and one owner line of gate dispute, and prints no delegated field
+✖ dispute-end AC-3 helperEnd: a dispute line under Delegations is not read, and the same end is held for the owner
+✖ dispute-end AC-2 AC-3 gates: no owner wait has gate review-round and no delegation may name dispute
+✔ dispute-end AC-4 request: a review-round request with the review-round delegation present is the delegated hold with delegated true and no owner line
+suite: 2 files, 5 tests, 1 pass, 4 fail, 0.6s, concurrency 10

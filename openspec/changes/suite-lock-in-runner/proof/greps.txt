@@ -1,0 +1,60 @@
+# task 2.8 greps at d4757a8e
+# G-1
+$ grep -c 'a whole run and a selective run never overlap' CONTRIBUTING.md docs/openspec-flow.md plugins/openspec/README.md
+CONTRIBUTING.md:1
+docs/openspec-flow.md:1
+plugins/openspec/README.md:1
+# exit 0
+# G-2
+$ grep -c 'as a background command of the tool' CONTRIBUTING.md
+1
+# exit 0
+# G-3
+$ grep -c 'runs under the outer slot' CONTRIBUTING.md
+1
+# exit 0
+$ grep -c 'Never run a .test-run. inside' CONTRIBUTING.md
+0
+# exit 1
+# G-4
+$ grep -n 'takes no slot at all\|A plain .node scripts/test-suite.mjs. takes no slot' CONTRIBUTING.md docs/openspec-flow.md plugins/openspec/README.md
+# exit 1
+# G-5
+$ git grep -n "'test-run'\|'test-suite.mjs')" -- '*.test.mjs' | cut -c1-140
+plugins/openspec/hooks/git-fake.test.mjs:1927:const RUNNER_SCRIPT = join(REPO_ROOT, 'scripts', 'test-suite.mjs');
+plugins/openspec/hooks/git-fake.test.mjs:1964:  copyFileSync(RUNNER_SCRIPT, join(root, 'scripts', 'test-suite.mjs'));
+plugins/openspec/hooks/git-fake.test.mjs:1991:  const done = spawnSync(process.execPath, [join(root, 'scripts', 'test-suite.mjs'), ...args],
+plugins/openspec/hooks/guard.test.mjs:3021:  const literal = readFileSync(join(repoRoot, 'scripts', 'test-suite.mjs'), 'utf8').match(/^const
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1383:  const r = await runCommand(['test-run', '--train', '--kind', 'suite', ...FLAGS
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1392:  const none = await runCommand(['test-run', '--train', '--kind', 'suite', ...FL
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs:1784:  for (const word of ['helper-next', 'request', 'helper-release', 'test-run']) a
+plugins/openspec/hooks/roadmap-loop-sessions.test.mjs:1993:    const r = await runCommand(['test-run', '--change', 'a', '--kind', 'suite', .
+plugins/openspec/hooks/test-slots.test.mjs:206:  const child = spawn(process.execPath, [LOOP, 'test-run', ...args], { cwd, env: world.env, s
+plugins/openspec/hooks/test-slots.test.mjs:778:    const call = start(['--kind', outer, '--', process.execPath, LOOP, 'test-run', '--kind', 
+plugins/openspec/hooks/test-slots.test.mjs:800:      const child = spawn(process.execPath, ${JSON.stringify([LOOP, 'test-run', '--kind', 'su
+plugins/openspec/hooks/test-suite.test.mjs:19:const SCRIPT = join(REPO_ROOT, 'scripts', 'test-suite.mjs');
+plugins/openspec/hooks/test-suite.test.mjs:83:  copyFileSync(SCRIPT, join(root, 'scripts', 'test-suite.mjs'));
+plugins/openspec/hooks/test-suite.test.mjs:127:  const child = spawn(process.execPath, [join(root, 'scripts', 'test-suite.mjs'), ...args], {
+plugins/openspec/hooks/test-suite.test.mjs:149:  symlinkSync(join(root, 'scripts', 'test-suite.mjs'), join(links, 'file.mjs'));
+plugins/openspec/hooks/test-suite.test.mjs:150:  for (const path of [join(links, 'folder', 'test-suite.mjs'), join(links, 'file.mjs')]) {
+plugins/openspec/hooks/test-suite.test.mjs:3495:    const call = spawned(t, [LOOP, 'test-run', '--kind', outer, '--', process.execPath, join
+plugins/openspec/hooks/test-suite.test.mjs:3520:      "  const r = spawnSync(process.execPath, [join(process.env.PROBE_INNER, 'scripts', 'te
+plugins/openspec/hooks/test-suite.test.mjs:3610:      const child = spawn(process.execPath, ${JSON.stringify([join(root, 'scripts', 'test-su
+plugins/openspec/hooks/test-suite.test.mjs:3655:  const gate = spawned(t, [LOOP, 'test-run', '--kind', 'gate', '--', 'true'], { cwd: root, e
+plugins/openspec/hooks/test-tmp.test.mjs:229:  const commands = suite.text.split('\n').filter((line) => line.includes('test-suite.mjs'));
+# exit 0
+# G-5 verdicts
+# pass, state folder of its own: git-fake.test.mjs:1991 (runRunner); test-slots.test.mjs:206 (testRun, clone's world env), :778 and :800
+#   (the change's own tests); test-suite.test.mjs:127 (start), :3495, :3520, :3610, :3655 (the change's own tests);
+#   roadmap-loop-conductor.test.mjs:1383 and :1392 (stateEnv); roadmap-loop-sessions.test.mjs:1993 (its own DEVKIT_STATE_DIR).
+# exempt, as the plan names them: test-suite.test.mjs:19 (SCRIPT), :83 (copyFileSync in tree), :149 and :150 (the symlink test, which exits
+#   2 before the slot step); git-fake.test.mjs:1927 (RUNNER_SCRIPT), :1964 (copyFileSync in runnerTree);
+#   roadmap-loop-conductor.test.mjs:1784 (word list); test-tmp.test.mjs:229 (CI step text); guard.test.mjs:3021 (fixtures-key-floor-nits F-4).
+# no other hit: G-5 passes.
+# G-6
+$ grep -c 'rootOf(ctx.cwd)' plugins/openspec/hooks/roadmap-loop.mjs
+38
+# exit 0
+$ grep -c "change === ''" plugins/openspec/hooks/roadmap-loop.mjs
+1
+# exit 0

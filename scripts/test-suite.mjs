@@ -20,13 +20,18 @@
 // A run that selects a file of NESTING_FILES (one that runs the suite again inside its TMPDIR) under a folder over nestedTmpLimit prints one `nested run root:` line and runs on unchanged.
 // `DEVKIT_TRAIN_REPORT_DIR`, when set, names a folder that gets `test-suite-<pid>.json`, each failing test's file, name and error, with each failing file's TAP (train-failure-record D-2); no test file sees the variable.
 // `DEVKIT_TEST_CONCURRENCY` (a whole number from 1) is a ceiling on the files at once: a conducted roadmap run sets it through `roadmap-loop.mjs test-run` (helper-conductor D-25); any other value is ignored.
+// A run that starts a test file first takes a slot of the machine's test slots (`plugins/openspec/hooks/test-slots.mjs`): the whole-suite
+// slot for a whole run, else one of 2 gate slots, as `@train` when DEVKIT_TRAIN_REPORT_DIR is set or on a train branch. While the slot is
+// taken it prints one `devkit-test:` line naming the holder and waits. Under a slot of a process above it, it takes none. It gives its own
+// back on every end. A checkout with no plugins/openspec/hooks/deliver-check.mjs takes no slot.
 // Exit codes: 0 green, or no test selected; 1 a failed file (a named file, or a selected one of --own-files, where a name or skip pattern leaves no
-// test to run is one), a leftover, a refused import, a refused map or no test file; 2 a usage error;
-// 130 after SIGINT; 143 after SIGTERM.
+// test to run is one), a leftover, a refused import, a refused map, no test file or a ledger of test slots that fails before the first file; 2 a usage error;
+// 130 after SIGINT; 143 after SIGTERM; 129 after SIGHUP.
 import { execFileSync, spawn } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, loadavg, tmpdir } from 'node:os';
-import { dirname, join, posix, relative, resolve, sep } from 'node:path';
+import { basename, dirname, join, posix, relative, resolve, sep } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -50,6 +55,8 @@ const LOAD_POLL_MS = 1000; // how often a held start reads the load again, when 
 const STOP_WAIT_MS = 10_000;
 const LEFT_NAMES_SHOWN = 10;
 const REPORT_VARIABLE = 'DEVKIT_TRAIN_REPORT_DIR';
+const DELIVER_CHECK = 'plugins/openspec/hooks/deliver-check.mjs';
+const SIGNAL_EXIT = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
 const FAIL_OUTPUT_LINES = 20; // what the report keeps of the output of a failed file that named no failing test
 export const SOCKET_PATH_MAX_BYTES = 103; // the longest Unix socket path both platforms take: macOS sun_path holds 104 with the terminator, Linux 108
 export const SOCKET_TAIL_BYTES = 29; // /devkit-ch-XXXXXX (17) + /daemon.sock (12): the deepest socket a suite test binds (test-fixtures.mjs daemon)
@@ -780,13 +787,38 @@ function isEntry(argv1) {
   }
 }
 
+// The hook modules of the checkout `root`: `deliver` is deliver-check.mjs by its path there, `beside(name)` a module of the folder its
+// real path is in.
+async function hookModules(root) {
+  const deliverPath = join(root, DELIVER_CHECK);
+  const deliver = await import(pathToFileURL(deliverPath).href);
+  const beside = (name) => import(pathToFileURL(join(dirname(realpathSync(deliverPath)), name)).href);
+  return { deliver, beside };
+}
+
+// This run's part in the machine's test slots, `kind` 'suite' or 'gate' (test-slots.mjs#slotHold): `take` returns once the run may start
+// its files, `signal` ending a wait, and `give` removes what the run recorded.
+async function machineSlot(root, kind) {
+  const { deliver, beside } = await hookModules(root);
+  const [slots, runFile, changeLoop] = await Promise.all(['test-slots.mjs', 'run-file.mjs', 'change-loop.mjs'].map(beside));
+  const hold = slots.slotHold({ kind, pid: process.pid });
+  const who = () => {
+    const train = Boolean(process.env[REPORT_VARIABLE]) || deliver.TRAIN_BRANCH.test(deliver.currentBranch(root, process.env));
+    return { owner: train ? '@train' : basename(root), clone: realpathSync(changeLoop.mainRoot(root)) };
+  };
+  return {
+    take: (signal) => hold.take({ who, gates: runFile.DEFAULT_GATES, sleep: (ms) => delay(ms, undefined, { signal }) }),
+    give: hold.give,
+  };
+}
+
 // What `--own-files` runs: the result of selectTests, or `whole` when the branch is a train branch or git cannot tell the own files. The own
-// files, the branch and the train pattern come from deliver-check.mjs, loaded here only: a whole run never loads it. `tier` is selectTests's;
+// files, the branch and the train pattern come from deliver-check.mjs; a whole run loads it only for its slot, and a checkout without it
+// takes none. `tier` is selectTests's;
 // a train branch or a git failure gives the whole suite in both tiers.
 async function selectOwn(root, map, files, tier) {
-  const deliverPath = join(root, 'plugins/openspec/hooks/deliver-check.mjs');
-  const deliver = await import(pathToFileURL(deliverPath).href);
-  const guard = await import(pathToFileURL(join(dirname(realpathSync(deliverPath)), 'guard.mjs')).href); // the module deliver-check.mjs imports, so the same seam
+  const { deliver, beside } = await hookModules(root);
+  const guard = await beside('guard.mjs'); // the module deliver-check.mjs imports, so the same seam
   const branch = deliver.currentBranch(root, process.env);
   if (deliver.TRAIN_BRANCH.test(branch)) return { kind: 'whole', reason: `${branch} is a train branch`, train: true };
   let own;
@@ -880,11 +912,13 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   if (nested) process.stdout.write(`${nested}\n`);
   if (selection) process.stdout.write(`${selectionLines(selection, tier).join('\n')}\n`);
   const running = new Map(); // file -> child
+  const waiting = new AbortController();
   const state = { signal: null };
   let stillRunning = [];
   const interrupt = (signal) => {
     if (state.signal) return;
     state.signal = signal;
+    waiting.abort(); // ends a wait for a slot at once
     stillRunning = [...running.keys()];
     for (const child of running.values()) killGroup(child, 'SIGTERM');
     setTimeout(() => {
@@ -893,13 +927,30 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
   };
   const onInt = () => interrupt('SIGINT');
   const onTerm = () => interrupt('SIGTERM');
+  const onHup = () => interrupt('SIGHUP');
   process.on('SIGINT', onInt);
   process.on('SIGTERM', onTerm);
+  process.on('SIGHUP', onHup);
 
-  const startedAt = Date.now();
+  let slot = null;
+  let startedAt;
   const places = new Map(order.map(({ file, place }) => [file, place]));
   let results;
   try {
+    if (existsSync(join(root, DELIVER_CHECK))) {
+      const whole = selection?.kind === 'whole' || (!options.ownFiles && options.only.length === 0);
+      slot = await machineSlot(root, whole ? 'suite' : 'gate');
+      try {
+        await slot.take(waiting.signal);
+      } catch (error) {
+        if (error.name !== 'AbortError') {
+          process.stderr.write(`devkit-test: the test-slot ledger cannot be used: ${firstLine(error.message)}\n`);
+          try { slot.give(); } catch { /* the line above already says why the ledger failed */ }
+          return 1;
+        }
+      }
+    }
+    startedAt = Date.now(); // the summary's seconds leave the wait out
     const pace = {
       cap: options.concurrency, wait: options.wait, limit: availableParallelism(), readLoad: () => loadavg()[0], pollMs: LOAD_POLL_MS,
       say: (line) => process.stdout.write(`${line}\n`),
@@ -907,13 +958,19 @@ export async function main(argv, root = ROOT, short = SHORT_TMP) {
     results = await runPool(order.map(({ file }) => file), pace, state,
       (file) => runFile(file, places.get(file), options, root, runRoot, running, judgedFiles.has(file)));
   } finally {
+    try {
+      slot?.give();
+    } catch (error) {
+      process.stderr.write(`devkit-test: the test slot could not be given back: ${firstLine(error.message)}\n`);
+    }
     process.off('SIGINT', onInt);
     process.off('SIGTERM', onTerm);
+    process.off('SIGHUP', onHup);
     removeTree(runRoot);
   }
   if (state.signal) {
     process.stdout.write(`interrupted; still running: ${stillRunning.join(', ')}\n`);
-    return state.signal === 'SIGINT' ? 130 : 143;
+    return SIGNAL_EXIT[state.signal];
   }
   process.stdout.write(`${summary(results, (Date.now() - startedAt) / 1000, options.concurrency, options.patterns)}\n`);
   if (report) writeReport(report, results);
