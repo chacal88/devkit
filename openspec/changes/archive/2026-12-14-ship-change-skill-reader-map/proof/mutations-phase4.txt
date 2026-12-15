@@ -1,0 +1,66 @@
+## F6 mutation no-let-var
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 5.23; other suite runs on the machine at start: 1
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (16.35638ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+no-let-var restored byte-identical: plugins/openspec/hooks/guard.test.mjs sha256 63414ed0b7d7972b6112e2797fbff5b2ab7c1d02907e0bcf8803802698e7fb75
+## F6 mutation no-var
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 5.23; other suite runs on the machine at start: 1
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (12.904947ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+no-var restored byte-identical: plugins/openspec/hooks/guard.test.mjs sha256 63414ed0b7d7972b6112e2797fbff5b2ab7c1d02907e0bcf8803802698e7fb75
+## F6 mutation no-async
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 5.23; other suite runs on the machine at start: 1
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (14.584301ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+no-async restored byte-identical: plugins/openspec/hooks/guard.test.mjs sha256 63414ed0b7d7972b6112e2797fbff5b2ab7c1d02907e0bcf8803802698e7fb75
+## F6 mutation no-bare-param
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 4.97; other suite runs on the machine at start: 1
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (12.620288ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+no-bare-param restored byte-identical: plugins/openspec/hooks/guard.test.mjs sha256 63414ed0b7d7972b6112e2797fbff5b2ab7c1d02907e0bcf8803802698e7fb75
+## F6 mutation no-rest
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 4.97; other suite runs on the machine at start: 1
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (13.899092ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4a: each read form finds the document it names
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 3
+# exit 1
+
+no-rest restored byte-identical: plugins/openspec/hooks/guard.test.mjs sha256 63414ed0b7d7972b6112e2797fbff5b2ab7c1d02907e0bcf8803802698e7fb75
+## F6 mutation quoted-part
+$ env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern=\^ship-change-skill-reader-map\ AC- plugins/openspec/hooks/guard.test.mjs
+# HEAD 03fe0e3e88d95b011586ed0d292ce5a3763520bb (uncommitted edits in the tree)
+# load 4.97; other suite runs on the machine at start: 1
+✖ ship-change-skill-reader-map AC-2 AC-3 AC-4 live document keys: every suite test that reads openspec/roadmap.md, openspec/config.yaml or an ADR is listed under that document key, slow readers of an ADR aside, and each read form finds what it names and nothing else (15.979496ms)
+✖ failing tests:
+  AssertionError [ERR_ASSERTION]: T-4b: nothing else is a read
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 3
+# exit 1
+
+quoted-part restored byte-identical: plugins/openspec/hooks/guard.test.mjs sha256 63414ed0b7d7972b6112e2797fbff5b2ab7c1d02907e0bcf8803802698e7fb75

@@ -42,6 +42,8 @@ A plan check on a record listed in the change's `decisions.md` expects `- Status
 
 A change that deletes a test file lists, for every kept symbol the file covered, the test that covers it afterwards, or the invariant it drops and why. A removal change merges the base before its first review round, because the removed names can return from it, and greps every canonical spec under `openspec/specs/` for the removed names and words before that round: each hit is in a delta (MODIFIED, or REMOVED and ADDED under a new name) or in a proof file that lists the kept wording and why.
 
+A plan that lists the forms a new predicate reads or refuses names one test row per form and per refusal in its test table, and the phase's scratch mutations drop each of them in turn: a form with no row of its own is removed without any test going red.
+
 ## Adding or changing an asset
 
 1. Read [docs/conventions.md](docs/conventions.md): naming, frontmatter, and what an agent or skill body must contain.
