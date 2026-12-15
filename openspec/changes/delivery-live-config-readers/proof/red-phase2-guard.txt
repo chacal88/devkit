@@ -1,0 +1,5 @@
+✖ conductor AC-22 live-check: every file of this repository's delivery.live command exists and is mapped in scripts/test-map.json (3.684458ms)
+✖ conductor AC-22 live-check: every file of this repository's delivery.live command exists and is mapped in scripts/test-map.json (3.684458ms)
+  AssertionError [ERR_ASSERTION]: every file of delivery.live is in scripts/test-map.json
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3
+# exit 1

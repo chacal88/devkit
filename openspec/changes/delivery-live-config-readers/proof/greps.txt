@@ -1,0 +1,22 @@
+$ git grep -lE "    live: |delivery\.live" -- '*.test.mjs'
+plugins/openspec/hooks/guard.test.mjs
+plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+plugins/openspec/hooks/test-map-documents.test.mjs
+plugins/openspec/hooks/train-head-gate.test.mjs
+
+$ git grep -n "roadmap-loop-upfront-board.test.mjs plugins" -- . ':!openspec/cha
+openspec/config.yaml:33:    live: "node scripts/test-suite.m
+
+$ git grep -nE 'live.*\$/' -- '*.test.mjs'
+plugins/openspec/hooks/change-loop-declared-ends.test.mjs:1044:const SETTINGS_ADR = /^\d{4}-a-changes-own-settings-live-in-an-x-devkit-block\.md$/;
+plugins/openspec/hooks/deliver-check-cli.test.mjs:186:  assert.match(lines[0], /^deliver-check: feat \(schema devkit-lite, ship pr, host cli, head [0-9a-f]{7}\)$/);
+plugins/openspec/hooks/deliver-check-cli.test.mjs:1216:    assert.match(r.out.trimEnd().split('\n').at(-1), /^fail: this PR delivers no change: later, next hold only a plan \(no ticked task in tasks\.
+plugins/openspec/hooks/delivery-models-archive.test.mjs:448:  assert.match(adr, /^- Change: delivery-models$/m);
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:107:  assert.match(refusal(two).message, /^openspec\/config\.yaml: devkit\.delivery\.train: the train runs only with the model trunk or trunk-au
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:108:  assert.match(refusal(block('', `    train: "${SUITE}"\n`)).message, /^openspec\/config\.yaml: devkit\.delivery\.train: needs devkit\.deliv
+plugins/openspec/hooks/delivery-train-boarding.test.mjs:109:  assert.match(refusal(trunkAuto('"node --test')).message, /^openspec\/config\.yaml: devkit\.delivery\.train: "node --test" opens a quote it
+plugins/openspec/hooks/merge-setup.test.mjs:65:  assert.match(read('this repository'), /^ {6}- run: node plugins\/openspec\/hooks\/deliver-check\.mjs --ci$/m);
+plugins/openspec/hooks/merge-setup.test.mjs:74:  assert.match(yml, /^ {6}- run: node "\$RUNNER_TEMP\/deliver-check\.mjs" --ci$/m);
+plugins/openspec/hooks/project-loop-documents.test.mjs:51:    for (const t of [adr10, adr12]) assert.match(t, /^- Amended by ADR 0015 \(0015-a-project-slice-is-a-change-delivered-in-one-pull-request\.
+plugins/openspec/hooks/train-head-gate.test.mjs:121:    ['"npm test', /^openspec\/config\.yaml: devkit\.delivery\.train_head: "npm test" opens a quote it never closes$/],
+plugins/openspec/hooks/train-head-gate.test.mjs:122:    ['"npm test | tee out.txt"', /^openspec\/config\.yaml: devkit\.delivery\.train_head: "npm test \| tee out\.txt" holds a "\|", which a cell of th
