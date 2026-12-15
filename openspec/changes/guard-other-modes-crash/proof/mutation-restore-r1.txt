@@ -1,0 +1,2 @@
+guard.mjs diff sum before M15 (git diff origin/main -- plugins/openspec/hooks/guard.mjs | shasum): 07f86bb5f2f3b92370fbaee4e1e858bd5b500397  -
+after the last restore (mutations ran in a scratch clone, the worktree file untouched): 07f86bb5f2f3b92370fbaee4e1e858bd5b500397  -

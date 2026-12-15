@@ -1,0 +1,24 @@
+mutation M31: `if (!sure) for (const t of baseWrites` -> `for (const t of baseWrites` in guard.mjs
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d (mutation applied in a scratch clone)
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 29 tests, 19 pass, 10 fail, 2.7s, concurrency 3
+✖ guard-other-modes-crash AC-1 bashWrites: shell syntax after a destination is no destination
+✖ guard-other-modes-crash AC-1 bashWrites: a comment or a here-document line ending in a backslash does not swallow the next command
+✖ guard-other-modes-crash AC-1 hook: each command into an outside file passes and into src/a.ts is refused
+✖ guard-other-modes-crash AC-1 bashWrites: a command with a backslash escape is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a command with a substitution or an expansion is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a single-quoted string holding a double quote is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a double-quoted string holding a substitution is judged by the base's destination too
+✖ guard-other-modes-crash AC-1 bashWrites: a continued line is joined to the next with nothing between
+✖ guard-other-modes-crash AC-1 bashWrites: a line ending in an escaped backslash does not continue
+✖ guard-other-modes-crash AC-1 bashWrites: a command after a pipe or an & is read as a command of its own
+✖ guard-other-modes-crash AC-1 shell destinations
+AssertionError [ERR_ASSERTION]: cp a.txt /x/body.md 2>/dev/null
+actual: [ '/x/body.md', '/r/2>/dev/null' ],
+expected: [ '/x/body.md' ],
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+actual: [ '/r/b', '/r/src/d.js', '/r/\\' ],
+expected: [ '/r/b', '/r/src/d.js' ],
+AssertionError [ERR_ASSERTION]: cp a.txt /var/tmp/gp/devkit-suite-J4P9TR/55/devkit-out-Qp44sb/body.md 2>/dev/null: devkit guard: change "feat" has no recorded plan approval (Status: missing). Product code stays closed until the owner's approval is recorded in openspec/changes/feat/approval.md. Run: openspec status --change feat The change is in the sibling worktree /var/tmp/gp/devkit-suite-J4P9TR/55/devkit-deliver-9C63x3/.claude/worktrees/feat. Judged: 2>/dev/null. (Writing it through the shell is gated the same way.)
+actual: 2,
+exit 1

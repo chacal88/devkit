@@ -4,12 +4,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The product-code gate looks at the sibling worktrees
-When the checkout a write targets holds no active change, the product-code gate SHALL look at the
-other worktrees of the repository and refuse a write to product code, a test file included, while a
-sibling's single `devkit-lite` change on flow 3 has no approved `approval.md`, unless the checkout is on the archive branch of its own
-archived change ("A checkout on its own archive branch is not held by a sibling's change"); the reason SHALL name the
-missing plan approval, the sibling and the path it judged. Planning paths and the ADR author's decision
-records SHALL stay open, and a write SHALL stay open when no sibling asks for an approval.
+When the checkout a write targets holds no active change, the product-code gate SHALL look at the other worktrees and refuse a write to product code while a sibling's `devkit-lite` change on flow 3 has no approved `approval.md`, unless the checkout is on its own archived change's archive branch; the reason SHALL name the missing plan approval, the sibling and the path judged. Planning paths and the ADR author's records SHALL stay open, as SHALL a write no sibling asks an approval for.
 
 #### Scenario: A sibling's change before its plan approval
 - **WHEN** a checkout holds no active change and is not on the `chore/archive-<id>` branch of an `<id>` in its archive, a sibling worktree holds a `devkit-lite` change on flow 3 with no `approval.md` or one not APPROVED, and the main session, an agent or a shell command writes product code or a test file in the first checkout

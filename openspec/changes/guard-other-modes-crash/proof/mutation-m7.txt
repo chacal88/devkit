@@ -1,7 +1,7 @@
-mutation M7: in guard.mjs, `joinContinued(sanitize(c))` -> `sanitize(joinContinued(c))`
-command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
-HEAD: 9b662bbde67aeb96942697459d685b8948063e30 (mutation applied in a scratch clone)
-suite: 1 files, 20 tests, 19 pass, 1 fail, 7.6s, concurrency 3
+mutation M7: `joinContinued(blankQuotes(c).text)` -> `blankQuotes(joinContinued(c)).text` in guard.mjs
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d (mutation applied in a scratch clone)
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 29 tests, 28 pass, 1 fail, 6.9s, concurrency 3
 ✖ guard-other-modes-crash AC-1 bashWrites: a comment or a here-document line ending in a backslash does not swallow the next command
 ✖ guard-other-modes-crash AC-1 shell destinations
 AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:

@@ -1,0 +1,10 @@
+mutation M28: `-R(?:=|\s+|(?!=))` -> `-R(?:=|\s+)?` in guard.mjs
+HEAD: 3b1298559b73eb3c0ce74dc98b1e4b52bcd66f8d (mutation applied in a scratch clone)
+command: env TMPDIR=/var/tmp/gp node scripts/test-suite.mjs plugins/openspec/hooks/guard-pr-merge.test.mjs --test-name-pattern=^guard-other-modes-crash --concurrency=3
+suite: 1 files, 24 tests, 23 pass, 1 fail, 22.2s, concurrency 3
+✖ guard-other-modes-crash AC-4 prMergeCall: a run of -R= options returns at once and -R= still names the repository
+✖ guard-other-modes-crash AC-4 repository forms
+AssertionError [ERR_ASSERTION]: 26 of -R=a took 3330 ms
+actual: false,
+expected: true,
+exit 1
