@@ -28,18 +28,20 @@
 
 ## Proposed updates
 
-### Memory: requirements counts are claims (process-friction)
+### user memory: requirements counts are claims (process-friction)
 Add a feedback memory: before asking the plan's approval, check each count and each "already in the map/command" sentence of `requirements.md` against the diff or the map with a command; the spec reviewer reads them as claims.
 - before: (no rule)
 - after: a feedback memory `requirements-counts-are-claims`.
 - recommendation: accept; it cost one review round here.
-- Answer: approved (the coordinator answered, delegated in `openspec/standing-answers.md`)
-- Applied: yes, applied by the coordinator
+- Answer: approved
+  (Answer delegated to the coordinator in openspec/standing-answers.md: "the coordinator answers every retro proposal of a coordinated change"; applied by the coordinator)
+- Applied: yes
 
-### Memory: the nested-run-root notice (doc-gap)
+### user memory: the nested-run-root notice (doc-gap)
 Extend the memory on the suite socket path: with `env TMPDIR=/var/tmp/d` the run still prints a `nested run root:` notice because the real path is 18 bytes; it is not a failure, the run's exit and `suite:` line decide.
 - before: the memory says a gate TMPDIR's real path is 11 bytes or fewer, with `/var/tmp/d` as the example.
 - after: the same memory also says the notice still prints and is harmless for a run that ends exit 0.
 - recommendation: accept.
-- Answer: approved (the coordinator answered, delegated in `openspec/standing-answers.md`)
-- Applied: yes, applied by the coordinator
+- Answer: approved
+  (Answer delegated to the coordinator in openspec/standing-answers.md: "the coordinator answers every retro proposal of a coordinated change"; applied by the coordinator)
+- Applied: yes
