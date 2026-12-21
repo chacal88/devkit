@@ -609,6 +609,16 @@ test('field-fixes 4 delivered: isArchiveHead is true for every change\'s archive
   for (const name of ['ship/foo', 'fix/archive-foo', 'feat/archive', 'archived-foo', '']) assert.equal(DC.isArchiveHead(name), false, name);
 });
 
+// Invariant: one reader of an archive head's id, in agreement with the two helpers beside it. Layer: deliver-check helpers. Suite: this file.
+test('deliver-check-train-head-sha AC-3 archiveIdOfHead reads the id of both archive heads and nothing else, and agrees with isArchiveHead and archiveHeads', () => {
+  assert.equal(typeof DC.archiveIdOfHead, 'function');
+  const ids = { 'chore/archive-foo': 'foo', 'archive-bar': 'bar', 'chore/archive-auto-merge': 'auto-merge', 'chore/archive-gamma-develop': 'gamma-develop', 'archive-archive-x': 'archive-x' };
+  for (const [name, id] of Object.entries(ids)) assert.equal(DC.archiveIdOfHead(name), id, name);
+  for (const name of ['ship/foo', 'fix/archive-foo', 'feat/archive', 'archived-foo', 'train/4', '', 'archive-', 'chore/archive-', undefined, null]) assert.equal(DC.archiveIdOfHead(name), null, String(name));
+  for (const name of ['chore/archive-foo', 'archive-bar', 'chore/archive-auto-merge', 'ship/foo', 'fix/archive-foo', 'feat/archive', 'archived-foo', '']) assert.equal(DC.archiveIdOfHead(name) !== null, DC.isArchiveHead(name), name);
+  for (const id of ['foo', 'auto-merge', 'archive-x']) assert.deepEqual(DC.archiveHeads(id).map(DC.archiveIdOfHead), [id, id], id);
+});
+
 test('field-fixes 4 delivered: isOwnPr needs a file of the change folder, no file of its own archive folder and no archive head', () => {
   assert.equal(typeof DC.isOwnPr, 'function');
   const own = (head, files) => DC.isOwnPr('foo', { headRefName: head }, files);

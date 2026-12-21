@@ -1,0 +1,28 @@
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^deliver-check-train-head-sha AC-" plugins/openspec/hooks/deliver-check-archive-summary.test.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs plugins/openspec/hooks/train-head-gate.test.mjs
+head: ab050d903c47bd2a6409105b99054d09c0f569fc
+load: 1.18
+✖ deliver-check-train-head-sha AC-3 archiveIdOfHead reads the id of both archive heads and nothing else, and agrees with isArchiveHead and archiveHeads
+✖ failing tests:
+✖ deliver-check-train-head-sha AC-3 archiveIdOfHead reads the id of both archive heads and nothing else, and agrees with isArchiveHead and archiveHeads
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✔ deliver-check-train-head-sha AC-1 a passing row recorded before a later product commit counts as missing, item 1 names why, and next hands verify carrying the step
+✔ deliver-check-train-head-sha AC-2 a passing row recorded on the head that holds the last product commit stays met, and so it stays after commits under openspec/ only
+✔ deliver-check-train-head-sha AC-2 a merge of the base that leaves the change's own lines keeps the passing row
+✔ deliver-check-train-head-sha AC-2 a passing row with no recorded commits stays met after a product commit
+✔ deliver-check-train-head-sha AC-2 a passing row whose recorded branch sha does not resolve, or is not an ancestor of the head, counts as missing
+✔ deliver-check-train-head-sha AC-1 AC-2 of several passing rows one current or one without commits meets item 1, all stale gives the last reason, and a failing row beside them is not read
+✔ deliver-check-train-head-sha AC-1 nextStep hands verify carrying the step for a row set aside as stale, in a change, a boarding and a draft state
+✔ deliver-check-train-head-sha AC-4 the flow page states that a stale passing row is set aside and that a row with no commits is read as before
+✖ deliver-check-train-head-sha AC-4 the flow page states that the train boards an archive from either archive head
+✖ failing tests:
+✖ deliver-check-train-head-sha AC-4 the flow page states that the train boards an archive from either archive head
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+✖ deliver-check-train-head-sha AC-3 an archive pull request from archive-<id> is read by its own head and boarded, as one from chore/archive-<id> is
+✔ deliver-check-train-head-sha AC-3 a change whose id starts with archive- boards from its own branch as a change, never as an archive
+✔ deliver-check-train-head-sha AC-3 an archive checked from any other branch is read on chore/archive-<id> and stops as before
+✖ failing tests:
+✖ deliver-check-train-head-sha AC-3 an archive pull request from archive-<id> is read by its own head and boarded, as one from chore/archive-<id> is
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual 'chore/archive-gamma' - expected 'archive-gamma' (state.archive.branch)
+suite: 3 files, 13 tests, 10 pass, 3 fail, 4.4s, concurrency 3
+# exit 1

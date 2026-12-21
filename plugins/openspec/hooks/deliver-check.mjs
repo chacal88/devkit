@@ -742,14 +742,15 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
   const evFile = join(dir, 'evidence.md');
   const text = existsSync(evFile) ? readFileSync(evFile, 'utf8') : null;
   let evidence = 'missing';
-  const staleWhy = text === null ? null : staleness(root, parseCommitLine(text), facts, { own: ownFiles(root, id, facts), release: releaseEditOf(root, id, facts) });
+  const rules = text === null ? null : { own: ownFiles(root, id, facts), release: releaseEditOf(root, id, facts) };
+  const staleWhy = text === null ? null : staleness(root, parseCommitLine(text), facts, rules);
   if (text !== null) evidence = staleWhy ? 'stale' : 'current';
   // For a change with a simulated train head to prove (train-head-gate D-5), asked for here or only set apart by CI (D-14), its rows never stand for a gate of the change's own head.
   const passing = text === null ? [] : tableRows(text).filter((cells) => /^pass/i.test(cells.at(-1) || '') && !((trainHead || trainHeadApart) && isTrainHeadRow(cells)));
   const withoutRow = commands.filter((c) => !passing.some((cells) => cells.some((cell) => cell.includes(`\`${c}\``))));
   const byTrain = withoutRow.filter((c) => trainParts.includes(c));
   const missingGates = withoutRow.filter((c) => !trainParts.includes(c));
-  const simulated = trainHead ? judgedTrainHead(root, id, text ?? '', trainHead, facts) : null;
+  const simulated = trainHead ? judgedTrainHead(root, id, text ?? '', trainHead, facts, rules) : null;
   const details = { unticked, missingGates, evidence, ...(trainParts.length ? { trainParts: byTrain } : {}), ...(simulated ? { trainHead: simulated } : {}) };
   if (noCommand.length) {
     return item(1, 'tasks', 'blocked', `gate task ${noCommand.join(', ')} names no command in backticks after "Gate:"`, details);
@@ -760,7 +761,7 @@ export function tasksItem(root, id, facts = gitFacts(root), { trainParts = [], t
     evidence === 'missing' ? 'evidence.md is missing' : '',
     evidence === 'stale' ? `evidence.md is stale (${staleWhy})` : '',
     ...missingGates.map((c) => `no passing row in evidence.md for \`${c}\``),
-    simulated && simulated.row !== 'pass' ? `no passing simulated train head row in evidence.md for \`${simulated.command}\`` : '',
+    simulated && simulated.row !== 'pass' ? `no passing simulated train head row in evidence.md for \`${simulated.command}\`${simulated.setAside === 'stale-head' ? ` (the passing row is stale: ${simulated.stale})` : ''}` : '',
   ].filter(Boolean);
   if (reasons.length) return item(1, 'tasks', 'open', reasons.join('; '), details);
   const inRows = commands.length - byTrain.length;
@@ -817,10 +818,14 @@ export function trainHeadRefusal(root, schema) {
 const isTrainHeadRow = (cells) => cells[0].toLowerCase().startsWith('train head');
 const RAN_ON = /\(base ([0-9a-f]{7,40}), branch ([0-9a-f]{7,40})\)/;
 
+// The last cells of the train-head rows of the Gates sections of `text` that name `command`, in file order: the one filter trainHeadRow and trainHeadPasses share.
+const trainHeadResults = (text, command) => tableRows(gatesSection(text))
+  .filter((cells) => isTrainHeadRow(cells) && cells.some((cell) => cell.includes(`\`${command}\``))).map((cells) => cells.at(-1));
+
 // What the train-head rows of the Gates sections of an evidence text say about `command`: { row: 'pass' } when any passes; else the last failing one,
 // { row: 'red' | 'conflict', paths, ranOn }, `ranOn` the commits its last cell records or null; else { row: 'missing', paths: [] }.
 export function trainHeadRow(text, command) {
-  const results = tableRows(gatesSection(text)).filter((cells) => isTrainHeadRow(cells) && cells.some((cell) => cell.includes(`\`${command}\``))).map((cells) => cells.at(-1));
+  const results = trainHeadResults(text, command);
   if (results.some((result) => /^pass/i.test(result))) return { row: 'pass' };
   const failing = results.findLast((result) => /^(fail|conflict)/i.test(result));
   if (failing === undefined) return { row: 'missing', paths: [] };
@@ -828,6 +833,15 @@ export function trainHeadRow(text, command) {
   const paths = row === 'conflict' ? [...failing.matchAll(/`([^`]+)`/g)].map((m) => m[1]).filter((p) => p !== command) : [];
   const ran = RAN_ON.exec(failing);
   return { row, paths, ranOn: ran ? { baseSha: ran[1], branchHead: ran[2] } : null };
+}
+
+// The passing train-head rows of `text` for `command`, in file order: each `{ baseSha, branchHead }` its last cell records, or null when it records none.
+// [] with no passing row (deliver-check-train-head-sha H-1; judgedTrainHead reads it).
+export function trainHeadPasses(text, command) {
+  return trainHeadResults(text, command).filter((result) => /^pass/i.test(result)).map((result) => {
+    const ran = RAN_ON.exec(result);
+    return ran ? { baseSha: ran[1], branchHead: ran[2] } : null;
+  });
 }
 
 // Whether every sha resolves to a commit.
@@ -856,8 +870,15 @@ function openspecOnlySince(root, ranOn, head, id) {
   return paths.length > 0 && paths.every((path) => path.startsWith('openspec/'));
 }
 
-// Item 1's view of the simulated train head: the row of `text` for the command of `trainHead`, a failing one the branch has outgrown set aside as missing.
-function judgedTrainHead(root, id, text, { command, base, adrs }, facts) {
+// Item 1's view of the simulated train head: the row of `text` for the command of `trainHead`, a failing one the branch has outgrown set aside as missing,
+// and so a passing one whose every recorded branch sha is stale by the rule that judges the evidence's own commit (`rules`: the `{ own, release }` of `staleness`),
+// a row that records none never (deliver-check-train-head-sha H-2).
+function judgedTrainHead(root, id, text, { command, base, adrs }, facts, rules) {
+  const passes = trainHeadPasses(text, command);
+  if (passes.length && passes.every((entry) => entry !== null)) {
+    const reasons = passes.map((entry) => staleness(root, { sha: entry.branchHead, uncommitted: false }, facts, rules));
+    if (reasons.every((reason) => reason !== null)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'stale-head', stale: reasons.at(-1) };
+  }
   const { row, paths = [], ranOn } = trainHeadRow(text, command);
   if (mergedSince(root, ranOn, facts.head)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'merged-base' };
   if (openspecOnlySince(root, ranOn, facts.head, id)) return { command, row: 'missing', paths: [], base, adrs, setAside: 'openspec-only' };
@@ -1055,6 +1076,10 @@ export const archiveHeads = (id) => [`chore/archive-${id}`, `archive-${id}`];
 
 // Every change's archive head, not only one id's (`chore/archive-<name>` or `archive-<name>`).
 export const isArchiveHead = (name) => /^(chore\/)?archive-/.test(String(name ?? ''));
+
+// The `<id>` of an archive head (`chore/archive-<id>` or `archive-<id>`), taken whole, or null for an empty id and for every other
+// name. Read by train-loop.mjs#boardedSet and by the test of archiveIdOfHead.
+export const archiveIdOfHead = (name) => /^(?:chore\/)?archive-(.+)$/.exec(String(name ?? ''))?.[1] ?? null;
 
 // An archive head other than change `id`'s own branch (coordinator-loop-fixes D-20).
 export const foreignArchiveHead = (id, name) => String(name ?? '') !== id && isArchiveHead(name);
@@ -2113,7 +2138,7 @@ function archivePrList(gh, branch) {
   return { list };
 }
 
-// The archive PR of the head branch (`chore/archive-<id>`, or the test branch's own): the OPEN one, else the newest MERGED,
+// The archive PR of the head branch (`chore/archive-<id>` or `archive-<id>`, or the test branch's own): the OPEN one, else the newest MERGED,
 // else the newest CLOSED.
 function archivePrFacts(gh, root, id, base, facts, branch = `chore/archive-${id}`) {
   const read = archivePrList(gh, branch);
@@ -2268,7 +2293,8 @@ function archiveReleaseFacts(gh, { file, branch, base }) {
 }
 
 function archiveBaseFacts(gh, root, id, { located, repo, facts, changePr, branch, env, releaseFile = null }) {
-  const archiveBranch = `chore/archive-${id}`;
+  // The checkout's own head when it is one of the two archive heads of `id`, else `chore/archive-<id>`.
+  const archiveBranch = archiveHeads(id).includes(branch) ? branch : `chore/archive-${id}`;
   const stop = (archiveStep, reason) => ({ stop: { archiveStep, reason } });
   const base = repo?.settings?.default_branch;
   const common = {
@@ -2297,7 +2323,7 @@ function archiveBaseFacts(gh, root, id, { located, repo, facts, changePr, branch
   }
   const onDefault = on.state;
 
-  const prs = archivePrFacts(gh, root, id, base, facts);
+  const prs = archivePrFacts(gh, root, id, base, facts, archiveBranch);
   if (prs.error) return { ...here, onDefault, ...stop('archive-pr', `cannot read the archive PR: ${prs.error}`) };
   return { ...here, onDefault, pr: prs.pr, changed: located.archived || prs.pr ? archiveChanges(root, base) : null };
 }
