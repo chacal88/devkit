@@ -1,0 +1,3 @@
+command: node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/specs-strict.test.mjs (origin/main c634d7a0 already merged; no base merge needed)
+=== plugins/openspec/hooks/specs-strict.test.mjs: pass 5.9s
+suite: 1 files, 8 tests, 8 pass, 0 fail, 5.9s, concurrency 3

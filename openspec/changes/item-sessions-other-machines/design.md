@@ -182,7 +182,7 @@ not edited; no text holds a file name, an option, `devkit-openspec` or another r
 | `roadmap-no-session-pack-missing` | `{id} has no session: the pack is not installed on {machine}.` |
 | `roadmap-no-session-pack-version` | `{id} has no session: {machine} has the pack at {installed}, not at this machine's version.` |
 | `roadmap-order-unwritten` | `{id} was not ordered: its order could not be written on {machine} ({error}); the next turn tries again.` |
-| `roadmap-machine-silent` | `{machine} did not answer as the run needs ({error}): its items get no order and no wake-up on this turn.` |
+| `roadmap-order-machine-silent` | `{machine} did not answer as the run needs ({error}): its items get no order and no wake-up on this turn.` |
 | `running.item-session-on` | `has a session on {machine}` |
 | `running.item-no-session-on` | `has no session on {machine}: type {command} again to start one` |
 
@@ -258,7 +258,7 @@ nothing changes (a local mismatch still reads `replaced`).
 Each turn of `conductCmd`, after the sweep and the train step and before the orders:
 
 1. `remoteAnswersOf` once for the hosts of the queue's remote items that have a live session and are
-   not over. A refused or silent host gives one `roadmap-machine-silent` line and no order and no wake
+   not over. A refused or silent host gives one `roadmap-order-machine-silent` line and no order and no wake
    for its items on this turn.
 2. `facts.remote`, a `Map` id → `{ host, load, free, claimedAt, wake }` (`free` = the recorded
    `places` less `taken`), or null for a silent host, goes to `orderReady` and `wakeDue` (D-10).
@@ -450,13 +450,13 @@ session on `H`), board (`/devkit status`'s row), typed again (`run --recorded`, 
 | R-B | claim names a machine not listed | `machine-unlisted` line | n/a: no start | n/a | n/a | n/a | n/a | the local row as before | same line again |
 | R-C | claim names no machine | `machine-unnamed` line | n/a | n/a | n/a | n/a | n/a | as before | n/a |
 | R-D | `H` listed with a connection name the app does not know (host refusal) | start printed | refused with the host's words | n/a | n/a | n/a | n/a | "has no session on `H`" with the command | started again |
-| R-E | `H` listed, unreachable (network off): first an item with no session, then, after R-A's session exists, the run typed again with `--live` naming it | first: `machine-silent`; typed again: the kept item is not in `noSession` and no `machine-silent` line names it | n/a | n/a | `roadmap-machine-silent` on a later turn | none | none | as before | the R-A session kept, no new start on `H` |
+| R-E | `H` listed, unreachable (network off): first an item with no session, then, after R-A's session exists, the run typed again with `--live` naming it | first: `machine-silent`; typed again: the kept item is not in `noSession` and no `machine-silent` line names it | n/a | n/a | `roadmap-order-machine-silent` on a later turn | none | none | as before | the R-A session kept, no new start on `H` |
 | R-F | `H` listed, pack at another version (its project-scoped installation pointed at a released tag, restored after) | `pack-version` with that version | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | R-G | `H` listed, the order write refused (a run of the same roadmap typed on `H`, stopped after) | start as R-A | as R-A | waits | `roadmap-order-unwritten` naming the run file there, no message | none | n/a | "has a session on `H`" | n/a |
 | R-H | `H` listed, pack missing (the scratch folder's installation removed, restored after) | `pack-missing` | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | R-I | the remote session closed in the app after its order, then the run typed again (M2) | as R-A, then a new start on `H` | the new session recorded | the new session's first turn waits, then claims on its order, the old claim there deleted by `item-order`; the old session's turn (waits, claims nothing) is proven by T-39 only, since that session is closed and runs no turn | a send to the closed session errs and `lost` marks it; after the new start, the new order is written on `H` with the new marker and reaches the new session | none before the claim | the waiting rename names `H` | "has no session on `H`", then "has a session on `H`" | a new start on `H` |
 | R-J | rule 1 of D-1, both outcomes: an item with a `placed` record naming `H` and a folder here; then the same record with the folder removed | first: a local start, no `target`, `host` or `cwd`; second: a start on `H` | each recorded | second only: waits, then claims | second only, as R-A | n/a | n/a | the row of each | n/a |
-| R-K | rules r1 and r2 of D-10, both outcomes, with the owner's "start anyway": `H` loaded, then `H` silent | as R-A | as R-A | loaded: the claim after the order; silent: waits | loaded: the order is given (start anyway wins over `H`'s load); silent: no order and one `roadmap-machine-silent` line (silence wins over start anyway) | none | n/a | "has a session on `H`" | n/a |
+| R-K | rules r1 and r2 of D-10, both outcomes, with the owner's "start anyway": `H` loaded, then `H` silent | as R-A | as R-A | loaded: the claim after the order; silent: waits | loaded: the order is given (start anyway wins over `H`'s load); silent: no order and one `roadmap-order-machine-silent` line (silence wins over start anyway) | none | n/a | "has a session on `H`" | n/a |
 
 A cell that cannot be proven on the day (a host that refuses `set_session_title` to a session on an SSH
 connection, say) is recorded as not proven, with a roadmap line in `openspec/roadmaps/` named for it

@@ -1,48 +1,51 @@
-<!-- devkit-stage readiness result=passed attempt=3 commit=b4b19916207230db10d021f827ee81f6c73443b0 -->
-# Readiness review: item-sessions-other-machines (round 3)
+<!-- devkit-stage readiness result=passed attempt=4 commit=0f3f5ace0ad19288ca00fc08b3f24694c1dbca0f -->
+# Readiness review: item-sessions-other-machines (round 4, the key rename only)
 
-Base read: `origin/main` has not moved (`git log HEAD..origin/main` is empty); head `b4b19916` holds the revised plan, committed (the tree is clean but for this file). No suite was run (the caller's instruction). `openspec validate item-sessions-other-machines --type change --strict` passes. `release.md` reads and no task bumps a version, edits a CHANGELOG line or numbers an ADR. The four open questions of `proposal.md` and the escalations E-1 and E-2 are the owner's by design and are not findings.
+Scope of this round: the caller's revision (the new key `roadmap-machine-silent` collided with an existing key and is now `roadmap-order-machine-silent`) and what it touches. The whole review is not rerun. No suite was run. `openspec validate item-sessions-other-machines --type change --strict --no-interactive` passes. The revision is in the working tree (`design.md`, `tasks.md` modified, not yet committed); the base `HEAD` is `0f3f5ace`.
 
 ## History
 - Round 1 (attempt 1, NEEDS-REVISION): M1 phase order, M2 restart of a remote item, M3 ordering rules without a combined real-run case, M4 spec gaps, M5 `machine` against `remote`, M6 call kinds without a real-run column, M7 test-map keys. All closed in round 2.
-- Round 2 (attempt 2, NEEDS-REVISION): N1 task checks naming tests whose code arrives in a later task; N2 an ordering rule (kept session over a silent host) without a combined real-run case or scenarios. Verdict on each below.
+- Round 2 (attempt 2, NEEDS-REVISION): N1 task checks naming tests whose code arrives in a later task; N2 an ordering rule (kept session over a silent host) without a combined real-run case or scenarios.
+- Round 3 (attempt 3, APPROVED): N1 and N2 closed; the new material had no blocking defect.
+- Round 4 (this one): the rename, below.
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
 - Ready to implement: yes
 
-N1 and N2 are closed, and the new material (D-6 `refused` field, the claim deletion rule T-41, R-I wording, the `localSsh` count, the shortened proposal) has no defect that blocks.
+The collision is real and the rename closes it. Every other new key and every `why` code of D-5 is free in both language tables. One small test edit is left for the implementation (finding F-1); it blocks nothing.
 
-## 2. N1 closed: every task's named tests exist by that task
-New order of phase 1 (`tasks.md:48-55`): 1.5 run-file helpers, 1.6 probe verbs, 1.7 the loop's two verbs, 1.8 message keys, 1.9 `itemPlaceOf` and the restart drop, 1.10 `remoteAnswersOf` and the remote start, 1.11 board rows, 1.12 green run. I walked each check against what the earlier tasks build:
-- 1.6 checks T-19 and T-37. T-19 is decided by the probe's installation and version check (D-6, `design.md:196-204`) before any inner call, so it needs no loop verb. T-37 is `askMachine` only. T-18 moved to 1.7 (`tasks.md:50`), where `item-facts` exists.
-- 1.7 checks T-18, T-20 to T-22, T-40, T-41. All need only the probe (1.6) and the two verbs (1.7). T-40's unknown-verb case is the probe's rule of 1.6.
-- 1.8 checks T-36 (keys only). The keys come before every task that renders them.
-- 1.9 checks T-1 to T-5, T-8, T-14. T-8 and T-14 render `-unlisted` and `-unnamed` (1.8 done), T-8 and T-14 need no remote start; T-5 has no machines setting, so nothing reaches `remoteAnswersOf`. T-38 moved to 1.10 (`tasks.md:53`), where the remote start is built; the unchanged `sessions T-8 run again` check stays at 1.9.
-- 1.10 checks T-6, T-7, T-9 to T-13, T-15, T-38: `-pack-missing` and `-pack-version` exist since 1.8.
-- 1.11 checks T-35; T-34 is declared to pass at 1.12 (`tasks.md:48`), when `#runCmd` records `remote`.
-- Phase 2: 2.3 (T-16, T-17), 2.4 (T-32, T-33), 2.5 (T-23 to T-31, T-39) each rest on earlier tasks. Counts: 1.2 holds 27 tests, 2.1 adds 14, total 41 as the `grep -c` of 2.1 says.
-One residual, Low: T-2 (`design.md:353`) is asserted "one by one" at 1.9 only if it calls `itemPlaceOf` directly (a pure function, D-1); through `run` it would need 1.10. The implementer can read this from D-1's signature; no question changes behavior.
+## 2. The collision, verified in code
+`plugins/openspec/hooks/change-loop.mjs:325` (en) and `:671` (pt-BR) already hold `roadmap-machine-silent` ("{machine} does not answer: no new change goes there, and its changes keep their places."). Its reader is the legacy `next` path, `plugins/openspec/hooks/roadmap-loop.mjs:363`, and `plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs:625,629` pins it. Reusing the name for D-5's text would have changed that line. The plan's new text is different, so the new key had to be new.
 
-## 3. N2 closed
-R-E (`design.md:450`) now has the typed-again step after R-A's session exists: `--live` naming it, `H` unreachable, pass condition "not in `noSession`, no `machine-silent` line names it, session kept, no new start". The spec delta gains `A kept remote session with the machine silent` and `A machine silent while the owner said to start anyway`; T-15's fourth variant asserts the kept case. Both outcomes of the ordering rule are in one real-run case with the winner named.
+## 3. The rename is complete
+Search of the change folder (`design.md`, `tasks.md`, `proposal.md`, `requirements.md`, `specs/**`, `decisions.md`, `approval.md`, `proof/`) for `machine-silent`:
+- Message key `roadmap-order-machine-silent`: `design.md:185` (D-5 table), `:261` (D-9 step 1), `:453` (R-E), `:459` (R-K); `tasks.md:65` (task 2.5). Each names the new key.
+- The old key `roadmap-machine-silent` appears nowhere in the change folder.
+- The bare `machine-silent` that remains is the `noSession` reason code, a different thing: `design.md:111`, `:133` (`packVerdictOf`), `:453` (R-E "first: `machine-silent`"), `proposal.md:53`. These agree with the key table: the reason code goes with `roadmap-no-session-silent`, the conduct line with `roadmap-order-machine-silent`.
+- `requirements.md` and `specs/**` name no message key, so the rename leaves nothing to edit there. `tasks.md:51` (task 1.8) says "the keys of design.md D-5", which now includes the new one by its table.
+- `design.md` T-27 (line 378) describes the silent-host behaviour without a key name; consistent.
+- The parameters `{machine}` and `{error}` of the new text are both in `change-loop-next.test.mjs`'s `SAMPLE` (`machine: 'avel'` line 72, `error: 'timeout'` line 70), so that table needs no edit, as D-5 says.
 
-## 4. New material
-- D-6 `refused` field: the probe tells the loop's own exit-3 failure (`{ version, error, reply }`, `roadmap-loop.mjs:3223-3228`, no `refused`) from D-7's refusals (`refused`), so an unknown verb reads `pack-version` and a refusal reads `code: "refused"`. Consistent with D-7 (`design.md:224-229`) and T-40. Verified against `failure()`.
-- Claim deletion rule (D-7, T-41, spec scenario `The old session's claim there`): `run.claims` is keyed by change id with `{ session, at, heartbeat }` (`run-file.mjs:228,236`), and `itemTurnCmd` holds a session as `claimed` while another session's live claim stands (`roadmap-loop.mjs:1654-1658`), so the deletion is needed and the rule is sound; the spec's requirement text, D-7, T-41 and R-I agree.
-- R-I wording, the `localSsh` count and the shortened proposal (125 lines): the non-goals and impact keep every item the earlier version held; no scope added.
+## 4. Every other new key and reason code, checked against `change-loop.mjs`
+Exact-name search in both tables (en and pt-BR) and in `roadmap-loop.mjs`:
+- `roadmap-no-session-unlisted`, `-unnamed`, `-silent`, `-pack-missing`, `-pack-version`: none exist. Existing siblings are only `-tool`, `-refused`, `-elsewhere` (removed by the plan), `-lost` (`change-loop.mjs:343-350`, `689-696`). No collision. (`design-pack-missing` at `:502` has another prefix.)
+- `roadmap-order-unwritten` and `roadmap-order-machine-silent`: no existing key starts with `roadmap-order-`. No collision.
+- `running.item-session-on`, `running.item-no-session-on`: free; the existing `running.item-session`, `running.item-stopping`, `running.item-no-session` (`:407-409`, `753-755`) are kept as D-5 says.
+- `why` codes `machine-unlisted`, `machine-unnamed`, `machine-silent`, `pack-missing`, `pack-version`: the only `noSession` reason today is `'elsewhere'` (`roadmap-loop.mjs:1563`). Other `why` values in the file (`unreadable`, `stopped`, `base-conflict`, `write-refused` and the like) belong to other objects. The one `'silent'` string at `roadmap-loop.mjs:363` is an `emit` state of the legacy path, not a `noSession` reason. No collision.
 
-## 5. Spec, release and other checks
-Every design decision-table row has a spec scenario (the two N2 rows added). `release.md` reads. The map task (1.2) lists the ten keys. No ordering rule lacks a combined real-run case (the kept-over-silent rule is R-E; the restart rule is R-I; earlier rules as in round 2).
+## 5. The written test (T-36) is one key behind
+`plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs:480-490` (`NEW_KEYS`) omits `roadmap-order-machine-silent` and carries a comment (line 481) that still names the old key as "not here". Design T-36 (`design.md:387`) promises "the new keys in en as D-5 states", and D-5 now has nine rows, not eight. The test written before the rename does not pin the new key's text, and no other test in that file asserts it either (grep for `order-machine` finds nothing).
 
-## 6. Top failures
-1. The host refuses `target: "ssh"` or does not deliver `SendMessage` to an SSH session: real run R-A before review (3.1, 3.2).
-2. The host refuses `set_session_title` there: rename column of R-A and roadmap line `remote-item-renames-live`.
-3. A run typed on the other machine leaves `session` set: D-7 names the file and the way to clear it; R-G proves it.
+- F-1. Low, Fix during implementation. Artifact: `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs:480-490`. Why it matters: the one conduct-time silent-host line has no text assertion, and the stale comment misleads the next reader. Smallest correction: add `'roadmap-order-machine-silent': '{machine} did not answer as the run needs ({error}): its items get no order and no wake-up on this turn.'` to `NEW_KEYS` (both parameters are in `PARAMS`), replace the comment with a note that the legacy `roadmap-machine-silent` is a different key, and let T-27 assert the line by that key. Task 1.8 already says T-36 must pass, so no `tasks.md` line is needed.
+
+## 6. Other checks
+- Specs, release note and ordering rules: unchanged since round 3; the rename touches none of them. R-K (silence wins over "start anyway") is still the combined real-run case and now names the right key.
+- Top failures: none new. The rename removes the one failure it could have caused, a changed line in the legacy `next` path and a red `roadmap-loop-upfront-check.test.mjs:625`.
 
 ## 7. Mandatory fixes before implementation
 None.
 
 ## 8. Optional improvements
-- Low, Fix during implementation: say in T-2's row whether it calls `itemPlaceOf` directly.
+F-1 above.
