@@ -2559,13 +2559,13 @@ const DIRECT_ENTRIES = {
   'flow-check.mjs': ['flow-check'],
   'guard.mjs': ['git-seam', 'guard', 'guard-pr-merge', 'stage-models-spend', 'train-head-gate', 'roadmap-named', 'roadmap-named-readers'],
   'jira-task.mjs': ['jira-task'],
-  'machine-probe.mjs': ['git-seam', 'roadmap-loop-upfront-check'],
+  'machine-probe.mjs': ['git-seam', 'roadmap-loop-remote-items', 'roadmap-loop-upfront-check'],
   'merge-setup.mjs': ['merge-setup', 'roadmap-board-gh-once'],
   'project-loop.mjs': ['project-loop-documents', 'project-loop-next', 'project-loop-rounds', 'project-loop-start'],
   'release-merge.mjs': ['release-merge', 'removed-reader-prose'],
   'request-file.mjs': ['request-file'],
-  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap', 'roadmap-named', 'roadmap-named-command', 'roadmap-named-status', 'roadmap-named-status-conducted', 'roadmap-named-status-runs'],
-  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-sessions', 'roadmap-named', 'roadmap-named-readers', 'run-file'], // roadmap-run-preopens-sessions D-15
+  'roadmap-loop.mjs': ['change-state-since', 'roadmap-board', 'roadmap-board-gh-once', 'roadmap-loop', 'roadmap-loop-followups', 'roadmap-loop-remote-items', 'roadmap-loop-sessions', 'roadmap-loop-upfront-board', 'roadmap-loop-upfront-check', 'roadmap-overlaps', 'stage-models-roadmap', 'roadmap-named', 'roadmap-named-command', 'roadmap-named-status', 'roadmap-named-status-conducted', 'roadmap-named-status-runs'],
+  'run-file.mjs': ['roadmap-loop-conductor', 'roadmap-loop-remote-items', 'roadmap-loop-sessions', 'roadmap-named', 'roadmap-named-readers', 'run-file'], // roadmap-run-preopens-sessions D-15
   'standing-answers.mjs': ['standing-answers'],
   'status-line.mjs': ['status-line', 'roadmap-named'],
   'test-slots.mjs': ['test-slots'],

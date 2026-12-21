@@ -13,7 +13,7 @@ import { cleanEnvLoop as cleanEnv, cmd, doRun, jsonOf, putRun, projectWith, road
 import { ITEM, MARKER, HERE } from './roadmap-loop-fixtures.mjs';
 import { remoteProject, silentSsh, localSsh } from './roadmap-loop-upfront-fixtures.mjs';
 import { fakeGitFile, spawnNodeSync } from '../../../scripts/git-fake.mjs';
-import { useGit } from './guard.mjs';
+import { useGit, spawnGit, execGit } from './guard.mjs';
 import { openChange, render, MESSAGES, thisMachine, sessionTitleOf, TITLE_MARK, HOOKS_DIR } from './change-loop.mjs';
 import { emptyRun, readRun, runFilePath } from './run-file.mjs';
 import * as RUN_FILE from './run-file.mjs';
@@ -153,13 +153,16 @@ test('remote-items AC-9 run: a local item beside a remote one has today\'s input
 
 // A git runner that refuses the fetch of one branch of `origin` (remoteVerdict's own `+refs/heads/<id>:...` refspec) and passes every other call to the runner in place: the claim of that branch cannot be refreshed.
 const withoutFetchOf = (fn) => {
-  const inner = globalThis[Symbol.for('devkit.git-runner')];
+  const key = Symbol.for('devkit.git-runner');
+  const before = globalThis[key];
   const refused = (args) => args.some((a) => typeof a === 'string' && a.startsWith('+refs/heads/'));
+  // The call the runner in place would have served, made through the seam with that runner put back for its length.
+  const through = (call) => { const mine = globalThis[key]; globalThis[key] = before; try { return call(); } finally { globalThis[key] = mine; } };
   const restore = useGit({
-    spawnSync: (args, options) => (refused(args) ? { status: 128, stdout: '', stderr: 'fatal: unable to access origin', error: undefined } : (inner ? inner.spawnSync(args, options) : spawnSync('git', args, options))),
+    spawnSync: (args, options) => (refused(args) ? { status: 128, stdout: '', stderr: 'fatal: unable to access origin', error: undefined } : through(() => spawnGit(args, options))),
     execFileSync: (args, options) => {
       if (refused(args)) throw Object.assign(new Error('fatal: unable to access origin'), { status: 128, stdout: '', stderr: 'fatal: unable to access origin' });
-      return inner ? inner.execFileSync(args, options) : execFileSync('git', args, options);
+      return through(() => execGit(args, options));
     },
   });
   try { return fn(); } finally { restore(); }
