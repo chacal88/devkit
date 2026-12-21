@@ -1,5 +1,5 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs --test-name-pattern="^remote-items"
-// item-sessions-other-machines (design D-1 to D-11, tests T-1 to T-41): the typed run starts the waiting session of an item that a listed machine holds, on that
+// item-sessions-other-machines (design D-1 to D-11, tests T-1 to T-41 and the three of `proof/notes-phase-2.md`: 44 tests): the typed run starts the waiting session of an item that a listed machine holds, on that
 // machine, through the app's SSH connection; the probe's two verbs (`item-facts`, `item-order`) read and write that machine's run file; the run file records the machine of a remote item.
 // No test runs `ssh`, starts a session or sends a message: the other machine is this machine, reached through the fixture `localSsh` (its pack installed by a fixture file), and the host of the
 // setting is `far`. Every fixture builds its folders in the test's temporary folder. Each test states its invariant, its layer and its suite in its comment.
@@ -735,6 +735,20 @@ test('remote-items AC-7 orderReady: r1 to r5, each with its negative', () => {
   assert.deepEqual(READY_OF(unitRun({ stopping: true }), remote({})), [], 'stopping');
 });
 
+// Invariant (AC-7): r3 counts the item's own order not taken up as a free place of its machine, because that machine's `taken` already counts it: on a machine with one place (`free` 0 in the answer) the redo of that order is still given, only for the item that owns the order, only while the order is not taken up there, and only while it is fresher than a stale claim. Layer: `orderReady`. Suite: this file.
+test('remote-items AC-7 orderReady: r3 counts the item\'s own order not taken up as free (places 1)', () => {
+  const remote = (over) => ({ remote: remoteOf({ a: farFacts('a', over) }) });
+  const pending = (minutes, claimedAt = null) => ({ orders: { a: { at: inMinutes(minutes), session: 'local_a', claimedAt } } });
+  assert.deepEqual(READY_OF(unitRun(pending(-40)), remote({ free: 0, claimedAt: null })), ['a'], 'its own order is the place the machine counts as taken: given again');
+  assert.deepEqual(READY_OF(unitRun(), remote({ free: 0 })), [], 'negative: with no order of its own, no free place there is no order');
+  assert.deepEqual(READY_OF(unitRun(pending(-180)), remote({ free: 0, claimedAt: null })), [], 'negative: an order older than a stale claim is no longer counted there, so it adds no place');
+  assert.deepEqual(READY_OF(unitRun(pending(-40)), remote({ free: 0, claimedAt: inMinutes(-35) })), [], 'negative: an order taken up there is not given again');
+  assert.deepEqual(READY_OF(unitRun(pending(-10)), remote({ free: 0, claimedAt: null })), [], 'negative: under 30 minutes it is not given again');
+  // The place is the owner's only: a second id on the same machine gets none of it.
+  const two = unitRun({ queue: ['a', 'b'], places: 2, items: { a: ITEM(), b: ITEM({ session: 'local_b' }) }, ...pending(-40) });
+  assert.deepEqual(READY_OF(two, { remote: remoteOf({ a: farFacts('a', { free: 0 }), b: farFacts('b', { free: 0 }) }) }), ['a'], 'another id does not take the owner\'s place');
+});
+
 // Invariant (AC-3): the three rules of D-10 for the wake of a remote id, each with its negative: w1 a silent machine wakes nothing, w2 the key is that machine's own and none when it has none, w3 the same key is given once and again after 30 minutes; a local id's rule is unchanged. Layer: `wakeDue`. Suite: this file.
 test('remote-items AC-3 wakeDue: w1 to w3, each with its negative, and a local id\'s rule unchanged', () => {
   const taken = { orders: { a: { at: inMinutes(-30), session: 'local_a', claimedAt: inMinutes(-20) } } };
@@ -753,6 +767,16 @@ test('remote-items AC-3 wakeDue: w1 to w3, each with its negative, and a local i
   const both = unitRun({ queue: ['a', 'b'], items: { a: ITEM(), b: ITEM({ session: 'local_b' }) }, orders: { a: taken.orders.a, b: { at: inMinutes(-30), session: 'local_b', claimedAt: inMinutes(-20) } } });
   assert.deepEqual(WOKEN_OF(both, { remote: remoteOf({ a: farFacts('a', { wake: 'ka' }) }) }), [{ id: 'a', key: 'ka' }, { id: 'b', key: `local_b|free@${inMinutes(-20)}` }], 'a local id keeps its key');
   assert.deepEqual(WOKEN_OF(unitRun(taken), {}), [{ id: 'a', key: `local_a|free@${inMinutes(-20)}` }], 'a local id alone');
+});
+
+// Invariant (AC-3): the far wake key decides the wake of a remote id even while this clone's order `claimedAt` is null (its session took the order up on that machine, so this clone never records the claim); a local id with the same order stays held by its own message. Layer: `wakeDue`. Suite: this file.
+test('remote-items AC-3 wakeDue: a remote id is woken by the far wake key while this clone\'s order claimedAt is null', () => {
+  const notTakenUpHere = { orders: { a: { at: inMinutes(-30), session: 'local_a', claimedAt: null } } };
+  const remote = (over) => ({ remote: remoteOf({ a: farFacts('a', over) }) });
+  assert.deepEqual(WOKEN_OF(unitRun(notTakenUpHere), remote({ wake: 'k1' })), [{ id: 'a', key: 'k1' }], 'the far key wakes it');
+  assert.deepEqual(WOKEN_OF(unitRun(notTakenUpHere), remote({ wake: null })), [], 'negative: no far key, no wake');
+  assert.deepEqual(WOKEN_OF(unitRun({ ...notTakenUpHere, wakes: { a: { at: inMinutes(-10), key: 'k1' } } }), remote({ wake: 'k1' })), [], 'negative: the same key under 30 minutes');
+  assert.deepEqual(WOKEN_OF(unitRun(notTakenUpHere), {}), [], 'negative: a local id with the same order is held, its own message is the turn\'s');
 });
 
 // ---------------------------------------------------------------- D-9: the order and the wake of a remote item in `conduct`
@@ -880,6 +904,37 @@ test('remote-items AC-4 conduct: a silent machine gives one line, and its items 
   const run = fileOf(t.main);
   assert.deepEqual([Object.hasOwn(run.orders, 'e1'), Object.hasOwn(run.wakes, 'e2')], [false, false]);
   assert.equal(existsSync(runFilePath(t.other)), false);
+});
+
+// Invariant (AC-4): an answer whose `load` or `taken` is not a number is a silent machine, as one that does not answer: its items get no order and no wake-up, one line names the machine with the words "the answer holds no load and places", and a local item is still ordered. Layer: `conductCmd`, `remoteFactsOf`. Suite: this file.
+test('remote-items AC-4 conduct: an answer with a non-numeric load or places is a silent machine', () => {
+  // The same machine's answer with one key set to a value that is not a number.
+  const garbled = (patch) => {
+    const inner = farSsh();
+    return (host, argv, options) => {
+      const r = inner(host, argv, options);
+      if (argv[3] !== 'item-facts' || r.status !== 0) return r;
+      return { ...r, stdout: `${JSON.stringify({ ...JSON.parse(r.stdout), ...patch })}\n` };
+    };
+  };
+  const taken = { at: ago(40 * 60_000), session: 'local_e2', claimedAt: ago(30 * 60_000) }; // taken up: a wake-up is due for a local item
+  const line = render('en', 'roadmap-order-machine-silent', { machine: FAR, error: 'the answer holds no load and places' });
+  const attempt = (patch) => {
+    const t = conductProject(['[ ] e1', '[ ] e2', '[ ] ll'], ['e1', 'e2'], { anyway: ['e1'], orders: { e2: taken } });
+    return { t, out: conducted(conductOn(t, { ssh: garbled(patch) })) };
+  };
+  for (const [name, patch] of [['load', { load: 'high' }], ['taken', { taken: 'two' }]]) {
+    const { t, out } = attempt(patch);
+    assert.deepEqual(ordersOf(out), ['ll'], `${name}: only the local item is ordered, start anyway included`);
+    assert.deepEqual(ofKind(out, 'wake'), [], `${name}: no wake-up`);
+    assert.equal(JSON.stringify(out).split(JSON.stringify(line).slice(1, -1)).length - 1, 1, `${name}: one line for the machine`);
+    const run = fileOf(t.main);
+    assert.deepEqual([Object.hasOwn(run.orders, 'e1'), Object.hasOwn(run.wakes, 'e2')], [false, false], `${name}: nothing recorded here`);
+    assert.equal(existsSync(runFilePath(t.other)), false, `${name}: nothing written there`);
+  }
+  // The negative: the same run with an answer whose numbers are numbers orders the remote item.
+  const whole = conductProject(['[ ] e1', '[ ] ll'], ['e1']);
+  assert.deepEqual(ordersOf(conducted(conductOn(whole, { ssh: garbled({}) }))), ['e1', 'll'], 'negative: a whole answer orders it');
 });
 
 // Invariant (AC-3, AC-5): the wake-up of a remote item is the key its machine gives, sent with the remote hooks and `--remote`, not given again for the same key before 30 minutes and given after them. Layer: `conductCmd`, `wakeDue`. Suite: this file.
