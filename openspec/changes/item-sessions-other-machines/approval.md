@@ -1,9 +1,9 @@
-<!-- devkit-stage approval result=passed attempt=2 commit=c7573f43326556a29df50c0ea2ea5ee6353db413 -->
+<!-- devkit-stage approval result=passed attempt=3 commit=a8240bfa74b02d76af851b3adf51af1b2e0b7e07 -->
 # Plan approval: item-sessions-other-machines
 
 - Status: APPROVED
-- Readiness: sha256:e2aad7584104
-- Plan: sha256:6faa20bf0cc6
+- Readiness: sha256:ab8218d25071
+- Plan: sha256:f21944905e81
 - Release note: sha256:765e14b6d5e5
 - Date: 2026-12-21
-- Owner's words: "`Reaprovo o plano com a troca da chave e segue`"
+- Owner's words: "`Cara, eu já falei que eu aprovo tudo, cara. Vai, segue aí o que tu acha que tem que fazer e faz. Não fica me pedindo essas besteiras aí. (re-approved by the coordinator as delegate, 2026-12-21)`"
