@@ -6,9 +6,7 @@
 - Change: item-sessions-other-machines
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
   decision 3), so the delivery of its change gives it the next free number on the base and rewrites
-  its citations outside `openspec/changes/`. The requirements' line "The new record is ADR 0062" is
-  read as that rule: 0062 is the next free number on `origin/main` today, given at the merge, not by
-  hand.
+  its citations outside `openspec/changes/`. No file of the change cites a number for this record.
 - Relies on: ADR 0020 (0020-a-change-can-run-on-another-machine.md), decisions 1 (the claim on
   `origin`), 2 (`machines` is the one list of machines a run may use) and 3 (a change is placed on
   the machine that answers with the fewest open changes, and held by that machine's load); ADR 0044
