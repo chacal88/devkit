@@ -494,11 +494,16 @@ export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessi
 const orderCounted = (run, id, o, at) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
 
 // The places a run's clone holds at `at`: its live claims and its pending orders (`orderCounted`). An order of a line `readError(id)` says cannot be read takes no place either.
-export function placesHeld(run, at, readError) {
+// `skip(id)`, when given, leaves an id's pending order out (the order of an item on another machine takes no place here).
+export function placesHeld(run, at, readError, skip) {
   const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
-  const pending = Object.entries(run.orders).filter(([id, o]) => orderCounted(run, id, o, at) && readError?.(id) === undefined).length;
+  const pending = Object.entries(run.orders).filter(([id, o]) => orderCounted(run, id, o, at) && readError?.(id) === undefined && skip?.(id) !== true).length;
   return { live, pending };
 }
+
+// The facts of one id of an item on another machine (item-sessions-other-machines D-10): `facts.remote` is a Map id -> `{ host, load, free, claimedAt, wake }` of the machine that holds the item,
+// or null for a machine that did not answer. Gives `undefined` for a local id (today's rules), null for a silent machine, else those facts.
+export const remoteOf = (facts, id) => (facts.remote?.has(id) ? facts.remote.get(id) : undefined);
 
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 // An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
@@ -507,25 +512,37 @@ export function placesHeld(run, at, readError) {
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (facts.trainFirst === true || run.stopping) return [];
-  const held = placesHeld(run, at, facts.readError);
+  const isRemote = (id) => remoteOf(facts, id) !== undefined;
+  const held = placesHeld(run, at, facts.readError, isRemote);
   const { live } = held;
   let { pending } = held;
+  const pickedOn = new Map(); // the remote orders already picked in this call, by machine (r3)
   const out = [];
   for (const id of queueIds(run)) {
     if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    const far = remoteOf(facts, id);
+    if (far === null) continue; // r1: the machine did not answer
     const hold = run.holds[id];
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
     const session = sessionOfItem(run, id);
     if (session === null) continue;
     const order = Object.hasOwn(run.orders, id) ? run.orders[id] : null;
-    if (order && !(order.claimedAt === null && order.session === session && pastRedo(order.at, at))) continue;
+    const claimedAt = far === undefined ? order?.claimedAt : far.claimedAt; // r5: the redo reads the claim where the session is
+    if (order && !(claimedAt === null && order.session === session && pastRedo(order.at, at))) continue;
     if (facts.waiting?.has(id)) continue;
-    if (!(facts.load < facts.limit || run.anyway.includes(id))) continue;
-    const own = order && orderCounted(run, id, order, at) ? 1 : 0;
-    if (live + pending - own >= run.places) continue;
+    if (!((far === undefined ? facts.load : far.load) < facts.limit || run.anyway.includes(id))) continue; // r2
+    let own = 0;
+    if (far === undefined) {
+      own = order && orderCounted(run, id, order, at) ? 1 : 0;
+      if (live + pending - own >= run.places) continue;
+    } else {
+      own = order && claimedAt === null && at - Date.parse(order.at) < claimStaleMs() ? 1 : 0; // its own pending order, counted there
+      if (far.free + own - (pickedOn.get(far.host) ?? 0) < 1) continue; // r3
+    }
     if (facts.readError?.(id) !== undefined) continue;
     out.push(id);
-    pending += 1 - own;
+    if (far === undefined) pending += 1 - own; // r4: a remote order adds none here
+    else pickedOn.set(far.host, (pickedOn.get(far.host) ?? 0) + 1);
   }
   return out;
 }
@@ -538,11 +555,13 @@ export function wakeDue(run, facts, now = Date.now()) {
   for (const id of queueIds(run)) {
     const order = run.orders[id];
     const session = sessionOfItem(run, id);
-    if (!order || session === null || facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
+    const far = remoteOf(facts, id);
+    if (!order || session === null || far === null || facts.archived.has(id) || liveClaim(run.claims[id], at)) continue; // w1: the machine did not answer
     const hold = run.holds[id];
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
-    if (order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
-    const key = hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`;
+    if (far === undefined && order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
+    const key = far !== undefined ? far.wake : hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`; // w2: a remote id's key is its machine's own
+    if (key === null) continue;
     const wake = run.wakes[id];
     if (!(key !== wake?.key || pastRedo(wake?.at, at))) continue;
     if (facts.readError?.(id) !== undefined) continue;
