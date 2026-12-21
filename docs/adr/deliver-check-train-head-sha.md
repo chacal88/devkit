@@ -1,6 +1,7 @@
 # ADR [deliver-check-train-head-sha]: A passing train head row goes stale when the branch commit it records does
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-21, in their own words: `aceito o ADR`
 - Date: 2026-12-21
 - Change: deliver-check-train-head-sha
 - Number: none on the branch; the delivery train numbers it at the join (ADR 0034, 0034-release-at-merge.md, decision 3)
