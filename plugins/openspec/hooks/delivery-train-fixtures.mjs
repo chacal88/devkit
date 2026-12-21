@@ -189,20 +189,20 @@ export const gitOf = (p, ...args) => git(p.t.main, ...args);
 export const showOn = (p, rev, path) => git(p.t.main, 'show', `${rev}:${path}`);
 
 // The archive of change `id`: the change merged by the simulated GitHub, its folder moved and the roadmap ticked on
-// chore/archive-<id>, pushed, with an open pull request and green checks. Its head commit is made at `at`; `files` are
+// `branch` (chore/archive-<id> unless the option names archive-<id>), pushed, with an open pull request and green checks. Its head commit is made at `at`; `files` are
 // written on the archive branch with the move and the tick (a canonical spec the archive syncs, for one), and `changeFiles` are
 // files of the change's own folder (the spec delta that makes that canonical spec the archive's own).
-export function addArchive(p, id, { at = null, retro = RETRO, files = {}, changeFiles = {} } = {}) {
+export function addArchive(p, id, { at = null, retro = RETRO, files = {}, changeFiles = {}, branch = `chore/archive-${id}` } = {}) {
   const own = addChange(p, id, { files: { [`openspec/changes/${id}/retro.md`]: retro, ...changeFiles } });
   p.sim.merge(own.number);
   git(p.t.main, 'fetch', '-q', 'origin');
-  const wt = p.t.addWt(`archive-${id}`, { branch: `chore/archive-${id}`, from: 'origin/main' });
+  const wt = p.t.addWt(`archive-${id}`, { branch, from: 'origin/main' });
   mkdirSync(join(wt, 'openspec', 'changes', 'archive'), { recursive: true });
   git(wt, 'mv', `openspec/changes/${id}`, `openspec/changes/archive/2026-11-23-${id}`);
   put(wt, { 'openspec/roadmap.md': readFileSync(join(wt, 'openspec', 'roadmap.md'), 'utf8').replace(`- [ ] ${id}`, `- [x] ${id}`), ...files });
   commitAt(wt, `archive ${id}`, at);
-  git(wt, 'push', '-q', 'origin', `chore/archive-${id}`);
-  const number = p.sim.create({ base: 'main', head: `chore/archive-${id}`, body: `Archive ${id}.\n` });
+  git(wt, 'push', '-q', 'origin', branch);
+  const number = p.sim.create({ base: 'main', head: branch, body: `Archive ${id}.\n` });
   p.sim.setChecks(number, GREEN);
   p.archives[id] = { wt, number };
   return p.archives[id];

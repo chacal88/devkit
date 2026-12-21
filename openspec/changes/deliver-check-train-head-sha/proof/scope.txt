@@ -1,0 +1,26 @@
+$ git diff --name-only origin/main
+docs/openspec-flow.md
+openspec/changes/deliver-check-train-head-sha/.openspec.yaml
+openspec/changes/deliver-check-train-head-sha/requirements.md
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/delivery-train-archives.test.mjs
+plugins/openspec/hooks/delivery-train-fixtures.mjs
+plugins/openspec/hooks/train-head-gate.test.mjs
+plugins/openspec/hooks/train-loop.mjs
+
+$ git status --short
+ M docs/openspec-flow.md
+ M openspec/changes/deliver-check-train-head-sha/requirements.md
+ M plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+ M plugins/openspec/hooks/deliver-check.mjs
+ M plugins/openspec/hooks/delivery-train-archives.test.mjs
+ M plugins/openspec/hooks/delivery-train-fixtures.mjs
+ M plugins/openspec/hooks/train-head-gate.test.mjs
+ M plugins/openspec/hooks/train-loop.mjs
+?? openspec/changes/deliver-check-train-head-sha/approval.md
+?? openspec/changes/deliver-check-train-head-sha/proof/
+?? openspec/changes/deliver-check-train-head-sha/proposal.md
+?? openspec/changes/deliver-check-train-head-sha/release.md
+?? openspec/changes/deliver-check-train-head-sha/specs/
+?? openspec/changes/deliver-check-train-head-sha/tasks.md

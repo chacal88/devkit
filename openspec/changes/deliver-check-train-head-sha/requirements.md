@@ -1,4 +1,4 @@
-<!-- devkit-stage requirements result=pending attempt=1 commit=none -->
+<!-- devkit-stage requirements result=passed attempt=1 commit=none -->
 # Requirements
 
 ## Request
@@ -13,14 +13,20 @@
 
 ## Assumptions
 
-<!-- Each confirmed by the owner. Literal paths, fields, names. -->
-- 
+- The head a passing `train head` row names is the `branch` sha of its last cell, `(base <baseSha>, branch <branchHead>)`, which `proof/train-head.txt` carries as its `branchHead:` line (the row is copied from it by the verifier). Stated by the coordinator's brief; the owner was not asked this point by itself.
+- A row is stale when the last commit of the branch head that changed a file outside `openspec/` is not an ancestor of that sha, or the sha does not resolve. A stale passing row counts as missing, so the loop's `verify` step runs the train head again.
+- A passing row that records no `(base ..., branch ...)` shas (older rows, `pass: ok`) is accepted as before: it names no head to compare.
+- The archive PR branch the archive step creates is `chore/archive-<id>`; `archive-<id>` stays accepted. The train takes the id of an archive head from one helper owned by `deliver-check.mjs`, next to `archiveHeads` and `isArchiveHead`.
 
 ## Acceptance criteria
 
-<!-- Stable ids, observable and testable. -->
-- AC-1: 
+- AC-1 `stale-pass-row-refused`: with the train head needed, a `pass` row whose recorded branch sha is older than the last commit that changed a file outside `openspec/` makes item 1 open (no passing simulated train head row) and `next` hands `verify`.
+- AC-2 `fresh-pass-row-accepted`: a `pass` row whose recorded branch sha holds the last such commit, or a branch that changed only under `openspec/` since it, stays met; a `pass` row with no recorded shas stays met; an unresolvable sha is refused.
+- AC-3 `train-sees-archive-dash-heads`: `boardedSet` boards an archive PR opened from `archive-<id>` as it does one from `chore/archive-<id>`, through one shared helper; `chore/archive-<id>` still works.
+- AC-4 `docs-say-it`: `docs/openspec-flow.md` states both rules.
 
 ## Out of scope
 
-- 
+- Reading `proof/train-head.txt` itself in the check (the row carries its sha).
+- Failing rows (`mergedSince`, `openspecOnlySince` keep their rules).
+- Any other archive-head reader (status line, guard, change-loop).

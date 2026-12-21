@@ -23,7 +23,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { spawnGit } from './guard.mjs';
 import { joinHead, joinPaths, dropHead, JoinError } from './train-head.mjs';
-import { collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, fenceBlocks, TRAIN_BRANCH } from './deliver-check.mjs';
+import { archiveIdOfHead, collectState, nextStep, parseTrainRecord, staleness, checksItem, makeGh, readContents, branchNamesChange, listWorktrees, fencedLines, fenceBlocks, TRAIN_BRANCH } from './deliver-check.mjs';
 import { mergeSetup, ghError, withoutSetupPointer } from './merge-setup.mjs';
 import { readDevkitSettings, projectGate, render, normalizeLang, cleanOf, mainRoot, defaultBase, exitCodeOf } from './change-loop.mjs';
 
@@ -628,9 +628,11 @@ export function boardedSet(start, opts = {}) {
   try {
     for (const pr of [...list].sort((a, b) => a.number - b.number)) {
       if (TRAIN_BRANCH.test(pr.headRefName)) continue;
-      const archive = /^chore\/archive-(.+)$/.exec(pr.headRefName);
+      // An archive head names its change, unless that head is itself an active change's id at its head: that change's pull request.
+      const archiveId = archiveIdOfHead(pr.headRefName);
+      const archive = archiveId !== null && !activeAt(root, env, pr.headRefOid).includes(pr.headRefName);
       let kind = 'archive';
-      let id = archive?.[1];
+      let id = archive ? archiveId : undefined;
       if (!archive) {
         const found = changeOfHead(root, env, pr);
         if (!found) continue;
