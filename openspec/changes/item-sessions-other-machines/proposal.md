@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=2 commit=da931a55e8ceddc8e6d434ac4d160946d98f9c8d -->
+<!-- devkit-stage proposal result=passed attempt=3 commit=594d115f8a330618977042c1434905e4879ee6f8 -->
 # Proposal
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
@@ -49,41 +49,25 @@ coordinator on the owner's delegation. Questions 1 and 2 above are kept for the 
 
 ## What Changes
 
-- `roadmap-loop.mjs run` classifies each queued item's place once (here, a listed machine, or none
-  with a named reason). An item on a listed machine gets a `start-session` action with `target` `ssh`,
-  `host` and `cwd` (the machine's folder), a prompt naming the hooks folder that machine's probe
-  reports, and a waiting title naming that machine. A local item's action is unchanged.
-- An item claimed by an unlisted machine, or whose claim names none, stays in `noSession`, now with the
-  reason `machine-unlisted` or `machine-unnamed` and a line naming it; the reason `elsewhere` and its
-  message `roadmap-no-session-elsewhere` go. A machine that does not answer, a pack missing there and a
-  pack at another version are reasons of their own (`machine-silent`, `pack-missing`, `pack-version`).
-- The run file's item records the machine of a remote item (`items.<id>.remote`: its host, folder and
-  places). A remote item started again after its session closed gets a new order on its machine.
-- `conduct` orders and wakes a remote item by its own machine's load and places and the wake that
-  machine's own run file says is due, read once per turn through the machine probe. Before an order's
-  message is printed, the order and the marker are written into that machine's run file through the
-  probe; a write that fails prints no order and names the reason.
-- The machine probe gains a read-only verb and the one write (the order), each refusing a pack that is
-  missing or at another version; a remote session's turn waits until its order is there (design.md
-  D-6 to D-8).
-- The board says that an item of a conducted run has a session, or none, on its machine.
-- `docs/openspec-flow.md` ("Other machines"), the devkit skill's roadmap part and the plugin README
-  say a remote item gets its session on its machine, never one over the run's own SSH command.
+- `run` classifies each queued item's place once: here, a listed machine, or none with a named reason
+  (`machine-unlisted`, `machine-unnamed`, `machine-silent`, `pack-missing`, `pack-version`, replacing
+  `elsewhere`). An item on a listed machine gets a `start-session` action with `target` `ssh`, `host`
+  and `cwd`, that machine's hooks folder in its prompt and its name in the title; the run file records
+  it under `items.<id>.remote`. A local item's action is unchanged.
+- `conduct` orders and wakes a remote item by that machine's places, load and run file, read once per
+  turn through the machine probe; the order and marker are written there before the message, and a
+  failed write prints no order. A remote item started again gets a new order there.
+- The probe gains one read verb and one write verb; the board names a remote item's machine; the flow
+  doc, the devkit skill and the plugin README say so. Detail: [design.md](design.md) D-1 to D-12.
 - Every remote path is a no-op when the `machines` setting is unset: no SSH call, no new field.
 
 ## Non-goals
 
-- The run's own `ssh <host> claude -p ...`, and any scheduled task on a machine (still refused).
-- Placing a new item on another machine at `run` time. The typed run places no item today
-  (`docs/openspec-flow.md`: "The list places no change"; only `next`'s `decide` writes `placed`); a
-  remote item is one the run file records there or whose claim names a listed machine. Escalated in
-  [design.md](design.md), "Escalations".
-- What the run's session does on its own turns for a remote item beyond order and wake: its owner
-  gates, its delegated gates and its train. Escalated in [design.md](design.md), "Escalations".
-- The live proof of the failure paths of a local items run (roadmap line `items-run-live-proof`).
-- Any change to `checkout`, to the places count or to the load rule.
-- The `machines` setting's description in `plugin.json` (it stays true: the list still places no
-  change).
+- The run's own `ssh <host> claude -p ...` and any scheduled task on a machine (still refused).
+- Placing a new item on another machine at `run` time, and a remote item's owner gates, delegated
+  gates and train (questions 3 and 4; [design.md](design.md), "Escalations").
+- The live proof of a local items run's failure paths (roadmap line `items-run-live-proof`), any change
+  to `checkout`, the places count or the load rule, and the `machines` description in `plugin.json`.
 
 ## Acceptance criteria
 
@@ -113,12 +97,11 @@ None.
 
 ## Impact
 
-- `plugins/openspec` (devkit-openspec): `hooks/roadmap-loop.mjs`, `hooks/run-file.mjs`,
-  `hooks/machine-probe.mjs`, `hooks/change-loop.mjs` (message keys), `skills/devkit/SKILL.md`,
-  `README.md`, tests (`roadmap-loop-sessions.test.mjs`, `roadmap-loop-upfront-check.test.mjs`, the
-  fixtures module `roadmap-loop-upfront-fixtures.mjs`, the new `roadmap-loop-remote-items.test.mjs`).
-- Repository: `scripts/test-map.json` (the new test file), `docs/openspec-flow.md`, the ADR.
-- No other pack, no CI file, no manifest is edited; `release.md` carries the release.
+- `plugins/openspec` (devkit-openspec): `roadmap-loop.mjs`, `run-file.mjs`, `machine-probe.mjs`,
+  `change-loop.mjs` (message keys), the devkit skill, the README and their tests (design.md, file
+  structure).
+- Repository: `scripts/test-map.json`, `docs/openspec-flow.md`, the ADR. No other pack, CI file or
+  manifest; `release.md` carries the release.
 
 ## Exit criteria
 

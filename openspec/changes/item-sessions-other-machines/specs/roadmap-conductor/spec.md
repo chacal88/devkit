@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=2 commit=da931a55e8ceddc8e6d434ac4d160946d98f9c8d -->
+<!-- devkit-stage specs result=passed attempt=3 commit=594d115f8a330618977042c1434905e4879ee6f8 -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -271,6 +271,10 @@ be woken when its machine's run file shows a wake due, once per state and again 
 - **WHEN** `e` was ordered and `far`'s run file shows its hold ready to go on
 - **THEN** one wake-up is printed for `e`'s session, and the same state gives none again before 30 minutes
 
+#### Scenario: A machine silent while the owner said to start anyway
+- **WHEN** the owner said to start anyway and `far` does not answer on a turn of the run's session
+- **THEN** `e` gets no order on that turn and one line names `far`
+
 ### Requirement: A recorded remote session is kept by the host's answer
 A typed run SHALL count a recorded session of a remote item as open by the host's answer about it, as
 for a local one, and as open when the run is told the host cannot say; it SHALL start a new session for
@@ -283,6 +287,10 @@ that item only when the answer counts it closed.
 #### Scenario: The host cannot say
 - **WHEN** the run is typed again with `--live-unknown`
 - **THEN** `e`'s recorded session is kept and the run says the sessions were kept
+
+#### Scenario: A kept remote session with the machine silent
+- **WHEN** the run is typed again with `--live` naming `e`'s recorded session while `far` does not answer
+- **THEN** `e`'s session is kept, `e` is not among the items with no session, and no line says `far` is silent for `e`
 
 #### Scenario: A closed remote session
 - **WHEN** the run is typed again with no live flag naming `e`'s session
@@ -304,12 +312,17 @@ and which command starts one. A local item's rows SHALL stay as they are.
 ### Requirement: A remote item started again gets a new order on its machine
 When a typed run starts a new session for a remote item whose earlier session is closed or lost, it
 SHALL drop that item's order and wake-up records in this clone's run file, so that the next turn of the
-run's session orders the new session and writes its new marker on that machine. On that machine an
-item's turn SHALL never claim with a marker the file does not record.
+run's session orders the new session and writes its new marker on that machine. Writing a new marker
+there SHALL drop the item's old claim there. On that machine an item's turn SHALL never claim with a
+marker the file does not record.
 
 #### Scenario: A closed remote session replaced
 - **WHEN** `e` was ordered on `far`, its session closed, and the owner types the run again with no live flag naming it
 - **THEN** this clone's run file records `e`'s new session and marker with no order, the next `conduct` writes the new marker and order on `far` and prints one order to the new session, and that session's next turn claims `e`
+
+#### Scenario: The old session's claim there
+- **WHEN** `far`'s run file holds a claim of `e` by its old session and the new marker is written there
+- **THEN** that claim is dropped, so the new session's turn is not held as claimed by it
 
 #### Scenario: The old session wakes on the other machine
 - **WHEN** the old session of `e` runs its turn on `far` after the new marker was written there

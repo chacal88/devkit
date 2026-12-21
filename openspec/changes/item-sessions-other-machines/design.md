@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=2 commit=da931a55e8ceddc8e6d434ac4d160946d98f9c8d -->
+<!-- devkit-stage design result=passed attempt=3 commit=594d115f8a330618977042c1434905e4879ee6f8 -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -204,7 +204,11 @@ and `waiting-` key filters do not take them.
   `STATE_TIMEOUT_MS` (15 s), under `askMachine`'s 20 s. An inner call that exits 3 with the loop's
   usage error (an installed build of the same version without these verbs, as during the real run
   before the merge bumps the version) prints `code: "pack-version"` with `installed`, never a silent
-  machine. Any other inner failure prints its first error line. The probe stays Node built-ins only.
+  machine. The probe tells the two exit-3 answers apart by one field: a refusal of D-7's verbs carries
+  `refused` (`invalid-argument` or `run-typed-there`), which the probe passes on as `code: "refused"`
+  with its `error`; an exit-3 object of version 1 with no `refused` is the loop's own failure (an
+  unknown verb or option gives `{ version, error, reply }` from `roadmap-loop.mjs#failure`) and reads
+  `pack-version`. Any other inner failure prints its first error line. The probe stays Node built-ins only.
 - `askMachine` also returns the answer's `code` and `installed` when the probe gives them (additive:
   `state` and `checkout` callers read only `ok`, `data` and `error`). `ASK_TIMEOUT_MS` gains
   `item-facts` and `item-order`, 20 s each, as `state`.
@@ -217,16 +221,20 @@ and `waiting-` key filters do not take them.
   not yet taken up (the count `orderReady` uses); `ran` true when the file records a run typed there
   that has not ended (`session` not null and `ended` null); per id the recorded marker (null when
   none), the order's `claimedAt`, and the key `wakeDue` gives for it there (null when none).
-- Both verbs refuse with exit 3 and `{ version: 1, error }`, writing nothing, an id that is no change
+- Both verbs refuse with exit 3 and `{ version: 1, error, refused: "invalid-argument" }`, writing nothing, an id that is no change
   id, a roadmap name that is neither `default` nor a roadmap name, a marker that is not 16 hexadecimal
   digits, an empty session, and `places` outside 1 to 99: what `readSessions` would drop is never
   written.
 - `item-order --roadmap <r> --change <id> --marker <m> --session <s> --places <n>` refuses with exit 3
-  and `{ version: 1, error }` when `ran` holds (R-4); the error names that roadmap's run file there and
+  and `{ version: 1, error, refused: "run-typed-there" }` when `ran` holds (R-4); the error names that roadmap's run file there and
   says that `/devkit roadmap stop` typed on that machine, or deleting the file, clears it. Else, under that file's lock, it adds `<id>` to
   `queue`, writes `items[id] = { session: s, marker: m, at, refused: null, lost: null }` and
   `orders[id] = { at, session: s, claimedAt: null }`, keeps an order already recorded with the same
-  marker and session (so a repeat never clears its `claimedAt`), sets `places` to `<n>` when the file
+  marker and session (so a repeat never clears its `claimedAt`), and, when it writes a marker over
+another one, deletes that id's entry in `claims` there (the old session's claim: the typed run gives a
+new session only when the host counted the old one closed or lost, D-1, so that claim has no live
+session behind it, and keeping it would hold the new session as `claimed` for the two hours a claim
+takes to go stale), sets `places` to `<n>` when the file
   records no run session, and prints `{ version: 1, ordered: id }`. It writes no other field and no
   other item. A decision, a request answer or an owner's answer is never an argument of either verb.
 
@@ -333,7 +341,7 @@ New file: `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` (every tes
 `remote-items`; the host of the setting is `far`; no test runs `ssh`, starts a session or sends a
 message: the probe runs through the fixture `localSsh` of
 `plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs`, which gains an optional `{ version,
-installed }` so a test can set the installation's version or leave the pack out; its ten calls in
+installed }` so a test can set the installation's version or leave the pack out; its nine calls in
 `roadmap-loop-upfront-check.test.mjs` keep today's default). Before task 1.6 builds the verbs, no
 phase 1 test needs them: the probe-backed tests T-18 to T-22 and T-37 are in phase 1 with the verbs
 (task order, review M1), and `run`'s tests T-6 to T-15 run the real probe through `localSsh` once those
@@ -380,6 +388,7 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-37 | `AC-4 askMachine: code and installed pass through, and a state answer is read as before` | negative: the `state` verb's answer | AC-4 |
 | T-38 | `AC-8 run: a remote item started again drops its order and wake here and records the new marker; a local item started again keeps its order` | remote and local, each asserted | AC-8 |
 | T-39 | `AC-3 conduct and item-turn: the restarted remote item is ordered again, the new marker and order are written there, the new session claims and the old one waits` | three steps asserted | AC-3 |
+| T-41 | `AC-8 item-order: a new marker over another deletes that id's claim there, and the same marker keeps it` | both sides asserted | AC-8 |
 | T-40 | `AC-4 item-facts and item-order: an invalid id, roadmap, marker, session or places is refused with exit 3 and nothing written; an unknown-verb answer reads pack-version` | each argument asserted | AC-4 |
 
 The tests that pin the rules this change replaces, and what happens to each:
@@ -415,8 +424,8 @@ Search done for these tables: `grep -rn` over `plugins/` and `scripts/` for `els
 | AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27; real runs R-D, R-E, R-F, R-H |
 | AC-5 | prompt / order message / wake message | T-11, T-23, T-28; real run R-A |
 | AC-6 | start title / started record / waiting rename / done rename / board rows | T-12, T-30, T-35; real run R-A (rename and board columns) |
-| AC-7 | loaded here / loaded there / no place there / start anyway / no local place taken / redo / silent host over start anyway | T-25 (four asserted), T-26, T-29, T-32 (r1 over r2 asserted); real run R-K |
-| AC-8 | `--live` / `--live-unknown` / closed / kept with the host silent / restarted | T-15 (four asserted), T-38, T-39; real runs R-A's typed-again step, R-I |
+| AC-7 | loaded here / loaded there / no place there / start anyway / no local place taken / redo / silent host over start anyway | T-25 (four asserted), T-26, T-29, T-27 and T-32 (r1 over r2 asserted); real run R-K |
+| AC-8 | `--live` / `--live-unknown` / closed / kept with the host silent / restarted / old claim deleted | T-15 (four asserted), T-38, T-39, T-41; real runs R-A's and R-E's typed-again steps, R-I |
 | AC-9 | a local item's input / no SSH unset / no SSH with no remote item | T-7, T-3 of the base kept, T-5, T-31; real run R-A's local item |
 | AC-10 | `docs/openspec-flow.md` / `SKILL.md` / `README.md` | tasks 4.1, 4.2, 4.3 (named commands) |
 
@@ -441,11 +450,11 @@ session on `H`), board (`/devkit status`'s row), typed again (`run --recorded`, 
 | R-B | claim names a machine not listed | `machine-unlisted` line | n/a: no start | n/a | n/a | n/a | n/a | the local row as before | same line again |
 | R-C | claim names no machine | `machine-unnamed` line | n/a | n/a | n/a | n/a | n/a | as before | n/a |
 | R-D | `H` listed with a connection name the app does not know (host refusal) | start printed | refused with the host's words | n/a | n/a | n/a | n/a | "has no session on `H`" with the command | started again |
-| R-E | `H` listed, unreachable (network off) | `machine-silent` | n/a | n/a | `roadmap-machine-silent` on a later turn | none | none | as before | n/a |
+| R-E | `H` listed, unreachable (network off): first an item with no session, then, after R-A's session exists, the run typed again with `--live` naming it | first: `machine-silent`; typed again: the kept item is not in `noSession` and no `machine-silent` line names it | n/a | n/a | `roadmap-machine-silent` on a later turn | none | none | as before | the R-A session kept, no new start on `H` |
 | R-F | `H` listed, pack at another version (its project-scoped installation pointed at a released tag, restored after) | `pack-version` with that version | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
 | R-G | `H` listed, the order write refused (a run of the same roadmap typed on `H`, stopped after) | start as R-A | as R-A | waits | `roadmap-order-unwritten` naming the run file there, no message | none | n/a | "has a session on `H`" | n/a |
 | R-H | `H` listed, pack missing (the scratch folder's installation removed, restored after) | `pack-missing` | n/a | n/a | n/a | n/a | n/a | n/a | n/a |
-| R-I | the remote session closed in the app after its order, then the run typed again (M2) | as R-A, then a new start on `H` | the new session recorded | the old session's turn waits and claims nothing; the new session's first turn waits, then claims on its order | a send to the closed session errs and `lost` marks it; after the new start, the new order is written on `H` with the new marker and reaches the new session | none before the claim | the waiting rename names `H` | "has no session on `H`", then "has a session on `H`" | a new start on `H` |
+| R-I | the remote session closed in the app after its order, then the run typed again (M2) | as R-A, then a new start on `H` | the new session recorded | the new session's first turn waits, then claims on its order, the old claim there deleted by `item-order`; the old session's turn (waits, claims nothing) is proven by T-39 only, since that session is closed and runs no turn | a send to the closed session errs and `lost` marks it; after the new start, the new order is written on `H` with the new marker and reaches the new session | none before the claim | the waiting rename names `H` | "has no session on `H`", then "has a session on `H`" | a new start on `H` |
 | R-J | rule 1 of D-1, both outcomes: an item with a `placed` record naming `H` and a folder here; then the same record with the folder removed | first: a local start, no `target`, `host` or `cwd`; second: a start on `H` | each recorded | second only: waits, then claims | second only, as R-A | n/a | n/a | the row of each | n/a |
 | R-K | rules r1 and r2 of D-10, both outcomes, with the owner's "start anyway": `H` loaded, then `H` silent | as R-A | as R-A | loaded: the claim after the order; silent: waits | loaded: the order is given (start anyway wins over `H`'s load); silent: no order and one `roadmap-machine-silent` line (silence wins over start anyway) | none | n/a | "has a session on `H`" | n/a |
 
@@ -460,9 +469,10 @@ case that cannot be made is recorded as not proven, with its roadmap line.
 
 ## Implementation plan
 
-Dependency order, which the task phases follow (review M1): the run file (D-4), the probe and the remote
-verbs (D-6, D-7), the classification and its restart rule (D-1), `run` (D-2, D-3), the messages (D-5)
-and the board (D-11) in phase 1; `item-turn --remote` (D-8), `orderReady` and `wakeDue` (D-10) and
+Dependency order, which the task phases follow (reviews M1 and N1): the run file (D-4), the probe
+(D-6), the remote verbs (D-7), the messages (D-5), the classification and its restart rule (D-1), `run`
+(D-2, D-3) and the board (D-11) in phase 1, each task's check naming only tests whose code exists by
+then; `item-turn --remote` (D-8), `orderReady` and `wakeDue` (D-10) and
 `conduct` (D-9) and the skill in phase 2; the docs (D-12) in phase 4.
 
 **Per surface.** devkit-openspec hooks: every decision above. The skill: D-12. Repository docs: D-12.
