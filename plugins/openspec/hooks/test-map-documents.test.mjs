@@ -2,7 +2,8 @@
 // test-map-documents: every document under docs/ that a test reads is an exact key of `files` in scripts/test-map.json listing a suite test, or an entry of EXCLUDED with its reason.
 // Invariant: no document a test reads is left without a key or a reason, so an edit of one selects the tests that read it and never no test; and no EXCLUDED entry is stale (it gained a key, is read by no test, or is read by a fast test).
 // Invariant: every suite test that reads the `ship-change` skill, directly or through an exported helper of a module under plugins/ or scripts/, is listed in that skill's key, or excluded here with its reason, and no exclusion is stale.
-// Layer: the data of scripts/test-map.json (its `files` and `slow` keys), read against the test files and the documents on disk. Suite: this file, in a process of its own.
+// Invariant: every test that scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in the devkit.delivery.live command, and the 9 files that command ran before delivery-live-config-readers stay in it.
+// Layer: the data of scripts/test-map.json (its `files` and `slow` keys), read against the test files and the documents on disk, and the `devkit.delivery.live` command of openspec/config.yaml. Suite: this file, in a process of its own.
 // Rules it leans on: S6 of scripts/test-suite.mjs sends a Markdown file outside plugins/ that no key covers to no test; the test-map-hub-links rule (pinned by test-suite.test.mjs) keeps slow tests out of a document key,
 // so a document that only slow tests read has no key and is listed in EXCLUDED with its reason.
 // Limits: a read is found when a *.test.mjs file under plugins/ or scripts/ holds the document's path as one literal `docs/...md` string, or in the argument form `'docs', 'sub', 'name.md'`, and the document exists on disk.
@@ -14,6 +15,7 @@ import { join, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpFolder } from './test-tmp.mjs';
 import { readTestMap, suiteFiles } from '../../../scripts/test-suite.mjs';
+import { readLiveSetting } from './guard.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(HERE, '..', '..', '..');
@@ -444,4 +446,83 @@ test('ship-change-skill-reader-map AC-1 skillHelpers on the tree finds shipSkill
   assert.ok(helpers.includes('plugins/openspec/hooks/deliver-check-archive-fixtures.mjs#shipSkill'), `found: ${helpers.join(', ')}`);
   const readers = skillReaders(REPO_ROOT, SHIP, suiteFiles(REPO_ROOT));
   assert.ok(readers.includes('plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs'), 'a test that reads the skill only through the helper is a reader');
+});
+
+const LIVE_KEYS = ['openspec/config.yaml', 'openspec/roadmap.md'];
+
+// The words of the devkit.delivery.live command: the parts split on runs of whitespace, empty parts dropped.
+function liveWords(live) {
+  return new Set(String(live ?? '').split(/\s+/).filter((word) => word !== ''));
+}
+
+// One string per test file that a live key of the map lists and whose exact path is not a word of the command.
+function liveProblems({ map, live }) {
+  const words = liveWords(live);
+  const keysOf = new Map();
+  for (const key of LIVE_KEYS) {
+    const list = map?.files?.[key];
+    if (!Array.isArray(list)) continue;
+    for (const test of list) {
+      if (words.has(test)) continue;
+      keysOf.set(test, [...(keysOf.get(test) ?? []), key]);
+    }
+  }
+  return [...keysOf]
+    .map(([test, keys]) => `${test}: listed under ${keys.map((key) => `files["${key}"]`).join(' and ')} of scripts/test-map.json, left out of devkit.delivery.live`)
+    .sort();
+}
+
+test('delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, and nothing for extra or near words', () => {
+  const a = 'plugins/openspec/hooks/x-a.test.mjs';
+  const b = 'plugins/openspec/hooks/x-b.test.mjs';
+  const c = 'plugins/openspec/hooks/x-c.test.mjs';
+  const R = 'node scripts/test-suite.mjs';
+  const map = { files: { 'openspec/roadmap.md': [c, b], 'openspec/config.yaml': [c, a] } };
+  const tail = 'of scripts/test-map.json, left out of devkit.delivery.live';
+  const forA = `${a}: listed under files["openspec/config.yaml"] ${tail}`;
+  const forB = `${b}: listed under files["openspec/roadmap.md"] ${tail}`;
+  const forC = `${c}: listed under files["openspec/config.yaml"] and files["openspec/roadmap.md"] ${tail}`;
+  assert.deepEqual(liveProblems({ map, live: `${R} ${b} ${c}` }), [forA], 'u1: a reader of the config key only is named');
+  assert.deepEqual(liveProblems({ map, live: `${R} ${a} ${c}` }), [forB], 'u2: a reader of the roadmap key only is named');
+  assert.deepEqual(liveProblems({ map, live: `${R} ${a} ${b}` }), [forC], 'u3: a reader of both keys is named once with both keys');
+  assert.deepEqual(liveProblems({ map, live: `${R} --concurrency=3 ${a}\t${b}   ${c} plugins/openspec/hooks/x-extra.test.mjs` }), [], 'u4: extra words and odd whitespace are no problem');
+  assert.deepEqual(liveProblems({ map, live: `${R} ./${a} ${a}.orig x${a} ${b} ${c}` }), [forA], 'u5: a near word is not the reader');
+  assert.deepEqual(liveProblems({ map, live: null }), [forA, forB, forC], 'u6: a null command leaves out every reader');
+  assert.deepEqual(liveProblems({ map, live: '' }), [forA, forB, forC], 'u6: an empty command leaves out every reader');
+  assert.deepEqual(liveProblems({ map: { files: {} }, live: R }), [], 'u7: a map with no live key lists nothing');
+  assert.deepEqual(liveProblems({ map: { files: { 'openspec/config.yaml': 'x' } }, live: R }), [], 'u7: a key whose value is not an array lists nothing');
+});
+
+// The nine files devkit.delivery.live ran before delivery-live-config-readers, in the command's order.
+const LIVE_KEPT = [
+  'change-loop-compozy',
+  'change-loop-declared-ends',
+  'change-loop-remote-state-budget',
+  'change-loop-remote-state-locate',
+  'change-loop-post-merge',
+  'delivery-models-archive',
+  'project-loop-documents',
+  'roadmap-loop-followups',
+  'roadmap-loop-upfront-board',
+].map((name) => `plugins/openspec/hooks/${name}.test.mjs`);
+
+test('delivery-live-config-readers AC-1 every test scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in devkit.delivery.live', () => {
+  const read = readTestMap(REPO_ROOT);
+  assert.ok(read.map, `scripts/test-map.json: ${read.error}`);
+  const { map } = read;
+  for (const key of LIVE_KEYS) {
+    assert.ok(Array.isArray(map.files?.[key]) && map.files[key].length > 0, `files["${key}"] is a non-empty array`);
+  }
+  const { command, problem } = readLiveSetting(REPO_ROOT);
+  assert.equal(problem, null, 'devkit.delivery.live reads without a problem');
+  assert.notEqual(command, null, 'devkit.delivery.live has a command');
+  const problems = liveProblems({ map, live: command });
+  assert.deepEqual(problems, [], `${problems.join('; ')}: add each to devkit.delivery.live of openspec/config.yaml`);
+});
+
+test('delivery-live-config-readers AC-2 the nine files devkit.delivery.live ran before this change are still in it', () => {
+  const { command } = readLiveSetting(REPO_ROOT);
+  const words = liveWords(command);
+  const missing = LIVE_KEPT.filter((path) => !words.has(path));
+  assert.deepEqual(missing, [], `${missing.join(', ')}: devkit.delivery.live ran them before delivery-live-config-readers`);
 });

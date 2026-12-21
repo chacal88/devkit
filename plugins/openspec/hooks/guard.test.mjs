@@ -2565,7 +2565,7 @@ test('conductor AC-22 live-check: every file of this repository\'s delivery.live
   const files = command.split(/\s+/).filter((word) => word.endsWith('.test.mjs'));
   assert.ok(files.length > 0, 'the command names test files');
   const map = JSON.parse(readFileSync(join(repo, 'scripts', 'test-map.json'), 'utf8'));
-  const mapped = new Set(map.slow);
+  const mapped = new Set([...map.slow, ...Object.values(map.files).flat()]);
   const missing = files.filter((file) => !existsSync(join(repo, file)));
   const unmapped = files.filter((file) => !mapped.has(file));
   assert.deepEqual(missing, [], 'every file of delivery.live exists');

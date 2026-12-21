@@ -1,0 +1,17 @@
+# run A: after command (21 files), session TMPDIR, DEVKIT_TEST_CONCURRENCY=4
+12:01  up 11 days, 12:02, 1 user, load averages: 8.29 9.13 11.94
+nested run root: TMPDIR /private/tmp takes 12 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
+suite: 21 files, 1951 tests, 1951 pass, 0 fail, 412.4s, concurrency 4
+real 412.53
+# run B: before command (9 files)
+12:08  up 11 days, 12:09, 1 user, load averages: 11.80 12.16 12.71
+suite: 9 files, 721 tests, 721 pass, 0 fail, 169.1s, concurrency 4
+real 169.28
+12:11  up 11 days, 12:12, 1 user, load averages: 12.61 12.24 12.64
+# run A2: after command (21 files), TMPDIR=/var/tmp/d, DEVKIT_TEST_CONCURRENCY=4
+12:11  up 11 days, 12:12, 1 user, load averages: 12.60 12.26 12.63
+nested run root: TMPDIR /private/var/tmp/d takes 18 bytes, over 11, so the run roots plugins/openspec/hooks/test-suite.test.mjs makes inside its TMPDIR would put Unix socket paths over 103 bytes; shorten TMPDIR to 11 bytes or fewer
+suite: 21 files, 1951 tests, 1951 pass, 0 fail, 308.3s, concurrency 4
+real 308.47
+exit 0
+# load at end: 13.90 13.33 13.02 (another suite on the machine; same-load pairs only, no idle absolute)

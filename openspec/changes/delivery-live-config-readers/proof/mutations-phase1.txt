@@ -1,0 +1,14 @@
+# Phase 1 mutations (red runs expected)
+
+## M-5: liveProblems word test -> String(live ?? '').includes(test)
+✖ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, and nothing for extra or near words (2.15275ms)
+✖ failing tests:
+✖ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, and nothing for extra or near words (2.15275ms)
+  AssertionError [ERR_ASSERTION]: u5: a near word is not the reader
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3
+exit 1
+
+## M-6: LIVE_KEYS loses 'openspec/roadmap.md'
+  AssertionError [ERR_ASSERTION]: u2: a reader of the roadmap key only is named
+suite: 1 files, 1 tests, 0 pass, 1 fail, 0.1s, concurrency 3
+exit 1
