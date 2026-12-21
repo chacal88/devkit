@@ -79,9 +79,9 @@ test names (prefix `remote-items`) among its expected hits or excludes them.
 
 ## 4. Phase 4: documentation
 
-- [ ] 4.1 Edit `docs/openspec-flow.md`, "Other machines", "The run file." and "What it decides and says.", as design.md D-12 says, citing ADR [item-sessions-other-machines]; check: `grep -n "own SSH command" docs/openspec-flow.md` prints a line of "Other machines" and `grep -c "ADR 0054 decision 8), so the split" docs/openspec-flow.md` prints 0 (AC-10).
-- [ ] 4.2 Check the skill's text of task 2.6; check: `grep -n "own SSH command" plugins/openspec/skills/devkit/SKILL.md` prints a line of "## Roadmap" (AC-10).
-- [ ] 4.3 Edit `plugins/openspec/README.md`, the `devkit` row and the `hooks/machine-probe.mjs` row, as design.md D-12 says; check: `grep -n "own SSH command" plugins/openspec/README.md` prints the `devkit` row and `grep -c "Node built-ins only; read-only |" plugins/openspec/README.md` prints 0 (AC-10).
+- [x] 4.1 Edit `docs/openspec-flow.md`, "Other machines", "The run file." and "What it decides and says.", as design.md D-12 says, citing ADR [item-sessions-other-machines]; check: `grep -n "own SSH command" docs/openspec-flow.md` prints a line of "Other machines" and `grep -c "ADR 0054 decision 8), so the split" docs/openspec-flow.md` prints 0 (AC-10).
+- [x] 4.2 Check the skill's text of task 2.6; check: `grep -n "own SSH command" plugins/openspec/skills/devkit/SKILL.md` prints a line of "## Roadmap" (AC-10).
+- [x] 4.3 Edit `plugins/openspec/README.md`, the `devkit` row and the `hooks/machine-probe.mjs` row, as design.md D-12 says; check: `grep -n "own SSH command" plugins/openspec/README.md` prints the `devkit` row and `grep -c "Node built-ins only; read-only |" plugins/openspec/README.md` prints 0 (AC-10).
 - [ ] 4.4 Conductor: phase 4 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-4.txt` (about 52 files by the map).
 - [ ] 4.5 Conductor: phase 4 gate, `python3 scripts/check.py`; check: exit 0.
 
