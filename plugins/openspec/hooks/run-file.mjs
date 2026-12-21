@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync, statSync, mkdirSync, writeFileSy
 import { join, dirname, basename } from 'node:path';
 import { loadavg, cpus } from 'node:os';
 import { isChangeId, isRoadmapName, isRoundLabel, listRoadmaps, roadmapOfId, mainCheckout, commonDirOf, localRunFilePath, localRunFiles, CLAIM_STALE_MS, claimStaleMs, execGit } from './guard.mjs';
-import { LoopUsageError, withLockFile } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
+import { LoopUsageError, withLockFile, MACHINE_NAME, thisMachine } from './change-loop.mjs'; // used only when a function runs, so the import cycle is harmless
 import { readSlots } from './test-slots.mjs'; // the machine's test ledger, read-only
 
 // The common git directory, the run files and `conductedOf`-style reads of the clone live in guard.mjs (they read files only); this module re-exports them.
@@ -257,14 +257,29 @@ function readConductor(parsed, run) {
   }
 }
 
+// The one check of a machine entry `{ host, folder, places }`: the first field that is not whole (`host`, `folder`, `places`), or null.
+// The `machines` setting (`roadmap-loop.mjs#parseMachines`) and the run file's `items.<id>.remote` record read the same rule.
+export function machineEntryProblem(entry) {
+  if (!isObject(entry) || typeof entry.host !== 'string' || !MACHINE_NAME.test(entry.host)) return 'host';
+  if (typeof entry.folder !== 'string' || !entry.folder.startsWith('/')) return 'folder';
+  if (!Number.isInteger(entry.places) || entry.places < 1 || entry.places > 99) return 'places';
+  return null;
+}
+
+// The machine an item's session lives on: the host its run file record names, else this machine.
+export const itemMachineOf = (run, id) => run.items[id]?.remote?.host ?? thisMachine();
+
 // items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt } }, wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
 // An item also keeps `round`, the round of the round run that kept it, when it is a round label; any other value is dropped and the item kept.
+// An item also keeps `remote`, `{ host, folder, places }`, the machine of an item whose session lives there, when it is whole by `machineEntryProblem`; an item whose `remote` is there and not whole is dropped.
 const isNullOrString = (v) => v === null || typeof v === 'string';
 function readSessions(parsed, run) {
   const entries = (value) => (isObject(value) ? Object.entries(value).filter(([id, e]) => isChangeId(id) && isObject(e)) : []);
   for (const [id, e] of entries(parsed.items)) {
+    const remote = Object.hasOwn(e, 'remote');
+    if (remote && machineEntryProblem(e.remote) !== null) continue;
     if (isNullOrString(e.session) && typeof e.marker === 'string' && /^[0-9a-f]{16}$/.test(e.marker) && typeof e.at === 'string' && isNullOrString(e.refused) && isNullOrString(e.lost)) {
-      run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost, ...(isRoundLabel(e.round) ? { round: e.round } : {}) };
+      run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost, ...(isRoundLabel(e.round) ? { round: e.round } : {}), ...(remote ? { remote: { host: e.remote.host, folder: e.remote.folder, places: e.remote.places } } : {}) };
     }
   }
   for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt };
@@ -475,6 +490,16 @@ export function writeRun(file, change, { times, sleep, timeout } = {}) {
 // The item's own session for the titles of its drive (session-titles-show-stage D-13, D-15): the live session of an ordered item; a claim with no order gets none.
 export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessionOfItem(run, id) : null);
 
+// An order no session took up yet holds a place until it goes stale or its session claims.
+const orderCounted = (run, id, o, at) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
+
+// The places a run's clone holds at `at`: its live claims and its pending orders (`orderCounted`). An order of a line `readError(id)` says cannot be read takes no place either.
+export function placesHeld(run, at, readError) {
+  const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
+  const pending = Object.entries(run.orders).filter(([id, o]) => orderCounted(run, id, o, at) && readError?.(id) === undefined).length;
+  return { live, pending };
+}
+
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 // An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
 // `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called for a pending order and, last, for a candidate,
@@ -482,10 +507,9 @@ export const itemSessionOf = (run, id) => (Object.hasOwn(run.orders, id) ? sessi
 export function orderReady(run, facts, now = Date.now()) {
   const at = timeOf(now);
   if (facts.trainFirst === true || run.stopping) return [];
-  const live = Object.values(run.claims).filter((c) => liveClaim(c, at)).length;
-  const counted = (id, o) => o.claimedAt === null && at - Date.parse(o.at) < claimStaleMs() && !liveClaim(run.claims[id], at);
-  // An order of a line that cannot be read takes no place either.
-  let pending = Object.entries(run.orders).filter(([id, o]) => counted(id, o) && facts.readError?.(id) === undefined).length;
+  const held = placesHeld(run, at, facts.readError);
+  const { live } = held;
+  let { pending } = held;
   const out = [];
   for (const id of queueIds(run)) {
     if (facts.archived.has(id) || liveClaim(run.claims[id], at)) continue;
@@ -497,7 +521,7 @@ export function orderReady(run, facts, now = Date.now()) {
     if (order && !(order.claimedAt === null && order.session === session && pastRedo(order.at, at))) continue;
     if (facts.waiting?.has(id)) continue;
     if (!(facts.load < facts.limit || run.anyway.includes(id))) continue;
-    const own = order && counted(id, order) ? 1 : 0;
+    const own = order && orderCounted(run, id, order, at) ? 1 : 0;
     if (live + pending - own >= run.places) continue;
     if (facts.readError?.(id) !== undefined) continue;
     out.push(id);

@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf, machineEntryProblem, itemMachineOf, placesHeld } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { slotHold } from './test-slots.mjs';
@@ -49,7 +49,7 @@ import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
 import {
   render, LoopUsageError, LoopRefusal, normalizeLang, nextAction, baseFetches, unfinished, archivedOnDefault, archivedDates, whereOf, waitLoop, readDevkitSettings, sessionTitle, changeState, stateEntryOf, stateEntries, stateFactsOf, runFactsOf, PLAN_NOT_HELD, partOfStage, sessionTitleOf, withMark, TITLE_MARK, markedTitle, declaredOf, titleLine, readRequirements,
   HOOKS_DIR, OWNER_STEP, modelsOf, locate, cleanOf, runFilePath, readRun, emptyRun, OUTLIVES, isObject, GATE_OF_WHY, DECLARED, gateOf, allow, refuseOnce, subagentStopFor, handOffFor, readStdin, HELD_TEXT,
-  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, MACHINE_NAME, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange, sinceOf,
+  MESSAGES, loopOutput, exitCodeOf, mainRoot, defaultBase, tryGit, hasTasks, remoteClaims, thisMachine, READINESS_KEY, unplacedAction, NAME, refreshBase, knownChange, sinceOf,
 } from './change-loop.mjs';
 import { readiness, liveRuns, startRun, pauseRun, resumeRun, cancelRun, pendingRequests, CHANGE_LOOP } from './compozy-driver.mjs';
 
@@ -123,11 +123,8 @@ export function parseMachines(text) {
   const machines = [];
   for (const [index, entry] of list.entries()) {
     const host = isObject(entry) && typeof entry.host === 'string' ? entry.host : null;
-    const named = host ?? `#${index + 1}`;
-    const problem = (field) => ({ error: { key: 'machine-incomplete', params: { entry: named, field } } });
-    if (host === null || !MACHINE_NAME.test(host)) return problem('host');
-    if (typeof entry.folder !== 'string' || !entry.folder.startsWith('/')) return problem('folder');
-    if (!Number.isInteger(entry.places) || entry.places < 1 || entry.places > 99) return problem('places');
+    const field = machineEntryProblem(entry);
+    if (field !== null) return { error: { key: 'machine-incomplete', params: { entry: host ?? `#${index + 1}`, field } } };
     if (machines.some((m) => m.host === host)) return { error: { key: 'machine-duplicate', params: { entry: host } } };
     machines.push({ host, folder: entry.folder, places: entry.places });
   }
@@ -137,7 +134,7 @@ export function parseMachines(text) {
 // ---------------------------------------------------------------- asking another machine (remote-worker D-6)
 
 const PROBE_FILE = join(HOOKS_DIR, 'machine-probe.mjs');
-const ASK_TIMEOUT_MS = { state: 20_000, checkout: 120_000 };
+const ASK_TIMEOUT_MS = { state: 20_000, checkout: 120_000, 'item-facts': 20_000, 'item-order': 20_000 };
 const shellWord = (word) => (/^[\w@%+=:,./-]+$/.test(word) ? word : `'${word.replace(/'/g, `'\\''`)}'`);
 
 // The real `ssh`: no prompt, five seconds to connect; the words go through the other machine's shell, so each is quoted.
@@ -147,7 +144,7 @@ function realSsh(host, argv, { input, timeout }) {
 }
 
 // Sends the probe to `machine` and runs `verb` there: { ok: true, data } for one JSON object with `version` 1 and no `error`, else
-// { ok: false, error } (the reason). `ssh(host, argv, { input, timeout })` returns { status, stdout, stderr }; tests inject it.
+// { ok: false, error } (the reason), with the answer's `code` and `installed` when the probe gives them (item-sessions-other-machines D-6). `ssh(host, argv, { input, timeout })` returns { status, stdout, stderr }; tests inject it.
 export function askMachine(machine, verb, args, { ssh = realSsh } = {}) {
   let r;
   try { r = ssh(machine.host, ['node', '--input-type=module', '-', verb, ...args], { input: readFileSync(PROBE_FILE, 'utf8'), timeout: ASK_TIMEOUT_MS[verb] ?? 20_000 }); } catch (e) {
@@ -157,7 +154,8 @@ export function askMachine(machine, verb, args, { ssh = realSsh } = {}) {
   try { data = JSON.parse(r.stdout); } catch { /* not JSON: the exit status and standard error say why */ }
   const valid = isObject(data) && data.version === 1;
   if (r.status === 0 && valid && data.error === undefined) return { ok: true, data };
-  return { ok: false, error: valid && typeof data.error === 'string' ? data.error : (String(r.stderr ?? '').split('\n')[0] || `exit ${r.status}`) };
+  const error = valid && typeof data.error === 'string' ? data.error : (String(r.stderr ?? '').split('\n')[0] || `exit ${r.status}`);
+  return { ok: false, error, ...(valid && typeof data.code === 'string' ? { code: data.code } : {}), ...(valid && typeof data.installed === 'string' ? { installed: data.installed } : {}) };
 }
 
 // ---------------------------------------------------------------- gates and the previous script (D-12, D-4)
@@ -650,9 +648,11 @@ function stateRow(e, f, say, lang) {
   if (block === 'running' && Object.hasOwn(HELD_TEXT, s.reason?.code ?? '')) return ['queue', s.reason.text, s.reason.code];
   if (s.state === 'waiting-on-github') return [block, say('running.github', { what: s.reason.code })];
   if (s.reason?.code === 'ready' && facts.conducted) {
-    // How the change goes on: the item's own session, else no session until the command is typed again.
-    if (sessionOfItem(run, e.id) !== null) return [block, say(f.run.stopping ? 'running.item-stopping' : 'running.item-session')];
-    return [block, say('running.item-no-session', { command: roadmapCommandOf(f.roadmap, run.items?.[e.id]?.round ?? null) })];
+    // How the change goes on: the item's own session, else no session until the command is typed again; an item on another machine names it (item-sessions-other-machines D-11).
+    const machine = run.items?.[e.id]?.remote?.host;
+    if (sessionOfItem(run, e.id) !== null) return [block, machine === undefined || f.run.stopping ? say(f.run.stopping ? 'running.item-stopping' : 'running.item-session') : say('running.item-session-on', { machine })];
+    const command = roadmapCommandOf(f.roadmap, run.items?.[e.id]?.round ?? null);
+    return [block, machine === undefined ? say('running.item-no-session', { command }) : say('running.item-no-session-on', { machine, command })];
   }
   const title = s.stageTitle ?? '';
   const total = f.phaseTotals?.[e.id];
@@ -1259,7 +1259,7 @@ function withoutWaits(waits, gone) {
 
 // ---------------------------------------------------------------- the command line
 
-const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--live <id>]... [--live-unknown] (the owner\'s arguments on standard input) | run --recorded --lang <l> --load-limit <p> | started --roadmap <name> --lang <l> --load-limit <p> (a JSON array on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--start-anyway] [--roadmap <name>] [--round <k>] '
+const USAGE = 'usage: roadmap-loop.mjs run --lang <l> --load-limit <p> [--machines <json>] --session <id> [--fresh] [--test-gates <g>] [--test-concurrency <c>] [--live <id>]... [--live-unknown] (the owner\'s arguments on standard input) | run --recorded --lang <l> --load-limit <p> | item-facts --roadmap <name> --load-limit <p> --change <id>... | item-order --roadmap <name> --change <id> --marker <m> --session <s> --places <n> | started --roadmap <name> --lang <l> --load-limit <p> (a JSON array on standard input) | next --lang <l> --load-limit <p> [--machines <json>] [--after <id>=<key>]... [--start-anyway] [--roadmap <name>] [--round <k>] '
   + '| status --lang <l> --load-limit <p> [--machines <json>] [--json] [--board] | draft --lang <l> | reply <key> --lang <l> [--param name=value]... | wait --change <id> --lang <l> [--interval <seconds>] '
   + '| hold --lang <l> --load-limit <p> [--interval <seconds>] [--roadmap <name>] | checkout --change <id> --machines <json> --lang <l> | merge-base --change <id> --lang <l> '
   + '| push --change <id> --what grill|plan|open --lang <l> '
@@ -1393,11 +1393,11 @@ function queueOf(start, mine, round, ctx) {
 // ---------------------------------------------------------------- the item sessions of a typed run (roadmap-run-preopens-sessions D-2 to D-4)
 
 // The prompt of an item's session (D-3): the marker line the locks read, one sentence, and the call its first turn runs.
-export function itemPromptOf({ roadmap, id, marker, hooks, lang, limit }) {
+export function itemPromptOf({ roadmap, id, marker, hooks, lang, limit, remote = false }) {
   return [
     `devkit-roadmap-item: ${roadmap} ${id} ${marker}`,
     `This session is the session of the roadmap item ${id} of the devkit roadmap run; it waits for its order and asks nothing.`,
-    `Run: node "${hooks}/roadmap-loop.mjs" item-turn --roadmap ${roadmap} --change ${id} --marker ${marker} --session "$CLAUDE_CODE_SESSION_ID" --lang ${lang} --load-limit ${limit}, then do what the part "An item's session" of ${hooks}/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.`,
+    `Run: node "${hooks}/roadmap-loop.mjs" item-turn --roadmap ${roadmap} --change ${id} --marker ${marker} --session "$CLAUDE_CODE_SESSION_ID" --lang ${lang} --load-limit ${limit}${remote ? ' --remote' : ''}, then do what the part "An item's session" of ${hooks}/../skills/devkit/SKILL.md says for its output; with no output, change nothing and end the turn.`,
   ].join('\n');
 }
 
@@ -1409,30 +1409,67 @@ export function itemMessageOf({ roadmap, id, marker, hooks, lang, limit }) {
   ].join('\n');
 }
 
-// What a queued item needs (D-2): `elsewhere` (another machine holds it: no session here), `keep` (its recorded session is open) or `start`.
-// `live` is `{ unknown, ids }` (the live flags), `where` is `{ open, machine, remote(id) }`.
-export function sessionNeed(run, id, live, where) {
-  if (!where.open.has(id)) {
-    const placed = run.placed[id];
-    if ((placed && placed.machine !== where.machine) || where.remote(id).kind === 'elsewhere') return 'elsewhere';
-  }
+// Where a queued item's session lives (item-sessions-other-machines D-1), the first rule that applies: `{ kind: 'here' }` (a folder of it in a checkout of this clone, whatever a record says);
+// `{ kind: 'remote', entry }` (the run file's own record, a `placed` record or a claim on `origin` names a host the `machines` setting lists, `entry` its `{ host, folder, places }`);
+// `{ kind: 'none', why: 'machine-unlisted', machine }` (such a record or claim names a host it does not list) or `{ kind: 'none', why: 'machine-unnamed' }` (a claim names no machine). `remote(id)` is
+// `remoteVerdict`, called only when the records did not decide.
+export function itemPlaceOf(run, id, { open, machines, here, remote }) {
+  if (open.has(id)) return { kind: 'here' };
+  const listed = (host) => {
+    const entry = machines.find((m) => m.host === host);
+    return entry ? { kind: 'remote', entry } : { kind: 'none', why: 'machine-unlisted', machine: host };
+  };
+  const recorded = run.items[id]?.remote?.host;
+  if (recorded !== undefined) return listed(recorded);
+  const placed = run.placed[id];
+  if (placed && placed.machine !== here) return typeof placed.machine === 'string' ? listed(placed.machine) : { kind: 'none', why: 'machine-unnamed' };
+  const verdict = remote(id);
+  if (verdict.kind === 'elsewhere') return verdict.machine === null ? { kind: 'none', why: 'machine-unnamed' } : listed(verdict.machine);
+  return { kind: 'here' };
+}
+
+// What a queued item whose place is `here` or `remote` needs (D-2): `keep` (its recorded session is open) or `start`. `live` is `{ unknown, ids }` (the live flags).
+export function sessionNeed(run, id, live) {
   const item = run.items[id];
   if (item && typeof item.session === 'string' && item.lost === null && (live.unknown || live.ids.has(item.session))) return 'keep';
   return 'start';
 }
 
-// The input `mcp__ccd_session__start_session` is given exactly (D-3).
-// The title of an item's session while it waits (session-titles-show-stage D-7): it runs on this machine (ADR 0054 decision 8).
-const waitingTitleOf = (id, lang) => sessionTitleOf({ mark: TITLE_MARK.waiting, machine: thisMachine(), stage: 'open', id, lang });
+// The title of an item's session while it waits (session-titles-show-stage D-7): it names the machine the session lives on, this one unless the item's record names another (D-4).
+const waitingTitleOf = (id, lang, machine = thisMachine()) => sessionTitleOf({ mark: TITLE_MARK.waiting, machine, stage: 'open', id, lang });
 
-function startInputOf({ start, roadmap, id, marker, session, lang, limit }) {
+// This machine's pack version, the one every other machine's must be at (D-2).
+const packVersion = () => JSON.parse(readFileSync(join(HOOKS_DIR, '..', '.claude-plugin', 'plugin.json'), 'utf8')).version;
+
+// One `item-facts` read of each listed machine in `groups` (`[{ entry, ids }]`), once per call (D-2): a Map host -> the `askMachine` answer.
+export function remoteAnswersOf(groups, { roadmap, limit, wanted, ssh }) {
+  return new Map(groups.map(({ entry, ids }) => [entry.host, askMachine(entry, 'item-facts', [entry.folder, wanted, roadmap, String(limit), ...ids], { ssh })]));
+}
+
+// What an answer of `remoteAnswersOf` lets the run do on that machine (D-2): `{ ok: true, hooks }` (the hooks folder of its pack at this version) or `{ ok: false, why, params }`,
+// `why` one of `machine-silent` (no usable answer, `params.error` its words), `pack-missing` and `pack-version` (`params.installed`).
+export function packVerdictOf(answer) {
+  if (answer?.ok === true && typeof answer.data?.pack?.hooks === 'string') return { ok: true, hooks: answer.data.pack.hooks };
+  if (answer?.code === 'pack-missing') return { ok: false, why: 'pack-missing', params: {} };
+  if (answer?.code === 'pack-version') return { ok: false, why: 'pack-version', params: { installed: answer.installed ?? 'another version' } };
+  return { ok: false, why: 'machine-silent', params: { error: answer?.ok === true ? 'the answer names no pack' : (answer?.error ?? 'no answer') } };
+}
+
+// The line key of each reason a queued item gets no session (`noSession`).
+const NO_SESSION_KEY = { 'machine-unlisted': 'roadmap-no-session-unlisted', 'machine-unnamed': 'roadmap-no-session-unnamed', 'machine-silent': 'roadmap-no-session-silent', 'pack-missing': 'roadmap-no-session-pack-missing', 'pack-version': 'roadmap-no-session-pack-version' };
+
+// The input `mcp__ccd_session__start_session` is given exactly (D-3). `place` is `{ kind: 'here' }` (the default) or `{ kind: 'remote', entry, hooks }`: the same keys, then `target`, `host` and `cwd` (the machine's clone),
+// with the prompt built on that machine's hooks folder.
+function startInputOf({ start, roadmap, id, marker, session, lang, limit, place = { kind: 'here' } }) {
   const name = `${id.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 19)}-${createHash('sha256').update(id).digest('hex').slice(0, 4)}`;
   const model = modelsOf(start, join(start, 'openspec', 'changes', id)).requirements.replace('[1m]', '');
+  const remote = place.kind === 'remote';
   return {
-    initiation: 'user_asked', title: waitingTitleOf(id, lang), name,
-    prompt: itemPromptOf({ roadmap, id, marker, hooks: HOOKS_DIR, lang, limit }),
+    initiation: 'user_asked', title: waitingTitleOf(id, lang, remote ? place.entry.host : undefined), name,
+    prompt: itemPromptOf({ roadmap, id, marker, hooks: remote ? place.hooks : HOOKS_DIR, lang, limit, remote }),
     background: `Started by the devkit roadmap run of ${roadmap} that the owner typed in session ${session}, for the item ${id}. It waits for the run's order and asks the owner nothing.`,
     context: 'fresh', use_worktree: false, model, wake_when_done: true,
+    ...(remote ? { target: 'ssh', host: place.entry.host, cwd: place.entry.folder } : {}),
   };
 }
 
@@ -1466,7 +1503,7 @@ function startedCmd(args, ctx) {
       const session = typeof entry.session === 'string' ? entry.session : null;
       const refused = typeof entry.refused === 'string' ? entry.refused : null;
       if (!item || item.session !== null || item.refused !== null || (session === null && refused === null)) { ignored.push(id); continue; }
-      if (session !== null) { item.session = session; started.push(id); giveTitle(run, id, session, waitingTitleOf(id, lang), now); } else { item.refused = refused; refusedList.push({ change: id, error: refused }); }
+      if (session !== null) { item.session = session; started.push(id); giveTitle(run, id, session, waitingTitleOf(id, lang, itemMachineOf(run, id)), now); } else { item.refused = refused; refusedList.push({ change: id, error: refused }); }
     }
     holding = Object.values(run.items).filter((e) => typeof e.session === 'string').length;
     return run;
@@ -1510,18 +1547,38 @@ function runCmd(args, ctx) {
   if (before !== null && !isConducted(before) && before.task === null) return legacyStop(ctx, { opts, start, lang, listed, roadmap, round });
   const now = new Date().toISOString();
   const { queue, open } = word.kind === 'stop' ? { queue: null, open: [] } : queueOf(start, mine, round, ctx);
-  // What each queued item needs (D-2): judged on the run file as the typed run will keep it.
+  // Where each queued item lives and what it needs (D-1, D-2): judged on the run file as the typed run will keep it. `noSession` holds an item no session is started for, with its reason and line params.
+  const places = new Map();
   const needs = new Map();
   const markers = new Map();
+  const noSession = new Map();
+  const hooksOf = new Map();
   if (queue !== null) {
     const base = opts.flag['--fresh'] ? emptyRun() : readRun(file);
     const folders = localFacts(start, emptyRun(), ctx.env).open;
-    const where = { open: folders, machine: thisMachine(), remote: (id) => remoteVerdict(start, id, ctx) };
     const live = { unknown: opts.flag['--live-unknown'] === true, ids: new Set(liveIds) };
     for (const id of queue) {
-      const need = sessionNeed(base, id, live, where);
-      needs.set(id, need);
-      if (need === 'start') markers.set(id, randomBytes(8).toString('hex'));
+      const place = itemPlaceOf(base, id, { open: folders, machines: listed.machines, here: thisMachine(), remote: (other) => remoteVerdict(start, other, ctx) });
+      places.set(id, place);
+      if (place.kind === 'none') noSession.set(id, { why: place.why, params: place.why === 'machine-unlisted' ? { machine: place.machine } : {} });
+      else needs.set(id, sessionNeed(base, id, live));
+    }
+    // One read of each listed machine that holds an item to start (D-2); an item whose machine cannot take it is listed with the reason.
+    const groups = new Map();
+    for (const id of queue) {
+      const place = places.get(id);
+      if (needs.get(id) === 'start' && place.kind === 'remote') groups.set(place.entry.host, { entry: place.entry, ids: [...(groups.get(place.entry.host)?.ids ?? []), id] });
+    }
+    const answers = groups.size === 0 ? new Map() : remoteAnswersOf([...groups.values()], { roadmap, limit: limitOf(opts.value['--load-limit']), wanted: packVersion(), ssh: ctx.ssh });
+    for (const id of queue) {
+      const place = places.get(id);
+      if (needs.get(id) !== 'start') continue;
+      if (place.kind === 'remote') {
+        const verdict = packVerdictOf(answers.get(place.entry.host));
+        if (!verdict.ok) { noSession.set(id, { why: verdict.why, params: { machine: place.entry.host, ...verdict.params } }); continue; }
+        hooksOf.set(id, verdict.hooks);
+      }
+      markers.set(id, randomBytes(8).toString('hex'));
     }
   }
   let placesBefore = null;
@@ -1547,21 +1604,28 @@ function runCmd(args, ctx) {
     }
     Object.assign(run, { places: word.places, stopping: false, held: false, declared: {}, ended: null, queue });
     run.capacity = { suites: 1, gates: gatesOf(opts.value['--test-gates']), concurrency: concurrencyOf(opts.value['--test-concurrency']), at: now }; // every typed run writes the caps again (D-25)
-    for (const id of queue) if (needs.get(id) === 'start') run.items[id] = { session: null, marker: markers.get(id), at: now, refused: null, lost: null };
+    for (const id of queue) {
+      if (!markers.has(id)) continue;
+      const place = places.get(id);
+      // A remote item started again: its old order and wake name the old session, and the machine's file is written again by the next order (D-1).
+      if (place.kind === 'remote') { delete run.orders[id]; delete run.wakes[id]; }
+      run.items[id] = { session: null, marker: markers.get(id), at: now, refused: null, lost: null, ...(place.kind === 'remote' ? { remote: { host: place.entry.host, folder: place.entry.folder, places: place.entry.places } } : {}) };
+    }
     // Each item keeps the round of the run that kept it, so the command to type again can name it; a run with no round takes it off.
     for (const id of queue) {
       if (!run.items[id]) continue;
       if (round !== null) run.items[id].round = round;
       else delete run.items[id].round;
     }
-    for (const key of ['items', 'orders', 'wakes', 'titles']) for (const id of Object.keys(run[key])) if (!queue.includes(id)) delete run[key][id];
+    for (const key of ['items', 'orders', 'wakes', 'titles']) for (const id of Object.keys(run[key])) if (!queue.includes(id) || places.get(id)?.kind === 'none') delete run[key][id]; // an item of a machine the setting does not list is no longer conducted (D-1)
     return run;
   }, { sleep: ctx.lockSleep });
   const say = (key, params) => render(lang, key, params);
   const limit = limitOf(opts.value['--load-limit']);
-  const actions = (queue ?? []).filter((id) => needs.get(id) === 'start').map((id) => ({ change: id, kind: 'start-session', input: startInputOf({ start, roadmap, id, marker: markers.get(id), session, lang, limit }) }));
-  const noSession = (queue ?? []).filter((id) => needs.get(id) === 'elsewhere').map((id) => ({ change: id, why: 'elsewhere' }));
-  const decision = { roadmap, round, places: word.places, stopping: word.kind === 'stop', open, lines: [], actions, ...(word.kind === 'stop' ? {} : { noSession }), ask: null, end: null };
+  const placeOf = (id) => (places.get(id).kind === 'remote' ? { ...places.get(id), hooks: hooksOf.get(id) } : places.get(id));
+  const actions = (queue ?? []).filter((id) => markers.has(id)).map((id) => ({ change: id, kind: 'start-session', input: startInputOf({ start, roadmap, id, marker: markers.get(id), session, lang, limit, place: placeOf(id) }) }));
+  const noSessionList = (queue ?? []).filter((id) => noSession.has(id)).map((id) => ({ change: id, why: noSession.get(id).why }));
+  const decision = { roadmap, round, places: word.places, stopping: word.kind === 'stop', open, lines: [], actions, ...(word.kind === 'stop' ? {} : { noSession: noSessionList }), ask: null, end: null };
   let preface = '';
   const leftLine = taskLeft ? [say('roadmap-task-left', { task: taskLeft })] : [];
   if (word.kind === 'stop') {
@@ -1571,7 +1635,7 @@ function runCmd(args, ctx) {
     const plains = [];
     if (placesBefore !== null && placesBefore !== word.places) plains.push(say('roadmap-places', { places: word.places, open: open.length }));
     plains.push(...leftLine);
-    for (const n of noSession) plains.push(say('roadmap-no-session-elsewhere', { id: n.change }));
+    for (const n of noSessionList) plains.push(say(NO_SESSION_KEY[n.why], { id: n.change, ...noSession.get(n.change).params }));
     if (opts.flag['--live-unknown'] && queue.some((id) => needs.get(id) === 'keep')) plains.push(say('roadmap-sessions-kept'));
     preface = plains.map((t) => `▸ ${t}\n`).join('');
   }
@@ -1700,6 +1764,75 @@ function lostCmd(args, ctx) {
   if (!marked) return { code: 0, stdout: json({ version: 1, lost: null, ignored: id, lines: [] }), stderr: '' };
   const command = roadmapCommandOf(roadmap, readRun(runFilePath(start, roadmap)).items[id]?.round ?? null);
   return { code: 0, stdout: json({ version: 1, lost: id, lines: [render(lang, 'roadmap-no-session-lost', { id, command })] }), stderr: '' };
+}
+
+// ---------------------------------------------------------------- the two verbs another machine's probe runs (item-sessions-other-machines D-7)
+
+// A refusal of `item-facts` or `item-order`: exit 3 with `{ version, error, reply, refused }`, `refused` one of `invalid-argument` and `run-typed-there`. The probe passes it on as `code: "refused"`;
+// a failure with no `refused` (an unknown verb or option) reads there as another pack version.
+class ItemRefusal extends LoopUsageError {
+  constructor(message, refused) { super(message); this.name = 'ItemRefusal'; this.refused = refused; }
+}
+const invalid = (message) => new ItemRefusal(message, 'invalid-argument');
+
+function itemRoadmapOf(opts) {
+  const roadmap = opts.value['--roadmap'] ?? 'default';
+  if (roadmap !== 'default' && !isRoadmapName(roadmap)) throw invalid(`--roadmap names no roadmap: ${JSON.stringify(roadmap)}`);
+  return roadmap;
+}
+
+function itemIdOf(id) {
+  if (!isChangeId(id)) throw invalid(`--change needs a change id (a letter or digit, then letters, digits, _, . or -): got ${JSON.stringify(id)}`);
+  return id;
+}
+
+// `item-facts --roadmap <name> --load-limit <p> --change <id>...` (D-7): reads that clone's run file and facts and writes nothing.
+function itemFactsCmd(args, ctx) {
+  const opts = parseOpts(args, { values: ['--roadmap', '--load-limit'], multi: ['--change'] });
+  if (opts.positional.length) throw new LoopUsageError(`item-facts takes no word; ${USAGE}`);
+  const roadmap = itemRoadmapOf(opts);
+  const ids = (opts.many['--change'] ?? []).map(itemIdOf);
+  const { limit, load } = settingsOf(ctx, opts);
+  const start = rootOf(ctx.cwd);
+  const run = readRun(runFilePath(start, roadmap));
+  const at = Date.now();
+  const { live, pending } = placesHeld(run, at);
+  const wakes = new Map(wakeDue(run, { ...localFacts(start, run, ctx.env), load, limit }, at).map(({ id, key }) => [id, key]));
+  const items = Object.fromEntries(ids.map((id) => [id, { marker: run.items[id]?.marker ?? null, claimedAt: run.orders[id]?.claimedAt ?? null, wake: wakes.get(id) ?? null }]));
+  return { code: 0, stdout: json({ version: 1, load, taken: live + pending, ran: typeof run.session === 'string' && run.ended === null, items }), stderr: '' };
+}
+
+// `item-order --roadmap <name> --change <id> --marker <m> --session <s> --places <n>` (D-7): the one write another machine's run makes here, under the file's lock.
+function itemOrderCmd(args, ctx) {
+  const opts = parseOpts(args, { values: ['--roadmap', '--change', '--marker', '--session', '--places'] });
+  const needed = ['--change', '--marker', '--session', '--places'];
+  if (opts.positional.length || needed.some((flag) => opts.value[flag] === undefined)) throw new LoopUsageError(`item-order needs ${needed.join(', ')}; ${USAGE}`);
+  const roadmap = itemRoadmapOf(opts);
+  const id = itemIdOf(opts.value['--change']);
+  const marker = opts.value['--marker'];
+  if (!/^[0-9a-f]{16}$/.test(marker)) throw invalid(`--marker needs 16 hexadecimal digits: got ${JSON.stringify(marker)}`);
+  const session = opts.value['--session'];
+  if (session === '') throw invalid('--session needs the id of a session');
+  if (!/^\d{1,2}$/.test(opts.value['--places']) || Number(opts.value['--places']) < 1) throw invalid(`--places needs a whole number from 1 to 99: got ${JSON.stringify(opts.value['--places'])}`);
+  const places = Number(opts.value['--places']);
+  const start = rootOf(ctx.cwd);
+  const file = runFilePath(start, roadmap);
+  const now = new Date().toISOString();
+  updateRun(file, (run) => {
+    if (typeof run.session === 'string' && run.ended === null) {
+      throw new ItemRefusal(`a run of the roadmap ${roadmap} typed on this machine has not ended (${file}); /devkit roadmap stop typed here, or deleting that file, clears it`, 'run-typed-there');
+    }
+    if (!run.queue.includes(id)) run.queue.push(id);
+    const same = run.items[id]?.marker === marker && run.orders[id]?.session === session;
+    if (!same) {
+      if (run.items[id] && run.items[id].marker !== marker) delete run.claims[id]; // the old session's claim has no live session behind it
+      run.items[id] = { session, marker, at: now, refused: null, lost: null };
+      run.orders[id] = { at: now, session, claimedAt: null };
+    }
+    if (run.session === null) run.places = places;
+    return run;
+  }, { sleep: ctx.lockSleep });
+  return { code: 0, stdout: json({ version: 1, ordered: id }), stderr: '' };
 }
 
 // The sweep of one run file, written only when it changes something (D-18), used by `conduct`.
@@ -3224,7 +3357,7 @@ function failure(argv, e) {
   const message = e instanceof Error ? e.message : String(e);
   const lang = argv.indexOf('--lang') === -1 ? undefined : argv[argv.indexOf('--lang') + 1];
   const reply = e instanceof LoopRefusal ? e.reply : render(lang, 'request-unreadable'); // the raw message stays in `error`, never shown
-  return { code: 3, stdout: `${JSON.stringify({ version: 1, error: message, reply })}\n`, stderr: `roadmap-loop: ${message}\n` };
+  return { code: 3, stdout: `${JSON.stringify({ version: 1, error: message, reply, ...(e instanceof ItemRefusal ? { refused: e.refused } : {}) })}\n`, stderr: `roadmap-loop: ${message}\n` };
 }
 
 const contextOf = ({ env = process.env, cwd = process.cwd(), stdin = '', openspec, gh, load, sleep, lockSleep, ssh, runIndex = runIndexOf } = {}) => ({ env, cwd, stdin, openspec, gh, sleep, lockSleep, ssh, runIndex, load: load ?? (() => readLoad()) });
@@ -3239,6 +3372,8 @@ export function main(argv, opts = {}) {
     if (sub === 'item-turn') return itemTurnCmd(rest, ctx);
     if (sub === 'conduct') return conductCmd(rest, ctx);
     if (sub === 'lost') return lostCmd(rest, ctx);
+    if (sub === 'item-facts') return itemFactsCmd(rest, ctx);
+    if (sub === 'item-order') return itemOrderCmd(rest, ctx);
     if (sub === 'next') return nextCmd(rest, ctx);
     if (sub === 'status') return statusCmd(rest, ctx);
     if (sub === 'checkout') return checkoutCmd(rest, ctx);
