@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=3 commit=594d115f8a330618977042c1434905e4879ee6f8 -->
+<!-- devkit-stage design result=passed attempt=4 commit=7be96c7b58f5f42f79fd98eb16f84c321adcd4ac -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -259,7 +259,12 @@ Each turn of `conductCmd`, after the sweep and the train step and before the ord
 
 1. `remoteAnswersOf` once for the hosts of the queue's remote items that have a live session and are
    not over. A refused or silent host gives one `roadmap-order-machine-silent` line and no order and no wake
-   for its items on this turn.
+   for its items on this turn. An answer whose `load` or `taken` is not a number counts as a silent
+   host too, with the error text "the answer holds no load and places" (`roadmap-loop.mjs#remoteFactsOf`;
+   added at implementation, `proof/notes-phase-2.md` item 3). Reason: r2 and r3 compare those numbers,
+   and a missing one would read as `undefined < limit`, false, so the item would wait with no line
+   saying why; ADR [item-sessions-other-machines] decision 5 already counts a machine that does not
+   answer as a named reason, and an answer the loop cannot read is one.
 2. `facts.remote`, a `Map` id → `{ host, load, free, claimedAt, wake }` (`free` = the recorded
    `places` less `taken`), or null for a silent host, goes to `orderReady` and `wakeDue` (D-10).
 3. The orders are recorded in this clone's run file, as today, before anything is printed.
@@ -284,12 +289,28 @@ silent host) or the facts of D-9. For a remote id:
 
 - `orderReady`: no order when null (r1); the load rule reads `far.load < facts.limit` or start anyway,
   never `facts.load` (r2); the place rule reads `far.free` less the remote orders already picked for
-  that host in the call, never `run.places` (r3); its pending order is not counted in this machine's
+  that host in the call, never `run.places` (r3), with the item's own order added back as a free place
+  while it is not taken up there and is fresher than a stale claim (`own`, as the local rule counts its
+  own pending order; added at implementation, `proof/notes-phase-2.md` item 1). Reason: the far side's
+  `taken` counts that pending order, so without it the redo of r5 could never be given on a machine
+  with one place until the order went stale. Its pending order is not counted in this machine's
   `live + pending`, and it adds none (r4); the redo of an order not taken up reads `far.claimedAt`
   instead of the local `claimedAt` (r5). The rules on `archived`, the session, `after:`, the read error,
   `trainFirst` and `stopping` are unchanged.
 - `wakeDue`: none when null (w1); the key is `far.wake`, none when it is null (w2); the same key is
-  given once and again after `WAKE_REDO_MS` (w3), as for a local key.
+  given once and again after `WAKE_REDO_MS` (w3), as for a local key. The local skip "the order is not
+  taken up, so its own message is the turn's" is not applied to a remote id: it reads this clone's
+  `order.claimedAt`, which stays null for a remote item because its session claims in the far run file,
+  so it would hold every remote wake for good; the far side's key alone decides (added at
+  implementation, `proof/notes-phase-2.md` item 2).
+
+None of the three rules above changes a decision of ADR [item-sessions-other-machines]: rule `own`
+fills in decision 7 (its own machine's places), the remote wake key fills in decision 7 and ADR 0054
+decision 4 (the wake that machine's file shows), and the unreadable answer fills in decision 5 (a
+machine that does not answer is a named reason). No test of the new file fails without any of the
+three (T-32's r5 assertions run with `free: 1`, T-28 and T-33 set this clone's `claimedAt`, no test
+gives a non-numeric `load` or `taken`); tasks 2.4 and 2.5 say so, and a test for each is the
+conductor's to add.
 
 Step 7 of `conduct` (the line `roadmap-held-unordered`) keeps reading only this machine's load: it
 names no remote item (accepted, R-8).
@@ -499,8 +520,10 @@ every file it reads (`docs/conventions.md`, Tests): to `files` of `plugins/opens
 key that `plugins/openspec/hooks/test-suite.test.mjs` pins. The selection, read by hand from the map with
 those entries (not run): the phase 1 gate's own files (`roadmap-loop.mjs`, `run-file.mjs`,
 `change-loop.mjs`, `machine-probe.mjs`, the fixtures module, `scripts/test-map.json`, the two test files)
-select 46 test files with `--direct`; phase 2 adds `SKILL.md`, 48 with `--direct`; phase 4 adds
-`docs/openspec-flow.md` and `README.md`, 51 with `--direct` and 90 without it (the evidence gate).
+select 47 test files with `--direct` (the phase 1 gate's run, `proof/gate-1.txt`); phase 2 adds
+`SKILL.md`, 49 with `--direct` (`proof/gate-2.txt`); phase 4 adds `docs/openspec-flow.md` and
+`README.md`, 52 with `--direct` and 91 without it (the evidence gate), as `scripts/test-suite.mjs#selectTests`
+gives for those own files over the map at the branch head, with no tests run.
 Each count includes the six `scanners`, which a test file under `plugins/` selects. The gate prints the
 real `selected` lines; a count that differs is recomputed and said in `evidence.md`.
 

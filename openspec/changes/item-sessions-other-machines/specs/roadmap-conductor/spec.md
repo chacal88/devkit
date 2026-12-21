@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=594d115f8a330618977042c1434905e4879ee6f8 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=7be96c7b58f5f42f79fd98eb16f84c321adcd4ac -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -248,8 +248,9 @@ message, keep no order here, and name the item, the machine and the reason; the 
 ### Requirement: A remote item is ordered and woken by its own machine
 A remote item SHALL be ordered only when its own machine's answer, read once per turn of the run's
 session, shows a load below the limit (or the owner said to start anyway) and a free place of that
-machine's `places`; this machine's load and places SHALL neither hold it nor be taken by it. It SHALL
-be woken when its machine's run file shows a wake due, once per state and again after 30 minutes.
+machine's `places`, its own order not taken up there counted as free; this machine's load and places
+SHALL neither hold it nor be taken by it. An answer with no numeric load and places is no answer. It
+SHALL be woken by the wake its machine's run file shows due, once per state and after 30 minutes.
 
 #### Scenario: Loaded here, free there
 - **WHEN** this machine's load is above the limit, `e` waits on `far` and `far` answers a load below it with a place free
@@ -263,6 +264,14 @@ be woken when its machine's run file shows a wake due, once per state and again 
 - **WHEN** `far` answers as many live claims and pending orders as its `places`
 - **THEN** `e` gets no order
 
+#### Scenario: A redo on a machine with one place
+- **WHEN** `far` has one place, `e`'s order was given 40 minutes ago, `far` counts it among its taken places and `e`'s session has not taken it up
+- **THEN** `e`'s order is given again
+
+#### Scenario: An answer with no load or places
+- **WHEN** `far` answers on a turn with a `load` or `taken` that is not a number
+- **THEN** `e` gets no order and no wake-up on that turn, and one line names `far` as a machine that does not answer
+
 #### Scenario: A machine that does not answer the turn
 - **WHEN** `far` does not answer on a turn of the run's session
 - **THEN** `e` gets no order and no wake-up on that turn, and one line names `far`
@@ -270,6 +279,10 @@ be woken when its machine's run file shows a wake due, once per state and again 
 #### Scenario: A wake due there
 - **WHEN** `e` was ordered and `far`'s run file shows its hold ready to go on
 - **THEN** one wake-up is printed for `e`'s session, and the same state gives none again before 30 minutes
+
+#### Scenario: A wake while this clone's order is not taken up
+- **WHEN** `e`'s order in this clone's run file was never taken up (its session took it up on `far`) and `far` shows a wake due for `e`
+- **THEN** one wake-up is printed for `e`'s session, as `far`'s wake says
 
 #### Scenario: A machine silent while the owner said to start anyway
 - **WHEN** the owner said to start anyway and `far` does not answer on a turn of the run's session
