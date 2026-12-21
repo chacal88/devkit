@@ -5,7 +5,8 @@
 
 Change: `deliver-check-train-head-sha` · Date: 2026-12-21 · Owner: the project owner · PRD / tech spec:
 n/a (sources: [requirements.md](requirements.md), [proposal.md](proposal.md),
-[specs/delivery-train/spec.md](specs/delivery-train/spec.md), [release.md](release.md)). Script:
+[specs/delivery-train/spec.md](specs/delivery-train/spec.md), [release.md](release.md),
+[decisions.md](decisions.md), ADR [deliver-check-train-head-sha]). Script:
 `devkit-lite` (no `design.md`: the how is below, H-1 to H-12). Plan base: `ab050d90` on `main`
 `c634d7a0` (train 155), which is also the local `origin/main`.
 
@@ -27,6 +28,16 @@ the files edited are exactly these seven:
 - `plugins/openspec/hooks/deliver-check-archive-summary.test.mjs` (T-9 of H-11);
 - `plugins/openspec/hooks/delivery-train-archives.test.mjs` (T-10 to T-12 of H-11);
 - `docs/openspec-flow.md` (H-4, H-10).
+
+Besides these seven, the diff holds one more file outside the change folder: the decision record
+`docs/adr/deliver-check-train-head-sha.md`, cited `ADR [deliver-check-train-head-sha]`, status
+proposed, unnumbered. It amends ADR 0046 decision 5 (a `pass` row also goes stale when the branch sha
+it records is stale by the evidence's own staleness rules), answering adr-reviewer F1 of review round
+1. The record is the adr-author's, drafted after review round 1 and listed in
+[decisions.md](decisions.md); no task edits it. Its acceptance is the owner's own words, given in the
+loop's accept-decisions step; the coordinator's approval of the draft is not that acceptance. A path
+under `docs/` that no map key covers selects no test (`selectTests` rule S6), so the record adds no
+test to the gates' selection and needs no `scripts/test-map.json` entry.
 
 No test file or script is added or moved, so `scripts/test-map.json` is not edited (H-11). No task
 bumps a version, edits a `CHANGELOG.md` line or a CI pin, or writes or numbers an ADR: `release.md`
@@ -104,7 +115,9 @@ ADR 0046 decision 5, its scope sentence: "The row goes stale exactly when the ch
 by today's rules (a new product commit; a merge of the base that changes the change's own text, ADR
 0038)." This change applies that rule to the commit the row recorded. That is the side of the
 decision this change takes: no rule of the decision is dropped, and none is added beyond the row's
-own sha (proposal.md, "Reading of the requirements").
+own sha (proposal.md, "Reading of the requirements"). ADR [deliver-check-train-head-sha] records that
+reading as an amendment of the decision's last sentence ("a `pass` row stays current while the
+evidence does").
 
 **H-3 `tasksItem`** (same file). The `{ own: ownFiles(root, id, facts), release: releaseEditOf(root,
 id, facts) }` pair is computed once, only when `evidence.md` exists. It is given both to the existing
@@ -327,7 +340,8 @@ Selection, measured on the base with `selectTests`, `suiteFiles` and `sharedUses
   `release-note`, `release-tags`, `removed-reader-prose`, `roadmap-loop-sessions`,
   `roadmap-named-readers`, `specs-strict`, `status-line`, `test-map-documents`, `test-suite`,
   `test-tmp`, `train-head-gate` and `unnumbered-adr-citations`.
-- Evidence gate (`--own-files`; the seven files of the preamble): 75 files. They are
+- Evidence gate (`--own-files`; the seven files of the preamble, and the decision record, which adds
+  none by rule S6): 75 files. They are
   `plugins/core/skills/review-change/scripts/review-round`, `change-loop-compozy-record`,
   `change-loop-compozy-triage`, `change-loop-compozy`, `change-loop-declared-ends`,
   `change-loop-declared-rounds`, `change-loop-guard-modes`, `change-loop-next`, `change-loop-open`,
@@ -355,8 +369,10 @@ Selection, measured on the base with `selectTests`, `suiteFiles` and `sharedUses
 
 `docs/openspec-flow.md` states both rules (H-4, H-10). `CONTRIBUTING.md` asks a change on
 `plugins/openspec` with a release note for no version bump and no `CHANGELOG.md` line: the delivery
-writes them from `release.md`. This change adds no ADR, so it needs no simulated train head row of
-its own (ADR 0046 decision 1).
+writes them from `release.md`. Since review round 1 this change adds a decision record, so its own
+delivery needs a current simulated train head row (ADR 0046 decision 1, `devkit.delivery.train_head`
+`node scripts/test-suite.mjs --own-files`): the loop's `next` hands `verify` with the step (row TH1 of
+`docs/openspec-flow.md`), and the row is the pr-verifier's.
 
 Estimate: optimistic 3 h, likely 5 h, pessimistic 8 h. About 2 h of the likely figure is runs: two
 named runs per phase, the 28-file gate and the 75-file gate.
@@ -436,7 +452,7 @@ its rows name.
 - [x] 2.4 In `docs/openspec-flow.md`, make the three edits of H-10 (AC-4). Check: `git diff --numstat origin/main -- docs/openspec-flow.md` prints `4	4	docs/openspec-flow.md`: the line of S-A, the departure paragraph, row P9 and row P10. Also `python3 scripts/check.py` prints `all checks passed`.
 - [x] 2.5 The green half, saved as `proof/green-phase2.txt` (AC-3, AC-4): the command of 2.2, then `env TMPDIR=/var/tmp node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/deliver-check-archive-summary.test.mjs plugins/openspec/hooks/delivery-train-archives.test.mjs plugins/openspec/hooks/delivery-train-depart.test.mjs plugins/openspec/hooks/deliver-check-archive-phase.test.mjs`. The second run takes the whole files, so the `field-fixes 4`, `depart fixture`, `draft fields`, `delivery-train AC-4`, `P9 boarded set` and `P10` pins of H-12 run beside the new tests. Check: both runs show `# exit 0`.
 - [x] 2.6 The greps, saved with their commands as `proof/greps-phase2.txt` (AC-3, AC-4). (a) `git grep -nE "an archive when its head is|but this is not .chore/archive-<id>." -- '*.test.mjs' '*.py'` names only T-13, this change's own test. (b) `git grep -nE "archive-\(\.\+\)" -- plugins/openspec/hooks/train-loop.mjs plugins/openspec/hooks/deliver-check.mjs` names only `archiveIdOfHead`'s own pattern in `deliver-check.mjs`, so the id has one reader. (c) `git grep -lE "archiveHeads|isArchiveHead|foreignArchiveHead|archiveIdOfHead|boardedSet" -- '*.test.mjs' '*-fixtures.mjs'` names exactly `deliver-check-archive-review-fix.test.mjs`, `deliver-check-archive-summary.test.mjs`, `delivery-train-archives.test.mjs`, `delivery-train-depart.test.mjs`, `delivery-train-next.test.mjs` and `train-head.test.mjs`. Of these, the third holds only this change's T-10 and T-11, and the second holds T-9 beside its older tests. Check: the three results are as stated.
-- [x] 2.7 The scope: `git diff --name-only origin/main` and `git status --short`, saved as `proof/scope.txt`. Check: outside `openspec/changes/deliver-check-train-head-sha/`, the paths are exactly the seven of the preamble, and `scripts/test-map.json` is not among them.
+- [x] 2.7 The scope: `git diff --name-only origin/main` and `git status --short`, saved as `proof/scope.txt`. Check: outside `openspec/changes/deliver-check-train-head-sha/`, the paths are exactly the seven of the preamble, and since review round 1 the decision record the preamble names, and `scripts/test-map.json` is not among them.
 - [x] 2.8 Conductor: commit the seven files and the change folder with a conventional message (`fix(openspec): ...`), after the home-path grep of the preamble prints nothing. When `origin/main` has moved past `c634d7a0` in the loop's own fetch, merge it first, right before the gate of 2.9. A merge that moves a file or a function this plan names gets `proposal.md` and this file edited in the same commit. Check: `git status --short` prints nothing outside `proof/`, and `git log -1 --name-only` names `plugins/openspec/hooks/train-loop.mjs`.
 - [x] 2.9 Gate: `node scripts/test-suite.mjs --own-files` green, then its second part as its own literal command line, `python3 scripts/check.py`, which prints `all checks passed` (AC-1, AC-2, AC-3, AC-4). This is the evidence gate, run by the conducting session with the prefix and the flag of the preamble. Each part is its own `pass` row in `evidence.md`. The first part's 75 `selected` lines (H-12), its `suite:` line and its exit line are saved as `proof/gate-evidence.txt`. That file is made again after every base merge that stales the evidence.
 
@@ -445,6 +461,13 @@ its rows name.
 - The owner approves the plan (`approval.md`, ADR 0052) before the implementer starts. At that
   approval the owner also confirms the reading of proposal.md: a merge of the base that leaves the
   change's own lines keeps a passing row (ADR 0046 decision 5).
+- The decision record `docs/adr/deliver-check-train-head-sha.md` (status proposed, drafted after
+  review round 1, listed in [decisions.md](decisions.md)) is accepted or refused in the owner's own
+  words, in the loop's accept-decisions step; the coordinator's approval of the draft is not the
+  owner's acceptance. The train numbers the record at the join (ADR 0034); no task numbers it.
+- Because the branch adds that record, the delivery needs a current `train head` row (ADR 0046
+  decision 1, as amended by ADR [deliver-check-train-head-sha]): the loop's `verify` runs the step,
+  and the pr-verifier writes the row with the evidence recorded again after the record's commit.
 - The pr-verifier writes `evidence.md` from the proof files and the test table above. Each gate part
   is its own `pass` row, and each red run's row reads as its task says.
 - The pull request body lists AC-1 to AC-4 with their proof, and names the edit beyond the request

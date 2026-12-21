@@ -3,7 +3,8 @@
 
 Change: `deliver-check-train-head-sha` · Date: 2026-12-21 · Owner: the project owner · PRD / tech spec:
 n/a (sources: [requirements.md](requirements.md); the line `deliver-check-train-head-sha` of
-`openspec/roadmaps/coordinator.md`; [tasks.md](tasks.md); [release.md](release.md)). Script: `devkit-lite`
+`openspec/roadmaps/coordinator.md`; [tasks.md](tasks.md); [release.md](release.md); [decisions.md](decisions.md);
+the record `docs/adr/deliver-check-train-head-sha.md`, cited `ADR [deliver-check-train-head-sha]`, proposed). Script: `devkit-lite`
 (no `design.md`: the how is in [tasks.md](tasks.md), H-1 to H-12). Plan base: the branch at `ab050d90`,
 opened on `main` at `c634d7a0` (train 155), which is also the local `origin/main`. No fetch was made
 for this plan.
@@ -59,8 +60,15 @@ and release exemptions). The two readings differ in one case only: a merge of th
 none of the change's own lines. The literal reading would set the row aside there. ADR 0046,
 decision 5, says the row "goes stale exactly when the change's evidence does by today's rules (a new
 product commit; a merge of the base that changes the change's own text, ADR 0038)". So this plan
-keeps such a row and pins that case with a test (T-3). Setting the row aside after every base merge
-would need an ADR that amends ADR 0046. The owner decides this at the plan approval.
+keeps such a row and pins that case with a test (T-3). Revised after review round 1 (`review.md`,
+adr-reviewer F1): this reading sets a passing row aside while `evidence.md` is current, which the last
+sentence of ADR 0046 decision 5 ("a `pass` row stays current while the evidence does") does not allow.
+ADR [deliver-check-train-head-sha] records the reading: it amends ADR 0046 decision 5 so that a `pass`
+row also goes stale when the branch sha it records is stale by the evidence's own staleness rules
+(its decision 1). It keeps what T-3 pins: a move of the base, and a merge of the base that changes
+none of the change's own lines, leave the recorded sha current and keep the row (its decision 5). The
+owner accepts or refuses the record in their own words; the delegate's approval of the draft is not
+that acceptance.
 
 ## Acceptance criteria
 
@@ -90,7 +98,9 @@ None.
 
 - Surfaces: the `devkit-openspec` pack (two hooks), one test fixture, three suite test files and the
   flow page. `release.md` releases `devkit-openspec` as a patch. Outside the change folder, the
-  edited files are exactly these seven:
+  diff holds the decision record `docs/adr/deliver-check-train-head-sha.md` (new, proposed, the
+  adr-author's, unnumbered: the train numbers it, ADR 0034), and the edited files of the
+  implementation are exactly these seven:
   - `plugins/openspec/hooks/deliver-check.mjs`;
   - `plugins/openspec/hooks/train-loop.mjs`;
   - `plugins/openspec/hooks/delivery-train-fixtures.mjs`;
@@ -113,8 +123,16 @@ None.
   is out of scope too, because the row carries its sha.
 - Dependency: `suite-lock-in-runner` (archived), whose retro proposed this line.
 - Decisions cited:
-  - ADR 0046 decisions 4 and 5: the row, and "Staleness follows the evidence". This change applies
-    that rule to the row's own recorded commit. No new ADR.
+  - ADR [deliver-check-train-head-sha] (`docs/adr/deliver-check-train-head-sha.md`, proposed, part
+    of this change's diff, listed in [decisions.md](decisions.md)): the decision this change
+    implements. It amends ADR 0046 decision 5: a `pass` row also goes stale when the branch sha it
+    records is stale by the evidence's own staleness rules.
+  - ADR 0046 decisions 4 and 5: the row, and "Staleness follows the evidence", as amended by
+    ADR [deliver-check-train-head-sha]. This change applies that rule to the row's own recorded
+    commit.
+  - ADR 0046 decision 1: the branch now adds a decision record, so this change's own delivery needs a
+    current simulated train head row (`node scripts/test-suite.mjs --own-files`, the repository's
+    `devkit.delivery.train_head`).
   - ADR 0038: a merge of the base stales only the change's own text.
   - ADR 0022 decision 2: a ready archive boards like a change.
   - ADR 0003: the archive pull request on `chore/archive-<id>`, which the archive step still
