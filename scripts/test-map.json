@@ -213,6 +213,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs",
       "plugins/openspec/hooks/specs-strict.test.mjs",
       "plugins/openspec/hooks/stage-models-spend.test.mjs",
+      "plugins/openspec/hooks/test-map-documents.test.mjs",
       "plugins/openspec/hooks/test-suite.test.mjs",
       "plugins/openspec/hooks/train-head-gate.test.mjs"
     ],

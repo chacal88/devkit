@@ -1,0 +1,29 @@
+# Phase 2 mutations on the devkit.delivery.live line (red runs expected)
+## M-1: train-head-gate.test.mjs removed from devkit.delivery.live
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.2s, concurrency 3
+✔ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, a
+✔ delivery-live-config-readers AC-2 the nine files devkit.delivery.live ran before this change are still in it (0.263083ms)
+✖ delivery-live-config-readers AC-1 every test scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in devkit.delivery.l
+  AssertionError [ERR_ASSERTION]: 
+plugins/openspec/hooks/train-head-gate.test.mjs: listed under files["openspec/config.yaml"] of scripts/test-map.json, left out of devkit.delivery.live: add each to devkit.delivery.live of openspec/config.yaml
+# exit 1
+
+## M-2: change-loop-post-merge.test.mjs removed from devkit.delivery.live
+suite: 1 files, 3 tests, 1 pass, 2 fail, 0.1s, concurrency 3
+✔ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, a
+✖ delivery-live-config-readers AC-1 every test scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in devkit.delivery.l
+✖ delivery-live-config-readers AC-2 the nine files devkit.delivery.live ran before this change are still in it (0.553625ms)
+  AssertionError [ERR_ASSERTION]: 
+plugins/openspec/hooks/change-loop-post-merge.test.mjs: listed under files["openspec/roadmap.md"] of scripts/test-map.json, left out of devkit.delivery.live: add each to devkit.delivery.live of openspec/config.yaml
+  AssertionError [ERR_ASSERTION]: plugins/openspec/hooks/change-loop-post-merge.test.mjs: devkit.delivery.live ran them before delivery-live-config-readers
+# exit 1
+
+## M-3: guard.test.mjs removed from devkit.delivery.live
+suite: 1 files, 3 tests, 2 pass, 1 fail, 0.1s, concurrency 3
+✔ delivery-live-config-readers AC-1 liveProblems names each reader of the two live keys the command leaves out, once with every key that lists it, a
+✔ delivery-live-config-readers AC-2 the nine files devkit.delivery.live ran before this change are still in it (0.285375ms)
+✖ delivery-live-config-readers AC-1 every test scripts/test-map.json lists under openspec/config.yaml or openspec/roadmap.md is in devkit.delivery.l
+  AssertionError [ERR_ASSERTION]: 
+plugins/openspec/hooks/guard.test.mjs: listed under files["openspec/config.yaml"] and files["openspec/roadmap.md"] of scripts/test-map.json, left out of devkit.delivery.live: add each to devkit.delivery.live of openspec/config.yaml
+# exit 1
+
