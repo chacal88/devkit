@@ -308,7 +308,7 @@ None of the three rules above changes a decision of ADR [item-sessions-other-mac
 fills in decision 7 (its own machine's places), the remote wake key fills in decision 7 and ADR 0054
 decision 4 (the wake that machine's file shows), and the unreadable answer fills in decision 5 (a
 machine that does not answer is a named reason). Each rule has a test of its own that fails without
-it, the last three tests of `roadmap-loop-remote-items.test.mjs` (44 in all): `remote-items AC-7
+it, three tests of `roadmap-loop-remote-items.test.mjs` (44 in all): `remote-items AC-7
 orderReady: r3 counts the item's own order not taken up as free (places 1)`, `remote-items AC-3
 wakeDue: a remote id is woken by the far wake key while this clone's order claimedAt is null` and
 `remote-items AC-4 conduct: an answer with a non-numeric load or places is a silent machine`.
