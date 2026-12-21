@@ -1,6 +1,7 @@
 # ADR [item-sessions-other-machines]: A typed roadmap run starts an item's waiting session on the machine the run placed it on, through the host's SSH target
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-21, in their own words: `Aprovo o plano e aceito o ADR`
 - Date: 2026-12-21
 - Change: item-sessions-other-machines
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
