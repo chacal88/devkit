@@ -27,11 +27,12 @@ export const MACHINES_AVEL = JSON.stringify([{ host: 'avel', folder: '/home/me/r
 export const silentSsh = () => ({ status: 255, stdout: '', stderr: 'ssh: connect to host avel port 22: no route to host\n' });
 
 // The "other machine" is this machine: the injected ssh runs what ssh would run there, with the pack installed by a fixture file.
-export function localSsh(calls = []) {
+// `version` is the version the installation records (the default is the one every earlier caller reads) and `installed: false` leaves the pack out of the file.
+export function localSsh(calls = [], { version = '0.0.0', installed = true } = {}) {
   const home = tmpFolder('devkit-roadmap-home-');
   mkdirSync(join(home, '.claude', 'plugins'), { recursive: true });
   writeFileSync(join(home, '.claude', 'plugins', 'installed_plugins.json'), JSON.stringify({
-    version: 2, plugins: { 'devkit-openspec@devkit': [{ scope: 'user', installPath: join(HERE, '..'), version: '0.0.0' }] },
+    version: 2, plugins: installed ? { 'devkit-openspec@devkit': [{ scope: 'user', installPath: join(HERE, '..'), version }] } : {},
   }));
   return (host, argv, { input, timeout } = {}) => {
     calls.push({ host, argv, timeout });

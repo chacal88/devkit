@@ -248,7 +248,7 @@ test('sessions T-5 run: an item whose after is not archived gets a session', () 
 });
 
 // Invariant (AC-9): no session is started for an item another machine holds, and nothing is recorded for it. Layer: `sessionNeed`. Suite: this file.
-test('sessions T-6 run: an item placed on another machine, and one origin shows another machine claims, get no action and one elsewhere line each', () => {
+test('sessions T-6 run: an item placed on another machine, and one origin shows another machine claims, get no action and one unlisted line each', () => {
   const root = projectWith(roadmapText('[ ] a', '[ ] b', '[ ] c'));
   putRun(root, { placed: { a: { machine: 'avel', at: minutes(-5) } } });
   const origin = bareOrigin(root);
@@ -256,9 +256,9 @@ test('sessions T-6 run: an item placed on another machine, and one origin shows 
   const r = doRun(root, '3');
   const out = jsonOf(r.stdout);
   assert.deepEqual(out.actions.map((a) => a.change), ['c']);
-  assert.deepEqual(out.noSession, [{ change: 'a', why: 'elsewhere' }, { change: 'b', why: 'elsewhere' }]);
-  assert.equal(r.stdout.split(render('en', 'roadmap-no-session-elsewhere', { id: 'a' })).length - 1, 1);
-  assert.equal(r.stdout.split(render('en', 'roadmap-no-session-elsewhere', { id: 'b' })).length - 1, 1);
+  assert.deepEqual(out.noSession, [{ change: 'a', why: 'machine-unlisted' }, { change: 'b', why: 'machine-unlisted' }]);
+  assert.equal(r.stdout.split(render('en', 'roadmap-no-session-unlisted', { id: 'a', machine: 'avel' })).length - 1, 1);
+  assert.equal(r.stdout.split(render('en', 'roadmap-no-session-unlisted', { id: 'b', machine: 'avel' })).length - 1, 1);
   assert.deepEqual(Object.keys(fileOf(root).items), ['c'], 'nothing is recorded for them');
 });
 
@@ -1638,13 +1638,12 @@ const NEW_KEYS = {
   'roadmap-session-paused': '{id} waits: the roadmap run wakes this session when it can go on.',
   'roadmap-session-replaced': 'This session is no longer the session of {id}: it does nothing more.',
   'roadmap-no-session-refused': '{id} has no session: the app refused to start it ({error}).',
-  'roadmap-no-session-elsewhere': '{id} has no session here: another machine holds it.',
   'roadmap-no-session-lost': '{id} lost its session: type {command} again to start a new one.',
   'roadmap-sessions-kept': 'The sessions already started were kept: this session could not check which are still open.',
 };
 
-// Invariant (AC-1, AC-2, AC-6, AC-9): the nine texts the verbs print exist in both languages, the en ones as the design states them. Layer: `MESSAGES`. Suite: this file.
-test('sessions T-26 the nine keys: en exactly as D-13, pt-BR present and different, rendered with their own parameters', () => {
+// Invariant (AC-1, AC-2, AC-6, AC-9): the eight texts the verbs print exist in both languages, the en ones as the design states them. Layer: `MESSAGES`. Suite: this file.
+test('sessions T-26 the eight keys: en exactly as D-13, pt-BR present and different, rendered with their own parameters', () => {
   for (const [key, text] of Object.entries(NEW_KEYS)) {
     assert.equal(MESSAGES.en[key], text, key);
     assert.equal(typeof MESSAGES['pt-BR'][key], 'string', `${key} in pt-BR`);
@@ -2564,7 +2563,7 @@ test('lost-names AC-2 run: a round run records its round on each item of its que
   putRun(far, { placed: { b: { machine: 'other-box', at: minutes(-5) } } });
   const r = doRun(far, 'round 1');
   assert.equal(r.code, 0, r.stdout);
-  assert.deepEqual(jsonOf(r.stdout).noSession, [{ change: 'b', why: 'elsewhere' }]);
+  assert.deepEqual(jsonOf(r.stdout).noSession, [{ change: 'b', why: 'machine-unlisted' }]);
   assert.equal(fileOf(far).items.a.round, '1');
   assert.equal(Object.hasOwn(fileOf(far).items, 'b'), false, 'no record is written for an id held elsewhere');
 });
