@@ -1,0 +1,16 @@
+command: node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs (phase 2 red, expected)
+suite: 1 files, 41 tests, 28 pass, 13 fail, 54.5s, concurrency 2
+failing (13 of the 14 new; T-31 already holds because it asserts no machine is asked):
+✖ remote-items AC-3 conduct and item-turn: the restarted remote item is ordered again, the new marker and order are wr
+✖ remote-items AC-3 conduct: a ready remote item's order is in that clone's run file when its order is printed, and th
+✖ remote-items AC-3 conduct: a wake key there gives one wake with the remote hooks, none again for the same key before
+✖ remote-items AC-3 conduct: a write that fails prints no order, keeps no order here and says why, and a local item is
+✖ remote-items AC-3 item-turn: with --remote and no entry the session waits and writes nothing; without --remote it re
+✖ remote-items AC-3 item-turn: with --remote another marker waits and writes nothing, and the recorded marker with its
+✖ remote-items AC-3 wakeDue: w1 to w3, each with its negative, and a local id's rule unchanged
+✖ remote-items AC-4 conduct: a silent machine gives one line, and its items no order and no wake on that turn
+✖ remote-items AC-6 conduct: the waiting and the done renames of a remote item name its host
+✖ remote-items AC-7 conduct: a remote order takes no place of this machine
+✖ remote-items AC-7 conduct: an order taken up there is not given again after 30 minutes
+✖ remote-items AC-7 conduct: loaded here and free there orders the remote item; loaded there, or no place there, does 
+✖ remote-items AC-7 orderReady: r1 to r5, each with its negative

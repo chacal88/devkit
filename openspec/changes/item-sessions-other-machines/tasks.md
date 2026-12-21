@@ -58,8 +58,8 @@ test names (prefix `remote-items`) among its expected hits or excludes them.
 
 ## 2. Phase 2: the order and the wake reach the remote session (item-turn, conduct, skill)
 
-- [ ] 2.1 Add to `roadmap-loop-remote-items.test.mjs` T-16, T-17, T-23 to T-33 and T-39 of design.md; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 41 (AC-3, AC-5, AC-7).
-- [ ] 2.2 Conductor: run the filtered command of the preamble before tasks 2.3 to 2.6; check (red, expected to fail): T-16, T-17, T-23 to T-33 and T-39 fail on a missing flag, name or value, every test of phase 1 still passes, extracted lines in `proof/red-2.txt` (AC-3, AC-7).
+- [x] 2.1 Add to `roadmap-loop-remote-items.test.mjs` T-16, T-17, T-23 to T-33 and T-39 of design.md; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 41 (AC-3, AC-5, AC-7).
+- [x] 2.2 Conductor: run the filtered command of the preamble before tasks 2.3 to 2.6; check (red, expected to fail): T-16, T-17, T-23 to T-33 and T-39 fail on a missing flag, name or value, every test of phase 1 still passes, extracted lines in `proof/red-2.txt` (AC-3, AC-7).
 - [ ] 2.3 Add `--remote` to `roadmap-loop.mjs#itemTurnCmd` (no entry or another marker waits, never claims) and `remote` to `#itemMessageOf` (D-8); check: T-16, T-17 pass (AC-3, AC-5).
 - [ ] 2.4 Add `run-file.mjs#remoteOf` and the rules r1 to r5 of `#orderReady` and w1 to w3 of `#wakeDue` (D-10); check: T-32, T-33 pass and the `sessions T-17` and `sessions T-18` tests of `roadmap-loop-sessions.test.mjs` pass unchanged (AC-3, AC-7).
 - [ ] 2.5 In `roadmap-loop.mjs#conductCmd` read the remote answers once per turn, give `facts.remote`, write each remote order through `#orderRemote` before its action is printed, remove a failed one, say `roadmap-order-unwritten` and `roadmap-order-machine-silent`, and give the remote titles of `itemMachineOf` (D-9); check: T-23 to T-31 and T-39 pass (AC-3, AC-4, AC-6, AC-7, AC-8, AC-9).
