@@ -307,10 +307,11 @@ silent host) or the facts of D-9. For a remote id:
 None of the three rules above changes a decision of ADR [item-sessions-other-machines]: rule `own`
 fills in decision 7 (its own machine's places), the remote wake key fills in decision 7 and ADR 0054
 decision 4 (the wake that machine's file shows), and the unreadable answer fills in decision 5 (a
-machine that does not answer is a named reason). No test of the new file fails without any of the
-three (T-32's r5 assertions run with `free: 1`, T-28 and T-33 set this clone's `claimedAt`, no test
-gives a non-numeric `load` or `taken`); tasks 2.4 and 2.5 say so, and a test for each is the
-conductor's to add.
+machine that does not answer is a named reason). Each rule has a test of its own that fails without
+it, the last three tests of `roadmap-loop-remote-items.test.mjs` (44 in all): `remote-items AC-7
+orderReady: r3 counts the item's own order not taken up as free (places 1)`, `remote-items AC-3
+wakeDue: a remote id is woken by the far wake key while this clone's order claimedAt is null` and
+`remote-items AC-4 conduct: an answer with a non-numeric load or places is a silent machine`.
 
 Step 7 of `conduct` (the line `roadmap-held-unordered`) keeps reading only this machine's load: it
 names no remote item (accepted, R-8).
