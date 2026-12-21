@@ -1,17 +1,19 @@
-Verdict: rejected
-Commit: e7237b7464239f1d75f959e0abbae37fa26cb918
+Verdict: approved
+Commit: 2b4f6bb6dde37e310fa86207be062186d8373ebb
 
-## ADR review — deliver-check-train-head-sha
+## ADR review — deliver-check-train-head-sha (round 2)
 
 ### Findings
-- [important] plugins/openspec/hooks/deliver-check.mjs judgedTrainHead (stale-head set-aside); proposal.md 'Reading of the requirements' — Sets aside a passing row while evidence.md is current; ADR 0046 decision 5 says a pass row stays current while the evidence does, and the proposal claims 'No new ADR'.
-- [nit] plugins/openspec/hooks/train-loop.mjs:631 boardedSet; proposal.md — Boarding an archive PR from archive-<id> widens ADR 0003's single archive branch chore/archive-<id>; the proposal cites ADR 0003 but should say boarding is widened and creation is not.
+- [important] plugins/openspec/hooks/deliver-check.mjs judgedTrainHead; proposal.md 'Decisions cited' — Set-aside of a passing row while evidence is current contradicts ADR 0046 decision 5 last sentence; no new ADR claimed · fixed in 1511a503
+- [nit] plugins/openspec/hooks/train-loop.mjs:631 boardedSet; proposal.md — Boarding from archive-<id> widens ADR 0003's single archive branch; proposal should say boarding is widened and creation is not · fixed in c1bf0907
+- [nit] openspec/changes/deliver-check-train-head-sha/proposal.md:7,101,126; decisions.md:6,9; tasks.md:34,464 — Plan files still call docs/adr/deliver-check-train-head-sha.md 'proposed' while the ADR is accepted by the owner (1511a503); align at the next plan edit or note it in the retro
 
-ADRs reviewed: ADR 0046 (`docs/adr/0046-train-head-gate.md`), ADR 0022 (`docs/adr/0022-reviewed-changes-leave-on-a-delivery-train.md`), ADR 0003 (`docs/adr/0003-auto-merge-the-archive-pr.md`), ADR 0028 (`docs/adr/0028-an-owners-forced-merge-leads-the-change-to-the-archive.md`). No open-decisions log exists in the project.
+ADRs reviewed: ADR [deliver-check-train-head-sha] (`docs/adr/deliver-check-train-head-sha.md`), ADR 0046 (`docs/adr/0046-train-head-gate.md`), ADR 0003 (`docs/adr/0003-auto-merge-the-archive-pr.md`), ADR 0022, ADR 0038, ADR 0034 (numbering of an unnumbered record).
 
 ### Details
-- F1: The set-aside rule serves decision 5's first sentence (a row goes stale when a new product commit lands), but it contradicts its last sentence (a pass row stays current while the evidence does) when evidence is re-recorded and the row is carried forward. Fix: state in the change's record, or in a short amending ADR if the owner wants the literal text changed, that decision 5 is read this way. The proposal's own D-line already flags the owner's decision; the plan approval is a standing owner approval, so confirm the reading was put to the owner. No finding is REQUIRES SUPERSEDER, since the intent is kept.
-- F2: Not a violation; ADR 0003 locks creation, and the spec keeps the archive step creating `chore/archive-<id>`.
+- F1: the new record amends decision 5 explicitly (Amends line), carries the owner's typed acceptance (`aceito o ADR`, recorded in 1511a503), keeps decision 5's failing-row exception and the rejected alternative about the base moving alone. Citation form `ADR [deliver-check-train-head-sha]` and the unnumbered file name are the accepted pre-delivery form. proposal.md now cites it and no longer claims 'No new ADR'. No REQUIRES SUPERSEDER.
+- F2: proposal.md now says the archive step still creates `chore/archive-<id>` from any branch but the checkout's own archive head; only boarding and reading are widened. ADR 0003's creation lock is kept.
+- F3: the plan files read 'proposed' for a record now accepted. No ADR is violated; the claim is stale but harmless. Editing a plan file stales the approval, so it can wait.
 
 ### Summary
-- 2 findings (0 blocking, 1 important, 1 nit) + 0 praise; open: F1, F2; fixed: none; refuted: none
+- 3 findings (0 blocking, 1 important, 2 nit) + 0 praise; open: F3; fixed: F1, F2; refuted: none

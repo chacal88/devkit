@@ -1,12 +1,13 @@
 Verdict: approved
-Commit: e7237b7464239f1d75f959e0abbae37fa26cb918
+Commit: 2b4f6bb6dde37e310fa86207be062186d8373ebb
 
 ## Spec review — deliver-check-train-head-sha
 
 ### Findings
-- [nit] proposal.md, Why/What Changes — The archive-rows edit (archiveBaseFacts reads the archive-<id> branch) is declared as outside the request, but it is now covered by the delta requirement and its scenarios; no action beyond keeping the declaration.
+- [nit] proposal.md, Why/What Changes — Previous nit: archive-rows edit declared outside the request but covered by the delta requirement; keep the declaration. Still open, no action needed.
+- [nit] openspec/changes/deliver-check-train-head-sha/decisions.md — decisions.md still says the ADR is proposed until the owner accepts it, while docs/adr/deliver-check-train-head-sha.md is now Status: accepted (owner's words recorded); bring the sentence in line.
 
-In-scope specs: openspec/changes/deliver-check-train-head-sha/specs/delivery-train/spec.md (MODIFIED and ADDED), openspec/specs/delivery-train/spec.md (baseline).
+In-scope specs: openspec/changes/deliver-check-train-head-sha/specs/delivery-train/spec.md (MODIFIED and ADDED), openspec/specs/delivery-train/spec.md (baseline), docs/adr/deliver-check-train-head-sha.md (amends ADR 0046 decision 5).
 
 ### Coverage
 | Requirement | Status |
@@ -15,7 +16,7 @@ In-scope specs: openspec/changes/deliver-check-train-head-sha/specs/delivery-tra
 | A passing row whose recorded branch head is stale counts as missing | covered |
 | An archive pull request boards from either archive head | covered |
 
-Code (deliver-check.mjs stale-row reader and item 1 reason, archiveIdOfHead, boardedSet with the active-change guard, archiveBaseFacts branch), the fixture's optional branch and docs/openspec-flow.md map to the scenarios. No scope creep found; the base-merge reading is stated in the proposal for the owner's decision (ADR 0046 decision 5).
+Round 2: the delta spec is unchanged since round 1 and no code changed. The plan revision (new ADR, decisions.md, proposal.md, tasks.md) resolves the open recorded-decision point: the stale-row rule contradicted ADR 0046 decision 5's last sentence, and the accepted ADR now amends it, with the owner's words recorded. No scope creep and no gap found.
 
 ### Summary
-- 1 findings (0 blocking, 0 important, 1 nit) + 0 praise; open: F1; fixed: none; refuted: none
+- 2 findings (0 blocking, 0 important, 2 nit) + 0 praise; open: F1, F2; fixed: none; refuted: none
