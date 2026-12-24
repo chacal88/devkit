@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=4 commit=b2771f0f92823682b1bc2a330d34ca2833e97417 -->
+<!-- devkit-stage proposal result=passed attempt=5 commit=fe85007ce43b464ab7178d3b3ec5d815732c873e -->
 # Proposal
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
@@ -18,46 +18,63 @@ session on its own machine, through the run's own `machines` setting.
 
 ## Open questions for the owner
 
-Both ADRs stay `proposed`, and this plan is approved, only by the owner's own typed words in this
-change's session; no agent message and no delegation approves them. Question 2 has an answer, typed by
-the owner in another session and relayed (below); that answer accepts neither the record that carries
-it nor this revision.
+ADR [item-sessions-other-machines] is accepted: its header reads `Status: accepted`, by the owner on
+2026-12-21, in their own words `Aprovo o plano e aceito o ADR`. That record's own text says "The
+owner's plan approval answers them" of its two open questions (this proposal's questions 1 and 2), and
+its body was not edited after the acceptance, so decisions 3 and 10 still carry the word "proposed"
+there. ADR [item-sessions-other-machines-remote-proof] is `proposed`; it is accepted, and this revision
+approved, only by the owner's own typed words in this change's session; no agent message and no
+delegation does either. Question 2's answer, typed by the owner in another session and relayed
+(below), accepts neither that record nor this revision. What the acceptance settles, per question:
 
 1. **Is the typed `/devkit roadmap` the go-ahead for starting an item's session on a listed machine?**
    The same typed turn would start, through the host's SSH target, a session on a machine of the
    owner's `machines` setting, which then opens its change there on its order with no typed command on
-   that machine (ADR [item-sessions-other-machines] decision 3, proposed). Recommendation: **yes**. The
+   that machine (ADR [item-sessions-other-machines] decision 3). Recommendation: **yes**. The
    setting is the owner's own list of machines a run may use (ADR 0020 decision 2), the start happens
    on the owner's typed turn as every local start does, and no second confirmation per machine is asked.
+   **Settled by the acceptance, as decision 3 states it**: the owner accepted the record whose decision 3
+   makes the typed run the go-ahead, and whose text says the plan approval answers this question. The
+   owner's words name the plan and the record, not this question by itself.
 2. **Is one real remote start, order and wake run, recorded in `evidence.md` before the first review
    round, required inside this change?** The host's start on an SSH target and `SendMessage` to a
    session there are host behaviours no fake host proves (ADR [item-sessions-other-machines] decision
-   10, proposed). The first plan recommended **yes**, citing the real-run rule of `CLAUDE.md`.
+   10). The first plan recommended **yes**, citing the real-run rule of `CLAUDE.md`, and the acceptance
+   of 2026-12-21 took decision 10 as written.
    **Answered, not as recommended**: offered the path that goes to review on the tests only, without
    the two to three hour real run, the owner typed `Caminho curto` on 2026-12-24 in another session,
    and that session relayed it to this one. ADR [item-sessions-other-machines-remote-proof] (proposed)
-   records the answer: no real run inside this change, none of the cases R-A to R-K (decision 1); the
-   host's start on an SSH target and its `SendMessage` to a session there ship unproven, and the pull
-   request body says so (decision 2); the whole real run becomes the roadmap line
+   records the answer and amends decision 10 of the accepted record, which is not edited: no real run
+   inside this change, none of the cases R-A to R-K (decision 1); five host and system calls, H-1 to H-5
+   of [design.md](design.md), ship unproven, and the pull request body says so (decision 2); the whole
+   real run becomes the roadmap line
    `item-sessions-other-machines-live-proof` in `openspec/roadmaps/coordinator.md`, written before the
    change is delivered (decision 4, task 4.4). This revision removed the real run's tasks and names,
    beside each case, the fake-host tests that cover it ([design.md](design.md), "The real-run cases and
-   their fake-host proof"), with the six tests the cases were missing (task group 3).
+   their fake-host proof"), with the seven tests the cases and the order of the records in D-1 were missing (task group 3).
 
 3. **May this first version stop a remote item at its first owner gate or train (design.md E-1)?** The
    run's session sweeps owner lines, delegated gates and the train from its own machine's run files; a
    remote item writes them into the other machine's run file, which nobody conducts. The owner answers
    in the remote session itself (ADR 0020: "the owner answers there"). Recommendation: **yes**, the
    change stops there and the relay of gates and train for remote items becomes its own roadmap line,
-   added at delivery.
+   added at delivery. **Not settled by the acceptance**: the accepted record holds no such question (it
+   is design.md's E-1). The plan of 2026-12-21 carried it with this recommendation; `approval.md`
+   records that plan's approval with the words it quotes, marked "re-approved by the coordinator as
+   delegate". Neither those words nor `Aprovo o plano e aceito o ADR` name this question or an answer
+   to it, so it stays the owner's, and the plan is built on the recommendation.
 4. **May the typed run open remote sessions only for items already placed or claimed on a listed
    machine (design.md E-2)?** A typed `run` places nothing today, so a fresh run makes no item remote;
    placing new items on listed machines at `run` would reverse ADR 0044 decision 10's "never places
    one". Recommendation: **yes**, only already placed or claimed items; placement stays a later line.
+   **Not settled by the acceptance**, as question 3: it is design.md's E-2, absent from the accepted
+   record, and the owner's words do not name it; it stays the owner's, and the plan is built on the
+   recommendation.
 
 Attribution of earlier answers: the ten grill answers of `requirements.md` were given as "Accept all
 ten", a reply in this session to the wrap-up question whose typist the session cannot prove, and by the
-coordinator on the owner's delegation. Question 1 above is kept for the owner's own words. Question 2's
+coordinator on the owner's delegation. Question 1 is answered by the acceptance of 2026-12-21 as stated
+above; questions 3 and 4 are kept for the owner's own words. Question 2's
 answer, `Caminho curto`, was typed by the owner in another session on 2026-12-24, not in this change's
 session, and relayed to it by that session; this session knows it only through that relay, and the
 record says the same. The owner has not yet approved the record or this revision; the owner's plan
@@ -76,8 +93,8 @@ approval in this change's session does.
 - The probe gains one read verb and one write verb; the board names a remote item's machine; the flow
   doc, the devkit skill and the plugin README say so. Detail: [design.md](design.md) D-1 to D-12.
 - Every remote path is a no-op when the `machines` setting is unset: no SSH call, no new field.
-- No real run: the change is proved by its fake-host tests only, six of them added for the real-run
-  cases the tests did not cover, and the live proof is the roadmap line
+- No real run: the change is proved by its fake-host tests only, seven of them added for the real-run
+  cases and the rule order the tests did not cover, and the live proof is the roadmap line
   `item-sessions-other-machines-live-proof` (ADR [item-sessions-other-machines-remote-proof]).
 
 ## Non-goals
@@ -139,9 +156,9 @@ decision 1). The roadmap line `item-sessions-other-machines-live-proof` is in
 
 ## Decisions cited
 
-ADR [item-sessions-other-machines] (proposed; supersedes ADR 0054 decision 8; amends ADR 0044
+ADR [item-sessions-other-machines] (accepted 2026-12-21; supersedes ADR 0054 decision 8; amends ADR 0044
 decision 10, ADR 0020 decision 4 and ADR 0059 decision 5), ADR [item-sessions-other-machines-remote-proof]
-(proposed; amends decision 10 of the first record, its open question 2, its alternative row "Proof by
+(proposed; amends decision 10 of the accepted record, its open question 2, its alternative row "Proof by
 the fake host only, the real run a later line" and the two mitigations citing decision 10), ADR 0054
 decisions 1 to 7 and 9, ADR 0044
 decision 7, ADR 0020 decisions 1 to 3, ADR 0059 decisions 4, 5 and 10, ADR 0034 decision 3 (the
@@ -149,7 +166,8 @@ number at the merge), ADR 0036 and ADR 0037 decision 5 (the gates).
 
 ## Open decisions inherited
 
-Open question 1 above (ADR [item-sessions-other-machines] decision 3, proposed); open question 2's
-answer, which ADR [item-sessions-other-machines-remote-proof] records (proposed, accepted only by the
-owner's plan approval); and the three escalations of [design.md](design.md). No other change under way touches the requirements this
+Open question 2's answer, which ADR [item-sessions-other-machines-remote-proof] records (proposed,
+accepted only by the owner's plan approval); open questions 3 and 4, the escalations E-1 and E-2 of
+[design.md](design.md), which the acceptance of the first record does not settle. Open question 1 is
+settled by that acceptance (its decision 3). No other change under way touches the requirements this
 delta modifies (searched in `openspec/changes/*/specs/` at the base).

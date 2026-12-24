@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=5 commit=b2771f0f92823682b1bc2a330d34ca2833e97417 -->
+<!-- devkit-stage tasks result=passed attempt=6 commit=fe85007ce43b464ab7178d3b3ec5d815732c873e -->
 # Tasks
 
 <!-- A real-run task that forces a stage agent to fail appends a second top-level `context:` key to the scratch project's openspec/config.yaml, armed only on an agent stage, with the original saved outside the repository and restored after the case; a chmod or chflags block does not work, because the agent undoes it (recipe: devkit's CONTRIBUTING.md). -->
@@ -60,7 +60,7 @@ test names (prefix `remote-items`) among its expected hits or excludes them.
 
 ## 2. Phase 2: the order and the wake reach the remote session (item-turn, conduct, skill)
 
-- [x] 2.1 Add to `roadmap-loop-remote-items.test.mjs` T-16, T-17, T-23 to T-33 and T-39 of design.md; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 44 (the 41 of design.md and the three of `proof/notes-phase-2.md`; task 3.1 adds six more, 50) (AC-3, AC-5, AC-7).
+- [x] 2.1 Add to `roadmap-loop-remote-items.test.mjs` T-16, T-17, T-23 to T-33 and T-39 of design.md; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 44 (the 41 of design.md and the three of `proof/notes-phase-2.md`; task 3.1 adds seven more, 51) (AC-3, AC-5, AC-7).
 - [x] 2.2 Conductor: run the filtered command of the preamble before tasks 2.3 to 2.6; check (red, expected to fail): T-16, T-17, T-23 to T-33 and T-39 fail on a missing flag, name or value, every test of phase 1 still passes, extracted lines in `proof/red-2.txt` (AC-3, AC-7).
 - [x] 2.3 Add `--remote` to `roadmap-loop.mjs#itemTurnCmd` (no entry or another marker waits, never claims) and `remote` to `#itemMessageOf` (D-8); check: T-16, T-17 pass (AC-3, AC-5).
 - [x] 2.4 Add `run-file.mjs#remoteOf` and the rules r1 to r5 of `#orderReady` and w1 to w3 of `#wakeDue` (D-10); check: T-32, T-33 pass (the rules `own` of r3 and the remote wake key alone of D-10 are in the code; each has its own test, `remote-items AC-7 orderReady: r3 counts the item's own order not taken up as free (places 1)` and `remote-items AC-3 wakeDue: a remote id is woken by the far wake key while this clone's order claimedAt is null`, which fails without the rule) and the `sessions T-17` and `sessions T-18` tests of `roadmap-loop-sessions.test.mjs` pass unchanged (AC-3, AC-7).
@@ -76,9 +76,10 @@ No task of this change runs the real run of the first plan (cases R-A to R-K of 
 decision 1 replaces it, on the owner's words `Caminho curto`, typed in another session and relayed, and this
 revision removed those tasks. No task starts a session, runs `ssh`, sends a message or makes a scratch
 repository. This group adds the tests design.md "The real-run cases and their fake-host proof" found
-missing for those cases (the record's decision 5: a gap in the fake-host tests stays a defect).
+missing for those cases (the record's decision 5: a gap in the fake-host tests stays a defect), and
+T-48, the order of D-1's rules 2 and 3, which no case held with both records (readiness round 8, F3).
 
-- [ ] 3.1 Add to `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` T-42 to T-47 of design.md (`remote-items AC-8 run: a refused and a lost remote record typed again ...`, `remote-items AC-8 run: typed again with --live naming a kept remote session while its machine is silent ...`, `remote-items AC-2 run: an unlisted item typed twice ...`, `remote-items AC-1 run: with the host listed, a placed record naming it and a folder here ...`, `remote-items AC-6 board: a remote item whose session is lost ...`, `remote-items AC-3 conduct: an order write refused because a run is typed there ...`), each with its invariant, layer and suite in its comment, and the count of the file's first comment made 50; no other file, so `scripts/test-map.json` is not edited; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 50 (AC-1, AC-2, AC-3, AC-6, AC-8).
+- [ ] 3.1 Add to `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` T-42 to T-48 of design.md (`remote-items AC-8 run: a refused and a lost remote record typed again ...`, `remote-items AC-8 run: typed again with --live naming a kept remote session while its machine is silent ...`, `remote-items AC-2 run: an unlisted item typed twice ...`, `remote-items AC-1 run: with the host listed, a placed record naming it and a folder here ...`, `remote-items AC-6 board: a remote item whose session is lost ...`, `remote-items AC-3 conduct: an order write refused because a run is typed there ...`, `remote-items AC-1 place: the run's own record wins over a placed record naming another host`, whose assertions fail when rules 2 and 3 of `roadmap-loop.mjs#itemPlaceOf` are swapped), each with its invariant, layer and suite in its comment, and the count of the file's first comment made 51; no other file, so `scripts/test-map.json` is not edited; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 51 (AC-1, AC-2, AC-3, AC-6, AC-8).
 - [ ] 3.2 Conductor: run the filtered command of the preamble and the whole file `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`; check: both pass, extracted lines in `proof/green-3.txt`; a test of task 3.1 that fails is a defect of the code, and the phase stops for a planner revision with one readiness round (design.md, R-10) (AC-1, AC-2, AC-3, AC-6, AC-8).
 - [ ] 3.3 Conductor: phase 3 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, the `selected` lines and the `suite:` line in `proof/gate-3.txt` (52 files by the map, design.md "The test map").
 - [ ] 3.4 Conductor: phase 3 gate, `python3 scripts/check.py`; check: exit 0.
@@ -116,6 +117,6 @@ revision removed it.
 - The real run R-A to R-K is the roadmap line `item-sessions-other-machines-live-proof` of
   `openspec/roadmaps/coordinator.md` (task 4.4, required before delivery by the record's decision 4; a
   missing line at delivery is one of its review triggers).
-- The pull request body says that no real run was done (the record's decision 1) and names the host
-  behaviours that ship unproven in its decision 2's words, with H-3 to H-5 of design.md beside them.
+- The pull request body says that no real run was done (the record's decision 1) and names the five
+  host and system calls that ship unproven, H-1 to H-5, quoting its decision 2 alone.
 - The escalations E-1 and E-2 of design.md become roadmap lines or a revision, as the owner decides.

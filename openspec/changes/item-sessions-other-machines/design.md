@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=5 commit=b2771f0f92823682b1bc2a330d34ca2833e97417 -->
+<!-- devkit-stage design result=passed attempt=6 commit=fe85007ce43b464ab7178d3b3ec5d815732c873e -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -312,8 +312,8 @@ None of the three rules above changes a decision of ADR [item-sessions-other-mac
 fills in decision 7 (its own machine's places), the remote wake key fills in decision 7 and ADR 0054
 decision 4 (the wake that machine's file shows), and the unreadable answer fills in decision 5 (a
 machine that does not answer is a named reason). Each rule has a test of its own that fails without
-it, three tests of `roadmap-loop-remote-items.test.mjs` (44 in all after phase 2, 50 once task 3.1
-adds T-42 to T-47): `remote-items AC-7
+it, three tests of `roadmap-loop-remote-items.test.mjs` (44 in all after phase 2, 51 once task 3.1
+adds T-42 to T-48): `remote-items AC-7
 orderReady: r3 counts the item's own order not taken up as free (places 1)`, `remote-items AC-3
 wakeDue: a remote id is woken by the far wake key while this clone's order claimedAt is null` and
 `remote-items AC-4 conduct: an answer with a non-numeric load or places is a silent machine`.
@@ -423,6 +423,7 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-45 | `AC-1 run: with the host listed, a placed record naming it and a folder here give a local start, and with no folder a start on that host` | both outcomes through `run`, not only `itemPlaceOf` (case R-J; T-1 and T-2 are unit tests, the base's `sessions T-6 ... folder here` sets no machines) | AC-1 |
 | T-46 | `AC-6 board: a remote item whose session is lost reads has no session on its host with the command` | negative: the same record not lost reads has a session on its host (case R-I's board; T-35 uses a record with no session) | AC-6 |
 | T-47 | `AC-3 conduct: an order write refused because a run is typed there prints no order, keeps none here, and the unwritten line names that run file and the stop command` | the refusal of `item-order` through `conduct`, not an ssh failure (case R-G; T-21 asks the probe directly, T-24 fails the ssh) | AC-3 |
+| T-48 | `AC-1 place: the run's own record wins over a placed record naming another host` | `itemPlaceOf` with both records and both hosts listed (`far` and `near`): a record naming `far` and a placed record naming `near` give `{ kind: 'remote' }` with `far`'s entry, and the two hosts the other way round give `near`'s; a record naming `far` with a placed record naming an unlisted host is still `far`'s, never `machine-unlisted`; a swap of rules 2 and 3 fails each assertion (rule 2 over rule 3 of D-1; T-2 asserts each record alone, T-1 holds both with one host and a folder that wins first) | AC-1 |
 
 The tests that pin the rules this change replaces, and what happens to each:
 
@@ -451,7 +452,7 @@ Search done for these tables: `grep -rn` over `plugins/` and `scripts/` for `els
 
 | AC | Variant | Test or named command |
 |---|---|---|
-| AC-1 | a claim names a listed host / the run's record / a placed record / a folder here wins | T-2 (each asserted), T-1, T-6, T-45 (a placed record and a folder here, through `run`) |
+| AC-1 | a claim names a listed host / the run's record / a placed record / a folder here wins / the run's record over a placed record | T-2 (each asserted), T-1, T-6, T-45 (a placed record and a folder here, through `run`), T-48 |
 | AC-2 | unlisted host / no machine named / host left the setting / typed again | T-3, T-4, T-8 (both asserted), T-14, T-44 |
 | AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24, T-21 and T-47, T-16, T-28 |
 | AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27 |
@@ -481,21 +482,22 @@ starts a session, runs `ssh`, sends a message or makes a scratch repository; the
 its cleanup are removed; `evidence.md` holds no real-run row and one line citing the record (its
 decision 1). Its decision 5 asks the plan to name, beside each case, the record in place of a real run
 and the fake-host tests that cover it: the table below does, and a cell no test covered became a test
-of task group 3 (T-42 to T-47), since "a gap in the fake-host tests for any case the real run was to
+of task group 3 (T-42 to T-48), since "a gap in the fake-host tests for any case the real run was to
 prove stays a defect". The whole real run, every case below, is the roadmap line
 `item-sessions-other-machines-live-proof` (its decision 4, task 4.4).
 
 **The host calls that ship unproven.** No fake host proves what the host does with what the pack
-prints. Decision 2 of the record names two: H-1, the host's `start_session` with `target: "ssh"`, a
-`host` and a `cwd` (that it starts the session on that machine's SSH connection, in that folder, on the
-owner's typed turn; assumption A-1); H-2, `SendMessage` to a session started there (that the order or
-wake message reaches it and wakes it, and that a send to a closed one errs; A-2's second half). The first
-plan's case table had three more host calls as columns, which the record's decision 2 does not name and
-which ship unproven too, under its decision 1 (escalation E-3): H-3, `list_sessions` listing a session on
-an SSH connection, so that the skill's `--live` flags name it (A-2's first half; the "host's answer" of
-AC-8); H-4, `mcp__ccd_session_mgmt__set_session_title` to such a session (the rename column); H-5, the
-system's `ssh` reaching a listed machine with no prompt and `node` on its `PATH` (A-4; every test sends
-the probe through `localSsh`, which runs it on this machine). A failure of any of them is a refusal
+prints. Decision 2 of the record reads "Five host and system calls ship unproven, and no fake host
+proves them" and names them H-1 to H-5, as here: H-1, the host's `start_session` with `target: "ssh"`,
+a `host` and a `cwd` (that it starts the session on that machine's SSH connection, in that folder, on
+the owner's typed turn; assumption A-1); H-2, `SendMessage` to a session started there (that the order
+or wake message reaches it and wakes it, and that a send to a closed one errs; A-2's second half); H-3,
+`list_sessions` (and `get_session`, its lookup) answering for a session on an SSH connection, so that
+the run's `--live` flags name it (A-2's first half; the "host's answer" of AC-8); H-4,
+`mcp__ccd_session_mgmt__set_session_title` to such a session (the rename column); H-5, the system's
+`ssh` reaching a listed machine with no prompt (`BatchMode=yes`) and `node` on that machine's `PATH`,
+which the probe runs on (`roadmap-loop.mjs#realSsh`, `#askMachine`; A-4; every test sends the probe
+through `localSsh`, which runs it on this machine). A failure of any of them is a refusal
 with a named reason or a title that keeps saying it waits, never a stop (the record's decision 3, the
 first record's decision 5).
 
@@ -510,11 +512,12 @@ first record's decision 5).
 | R-G | `H` listed, the order write refused by a run of the same roadmap typed on `H` | `run`, `started`: as R-A. `item-turn` on `H`: T-16 (waits). `order`: T-21 (the probe's refusal names that run file and `/devkit roadmap stop`, the file unchanged), T-47 (through `conduct`: no order printed, none kept here, the `roadmap-order-unwritten` line names that file), T-24 (a failed write by the ssh). Board: T-35 | H-5 |
 | R-H | `H` listed, the pack missing there | `run`: T-9 (the `pack-missing` variant). Probe: T-19, T-37 | H-5 |
 | R-I | the remote session closed after its order, then the run typed again | `lost`: `sessions T-24 lost: marks the session lost, keeps the order and the wake, ...` (`roadmap-loop-sessions.test.mjs`; `lostCmd` reads no `remote`) and T-42 (a lost remote record keeps `remote` and gets a new start on `H`, its order and wake here dropped). `run`: T-15 variant 3, T-38 (a new start on `H`, the new marker, the old order and wake dropped). `started`: T-12. `item-turn` on `H`: T-39 (the new session claims on the new order, the old one waits and writes nothing), T-41 (`item-order` deletes the old claim there). `order`: T-39 step 1 (the new marker and order written on `H`). `rename`: T-30. Board: T-46 (lost: has no session on `H`), T-35 (has a session on `H` once started) | H-1, H-2 (the send to the closed session errs), H-3 |
-| R-J | rule 1 of D-1, both outcomes: a `placed` record naming `H` and a folder here; then the same record with no folder | T-1 (`itemPlaceOf`, both outcomes), T-45 (both outcomes through `run`: a local start with no `target`, `host` or `cwd`, then a start on `H`), T-2 (rule 3) | H-1 for the second outcome |
+| R-J | rule 1 of D-1, both outcomes: a `placed` record naming `H` and a folder here; then the same record with no folder | T-1 (`itemPlaceOf`, both outcomes), T-45 (both outcomes through `run`: a local start with no `target`, `host` or `cwd`, then a start on `H`), T-2 (rule 3), and for the order of the records after rule 1, T-48 (rule 2 over rule 3, each way round) | H-1 for the second outcome |
 | R-K | rules r1 and r2 of D-10 with the owner's "start anyway": `H` loaded, then `H` silent | `conduct`: T-25 (start anyway orders over `H`'s load), T-27 (`H` silent with start anyway: no order, one line), T-32 (r1 over start anyway, r2 with start anyway, each asserted). `item-turn` on `H`: T-17 (the claim after the order) | H-2, H-5 |
 
 The table was checked against the tests' names and bodies in `roadmap-loop-remote-items.test.mjs` and
-`roadmap-loop-sessions.test.mjs` at `b2771f0f`; the six cells no test covered are T-42 to T-47.
+`roadmap-loop-sessions.test.mjs` at `b2771f0f`; the six cells no test covered are T-42 to T-47, and
+T-48 covers the order of D-1's rules 2 and 3, which no case held with both records (readiness round 8, F3).
 
 ## Implementation plan
 
@@ -522,7 +525,7 @@ Dependency order, which the task phases follow (reviews M1 and N1): the run file
 (D-6), the remote verbs (D-7), the messages (D-5), the classification and its restart rule (D-1), `run`
 (D-2, D-3) and the board (D-11) in phase 1, each task's check naming only tests whose code exists by
 then; `item-turn --remote` (D-8), `orderReady` and `wakeDue` (D-10) and
-`conduct` (D-9) and the skill in phase 2; the tests T-42 to T-47 of the real-run cases in phase 3
+`conduct` (D-9) and the skill in phase 2; the tests T-42 to T-48 of the real-run cases in phase 3
 (added by the revision for ADR [item-sessions-other-machines-remote-proof], after the docs of tasks 4.1
 to 4.3 had landed); the docs (D-12) and the follow-up roadmap line in phase 4.
 
@@ -537,7 +540,7 @@ No front end, no worker, no CI.
   `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` (the four edits of the table above),
   `plugins/openspec/skills/devkit/SKILL.md`, `plugins/openspec/README.md`, `docs/openspec-flow.md`,
   `scripts/test-map.json`, `openspec/roadmaps/coordinator.md` (one line, task 4.4).
-- Create: `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` (T-42 to T-47 are added to it by
+- Create: `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` (T-42 to T-48 are added to it by
   task 3.1; no other file, so `scripts/test-map.json` is not edited again).
 - Delete: none.
 
@@ -564,8 +567,8 @@ Each count includes the six `scanners`, which a test file under `plugins/` selec
 real `selected` lines; a count that differs is recomputed and said in `evidence.md`.
 
 **Estimate.** Optimistic 20 h, likely 27 h, pessimistic 38 h (the conduct rules of D-9 and D-10, and
-a test of T-42 to T-47 finding a defect of the code). The revision removed the real run (8 h) and added
-the six tests (2 h).
+a test of T-42 to T-48 finding a defect of the code). The revision removed the real run (8 h) and added
+the seven tests (2 h).
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -577,7 +580,7 @@ the six tests (2 h).
 | D-8 `item-turn --remote`, T-16, T-17 | 1 | Core | LOW |
 | D-9, D-10 `conduct`, `orderReady`, `wakeDue`, T-23 to T-33 | 6 | Core | HIGH |
 | D-11 board, T-35 | 1 | Core | LOW |
-| T-42 to T-47, the fake-host tests of the real-run cases R-B, R-D, R-E, R-G, R-I, R-J | 2 | Testing | LOW |
+| T-42 to T-48, the fake-host tests of the real-run cases R-B, R-D, R-E, R-G, R-I, R-J and of D-1's rule 2 over rule 3 | 2 | Testing | LOW |
 | D-12 skill and docs, and the follow-up roadmap line (task 4.4) | 2 | Documentation | LOW |
 
 **Risks** (probability × impact, mitigation):
@@ -602,7 +605,7 @@ the six tests (2 h).
   there is under way (T-21, R-G); the docs say to type one roadmap's run on one machine at a time.
 - R-5 A change opened by the remote session carries `H`'s hostname, which differs from its connection
   name, so a later run reads its claim as unlisted (MEDIUM × MEDIUM) → rule 2 reads the run's own
-  record first (T-2); the docs repeat ADR 0020's advice to name the connection after the hostname.
+  record first, before a claim (T-2, whose record case asks no claim) and before a placed record (T-48); the docs repeat ADR 0020's advice to name the connection after the hostname.
 - R-6 A pack updated on `H` during a run (LOW × MEDIUM) → every `item-facts` and `item-order` checks
   the version again (D-6) and the item waits with a named line.
 - R-7 Removing `roadmap-no-session-elsewhere` breaks a reader outside the hooks (LOW × LOW) → grep found
@@ -614,7 +617,7 @@ the six tests (2 h).
   `openspec/roadmaps/coordinator.md` before the change is delivered; a missing line at delivery is a
   review trigger of ADR [item-sessions-other-machines-remote-proof]; the pull request body names the
   unproven host calls in its decision 2's words.
-- R-10 A test of T-42 to T-47 fails on the code of phases 1 and 2 (LOW × MEDIUM) → it is a defect, not a
+- R-10 A test of T-42 to T-48 fails on the code of phases 1 and 2 (LOW × MEDIUM) → it is a defect, not a
   test to weaken: task 3.2 stops the phase and the fix goes to the planner as one revision with one
   readiness round.
 
@@ -637,8 +640,9 @@ the six tests (2 h).
   [item-sessions-other-machines-remote-proof], Negative consequence: "with no live check that the fakes
   match the host"). Where it differs, the follow-up line finds it.
 
-**Dependencies.** ADR [item-sessions-other-machines] and ADR [item-sessions-other-machines-remote-proof]
-(both proposed; the owner's acceptance with the plan approval), ADR 0054 and ADR 0059 as accepted,
+**Dependencies.** ADR [item-sessions-other-machines] (accepted by the owner on 2026-12-21) and ADR
+[item-sessions-other-machines-remote-proof] (proposed; the owner's acceptance with the plan approval),
+ADR 0054 and ADR 0059 as accepted,
 `tick-leftover-code-removal` (archived). No change under way. The live proof depends on the roadmap line
 `item-sessions-other-machines-live-proof`, after this change.
 
@@ -662,12 +666,6 @@ named here so the owner decides them before or with the approval. The plan does 
   claimed on a listed machine or that a `placed` record names. Placing new items on listed machines at
   `run` would be a new decision (ADR 0044 decision 10's "never places one on a machine of the machines
   setting") and is outside the requirements' scope.
-- **E-3 The record's list of unproven host behaviours.** ADR [item-sessions-other-machines-remote-proof]
-  decision 2 says "Two behaviours belong to the host" (H-1 and H-2 above). The cases it removed also
-  rested on H-3 (`list_sessions` listing a session on an SSH connection), H-4 (`set_session_title` to
-  such a session) and H-5 (the system's `ssh` and `node` on that machine), which ship unproven as well
-  under its decision 1. This plan states all five; whether the record, still proposed, names H-3 to H-5
-  is the adr-author's, before the plan approval.
 
 ## Migration and rollback
 
