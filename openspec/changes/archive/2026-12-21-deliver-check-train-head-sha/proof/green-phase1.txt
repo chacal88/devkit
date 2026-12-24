@@ -1,0 +1,9 @@
+command 1: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^deliver-check-train-head-sha AC-" plugins/openspec/hooks/train-head-gate.test.mjs
+head: ab050d903c47bd2a6409105b99054d09c0f569fc (working tree edits uncommitted)
+load: 3.28
+suite: 1 files, 8 tests, 8 pass, 0 fail, 2.3s, concurrency 3
+# exit 0
+
+command 2: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/train-head-gate.test.mjs plugins/openspec/hooks/deliver-check-items.test.mjs
+suite: 2 files, 293 tests, 293 pass, 0 fail, 15.2s, concurrency 3
+# exit 0

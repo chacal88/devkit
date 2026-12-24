@@ -18,7 +18,7 @@ import * as deliver from './deliver-check.mjs';
 import { MESSAGES, render, decide, exitCodeOf, gateOf, unfinished } from './change-loop.mjs';
 import {
   trainEnv, git, SUITE, H, projectConfig, WORKFLOW, PROPOSAL, GREEN, PENDING, PARTS, project, addChange, SPEC, train,
-  roadmapOfIds, addArchive,
+  roadmapOfIds, addArchive, depEnv, noScratch,
 } from './delivery-train-fixtures.mjs';
 import { fakeGitFile, realGit } from '../../../scripts/git-fake.mjs';
 
@@ -501,6 +501,45 @@ test('delivery-train draft fields: the archive pull request is listed with isDra
   const lists = p.sim.calls().filter((c) => c[0] === 'pr' && c[1] === 'list' && c.includes('chore/archive-gamma'));
   assert.ok(lists.length > 0);
   for (const call of lists) assert.ok(call[call.indexOf('--json') + 1].split(',').includes('isDraft'), call.join(' '));
+});
+
+// Invariant: conditions a1, a2, b1 and b2 (not an active change's id) of H-7 and H-8. Layer: the delivery checker's archive facts and the train's boarded set. Suite: delivery-train-archives.test.mjs.
+test('deliver-check-train-head-sha AC-3 an archive pull request from archive-<id> is read by its own head and boarded, as one from chore/archive-<id> is', (t) => {
+  realGit(t);
+  for (const branch of ['chore/archive-gamma', 'archive-gamma']) {
+    const p = project({ roadmap: roadmapOfIds('gamma') });
+    const { wt, number } = addArchive(p, 'gamma', { branch });
+    const state = deliver.collectState(wt, 'gamma', { env: p.env });
+    assert.equal(state.archive.branch, branch);
+    assert.equal(deliver.nextStep(state).step, 'boarded', branch);
+    const set = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+    assert.deepEqual(set.boarded.map((b) => [b.kind, b.id, b.number, b.branch]), [['archive', 'gamma', number, branch]]);
+    assert.deepEqual(set.skipped, []);
+    noScratch(p);
+  }
+});
+
+// Invariant: condition b2 of H-8, its negative. Layer: the train's boarded set. Suite: delivery-train-archives.test.mjs.
+test('deliver-check-train-head-sha AC-3 a change whose id starts with archive- boards from its own branch as a change, never as an archive', (t) => {
+  realGit(t);
+  const p = project();
+  const c = addChange(p, 'archive-foo');
+  assert.equal(p.next('archive-foo').step, 'boarded');
+  const set = train.boardedSet(p.t.main, { env: depEnv(p), tmp: p.scratch, base: 'main' });
+  assert.deepEqual(set.boarded.map((b) => [b.kind, b.id, b.number]), [['change', 'archive-foo', c.number]]);
+  assert.deepEqual(set.skipped, []);
+});
+
+// Invariant: condition a3 of H-7. Layer: the delivery checker's archive facts. Suite: delivery-train-archives.test.mjs.
+test('deliver-check-train-head-sha AC-3 an archive checked from any other branch is read on chore/archive-<id> and stops as before', (t) => {
+  realGit(t);
+  const p = project({ roadmap: roadmapOfIds('gamma') });
+  const { wt } = addArchive(p, 'gamma', { branch: 'archive-gamma' });
+  const state = deliver.collectState(wt, 'gamma', { env: { ...p.env, DEVKIT_BRANCH: 'archive-other' } });
+  assert.equal(state.archive.branch, 'chore/archive-gamma');
+  const next = deliver.nextStep(state);
+  assert.equal(next.step, 'stop-archive');
+  assert.match(next.reason, /not on chore\/archive-gamma/);
 });
 
 // ---------------------------------------------------------------- P5 writeTrainRecord

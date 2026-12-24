@@ -1,0 +1,21 @@
+command: env TMPDIR=/var/tmp/d node scripts/test-suite.mjs --concurrency=3 --test-name-pattern="^deliver-check-train-head-sha AC-" plugins/openspec/hooks/train-head-gate.test.mjs
+head: ab050d903c47bd2a6409105b99054d09c0f569fc
+load: 3.15
+✖ deliver-check-train-head-sha AC-1 a passing row recorded before a later product commit counts as missing, item 1 names why, and next hands verify carrying the step
+✔ deliver-check-train-head-sha AC-2 a passing row recorded on the head that holds the last product commit stays met, and so it stays after commits under openspec/ only
+✔ deliver-check-train-head-sha AC-2 a merge of the base that leaves the change's own lines keeps the passing row
+✔ deliver-check-train-head-sha AC-2 a passing row with no recorded commits stays met after a product commit
+✖ deliver-check-train-head-sha AC-2 a passing row whose recorded branch sha does not resolve, or is not an ancestor of the head, counts as missing
+✖ deliver-check-train-head-sha AC-1 AC-2 of several passing rows one current or one without commits meets item 1, all stale gives the last reason, and a failing row beside them is not read
+✔ deliver-check-train-head-sha AC-1 nextStep hands verify carrying the step for a row set aside as stale, in a change, a boarding and a draft state
+✖ deliver-check-train-head-sha AC-4 the flow page states that a stale passing row is set aside and that a row with no commits is read as before
+✖ deliver-check-train-head-sha AC-1 a passing row recorded before a later product commit counts as missing, item 1 names why, and next hands verify carrying the step
+✖ deliver-check-train-head-sha AC-2 a passing row whose recorded branch sha does not resolve, or is not an ancestor of the head, counts as missing
+✖ deliver-check-train-head-sha AC-1 AC-2 of several passing rows one current or one without commits meets item 1, all stale gives the last reason, and a failing row beside them is not read
+✖ deliver-check-train-head-sha AC-4 the flow page states that a stale passing row is set aside and that a row with no commits is read as before
+AssertionError [ERR_ASSERTION]: full shas
+AssertionError [ERR_ASSERTION]: a
+AssertionError [ERR_ASSERTION]: c the last reason
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+suite: 1 files, 8 tests, 4 pass, 4 fail, 0.9s, concurrency 3
+# exit 1

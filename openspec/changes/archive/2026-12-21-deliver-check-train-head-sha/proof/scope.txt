@@ -1,0 +1,35 @@
+$ git diff --name-only origin/main
+docs/adr/0062-deliver-check-train-head-sha.md
+docs/openspec-flow.md
+openspec/changes/deliver-check-train-head-sha/.openspec.yaml
+openspec/changes/deliver-check-train-head-sha/approval.md
+openspec/changes/deliver-check-train-head-sha/decisions.md
+openspec/changes/deliver-check-train-head-sha/evidence.md
+openspec/changes/deliver-check-train-head-sha/proof/gate-evidence.txt
+openspec/changes/deliver-check-train-head-sha/proof/gate-phase1.txt
+openspec/changes/deliver-check-train-head-sha/proof/green-phase1.txt
+openspec/changes/deliver-check-train-head-sha/proof/green-phase2.txt
+openspec/changes/deliver-check-train-head-sha/proof/greps-phase1.txt
+openspec/changes/deliver-check-train-head-sha/proof/greps-phase2.txt
+openspec/changes/deliver-check-train-head-sha/proof/red-phase1.txt
+openspec/changes/deliver-check-train-head-sha/proof/red-phase2.txt
+openspec/changes/deliver-check-train-head-sha/proof/scope.txt
+openspec/changes/deliver-check-train-head-sha/proposal.md
+openspec/changes/deliver-check-train-head-sha/release.md
+openspec/changes/deliver-check-train-head-sha/requirements.md
+openspec/changes/deliver-check-train-head-sha/review.md
+openspec/changes/deliver-check-train-head-sha/reviews/adr-reviewer.md
+openspec/changes/deliver-check-train-head-sha/reviews/code-quality-reviewer.md
+openspec/changes/deliver-check-train-head-sha/reviews/spec-reviewer.md
+openspec/changes/deliver-check-train-head-sha/reviews/test-coverage-reviewer.md
+openspec/changes/deliver-check-train-head-sha/specs/delivery-train/spec.md
+openspec/changes/deliver-check-train-head-sha/tasks.md
+plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+plugins/openspec/hooks/deliver-check.mjs
+plugins/openspec/hooks/delivery-train-archives.test.mjs
+plugins/openspec/hooks/delivery-train-fixtures.mjs
+plugins/openspec/hooks/train-head-gate.test.mjs
+plugins/openspec/hooks/train-loop.mjs
+
+$ git status --short
+ M openspec/changes/deliver-check-train-head-sha/proof/scope.txt

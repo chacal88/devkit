@@ -1,0 +1,8 @@
+head: ab050d903c47bd2a6409105b99054d09c0f569fc
+load: 3.34
+(a) git grep -lE "trainHeadRow|judgedTrainHead|setAside|trainHead\b" -- '*.test.mjs' '*-fixtures.mjs'
+plugins/openspec/hooks/deliver-check-items.test.mjs
+plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+plugins/openspec/hooks/train-head-gate.test.mjs
+(b) git grep -n "no passing simulated train head row" -- '*.test.mjs' '*.md' ':!openspec/changes'
+plugins/openspec/hooks/train-head-gate.test.mjs:270:const NO_ROW = `no passing simulated train head row in evidence.md f

@@ -546,6 +546,123 @@ test('train-head-gate T11 a base merge that changes the own lines of the change 
   assert.deepEqual([after.evidence, after.next.step, after.next.trainHead], ['stale', 'verify', ASKED]);
 });
 
+// ---------------------------------------------------------------- deliver-check-train-head-sha: a passing row is judged by the commit it recorded (AC-1, AC-2, AC-4)
+
+// The evidence and the reviews again at the current head, holding the Gates rows `rows`: the row's own recorded branch is then the only thing that may be behind.
+function reproved(p, ...rows) {
+  const head = git(p.root, 'rev-parse', 'HEAD');
+  prove(p.root, head, GATE_ROW, ...rows);
+  put(p.root, ownReviews(head));
+  return commitAll(p.root, 'evidence and reviews again');
+}
+const itemOfState = (p) => p.state().items[0];
+const NOT_CURRENT = (stale) => `${NO_ROW} (the passing row is stale: ${stale})`;
+const staleHead = (stale) => ({ ...found('missing'), setAside: 'stale-head', stale });
+const PRODUCT = { 'src/a.txt': 'later\n' };
+
+// Invariant: a passing row whose recorded branch is behind a commit outside `openspec/` never meets item 1, though the evidence is current.
+// Layer: deliver-check.mjs#tasksItem, judgedTrainHead and nextStep, through collectState. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-1 a passing row recorded before a later product commit counts as missing, item 1 names why, and next hands verify carrying the step', () => {
+  const p = proven();
+  const F = p.sha;
+  const C = adding(p.root, PRODUCT);
+  const stale = `${F.slice(0, 7)} is behind ${C.slice(0, 7)}, which touches src/a.txt`;
+  for (const [label, shas] of [['full shas', [F, F]], ['7-character shas', [F.slice(0, 7), F.slice(0, 7)]]]) {
+    reproved(p, row(`pass: ok ${ran(...shas)}`));
+    const one = itemOfState(p);
+    assert.equal(one.status, 'open', label);
+    assert.equal(one.details.evidence, 'current', label);
+    assert.equal(one.reason, NOT_CURRENT(stale), label);
+    assert.deepEqual(one.details.trainHead, staleHead(stale), label);
+    const next = nextStep(p.state());
+    assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], label);
+  }
+});
+
+// Invariant: c3 fails for a current recorded branch. Layer: judgedTrainHead. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-2 a passing row recorded on the head that holds the last product commit stays met, and so it stays after commits under openspec/ only', () => {
+  const p = proven();
+  const C = adding(p.root, PRODUCT);
+  reproved(p, row(`pass: ok ${ran(p.sha, C)}`));
+  assert.deepEqual([p.now().evidence, p.now().row, p.now().next.step], ['current', 'pass', 'open-pr']);
+  adding(p.root, { 'openspec/specs/demo/spec.md': '# demo\n' });
+  assert.deepEqual([p.now().evidence, p.now().row, p.now().next.step], ['current', 'pass', 'open-pr']);
+});
+
+// Invariant: ADR 0046 decision 5 with ADR 0038; c3 uses the evidence's own-files rule. Layer: judgedTrainHead, staleness. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-2 a merge of the base that leaves the change\'s own lines keeps the passing row', () => {
+  const p = proven();
+  p.onMain({ 'src/other.txt': 'theirs\n' });
+  git(p.root, 'merge', '-q', '--no-ff', '-m', 'merge main', 'main');
+  assert.deepEqual([p.now().evidence, p.now().row, p.now().next.step], ['current', 'pass', 'open-pr']);
+});
+
+// Invariant: c2 fails, so the row is read as today. Layer: judgedTrainHead. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-2 a passing row with no recorded commits stays met after a product commit', () => {
+  const p = proven();
+  adding(p.root, PRODUCT);
+  reproved(p, row('pass: ok'));
+  const one = itemOfState(p);
+  assert.equal(one.status, 'met');
+  assert.deepEqual(one.details.trainHead, found('pass'));
+});
+
+// Invariant: an unusable recorded sha never stands for a run of this branch. Layer: judgedTrainHead. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-2 a passing row whose recorded branch sha does not resolve, or is not an ancestor of the head, counts as missing', () => {
+  const lost = proven();
+  reproved(lost, row(`pass: ok ${ran(lost.sha, 'deadbee')}`));
+  const a = itemOfState(lost);
+  assert.deepEqual(a.details.trainHead, staleHead('deadbee does not resolve to a commit'), 'a');
+  assert.deepEqual([a.status, a.reason], ['open', NOT_CURRENT('deadbee does not resolve to a commit')], 'a');
+  const apart = proven();
+  apart.onMain({ 'src/other.txt': 'theirs\n' });
+  const M = git(apart.root, 'rev-parse', 'refs/remotes/origin/main');
+  reproved(apart, row(`pass: ok ${ran(apart.sha, M)}`));
+  const b = itemOfState(apart);
+  assert.deepEqual(b.details.trainHead, staleHead(`${M.slice(0, 7)} is not an ancestor of HEAD`), 'b');
+  assert.deepEqual([b.status, b.reason], ['open', NOT_CURRENT(`${M.slice(0, 7)} is not an ancestor of HEAD`)], 'b');
+});
+
+// Invariant: c3 and c2 range over every passing row, and a passing row still hides the failing ones. Layer: judgedTrainHead. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-1 AC-2 of several passing rows one current or one without commits meets item 1, all stale gives the last reason, and a failing row beside them is not read', () => {
+  const behind = (F, C) => `${F.slice(0, 7)} is behind ${C.slice(0, 7)}, which touches src/a.txt`;
+  const cases = [
+    ['a one current row', (F, C) => [row(`pass: ok ${ran(F, F)}`), row(`pass: ok ${ran(F, C)}`)], () => found('pass')],
+    ['b one row without commits', (F) => [row(`pass: ok ${ran(F, F)}`), row('pass: ok')], () => found('pass')],
+    ['c the last reason', (F, C) => [row(`pass: ok ${ran(F, F)}`), row(`pass: ok ${ran(F, 'deadbee')}`)], () => staleHead('deadbee does not resolve to a commit')],
+    ['d a failing row is not read', (F, C) => [row(`fail: pin.test.mjs ${ran(F, C)}`), row(`pass: ok ${ran(F, F)}`)], (F, C) => staleHead(behind(F, C))],
+  ];
+  for (const [label, rowsOf, expected] of cases) {
+    const p = proven();
+    const C = adding(p.root, PRODUCT);
+    reproved(p, ...rowsOf(p.sha, C));
+    assert.deepEqual(itemOfState(p).details.trainHead, expected(p.sha, C), label);
+  }
+});
+
+// Invariant: a `stale-head` row reaches the `verify` rule through `row === 'missing'`. Layer: nextStep. Suite: train-head-gate.
+test('deliver-check-train-head-sha AC-1 nextStep hands verify carrying the step for a row set aside as stale, in a change, a boarding and a draft state', () => {
+  for (const build of [unproposed, boarding, draft]) {
+    const next = nextStep(build(ITEM('missing', [], { setAside: 'stale-head', stale: 'x' })));
+    assert.deepEqual([next.step, next.trainHead], ['verify', ASKED], build.name);
+  }
+});
+
+// Invariant: the delivery train section of docs/openspec-flow.md says that a stale passing row is set aside and that a row with no commits is read as before. Layer: text pin of the flow page. Suite: this file.
+test('deliver-check-train-head-sha AC-4 the flow page states that a stale passing row is set aside and that a row with no commits is read as before', () => {
+  const flow = repoText('docs/openspec-flow.md');
+  const section = flow.slice(flow.indexOf('\n### The delivery train\n'), flow.indexOf('\n## CI\n'));
+  assert.ok(section.includes('A `pass` row that ends `(base <sha>, branch <sha>)` is set aside as well when its branch sha is stale by the rule that judges the evidence\'s own `Commit:` line'));
+  assert.ok(section.includes('A `pass` row that records no commits is read as before.'));
+});
+
+// Invariant: docs/openspec-flow.md holds H-10: the train boards an archive from either archive head. Layer: text pin of the flow page. Suite: this file.
+test('deliver-check-train-head-sha AC-4 the flow page states that the train boards an archive from either archive head', () => {
+  const flow = repoText('docs/openspec-flow.md');
+  assert.ok(flow.includes('an archive when its head is `chore/archive-<id>` or `archive-<id>`, unless that head is itself the id of an active change at its head, which keeps that change\'s pull request'));
+  assert.match(flow, /^\| P10 \| the folder is archived, but this is neither `chore\/archive-<id>` nor `archive-<id>` \|/m);
+});
+
 // ---------------------------------------------------------------- T16: CI keeps the row apart and asks for none (D-14)
 
 const CI_GATE = 'node -e 0';
