@@ -1,0 +1,8 @@
+command: node scripts/test-suite.mjs --concurrency=3 plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+b599ae84c8b74675488fb2d04f56eab4ce4f99bc
+suite: 2 files, 276 tests, 276 pass, 0 fail, 259.8s, concurrency 3
+pass 83.1s plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs
+pass 259.8s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+suite: 2 files, 276 tests, 276 pass, 0 fail, 259.8s, concurrency 3
+exit=0
+load after: 1.48 1.46 1.25
