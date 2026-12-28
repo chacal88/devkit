@@ -1,0 +1,190 @@
+selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-declared-ends.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-declared-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-guard-modes.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-next.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/change-loop-open.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-post-merge.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-release-note.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-remote-jira.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-loop-remote-worker.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/change-state-listing.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/change-state-since.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/change-state-stages.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/compozy-driver.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-archive-phase.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-archive-summary.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-cli.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-items.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-merge-mode.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-own-files.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-records.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/deliver-check-update-step.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-models-archive.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-models-rows.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-models-support.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-row-release.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-row.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-after-citations.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-after-real-run.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-after.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-archives.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-boarding.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-depart-failures.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-depart.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/delivery-train-next.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/flow-check.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/git-seam.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/guard.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/jira-task.test.mjs by plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/merge-setup.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/project-loop-documents.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/project-loop-next.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/project-loop-rounds.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/project-loop-start.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/refused-commit.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/release-merge.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/release-note.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/release-tags.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/removed-reader-prose.test.mjs by docs/openspec-flow.md
+selected plugins/openspec/hooks/roadmap-board-gh-once.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-board.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-loop-conductor.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-followups.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-loop-sessions.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-loop.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-named-command.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-named-readers.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-named-status-runs.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-named-status.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs
+selected plugins/openspec/hooks/roadmap-named.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/roadmap-overlaps.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/run-file.test.mjs by plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/specs-strict.test.mjs by openspec/changes/item-sessions-other-machines/.openspec.yaml, openspec/changes/item-sessions-other-machines/approval.md, openspec/changes/item-sessions-other-machines/decisions.md, openspec/changes/item-sessions-other-machines/design.md, openspec/changes/item-sessions-other-machines/proof/gate-1.txt, openspec/changes/item-sessions-other-machines/proof/gate-2.txt, openspec/changes/item-sessions-other-machines/proof/gate-3.txt, openspec/changes/item-sessions-other-machines/proof/gate-4.txt, openspec/changes/item-sessions-other-machines/proof/gate-evidence.txt, openspec/changes/item-sessions-other-machines/proof/gate-other.txt, openspec/changes/item-sessions-other-machines/proof/green-2.txt, openspec/changes/item-sessions-other-machines/proof/green-3.txt, openspec/changes/item-sessions-other-machines/proof/notes-phase-2.md, openspec/changes/item-sessions-other-machines/proof/red-1.txt, openspec/changes/item-sessions-other-machines/proof/red-2.txt, openspec/changes/item-sessions-other-machines/proof/specs-strict.txt, openspec/changes/item-sessions-other-machines/proposal.md, openspec/changes/item-sessions-other-machines/readiness.md, openspec/changes/item-sessions-other-machines/release.md, openspec/changes/item-sessions-other-machines/requirements.md, openspec/changes/item-sessions-other-machines/specs/roadmap-conductor/spec.md, openspec/changes/item-sessions-other-machines/tasks.md
+selected plugins/openspec/hooks/stage-models-retry.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/stage-models-roadmap.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/stage-models-spend.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/stage-models-table.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/status-line.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/test-map-documents.test.mjs by plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-map-skills.test.mjs by scripts/test-map.json
+selected plugins/openspec/hooks/test-slots.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/hooks/test-suite.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs, scripts/test-map.json
+selected plugins/openspec/hooks/test-tmp.test.mjs by plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/train-head-gate.test.mjs by docs/openspec-flow.md, plugins/openspec/hooks/change-loop.mjs
+selected plugins/openspec/hooks/unnumbered-adr-citations.test.mjs by plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs, plugins/openspec/hooks/roadmap-loop-sessions.test.mjs, plugins/openspec/hooks/roadmap-loop-upfront-fixtures.mjs, plugins/openspec/hooks/test-suite.test.mjs
+selected plugins/openspec/hooks/version-pin.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
+pass 11.8s plugins/compozy/kit/scripts/gen-agents.test.mjs
+pass 22.6s plugins/core/skills/review-change/scripts/review-round.test.mjs
+pass 192.2s plugins/openspec/hooks/change-loop-compozy-record.test.mjs
+pass 94.8s plugins/openspec/hooks/change-loop-compozy-triage.test.mjs
+pass 122.1s plugins/openspec/hooks/change-loop-compozy.test.mjs
+pass 105.8s plugins/openspec/hooks/change-loop-declared-ends.test.mjs
+pass 81.0s plugins/openspec/hooks/change-loop-declared-rounds.test.mjs
+pass 145.1s plugins/openspec/hooks/change-loop-guard-modes.test.mjs
+pass 79.2s plugins/openspec/hooks/change-loop-next.test.mjs
+pass 62.0s plugins/openspec/hooks/change-loop-open.test.mjs
+pass 58.6s plugins/openspec/hooks/change-loop-post-merge.test.mjs
+pass 80.3s plugins/openspec/hooks/change-loop-release-note.test.mjs
+pass 68.2s plugins/openspec/hooks/change-loop-remote-jira.test.mjs
+pass 92.7s plugins/openspec/hooks/change-loop-remote-state-budget.test.mjs
+pass 77.1s plugins/openspec/hooks/change-loop-remote-state-locate.test.mjs
+pass 85.1s plugins/openspec/hooks/change-loop-remote-worker.test.mjs
+pass 46.2s plugins/openspec/hooks/change-state-listing.test.mjs
+pass 4.3s plugins/openspec/hooks/change-state-since.test.mjs
+pass 72.0s plugins/openspec/hooks/change-state-stages.test.mjs
+pass 7.0s plugins/openspec/hooks/compozy-driver.test.mjs
+pass 42.4s plugins/openspec/hooks/deliver-check-archive-phase.test.mjs
+pass 31.6s plugins/openspec/hooks/deliver-check-archive-review-fix.test.mjs
+pass 15.4s plugins/openspec/hooks/deliver-check-archive-summary.test.mjs
+pass 47.3s plugins/openspec/hooks/deliver-check-cli.test.mjs
+pass 18.7s plugins/openspec/hooks/deliver-check-items.test.mjs
+pass 19.5s plugins/openspec/hooks/deliver-check-merge-mode.test.mjs
+pass 17.2s plugins/openspec/hooks/deliver-check-own-files.test.mjs
+pass 8.3s plugins/openspec/hooks/deliver-check-records.test.mjs
+pass 19.6s plugins/openspec/hooks/deliver-check-update-step.test.mjs
+pass 55.0s plugins/openspec/hooks/delivery-models-archive.test.mjs
+pass 45.7s plugins/openspec/hooks/delivery-models-rows.test.mjs
+pass 51.5s plugins/openspec/hooks/delivery-models-support.test.mjs
+pass 3.2s plugins/openspec/hooks/delivery-row-release.test.mjs
+pass 4.6s plugins/openspec/hooks/delivery-row.test.mjs
+pass 84.3s plugins/openspec/hooks/delivery-train-after-citations.test.mjs
+pass 78.1s plugins/openspec/hooks/delivery-train-after-real-run.test.mjs
+pass 65.4s plugins/openspec/hooks/delivery-train-after.test.mjs
+pass 28.5s plugins/openspec/hooks/delivery-train-archives.test.mjs
+pass 95.2s plugins/openspec/hooks/delivery-train-boarding.test.mjs
+pass 103.6s plugins/openspec/hooks/delivery-train-depart-failures.test.mjs
+pass 83.7s plugins/openspec/hooks/delivery-train-depart.test.mjs
+pass 88.1s plugins/openspec/hooks/delivery-train-next.test.mjs
+pass 92.7s plugins/openspec/hooks/flow-check.test.mjs
+pass 1.4s plugins/openspec/hooks/git-seam.test.mjs
+pass 139.7s plugins/openspec/hooks/guard.test.mjs
+pass 0.2s plugins/openspec/hooks/jira-task.test.mjs
+pass 3.7s plugins/openspec/hooks/merge-setup.test.mjs
+pass 51.8s plugins/openspec/hooks/project-loop-documents.test.mjs
+pass 91.3s plugins/openspec/hooks/project-loop-next.test.mjs
+pass 95.8s plugins/openspec/hooks/project-loop-rounds.test.mjs
+pass 29.1s plugins/openspec/hooks/project-loop-start.test.mjs
+pass 22.8s plugins/openspec/hooks/refused-commit.test.mjs
+pass 97.1s plugins/openspec/hooks/release-merge.test.mjs
+pass 47.0s plugins/openspec/hooks/release-note.test.mjs
+pass 20.9s plugins/openspec/hooks/release-tags.test.mjs
+pass 0.4s plugins/openspec/hooks/removed-reader-prose.test.mjs
+pass 31.2s plugins/openspec/hooks/roadmap-board-gh-once.test.mjs
+pass 221.0s plugins/openspec/hooks/roadmap-board.test.mjs
+pass 94.1s plugins/openspec/hooks/roadmap-loop-conductor.test.mjs
+pass 65.2s plugins/openspec/hooks/roadmap-loop-followups.test.mjs
+pass 102.4s plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs
+pass 301.3s plugins/openspec/hooks/roadmap-loop-sessions.test.mjs
+pass 61.0s plugins/openspec/hooks/roadmap-loop-upfront-board.test.mjs
+pass 138.3s plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs
+pass 263.7s plugins/openspec/hooks/roadmap-loop.test.mjs
+pass 33.9s plugins/openspec/hooks/roadmap-named-command.test.mjs
+pass 98.1s plugins/openspec/hooks/roadmap-named-readers.test.mjs
+pass 30.6s plugins/openspec/hooks/roadmap-named-status-conducted.test.mjs
+pass 53.1s plugins/openspec/hooks/roadmap-named-status-runs.test.mjs
+pass 16.7s plugins/openspec/hooks/roadmap-named-status.test.mjs
+pass 15.4s plugins/openspec/hooks/roadmap-named.test.mjs
+pass 16.0s plugins/openspec/hooks/roadmap-overlaps.test.mjs
+pass 0.9s plugins/openspec/hooks/run-file.test.mjs
+pass 6.9s plugins/openspec/hooks/specs-strict.test.mjs
+pass 100.2s plugins/openspec/hooks/stage-models-retry.test.mjs
+pass 39.8s plugins/openspec/hooks/stage-models-roadmap.test.mjs
+pass 40.7s plugins/openspec/hooks/stage-models-spend.test.mjs
+pass 52.9s plugins/openspec/hooks/stage-models-table.test.mjs
+pass 13.6s plugins/openspec/hooks/status-line.test.mjs
+pass 0.9s plugins/openspec/hooks/test-map-documents.test.mjs
+pass 1.7s plugins/openspec/hooks/test-map-skills.test.mjs
+pass 24.8s plugins/openspec/hooks/test-slots.test.mjs
+pass 140.5s plugins/openspec/hooks/test-suite.test.mjs
+pass 0.9s plugins/openspec/hooks/test-tmp.test.mjs
+pass 5.9s plugins/openspec/hooks/train-head-gate.test.mjs
+pass 0.4s plugins/openspec/hooks/unnumbered-adr-citations.test.mjs
+pass 69.8s plugins/openspec/hooks/version-pin.test.mjs
+pass 12.2s plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs
+pass 0.7s plugins/openspec/skills/devkit/scripts/gh-version.test.mjs
+pass 28.5s plugins/openspec/skills/devkit/scripts/github-setup.test.mjs
+pass 10.3s plugins/openspec/skills/devkit/scripts/setup-block.test.mjs
+suite: 91 files, 6121 tests, 6121 pass, 0 fail, 1781.7s, concurrency 3
+result: passed
+exit: 0
+command: node scripts/test-suite.mjs --own-files
+base: main
+baseSha: 116aa349b3109488f47fbdf25c32eecff15c17e2
+branchHead: a8211a6370090b2ed3a5913e883940a8bb4a1907
+head: 439815a6ca54d6be927e6659a9699e0e982733cc
