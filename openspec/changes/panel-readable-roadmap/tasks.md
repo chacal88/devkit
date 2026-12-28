@@ -35,12 +35,12 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 
 ## 1. The board's count and names (phase 1)
 
-- [ ] 1.1 Tests B-1 to B-4 and B-6 in the new `plugins/openspec/hooks/board-reads.test.mjs`, with the comment
+- [x] 1.1 Tests B-1 to B-4 and B-6 in the new `plugins/openspec/hooks/board-reads.test.mjs`, with the comment
   that names their invariant, layer and suite, and one row per case of D-2, D-3 and D-4 of the design. B-2 has
   two leads before the first round, and B-4 a data file's text and a lead for the same line and the same
   roadmap. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/board-reads.test.mjs` fails on them.
-- [ ] 1.2 `plugins/openspec/hooks/board-reads.mjs`: the lead of a line and of a roadmap file (D-2), the names of
+- [x] 1.2 `plugins/openspec/hooks/board-reads.mjs`: the lead of a line and of a roadmap file (D-2), the names of
   a language with their fallback (D-3), and the day of a branch's last commit (D-4), each by its rule in the
   design; git only through the pack's git seam. In the same task `scripts/test-map.json` gains the module's and
   the test's entries under `files` and `direct`, and the new test under the entries of
@@ -48,7 +48,7 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs plugins/openspec/hooks/git-seam.test.mjs`
   passes. The gates run those two scanners again, since a test file under `plugins/` in the change's own files
   selects every entry of the map's `scanners`; here they answer before the gate.
-- [ ] 1.3 Tests R-1 to R-13 and R-18 (AC-2, AC-3, AC-4) in a section `readable` of
+- [x] 1.3 Tests R-1 to R-13 and R-18 (AC-2, AC-3, AC-4) in a section `readable` of
   `plugins/openspec/hooks/roadmap-board.test.mjs`, one test per kind of line for R-1 to R-9; R-12 has a
   line and a roadmap with both a lead and data-file texts. `ROADMAP_KEYS`, the T-20 path list and every exact
   non-empty `outside` row (`anon`, `looseRow` and its uses, `loose`, `off`, `yes`, `zzz`) take the new keys, and
@@ -56,23 +56,23 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
   test `change-state-other-machine AC-2 AC-3 an outside change open only on another machine ...` (design,
   "Existing tests"). Check: the new tests and the edited rows fail, and no expected text of `/devkit status` is
   edited.
-- [ ] 1.4 `plugins/openspec/hooks/roadmap-loop.mjs#boardJsonOf` prints `left`, `title`, `about` and `openLines`,
+- [x] 1.4 `plugins/openspec/hooks/roadmap-loop.mjs#boardJsonOf` prints `left`, `title`, `about` and `openLines`,
   `#outsideJsonOf` prints `lastCommit` on every row, and `#statusBoard` passes the names and the days (D-1, D-4).
   `plugins/panel/hooks/fixtures/board.ts` gains the same keys, with a title, a description and a text on at
   least one line, one roadmap with `about` null and a header comment that says what is composed. Check:
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs plugins/openspec/hooks/roadmap-named-readers.test.mjs`
   passes, the last file with no edit.
-- [ ] 1.5 The texts of D-12: the leads of the 13 open lines and the name and sentence of the six roadmaps in
+- [x] 1.5 The texts of D-12: the leads of the 13 open lines and the name and sentence of the six roadmaps in
   `openspec/roadmap.md` and `openspec/roadmaps/{compozy,coordinator,panels,suite,train}.md`, with no other word
   of a line changed, and `openspec/roadmaps/titles.pt-BR.json` and `openspec/roadmaps/titles.en.json`. Check:
   `node plugins/openspec/hooks/roadmap-loop.mjs status --board --lang pt-BR`, and again with `--lang en`, gives
   no open line a null `title` or `description`, no roadmap a null `title` or `about`, an empty `invalid`, and
   each `left` equal to `grep -c '^- \[ \]'` of its file; `grep -c '^- \['` of each file gives what it gives on
   `origin/main`; and both data files hold the same 13 ids.
-- [ ] 1.6 `docs/openspec-flow.md`, "Grouping changes: the roadmap": the lead of a line and of a roadmap, the
+- [x] 1.6 `docs/openspec-flow.md`, "Grouping changes: the roadmap": the lead of a line and of a roadmap, the
   data file with its shape, what a line without them shows, and that nothing requires them (AC-3, AC-4). Check:
   its example is the design's form, and `python3 scripts/check.py` passes.
-- [ ] 1.7 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`;
+- [x] 1.7 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`;
   AC-2, AC-3 and AC-4 on the board.
 
 ## 2. A line another machine claims (phase 2)

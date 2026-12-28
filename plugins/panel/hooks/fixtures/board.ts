@@ -9,6 +9,8 @@
 // listed in this repository on 2026-12-06, with the keys `status --board` prints for a row whose next step it cannot read (state null).
 // Composed, not captured (board-roadmap-lines-outside-block task 1.2): the default board's four `outsideLines` rows are the ticked lines with no archive folder
 // of the default roadmap on this repository at the plan base; the other five boards take [], their older capture's counts leaving no line outside their groups.
+// Composed, not captured (panel-readable-roadmap task 1.4): each board's `left`, `title`, `about` and `openLines` (one row per line its groups hold,
+// in an order and with names made up for the panel's tests, `suite` with no name and `compozy` with `about` null) and the outside row's `lastCommit`.
 export const BOARD_STDOUT = String.raw`{
   "version": 1,
   "roadmaps": [
@@ -17,6 +19,7 @@ export const BOARD_STDOUT = String.raw`{
       "file": "openspec/roadmap.md",
       "archived": 69,
       "total": 74,
+      "left": 1,
       "places": 4,
       "rounds": [
         {
@@ -512,6 +515,11 @@ export const BOARD_STDOUT = String.raw`{
           "kind": "ticked",
           "text": "marcada no roadmap, mas não arquivada"
         }
+      ],
+      "title": "General",
+      "about": "The history of the first rounds.",
+      "openLines": [
+        {"id": "jira-entry-live", "title": "Live proof: the Jira entry", "description": "Read a real Jira task and write once on a test task you name.", "text": "read a real Jira task through the session's connector"}
       ]
     },
     {
@@ -519,6 +527,7 @@ export const BOARD_STDOUT = String.raw`{
       "file": "openspec/roadmaps/compozy.md",
       "archived": 0,
       "total": 1,
+      "left": 1,
       "places": null,
       "rounds": [
         {
@@ -540,13 +549,19 @@ export const BOARD_STDOUT = String.raw`{
         ],
         "archived": []
       },
-      "outsideLines": []
+      "outsideLines": [],
+      "title": "CompozyOS",
+      "about": null,
+      "openLines": [
+        {"id": "compozy-driver-gaps", "title": null, "description": null, "text": "the gaps the dogfood found"}
+      ]
     },
     {
       "name": "coordinator",
       "file": "openspec/roadmaps/coordinator.md",
       "archived": 0,
       "total": 3,
+      "left": 3,
       "places": null,
       "rounds": [
         {
@@ -583,13 +598,21 @@ export const BOARD_STDOUT = String.raw`{
         ],
         "archived": []
       },
-      "outsideLines": []
+      "outsideLines": [],
+      "title": "Coordination",
+      "about": "Running several changes at once.",
+      "openLines": [
+        {"id": "helper-conductor", "title": null, "description": null, "text": ""},
+        {"id": "coordination-cleanup", "title": null, "description": null, "text": ""},
+        {"id": "roadmap-named-nits", "title": null, "description": null, "text": ""}
+      ]
     },
     {
       "name": "panels",
       "file": "openspec/roadmaps/panels.md",
       "archived": 0,
       "total": 2,
+      "left": 2,
       "places": null,
       "rounds": [
         {
@@ -657,13 +680,20 @@ export const BOARD_STDOUT = String.raw`{
         "stuck": [],
         "archived": []
       },
-      "outsideLines": []
+      "outsideLines": [],
+      "title": "Panel",
+      "about": "The side panel.",
+      "openLines": [
+        {"id": "coordination-panels", "title": "Read-only panels", "description": null, "text": "read-only panels for the coordinator"},
+        {"id": "status-roadmap-of-open-change", "title": null, "description": null, "text": ""}
+      ]
     },
     {
       "name": "suite",
       "file": "openspec/roadmaps/suite.md",
       "archived": 0,
       "total": 4,
+      "left": 4,
       "places": null,
       "rounds": [
         {
@@ -699,13 +729,22 @@ export const BOARD_STDOUT = String.raw`{
         "stuck": [],
         "archived": []
       },
-      "outsideLines": []
+      "outsideLines": [],
+      "title": null,
+      "about": null,
+      "openLines": [
+        {"id": "own-files-scan-tests", "title": null, "description": null, "text": ""},
+        {"id": "slow-files-split-2", "title": null, "description": null, "text": ""},
+        {"id": "acceptance-ids-from-list-items", "title": null, "description": null, "text": ""},
+        {"id": "test-map-named-roadmaps", "title": null, "description": null, "text": ""}
+      ]
     },
     {
       "name": "train",
       "file": "openspec/roadmaps/train.md",
       "archived": 0,
       "total": 2,
+      "left": 2,
       "places": null,
       "rounds": [
         {
@@ -729,12 +768,18 @@ export const BOARD_STDOUT = String.raw`{
         "stuck": [],
         "archived": []
       },
-      "outsideLines": []
+      "outsideLines": [],
+      "title": "Deliveries",
+      "about": "The delivery train.",
+      "openLines": [
+        {"id": "train-renumber-links", "title": null, "description": null, "text": ""},
+        {"id": "archive-rewrite-links", "title": null, "description": null, "text": ""}
+      ]
     }
   ],
   "invalid": [],
   "outside": [
-    { "id": "roadmap-run-preopens-sessions", "machine": null, "phases": null, "state": null }
+    { "id": "roadmap-run-preopens-sessions", "machine": null, "phases": null, "state": null, "lastCommit": null }
   ]
 }
 `

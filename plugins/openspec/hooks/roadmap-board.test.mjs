@@ -13,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as RL from './roadmap-loop.mjs';
+import * as BR from './board-reads.mjs';
 import { parseRoadmap, FlowUsageError } from './guard.mjs';
 import { openChange, render, changeState, runFactsOf } from './change-loop.mjs';
 import * as CL from './change-loop.mjs';
@@ -102,7 +103,7 @@ const META = (lines, over = {}) => ({ name: 'default', file: 'openspec/roadmap.m
 // `stateFacts` keep them.
 const withStateFacts = (f) => (f.stateFacts ? f : { ...f, stateFacts: Object.fromEntries(Object.keys(f.actions ?? {}).map((id) => [id, runFactsIn(f, id)])) });
 const jsonOf = (f, lines, over) => RL.boardJsonOf(withStateFacts(f), META(lines, over));
-const ROADMAP_KEYS = ['archived', 'file', 'groups', 'name', 'outsideLines', 'places', 'rounds', 'total'];
+const ROADMAP_KEYS = ['about', 'archived', 'file', 'groups', 'left', 'name', 'openLines', 'outsideLines', 'places', 'rounds', 'title', 'total'];
 const GROUP_KEYS = ['archived', 'inProgress', 'ready', 'stuck', 'waiting'];
 
 // ---------------------------------------------------------------- T-1 to T-8: the groups
@@ -155,7 +156,7 @@ test('T-7 the top-level archived is the count of archived lines (a number) and t
   assert.equal(typeof b.archived, 'number');
 });
 
-test('T-7 a roadmap object holds exactly name, file, archived, total, places, rounds, groups and outsideLines, and groups the five groups', () => {
+test('T-7 a roadmap object holds exactly name, file, archived, total, left, places, rounds, groups, outsideLines, title, about and openLines, and groups the five groups', () => {
   const b = jsonOf(archivedWorld(), ARCHIVED_LINES);
   assert.deepEqual(Object.keys(b).sort(), ROADMAP_KEYS);
   assert.deepEqual(Object.keys(b.groups).sort(), GROUP_KEYS);
@@ -524,10 +525,12 @@ const printedOutside = () => RL.outsideJsonOf(
   { ...plainWorld(), unfinished: [{ id: 'off', where: 'Proposal' }, { id: 'off2', where: 'Proposal' }], outsideFacts: outsideFactsOf('off') },
   { listed: OUT_LISTED, remote: new Map([['far', claimOf('far', 'avell')]]) },
 );
-// A board that has every path: all five groups filled, a machine and none, phases and none, places and none.
+// The names of the plain world's roadmap: a name, a sentence and, for its line `a`, a title and a description.
+const PRINTED_NAMES = { names: { default: { name: 'Name', about: 'Sentence.', lines: { a: { title: 'Title', description: 'Description.' } } } } };
+// A board that has every path: all five groups filled, a machine and none, phases and none, places and none, names and none.
 const printedBoard = () => ({
   version: 1,
-  roadmaps: [jsonOf(plainWorld(), PLAIN_LINES), jsonOf(machinesWorld(), MACHINE_LINES), jsonOf(conductedWorld(), CONDUCTED_LINES, { runExists: false })],
+  roadmaps: [jsonOf(plainWorld(), PLAIN_LINES, PRINTED_NAMES), jsonOf(machinesWorld(), MACHINE_LINES), jsonOf(conductedWorld(), CONDUCTED_LINES, { runExists: false })],
   invalid: ['openspec/roadmaps/Beta.md'],
   outside: printedOutside(),
 });
@@ -546,7 +549,9 @@ test('T-20 the printed board has every key path the contract names', () => {
     '.roadmaps[].groups.ready[].id', '.roadmaps[].groups.waiting[].id', '.roadmaps[].groups.waiting[].waitsFor',
     '.roadmaps[].groups.stuck[].id', '.roadmaps[].groups.stuck[].reason', '.roadmaps[].groups.archived[]', '.invalid[]',
     '.outside[].id', '.outside[].machine', '.outside[].phases', '.outside[].state', ...OUTSIDE_STATE_PATHS,
-    '.roadmaps[].outsideLines', '.roadmaps[].outsideLines[].id', '.roadmaps[].outsideLines[].kind', '.roadmaps[].outsideLines[].text']) {
+    '.roadmaps[].outsideLines', '.roadmaps[].outsideLines[].id', '.roadmaps[].outsideLines[].kind', '.roadmaps[].outsideLines[].text',
+    '.roadmaps[].left', '.roadmaps[].title', '.roadmaps[].about', '.roadmaps[].openLines', '.roadmaps[].openLines[].id', '.roadmaps[].openLines[].title',
+    '.roadmaps[].openLines[].description', '.roadmaps[].openLines[].text', '.outside[].lastCommit']) {
     assert.ok(types.has(path), path);
   }
 });
@@ -898,7 +903,7 @@ test('change-state-other-machine outsideJsonOf: a claim with no machine name tak
   };
   assert.equal(RL.rowStateOf(f, { id: 'anon', machine: null }, 'en', f.outsideFacts), null);
   const rows = RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: new Map([['anon', claimOf('anon', undefined)]]) });
-  assert.deepEqual(rows.find((r) => r.id === 'anon'), { id: 'anon', machine: null, phases: null, state: null });
+  assert.deepEqual(rows.find((r) => r.id === 'anon'), { id: 'anon', machine: null, phases: null, state: null, lastCommit: null });
 });
 
 test('T-26 stateEntryOf is the change id, changeState\'s fields, then the action\'s script, root, branch and stages (null when it lists none)', () => {
@@ -1266,7 +1271,9 @@ const addLoose = (t, id = 'loose', { tasks = true, schema = 'devkit' } = {}) => 
   });
   commitAll(t.main, `open ${id}`);
 };
-const looseRow = { id: 'loose', machine: null, phases: null, state: null };
+// The day of the commit this clone's ref of `origin/<id>` holds.
+const dayOfRef = (root, id) => BR.commitDayOf(git(root, 'cat-file', '-p', `refs/remotes/origin/${id}`));
+const looseRow = { id: 'loose', machine: null, phases: null, state: null, lastCommit: null };
 // A clone of the repository's origin where another machine opens the given changes, as T-12 does.
 const openOnAvell = (t, ids) => {
   const dir = tmpFolder('devkit-roadmap-board-outside-');
@@ -1282,19 +1289,19 @@ test('outside O-1 status --board lists an unlisted change with its phases and th
   const t = outsideRepo();
   addLoose(t);
   for (const lang of ['en', 'pt-BR']) {
-    assert.deepEqual(board(t.main, lang).outside, [{ id: 'loose', machine: null, phases: 3, state: stateOfCmd(t.main, 'loose', lang) }], lang);
+    assert.deepEqual(board(t.main, lang).outside, [{ id: 'loose', machine: null, phases: 3, state: stateOfCmd(t.main, 'loose', lang), lastCommit: null }], lang);
   }
 });
 
 test('outside O-2 outsideJsonOf gives an unlisted change its phases and state entry', () => {
   const f = { ...plainWorld(), outsideFacts: outsideFactsOf('off') };
-  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: 2, state: outsideEntry('off') }]);
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: 2, state: outsideEntry('off'), lastCommit: null }]);
   const pt = { ...plainWorld('pt-BR'), outsideFacts: outsideFactsOf('off') };
-  assert.deepEqual(RL.outsideJsonOf(pt, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: 2, state: outsideEntry('off', 'pt-BR') }]);
+  assert.deepEqual(RL.outsideJsonOf(pt, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: 2, state: outsideEntry('off', 'pt-BR'), lastCommit: null }]);
 });
 
 test('outside O-2 outsideJsonOf gives a change whose facts are missing phases and state null', () => {
-  assert.deepEqual(RL.outsideJsonOf(plainWorld(), { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: null, state: null }]);
+  assert.deepEqual(RL.outsideJsonOf(plainWorld(), { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: null, state: null, lastCommit: null }]);
   const noFacts = { ...plainWorld(), outsideFacts: { actions: { off: impl('off') }, stateFacts: {}, phases: {} } };
   assert.equal(RL.outsideJsonOf(noFacts, { listed: OUT_LISTED, remote: noRemote })[0].state, null, 'an action with no facts');
   const noAction = { ...plainWorld(), outsideFacts: { actions: {}, stateFacts: { off: runFactsOf({}, 'off', { onRoadmap: true }) }, phases: {} } };
@@ -1314,7 +1321,7 @@ test('outside O-4 status --board lists an unlisted change open only on avell wit
   openOnAvell(t, ['aaa', 'zzz']);
   git(t.main, 'fetch', '-q', 'origin');
   const b = board(t.main);
-  assert.deepEqual(b.outside, [{ id: 'loose', machine: null, phases: 3, state: stateOfCmd(t.main, 'loose') }, { id: 'zzz', machine: 'avell', phases: null, state: null }]);
+  assert.deepEqual(b.outside, [{ id: 'loose', machine: null, phases: 3, state: stateOfCmd(t.main, 'loose'), lastCommit: null }, { id: 'zzz', machine: 'avell', phases: null, state: null, lastCommit: dayOfRef(t.main, 'zzz') }]);
   assert.deepEqual(roadmapOf(b, 'default').groups.inProgress, [{ id: 'aaa', machine: 'avell', phases: null, state: null }]);
 });
 
@@ -1324,7 +1331,7 @@ test('outside O-5 outsideJsonOf gives a claim with no machine machine null and l
   ]);
   const f = { ...plainWorld(), outsideFacts: outsideFactsOf('off') };
   assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote }), [
-    { id: 'off', machine: null, phases: 2, state: outsideEntry('off') }, { id: 'yes', machine: 'avell', phases: null, state: null }, { id: 'zzz', machine: null, phases: null, state: null },
+    { id: 'off', machine: null, phases: 2, state: outsideEntry('off'), lastCommit: null }, { id: 'yes', machine: 'avell', phases: null, state: null, lastCommit: null }, { id: 'zzz', machine: null, phases: null, state: null, lastCommit: null },
   ]);
 });
 
@@ -1408,7 +1415,7 @@ test('outside O-12 status --board survives a FlowUsageError of an unlisted chang
 
 test('outside O-13 outsideJsonOf gives an unlisted change on the previous script state null', () => {
   const f = { ...plainWorld(), outsideFacts: { actions: {}, stateFacts: {}, phases: {} } };
-  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: null, state: null }]);
+  assert.deepEqual(RL.outsideJsonOf(f, { listed: OUT_LISTED, remote: noRemote }), [{ id: 'off', machine: null, phases: null, state: null, lastCommit: null }]);
 });
 
 test('outside O-14 status --board stops with another error of an unlisted change\'s next action', () => {
@@ -1564,3 +1571,165 @@ for (const lang of ['en', 'pt-BR']) {
     assert.deepEqual(roadmapOf(b, 'beta').outsideLines, []);
   });
 }
+
+// ---------------------------------------------------------------- readable: the count, the names and the day (panel-readable-roadmap D-1 to D-4)
+
+// Invariant: `left` counts the lines not ticked in the file, whatever their class; `openLines` holds one named row per such line, in file
+// order; a title and a sentence come from the data file of the language, else the file's lead, else null; an outside row of another
+// machine carries the day of its branch's last commit; a lead changes no class, no dependency and no word of a request. Layer:
+// roadmap-loop.mjs#boardJsonOf and #outsideJsonOf (pure, on the worlds) and `status --board` through #main. Suite: roadmap-board.
+const openIds = (b) => b.openLines.map((l) => l.id);
+const groupOf = (b, group) => b.groups[group].map((x) => (typeof x === 'string' ? x : x.id));
+// One line of one kind: the facts that give it that class, and where the board files it.
+const oneLine = (line, over, extra) => {
+  const f = facts({ lines: [line], ...over }, extra);
+  return { f, b: jsonOf(f, [line]) };
+};
+
+test('readable R-1 a ticked and archived line is not left and has no open row; it is in groups.archived', () => {
+  const { b } = oneLine('[x] k', { archived: ['k'] });
+  assert.deepEqual([b.left, openIds(b), groupOf(b, 'archived'), b.outsideLines], [0, [], ['k'], []]);
+});
+
+test('readable R-2 a ticked line with no archive is not left and has no open row; it is a ticked outside line', () => {
+  const { b } = oneLine('[x] k');
+  assert.deepEqual([b.left, openIds(b), b.outsideLines.map((r) => r.kind), b.total, b.archived], [0, [], ['ticked'], 1, 0]);
+});
+
+test('readable R-3 an archived, unticked line is left and open, in groups.archived and in outsideLines', () => {
+  const { b } = oneLine('[ ] k', { archived: ['k'] });
+  assert.deepEqual([b.left, openIds(b), groupOf(b, 'archived'), b.outsideLines.map((r) => r.kind), b.archived], [1, ['k'], ['k'], ['archived-unticked'], 1]);
+});
+
+test('readable R-4 a line open in a checkout is left and in progress', () => {
+  const { b } = oneLine('[ ] k', { actions: { k: impl('k') } });
+  assert.deepEqual([b.left, openIds(b), groupOf(b, 'inProgress')], [1, ['k'], ['k']]);
+});
+
+test('readable R-5 a line claimed by another machine is left and in progress on it', () => {
+  const { b } = oneLine('[ ] k', {}, { elsewhere: new Map([['k', { id: 'k', machine: 'linux-box', places: null, placed: true }]]) });
+  assert.deepEqual([b.left, openIds(b), b.groups.inProgress.map((r) => r.machine)], [1, ['k'], ['linux-box']]);
+});
+
+test('readable R-6 a waiting line is left and waits', () => {
+  const b = jsonOf(facts({ lines: ['[ ] a', '[ ] k (after: a)'] }), ['[ ] a', '[ ] k (after: a)']);
+  assert.deepEqual([b.left, openIds(b), groupOf(b, 'waiting')], [2, ['a', 'k'], ['k']]);
+});
+
+test('readable R-7 a stuck line, blocked or unresolved, is left and stuck', () => {
+  const lines = ['[ ] k', '[ ] u'];
+  const b = jsonOf(facts({ lines, actions: { k: blockedAct('k', 'ceiling', { stage: 'Plan readiness', attempt: 3 }) } }, { unresolved: new Map([['u', { why: 'duplicate', params: { other: 'alpha' } }]]) }), lines);
+  assert.deepEqual([b.left, openIds(b), groupOf(b, 'stuck')], [2, ['k', 'u'], ['k', 'u']]);
+});
+
+test('readable R-8 a ready line is left and ready', () => {
+  const { b } = oneLine('[ ] k');
+  assert.deepEqual([b.left, openIds(b), groupOf(b, 'ready')], [1, ['k'], ['k']]);
+});
+
+test('readable R-9 an unticked line begun under the previous script is left and a previous outside line', () => {
+  const { b } = oneLine('[ ] k', { previous: ['k'] });
+  assert.deepEqual([b.left, openIds(b), b.outsideLines.map((r) => r.kind)], [1, ['k'], ['previous']]);
+});
+
+test('readable R-10 status --board: left is the count of unticked lines of a default and of a named file, a repeated id once, and after: still waits for a ticked, unarchived line', () => {
+  const text = ROUND_ONE('[x] a', '[ ] b (after: a)', '[ ] c', '[ ] c');
+  const named = ROUND_ONE('[x] y', '[ ] z', '[ ] w');
+  const t = boardRepo('plain', { text, named: { alpha: named } });
+  const b = board(t.main);
+  const unticked = (s) => s.split('\n').filter((l) => l.startsWith('- [ ]')).length;
+  assert.equal(unticked(text), 3, 'the file holds c twice');
+  assert.deepEqual([roadmapOf(b, 'default').left, roadmapOf(b, 'alpha').left], [2, unticked(named)]);
+  assert.deepEqual(openIds(roadmapOf(b, 'default')), ['b', 'c']);
+  assert.deepEqual(roadmapOf(b, 'default').groups.waiting, [{ id: 'b', waitsFor: 'a' }]);
+});
+
+test('readable R-11 openLines lists the unticked lines in file order with their text and notes; a ticked line with a title has no row', () => {
+  const lines = ['[ ] n - first\n  and notes', '[ ] p - words', '[x] q - **Done one.** text', '[ ] e'];
+  const b = jsonOf(facts({ lines }), lines);
+  assert.deepEqual(b.openLines, [
+    { id: 'n', title: null, description: null, text: 'first\nand notes' },
+    { id: 'p', title: null, description: null, text: 'words' },
+    { id: 'e', title: null, description: null, text: '' },
+  ]);
+  assert.equal(b.left, 3);
+});
+
+const NAMED_FILE = (lead) => `# Roadmap\n\n${lead}## Round 1: flags\n- [ ] both - **Lead both.** Body both.\n- [ ] lead - **Lead only.** Body lead.\n- [ ] none - Body none.\n`;
+const DATA = (lang) => JSON.stringify({
+  version: 1,
+  roadmaps: {
+    default: {
+      ...(lang === 'pt-BR' ? { name: 'Nome', about: 'Frase.' } : { name: 'Data name', about: 'Data sentence.' }),
+      lines: { both: { title: `Data title ${lang}`, description: `Data description ${lang}.` } },
+    },
+  },
+});
+for (const lang of ['pt-BR', 'en']) {
+  test(`readable R-12 (${lang}) status --board: the data file of the language wins over the lead, the lead over nothing`, () => {
+    const t = boardRepo('plain', {
+      text: NAMED_FILE('**Lead name.** Lead sentence.\n\n'),
+      named: { alpha: NAMED_FILE('**Alpha name.** Alpha sentence.\n\n'), beta: NAMED_FILE('') },
+      files: { [`openspec/roadmaps/titles.${lang}.json`]: DATA(lang) },
+    });
+    const b = board(t.main, lang);
+    const main = roadmapOf(b, 'default');
+    assert.deepEqual([main.title, main.about], lang === 'pt-BR' ? ['Nome', 'Frase.'] : ['Data name', 'Data sentence.']);
+    assert.deepEqual(main.openLines, [
+      { id: 'both', title: `Data title ${lang}`, description: `Data description ${lang}.`, text: 'Body both.' },
+      { id: 'lead', title: 'Lead only', description: null, text: 'Body lead.' },
+      { id: 'none', title: null, description: null, text: 'Body none.' },
+    ]);
+    assert.deepEqual([roadmapOf(b, 'alpha').title, roadmapOf(b, 'alpha').about], ['Alpha name', 'Alpha sentence.']);
+    assert.deepEqual([roadmapOf(b, 'beta').title, roadmapOf(b, 'beta').about], [null, null]);
+    assert.deepEqual(b.invalid, []);
+    assert.equal(b.roadmaps.length, 3);
+  });
+}
+
+test('readable R-12 status --board with a data file that is not JSON exits 0, invalid stays empty and the leads are printed', () => {
+  const t = boardRepo('plain', { text: NAMED_FILE('**Lead name.** Lead sentence.\n\n'), files: { 'openspec/roadmaps/titles.en.json': '{ nope' } });
+  const b = board(t.main);
+  assert.deepEqual([b.invalid, roadmapOf(b, 'default').title], [[], 'Lead name']);
+  assert.equal(roadmapOf(b, 'default').openLines[0].title, 'Lead both');
+});
+
+test('readable R-13 outsideJsonOf gives a far row the day dayOf reads, null when it cannot be read and for a row of this clone, whatever the claim names', () => {
+  const f = { ...plainWorld(), outsideFacts: outsideFactsOf('off') };
+  const remote = new Map([['anon', claimOf('anon', undefined)], ['seen', claimOf('seen', 'linux-box')], ['unreadable', claimOf('unreadable', 'linux-box')]]);
+  const asked = [];
+  const dayOf = (id) => { asked.push(id); return id === 'unreadable' ? null : '2026-11-24'; };
+  const rows = RL.outsideJsonOf(f, { listed: OUT_LISTED, remote, dayOf });
+  assert.deepEqual(rows.map((r) => [r.id, r.machine, r.lastCommit]), [['off', null, null], ['anon', null, '2026-11-24'], ['seen', 'linux-box', '2026-11-24'], ['unreadable', 'linux-box', null]]);
+  assert.deepEqual(asked, ['anon', 'seen', 'unreadable'], 'no read for a row of this clone');
+});
+
+test('readable R-13 status --board prints the day of a far branch\'s last commit, and null for a row of this clone', () => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] aaa') });
+  addLoose(t);
+  openOnAvell(t, ['zzz']);
+  git(t.main, 'fetch', '-q', 'origin');
+  const rows = board(t.main).outside;
+  assert.match(dayOfRef(t.main, 'zzz'), /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(rows.map((r) => [r.id, r.lastCommit]), [['loose', null], ['zzz', dayOfRef(t.main, 'zzz')]]);
+});
+
+test('readable R-18 a file with leads and the same file without give the same text status, classes and after:, and the request of a line holds every word', () => {
+  const bare = ROUND_ONE('[ ] a - Export the table. Writes a CSV.\n  with notes', '[ ] b (after: a) - Import it back.', '[x] c - Old words.');
+  const led = ROUND_ONE('[ ] a - **Export the table.** Writes a CSV.\n  with notes', '[ ] b (after: a) - **Import.** it back.', '[x] c - **Old.** words.')
+    .replace('## Round 1', '**Name.** Sentence.\n\n## Round 1');
+  const read = (text) => {
+    const t = boardRepo('plain', { text });
+    const r = cmd(t.main, ['status', '--lang', 'en']);
+    assert.equal(r.code, 0, r.stdout + r.stderr);
+    const rounds = parseRoadmap(text);
+    const lines = RL.classifyLines(rounds, { archived: new Set(), open: new Set(), previous: new Set(), declared: {} });
+    return { text: r.stdout, classes: lines.map((l) => [l.id, l.cls, l.after, l.waitsFor]), lines };
+  };
+  const a = read(bare);
+  const b = read(led);
+  assert.equal(b.text, a.text);
+  assert.deepEqual(b.classes, a.classes);
+  const request = RL.decideRoadmap(world({ lines: ['[ ] a - **Export the table.** Writes a CSV.'], places: 1 })).actions.find((x) => x.change === 'a').request;
+  for (const word of 'Export the table. Writes a CSV.'.split(' ')) assert.ok(request.includes(word), word);
+});

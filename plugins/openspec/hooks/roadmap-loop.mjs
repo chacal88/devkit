@@ -43,6 +43,7 @@ import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { slotHold } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
+import { readNames, roadmapNames, lineNames, lastCommitDay } from './board-reads.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
@@ -525,7 +526,10 @@ export function rowStateOf(f, p, lang, local = f) {
 // entry that machine's probe answered for the change, less `stageResults` and with `root` null (`rowStateOf`), null without one.
 // `outsideLines` lists, in file order, the lines of `OUTSIDE_LINE_KINDS` that `boardPlaces` files in the outside block, each `{ id, kind, text }`
 // with the line's class as `kind` and the text board's words as `text` (board-roadmap-lines-outside-block D-1 to D-3).
-export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
+// `left` counts the lines not ticked in the file and `openLines` lists them in file order, `{ id, title, description, text }`, with the
+// roadmap's own `title` and `about`, from `names` (the data file of the language) over the leads of `markdown`, the roadmap file
+// (panel-readable-roadmap D-1 to D-4).
+export function boardJsonOf(f, { name, file, rounds = [], runExists, names = {}, markdown = '' }) {
   const classOf = new Map(f.lines.map((l) => [l.id, l.cls]));
   const lang = normalizeLang(f.lang);
   const stateOf = (p) => rowStateOf(f, p, lang);
@@ -557,9 +561,11 @@ export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
     }
     return { label: roundLabelOf(r.title) ?? r.title, title: r.title, delivered, total };
   });
+  const unticked = f.lines.filter((l) => !l.done);
   return {
-    name, file, archived: f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).length, total: f.lines.length,
+    name, file, archived: f.lines.filter((l) => ARCHIVED_CLASSES.includes(l.cls)).length, total: f.lines.length, left: unticked.length,
     places: runExists ? f.places : null, rounds: listed, groups, outsideLines,
+    ...roadmapNames(names, name, markdown), openLines: unticked.map((l) => ({ id: l.id, ...lineNames(names, name, l) })),
   };
 }
 
@@ -569,19 +575,20 @@ export function boardJsonOf(f, { name, file, rounds = [], runExists }) {
 // run facts were not read); then, by id, each claim of `remote` (a Map of `remoteClaims`' claims) that was read here (`placed` not null),
 // that no roadmap lists and that is no row of this clone nor an unfinished change here, with the machine its claim names. Every row takes its
 // state through `rowStateOf`: a row open on another machine carries the entry its machine's probe answered for the change (less
-// `stageResults`, `root` null), null without one or when the claim names no machine (change-state-other-machine D-2). Pure.
-export function outsideJsonOf(f, { listed, remote }) {
+// `stageResults`, `root` null), null without one or when the claim names no machine (change-state-other-machine D-2). Each row carries
+// `lastCommit`: what `dayOf` reads for a claim's row, null for a row of this clone (panel-readable-roadmap D-4). Pure but for `dayOf`.
+export function outsideJsonOf(f, { listed, remote, dayOf = () => null }) {
   const lang = normalizeLang(f.lang);
   const read = f.outsideFacts;
   const local = read ?? {};
   const own = boardPlaces(f).filter((p) => p.unlisted && !listed.has(p.id)).map((p) => ({
-    id: p.id, machine: null, phases: read?.phases[p.id] ?? null, state: rowStateOf(f, { id: p.id, machine: null }, lang, local),
+    id: p.id, machine: null, phases: read?.phases[p.id] ?? null, state: rowStateOf(f, { id: p.id, machine: null }, lang, local), lastCommit: null,
   }));
   const here = new Set([...own.map((r) => r.id), ...(f.unfinished ?? []).map((u) => u.id)]);
   const far = [...remote]
     .filter(([id, c]) => c.placed !== null && !listed.has(id) && !here.has(id))
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([id, c]) => ({ id, machine: c.machine ?? null, phases: null, state: rowStateOf(f, { id, machine: c.machine ?? null }, lang, local) }));
+    .map(([id, c]) => ({ id, machine: c.machine ?? null, phases: null, state: rowStateOf(f, { id, machine: c.machine ?? null }, lang, local), lastCommit: dayOf(id) }));
   return [...own, ...far];
 }
 
@@ -2912,18 +2919,19 @@ function statusBoard(ctx, opts) {
   const { roadmaps, invalid } = listRoadmaps(start);
   const shared = roadmaps.length ? sharedReads(start, roadmaps, { env: ctx.env, gh: ctx.gh, lang, machines: listed.machines, ssh: ctx.ssh }) : null;
   let first = null; // the first roadmap's facts, which carry the `outside` reads (once per board)
+  const names = readNames(start, lang);
   const boards = roadmaps.map((r, i) => {
     const facts = collectRoadmap(ctx.cwd, {
       env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'none', phases: true, readFlying: true, machines: listed.machines, ssh: ctx.ssh,
       roadmap: r.name, withDates: true, shared, stages: true, outside: i === 0,
     });
     if (i === 0) first = facts;
-    return boardJsonOf(facts, { name: r.name, file: r.file, rounds: r.rounds, runExists: existsSync(runFilePath(start, r.name)) });
+    return boardJsonOf(facts, { name: r.name, file: r.file, rounds: r.rounds, runExists: existsSync(runFilePath(start, r.name)), names, markdown: readFileSync(join(start, r.file), 'utf8') });
   });
   const files = invalid.map((i) => i.file).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   // `outside` (board-change-outside-roadmaps): the unfinished changes no roadmap lists and the ones open only on another machine; [] with no roadmap.
   const listedIds = new Set(roadmaps.flatMap((r) => r.rounds.flatMap((x) => x.items.map((it) => it.id))));
-  const outside = first ? outsideJsonOf(first, { listed: listedIds, remote: shared.outsideClaims.claims }) : [];
+  const outside = first ? outsideJsonOf(first, { listed: listedIds, remote: shared.outsideClaims.claims, dayOf: (id) => lastCommitDay(start, id) }) : [];
   return { code: 0, stdout: json({ version: 1, roadmaps: boards, invalid: files, outside }), stderr: '' };
 }
 

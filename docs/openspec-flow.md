@@ -199,7 +199,7 @@ OpenSpec lists changes flat. To keep rounds, the order between them and "where a
 - [ ] export-audit-log
 ```
 
-- Each `## ` heading is a round; each `- [ ] <change-id>` line is a change, optionally with `(after: a, b)` and a description after it (`- [ ] add-csv-export (after: auth-scopes) - export the table as CSV`). Indented lines under a change are its notes. The description and the notes are what a reader of the roadmap (the panel, for one) shows for a change; the session report ignores them. Anything else in the file is ignored.
+- Each `## ` heading is a round; each `- [ ] <change-id>` line is a change, optionally with `(after: a, b)` and a description after it (`- [ ] add-csv-export (after: auth-scopes) - export the table as CSV`). Indented lines under a change are its notes. The description and the notes are what a reader of the roadmap (the panel, for one) shows for a change; the session report ignores them. Anything else in the file is ignored, but for the roadmap's name (next section).
 - A line that quotes an instruction text says whether the text already exists and where the gap is: its position, its wording or its absence.
 - The current round is the first one with an unticked line.
 - At session start, after the active change, the hook prints the current round, `done/total`, and the state of each unticked change, read from disk:
@@ -215,6 +215,41 @@ OpenSpec lists changes flat. To keep rounds, the order between them and "where a
 
 - It is printed with one active change, several, or none, so a fresh session on `main` sees the plan too.
 - The session report only reports. The hook never writes the roadmap: tick a line by hand (or let the agent do it) when the change is archived. `/devkit roadmap` starts the ready changes by `after:` and the tick only reports; `/devkit change` and `/ship-change` on their own enforce no `after:`. Run each change of a round in its own session and branch, or let `/devkit change` open each in its own worktree; the roadmap is the shared checklist between them.
+
+### Names for the board: the lead and the data file
+
+A line's text may start with a short title in bold, and one line before the first round may start with the roadmap's name in bold followed by one sentence. These are the leads:
+
+```markdown
+**Panel.** The devkit side panel: what it shows and how long it takes to load.
+
+## Round 40: ...
+- [ ] board-read-live-pane (after: x) — **The board takes almost a minute to load.** found by ...
+```
+
+- The text starts with `**`; the title is what stands before the next `**` on the same line, its white space collapsed, one final `.` or `:` dropped; the rest is the line's text, or the roadmap's sentence. With no closing `**` on that line, or nothing between the two, there is no lead. The first line before the first `## ` that has a lead names the roadmap.
+- A lead changes no id, `after:`, tick, round or class. The request of the change a run opens is the line's whole text, the title in bold included.
+
+Titles and descriptions in a language go in `openspec/roadmaps/titles.<lang>.json` (`pt-BR` or `en`):
+
+```json
+{
+  "version": 1,
+  "roadmaps": {
+    "panels": {
+      "name": "Painel",
+      "about": "O painel lateral do devkit: o que ele mostra e quanto demora para carregar.",
+      "lines": {
+        "board-read-live-pane": { "title": "...", "description": "..." }
+      }
+    }
+  }
+}
+```
+
+The default roadmap's key is `default`. `titles.en.json` holds descriptions; the English names and titles are the leads. `status --board` takes each value from the data file of the language, else from the lead (a description comes from the data file only). A title is cut at 120 characters, a sentence or a description at 400. A file or a value that is not as above reads as absent.
+
+Nothing requires a lead or a data file, and no check, hook or run decides anything by them. A line with neither is shown by its id, a roadmap by its name, and there is no description or sentence.
 
 ## The change coordinator: `/devkit change`
 

@@ -2544,6 +2544,7 @@ const TEMPLATE_READERS = [
 // Stems; each is plugins/openspec/hooks/<stem> plus the test extension.
 const DIRECT_ENTRIES = {
   'archive-links.mjs': ['archive-links'],
+  'board-reads.mjs': ['board-reads', 'roadmap-board'], // panel-readable-roadmap D-1: the reads and the board that prints them
   'change-loop.mjs': [
     'change-loop-compozy', 'change-loop-compozy-record', 'change-loop-compozy-triage', 'change-loop-declared-ends', 'change-loop-declared-rounds', 'change-loop-guard-modes', 'change-loop-next', 'change-loop-open', 'change-loop-post-merge',
     'change-loop-release-note', 'change-loop-remote-worker', 'change-loop-remote-jira', 'change-loop-remote-state-budget', 'change-loop-remote-state-locate', 'change-state-listing', 'change-state-since', 'change-state-stages', 'stage-models-retry',
