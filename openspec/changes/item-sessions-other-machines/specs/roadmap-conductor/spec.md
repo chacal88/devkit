@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=4 commit=7be96c7b58f5f42f79fd98eb16f84c321adcd4ac -->
+<!-- devkit-stage specs result=passed attempt=5 commit=8c1bb3653200e741b41f81ac2231a6b12276e67a -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -13,6 +13,12 @@
 <!-- Replaces "The run's session renames the idle item sessions": "Each `conduct` SHALL print a `rename` action, `{ kind, change, to, title }`, to an item's recorded live session when `titles` records it and the title differs: an item archived or skipped (`🏁 <this machine> · <archiving word> · <id>`), held for GitHub or boarded (the change loop's title), blocked by a train left red or a red live check (the recorded title marked 🙋), or with no hold and no order (its waiting title). Each SHALL be recorded before it is printed; no other item gets one." -->
 <!-- Replaces "The run's session orders each item once, when it is ready": "The session the run was typed in SHALL record an item's order in the run file and then send the item's session one message, by itself, only when the item is ready: it has a session, its `after:` items are archived, a place is free, the machine's load is below its limit or the owner said to start anyway, the run is not stopping, and no train is ready to depart. An item SHALL be ordered at most once, except that an order no session took up SHALL be given again after 30 minutes." -->
 <!-- Replaces "An item's session starts with its waiting title": "Each `start-session` action of a roadmap run's typed command SHALL give the host the title `💤 <this machine> · <request word> · <id>` in the call's language, in place of `devkit: <id>`, its other fields unchanged. `started` SHALL record in the run file's `titles` the session and that title for each session it records; a refused start SHALL record no title. A run typed again SHALL keep the `titles` of its queue's items and drop the others." -->
+<!-- Replaces "The owner's gates wait in one place": "A gate that needs the owner (grill questions nothing settles, the plan approval, the retro answers, a review round past its ceiling, a pull-request decision, a blocked end, a train's owner merge) SHALL become one run-file line for its change, shown by `/devkit status` and the session the run was typed in, with one push per new line when the host offers a notification tool. The owner's answer there SHALL be recorded and make the item ready." -->
+<!-- Replaces "A boarded change gets its train dispatched": "When a change of a conducted run boards the delivery train, the next tick, or in a run of item sessions the run session's next turn, SHALL dispatch the train before it claims or orders any change, unless a train already runs. No boarded change SHALL wait without a dispatch. A drive that ends with its change boarded SHALL record the change as boarded, with no line for the owner. Once the train merges, the changes it carried SHALL no longer wait as boarded, so that each goes on to its retro." -->
+<!-- Replaces "A started session waits for its order": "Until its order is recorded in the run file, an item's session SHALL print one waiting line on each turn and end the turn; it SHALL open no change and create no worktree, branch, change folder, claim or file, and SHALL ask nothing." -->
+<!-- Replaces "Typed again, the command starts sessions only for the items that have none": "Typed again, the command SHALL start a session only for an item with none (never started, refused, lost, closed, or added since), never a second one for an item whose recorded session is open. It SHALL list only the run's family of sessions and look up each recorded session the list misses; when the host can do neither, every recorded session SHALL count as open and the reply SHALL say so." -->
+<!-- Replaces "The run's session sweeps and dispatches the train on its own turns": "On each of its turns while the run is under way (the owner's typed turns, an item session's end-of-turn report, the end of its watch of the owner's list), the run's session SHALL sweep the run (archived items, ended GitHub waits, stale claims), hand each gate the standing answers delegate to be recorded, and dispatch the train when a change has boarded and no train runs. Nothing SHALL run on a timer." -->
+<!-- Replaces "A run's end is recorded with no task to delete": "After `/devkit roadmap stop` with no claim live and no train claim busy, or on the run session's call that finds every queued item archived, the run SHALL record its end, and a run that recorded its end SHALL no longer be under way. A run that records no scheduled task SHALL end with no line about a task. A stop SHALL let each drive in flight finish its step and record its wait." -->
 
 ### Requirement: Item sessions start only on the typed turn, here or on a listed machine
 No item's session SHALL be started on a turn the owner did not type. An item the run file records on,
@@ -69,7 +75,7 @@ session of this machine SHALL take over a change another machine claimed.
 - **THEN** `e`'s session is started on `far` and no session of this machine takes `e` over
 
 ### Requirement: An item's session starts with its waiting title
-Each `start-session` action of a typed run SHALL give the host the title `💤 <machine> · <request word> · <id>` in the call's language, in place of `devkit: <id>`, `<machine>` being this machine's claim name for an item started here and the listed machine's `host` for an item started there. `started` SHALL record in `titles` the session and that title for each session it records; a refused start SHALL record none. A run typed again SHALL keep the queue's `titles` and drop the others.
+Each `start-session` action of a typed run SHALL give the host the title `💤 <machine> · <request word> · <id>` in the call's language, in place of `devkit: <id>`, `<machine>` being this machine's claim name for an item started here and the listed machine's `host` for an item started there. `started` SHALL record in `titles` the session and that title for each session it records; a refused start SHALL record none. A run typed again SHALL keep only the `titles` of the items it still conducts.
 
 #### Scenario: The start title
 - **WHEN** the typed command of an items run gives a `start-session` action for the item `a` with `--lang en`
@@ -90,6 +96,10 @@ Each `start-session` action of a typed run SHALL give the host the title `💤 <
 #### Scenario: A run typed again
 - **WHEN** the run file records `titles` for `a` and `b`, and a run is typed again whose queue holds `a` and not `b`
 - **THEN** the run file still records `titles.a` as it was and records no `titles.b`
+
+#### Scenario: A machine that left the setting
+- **WHEN** the run file records `titles.e` for an item started on `far`, and a run is typed again with a `machines` setting that does not list `far`
+- **THEN** the run file records no `titles.e`
 
 #### Scenario: A malformed record
 - **WHEN** the run file holds a `titles` entry whose title is not a string, or that has no time, or whose key is no change id
@@ -184,6 +194,188 @@ be ordered at most once, except that an order no session took up SHALL be given 
 #### Scenario: An item of another machine
 - **WHEN** `e` waits on the listed machine `far`, this machine's load is above the limit and its places are full, and `far` answers a load below the limit with a place free
 - **THEN** `e` gets its order, and no local item's order or place changes because of it
+
+### Requirement: The owner's gates wait in one place
+A gate that needs the owner (grill questions nothing settles, the plan approval, the retro answers,
+a review round past its ceiling, a pull-request decision, a blocked end, a train's owner merge) SHALL
+become one run-file line for its change, shown by `/devkit status` and the session the run was typed
+in, with one push per new line when the host offers a notification tool. The owner's answer there
+SHALL be recorded and make the item ready. The lines of an item on a
+listed machine stay there.
+
+#### Scenario: A plan waits
+- **WHEN** `a` reaches its plan approval in a helper and the standing answers delegate no plan approval
+- **THEN** the run file holds one line for `a`'s plan approval, `/devkit status` lists it under the owner's block, and no `approval.md` is written
+
+#### Scenario: Shown in the typed session
+- **WHEN** that line is written while the session the owner typed the run in is open
+- **THEN** that session shows the line once and asks the owner, naming `a`
+
+#### Scenario: The owner answers
+- **WHEN** the owner types the approval in that session
+- **THEN** `a`'s `approval.md` records the owner's own words, the line is gone from the run file, and the next tick claims `a`
+
+#### Scenario: One push per line
+- **WHEN** the host offers a notification tool and two ticks see the same line
+- **THEN** one push was sent for it
+
+#### Scenario: A gate of an item on a listed machine
+- **WHEN** `e`, started on the listed machine `far`, reaches its first owner gate
+- **THEN** the line is in `far`'s run file only, the session the run was typed in shows no line for `e`, and `e` waits until the owner answers in `e`'s session
+
+### Requirement: A boarded change gets its train dispatched
+When a change of a conducted run boards the train here, the next tick, or in a run of item
+sessions the run session's next turn, SHALL dispatch the train before it claims or orders any change,
+unless a train already runs. No change boarded here SHALL wait without a dispatch. A drive that ends with
+its change boarded SHALL record the change as boarded, with no line for the owner. Once the train
+merges, the changes it carried SHALL no longer wait as boarded, so that each goes on to its retro.
+
+#### Scenario: A boarded change's end holds it boarded
+- **WHEN** `a`'s drive reaches the delivery step that boards `a` (its pull request's, or its archive's), and the change loop ends waiting for the next train
+- **THEN** the run file records `a` boarded, no line for the owner is written, `a` has no claim, and the next tick, or the run session's next turn, claims the train before any other item
+
+#### Scenario: One change boards
+- **WHEN** `a`'s helper ends with `a` boarded and no train runs
+- **THEN** the next tick, or the run session's next turn, claims the train and departs it
+
+#### Scenario: A train already runs
+- **WHEN** `b` boards while the train's helper has a live claim
+- **THEN** no second train is dispatched, and `b` leaves on the next one
+
+#### Scenario: A departed train with its checks running
+- **WHEN** the train's helper departs the train and its pull request's checks are running
+- **THEN** the run file records the train waiting on GitHub with the time of its next look, the train's claim is released, and no further train is dispatched while that wait stands
+
+#### Scenario: A merged train
+- **WHEN** a later look finds the train's pull request merged
+- **THEN** the train's wait is cleared, no change of the run waits as boarded any more, a change the train carried goes on (a next tick claims it, or the run's session wakes its item's session, and its drive's next step is its retro, or first the close of its own pull request when GitHub left it open, or the run records it archived when the train carried its archive), and a further train is dispatched only for a change whose drive boards it again
+
+#### Scenario: A change that leaves the train on a conflict
+- **WHEN** the train leaves `b` behind because `b` conflicts with the train
+- **THEN** `b` no longer waits as boarded, the next tick claims `b` or the run's session wakes `b`'s session, and its drive merges the base into `b` as for any change
+
+#### Scenario: A train that needs the owner
+- **WHEN** the train's helper reaches a merge that the project's model leaves to the owner, or finds the base itself red
+- **THEN** the run file holds one line for the owner naming the train (its merge, or the red base), the train's claim is released, and no further train is dispatched until the owner answers it
+
+#### Scenario: A red train
+- **WHEN** the train's bisection names `b` as the change that makes the train red
+- **THEN** the run file records `b` blocked with the reason `train-red` and one line for the owner's decision, the train departs with the other boarded changes, and no tick claims `b` and no order or wake-up reaches `b`'s session until the owner answers
+
+#### Scenario: Outside a conducted run
+- **WHEN** a change boards in a project whose run files record no scheduled task and no item session under way
+- **THEN** no train is dispatched until the owner types `/devkit train`
+
+#### Scenario: A change boarded on a listed machine
+- **WHEN** `e`, started on the listed machine `far`, boards there
+- **THEN** `far`'s run file records `e` boarded, the session the run was typed in claims no train for `e`, and `e` waits until the owner has a train dispatched
+
+### Requirement: A started session waits for its order
+Until its order is recorded in the run file, an item's session SHALL print one waiting line on each
+turn and end the turn; it SHALL open no change and create no worktree, branch, change folder, claim
+or file, and SHALL ask nothing.
+
+#### Scenario: The first turn
+- **WHEN** `b`'s session runs its first turn and the run file records no order for `b`
+- **THEN** it prints one line saying `b` waits for its order, the run file and the repository are as before the turn, and no question is asked
+
+#### Scenario: A session that is no longer the item's
+- **WHEN** a session of this machine whose first message names `b` with a marker the run file no longer records for `b` runs its turn
+- **THEN** it prints one line saying it is no longer `b`'s session and does nothing else, whatever the order
+
+#### Scenario: A replaced session on a listed machine
+- **WHEN** a session started on the listed machine `far` for `e` runs its turn and `far`'s run file records another marker for `e`
+- **THEN** it prints the line saying `e` waits for its order and does nothing else
+
+### Requirement: Typed again, the command starts sessions only for the items that have none
+Typed again, the command SHALL start a session only for an item with none (never started, refused,
+lost, closed, or added since), never a second one for an item whose recorded session is open. It
+SHALL list only the run's family of sessions and look up each recorded session the list misses; when
+the host can do neither, every recorded session SHALL count as open and the reply SHALL say so.
+
+#### Scenario: A line added since
+- **WHEN** the run file records open sessions for `a` and `b`, the owner added `c` to the roadmap, and types `/devkit roadmap` again
+- **THEN** one session is started, for `c`
+
+#### Scenario: A closed session
+- **WHEN** `b`'s recorded session is neither in the host's list of the run's family nor shown open when the host is asked for that session, and the owner types the command again
+- **THEN** one session is started for `b`, and the run file records it in place of the closed one
+
+#### Scenario: A session the family list does not show
+- **WHEN** the owner types the command again in another session, so the host's list of that session's family does not show `a`'s recorded session, and the host, asked for that session, shows it open
+- **THEN** no session is started for `a`
+
+#### Scenario: A session list that cannot be read
+- **WHEN** the host's session list errs, is cut or is no list, the host, asked for `a`'s recorded session, shows it open, and the owner types the command again
+- **THEN** no session is started for `a`
+
+#### Scenario: Sessions the host can neither list nor look up
+- **WHEN** the host's session list does not load, the host's lookup of one session does not load either, and the owner types the command again
+- **THEN** no session is started for an item with a recorded session, and the reply says the recorded sessions were kept
+
+#### Scenario: An ordered item whose session closed
+- **WHEN** the order of `a`, an item of this machine, is recorded, its session closed, and the owner types the command again
+- **THEN** one session is started for `a`, no second order is recorded, and the new session gets a wake-up and goes on from `a`'s files
+
+#### Scenario: An ordered item of a listed machine whose session closed
+- **WHEN** `e`'s order is recorded here and on the listed machine `far`, its session closed, and the owner types the command again
+- **THEN** one session is started for `e` on `far`, `e`'s order here is dropped, and the new session gets one new order and no wake-up beside it
+
+#### Scenario: A closed session whose machine cannot take a new one
+- **WHEN** `e`'s recorded session on `far` closed, `far` does not answer, and the owner types the command again
+- **THEN** `e` is listed as without a session with that reason, its recorded session is marked lost, and no order or wake-up is sent to it
+
+### Requirement: The run's session sweeps and dispatches the train on its own turns
+On each of its turns while the run is under way (the owner's typed turns, an item session's end-of-turn
+report, the end of its watch of the owner's list), the run's session SHALL sweep the run (archived
+items, ended GitHub waits, stale claims), hand each gate the standing answers delegate to be recorded,
+and dispatch the train when a change has boarded and no train runs. Nothing SHALL run on a timer. The
+gates and the train of an item started on a listed machine are not part of this sweep.
+
+#### Scenario: A boarded change
+- **WHEN** `a`'s drive ended with `a` boarded and an item session's report starts the run's session's turn
+- **THEN** the run's session claims the train and drives it, before any order
+
+#### Scenario: A delegated gate
+- **WHEN** `a`'s drive ended at a plan approval the standing answers delegate
+- **THEN** the run's session records the approval with the quoted standing answer, and `a`'s session gets a wake-up
+
+#### Scenario: The run is done
+- **WHEN** every queued item is archived and the run's session runs its call
+- **THEN** the run file records the run's end and the reply says the roadmap is done, with no line about a scheduled task
+
+#### Scenario: A train already runs
+- **WHEN** `b` has boarded while another session holds a live train claim, and `a` is otherwise ready
+- **THEN** no train claim is written for the run's session, no train is dispatched, the train's record is as it was, and `a` gets its order
+
+#### Scenario: A delegated gate on a listed machine
+- **WHEN** `e`, started on the listed machine `far`, ended its drive there at a plan approval the standing answers delegate
+- **THEN** the run's session records no approval for `e`, and `e` waits there
+
+### Requirement: A run's end is recorded with no task to delete
+After `/devkit roadmap stop` with no claim of its items live, here or on a listed machine, and no
+train claim busy, or on the run session's call
+that finds every queued item archived, the run SHALL record its end, and a run that recorded its end
+SHALL no longer be under way. A run that records no scheduled task SHALL end with no line about a
+task. A stop SHALL let each drive in flight finish its step and record its wait.
+
+#### Scenario: Stop with nothing in flight
+- **WHEN** the owner types `/devkit roadmap stop` in a run of item sessions while no claim is live and no train claim is busy
+- **THEN** the run file records the run's end with no task, the reply says the run stopped, and no line about a scheduled task is said
+
+#### Scenario: Stop while an item's session drives
+- **WHEN** the owner types `/devkit roadmap stop` while `a`'s session holds a live claim
+- **THEN** the reply says the run is stopping, `a`'s session finishes its step and records its wait, no new claim or order is recorded, and the run session's next call after that records the run's end as stopped
+
+#### Scenario: Done
+- **WHEN** every queued item of a run of item sessions is archived and the run's session runs its call
+- **THEN** the run file records the run's end with no task, the reply says the roadmap is done, and no line about a scheduled task is said
+
+#### Scenario: After the end
+- **WHEN** a run of item sessions has recorded its end and the session the owner typed it in watches the owner's list
+- **THEN** the watch ends saying no run is under way, and no boarded change of that run gets a train dispatched by it
+
+
 
 ## ADDED Requirements
 
@@ -310,13 +502,22 @@ that item only when the answer counts it closed.
 - **THEN** a new `start-session` action is given for `e` on `far` with a new marker
 
 ### Requirement: The board names the machine of a remote item's session
-For a ready item of a conducted run that the run started on a listed machine, the board SHALL say that
-the item has a session on that machine, or, when it has none, that it has no session on that machine
-and which command starts one. A local item's rows SHALL stay as they are.
+For an item a conducted run started on a listed machine, with no folder of its change here and no
+`after:` to wait for, the board's row SHALL say that it has a session on that machine, that the run is
+stopping there, or that it has no session there and which command starts one; a claimed one SHALL also
+keep what its machine says of it. The row's block and group, and a local item's rows, SHALL stay as they are.
 
 #### Scenario: A remote item with its session
-- **WHEN** `/devkit status` runs during an items run whose item `e` was started on `far` and its session is recorded and not lost
-- **THEN** `e`'s row says it has a session on `far`
+- **WHEN** `/devkit status` runs during an items run whose item `e` was started on `far`, has no folder here, and its session is recorded and not lost
+- **THEN** `e`'s row says it has a session on `far`, whether `e` is claimed on `origin` or only placed
+
+#### Scenario: A remote item while the run stops
+- **WHEN** the same run is stopping
+- **THEN** `e`'s row says the run is stopping on `far`
+
+#### Scenario: A remote item that waits for a dependency
+- **WHEN** `e (after: a)` was started on `far`, is not claimed, and `a` is not archived
+- **THEN** `e`'s row says it waits for `a`, as before
 
 #### Scenario: A remote item without a session
 - **WHEN** `e` was started on `far` and its session was refused or lost
@@ -324,14 +525,22 @@ and which command starts one. A local item's rows SHALL stay as they are.
 
 ### Requirement: A remote item started again gets a new order on its machine
 When a typed run starts a new session for a remote item whose earlier session is closed or lost, it
-SHALL drop that item's order and wake-up records in this clone's run file, so that the next turn of the
-run's session orders the new session and writes its new marker on that machine. Writing a new marker
-there SHALL drop the item's old claim there. On that machine an item's turn SHALL never claim with a
+SHALL drop that item's order and wake-up here, so that the next turn of the run's session orders
+the new session and writes its new marker there, which SHALL drop the item's old claim there. The place
+that claim holds SHALL count as free for the order. An item ordered in a call SHALL get no wake-up in it. On that machine an item's turn SHALL never claim with a
 marker the file does not record.
 
 #### Scenario: A closed remote session replaced
 - **WHEN** `e` was ordered on `far`, its session closed, and the owner types the run again with no live flag naming it
 - **THEN** this clone's run file records `e`'s new session and marker with no order, the next `conduct` writes the new marker and order on `far` and prints one order to the new session, and that session's next turn claims `e`
+
+#### Scenario: One place there, held by the old session
+- **WHEN** `far` has one place, the old session's claim of `e` on it is live, and the typed run started a new session for `e`
+- **THEN** `e` is ordered on the next call, while an item whose place is held by another item's claim is not
+
+#### Scenario: No wake-up beside the order
+- **WHEN** the old session's claim there is stale or released, and `far` reports a wake for the old session
+- **THEN** the next `conduct` prints the new session's order and no wake-up for `e`
 
 #### Scenario: The old session's claim there
 - **WHEN** `far`'s run file holds a claim of `e` by its old session and the new marker is written there
@@ -341,3 +550,87 @@ marker the file does not record.
 - **WHEN** the old session of `e` runs its turn on `far` after the new marker was written there
 - **THEN** it prints the waiting line, writes nothing and claims nothing
 
+### Requirement: A stop reaches the listed machines
+`/devkit roadmap stop` SHALL write the stop flag, through the probe, into that roadmap's run file on
+each listed machine where the run ordered an item that is not over. A machine that does not answer,
+refuses the write or left the setting SHALL be named with its items and how to stop them there; the run
+SHALL stay stopping and each later turn of its session SHALL send the flag again. The next order the
+run writes on that machine SHALL clear the flag.
+
+#### Scenario: A drive in flight on a listed machine
+- **WHEN** `e`'s session holds a live claim on `far` and the owner types `/devkit roadmap stop`
+- **THEN** `far`'s run file is stopping, the reply says the run is stopping, no end is recorded, and the run session's first call after `e`'s claim is released records the end as stopped
+
+#### Scenario: Nothing in flight there
+- **WHEN** `e` is ordered on `far`, no claim is live here or on `far`, no train claim is busy, and the owner types the stop
+- **THEN** `far`'s run file is stopping and the run's end is recorded at once
+
+#### Scenario: An order not taken up
+- **WHEN** `e`'s order is on `far`, not taken up, and the stop's flag was written there
+- **THEN** `e`'s next turn on `far` claims nothing
+
+#### Scenario: A machine that does not answer the stop
+- **WHEN** `far` does not answer when the owner types the stop
+- **THEN** the reply names `far`, its error, `e` and the command to type there, the run stays stopping, and the run session's next call sends the flag again
+
+#### Scenario: A run typed on that machine
+- **WHEN** `far`'s run file records a run of the same roadmap typed on `far` that has not ended
+- **THEN** that file is left as it was and `far` is named with that refusal
+
+#### Scenario: A machine with nothing to stop
+- **WHEN** the only item of `far` is archived or was never ordered
+- **THEN** `far` is not asked
+
+#### Scenario: The run typed again after a stop
+- **WHEN** `e` was ordered on `far`, the run was stopped, and the owner types the run again with `e`'s session open
+- **THEN** the run session's next call writes `e`'s order on `far`, which clears the flag, and sends `e`'s session one message
+
+### Requirement: Start anyway reaches the items a listed machine's load holds
+On the owner's own message to start anyway, the permission SHALL be written, through the probe, into the
+run file of each listed machine for the items of this run its load holds at that moment, ordered or
+not, and for no other. It SHALL lift the load hold only. A machine that does not answer, refuses the
+write or left the setting SHALL be named, its items SHALL stay held, and the permission SHALL not be
+kept to be sent later.
+
+#### Scenario: An ordered item held there
+- **WHEN** `e`'s drive on `far` holds for the load and the owner says to start anyway
+- **THEN** `far`'s run file permits `e`, and the run session's next call wakes `e`'s session, which goes on whatever the load
+
+#### Scenario: An item not yet ordered
+- **WHEN** `e` is ready, `far`'s load is above the limit and the owner says to start anyway
+- **THEN** `far`'s run file permits `e`, the run session's next call orders `e` when a place there is free, and the permission is gone here once the order is written
+
+#### Scenario: An item held for something else
+- **WHEN** `e` holds for a place on `far`, or waits for its `after:`, and the owner says to start anyway
+- **THEN** no permission is written for `e`
+
+#### Scenario: A machine that does not take the permission
+- **WHEN** `far` does not answer, or refuses because a run is typed there
+- **THEN** the reply names `far` and `e`, no file permits `e`, and `e` is held until the owner says it again
+
+### Requirement: An ended run on a listed machine leaves nothing on the next order
+Writing an order into a run file whose run has ended SHALL first make that file the file of a clone with
+no run, keeping only the train's record, what the clone's other changes left and any live claim of
+another item, so that the ordered item is driven there as part of a run under way with the places the
+order names.
+
+#### Scenario: An order over an ended run
+- **WHEN** `far`'s run file records an ended run with two places, a hold for `e` and a stop, and `e` is ordered there with one place
+- **THEN** the file is a run under way with one place, `e`'s order and no hold for `e`, and it is not stopping
+
+#### Scenario: An ended run's leftovers are not counted
+- **WHEN** `far`'s run file records an ended run with an order never taken up
+- **THEN** `far` answers no place taken by it
+
+### Requirement: The machines setting is read on every turn
+Each turn of the run's session SHALL reach a listed machine only by the entry the `machines` setting
+holds on that turn. An item whose recorded machine left the setting SHALL get no order and no wake-up,
+nothing SHALL be asked of that machine, and the turn SHALL name it.
+
+#### Scenario: A machine that left the setting
+- **WHEN** `e` was started on `far`, the owner took `far` out of the setting, and the run's session runs its call
+- **THEN** nothing is run on `far`, `e` gets no order and no wake-up, and one line names `far`
+
+#### Scenario: A changed entry
+- **WHEN** the setting now gives `far` another folder and one place
+- **THEN** the call asks `far` in that folder and orders by one place

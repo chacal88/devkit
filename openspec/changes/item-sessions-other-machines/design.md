@@ -1,14 +1,18 @@
-<!-- devkit-stage design result=passed attempt=6 commit=fe85007ce43b464ab7178d3b3ec5d815732c873e -->
+<!-- devkit-stage design result=passed attempt=7 commit=8c1bb3653200e741b41f81ac2231a6b12276e67a -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
-spec: n/a ([proposal.md](proposal.md), [requirements.md](requirements.md), the spec delta
-[specs/roadmap-conductor/spec.md](specs/roadmap-conductor/spec.md), ADR [item-sessions-other-machines]
+spec: n/a ([proposal.md](proposal.md), [requirements.md](requirements.md), the spec deltas
+[specs/roadmap-conductor/spec.md](specs/roadmap-conductor/spec.md) and
+[specs/roadmap-coordination/spec.md](specs/roadmap-coordination/spec.md), ADR [item-sessions-other-machines]
 ([its record](../../../docs/adr/item-sessions-other-machines.md)), ADR
 [item-sessions-other-machines-remote-proof]
-([its record](../../../docs/adr/item-sessions-other-machines-remote-proof.md))). Plan base: `da931a55`
+([its record](../../../docs/adr/item-sessions-other-machines-remote-proof.md)), ADR
+[item-sessions-other-machines-remote-controls]
+([its record](../../../docs/adr/item-sessions-other-machines-remote-controls.md))). Plan base: `da931a55`
 on `main` `c634d7a0` (train 155); revised for the second record on the branch at `b2771f0f`, with
-`origin/main` `116aa349` (train 157) merged. Every function below is named by `file#function`; line
+`origin/main` `116aa349` (train 157) merged; revised on 2026-12-28 at `8c1bb365` for review round 1 and
+the third record (D-13 to D-19, phase 5). Every function below is named by `file#function`; line
 numbers are not used.
 
 ## Context
@@ -52,27 +56,40 @@ holds: it is listed as without a session and nothing reaches that machine. ADR 0
 meaning the run's own command on another machine (an `ssh <host> claude -p ...`), as the new record's
 amendment says.
 
+### The third record's scope and its side
+
+ADR [item-sessions-other-machines-remote-controls] (`Status: proposed`) decision 1 reads: "**Exactly
+three things are written on another machine by the probe** (proposed), each into the run file of that
+machine's clone for the same roadmap, under that file's lock": an item's order, the stop flag and the
+start-anyway permission. "Each goes only to a machine of the `machines` setting." This plan is on that
+side: D-15 and D-16 add the second and the third write, D-17 checks the setting before every one of
+them, and nothing else is written there. Its decision 2 (no answer, gate decision or train dispatch by
+the probe) keeps E-1 out. The owner has accepted its decision 5 only (question 3); decisions 1 to 4
+and 6, and this revision, wait for the owner's plan approval.
+
 ### The newest ADR of each edited command, and the runs that still reach it
 
 | Command (file#function) | Newest ADR | Runs that reach it after this change |
 |---|---|---|
 | `roadmap-loop.mjs#runCmd` (`run`) | ADR [item-sessions-other-machines] decisions 1, 2, 6, 8 (on ADR 0054 decision 1) | the owner's typed `/devkit roadmap` (skill steps 1 and 2), only on that typed turn; `run --recorded` reads only |
 | `#startedCmd` (`started`) | ADR 0059 decision 10, the new record decision 6 | the typed turn, after the starts (skill step 3) |
+| `#runCmd` with `stop` | ADR [item-sessions-other-machines-remote-controls] decision 3 | the owner's typed `/devkit roadmap [<name>] stop` |
+| `#recordStartAnyway` (`next --start-anyway`) | the same record, decision 4 | the skill's step 8, on the owner's typed message |
 | `#conductCmd` (`conduct`) | ADR 0059 decision 9, the new record decisions 4, 5, 7 | every turn of the run's session (skill steps 5 to 7): the owner's typed turns, the item sessions' end-of-turn reports, the owner-watch's end |
 | `#itemTurnCmd` (`item-turn`) | ADR 0054 decisions 2 and 5, the new record decision 6 | each item session's turn, on its own machine, from its prompt or a message |
-| new `#itemFactsCmd`, `#itemOrderCmd` | the new record decisions 4 and 7 | only through the probe, from another machine's `run` or `conduct` |
+| new `#itemFactsCmd`, `#itemOrderCmd`, `#itemStopCmd`, `#itemAnywayCmd` | the new record decisions 4 and 7; ADR [item-sessions-other-machines-remote-controls] decision 1 for the last two | only through the probe, from another machine's `run`, `run stop`, `conduct` or `next --start-anyway` |
 | `machine-probe.mjs` | ADR 0020 decision 7, the new record decision 4 | `askMachine`: `status --board` and the legacy `next` (verb `state`), `checkout` (verb `checkout`), `run` and `conduct` (the new verbs) |
 | `run-file.mjs#orderReady`, `#wakeDue`, `#readRun` | ADR 0054 decision 4, ADR 0059 decision 9 | `conduct`; `readRun` by every reader of a run file |
 | `#stateRow` (board) | ADR 0042, ADR 0059 decision 11 | `/devkit status` and the panels' board |
 
 Not reached by any run: the tick (its code was removed by `tick-leftover-code-removal`, archived
 2026-12-14), and CompozyOS (ADR 0044 decision 11 keeps it untouched). `next` is still reached by the
-skill's step 8 ("start anyway"); it is not edited and keeps writing `placed`.
+skill's step 8 ("start anyway"); only its start-anyway part is edited (D-16), and it keeps writing `placed`.
 
 ## Goals / Non-Goals
 
-**Goals:** the ten acceptance criteria of [proposal.md](proposal.md); one helper per mechanism (D-1 to
-D-8); every remote path a no-op while the `machines` setting is unset; no change to a local item's
+**Goals:** the twelve acceptance criteria of [proposal.md](proposal.md); one helper per mechanism (D-1 to
+D-8, D-13 to D-18); every remote path a no-op while the `machines` setting is unset; no change to a local item's
 input, prompt, title, order or wake.
 
 **Non-Goals:** placement at `run` time (E-2); a remote item's owner gates, delegated gates and train
@@ -114,7 +131,8 @@ both now read the place.
 `noSession` keeps its shape `{ change, why }`; `why` is one of `machine-unlisted`, `machine-unnamed`,
 `machine-silent`, `pack-missing`, `pack-version` (D-5). The reason `elsewhere` goes. A typed run that
 classifies an item `none` also drops that id's `items`, `orders`, `wakes` and `titles` entries, so no
-later `conduct` orders an item whose machine left the setting (its old session then only waits, D-8).
+later `conduct` orders an item whose machine left the setting (its old session then only waits, D-8); the
+delta's titles requirement says so.
 
 **The restart of a remote item** (review M2). When the typed run gives a remote item a new session (its
 recorded one closed, lost, refused or never reported: `sessionNeed` says `start` over an existing
@@ -159,9 +177,9 @@ folder, places } }` for a remote item; a local item gets no `remote` key, so its
 (one check, moved out of `#parseMachines`, which now calls it: `host` matching `MACHINE_NAME`, an
 absolute `folder`, `places` 1 to 99), and drops the whole item when `remote` is present and not whole,
 so a broken record never turns a remote item into a local one. `run-file.mjs#itemMachineOf(run, id)`
-gives `run.items[id].remote?.host ?? thisMachine()`. `conduct` reads the remote items from this record
-and takes no `--machines` flag (the skill's one `conduct` call stays as
-`plugins/openspec/hooks/roadmap-loop-sessions.test.mjs` "roadmap-loop-sessions-nits T2" pins it).
+gives `run.items[id].remote?.host ?? thisMachine()`. `conduct` reads from this record which items are
+remote and on which host; since the revision for review round 1 it reaches that host only through the
+`machines` setting of the call (D-17), which replaces the first plan's "takes no `--machines` flag".
 
 Every use of `thisMachine()` in a title of an item's session, and what it becomes:
 
@@ -199,7 +217,7 @@ and `waiting-` key filters do not take them.
 ### D-6 The probe's two verbs and the one pack check: `machine-probe.mjs#packFor`
 
 - `item-facts <folder> <wanted> <roadmap> <limit> <id>...` (read-only) and `item-order <folder>
-  <wanted> <roadmap> <id> <marker> <session> <places>` (the one write). Both call `packFor(folder,
+  <wanted> <roadmap> <id> <marker> <session> <places>` (the one write of phases 1 to 4; D-15 and D-16 add two verbs). Both call `packFor(folder,
   wanted)`: no installation prints `{ "version": 1, "error": "<why>", "code": "pack-missing" }`; an
   installation whose `version` is not `wanted` prints `code: "pack-version"` with `installed`; both exit
   3. Then the probe runs the installed pack's `roadmap-loop.mjs item-facts` or `item-order` in
@@ -215,7 +233,8 @@ and `waiting-` key filters do not take them.
   `pack-version`. Any other inner failure prints its first error line. The probe stays Node built-ins only.
 - `askMachine` also returns the answer's `code` and `installed` when the probe gives them (additive:
   `state` and `checkout` callers read only `ok`, `data` and `error`). `ASK_TIMEOUT_MS` gains
-  `item-facts` and `item-order`, 20 s each, as `state`.
+  `item-facts` and `item-order`, 20 s each, as `state`; phase 5 adds `item-stop` and `item-anyway` with the
+  same time.
 
 ### D-7 The two verbs the probe runs there: `roadmap-loop.mjs#itemFactsCmd` and `#itemOrderCmd`
 
@@ -240,7 +259,7 @@ new session only when the host counted the old one closed or lost, D-1, so that 
 session behind it, and keeping it would hold the new session as `claimed` for the two hours a claim
 takes to go stale), sets `places` to `<n>` when the file
   records no run session, and prints `{ version: 1, ordered: id }`. It writes no other field and no
-  other item. A decision, a request answer or an owner's answer is never an argument of either verb.
+  other item, but over an ended run's file (D-13) and for the stop flag it clears (D-15). A decision, a request answer or an owner's answer is never an argument of either verb.
 
 ### D-8 The remote item's turn: `itemPromptOf`, `itemMessageOf` and `item-turn --remote`
 
@@ -269,8 +288,9 @@ Each turn of `conductCmd`, after the sweep and the train step and before the ord
    and a missing one would read as `undefined < limit`, false, so the item would wait with no line
    saying why; ADR [item-sessions-other-machines] decision 5 already counts a machine that does not
    answer as a named reason, and an answer the loop cannot read is one.
-2. `facts.remote`, a `Map` id → `{ host, load, free, claimedAt, wake }` (`free` = the recorded
-   `places` less `taken`), or null for a silent host, goes to `orderReady` and `wakeDue` (D-10).
+2. `facts.remote`, a `Map` id → `{ host, load, free, claimedAt, wake }` (`free` = the setting's
+   `places` less `taken`), or null for a silent host, goes to `orderReady` and `wakeDue` (D-10); D-14
+   adds the marker, the item's own share of `taken` and the live claim.
 3. The orders are recorded in this clone's run file, as today, before anything is printed.
 4. For each ordered remote id, `orderRemote(entry, ...)` (one function, `askMachine(entry,
    'item-order', ...)`) writes the order there. Only on its success is the `order` action printed, with
@@ -325,7 +345,8 @@ names no remote item (accepted, R-8).
 
 `#stateRow`, for a ready item of a conducted run whose record holds `remote`: `running.item-session-on`
 with its host when its session is recorded and not lost, else `running.item-no-session-on` with its
-host and the command. A local item's rows are unchanged.
+host and the command. A local item's rows are unchanged. Review round 1 found that a remote item has no
+folder here and so never reaches `#stateRow`; D-18 gives it its row.
 
 ### D-12 Documentation and the skill
 
@@ -361,6 +382,159 @@ that is not typed starts no session, the train in this session): the edits keep 
 and task 2.8 names both as pass-unchanged checks. No test pins the replaced sentences themselves (grep of the test files and `scripts/` for "starts none for", "may belong
 to", "is left to it", "whatever the list holds", "only on the machine you typed", "read-only" in a
 probe row: no hit). AC-10 is checked by named commands (tasks 4.1 to 4.3).
+
+### D-13 An ended run file becomes a fresh one: `run-file.mjs#afterEnd`
+
+One helper gives the run file a write or a read there starts from. A file with no `ended` is returned as
+it is. A file with `ended` gives the empty run (`run-file.mjs#emptyRun`), keeping only what is not that
+run's: the train's record (`train`), `liveChecked`, `capacity`, `placed`, `waits`, `inflight`, a `task` an
+earlier version left, and each live claim. So the old run's end, session, places, queue, items, orders,
+wake-ups, titles, holds, owner's lines, `stopping` and `anyway` go. `OUTLIVES` is not the list: it names
+what a run typed again by its owner takes over, holds, orders and `queue` included.
+
+`#itemOrderCmd` and `#itemAnywayCmd` write over `afterEnd`, and `#itemFactsCmd` reads it, so a leftover
+order of the ended run is not counted in `taken`. After an order the file is a run under way
+(`isConducted`, `guard.mjs#conductedOf`) with the order's `places`, and `session` null, so a second order
+is not refused as `run-typed-there` (R-4's check runs first, on the file as read). A claim of the ordered
+id under another marker still goes (D-7).
+
+### D-14 The item's own share there, and no wake beside an order
+
+- `item-facts` adds, per id, `live` (its claim there is live) and `counted` (it is one of `taken`: a live
+  claim or a pending order). `#remoteFactsOf` keeps them and `marker`.
+- **A far fact speaks for the item only under its marker.** When the marker there is not the item's,
+  `claimedAt` and `wake` read as null: they are the old session's.
+- **The own share.** The item's share of `taken` is free for its own order when it is counted there and
+  either the marker there is another one (the order's write drops that claim, D-7) or it is the pending
+  order of D-10 r3. It is taken off once, and before `free` is cut at zero: with one place, held by
+  another item beside the old claim, the item is not ordered.
+- **An item ordered in a call gets no wake in that call**, whether its order is new, given again or
+  written again (D-15): the order's message is that turn's.
+
+### D-15 The stop reaches the listed machines
+
+New probe verb `item-stop <folder> <wanted> <roadmap> <id>...`, run there by
+`roadmap-loop.mjs#itemStopCmd` with `--roadmap <r> --change <id>...`. Under that file's lock:
+
+| That machine's run file | What it does | Answer |
+|---|---|---|
+| a run typed there and not ended | nothing | exit 3, `run-typed-there`, as `item-order` |
+| under way, records at least one named id | sets `stopping` | `{ version: 1, live: [<named ids with a live claim>] }` |
+| already stopping, ended, or with none of the ids | nothing | the same answer |
+
+`#stopRemote(run, entries, ...)` is the one sender, for the run's remote items that have an order in this
+clone and are not over, one call per host. Its two callers:
+
+- **`run` with `stop`**: sets `stopping` here first, so no order follows; then sends; then records the end
+  only when every such machine answered with an empty `live`, no local claim is live and no train claim is
+  busy. With no such item nothing is asked and the stop is as today.
+- **`conduct` on a stopping run** (its step 3): sends again on every turn, by the same rule for the end.
+  The write is idempotent, so the same call delivers a flag that did not arrive and reads the claims.
+
+A machine that is silent, refuses, holds no pack or another version, or left the setting gives the line
+`roadmap-stop-unsent` on the typed stop and on each later turn, and counts as not known to be stopped.
+Nothing polls: the next look is the next turn of the run's session. The owner leaves that state by
+stopping it on that machine (a stop typed there works on the file the orders made), or by typing
+`/devkit roadmap` again. There `item-turn` and `helper-next` already read `stopping` of their own file,
+so an order not taken up is not claimed and a drive ends at its next step.
+
+**The flag is cleared by the next order.** `item-order` always writes `stopping: false`. A run typed again
+after a stop keeps the orders of the sessions it keeps, so no new order would be written and the old flag
+would hold those items for ever. So `run`, when the file it goes on from was stopping or ended, marks each
+kept remote order `resend: true` (`run-file.mjs#readSessions` keeps that key only when it is `true`). The
+next `conduct` that reaches its orders writes each marked order again with its recorded marker and
+session, before the new orders and with no load or place rule, since the item was ordered already. On
+success it removes the mark, sets the order's `at` to now and prints one `order` action, or none when the
+item's claim is live there. On a failure it keeps order and mark and says `roadmap-order-unwritten`. A
+marked id is left out of `orderReady` in that call. The mark, not that machine's `stopping`, decides, so a
+stop the owner typed there during a run is not undone by an idle turn; the next order written there does
+clear it, as the record's decision 3 says.
+
+### D-16 Start anyway reaches the listed machines
+
+New probe verb `item-anyway <folder> <wanted> <roadmap> <limit> <ordered> <unordered>`, each list comma
+separated and `-` when empty, run there by `roadmap-loop.mjs#itemAnywayCmd`. It refuses
+`run-typed-there` as the others. Under that file's lock, over `afterEnd`, it sets `anyway` to the named
+ids that load holds at that moment and answers `{ version: 1, anyway: [...] }`:
+
+- an ordered id: it has a `load` hold or a `queued` entry of `load` there, the rule
+  `#recordStartAnyway` applies here;
+- an unordered id: that machine's load is at or above the limit.
+
+`#recordStartAnyway` names, per listed host, the run's remote items with a live session that are not over:
+those with an order here as ordered, those with none and no unarchived `after:` as unordered. It sets this
+clone's `anyway` to the local ids of today's rule and the unordered ids each machine confirmed. Then an
+ordered item is woken by the next `conduct`, because that machine's `wakeDue` reads its own `anyway`; an
+unordered one is ordered by r2, and `conduct` takes its id out of this clone's `anyway` once its order is
+written there, so the permission starts nothing later. A machine that fails gives
+`roadmap-anyway-unsent`, printed by `next` as a plain `▸ ` line before its JSON; its items are in no
+`anyway`. The other refusals of D-7 (`invalid-argument`) hold for both verbs.
+
+An unordered local item is still not reached (`docs/openspec-flow.md`, "The load."). A remote one is,
+because the record's decision 4 names the items "their machine's load holds at that moment", and an item
+kept without its order by that load is one; r2's start-anyway arm for a remote id is reached by this path.
+`next` with `--start-anyway` in a named run needs `--roadmap` (`#targetOf`), so the skill's step 8 passes
+it.
+
+### D-17 The machines setting on every turn, and an item listed without a session
+
+- `conduct` takes `--machines` and reads it by `#machinesOf`, so a malformed setting gives the reply every
+  other command gives and nothing is written. For a remote item it uses the entry the setting holds now
+  for the recorded `host`: its folder and places, not the recorded ones. A host the setting does not hold
+  is not asked; its items read as those of a silent machine (no order, no wake) with one
+  `roadmap-machine-left` line. The skill's `conduct` call passes the setting.
+  Alternative rejected: document that a change of the setting waits for the next typed run. The third
+  record's decision 1 lets a write go only to a machine of the setting, and `conduct` writes.
+- `run`, when it lists an item without a session although its recorded session is counted closed (its
+  machine silent, or its pack missing or at another version), marks that session `lost` and keeps the
+  record and its order. `conduct` then neither orders nor wakes it, the board says it has none, a stop
+  still reaches its machine, and the next typed run starts it again.
+
+### D-18 The board's row of a remote item with no folder here
+
+One helper gives the words for a run record that holds `remote`: `running.item-session-on`,
+`running.item-stopping-on` when the run is stopping and the session is recorded and not lost, or
+`running.item-no-session-on`. `#boardPlaces` uses it for such an item of a conducted run with no folder
+here:
+
+- its line reads `elsewhere` (claimed on `origin`): today's `remoteText` (the stage its machine gives, `no
+  answer`, or open there), ` · `, then those words, with no second machine tag;
+- its line reads `ready` (placed, not opened): those words instead of the queue's.
+
+The block, the JSON group and `machine` of the row stay as they are, so no count moves. A line that waits
+for its `after:` keeps `queue.after`. `#stateRow` uses the same helper for a remote item whose folder was
+brought here after its start (D-1 rule 1 makes it local at the next typed run).
+
+### D-19 What this version leaves, said where it applies
+
+- The question 3 limit is in the delta: "The owner's gates wait in one place", "A boarded change gets its
+  train dispatched" and "The run's session sweeps and dispatches the train on its own turns" each except
+  an item on a listed machine (the third record's decision 5).
+- That machine's run file is not ended when its items are archived or this run ends as done. A fourth
+  write needs a new record (its decision 1). The file blocks nothing: its `session` is null, so a run
+  typed there is not refused, and an archived item takes no place. The docs say it.
+- `proof/green-1.txt`, which the ticked task 1.12 names, was never saved. The task stays as it is; its
+  tests are covered by the later saved runs `proof/green-2.txt` and `proof/green-3.txt`, and by
+  `proof/green-5.txt` of phase 5. `evidence.md` says the file is missing.
+
+New keys, in `en` and `pt-BR`, added to the test table `NEW_KEYS`; `SAMPLE` holds every parameter:
+
+| Key | en |
+|---|---|
+| `roadmap-stop-unsent` | `{machine} was not told to stop ({error}): {list} may go on there. To stop it there, type {command} on that machine; the next turn asks again.` |
+| `roadmap-anyway-unsent` | `Start anyway did not reach {machine} ({error}): {list} stays held there. Say it again to try again.` |
+| `roadmap-machine-left` | `{machine} is no longer in your machines setting: {list} gets no order and no wake-up. Type {command} to go on without it.` |
+| `running.item-stopping-on` | `waits: the run is stopping on {machine}` |
+
+**Documentation of phase 5.** `docs/openspec-flow.md`: "Other machines" attaches the reasons `did not
+answer`, `not installed` and `version differs` to a listed machine, not to an unlisted one, and gains four
+sentences: type one roadmap's run on one machine at a time (R-4); name the app's connection after the
+machine's hostname (R-5); a remote item stops at its first owner gate or its train and is answered in its
+own session; the setting is read on every turn, and a machine's run file is not ended when its items are
+archived. "The load." gains the remote half of start anyway, "Stopping." the machines the stop reaches and
+what an unreached one does, "What it decides and says." and "The run file." the new lines and `resend`.
+The skill's steps 5 and 8 gain `--machines` and `--roadmap`, step 8 the lines to say and the stop's
+reach. The README's `machine-probe.mjs` row names the three writes.
 
 ## The tests
 
@@ -425,6 +599,42 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-47 | `AC-3 conduct: an order write refused because a run is typed there prints no order, keeps none here, and the unwritten line names that run file and the stop command` | the refusal of `item-order` through `conduct`, not an ssh failure (case R-G; T-21 asks the probe directly, T-24 fails the ssh) | AC-3 |
 | T-48 | `AC-1 place: the run's own record wins over a placed record naming another host` | `itemPlaceOf` with both records and both hosts listed (`far` and `near`): a record naming `far` and a placed record naming `near` give `{ kind: 'remote' }` with `far`'s entry, and the two hosts the other way round give `near`'s; a record naming `far` with a placed record naming an unlisted host is still `far`'s, never `machine-unlisted`; a swap of rules 2 and 3 fails each assertion (rule 2 over rule 3 of D-1; T-2 asserts each record alone, T-1 holds both with one host and a folder that wins first) | AC-1 |
 
+The tests of phase 5 (review round 1). No test makes the change's folder in this clone unless its row says
+so.
+
+| # | Test (`remote-items ...`) | Condition and its negative | AC |
+|---|---|---|---|
+| T-49 | `AC-3 item-order: an ended run's file becomes a run under way with the order's places and nothing of the old run` | `isConducted` and `conductedOf` true, `places` the argument, no old hold on the id, no old item, order, `stopping` or `anyway`; the train's record and another id's live claim kept; a second order is not refused | AC-3 |
+| T-50 | `AC-7 item-facts: an ended file reads as fresh, and live and counted say what the id holds` | a leftover pending order: `taken` 0; a live claim, a pending order, a stale claim and no record, each asserted | AC-7 |
+| T-51 | `AC-3 item-order: a repeat leaves one queue entry and a live claim, and clears stopping` | same marker and session | AC-3 |
+| T-52 | `AC-1 board: a remote item with no folder here, claimed or only placed, names its machine while the run stops, keeps queue.after while it waits, and keeps its block and group` | stopping, waiting, a claimed row with the machine's stage, a folder brought here, a local item's rows; each asserted, both languages | AC-1 |
+| T-53 | `AC-8 conduct: with one place there, a restarted item is ordered over its old live claim, and not when another item holds the place` | places 1 with the old claim: ordered; places 1 with another's claim, alone and beside the old one: not ordered | AC-8 |
+| T-54 | `AC-3 conduct: a restarted item gets its order and no wake, its old claim stale or released` | `actions` in full, both states of the claim | AC-3 |
+| T-55 | `AC-3 run and conduct: a named roadmap and a load limit of 70 reach the machine` | the argv of `item-facts` and `item-order` in full; the order in that clone's file of `alpha`, none in the default one; a load of 75 there holds at 70 and orders at 80 | AC-3, AC-7 |
+| T-56 | `AC-11 stop: a live claim there keeps the run stopping, and the first conduct after its release ends it` | that file `stopping`; end null, then `stopped`; a local live claim beside a machine with none keeps it too | AC-11 |
+| T-57 | `AC-11 stop: with nothing live there the end is recorded at once, and an order not taken up there is not claimed` | that file `stopping`; `item-turn --remote` there claims nothing | AC-11 |
+| T-58 | `AC-11 stop: a silent machine, a run typed there, another pack and a machine off the setting are each named, and conduct sends the flag again` | four variants, each with its line, the run stopping, that file unchanged; the silent one answers on the next `conduct`, which ends the run | AC-11 |
+| T-59 | `AC-11 stop: a machine with only archived or unordered items is not asked, and a run with no remote item stops as before` | the ssh spy empty, each asserted | AC-11, AC-9 |
+| T-60 | `AC-11 item-stop: each row of D-15's table, and an invalid id or roadmap refused` | bytes unchanged where it writes nothing | AC-11 |
+| T-61 | `AC-11 conduct: typed again after a stop, a kept item's order is written again, the flag goes and its session gets one message` | that file stopping, then ended; a live claim there: written, no message; silent: mark kept, then sent; no mark: nothing written | AC-11 |
+| T-62 | `AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not` | that file's `anyway`; the next `conduct` wakes the first only; `item-turn` there claims | AC-12 |
+| T-63 | `AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named` | that file's `anyway`; the id leaves this clone's `anyway` with the order; a later item stays held | AC-12 |
+| T-64 | `AC-12 start anyway: a silent machine, a run typed there and a machine off the setting are named, and nothing is kept` | three variants; no `anyway` here or there; the next `conduct` starts nothing | AC-12 |
+| T-65 | `AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too` | ordered and unordered lists, `-`, load below the limit gives none, invalid arguments refused | AC-12 |
+| T-66 | `AC-2 conduct: a machine off the setting is not asked and is named once, and a changed entry is used` | no setting, another host, a new folder and places; a malformed setting writes nothing | AC-2, AC-9 |
+| T-67 | `AC-8 run: a closed session whose machine cannot take a new one is marked lost, and conduct sends it nothing` | order and `remote` kept; the board says none; a kept live session is not marked | AC-8 |
+| T-68 | `AC-1 run and conduct: two listed machines are each asked once, each order is in its own file, and a silent one holds only its items` | hosts `far` and `near` | AC-1, AC-4 |
+| T-69 | `AC-4 conduct: an order answer that does not confirm the item is an unwritten order` | exit 0 with no `ordered` | AC-4 |
+| T-70 | `AC-4 probe: an installed loop that crashes is a failure of that verb, read as a silent machine` | `<verb> failed in <folder>`, no `code`; for each of the four verbs | AC-4 |
+
+T-55, T-68, T-69 and T-70 cover behaviour the reviewers found untested, not wrong; read against the code,
+not run, they should pass before the code of phase 5 except where they name a new verb (T-70).
+
+Tests of the change edited in phase 5: T-21's ended case also asserts `isConducted` and `places`; T-35 and
+T-46 lose `addOpen` for the remote item, which is then only placed in T-35 and claimed in T-46, and read
+the row wherever its block is; T-36's `NEW_KEYS` gains four rows; the helper `conductOn` passes
+`--machines`; `localSsh` gains an optional `installPath` (T-70).
+
 The tests that pin the rules this change replaces, and what happens to each:
 
 | Test (file) | Pins | Kept or edited, and why |
@@ -435,7 +645,10 @@ The tests that pin the rules this change replaces, and what happens to each:
 | `lost-names AC-2 run: a round run records its round on each item of its queue, started and kept` (same file) | `noSession` `[{ change: 'b', why: 'elsewhere' }]` | edited: `why` `machine-unlisted`, the rest kept |
 | `sessions T-26 the nine keys: en exactly as D-13, pt-BR present and different, rendered with their own parameters` (same file) | `NEW_KEYS` holds `roadmap-no-session-elsewhere` | edited: that row goes, the name and the comment say eight |
 | the `noSessionRow` pins, `lost-names AC-3` to `AC-5` board tests (same file) | `running.item-no-session` for a local item | kept: a local item's row is unchanged |
-| `roadmap-loop-sessions-nits T2 skill: the conduct command ...` (same file) | the one `conduct` call, no `--machines` | kept: `conduct` reads the run file's `remote` (D-4) |
+| `roadmap-loop-sessions-nits T2 skill: the conduct command ...` (same file) | the one `conduct` call, no `--machines` | kept in phases 1 to 4; edited in phase 5 (D-17): the literal gains `--machines '${user_config.machines}'`, still one call |
+| `roadmap-loop-sessions-nits T1 conduct with --machines ends in the usage error and writes nothing` (same file) | `conduct` refuses the flag | edited in phase 5 (D-17): an empty, `[]` or unfilled setting runs as with none, a malformed one gives the setting's reply and writes nothing. The flag was refused because nothing used it; now the setting is read there |
+| the start-anyway line of the skill (`roadmap-loop-followups.test.mjs`) | the literal of step 8's call up to `--start-anyway` | kept: `--roadmap` is added after it |
+| `sessions T-22 run stop: ...`, `sessions T-37 start anyway: ...` (`roadmap-loop-sessions.test.mjs`) | the stop and start anyway of local items | kept: with no remote item nothing changes |
 | `sessions T-27 skill typed ...` and `sessions T-27 skill item part ...` (same file) | the texts of steps 3 and 5 and of "An item's session" | kept: the D-12 edits add sentences and keep each asserted text |
 | `sessions T-8 run again: an ordered item whose session is replaced keeps its order` (same file) | a local item's order kept over a new session | kept: the restart rule of D-1 drops the order of a remote item only |
 | the replies test with `SAMPLE` and `renderings` (`change-loop-next.test.mjs`) | every key renders, same keys in both languages, no refused word | not edited: it renders the new keys with today's `SAMPLE` |
@@ -453,15 +666,17 @@ Search done for these tables: `grep -rn` over `plugins/` and `scripts/` for `els
 | AC | Variant | Test or named command |
 |---|---|---|
 | AC-1 | a claim names a listed host / the run's record / a placed record / a folder here wins / the run's record over a placed record | T-2 (each asserted), T-1, T-6, T-45 (a placed record and a folder here, through `run`), T-48 |
-| AC-2 | unlisted host / no machine named / host left the setting / typed again | T-3, T-4, T-8 (both asserted), T-14, T-44 |
-| AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24, T-21 and T-47, T-16, T-28 |
-| AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27 |
+| AC-2 | unlisted host / no machine named / host left the setting / typed again / left between turns | T-3, T-4, T-8 (both asserted), T-14, T-44, T-66 |
+| AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24, T-21 and T-47, T-16, T-28; over an ended run T-49, a repeat T-51, no wake beside it T-54, a named roadmap T-55 |
+| AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27; two machines T-68, an unconfirmed order T-69, a crash there T-70 |
 | AC-5 | prompt / order message / wake message | T-11, T-23, T-28 |
-| AC-6 | start title / started record / waiting rename / done rename / board rows | T-12, T-30, T-35 and T-46 |
-| AC-7 | loaded here / loaded there / no place there / start anyway / no local place taken / redo / silent host over start anyway | T-25 (four asserted), T-26, T-29, T-27 and T-32 (r1 over r2 asserted) |
-| AC-8 | `--live` / `--live-unknown` / closed / kept with the host silent / restarted / old claim deleted / a refused or lost record typed again | T-15 (four asserted) and T-43, T-38, T-39, T-41, T-42 (both asserted) |
+| AC-6 | start title / started record / waiting rename / done rename / board rows | T-12, T-30, T-35, T-46 and T-52 |
+| AC-7 | loaded here / loaded there / no place there / start anyway / no local place taken / redo / silent host over start anyway | T-25 (four asserted), T-26, T-29, T-27 and T-32 (r1 over r2 asserted); another limit T-55, an ended file T-50 |
+| AC-8 | `--live` / `--live-unknown` / closed / kept with the host silent / restarted / old claim deleted / a refused or lost record typed again | T-15 (four asserted) and T-43, T-38, T-39, T-41, T-42 (both asserted); one place there T-53, closed with its machine unable T-67 |
 | AC-9 | a local item's input / no SSH unset / no SSH with no remote item | T-7, T-3 of the base kept, T-5, T-31 |
-| AC-10 | `docs/openspec-flow.md` / `SKILL.md` / `README.md` | tasks 4.1, 4.2, 4.3 (named commands) |
+| AC-10 | `docs/openspec-flow.md` / `SKILL.md` / `README.md` | tasks 4.1, 4.2, 4.3, 7.13 and 7.14 (named commands) |
+| AC-11 | live there / nothing live / not taken up / silent / run typed there / other pack / off the setting / typed again | T-56, T-57 (two asserted), T-58 (four asserted), T-61 |
+| AC-12 | ordered and held / not yet ordered / held for something else / silent / run typed there / off the setting | T-62 (two asserted), T-63, T-64 (three asserted) |
 
 No row has a real run (ADR [item-sessions-other-machines-remote-proof] decision 1). Each test above runs
 the pack on its own side of the host's calls: the start input it prints, the probe it sends through the
@@ -471,8 +686,8 @@ them is not proved by any row; the next section names those host calls.
 ## The real-run cases and their fake-host proof (ADR [item-sessions-other-machines-remote-proof])
 
 The first plan held a real run, task group 3, with the cases R-A to R-K below, before the first review
-round (ADR [item-sessions-other-machines] decision 10). ADR [item-sessions-other-machines-remote-proof]
-(proposed) amends that decision, on the owner's words `Caminho curto`, typed on 2026-12-24 in another
+round (ADR [item-sessions-other-machines] decision 10). ADR [item-sessions-other-machines-remote-proof],
+which the owner accepted in the plan approval of 2026-12-28 (`approval.md`), amends that decision, on the owner's words `Caminho curto`, typed on 2026-12-24 in another
 session and relayed to this one. Its decision 1 reads: "**No real run inside this change.** Decision 10
 of ADR [item-sessions-other-machines] is replaced by this one: the change goes to its first review round
 with the proof of its tests, on the fake host and the fake probe, and with no real run at all: none of
@@ -515,7 +730,15 @@ first record's decision 5).
 | R-J | rule 1 of D-1, both outcomes: a `placed` record naming `H` and a folder here; then the same record with no folder | T-1 (`itemPlaceOf`, both outcomes), T-45 (both outcomes through `run`: a local start with no `target`, `host` or `cwd`, then a start on `H`), T-2 (rule 3), and for the order of the records after rule 1, T-48 (rule 2 over rule 3, each way round) | H-1 for the second outcome |
 | R-K | rules r1 and r2 of D-10 with the owner's "start anyway": `H` loaded, then `H` silent | `conduct`: T-25 (start anyway orders over `H`'s load), T-27 (`H` silent with start anyway: no order, one line), T-32 (r1 over start anyway, r2 with start anyway, each asserted). `item-turn` on `H`: T-17 (the claim after the order) | H-2, H-5 |
 
-The table was checked against the tests' names and bodies in `roadmap-loop-remote-items.test.mjs` and
+| R-L | the owner's stop while `e`'s drive is live on `H`, then the run typed again | `run stop`, `conduct`: T-56, T-57, T-61. `item-stop` on `H`: T-60 | H-5; H-2 for the message after the run is typed again |
+| R-M | the owner's start anyway while `H`'s load holds `e` | `next`: T-62, T-63, T-65. `conduct`: the wake or the order that follows, T-62, T-63 | H-5, H-2 |
+| R-N | the owner's stop with `H` silent | `run stop`, `conduct`: T-58 | H-5 |
+
+R-L to R-N are the two writes of D-15 and D-16, unproven on a real machine under the same exception, as
+decision 6 of ADR [item-sessions-other-machines-remote-controls] proposes; task 7.15 adds them to the line
+`item-sessions-other-machines-live-proof`, and the pull request body names them.
+
+The rows R-A to R-K were checked against the tests' names and bodies in `roadmap-loop-remote-items.test.mjs` and
 `roadmap-loop-sessions.test.mjs` at `b2771f0f`; the six cells no test covered are T-42 to T-47, and
 T-48 covers the order of D-1's rules 2 and 3, which no case held with both records (readiness round 8, F3).
 
@@ -527,7 +750,9 @@ Dependency order, which the task phases follow (reviews M1 and N1): the run file
 then; `item-turn --remote` (D-8), `orderReady` and `wakeDue` (D-10) and
 `conduct` (D-9) and the skill in phase 2; the tests T-42 to T-48 of the real-run cases in phase 3
 (added by the revision for ADR [item-sessions-other-machines-remote-proof], after the docs of tasks 4.1
-to 4.3 had landed); the docs (D-12) and the follow-up roadmap line in phase 4.
+to 4.3 had landed); the docs (D-12) and the follow-up roadmap line in phase 4. Phase 5 (review round 1):
+the run file (D-13, D-14, `resend`), the verbs (D-15, D-16), `run` and `next`, `conduct` (D-14 to D-17),
+the board (D-18), then the skill, the docs and the roadmap line.
 
 **Per surface.** devkit-openspec hooks: every decision above. The skill: D-12. Repository docs: D-12.
 No front end, no worker, no CI.
@@ -541,7 +766,8 @@ No front end, no worker, no CI.
   `plugins/openspec/skills/devkit/SKILL.md`, `plugins/openspec/README.md`, `docs/openspec-flow.md`,
   `scripts/test-map.json`, `openspec/roadmaps/coordinator.md` (one line, task 4.4).
 - Create: `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` (T-42 to T-48 are added to it by
-  task 3.1; no other file, so `scripts/test-map.json` is not edited again).
+  task 3.1, T-49 to T-70 by task 7.1; no other file, so `scripts/test-map.json` is not edited again).
+- Phase 5 modifies the same files but `scripts/test-map.json`, and creates none.
 - Delete: none.
 
 **The test map.** The new test file is added, in the same commit that creates it, under the key of
@@ -563,12 +789,16 @@ branch's own files, the two ADR files and `openspec/roadmaps/coordinator.md`: 52
 without it. The ADR file of the second record selects no test (a Markdown file outside `plugins/` that no
 key covers) and `openspec/roadmaps/coordinator.md` selects none (a path under `openspec/`), so the phase 3
 gate, the phase 4 gate and the evidence gate select 52, 52 and 91.
+Recomputed for phase 5 the same way at `8c1bb365`, with the third ADR file added to the own files: 52 and
+91 again, since phase 5 edits only files the branch already edits.
 Each count includes the six `scanners`, which a test file under `plugins/` selects. The gate prints the
 real `selected` lines; a count that differs is recomputed and said in `evidence.md`.
 
 **Estimate.** Optimistic 20 h, likely 27 h, pessimistic 38 h (the conduct rules of D-9 and D-10, and
 a test of T-42 to T-48 finding a defect of the code). The revision removed the real run (8 h) and added
-the seven tests (2 h).
+the seven tests (2 h). Phase 5 adds, on top of those: optimistic 9 h, likely 14 h, pessimistic 21 h, so the
+whole change is 29, 41 and 59 h. The waits of its last runs are known: the evidence gate took 26 minutes
+(`proof/gate-evidence.txt`) and the train head 30 (`proof/train-head.txt`), each at concurrency 3.
 
 | Component | Hours | Type | Risk |
 |---|---|---|---|
@@ -582,6 +812,13 @@ the seven tests (2 h).
 | D-11 board, T-35 | 1 | Core | LOW |
 | T-42 to T-48, the fake-host tests of the real-run cases R-B, R-D, R-E, R-G, R-I, R-J and of D-1's rule 2 over rule 3 | 2 | Testing | LOW |
 | D-12 skill and docs, and the follow-up roadmap line (task 4.4) | 2 | Documentation | LOW |
+| Phase 5: D-13, D-14 fresh file, own share, no wake beside an order, T-49 to T-51, T-53, T-54 | 3 | Core | MEDIUM |
+| Phase 5: D-15 stop, `resend`, T-56 to T-61 | 4 | Core | HIGH |
+| Phase 5: D-16 start anyway, T-62 to T-65 | 2 | Core | MEDIUM |
+| Phase 5: D-17 setting per turn, lost mark, T-66, T-67 | 1 | Core | LOW |
+| Phase 5: D-18 board, T-35, T-46, T-52 | 1 | Core | LOW |
+| Phase 5: T-55, T-68 to T-70, the coverage gaps | 1 | Testing | LOW |
+| Phase 5: skill, docs, README, roadmap line | 2 | Documentation | LOW |
 
 **Risks** (probability × impact, mitigation):
 
@@ -621,6 +858,17 @@ the seven tests (2 h).
   test to weaken: task 3.2 stops the phase and the fix goes to the planner as one revision with one
   readiness round.
 
+- R-11 A machine that stays silent keeps a stopped run stopping (MEDIUM × LOW) → accepted by the third
+  record's Consequences; the line names it and what to type, and `/devkit roadmap` typed again goes on.
+- R-12 An order whose write arrived but whose answer was lost is taken back here (D-9 step 4), so a stop
+  typed before the next `conduct` does not count it (LOW × LOW) → accepted; no message was sent for it, so
+  no session was told to take it up.
+- R-13 The typed stop waits up to 20 s for each silent machine (MEDIUM × LOW) → accepted by the same
+  Consequences; only machines with an ordered item that is not over are asked (T-59).
+- R-14 The other two writes land in the file of another clone's run of the same roadmap (LOW × MEDIUM) →
+  `run-typed-there` refuses a run typed on that machine (T-58, T-64); two clones that both list it are R-4's
+  "one machine at a time".
+
 **Assumptions** (where the plan breaks if reality differs):
 
 - A-1 `mcp__ccd_session__start_session` takes `target: "ssh"`, `host` and `cwd` (source: the archived
@@ -641,31 +889,34 @@ the seven tests (2 h).
   match the host"). Where it differs, the follow-up line finds it.
 
 **Dependencies.** ADR [item-sessions-other-machines] (accepted by the owner on 2026-12-21) and ADR
-[item-sessions-other-machines-remote-proof] (proposed; the owner's acceptance with the plan approval),
-ADR 0054 and ADR 0059 as accepted,
+[item-sessions-other-machines-remote-proof] (accepted by the owner in the approval of 2026-12-28), ADR
+[item-sessions-other-machines-remote-controls] (proposed; only its decision 5 accepted), ADR 0054 and ADR 0059 as accepted,
 `tick-leftover-code-removal` (archived). No change under way. The live proof depends on the roadmap line
 `item-sessions-other-machines-live-proof`, after this change.
 
 ## Escalations
 
-These are not the owner's two questions of this plan; they are gaps the requirements and the ADR leave,
-named here so the owner decides them before or with the approval. The plan does not widen to them.
+Two gaps the requirements and the first record leave, carried by [proposal.md](proposal.md) as questions 3
+and 4. The owner answered yes to both on 2026-12-28 (`approval.md`), so each stays a limit of this version
+with its roadmap line (`remote-item-gates-relay`, `remote-item-placement-at-run`). The plan does not widen
+to them.
 
 - **E-1 The run's session's own-turn work for a remote item.** ADR 0054 decision 7 gives the run's
   session the sweep, the owner's lines and answers, the delegated gates and the train, all read from
   this clone's run files. A remote item's drive writes its holds, its owner lines and its `boarded` hold
   into the run file of its own machine's clone, which no session there conducts; the run's session does
   not see them, and ADR [item-sessions-other-machines] decision 4 forbids carrying a decision or an
-  owner's answer by the probe. As planned, a remote item goes as far as its first owner gate (the grill's
+  owner's answer by the probe. Accepted for this version (the third
+  record's decision 5): a remote item goes as far as its first owner gate (the grill's
   first question, at the latest the plan approval) or its train, and waits there. A path needs a
   decision: for example the owner's lines read from the machine's answer and the answer written to the
-  change's pushed branch (ADR 0044 decision 7), or a follow-up roadmap line.
+  change's pushed branch (ADR 0044 decision 7). The line `remote-item-gates-relay` decides it.
 - **E-2 No item becomes remote in a fresh typed run.** The typed `run` places nothing (only `next`'s
   `#decide` writes `placed`, reached by the skill's step 8; `docs/openspec-flow.md`: "The list places no
   change"), so the ADR (now worded "an item already placed by a `placed` record") holds only for an item whose change is already
   claimed on a listed machine or that a `placed` record names. Placing new items on listed machines at
   `run` would be a new decision (ADR 0044 decision 10's "never places one on a machine of the machines
-  setting") and is outside the requirements' scope.
+  setting") and is outside the requirements' scope; the line `remote-item-placement-at-run` holds it.
 
 ## Migration and rollback
 

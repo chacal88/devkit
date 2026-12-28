@@ -1,23 +1,26 @@
-<!-- devkit-stage tasks result=passed attempt=6 commit=fe85007ce43b464ab7178d3b3ec5d815732c873e -->
+<!-- devkit-stage tasks result=passed attempt=7 commit=8c1bb3653200e741b41f81ac2231a6b12276e67a -->
 # Tasks
 
 <!-- A real-run task that forces a stage agent to fail appends a second top-level `context:` key to the scratch project's openspec/config.yaml, armed only on an agent stage, with the original saved outside the repository and restored after the case; a chmod or chflags block does not work, because the agent undoes it (recipe: devkit's CONTRIBUTING.md). -->
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
-owner · PRD / tech spec: n/a ([proposal.md](proposal.md), [design.md](design.md), the delta
-[specs/roadmap-conductor/spec.md](specs/roadmap-conductor/spec.md), [release.md](release.md),
+owner · PRD / tech spec: n/a ([proposal.md](proposal.md), [design.md](design.md), the deltas
+[specs/roadmap-conductor/spec.md](specs/roadmap-conductor/spec.md) and
+[specs/roadmap-coordination/spec.md](specs/roadmap-coordination/spec.md), [release.md](release.md),
 [decisions.md](decisions.md), ADR [item-sessions-other-machines], ADR
-[item-sessions-other-machines-remote-proof]). Plan base: `da931a55` on `main` `c634d7a0` (train 155);
+[item-sessions-other-machines-remote-proof], ADR [item-sessions-other-machines-remote-controls]). Plan base: `da931a55` on `main` `c634d7a0` (train 155);
 revised on the branch at `b2771f0f`, with `origin/main` `116aa349` (train 157) merged, for the second
-record: no real run inside this change (its decision 1).
+record: no real run inside this change (its decision 1). Revised on 2026-12-28 at `8c1bb365` for review
+round 1: sections 7 and 8 are new, and the ticked tasks of sections 1 to 6 stay as they were done.
 
-The plan files (`proposal.md`, `specs/roadmap-conductor/spec.md`, `design.md`, `tasks.md`,
+The plan files (`proposal.md`, `specs/roadmap-conductor/spec.md`, `specs/roadmap-coordination/spec.md`, `design.md`, `tasks.md`,
 `release.md`, `decisions.md`, `.openspec.yaml`) are not edited after the plan approval but for ticks.
 Each task's box is ticked in this `tasks.md` when the task is done, and the loop reads the ticks here.
 A tick does not make the approval stale; any other edit of a plan file does.
 
 Work only in this change's worktree, on its branch. The ADR files
-`docs/adr/item-sessions-other-machines.md` and `docs/adr/item-sessions-other-machines-remote-proof.md`
+`docs/adr/item-sessions-other-machines.md`, `docs/adr/item-sessions-other-machines-remote-proof.md` and
+`docs/adr/item-sessions-other-machines-remote-controls.md`
 and `decisions.md` are the adr-author's: no task writes them and none numbers the records; the delivery
 gives them their numbers at the merge, in the order `decisions.md` lists them, and rewrites their
 citations (ADR 0034 decision 3). Docs cite it `ADR [item-sessions-other-machines]` with the link
@@ -109,14 +112,53 @@ Nothing to clean: the first plan's cleanup served only its real run, whose scrat
 and sessions were never made (ADR [item-sessions-other-machines-remote-proof] decision 1), and this
 revision removed it.
 
+## 7. Phase 5: review round 1 (design.md D-13 to D-19)
+
+`proof/green-1.txt`, which task 1.12 names, was never saved; the task is ticked and stays so. Its tests are
+in the later saved runs `proof/green-2.txt` and `proof/green-3.txt`, and task 7.11 runs both files whole
+again.
+
+- [ ] 7.1 In `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` add T-49 to T-70 of design.md, edit T-21's ended case (`isConducted`, `places`), T-35 and T-46 (no `addOpen` for the remote item) and `NEW_KEYS` (four rows), and make the count in its first comment 73; in `roadmap-loop-upfront-fixtures.mjs#localSsh` add the optional `installPath`; in `roadmap-loop-sessions.test.mjs` edit `roadmap-loop-sessions-nits T1` and `T2` as design.md's table of pinned tests says; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 73 (AC-1 to AC-4, AC-7 to AC-9, AC-11, AC-12).
+- [ ] 7.2 Conductor: before tasks 7.3 to 7.10, run `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs --test-name-pattern="^remote-items|^roadmap-loop-sessions-nits T[12] "`; check (red, expected to fail): T-21, T-35, T-36, T-46, T-49 to T-54, T-56 to T-67, T-70 and the two edited nits tests fail on a missing verb, flag, key or value and none on a syntax error, extracted lines in `proof/red-5.txt`. T-55, T-68 and T-69 cover untested behaviour and may pass; the file says which did.
+- [ ] 7.3 Add `run-file.mjs#afterEnd` and use it in `roadmap-loop.mjs#itemOrderCmd` and `#itemFactsCmd` (D-13); `item-order` clears `stopping`; check: T-21, T-49 and T-51 pass at task 7.11 (AC-3).
+- [ ] 7.4 Give `item-facts` `live` and `counted`, read a far fact only under the item's marker in `roadmap-loop.mjs#remoteFactsOf`, count the own share before the cut at zero in `run-file.mjs#orderReady`, and give an item ordered in a call no wake in it (D-14); check: T-50, T-53 and T-54 pass at task 7.11, and T-29, T-32, T-33 and T-39 unchanged (AC-3, AC-7, AC-8).
+- [ ] 7.5 Add the four keys of design.md D-19 to `change-loop.mjs#MESSAGES` in `en` and `pt-BR`; check: T-36 passes at task 7.11, and the replies test of `change-loop-next.test.mjs` passes unchanged at task 7.16 (AC-1, AC-11, AC-12).
+- [ ] 7.6 Read `--machines` in `roadmap-loop.mjs#conductCmd` on every call, reach a machine only by the setting's entry and say `roadmap-machine-left`; pass the flag in the test helper `conductOn` and in the skill's one `conduct` call; mark the closed session of an item `#runCmd` lists without a session `lost` (D-17); check: T-66, T-67 and the two edited nits tests pass at task 7.11 (AC-2, AC-8, AC-9).
+- [ ] 7.7 Add `item-stop` to `machine-probe.mjs` and `ASK_TIMEOUT_MS`, `roadmap-loop.mjs#itemStopCmd` and `#stopRemote`, called by `#runCmd`'s stop and by `#conductCmd`'s step 3 (D-15); check: T-56 to T-60 pass at task 7.11, and the `sessions T-22 run stop` tests unchanged (AC-11, AC-9).
+- [ ] 7.8 Mark the kept remote orders `resend` in `#runCmd` after a stop or an end, keep the key in `run-file.mjs#readSessions`, and write those orders again in `#conductCmd` (D-15); check: T-61 passes at task 7.11 (AC-11).
+- [ ] 7.9 Add `item-anyway` to `machine-probe.mjs` and `ASK_TIMEOUT_MS`, `#itemAnywayCmd`, and the remote half of `#recordStartAnyway`, with the lines `next` prints and the id leaving this clone's `anyway` with its order (D-16); check: T-62 to T-65 and T-70 pass at task 7.11, and `sessions T-37 start anyway` unchanged (AC-12, AC-4).
+- [ ] 7.10 Give `roadmap-loop.mjs#boardPlaces` and `#stateRow` the one helper of the remote words (D-18); check: T-35, T-46 and T-52 pass at task 7.11, and the `lost-names AC-3`, `AC-4` and `AC-5` board tests unchanged (AC-1, AC-6, AC-9).
+- [ ] 7.11 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`; check: both pass, extracted lines in `proof/green-5.txt` (AC-1 to AC-9, AC-11, AC-12).
+- [ ] 7.12 Edit `plugins/openspec/skills/devkit/SKILL.md`, "## Roadmap": step 8 passes `--roadmap <name, or default>` after `--start-anyway`, says the plain lines `next` prints, and says that start anyway and the stop reach the listed machines and what an unreached one does (design.md D-19); check: `grep -c -- "--start-anyway --roadmap <name, or default>" plugins/openspec/skills/devkit/SKILL.md` prints 1 (AC-10, AC-11, AC-12).
+- [ ] 7.13 Edit `docs/openspec-flow.md`, the six paragraphs design.md D-19 names, citing ADR [item-sessions-other-machines-remote-controls] with its link; check: `grep -c "one machine at a time" docs/openspec-flow.md` prints at least 1 and `grep -c "item-sessions-other-machines-remote-controls.md" docs/openspec-flow.md` prints at least 1 (AC-10).
+- [ ] 7.14 Edit the `hooks/machine-probe.mjs` row of `plugins/openspec/README.md` to name the three writes; check: `grep -c "but for the one order it writes" plugins/openspec/README.md` prints 0 (AC-10).
+- [ ] 7.15 Conductor: in `openspec/roadmaps/coordinator.md`, extend the line `item-sessions-other-machines-live-proof` with the cases R-L to R-N (a stop and a start anyway that reach a drive on a listed machine, and a stop with that machine silent), citing ADR [item-sessions-other-machines-remote-controls]; leave `remote-item-gates-relay` as it is, since it holds only the question 3 limit; check: `grep -c "^- \[ \] item-sessions-other-machines-live-proof .*remote-controls.*with that machine silent" openspec/roadmaps/coordinator.md` prints 1, and `grep "^- \[ \] remote-item-gates-relay" openspec/roadmaps/coordinator.md | grep -c "stop flag\|start anyway"` prints 0.
+- [ ] 7.16 Conductor: phase 5 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-5.txt` (52 files by the map).
+- [ ] 7.17 Conductor: phase 5 gate, `python3 scripts/check.py`; check: exit 0.
+
+## 8. Validation again: the evidence gate and the train head after phase 5
+
+- [ ] 8.1 Conductor: merge `origin/main` into the branch right before this gate if it moved; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [ ] 8.2 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/specs-strict.test.mjs` on the two deltas; check: it passes, extracted lines over the old ones in `proof/specs-strict.txt`.
+- [ ] 8.3 Conductor: evidence gate, `node scripts/test-suite.mjs --own-files`; check: exit 0, lines over the old ones in `proof/gate-evidence.txt` (91 files by the map).
+- [ ] 8.4 Conductor: evidence gate, `python3 scripts/check.py`; check: exit 0.
+- [ ] 8.5 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
+- [ ] 8.6 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
+- [ ] 8.7 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
+- [ ] 8.8 Conductor: train head on the committed head, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/item-sessions-other-machines/proof/train-head.txt`; check: exit 0 and the file's `branchHead` is the head it ran on.
+- [ ] 8.9 Conductor: hand the pr-verifier the proof files (no suite run by it) so `evidence.md` holds a row per gate part of sections 7 and 8, the new train head row, the line on the missing `proof/green-1.txt`, and one line saying the two new writes had no real run, citing ADR [item-sessions-other-machines-remote-controls]; check: `node plugins/openspec/hooks/deliver-check.mjs item-sessions-other-machines` finds a row for each literal gate command (AC-1 to AC-12).
+
 ## Workflow follow-up
 
-- The delivery numbers ADR [item-sessions-other-machines] and then ADR
-  [item-sessions-other-machines-remote-proof], in the order `decisions.md` lists them, and rewrites their
+- The delivery numbers ADR [item-sessions-other-machines], ADR
+  [item-sessions-other-machines-remote-proof] and ADR [item-sessions-other-machines-remote-controls], in the order `decisions.md` lists them, and rewrites their
   citations outside `openspec/changes/` at the merge, the line of task 4.4 included.
 - The real run R-A to R-K is the roadmap line `item-sessions-other-machines-live-proof` of
   `openspec/roadmaps/coordinator.md` (task 4.4, required before delivery by the record's decision 4; a
   missing line at delivery is one of its review triggers).
 - The pull request body says that no real run was done (the record's decision 1) and names the five
-  host and system calls that ship unproven, H-1 to H-5, quoting its decision 2 alone.
-- The escalations E-1 and E-2 of design.md become roadmap lines or a revision, as the owner decides.
+  host and system calls that ship unproven, H-1 to H-5, quoting its decision 2 alone. It also says that the
+  stop and the start anyway written on a listed machine had no real run (R-L to R-N).
+- E-1 and E-2 of design.md are the roadmap lines `remote-item-gates-relay` and
+  `remote-item-placement-at-run`, already in `openspec/roadmaps/coordinator.md`.
+- The third record is `proposed`: the owner's plan approval decides its decisions 1 to 4 and 6.

@@ -16,9 +16,17 @@ packs:
   setting, its claim names no machine, the machine did not answer, or the pack there is missing or at
   another version. A local item's session, prompt, title and order are as before, and with the
   `machines` setting unset nothing is asked over SSH.
-- **devkit-openspec**: `machine-probe.mjs` gains the verbs `item-facts` (read-only) and `item-order`
-  (the one write, the item's order), `roadmap-loop.mjs` the verbs they run there and `item-turn
-  --remote`, and the board says when an item's session runs on another machine.
+- **devkit-openspec**: `/devkit roadmap stop` and "start anyway" reach the listed machines too. A stop is
+  recorded as the run's end only when no item is being driven here or there, and a machine that cannot be
+  told is named with what to type on it. Start anyway lets go on the items a listed machine's load holds at
+  that moment, and no other.
+- **devkit-openspec**: an item on a listed machine stops at its first owner gate or its train and is
+  answered in its own session; the run's session does not show it.
+- **devkit-openspec**: `machine-probe.mjs` gains the verbs `item-facts` (read-only), `item-order`,
+  `item-stop` and `item-anyway` (its three writes), `roadmap-loop.mjs` the verbs they run there,
+  `item-turn --remote` and `conduct --machines`, and the board says when an item's session runs on another
+  machine.
 - Repository: ADR [item-sessions-other-machines] records the decision (it supersedes ADR 0054
-  decision 8); `docs/openspec-flow.md`, the devkit skill and the plugin README say where a remote
+  decision 8), ADR [item-sessions-other-machines-remote-proof] its proof by tests only, and ADR
+  [item-sessions-other-machines-remote-controls] the stop and the start anyway; `docs/openspec-flow.md`, the devkit skill and the plugin README say where a remote
   item's session runs.
