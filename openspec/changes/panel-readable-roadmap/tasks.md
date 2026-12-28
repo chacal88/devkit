@@ -169,7 +169,7 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
   file says "not seen". Check: the file exists. The mark's sign holds either way (AC-5).
 - [x] 4.4 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
   AC-1 to AC-11.
-- [ ] 4.5 Conductor: hand `proof/` to the pr-verifier, which writes `evidence.md` with one row per gate part,
+- [x] 4.5 Conductor: hand `proof/` to the pr-verifier, which writes `evidence.md` with one row per gate part,
   each selective part's `selected` and `suite:` lines, and one row per criterion. Check: every criterion AC-1 to
   AC-11 has a row.
 - [x] 4.6 Conductor: before the pull request, run `node scripts/test-suite.mjs --own-files` on a simulated train
