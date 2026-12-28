@@ -95,7 +95,7 @@ T-48, the order of D-1's rules 2 and 3, which no case held with both records (re
 
 ## 5. Validation: the evidence gate
 
-- [ ] 5.1 Conductor: merge `origin/main` into the branch right before this gate if it moved; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [x] 5.1 Conductor: merge `origin/main` into the branch right before this gate if it moved; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
 - [ ] 5.2 Conductor: evidence gate, `node scripts/test-suite.mjs --own-files`; check: exit 0, lines in `proof/gate-evidence.txt` (91 files by the map).
 - [ ] 5.3 Conductor: evidence gate, `python3 scripts/check.py`; check: exit 0.
 - [ ] 5.4 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
