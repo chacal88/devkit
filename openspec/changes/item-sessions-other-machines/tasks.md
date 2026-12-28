@@ -96,11 +96,11 @@ T-48, the order of D-1's rules 2 and 3, which no case held with both records (re
 ## 5. Validation: the evidence gate
 
 - [x] 5.1 Conductor: merge `origin/main` into the branch right before this gate if it moved; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 5.2 Conductor: evidence gate, `node scripts/test-suite.mjs --own-files`; check: exit 0, lines in `proof/gate-evidence.txt` (91 files by the map).
-- [ ] 5.3 Conductor: evidence gate, `python3 scripts/check.py`; check: exit 0.
-- [ ] 5.4 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
-- [ ] 5.5 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
-- [ ] 5.6 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
+- [x] 5.2 Conductor: evidence gate, `node scripts/test-suite.mjs --own-files`; check: exit 0, lines in `proof/gate-evidence.txt` (91 files by the map).
+- [x] 5.3 Conductor: evidence gate, `python3 scripts/check.py`; check: exit 0.
+- [x] 5.4 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
+- [x] 5.5 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
+- [x] 5.6 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
 - [ ] 5.7 Conductor: hand the pr-verifier the proof files (no suite run by it) so `evidence.md` holds one row per gate part above, no real-run row, and one line citing ADR [item-sessions-other-machines-remote-proof] that says the real run was not done and why (its decision 1), before the first review round; check: `node plugins/openspec/hooks/deliver-check.mjs item-sessions-other-machines` finds a row for each literal gate command, and `grep -c "item-sessions-other-machines-remote-proof" openspec/changes/item-sessions-other-machines/evidence.md` prints at least 1 (AC-1 to AC-10).
 
 ## 6. Cleanup

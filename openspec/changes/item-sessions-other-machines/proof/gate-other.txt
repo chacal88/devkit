@@ -1,0 +1,14 @@
+command: python3 scripts/check.py
+all checks passed
+exit=0
+command: claude plugin validate .
+  ❯ ./register.tsx state reads: devkit-panel.detail, devkit-panel.isReading, devkit-panel.sessionChange, devkit-panel.shown, devkit-panel.unfolded, devkit-panel.view
+
+✔ Validation passed
+exit=0
+command: python3 scripts/gen-catalog.py --check
+exit=0
+command: openspec validate item-sessions-other-machines --type change --strict
+Change 'item-sessions-other-machines' is valid
+exit=0
+625e6107dfa48e73ff4feae2ed310111df76becd
