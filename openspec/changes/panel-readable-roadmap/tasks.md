@@ -184,10 +184,11 @@ The findings and the fix of each are in [design.md](design.md), "Review round 1"
   today; before that, a refresh whose board read fails keeps `GAMMA`. Its name and the block's invariant comment
   say so. Check: `claude plugin test plugins/panel` fails on this test, at the line of the roadmap's return.
 - [ ] 5.2 Tests S-9 in `plugins/panel/hooks/screens.test.tsx` (AC-7, AC-8), one per case of D-8's outside table and
-  words: `loose`, with `machine`, `lastCommit` and `state` null and no state read, is a `line` reading its id and
-  `em andamento` / `in progress`, unfolds to nothing with its key in `unfolded`, and keeps a state error above it;
-  the same row with the pane's own read is a press with Open; a row with a state whose own read failed is a press
-  with the error above and no Open; `blocked` reads `espera você`, tinted, as `waiting-for-owner` does. The two
+  words: `loose`, with `machine`, `lastCommit` and `state` null and no state read (the row the board also gives a
+  change begun under the previous script), is a `line` reading its id and `em andamento` / `in progress`, tone
+  `running`, unfolds to nothing with its key in `unfolded`, and keeps a state error above it; the same row with the
+  pane's own read is a press with Open; a row with a state whose own read failed is a press reading
+  `em andamento` / `in progress` with no machine, the error above and no Open; `blocked` reads `espera você`, tinted, as `waiting-for-owner` does. The two
   existing tests that expect `› loose` or its unfolded id are edited. In `panel.test.tsx` the board of
   `AC-11 AC-14 read-only ...` gives the row `roadmap-run-preopens-sessions` a state entry, so its press stays in the sweep;
   `fixtures/board.ts` is not edited. Check: the all-null cases fail, and the other new ones pass.

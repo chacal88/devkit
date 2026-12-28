@@ -287,7 +287,7 @@ answer, did not list the change or answered with no `state`.
 
 ### Requirement: An outside row of this clone carries the state command's entry
 A row of the JSON board's `outside` array for a change of this clone SHALL carry the state command's
-entry for the change.
+entry for the change, or `state` null when its next step cannot be read or it began under the previous script.
 
 #### Scenario: A change no roadmap lists
 - **WHEN** the change `loose` is unfinished in this clone with three phases in its `tasks.md`, the roadmaps `default` and `alpha` do not list it, and `status --board --lang en` runs

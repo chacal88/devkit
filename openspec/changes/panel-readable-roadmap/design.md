@@ -350,7 +350,7 @@ it is not the year of the pane's clock. With neither, its state tells a row of t
 | `machine` and `lastCommit` null, and | Row |
 | --- | --- |
 | the board's row has a state, or the pane's own read of that change gave one | a `press` with the words below, that unfolds to stage, id and, when the pane holds the state, Open |
-| neither: a change of this clone never read, or a far one whose claim names no machine and whose day cannot be read | a plain `line`: the id over `em andamento` / `in progress`, with no press, also when its key is in `unfolded` |
+| neither: a change of this clone whose next step could not be read, one of this clone begun under the previous script, or a far one whose claim names no machine and whose day cannot be read | a plain `line`: the id over `em andamento` / `in progress`, in the tone `running` that `roadmap-panel.ts` gives these words on a press today (`quiet` stays the unmerged line's), with no press, also when its key is in `unfolded` |
 
 The words of the first, first match wins: `arquivada` / `archived` for an `archived` state; `espera você` /
 `waits for you`, tinted, when the state waits for the owner (`whoActs`: `waiting-for-owner` or `blocked`);
@@ -641,7 +641,7 @@ R is `roadmap-board.test.mjs` (section `readable`), M, S and P are `model.test.t
 | S-6 | AC-5 | every `Button`'s label starts with a mark and no `Text` does; the marked labels of `rowsText` are the buttons' labels in order; with one line unfolded and with none |
 | S-7 | AC-9 | each of the three kinds with 1 and with 2 lines, folded and unfolded, and with none |
 | S-8 | AC-7 | delivered: 0, 1, 20, 21 archived; with and without ticked ones |
-| S-9 | AC-7, AC-8 | the outside block: here, `archived`, `waiting-for-owner` and `blocked` (both `espera você`, tinted), another machine with a day, no day, no machine, another year, none; `machine`, `lastCommit` and `state` all null and no state read (a plain `line`, no press, its key in `unfolded` changing nothing, a state error above it); the same row with the pane's own read (a press with Open); a row with a state whose own read failed (a press, `em andamento`, the error above, no Open); the same under each selected roadmap |
+| S-9 | AC-7, AC-8 | the outside block: here, `archived`, `waiting-for-owner` and `blocked` (both `espera você`, tinted), another machine with a day, no day, no machine, another year, none; `machine`, `lastCommit` and `state` all null and no state read, which is also the row `outside O-13` of R pins for the previous script (a plain `line`, `em andamento`, tone `running`, no press, its key in `unfolded` changing nothing, a state error above it); the same row with the pane's own read (a press with Open); a row with a state whose own read failed (a press, `em andamento`, the error above, no Open); the same under each selected roadmap |
 | S-10 | AC-6 | a board with open rounds: no row holds a round's label or title |
 | S-11 | AC-4 | the sentence, in the board's language, and none |
 | P-1 | AC-1 | in a session whose change is a line of one roadmap, a press on another choice draws the pressed one and runs no process; the pick holds over a refresh and a failed board read, is cleared when a board read no longer lists its roadmap and does not come back with it, and is cleared on opening again |
@@ -747,8 +747,10 @@ The output is saved under `proof/` with home paths and machine names replaced be
 2. `/devkit-panel status roadmap <name>`, a small addition to the text form that the proof needs.
 3. A roadmap picked by a press winning over the session's change is proved by tests M-3 and P-1 only, never by a
    real run. So are the other three pairs of the table above.
-4. A change of this clone whose state cannot be read reads `em andamento` with no Open press; outside the
-   roadmaps its row has no press at all, since all it could unfold is the id it already shows (D-8).
+4. A change of this clone whose state cannot be read reads `em andamento` with no Open press. Outside the
+   roadmaps, a change whose next step the board could not read, or one begun under the previous script, has no
+   press at all, since all it could unfold is the id it already shows; the session's change keeps its press when
+   the pane's own read answers (D-8).
 5. The `hostname` read goes away (D-10).
 6. The `Amended by` lines and Notes on ADRs 0017, 0039, 0042, 0056 and 0059 (D-13).
 7. The English titles and descriptions (D-12).
@@ -769,17 +771,21 @@ The output is saved under `proof/` with home paths and machine names replaced be
 
 **No new board key for F2.** `outsideJsonOf` gives a far row whose claim names no machine a null state always
 (`remoteStateOf` has no machine to look up), and a row of this clone its entry unless its next step could not be
-read. So a state proves a row of this clone. What is left is one case the board cannot tell apart, all three
-values null, and there the panel takes the reading that is true of both: in progress, no press. *Rejected:* a key
-`here` on each outside row: it would only give an unread row a press that unfolds to the id it already shows.
+read or it began under the previous script (`collectRoadmap` skips both; `roadmap-board.test.mjs`, `outside O-11`
+to `O-13`). So a state proves a row of this clone, and none proves nothing. What is left is the rows the board
+cannot tell apart, all three values null, and there the panel takes the reading that is true of each: in progress,
+no press. *Rejected:* a key `here` on each outside row: it would only give a row with no state a press that
+unfolds to the id it already shows.
 
 **Also in this pass:** the ADR's amendment of ADR 0042 decision 1 and that record's Note (the waits-for-you mark
 stays), the `status --board` paragraph of `docs/openspec-flow.md`, a name with no roadmap on the board (D-7, P-6)
 and the `total` of the `boardWith` fixture of `panel.test.tsx`.
 
 **The real runs.** No case of N-1 to N-8 or C-1 to C-12 changes; both runs are made again because the pane's code
-does. No run holds the new cases: a pick needs a press, the all-null row needs a local git read that fails or a
-next step that cannot be read, and C-10 has no held place. P-1, S-9 and R-16 prove them.
+does. No run holds the new cases: a pick needs a press; the all-null row needs a local git read that fails, a
+next step that cannot be read or an unlisted change begun under the previous script, and the scratch project's
+`prev` is a roadmap line; and C-10 has no held place. P-1, S-9 and R-16 prove them, with `outside O-13` for the
+board's row of the previous script.
 
 ## Risks / Trade-offs
 
