@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Accepted by: the owner, on 2026-11-28, in the approval of the plan of change multi-roadmaps (openspec/changes/multi-roadmaps/approval.md)
+- Amended by ADR [panel-readable-roadmap] (panel-readable-roadmap.md)
 - Date: 2026-11-28
 - Change: multi-roadmaps
 - Number: 0039, given by hand before the delivery train, in commit 1fcd12d9 of change multi-roadmaps
@@ -22,6 +23,8 @@
   roadmap file as it admits `openspec/roadmap.md`
 
 ## Context
+
+Note (panel-readable-roadmap, 2026-12-28): decision 1's format gains an optional title per line and an optional name and sentence per roadmap; `parseRoadmap` is unchanged.
 
 ADR 0010 decision 2 has the roadmap coordinator read `openspec/roadmap.md`, the one roadmap of a
 repository. ADR 0013 decision 4 keeps what the files cannot say about a run in one bookkeeping file

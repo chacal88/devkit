@@ -4,6 +4,8 @@
 // the real machine-probe.mjs piping the real status --json of the other clone (an ssh stand-in running it locally). Every folder is
 // rewritten to /w/... and this machine's name to avel, which is what the remote cards read as. Both cards carry the state their
 // machine answered (no stage results, no folder).
+// Composed, not captured (panel-readable-roadmap task 3.7): `left`, `title`, `about`, `openLines`, `outsideLines` and the outside row's
+// `lastCommit`.
 export const REMOTE_BOARD_STDOUT = String.raw`{
   "version": 1,
   "roadmaps": [
@@ -12,6 +14,14 @@ export const REMOTE_BOARD_STDOUT = String.raw`{
       "file": "openspec/roadmap.md",
       "archived": 0,
       "total": 2,
+      "left": 2,
+      "title": null,
+      "about": null,
+      "openLines": [
+        { "id": "aaa", "title": null, "description": null, "text": "" },
+        { "id": "bbb", "title": null, "description": null, "text": "" }
+      ],
+      "outsideLines": [],
       "places": null,
       "rounds": [
         {
@@ -115,6 +125,7 @@ export const REMOTE_BOARD_STDOUT = String.raw`{
       "id": "zzz",
       "machine": "avel",
       "phases": null,
+      "lastCommit": "2026-12-07",
       "state": {
         "change": "zzz",
         "state": "waiting-for-owner",

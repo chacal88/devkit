@@ -13,3 +13,14 @@ suite: 2 files, 242 tests, 238 pass, 4 fail, 269.1s, concurrency 2
 Mutation 3: claimsPlace true by default (collectRoadmap). Fail lines:
 ✖ readable R-17 status --json and next answer for a claimed clone what they answered before the boards moved the line (4340.302792ms)
 suite: 1 files, 181 tests, 180 pass, 1 fail, 279.8s, concurrency 2
+
+Mutation 4: two rows of the screen swapped, the choices after the selected roadmap's sections (boardRows). Fail lines:
+(fail) S-2 the whole screen in the order of D-8, by key [1.00ms]
+(fail) S-2 with no sentence, nothing apart, nothing delivered and nothing outside, those rows are not drawn [0.68ms]
+(fail) S-2 the screen as lines, in pt-BR and en, with the title, the banner and the refresh label [0.79ms]
+claude plugin test plugins/panel: 418 pass, 17 fail
+
+Mutation 5: the mark left out of an open line's press (lineRows). Fail lines:
+(fail) S-6 every button's label starts with a mark, no text does, and the text form prints the same marked labels in order [1.01ms]
+(fail) S-6 an unfolded row's label and the selected choice's carry ⌄, the others › [0.65ms]
+claude plugin test plugins/panel: 414 pass, 21 fail

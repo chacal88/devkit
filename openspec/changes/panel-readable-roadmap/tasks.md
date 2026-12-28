@@ -101,51 +101,51 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 
 ## 3. The roadmap screen (phase 3)
 
-- [ ] 3.1 Tests M-1 to M-3 (AC-1, AC-2, AC-7) in `plugins/panel/hooks/model.test.tsx`; the existing label-table
+- [x] 3.1 Tests M-1 to M-3 (AC-1, AC-2, AC-7) in `plugins/panel/hooks/model.test.tsx`; the existing label-table
   tests are M-4. M-2 has a change both in progress and waiting, and one in progress here and stuck on another
   roadmap, each counted once as waiting; M-3 has the picked roadmap, the session's and the one with most open
   lines all different. The `parseBoard`, `outside P-1` and `outside lines P-1` tests are edited or inverted as
   the design's `model.test.tsx` table says. Check: the new and the edited ones fail.
-- [ ] 3.2 `plugins/panel/types/index.d.ts` and `plugins/panel/hooks/model.ts`: `parseBoard` keeps `left`,
+- [x] 3.2 `plugins/panel/types/index.d.ts` and `plugins/panel/hooks/model.ts`: `parseBoard` keeps `left`,
   `title`, `about`, `openLines`, `outsideLines` and `lastCommit`; the banner's figures (D-9); the order of the
   choices and the selection (D-7). Check: M-1 to M-3 pass.
-- [ ] 3.3 Tests S-1 to S-11 (AC-1 to AC-9) in `plugins/panel/hooks/screens.test.tsx`, in place of the
+- [x] 3.3 Tests S-1 to S-11 (AC-1 to AC-9) in `plugins/panel/hooks/screens.test.tsx`, in place of the
   tests the design's `screens.test.tsx` table lists as deleted, replaced or inverted; the ones it lists as
   edited take the new title and refresh label, and no other test of the file is touched. S-4 has a line on
   `linux-box` whose state waits for the owner, an archived and unticked line that is also in progress, and one
   with `machine` and `state` both null. Check: the new ones fail, and every test the table does not name passes.
-- [ ] 3.4 `plugins/panel/hooks/text.ts`: the labels of D-8 and D-9 in both tables, singular and plural, the usage
+- [x] 3.4 `plugins/panel/hooks/text.ts`: the labels of D-8 and D-9 in both tables, singular and plural, the usage
   line and the refusal of an unknown roadmap name (D-7), and
   `refresh` as `› Atualizar` and `› Refresh` (AC-10). Check: M-4 passes.
-- [ ] 3.5 `plugins/panel/hooks/rows.tsx`: the row kinds `press` and `choices`, the title's button without
+- [x] 3.5 `plugins/panel/hooks/rows.tsx`: the row kinds `press` and `choices`, the title's button without
   `plain`, and their text form (AC-5, D-10). Check: S-6's cases on a hand-made list of rows pass.
-- [ ] 3.6 `plugins/panel/hooks/roadmap-panel.ts#roadmapRows`: the screen in the order of D-8, with the state
+- [x] 3.6 `plugins/panel/hooks/roadmap-panel.ts#roadmapRows`: the screen in the order of D-8, with the state
   words, the unfolded forms and the outside block, and no round, group heading or empty group (AC-1, AC-3,
   AC-4, AC-5, AC-6, AC-7, AC-8, AC-9). Check: S-1 to S-11 pass.
-- [ ] 3.7 Tests P-1 to P-6 (AC-1, AC-3, AC-5) in `plugins/panel/hooks/panel.test.tsx`, with the fate the
+- [x] 3.7 Tests P-1 to P-6 (AC-1, AC-3, AC-5) in `plugins/panel/hooks/panel.test.tsx`, with the fate the
   design's `panel.test.tsx` table gives each existing test: a press on a line becomes unfold then Open, the
   machine row and the `hostname` run go. In P-1 the session's change is a line of one roadmap and the person
   picks another. `plugins/panel/hooks/fixtures/remote-run.ts` gains the keys the parser reads. Check: they fail,
   and every test the table does not name passes.
-- [ ] 3.8 `plugins/panel/hooks/register.tsx`: the action `pick`, the atom `picked` cleared on opening, the
+- [x] 3.8 `plugins/panel/hooks/register.tsx`: the action `pick`, the atom `picked` cleared on opening, the
   drawing context without the machine's name, and the optional name of `status roadmap` with its description and
   argument hint (D-7). Check: P-1 to P-6 pass.
-- [ ] 3.9 Delete what D-10 lists from `plugins/panel/hooks/{roadmap-panel.ts,model.ts,rows.tsx,reads.ts,register.tsx,text.ts,look.ts}`
+- [x] 3.9 Delete what D-10 lists from `plugins/panel/hooks/{roadmap-panel.ts,model.ts,rows.tsx,reads.ts,register.tsx,text.ts,look.ts}`
   and the tests of the deleted functions, which are the ones the design's three tables list as deleted (in
   `plugins/panel/hooks/{model,screens,panel}.test.tsx`), after a search of `plugins/panel/` by name for each. Check: a search
   for each deleted name finds nothing, and `claude plugin test plugins/panel` passes.
-- [ ] 3.10 The mutations of the design on this side: two rows of the screen swapped, the mark left out of one
+- [x] 3.10 The mutations of the design on this side: two rows of the screen swapped, the mark left out of one
   press. Make each, see its named test fail, revert it. Check: the fail lines are in `proof/mutations.txt`.
-- [ ] 3.11 `plugins/panel/README.md`, `docs/openspec-flow.md` ("The panel: devkit-panel") and
+- [x] 3.11 `plugins/panel/README.md`, `docs/openspec-flow.md` ("The panel: devkit-panel") and
   `docs/coordination-design.md` (D-6), as D-13 says. The README and the flow page also name `status roadmap <name>`. Check: a search of the three for `who owes`, `quem deve`,
   `wagon`, `hostname` and `Now box` finds no sentence about the roadmap panel, and `python3 scripts/check.py`
   passes.
-- [ ] 3.12 The header line and the Note of D-13 on
+- [x] 3.12 The header line and the Note of D-13 on
   `docs/adr/0017-a-change-state-is-derived-in-one-place.md`, `docs/adr/0039-multi-roadmaps.md`,
   `docs/adr/0042-coordination-panels.md`, `docs/adr/0056-change-state-other-machine.md` and
   `docs/adr/0059-session-titles-show-stage.md`. Check: `git diff origin/main -- docs/adr` shows no removed line
   and no hunk inside a `## Decision` section.
-- [ ] 3.13 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`;
+- [x] 3.13 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`;
   AC-1 to AC-10.
 
 ## 4. The proof on the real roadmaps (phase 4)
