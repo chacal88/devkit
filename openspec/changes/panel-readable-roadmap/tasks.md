@@ -172,7 +172,7 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 - [ ] 4.5 Conductor: hand `proof/` to the pr-verifier, which writes `evidence.md` with one row per gate part,
   each selective part's `selected` and `suite:` lines, and one row per criterion. Check: every criterion AC-1 to
   AC-11 has a row.
-- [ ] 4.6 Conductor: before the pull request, run `node scripts/test-suite.mjs --own-files` on a simulated train
+- [x] 4.6 Conductor: before the pull request, run `node scripts/test-suite.mjs --own-files` on a simulated train
   head and record the `train head` row (ADR 0046). Check: the row is `pass`, with its `head` and `suite:` lines.
 
 ## Workflow follow-up
