@@ -167,7 +167,7 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 - [x] 4.3 Conductor: when a desktop session is at hand, open the pane once and record in
   `proof/desktop-look.txt` whether a press is outlined and whether a long title wraps; with none at hand, the
   file says "not seen". Check: the file exists. The mark's sign holds either way (AC-5).
-- [ ] 4.4 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
+- [x] 4.4 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
   AC-1 to AC-11.
 - [ ] 4.5 Conductor: hand `proof/` to the pr-verifier, which writes `evidence.md` with one row per gate part,
   each selective part's `selected` and `suite:` lines, and one row per criterion. Check: every criterion AC-1 to
