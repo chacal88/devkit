@@ -1,21 +1,17 @@
-<!-- devkit-stage readiness result=failed attempt=4 commit=4ab81b60920637d3d6f5f0e413da20c7979cc42e -->
+<!-- devkit-stage readiness result=passed attempt=5 commit=6bd0e6e94cf410bc0cf28e0ce3559546947bda82 -->
 # Readiness review: panel-readable-roadmap
 
 ## 1. Decision
-- Status: NEEDS-REVISION
+- Status: APPROVED
 - Confidence: high for the plan against the code; no test and no gate was run
-- Ready to implement: not yet; two narrow text fixes
+- Ready to implement: yes, phase 5, after the owner approves the revised plan
 
-Reviewed at `4ab81b60`, the revision after review round 1. `openspec validate panel-readable-roadmap --type change --strict --no-interactive`: valid. `python3 scripts/check.py`: all checks passed. No test file and no suite was run, on the caller's instruction, so the phase 5 gate was not run on the base; the commits after the last recorded green gate change `openspec/` and `docs/adr/` only, by their titles and by `git show 4ab81b60`. The caller gave no verdict to follow.
+Reviewed at `6bd0e6e9`, the answer to the two blockers of round 4. `openspec validate panel-readable-roadmap --type change --strict --no-interactive`: valid. `python3 scripts/check.py`: all checks passed. No test file and no suite was run, on the caller's instruction, so the phase 5 gate was not run on the base; `git diff --stat 6bfee5de HEAD -- plugins scripts` is empty, so the product code and the tests are those of the last recorded gate. The caller gave no verdict to follow.
 
-| Finding of review round 1 | Fix in the plan | Buildable without guessing |
+| Blocker of round 4 | Now | Checked against |
 | --- | --- | --- |
-| adr-reviewer F1, the Open press | ADR decision 6 narrowed to D-8 and the `devkit-panel` delta | yes, text only |
-| spec-reviewer F1, a pick that comes back | D-7, delta scenario, tasks 5.1 and 5.5 | yes |
-| spec-reviewer F2, a far row with no machine and no day | D-8 table, delta, tasks 5.2 and 5.6, the half-way case included | yes; its reason is wrong for one case (blocker 2) |
-| spec-reviewer F3, the cuts of 120 and 400 | the three requirements of `roadmap-coordination`; `board-reads.test.mjs` B-1 to B-3 pin them | yes, text only |
-| spec-reviewer F4, the words of a row of this clone outside | delta sentence and two scenarios; `blocked` in task 5.2 | no: the delta and D-8 differ (blocker 1) |
-| test-coverage-reviewer F1, a held place on the outside path | tasks 5.4 and 5.9 | yes |
+| 1, the delta against D-8 on a row whose own read failed | closed: the requirement says such a row reads in progress with no machine, and the scenario "A row of this clone whose own read failed" states the words, the error line, the press and no Open | `plugins/panel/hooks/register.tsx#readOnce` keeps no state for a failed own read with no earlier answer, and records its error; `plugins/panel/hooks/roadmap-panel.ts#outsideRow` then reads `em andamento` alone, with no stage and no Open |
+| 2, the previous script missing from the rows with no state | closed: named in D-8's table, "Review round 1", "The real runs", item 4 of the owner's list, the delta's scenario "A change outside never read", the `roadmap-coordination` sentence and task 5.2 | `plugins/openspec/hooks/roadmap-loop.mjs:893` skips an unlisted change on a usage error or the previous script; `outsideJsonOf` then gives `state` null and `lastCommit` null |
 
 ## 2. Scope validation
 Classification: correct. No findings.
@@ -26,56 +22,51 @@ No findings.
 ## 4. Design review
 Checked against the code:
 
-- `register.tsx#readOnce` is the one place that stores a board, and `board.value` tells a read board from a failed one; `selectedOf` reads `picked` first (`model.ts:192-197`).
-- `#statusText` refuses an unlisted name before it looks at an empty list (`register.tsx`, `statusText`), as P-6 says.
-- `roadmap-panel.ts#outsideRow` gives an all-null row a press today; `rowStatesOf` (`register.tsx`) keeps the entry of each `outside` row with no machine.
-- `outsideJsonOf` builds far rows through `rowStateOf` (`roadmap-loop.mjs:521-526`, `:595-599`); `statusBoard` calls `awayIds` with `occupiedIds` (`roadmap-loop.mjs:2950`), and a held unlisted change keeps its state entry, so task 5.4 passes with no product edit and the mutation of 5.9 moves the row to the far ones.
+- `outsideRow` today gives every row with `machine` and `lastCommit` null a press; D-8's new row needs `row.state` and the pane's state, and `PanelsOutside` carries `state` (`plugins/panel/types/index.d.ts`).
+- The `line` row kind takes the tone `running` (`plugins/panel/hooks/rows.tsx`), as D-8 asks.
+- A state still proves a row of this clone: the pane's board command lists no machine, so a far row's state is null.
 
-Ordering rules: the revision adds none without a combined case. The held place over a claim is the rule C-3 holds in a real run; R-16 covers its second call site. The words of an outside row are one state value, so no two of them hold together. The pairs no run holds are listed for the owner, as before.
-
-Finding: blocker 2.
+Ordering rules: the revision adds none. The words of an outside row come from one state value, so no two of them hold together. The held place over a claim is held by C-3 in a real run. The pairs no run holds are listed for the owner. No finding.
 
 ## 5. Specs review
-Finding: blocker 1. The pick (two scenarios), the name with no roadmap and the cuts agree with D-7, D-2, D-3 and the tasks. The ADR, D-8 and the delta give the same rule for the Open press. The amendment of ADR 0042 decision 1 agrees with D-13 and task 5.7.
+No findings. D-8's outcomes each have a scenario. The `roadmap-coordination` sentence on `state` null agrees with the canonical requirement "The JSON board survives an outside change it cannot read". ADR decision 6 speaks of roadmap lines, and D-8 and the `devkit-panel` delta give the Open press of an outside row by the state the pane holds; no contradiction.
 
 ## 6. Tasks review
-No findings. Phase 5 names a test per new rule, the two tests that expect `› loose` (`screens.test.tsx`, both S-9) and the read-only sweep that presses the outside row (`panel.test.tsx:1408`); `boardWith`'s two strings are at `panel.test.tsx:675` and `:750`, and no other assertion there was found to read its default total. `fixtures/board.ts` stays unedited (`model.test.tsx:144` pins it). The two `grep -c` checks of 5.7 print 1 each today, so they can fail. The conducting session's reruns are named: mutation (5.9), both real runs (5.10), train head (5.11), evidence (5.12).
+No findings. Phase 5 names a test per new rule. The two existing S-9 tests of `screens.test.tsx` that expect `› loose` and `⌄ loose` are the ones the new plain line breaks. `panel.test.tsx` gives its `loose` rows a state entry (`withOutside`), so their press stays. `release.md` reads and needs no edit.
 
 ## 7. Omission detection
-No findings beyond section 9.
+No findings.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: blocker 1 is left. Impact: the next review round finds the code and test against the delta's "on this machine". Prevention: fix the sentence now.
+1. Cause: the outside row is told apart by `row.state` alone or by the pane's state alone. Impact: the session's row loses its press, or a row with a failed own read loses it. Prevention: D-8's table and the three S-9 cases of task 5.2.
 2. Cause: `#readOnce` clears `picked` on a failed board read. Impact: a choice is lost at every timeout. Prevention: P-1's failed read (task 5.1).
-3. Cause: the outside row is told apart by `row.state` alone or by the pane's state alone. Impact: the session's row loses its press, or a row with a failed own read loses it. Prevention: D-8's table and the three S-9 cases of task 5.2.
-4. Cause: the scratch project of the rerun resolves the installed pack. Impact: run 2 proves nothing. Prevention: the design's check for a `Faltam` count.
-5. Cause: phase 5 edits `tasks.md`, so the plan approval is stale. Impact: the implementation is refused until the owner approves again. Prevention: ask for the approval with items 8 and 9 and the narrowed decision 6.
+3. Cause: the scratch project of the rerun resolves the installed pack. Impact: run 2 proves nothing. Prevention: the design's check for a `Faltam` count.
+4. Cause: phase 5 changed `tasks.md`, so the plan approval of `9e83114e` is stale. Impact: the implementation is refused. Prevention: ask for the approval again, with items 4, 8 and 9 of the owner's list.
+5. Cause: the phase 5 gate is already red on the base, not run in this round. Impact: the phase stops for a defect that is not its own. Prevention: run the gate's commands before the first edit.
 
 ## 9. Mandatory fixes before implementation
-- [ ] High — `specs/devkit-panel/spec.md:502-504` against `design.md:357-358` and `:644` — the delta says a row of this clone reads `espera você`, `arquivada`, "else in progress on this machine". D-8 and S-9 (task 5.2) say a row with a state whose own read failed reads `em andamento` alone, with no machine, and the code does that. The outcome has no scenario. Smallest correction: in the delta sentence, add that a row whose state the pane does not hold reads in progress with no machine, and add one scenario (the board's row has a state, the pane's read of that change failed with no earlier answer: `em andamento`, the error above, a press, no Open).
-- [ ] Critical (a generalization that fails for one member) — `design.md:771-772`, also `:781-782` and the row text at `:353` — "a row of this clone [has] its entry unless its next step could not be read" is not true: an unlisted change of this clone on the previous script also has `state` null (`plugins/openspec/hooks/roadmap-loop.mjs:893`; pinned by `roadmap-board.test.mjs:1417`, `outside O-13`). Such a row becomes a plain line with no press, which the owner is not told, and the all-null row is easier to reach than "a local git read that fails or a next step that cannot be read". Smallest correction: name the previous script in both sentences and in item 4 of the list for the owner (`design.md:750-751`), and say it in the delta's scenario "A change outside never read" or accept it there as "never read". No new board key and no change to D-8's table is needed: a state still proves a row of this clone.
+No findings.
 
 ## 10. Optional improvements (within scope)
-- [ ] Low, fix during implementation: D-8 (`design.md:353`) names no tone for the new plain line; the press uses `running` and the unmerged line `quiet`. Say which.
-- [ ] Low, nice to have: task 5.2's "a row with a state whose own read failed" gives no words; D-8 and S-9 give them (`em andamento`).
+- [ ] Low, nice to have: `design.md`, "Review round 1" ("No new board key for F2" and "The real runs") cites `outside O-13` for the previous script. O-13 calls `outsideJsonOf` with empty `outsideFacts`, so it pins "no facts, state null" and not the skip at `roadmap-loop.mjs:893`. The change does not edit that line.
+- [ ] Low, fix during implementation: task 5.6 says "no state"; by D-8 that is neither the board row's nor the pane's. The S-9 cases of task 5.2 pin it.
 
 ## 11. Explicitly out of scope
 - [ ] A board key that says which outside rows are of this clone (rejected in "Review round 1").
-- [ ] `openspec/specs/roadmap-coordination`, "An outside row of this clone carries the state command's entry", says nothing of the previous script; that predates this change.
 
 ## 12. Mandatory review questions
-1. Problem objectively defined: yes.
-2. Result measurable: yes.
-3. Error behaviors defined: yes; the failed own read of an outside row differs between delta and design (blocker 1).
-4. Edge cases covered: yes, but for the reach of the all-null row (blocker 2).
-5. Dependencies clear: yes.
-6. Contracts defined: yes; no new board key.
-7. Two developers could differ: only on the words of blocker 1 and the tone of section 10.
-8. Implicit decisions: a previous-script unlisted change loses its press (blocker 2).
-9. Tasks deliver the outcome: yes.
-10. Discovered too late: blocker 1, at the next review round.
+1. Is the problem objectively defined? Yes.
+2. Is the result measurable? Yes.
+3. Are error behaviors defined? Yes, the failed own read of an outside row included.
+4. Are edge cases covered? Yes.
+5. Are dependencies clear? Yes.
+6. Are contracts defined? Yes; no new board key.
+7. Can two developers interpret this differently? Not on anything found.
+8. Are any decisions implicit instead of written? No material one.
+9. Do the tasks fully deliver the intended outcome? Yes.
+10. What will be discovered too late if implementation starts now? A base gate already red, if any: not checked here.
 
 ## 13. Final conclusion
-- Can we start? After the two text fixes and a new round of this review.
-- What must be fixed? The delta's words for a row of this clone with no state held, and the design's account of which rows of this clone carry no state.
-- Main risk if ignored? A failed code review round 2 over the delta; round 1 of 2 is already spent.
+- Can we start? Yes, once the owner approves the revised plan.
+- What must be fixed? Nothing. Section 10 is optional; an edit of a plan file before the approval makes this report stale.
+- Main risk if ignored? Section 10 changes nothing that is built.
