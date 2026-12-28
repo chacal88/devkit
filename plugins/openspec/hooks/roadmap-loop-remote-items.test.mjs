@@ -1,5 +1,5 @@
 // node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs --test-name-pattern="^remote-items"
-// item-sessions-other-machines (design D-1 to D-11, tests T-1 to T-41 and the three of `proof/notes-phase-2.md`: 44 tests): the typed run starts the waiting session of an item that a listed machine holds, on that
+// item-sessions-other-machines (design D-1 to D-11, tests T-1 to T-48 and the three of `proof/notes-phase-2.md`: 51 tests): the typed run starts the waiting session of an item that a listed machine holds, on that
 // machine, through the app's SSH connection; the probe's two verbs (`item-facts`, `item-order`) read and write that machine's run file; the run file records the machine of a remote item.
 // No test runs `ssh`, starts a session or sends a message: the other machine is this machine, reached through the fixture `localSsh` (its pack installed by a fixture file), and the host of the
 // setting is `far`. Every fixture builds its folders in the test's temporary folder. Each test states its invariant, its layer and its suite in its comment.
@@ -453,17 +453,19 @@ test('remote-items AC-2 readRun: an item keeps a whole remote, and an item whose
   assert.equal(Object.hasOwn(items.b, 'remote'), false, 'a local item has no remote key');
 });
 
+// The row of `id` in the under-way block of the board `status` prints.
+const rowOf = (root, lang, id) => {
+  const r = cmd(root, ['status', '--lang', lang, '--load-limit', '80']);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  const lines = r.stdout.split('\n');
+  const from = lines.indexOf(render(lang, 'status-running'));
+  assert.ok(from >= 0, `${lang}: the board has no under-way block\n${r.stdout}`);
+  const to = lines.findIndex((line, i) => i > from && !line.startsWith('  '));
+  return lines.slice(from + 1, to < 0 ? lines.length : to).join('\n').match(new RegExp(`^ {2}${id} +(.*)$`, 'm'))?.[1];
+};
+
 // Invariant (AC-1): a ready item of a conducted run whose record holds `remote` reads that it has a session on its host, or none and the command; a local item's rows are as before. Layer: the board's `stateRow`. Suite: this file.
 test('remote-items AC-1 board: a remote item reads has a session on its host, or none with the command; a local item\'s rows are as before', () => {
-  const rowOf = (root, lang, id) => {
-    const r = cmd(root, ['status', '--lang', lang, '--load-limit', '80']);
-    assert.equal(r.code, 0, r.stdout + r.stderr);
-    const lines = r.stdout.split('\n');
-    const from = lines.indexOf(render(lang, 'status-running'));
-    assert.ok(from >= 0, `${lang}: the board has no under-way block\n${r.stdout}`);
-    const to = lines.findIndex((line, i) => i > from && !line.startsWith('  '));
-    return lines.slice(from + 1, to < 0 ? lines.length : to).join('\n').match(new RegExp(`^ {2}${id} +(.*)$`, 'm'))?.[1];
-  };
   const project = (items) => {
     const root = projectWith(roadmapText('[ ] a', '[ ] b'));
     addOpen(root, 'a');
@@ -1035,4 +1037,130 @@ test('remote-items AC-3 conduct and item-turn: the restarted remote item is orde
   const old = turn(OLD_MARKER, 'local_old');
   assert.deepEqual([old.wait, old.claim], ['order', undefined]);
   assert.equal(rawOf(t.other), before);
+});
+
+// ---------------------------------------------------------------- the real-run cases on the fake host (ADR [item-sessions-other-machines-remote-proof])
+
+// Invariant (AC-8): typed again, a refused and a lost remote record each get a new start on their host; `lost` keeps the record's `remote`, and the run drops the lost item's order and wake here. Layer: `lostCmd`, `runCmd`. Suite: this file.
+test('remote-items AC-8 run: a refused and a lost remote record typed again each get a new start on its host, and the lost one\'s order and wake here are dropped', () => {
+  const t = projectOf(['[ ] lo', '[ ] rf'], {});
+  putRun(t.main, {
+    queue: ['lo', 'rf'], places: 2,
+    items: {
+      lo: ITEM({ session: 'local_lo', remote: entryAt(t.other) }),
+      rf: ITEM({ session: null, marker: 'bbbbbbbbbbbbbbbb', refused: 'no such connection', remote: entryAt(t.other) }),
+    },
+    orders: { lo: { at: ago(9 * 60_000), session: 'local_lo', claimedAt: null } },
+    wakes: { lo: { at: ago(8 * 60_000), key: 'k' } },
+  });
+  assert.equal(cmd(t.main, ['lost', '--change', 'lo', '--lang', 'en']).code, 0);
+  const lost = fileOf(t.main).items.lo;
+  assert.equal(typeof lost.lost, 'string');
+  assert.deepEqual(lost.remote, entryAt(t.other), '`lost` keeps the machine');
+  const r = runOn(t, { ssh: packSsh(), extra: ['--live', 'local_lo'] }); // a lost session is started again even when the host lists it
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(startsOf(r).map((s) => [s.change, s.input.target, s.input.host, s.input.cwd]), [['lo', 'ssh', FAR, t.other], ['rf', 'ssh', FAR, t.other]]);
+  const run = fileOf(t.main);
+  for (const id of ['lo', 'rf']) assert.deepEqual([run.items[id].session, run.items[id].lost, run.items[id].refused, run.items[id].remote], [null, null, null, entryAt(t.other)], id);
+  assert.notEqual(run.items.lo.marker, MARKER);
+  assert.notEqual(run.items.rf.marker, 'bbbbbbbbbbbbbbbb');
+  assert.deepEqual([Object.hasOwn(run.orders, 'lo'), Object.hasOwn(run.wakes, 'lo')], [false, false]);
+});
+
+// Invariant (AC-8): typed again while the machine of a kept remote session is silent, a `--live` flag naming it keeps it with no call to the machine and no silent line. Layer: `runCmd`, `sessionNeed`. Suite: this file.
+test('remote-items AC-8 run: typed again with --live naming a kept remote session while its machine is silent, nothing is asked and no silent line is said', () => {
+  const t = projectOf(['[ ] ee'], { ee: FAR });
+  assert.equal(runOn(t, { ssh: packSsh() }).code, 0);
+  assert.equal(cmd(t.main, ['started', '--roadmap', 'default', ...FLAGS], { stdin: JSON.stringify([{ change: 'ee', session: 'local_e' }]) }).code, 0);
+  const calls = [];
+  const r = runOn(t, { ssh: spyOf(calls), extra: ['--live', 'local_e'] });
+  assert.equal(r.code, 0, r.stdout);
+  assert.deepEqual(calls, [], 'no call to any machine');
+  const line = render('en', 'roadmap-no-session-silent', { id: 'ee', machine: FAR, error: 'ssh: connect to host avel port 22: no route to host' });
+  assert.ok(!r.stdout.includes(line), r.stdout);
+  assert.ok(!r.stdout.includes('did not answer'), r.stdout);
+  assert.deepEqual([startsOf(r), jsonOf(r.stdout).noSession], [[], []]);
+  assert.equal(fileOf(t.main).items.ee.session, 'local_e', 'the session stays kept');
+});
+
+// Invariant (AC-2): an item of an unlisted machine typed twice gets the same line each time, and neither run records it or asks a machine. Layer: `runCmd`. Suite: this file.
+test('remote-items AC-2 run: an unlisted item typed twice gets the same unlisted line each time and nothing recorded', () => {
+  const t = projectOf(['[ ] ee'], { ee: FAR });
+  const calls = [];
+  const line = render('en', 'roadmap-no-session-unlisted', { id: 'ee', machine: FAR });
+  for (const attempt of ['first', 'second']) {
+    const r = runOn(t, { ssh: spyOf(calls), machines: machinesUnlisted });
+    assert.equal(r.code, 0, `${attempt}: ${r.stdout}`);
+    assert.deepEqual(jsonOf(r.stdout).noSession, [{ change: 'ee', why: 'machine-unlisted' }], attempt);
+    assert.equal(r.stdout.split(line).length - 1, 1, `${attempt}: one line`);
+    assert.deepEqual(startsOf(r), [], attempt);
+    assert.deepEqual(Object.keys(fileOf(t.main).items), [], `${attempt}: nothing recorded`);
+  }
+  assert.deepEqual(calls, [], 'no call to any machine');
+});
+
+// Invariant (AC-1): with the host listed, a placed record naming it gives way to a folder of the change here (a local start) and, with no folder, gives a start on that host. Layer: `runCmd` over `itemPlaceOf`. Suite: this file.
+test('remote-items AC-1 run: with the host listed, a placed record naming it and a folder here give a local start, and with no folder a start on that host', () => {
+  const attempt = (folderHere) => {
+    const t = projectOf(['[ ] ee'], {});
+    if (folderHere) addOpen(t.main, 'ee');
+    putRun(t.main, { placed: { ee: { machine: FAR, at: ago(5 * 60_000) } } });
+    const calls = [];
+    const r = runOn(t, { ssh: packSsh(calls) });
+    assert.equal(r.code, 0, r.stdout);
+    const [s] = startsOf(r);
+    assert.equal(s.change, 'ee');
+    return { t, input: s.input, calls, item: fileOf(t.main).items.ee };
+  };
+  const local = attempt(true);
+  assert.deepEqual(Object.keys(local.input), LOCAL_KEYS, 'folder here: no target, host or cwd');
+  assert.equal(Object.hasOwn(local.item, 'remote'), false);
+  assert.deepEqual(local.calls, [], 'folder here: no machine is asked');
+  const remote = attempt(false);
+  assert.deepEqual([remote.input.target, remote.input.host, remote.input.cwd], ['ssh', FAR, remote.t.other], 'no folder: a start on the host');
+  assert.deepEqual(remote.item.remote, entryAt(remote.t.other));
+});
+
+// Invariant (AC-6): the board reads a remote item whose session is marked lost as having no session on its host, with the command; the same record not lost has one. Layer: the board's `stateRow`. Suite: this file.
+test('remote-items AC-6 board: a remote item whose session is lost reads has no session on its host with the command', () => {
+  const project = (lost) => {
+    const root = projectWith(roadmapText('[ ] a'));
+    addOpen(root, 'a');
+    putRun(root, { queue: ['a'], places: 1, items: { a: ITEM({ session: 'local_a', lost, remote: REMOTE_RECORD }) } });
+    return root;
+  };
+  const lost = project(ago(60_000));
+  const kept = project(null);
+  for (const lang of ['en', 'pt-BR']) {
+    assert.equal(rowOf(lost, lang, 'a'), render(lang, 'running.item-no-session-on', { machine: FAR, command: '/devkit roadmap' }), `${lang}: lost`);
+    assert.equal(rowOf(kept, lang, 'a'), render(lang, 'running.item-session-on', { machine: FAR }), `${lang}: not lost`);
+  }
+});
+
+// Invariant (AC-3): an order the machine refuses because a run is typed there prints no order, stays out of this clone's file, leaves that machine's file as it was, and the unwritten line carries the refusal's run file and stop command. Layer: `conductCmd`, `orderRemote`, `itemOrderCmd`. Suite: this file.
+test('remote-items AC-3 conduct: an order write refused because a run is typed there prints no order, keeps none here, and the unwritten line names that run file and the stop command', () => {
+  const t = conductProject(['[ ] ee'], ['ee']);
+  putRun(t.other, { places: 1 }); // `session: S1`, no `ended`: a run typed there
+  const before = rawOf(t.other);
+  const calls = [];
+  const out = conducted(conductOn(t, { ssh: farSsh({ calls }) }));
+  assert.deepEqual(probeVerbs(calls), ['item-facts', 'item-order'], 'the write was tried');
+  assert.deepEqual(ordersOf(out), []);
+  assert.equal(Object.hasOwn(fileOf(t.main).orders, 'ee'), false, 'no order kept here');
+  const [start] = render('en', 'roadmap-order-unwritten', { id: 'ee', machine: FAR, error: '\0' }).split('\0');
+  const said = out.lines.filter((line) => line.startsWith(start));
+  assert.equal(said.length, 1, JSON.stringify(out.lines));
+  assert.ok(said[0].includes(basename(runFilePath(t.other))), said[0]);
+  assert.match(said[0], /\/devkit roadmap stop/);
+  assert.equal(rawOf(t.other), before, 'the file there is byte for byte as it was');
+});
+
+// Invariant (AC-1): the run's own record of an item's machine wins over a placed record naming another host, listed or not (D-1, rule 2 over rule 3). Layer: `itemPlaceOf`. Suite: this file.
+test('remote-items AC-1 place: the run\'s own record wins over a placed record naming another host', () => {
+  const machines = [MACHINES[0], { host: NEAR, folder: '/srv/near', places: 1 }];
+  const both = (recorded, placed) => runWith({ items: { e: ITEM({ session: null, remote: { ...REMOTE_RECORD, host: recorded } }) }, placed: { e: { machine: placed, at: null } } });
+  const place = (recorded, placed) => placeOf(both(recorded, placed), 'e', { machines, remote: never });
+  assert.deepEqual(place(FAR, NEAR), { kind: 'remote', entry: machines[0] });
+  assert.deepEqual(place(NEAR, FAR), { kind: 'remote', entry: machines[1] });
+  assert.deepEqual(place(FAR, 'other'), { kind: 'remote', entry: machines[0] }, 'an unlisted placed record is not read');
 });
