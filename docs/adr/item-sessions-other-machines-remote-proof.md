@@ -1,6 +1,7 @@
 # ADR [item-sessions-other-machines-remote-proof]: The change ships proved by the fake host only, with no real run, and the whole real run is a follow-up line
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-28, in their own words: `Aprovo o plano revisado, aceito o ADR da prova só com testes e sim para as perguntas 3 e 4`
 - Date: 2026-12-24
 - Change: item-sessions-other-machines
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
