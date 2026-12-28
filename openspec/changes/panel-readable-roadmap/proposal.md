@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=3 commit=9e83114eef40ee754282b8e985dfe999642f27d8 -->
+<!-- devkit-stage proposal result=passed attempt=4 commit=9459c35a00d98fe3850df69bc1e85d27572e967d -->
 # Proposal
 
 - Change: `panel-readable-roadmap` · Date: 2026-12-28 · Owner: the repository owner
@@ -98,5 +98,5 @@ repository and the scratch project) are in `evidence.md`.
 
 ## Decisions
 
-Cited: ADR [panel-readable-roadmap] (proposed; the plan approval decides), ADRs 0003, 0010, 0017, 0020,
+Cited: ADR [panel-readable-roadmap] (accepted; the owner accepts its narrowed decision 6 with this plan), ADRs 0003, 0010, 0017, 0020,
 0039, 0042, 0046, 0049, 0056, 0059. Open decisions inherited: none.

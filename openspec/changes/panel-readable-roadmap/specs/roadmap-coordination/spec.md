@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=9e83114eef40ee754282b8e985dfe999642f27d8 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=9459c35a00d98fe3850df69bc1e85d27572e967d -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -24,8 +24,8 @@ the tick SHALL still decide nothing about which line may start.
 ### Requirement: The JSON board names each open line
 Each roadmap of the JSON board SHALL carry `openLines`, one row `{ id, title, description, text }` per line
 `left` counts, in file order: the title in the language asked for, else the roadmap file's title, else
-null; the description in that language, else null; and the line's own text with its notes as the file has
-it, without its title.
+null; the description in that language, else null; and the line's own text and notes, without its title. The
+title SHALL be cut at 120 characters and the description at 400, the last one `…`; the text SHALL NOT be cut.
 
 #### Scenario: A translated line
 - **WHEN** a line has a title in the roadmap file and a title and a description in the data file of `pt-BR`, and `status --board --lang pt-BR` runs
@@ -47,7 +47,7 @@ it, without its title.
 In a roadmap file, a line's text MAY start with a short title in bold, and one line before the first round
 MAY start with the roadmap's name in bold followed by one sentence. Neither SHALL change a line's id,
 `after:`, tick, round or text for any reader, and no check, hook or run SHALL require one or decide anything
-by one.
+by one. The board SHALL cut a title and a name at 120 characters and a sentence at 400, the last one `…`.
 
 #### Scenario: A titled line
 - **WHEN** a roadmap holds `- [ ] add-export (after: auth) — **Export the table.** Writes a CSV.`
@@ -73,11 +73,16 @@ by one.
 `openspec/roadmaps/titles.<lang>.json` MAY hold, for one language, the name and the sentence of each
 roadmap and the title and the description of each line. A file that is missing, cannot be read, is not JSON
 or has another shape SHALL count as absent, a value that is no text SHALL count as missing, and none of them
-SHALL fail the board or list the file as an invalid roadmap.
+SHALL fail the board or list the file as an invalid roadmap. The board SHALL cut a name and a title at 120
+characters and a sentence and a description at 400, the last one `…`.
 
 #### Scenario: A malformed file
 - **WHEN** `openspec/roadmaps/titles.pt-BR.json` holds text that is not JSON
 - **THEN** `status --board --lang pt-BR` exits 0 with the roadmap files' titles, and `invalid` does not list it
+
+#### Scenario: A text over its limit
+- **WHEN** the data file gives a roadmap's name and sentence and a line's title and description, each 500 characters long
+- **THEN** the board prints the first 119 characters and `…` of the name and of the title, and the first 399 and `…` of the sentence and of the description; a name of exactly 120 characters is printed whole
 
 #### Scenario: A stale entry
 - **WHEN** the data file holds an id or a roadmap that no roadmap file holds

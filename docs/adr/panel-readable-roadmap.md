@@ -12,8 +12,9 @@
   archived
 - Amends:
   - ADR 0042 (0042-coordination-panels.md), decision 1, "The pane draws who acts, the stage dots and the
-    stage count from that entry alone": the roadmap panel no longer draws the dots nor who acts; what it
-    draws of a change's state still comes from that entry alone. The change panel is unchanged.
+    stage count from that entry alone": the roadmap panel no longer draws the dots nor the who-acts label;
+    its mark on a line that waits for the owner stays, and what it draws of a change's state still comes
+    from that entry alone. The change panel is unchanged.
   - ADR 0042, decision 2: the list of what the board prints per roadmap grows (decisions 2 to 4 below),
     and "so a row's state entry and the state command's entry for that change are equal" does not hold
     for a change decision 5 below places on another machine while this clone holds a worktree of it.
@@ -100,8 +101,10 @@ several records fix what this screen draws; so these are decided here, together,
    short title, each with its state in words. It drops the Now box, the places line, the who-owes line,
    the rounds strip and the group headings.
    - A press on a line unfolds it: its description, its own text, its id and, when it has one, its stage
-     and stage count. It no longer switches to the change panel. The unfolded line of a change of this
-     clone has a press that opens the change panel; that of a change on another machine has none.
+     and stage count. It no longer switches to the change panel. The unfolded line of a change in
+     progress on this clone whose state was read has a press that opens the change panel. No other line has
+     one: that of a change on another machine, because it is not open here, and a stuck line or one whose
+     state was not read, because the board does not say that its change is open on this clone.
    - One banner holds the figures over every roadmap. A line on another machine counts there as in
      progress, and never as waiting for the owner.
    - Every press carries one visible mark, which nothing else carries. The pane stays read-only: the new
@@ -128,7 +131,7 @@ several records fix what this screen draws; so these are decided here, together,
 - Negative: a machine whose name changed after it opened a change reads its own change as another
   machine's, unless a run file that can be read holds its place here. Accepted: ADR 0020 already makes the claim's name the
   record, and the row names the machine.
-- Negative: who acts, the time in the state, the rounds and a run's places leave this screen. Accepted by
+- Negative: the who-acts label, the time in the state, the rounds and a run's places leave this screen. Accepted by
   the owner with the mock; the change panel keeps the first two, and the board still prints the
   rounds and the places.
 - Neutral: D-6 of `docs/coordination-design.md` ("the only presses open a detail or a document, or

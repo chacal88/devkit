@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=3 commit=9e83114eef40ee754282b8e985dfe999642f27d8 -->
+<!-- devkit-stage tasks result=passed attempt=4 commit=9459c35a00d98fe3850df69bc1e85d27572e967d -->
 # Tasks
 
 - Change: `panel-readable-roadmap` · Date: 2026-12-28 · Owner: the repository owner
@@ -10,7 +10,7 @@ approval stale; any other edit of a plan file does.
 
 **Who does what.** A task that starts with `Conductor:` is the conducting session's; the implementer gets the
 others. The implementer commits nothing. The conducting session commits each phase after its gate, and commits
-the files under `openspec/` before the gate of phase 4, since `--own-files` does not see an uncommitted path
+the files under `openspec/` before the gates of phases 4 and 5, since `--own-files` does not see an uncommitted path
 there.
 
 **How the tests run.** Every test file runs through `node scripts/test-suite.mjs`, never a bare `node --test`,
@@ -43,7 +43,7 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 - [x] 1.2 `plugins/openspec/hooks/board-reads.mjs`: the lead of a line and of a roadmap file (D-2), the names of
   a language with their fallback (D-3), and the day of a branch's last commit (D-4), each by its rule in the
   design; git only through the pack's git seam. In the same task `scripts/test-map.json` gains the module's and
-  the test's entries under `files` and `direct`, and the new test under the entries of
+  the test's entries under `files` and `direct`, and the new test under the `files` entry of
   `plugins/openspec/hooks/roadmap-loop.mjs`. Check: B-1 to B-4 and B-6 pass, and
   `node scripts/test-suite.mjs plugins/openspec/hooks/test-tmp.test.mjs plugins/openspec/hooks/git-seam.test.mjs`
   passes. The gates run those two scanners again, since a test file under `plugins/` in the change's own files
@@ -174,6 +174,62 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
   AC-11 has a row.
 - [x] 4.6 Conductor: before the pull request, run `node scripts/test-suite.mjs --own-files` on a simulated train
   head and record the `train head` row (ADR 0046). Check: the row is `pass`, with its `head` and `suite:` lines.
+
+## 5. Review round 1 fixes (phase 5)
+
+The findings and the fix of each are in [design.md](design.md), "Review round 1".
+
+- [ ] 5.1 Test in `plugins/panel/hooks/panel.test.tsx`: P-1 `the pick holds over a refresh, ...` (AC-1). After the
+  refresh whose board has no `gamma`, a refresh with `gamma` back draws `BETA`, where the test expects `GAMMA`
+  today; before that, a refresh whose board read fails keeps `GAMMA`. Its name and the block's invariant comment
+  say so. Check: `claude plugin test plugins/panel` fails on this test, at the line of the roadmap's return.
+- [ ] 5.2 Tests S-9 in `plugins/panel/hooks/screens.test.tsx` (AC-7, AC-8), one per case of D-8's outside table and
+  words: `loose`, with `machine`, `lastCommit` and `state` null and no state read, is a `line` reading its id and
+  `em andamento` / `in progress`, unfolds to nothing with its key in `unfolded`, and keeps a state error above it;
+  the same row with the pane's own read is a press with Open; a row with a state whose own read failed is a press
+  with the error above and no Open; `blocked` reads `espera você`, tinted, as `waiting-for-owner` does. The two
+  existing tests that expect `› loose` or its unfolded id are edited. In `panel.test.tsx` the board of
+  `AC-11 AC-14 read-only ...` gives the row `roadmap-run-preopens-sessions` a state entry, so its press stays in the sweep;
+  `fixtures/board.ts` is not edited. Check: the all-null cases fail, and the other new ones pass.
+- [ ] 5.3 Tests in `panel.test.tsx`: P-6, `status roadmap alpha` on a board with no roadmap prints what
+  `status roadmap` prints, `Este projeto não tem roadmap` / `This project has no roadmap` in it, in both languages; and
+  `boardWith` defaults `total` to the larger of 1 and its `left`, with the two strings `Faltam 2 de 1` and
+  `2 left of 1` now `Faltam 2 de 2` and `2 left of 2`. Check: of this task's edits only the P-6 test
+  fails.
+- [ ] 5.4 Test R-16 in `plugins/openspec/hooks/roadmap-board.test.mjs` (AC-8), beside the rows of `not moved`:
+  `awayRepo(['loose'])` with a run file of `default` that holds a place for `loose`; `outside` has one row, `loose`,
+  with `machine` and `lastCommit` null and a state that is not null. Check: it passes with no product edit, as the
+  gap is of tests: `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`.
+- [ ] 5.5 `plugins/panel/hooks/register.tsx`: `#readOnce` clears `picked` after it stores the view, when a board was
+  read and does not list the picked roadmap (D-7); `#statusText` answers a name with the roadmap screen when the
+  board lists no roadmap. The comments that say how long a pick holds, in this file and in
+  `plugins/panel/types/index.d.ts`, say it too. Check: P-1 and P-6 pass.
+- [ ] 5.6 `plugins/panel/hooks/roadmap-panel.ts#outsideRow`: the plain line of D-8 for a row with no machine, no day
+  and no state, its comment with it. Check: S-9 passes, and `claude plugin test plugins/panel` passes whole.
+- [ ] 5.7 `docs/openspec-flow.md`, the paragraph on `status --board`: `left`, `title`, `about` and `openLines` per
+  roadmap; an `outside` row has `id`, `machine`, `phases`, `state` and `lastCommit`, and no longer "the keys of an
+  `inProgress` row"; and a roadmap line another machine claims, with no place held here, is shown there on the JSON
+  board and, with `openspec/roadmap.md`, by the text of `/devkit status`. `plugins/panel/README.md`: the choice is
+  also cleared when its roadmap leaves the board, and an outside row with no machine, day or state has no press.
+  The Note of `docs/adr/0042-coordination-panels.md` reads as the design's D-13 table has it. Check:
+  `grep -c 'with the keys of an .inProgress. row' docs/openspec-flow.md` prints 0,
+  `grep -c 'no who acts' docs/adr/0042-coordination-panels.md` prints 0, and `python3 scripts/check.py` passes.
+- [ ] 5.8 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
+  AC-1, AC-7 and AC-8 after the fixes.
+- [ ] 5.9 Conductor: the mutation of R-16's outside row: `held: new Set()` in the call of `awayIds` in
+  `plugins/openspec/hooks/roadmap-loop.mjs#statusBoard`. Make it, run
+  `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`, see 5.4's test fail, revert it. Check:
+  its fail line and `suite:` line are appended to `proof/mutations.txt` as mutation 6, and
+  `git diff -- plugins/openspec/hooks/roadmap-loop.mjs` is empty.
+- [ ] 5.10 Conductor: real runs 1 and 2 again on the head with the fixes, in `pt-BR` and `en`, as 4.1 and 4.2 say,
+  replacing `proof/real-run-{pt,en,counts}.txt`, `proof/scratch-run-{pt,en}.txt` and `proof/scratch-text.txt`. Check:
+  the checks of 4.1 and 4.2, N-1 to N-8 and C-1 to C-12, on files that name the new head.
+- [ ] 5.11 Conductor: after the last commit of product code or tests, run `node scripts/test-suite.mjs --own-files` on
+  a simulated train head again and replace `proof/train-head.txt` (ADR 0046). Check: it ends in a pass, with its
+  `head` and `suite:` lines.
+- [ ] 5.12 Conductor: hand `proof/` to the pr-verifier, which rewrites `evidence.md`: one row per gate part of 5.8,
+  each selective part with its `selected` and `suite:` lines, the `train head` row, and one row per criterion.
+  Check: AC-1 to AC-11 each have a row, and the rows name the new head.
 
 ## Workflow follow-up
 

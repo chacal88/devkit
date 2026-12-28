@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=3 commit=9e83114eef40ee754282b8e985dfe999642f27d8 -->
+<!-- devkit-stage design result=passed attempt=4 commit=9459c35a00d98fe3850df69bc1e85d27572e967d -->
 # Design
 
 - Change: `panel-readable-roadmap` · Date: 2026-12-28 · Owner: the repository owner
@@ -277,6 +277,9 @@ line that says why they are there. Deleting the branches is the owner's.
 - A new action `{ kind: 'pick', name }` and a new atom `picked` (a roadmap's name or null), beside `shown`,
   `unfolded` and `detail` in `register.tsx`. A press on a choice writes `picked`; opening the pane sets it to
   null. Nothing is written outside `$.state`.
+- `picked` holds over a refresh and a failed board read, and goes back to null when the pane is opened again or
+  when a board that was read no longer lists its roadmap, so the roadmap's return does not bring the pick back.
+  `register.tsx#readOnce` clears it, right after it stores the view of that read; `selectedOf` stays pure.
 - The selection is computed at each drawing, first match wins: `picked`, when the board has it; the first
   roadmap that lists the session's change (among its groups, `openLines` or `outsideLines`); the first choice
   with `left` over 0; `default`; the first choice.
@@ -294,7 +297,7 @@ line that says why they are there. Deleting the branches is the owner's.
   | Words after `status` | Answer |
   | --- | --- |
   | a name after a word other than `roadmap`, or a word after the name | the usage line, now `/devkit-panel [status [roadmap [<name>]\|change\|stage\|help]]` |
-  | `roadmap <name>`, nothing read yet, or no board in the last read | what `status roadmap` answers there |
+  | `roadmap <name>`, nothing read yet, no board in the last read, or a board that lists no roadmap | what `status roadmap` answers there; with no roadmap, the screen that says so |
   | `roadmap <name>`, the board has it | the screen of that roadmap |
   | `roadmap <name>`, the board has not | one line: `Nenhum roadmap se chama “<name>”. Os deste projeto: default, beta.` / `No roadmap is called “<name>”. This project has: default, beta.`, the name cut at 40 characters |
 
@@ -341,9 +344,19 @@ empty group is drawn.
 
 An outside row: with `machine` or `lastCommit` it is a plain `line`,
 `branch sem mescla · <machine> · parado desde <day>` / `branch not merged · <machine> · no commit since <day>`,
-each part dropped when unknown. Otherwise it is a `press` with the words of an in-progress line with no machine,
-that unfolds to stage, id and, when it has a state, Open; an `archived` state reads `arquivada` / `archived`. The day is `24/11` /
-`Nov 24`, with the year (`24/11/2026` / `Nov 24, 2026`) when it is not the year of the pane's clock.
+each part dropped when unknown. The day is `24/11` / `Nov 24`, with the year (`24/11/2026` / `Nov 24, 2026`) when
+it is not the year of the pane's clock. With neither, its state tells a row of this clone, first match wins:
+
+| `machine` and `lastCommit` null, and | Row |
+| --- | --- |
+| the board's row has a state, or the pane's own read of that change gave one | a `press` with the words below, that unfolds to stage, id and, when the pane holds the state, Open |
+| neither: a change of this clone never read, or a far one whose claim names no machine and whose day cannot be read | a plain `line`: the id over `em andamento` / `in progress`, with no press, also when its key is in `unfolded` |
+
+The words of the first, first match wins: `arquivada` / `archived` for an `archived` state; `espera você` /
+`waits for you`, tinted, when the state waits for the owner (`whoActs`: `waiting-for-owner` or `blocked`);
+`em andamento · esta máquina` / `in progress · this machine`; and `em andamento` alone when the board's row has a
+state and the pane's own read of the change failed with no earlier answer. A state error is drawn right above
+either form.
 
 The delivered row's number is the archived ids that are not `archived-unticked` plus the `ticked` lines. It
 unfolds to `n com change arquivada:` / `n with an archived change:`, the first 20 archived ids, `… e n mais`,
@@ -368,7 +381,7 @@ says only `em andamento` and has no Open. A change of this clone whose state cou
 the pane cannot tell the two apart, and "this machine" would be a guess. No key is added for it.
 
 **The Open press** is only on an in-progress line, or an outside row with no day, whose `machine` is null and
-whose `state` is not. A stuck line may be open here, but the board does not say so; it has no Open, and its
+whose state was read. A stuck line may be open here, but the board does not say so; it has no Open, and its
 reason is in its state.
 
 ### D-9 The banner
@@ -466,6 +479,8 @@ The two lines of this change are ticked at its archive, and a ticked line shows 
 - `docs/openspec-flow.md`, "Grouping changes: the roadmap": the lead of a line and of a roadmap, the data file
   and what is shown with none; "The panel: devkit-panel": what the roadmap panel shows, that a line's press
   unfolds it, and that `hostname` is not run.
+- `docs/openspec-flow.md`, the paragraph that describes `status --board`: the keys `left`, `title`, `about` and
+  `openLines`, the keys of an `outside` row with `lastCommit`, and a claimed line on both boards (D-4, D-5).
 - `docs/coordination-design.md`, D-6: the approved mock of the roadmap screen is this change's, and "the only
   presses open a detail or a document, or refresh" becomes the list of the spec ("The pane is read-only").
 - `plugins/panel/README.md`: the roadmap panel's bullet, "Which panel first", the `hostname` sentences, and
@@ -480,7 +495,7 @@ The two lines of this change are ticked at its archive, and a ticked line shows 
 | --- | --- | --- |
 | 0017 | `- Amended by ADR [panel-readable-roadmap] (panel-readable-roadmap.md)` | "Note (panel-readable-roadmap, 2026-12-28): decision 4's form stays the form of `state.title`; the roadmap panel labels a line by its short title, else its id." |
 | 0039 | the same | "...: decision 1's format gains an optional title per line and an optional name and sentence per roadmap; `parseRoadmap` is unchanged." |
-| 0042 | the same | "...: decision 1, the roadmap panel draws no dots and no who acts, and what it draws of a state still comes from that entry alone; decision 2, the board also prints the count of unticked lines, the names and the open lines' texts, and a roadmap line another machine claims is shown there although this clone holds a worktree of it." |
+| 0042 | the same | "...: decision 1, the roadmap panel draws no dots and no who-acts label, keeps its mark on a line that waits for the owner, and what it draws of a state still comes from that entry alone; decision 2, the board also prints the count of unticked lines, the names and the open lines' texts, and a roadmap line another machine claims is shown there although this clone holds a worktree of it." |
 | 0056 | the same | "...: decision 2's state rule also serves a row with a worktree here, which the boards show on the machine that claims it when no run here holds its place; decision 3, its line unfolds at a press and still has no Open, and the banner counts it as in progress." |
 | 0059 | the same | "...: decision 11 holds but for the roadmap panel's label of a line, which is the short title." |
 
@@ -583,7 +598,7 @@ is the function the test calls; the suite is `claude plugin test plugins/panel`.
 | `D-12 /devkit-panel status prints the roadmap panel ...`, `the status tool ...`, `status roadmap, change, stage and help ...`, `D-6 ... opens on the roadmap panel` (4) | the text form equals the screen and runs nothing | edited to the new title and rows (P-5) |
 | `D-6 a press on an in-progress line ...`, `D-4 a pressed change ...`, `D-4 D-5 a pressed change that differs ...`, `D-20 a pressed change's document ...` | a pressed change shows its panel and is read while shown | kept, with two presses: unfold, then Open (P-2) |
 | `D-6 a line open on another machine has no press ...`, `change-state-other-machine AC-5 ...` (2), `outside P-9`, `outside P-10` (2) | a remote or outside row runs no state read and opens nothing | edited: a remote line unfolds, with no Open (S-5, S-9, P-2) |
-| `AC-11 AC-14 read-only ...` | no press fills, submits, calls or writes | edited: over the new presses (P-3) |
+| `AC-11 AC-14 read-only ...` | no press fills, submits, calls or writes | edited: over the new presses (P-3); the board it presses gives its `outside` row a state entry, since the fixture's row has none and so no press |
 | `AC-11 no row of any screen holds a time of day ...` | no time but the footer's | kept; the day of a last commit is no time of day |
 | `D-12 an unknown word prints the usage line and runs nothing` | an unknown word runs nothing | edited: the new usage line |
 | `D-4 D-19 in English ...`, `AC-6 an older devkit-openspec's state ...` | the change panel's rows | edited: the refresh label |
@@ -605,7 +620,7 @@ R is `roadmap-board.test.mjs` (section `readable`), M, S and P are `model.test.t
 | R-13 | D-4 | `lastCommit`: a far row with a day, one whose commit cannot be read, one whose claim names no machine, a row of this clone null; and the two exact rows of `roadmap-loop-upfront-check.test.mjs` |
 | R-14 | AC-8 | JSON, a worktree here and a claim by another machine: a line of the default roadmap, a line of a named one, a line whose ref is not current and whose machine `gh` gives, a change no roadmap lists (one far row), the same with a ref that is not current (a row of this clone) |
 | R-15 | AC-8 | the text board of a project with `openspec/roadmap.md`, in `en` and `pt-BR`: the line of the default roadmap and of a named one move; the change no roadmap lists prints today's row, byte for byte |
-| R-16 | AC-8 | not moved: claim by this machine, claim with no machine, `gh` failing on a ref that is not current, a project with no roadmap (both boards), a project with only a named roadmap (the text prints today's "no roadmap" reply byte for byte, while the JSON board moves the line), and **both at once**: a claim by another machine and a place held in this roadmap's run file, then in another's. Moved: the same claim with a broken run file |
+| R-16 | AC-8 | not moved: claim by this machine, claim with no machine, `gh` failing on a ref that is not current, a project with no roadmap (both boards), a project with only a named roadmap (the text prints today's "no roadmap" reply byte for byte, while the JSON board moves the line), and **both at once**: a claim by another machine and a place held in this roadmap's run file, then in another's. Moved: the same claim with a broken run file. On the outside path: `loose`, which no roadmap lists, claimed by another machine **and** held in a run file, has one `outside` row, of this clone (`machine` and `lastCommit` null, its state an entry) |
 | R-17 | AC-8 | `next` and `status --json` give the same output for such a clone as before (their expected values are written out) |
 | R-18 | D-2 | a file with leads and the same file without: the text `status`, classes and `after:` are equal, and the request a run opens a line with holds every word |
 | B-1 | D-2 | line leads: plain, final `.`, final `:`, no text after, unclosed, empty, only white space, bold later in the text, a single `*`, over 120 characters |
@@ -626,20 +641,21 @@ R is `roadmap-board.test.mjs` (section `readable`), M, S and P are `model.test.t
 | S-6 | AC-5 | every `Button`'s label starts with a mark and no `Text` does; the marked labels of `rowsText` are the buttons' labels in order; with one line unfolded and with none |
 | S-7 | AC-9 | each of the three kinds with 1 and with 2 lines, folded and unfolded, and with none |
 | S-8 | AC-7 | delivered: 0, 1, 20, 21 archived; with and without ticked ones |
-| S-9 | AC-7, AC-8 | the outside block: here, `archived`, another machine with a day, no day, no machine, another year, none; the same under each selected roadmap |
+| S-9 | AC-7, AC-8 | the outside block: here, `archived`, `waiting-for-owner` and `blocked` (both `espera você`, tinted), another machine with a day, no day, no machine, another year, none; `machine`, `lastCommit` and `state` all null and no state read (a plain `line`, no press, its key in `unfolded` changing nothing, a state error above it); the same row with the pane's own read (a press with Open); a row with a state whose own read failed (a press, `em andamento`, the error above, no Open); the same under each selected roadmap |
 | S-10 | AC-6 | a board with open rounds: no row holds a round's label or title |
 | S-11 | AC-4 | the sentence, in the board's language, and none |
-| P-1 | AC-1 | in a session whose change is a line of one roadmap, a press on another choice draws the pressed one and runs no process; the choice holds over a refresh, falls when the roadmap leaves, and is cleared on opening again |
+| P-1 | AC-1 | in a session whose change is a line of one roadmap, a press on another choice draws the pressed one and runs no process; the pick holds over a refresh and a failed board read, is cleared when a board read no longer lists its roadmap and does not come back with it, and is cleared on opening again |
 | P-2 | AC-3 | a press unfolds, a second folds; `› Abrir a change` shows the change panel; `› Roadmap` returns to the same choice |
 | P-3 | AC-5 | every press of the roadmap panel fills or submits no prompt, calls no tool and writes no file (the existing read-only sweep, over the new presses) |
 | P-4 | D-10 | opening runs no `hostname` |
 | P-5 | AC-1 | `status roadmap` and the tool print the choice line and the selected roadmap |
-| P-6 | AC-1 | `status roadmap <name>`: each row of the table of D-7, in both languages; the pane's choice and unfolded rows are the same after it; and **both at once**: in a session whose change is on `beta`, with `gamma` picked, `status roadmap alpha` prints `alpha` and the pane still shows `gamma` |
+| P-6 | AC-1 | `status roadmap <name>`: each row of the table of D-7, in both languages, a board with no roadmap among them; the pane's choice and unfolded rows are the same after it; and **both at once**: in a session whose change is on `beta`, with `gamma` picked, `status roadmap alpha` prints `alpha` and the pane still shows `gamma` |
 | Real run | AC-11 | below |
 
 **Mutations** the author makes and reverts, each failing the test named: `left` counted from the class
 `archived` (R-2, R-3); the away rule without its run-file part (R-16); `claimsPlace` true by default (R-17);
-two rows of the screen swapped (S-2); the mark left out of one press (S-6).
+two rows of the screen swapped (S-2); the mark left out of one press (S-6); `held: new Set()` in the call of
+`awayIds` in `#statusBoard` (R-16, the outside row).
 
 ### The real runs (AC-11)
 
@@ -731,10 +747,39 @@ The output is saved under `proof/` with home paths and machine names replaced be
 2. `/devkit-panel status roadmap <name>`, a small addition to the text form that the proof needs.
 3. A roadmap picked by a press winning over the session's change is proved by tests M-3 and P-1 only, never by a
    real run. So are the other three pairs of the table above.
-4. A change of this clone whose state cannot be read reads `em andamento` with no Open press (D-8).
+4. A change of this clone whose state cannot be read reads `em andamento` with no Open press; outside the
+   roadmaps its row has no press at all, since all it could unfold is the id it already shows (D-8).
 5. The `hostname` read goes away (D-10).
 6. The `Amended by` lines and Notes on ADRs 0017, 0039, 0042, 0056 and 0059 (D-13).
 7. The English titles and descriptions (D-12).
+8. Decision 6 of the ADR, narrowed: only the line of a change in progress here whose state was read opens the
+   change panel.
+9. A pick is lost when a read's board no longer lists its roadmap, also when the roadmap comes back (D-7).
+
+## Review round 1
+
+| Finding | Fix | Kind |
+| --- | --- | --- |
+| adr-reviewer F1, the Open press of decision 6 | the record's sentence is narrowed to the rule of D-8 and of the `devkit-panel` delta, with its reason | text only |
+| spec-reviewer F1, a pick that comes back | `register.tsx#readOnce` clears `picked` (D-7); P-1 | code and test |
+| spec-reviewer F2, a far row with no machine and no day | `roadmap-panel.ts#outsideRow` gives it a press only with a state (D-8); S-9 | code and test |
+| spec-reviewer F3, the cuts of 120 and 400 | stated in the three requirements of the `roadmap-coordination` delta; pinned already by B-1, B-2 and B-3 | text only |
+| spec-reviewer F4, the words of a row of this clone outside | stated in the `devkit-panel` delta; `espera você` and `arquivada` pinned already by S-9, which gains `blocked` | text and test |
+| test-coverage-reviewer F1, a held place on the outside path | R-16 and its mutation | test only |
+
+**No new board key for F2.** `outsideJsonOf` gives a far row whose claim names no machine a null state always
+(`remoteStateOf` has no machine to look up), and a row of this clone its entry unless its next step could not be
+read. So a state proves a row of this clone. What is left is one case the board cannot tell apart, all three
+values null, and there the panel takes the reading that is true of both: in progress, no press. *Rejected:* a key
+`here` on each outside row: it would only give an unread row a press that unfolds to the id it already shows.
+
+**Also in this pass:** the ADR's amendment of ADR 0042 decision 1 and that record's Note (the waits-for-you mark
+stays), the `status --board` paragraph of `docs/openspec-flow.md`, a name with no roadmap on the board (D-7, P-6)
+and the `total` of the `boardWith` fixture of `panel.test.tsx`.
+
+**The real runs.** No case of N-1 to N-8 or C-1 to C-12 changes; both runs are made again because the pane's code
+does. No run holds the new cases: a pick needs a press, the all-null row needs a local git read that fails or a
+next step that cannot be read, and C-10 has no held place. P-1, S-9 and R-16 prove them.
 
 ## Risks / Trade-offs
 

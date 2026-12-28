@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=3 commit=9e83114eef40ee754282b8e985dfe999642f27d8 -->
+<!-- devkit-stage specs result=passed attempt=4 commit=9459c35a00d98fe3850df69bc1e85d27572e967d -->
 # Spec Delta
 
 ## ADDED Requirements
@@ -52,7 +52,11 @@ choice. A selection SHALL hold until the pane is opened again or its roadmap lea
 
 #### Scenario: The selection holds over a read
 - **WHEN** the person selected `panels` and a refresh lands with a new count
-- **THEN** `panels` stays selected; when the refresh no longer lists `panels`, the panel draws what it would with no selection
+- **THEN** `panels` stays selected, also after a refresh whose board read failed
+
+#### Scenario: The selected roadmap leaves the board
+- **WHEN** the person selected `panels`, a refresh's board no longer lists it, and a later refresh's board lists it again
+- **THEN** from the first of the two on the panel draws what it would with no selection, and `panels` is not selected again by its return
 
 #### Scenario: The pane is opened again
 - **WHEN** the pane is closed and opened again after a selection
@@ -433,7 +437,8 @@ and the day of the last commit of a branch outside the roadmaps, which the board
 ### Requirement: The status command and tool print the last read
 `/devkit-panel status` and the `mcp__devkit-panel__status` tool SHALL print the panel the pane shows as
 plain text, from its last read, and SHALL run no command. `/devkit-panel status roadmap`, `change`,
-`stage` and `help` SHALL print that screen instead, and `roadmap <name>` that roadmap, switching nothing. `/devkit-panel` SHALL open the
+`stage` and `help` SHALL print that screen instead, and `roadmap <name>` that roadmap, switching nothing; with no
+roadmap on the board a name SHALL print what `roadmap` prints. `/devkit-panel` SHALL open the
 pane when it is closed and close it when it is open.
 
 #### Scenario: The tool
@@ -476,6 +481,10 @@ pane when it is closed and close it when it is open.
 - **WHEN** a session sends `/devkit-panel status roadmap nope` in a project whose roadmaps are `default` and `beta`
 - **THEN** it prints one line, `Nenhum roadmap se chama “nope”. Os deste projeto: default, beta.` (`No roadmap is called “nope”. This project has: default, beta.`)
 
+#### Scenario: A name in a project with no roadmap
+- **WHEN** a session sends `/devkit-panel status roadmap alpha` and the last read's board lists no roadmap
+- **THEN** it prints the roadmap screen saying that the project has no roadmap, as `/devkit-panel status roadmap` does, and no refusal with an empty list
+
 #### Scenario: A name after another word
 - **WHEN** a session sends `/devkit-panel status change alpha`, or `/devkit-panel status roadmap alpha beta`
 - **THEN** it prints the usage line
@@ -488,7 +497,12 @@ pane when it is closed and close it when it is open.
 After the selected roadmap's sections, the roadmap panel SHALL draw once a block headed
 `Fora dos roadmaps` (`Outside the roadmaps`) with its count, one line saying that no roadmap lists these
 changes and that their branch is not merged, and one row per row of the board's `outside`. A row of a
-change with no checkout in this clone SHALL carry no press. With no such row the block SHALL not be drawn.
+change with no checkout in this clone SHALL carry no press. A row with no machine and no day SHALL unfold at
+a press only when the board's row or the pane's own read gives its state, since the board gives a far row
+with neither no state; with none it SHALL read in progress with no press. A row of this clone SHALL read by
+its state: `espera você` (`waits for you`), tinted, when the state waits for the owner; `arquivada`
+(`archived`) when it is archived; else in progress on this machine. With no such row the block SHALL not be
+drawn.
 
 #### Scenario: One change outside
 - **WHEN** the board's `outside` holds `loose`, running at its implementation stage, on this clone
@@ -506,9 +520,21 @@ change with no checkout in this clone SHALL carry no press. With no such row the
 - **WHEN** the same row carries a state at the implementation, `waiting-for-owner`
 - **THEN** the row reads the same, with no press, it does not count as waiting for the owner, and no `state --change` runs for `s`
 
+#### Scenario: A row of this clone waiting for the owner
+- **WHEN** the state of `loose`, on this clone, is `waiting-for-owner` or `blocked`
+- **THEN** its row reads `espera você` (`waits for you`), tinted, and still unfolds at a press
+
+#### Scenario: A row of this clone already archived
+- **WHEN** the state of `loose`, on this clone, is `archived`
+- **THEN** its row reads `arquivada` (`archived`), and still unfolds at a press
+
 #### Scenario: A change outside never read
-- **WHEN** a row of `outside` of a change with a checkout here carries `state` null
-- **THEN** its row reads `em andamento` (`in progress`) and unfolds to its id, with no stage and no Open press
+- **WHEN** a row of `outside` carries `machine`, `lastCommit` and `state` null and the pane read no state of that change, be it of this clone or a far one whose claim names no machine and whose branch's day cannot be read
+- **THEN** its row reads its id and `em andamento` (`in progress`), with no machine and no press
+
+#### Scenario: The session's change outside, its row with no state
+- **WHEN** a row of `outside` carries the three values null and is the session's change, whose `state --change` answered
+- **THEN** its row reads by that state and unfolds at a press, with its Open press
 
 #### Scenario: Nothing outside
 - **WHEN** the board's `outside` is empty, or the board answer has no `outside` key
@@ -541,7 +567,7 @@ row of the board's `outside` SHALL change none of their figures.
 **Migration**: "The roadmap panel draws one roadmap at a time", "What is left is the count the board gives" and "The delivered lines are folded"; the board still prints the places and the rounds.
 
 ### Requirement: A line under In progress shows the change's stages and who acts
-**Reason**: The line says its state in words and its stage when unfolded; the dots and who acts leave this panel.
+**Reason**: The line says its state in words and its stage when unfolded; the dots and the who-acts label leave this panel.
 **Migration**: "Each open line is drawn by its title with its state in words" and "A press on an open line unfolds it"; the change panel keeps the stages and who acts.
 
 ### Requirement: A line under In progress and the Now box show how long the change has been in its state
