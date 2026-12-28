@@ -1,0 +1,133 @@
+real run 1, this repository, language pt-BR, head 8f0122d0, branch panel-readable-roadmap, 2026-12-28 13:26 UTC, load 2.14, 2.41, 2.13
+session: claude -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <checkout>/plugins/panel --model haiku
+machine names replaced: this machine is linux-box, the other is mac-box
+--- sent /devkit-panel (t=0)
+devkit-panel: painel devkit aguardando espaço
+--- read landed after 12.8 s
+--- sent /devkit-panel status roadmap
+devkit-panel: devkit · roadmaps › Atualizar
+
+Nada espera você · 1 change em andamento
+
+⌄ Coordenação 9 · › Painel 3 · › Geral 1 · › CompozyOS 0 · › Testes 0 · › Entregas 0
+
+Rodar várias changes ao mesmo tempo: sessões por item, coordenador e divisão entre máquinas.
+Faltam 9 de 101 · arquivo coordinator.md
+› Abrir a sessão de um item na outra máquina
+  em andamento · mac-box
+› Prova ao vivo: rodada iniciada por você
+  pronta para começar
+› Prova ao vivo: aprovação delegada
+  pronta para começar
+› Prova ao vivo: casos raros e duas máquinas
+  pronta para começar
+› Prova ao vivo: trem parado é assumido
+  pronta para começar
+› Prova ao vivo: recusas de PR de trem
+  pronta para começar
+› Prova ao vivo: changes que se sobrepõem
+  pronta para começar
+› Prova ao vivo: segunda rodada
+  pronta para começar
+› Prova ao vivo: títulos das sessões
+  pronta para começar
+› 39 entregues sem registro próprio
+› Ver as 92 já entregues
+
+Fora dos roadmaps · 6
+Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
+› panel-readable-roadmap
+  em andamento · esta máquina
+delivery-merge-hold
+  branch sem mescla · linux-box · parado desde 24/11
+lite-plan-digest-ignores-ticks
+  branch sem mescla · mac-box · parado desde 08/12
+release-merge-live-check
+  branch sem mescla · mac-box · parado desde 27/11
+roadmap-live-checks
+  branch sem mescla · mac-box · parado desde 27/11
+selective-tests-by-map
+  branch sem mescla · mac-box · parado desde 26/11
+
+› Como usar · comandos
+
+Atualizado agora · próxima em 5 min
+--- sent /devkit-panel status roadmap panels
+devkit-panel: devkit · roadmaps › Atualizar
+
+Nada espera você · 1 change em andamento
+
+› Coordenação 9 · ⌄ Painel 3 · › Geral 1 · › CompozyOS 0 · › Testes 0 · › Entregas 0
+
+O painel lateral do devkit: o que ele mostra e quanto demora para carregar.
+Faltam 3 de 17 · arquivo panels.md
+› Sua olhada nas telas do painel
+  pronta para começar
+› Quadro demora quase 1 minuto para carregar
+  pronta para começar
+› Mostrar as linhas que ficam fora da contagem
+  pronta para começar
+› 3 entregues sem registro próprio
+› Ver as 14 já entregues
+
+Fora dos roadmaps · 6
+Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
+› panel-readable-roadmap
+  em andamento · esta máquina
+delivery-merge-hold
+  branch sem mescla · linux-box · parado desde 24/11
+lite-plan-digest-ignores-ticks
+  branch sem mescla · mac-box · parado desde 08/12
+release-merge-live-check
+  branch sem mescla · mac-box · parado desde 27/11
+roadmap-live-checks
+  branch sem mescla · mac-box · parado desde 27/11
+selective-tests-by-map
+  branch sem mescla · mac-box · parado desde 26/11
+
+› Como usar · comandos
+
+Atualizado agora · próxima em 5 min
+--- sent /devkit-panel status roadmap suite
+devkit-panel: devkit · roadmaps › Atualizar
+
+Nada espera você · 1 change em andamento
+
+› Coordenação 9 · › Painel 3 · › Geral 1 · › CompozyOS 0 · ⌄ Testes 0 · › Entregas 0
+
+Os testes do próprio devkit: velocidade e escolha do que rodar.
+Tudo entregue · 21 de 21 · arquivo suite.md
+Nada em aberto neste roadmap.
+› 9 entregues sem registro próprio
+› Ver as 21 já entregues
+
+Fora dos roadmaps · 6
+Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
+› panel-readable-roadmap
+  em andamento · esta máquina
+delivery-merge-hold
+  branch sem mescla · linux-box · parado desde 24/11
+lite-plan-digest-ignores-ticks
+  branch sem mescla · mac-box · parado desde 08/12
+release-merge-live-check
+  branch sem mescla · mac-box · parado desde 27/11
+roadmap-live-checks
+  branch sem mescla · mac-box · parado desde 27/11
+selective-tests-by-map
+  branch sem mescla · mac-box · parado desde 26/11
+
+› Como usar · comandos
+
+Atualizado agora · próxima em 5 min
+--- sent /devkit-panel status roadmap nope
+devkit-panel: Nenhum roadmap se chama “nope”. Os deste projeto: default, compozy, coordinator, panels, suite, train.
+
+--- cases
+the six counts on the choices line equal the files' unticked lines (real-run-counts.txt): N-1
+with no roadmap listing the session's change, the first choice with open lines, coordinator, is drawn with its sentence, count and open lines by title and state: N-2
+`status roadmap panels` draws its 3 lines and marks its choice with the open mark: N-3
+`status roadmap suite` draws the all-delivered count line and the nothing-open line: N-4
+`status roadmap nope` prints the one-line refusal with the six names: N-5
+names, sentences and titles come from the data file in pt-BR and from the leads in en: N-6
+item-sessions-other-machines, claimed by mac-box with a worktree here and no place held, is in progress on mac-box: N-7
+the outside block with its six rows and the row of lines ticked with no archive are drawn: N-8

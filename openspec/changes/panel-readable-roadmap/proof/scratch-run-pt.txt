@@ -1,0 +1,73 @@
+real run 2, the scratch project of proof/scratch-setup.sh, session in the worktree of bsess, language pt-BR, scripts of head 8f0122d0, 2026-12-28 13:27 UTC
+session: claude -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this change's worktree>/plugins/panel --model haiku, a gh that exits 1 first on PATH
+this machine's name replaced by this-box; linux-box is the scratch's made-up machine
+--- sent /devkit-panel (t=0)
+devkit-panel: painel devkit aguardando espaço
+--- read landed after 11.8 s
+--- sent /devkit-panel status roadmap
+devkit-panel: devkit · roadmaps › Atualizar
+
+1 change espera você · 4 em andamento
+
+› First name 7 · ⌄ Beta do arquivo de dados 1
+
+A frase do arquivo de dados.
+Falta 1 de 1 · arquivo beta.md
+› bsess
+  em andamento · esta máquina
+
+Fora dos roadmaps · 1
+Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
+loose
+  branch sem mescla · linux-box · parado desde 28/12
+
+› Como usar · comandos
+
+Atualizado agora · próxima em 5 min
+--- sent /devkit-panel status roadmap default
+devkit-panel: devkit · roadmaps › Atualizar
+
+1 change espera você · 4 em andamento
+
+⌄ First name 7 · › Beta do arquivo de dados 1
+
+First sentence.
+Faltam 7 de 8 · arquivo roadmap.md
+› waits
+  espera você
+› Segurada aqui (arquivo de dados)
+  em andamento · esta máquina
+› Far line
+  em andamento · linux-box
+› runs
+  em andamento · esta máquina
+› rdy
+  pronta para começar
+› unt
+  arquivada, falta marcar a linha
+› prev
+  começada no roteiro anterior
+› 1 arquivada, falta marcar a linha
+› 1 começada no roteiro anterior
+› Ver a 1 já entregue
+
+Fora dos roadmaps · 1
+Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
+loose
+  branch sem mescla · linux-box · parado desde 28/12
+
+› Como usar · comandos
+
+Atualizado agora · próxima em 5 min
+
+--- cases
+`First name` and `First sentence.` are drawn for default; `Second name` is nowhere: C-1
+beta's name and sentence and held's title are the data file's in pt-BR and the leads' in en: C-2
+held, claimed by linux-box with a place in the run file, is in progress on this machine: C-3
+far, claimed by linux-box with a worktree here and no place, is in progress on linux-box: C-4
+waits, in progress here and waiting for the owner, reads waiting for you and comes first: C-5
+prev reads begun under the previous script: C-6
+unt, archived with its line unticked and open here, reads archived, the line still needs its tick: C-7
+the banner counts 1 change waiting for you and 4 in progress: C-8
+`status roadmap` draws beta, the session's roadmap; `status roadmap default` draws default, 7 left of 8: C-9
+loose, on no roadmap and claimed by linux-box, is the outside row of an unmerged branch on linux-box with its day: C-10

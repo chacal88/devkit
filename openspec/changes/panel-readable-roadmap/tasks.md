@@ -150,13 +150,13 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 
 ## 4. The proof on the real roadmaps (phase 4)
 
-- [ ] 4.1 Conductor: real run 1 (AC-11, and AC-1, AC-2, AC-4, AC-7, AC-8, AC-9 on real data): the headless
+- [x] 4.1 Conductor: real run 1 (AC-11, and AC-1, AC-2, AC-4, AC-7, AC-8, AC-9 on real data): the headless
   sessions of the design, "The real runs", in this worktree, in `pt-BR` and `en`, cases N-1 to N-8. Save
   `proof/real-run-pt.txt` and `proof/real-run-en.txt` (the text of `status roadmap`, `status roadmap panels`,
   `status roadmap suite` and `status roadmap nope`), and `proof/real-run-counts.txt` (each file's
   `grep -c '^- \[ \]'` beside the count each run printed: N-1). Check: each case has its line in its file; the six
   counts are equal in both languages; the redaction search prints nothing.
-- [ ] 4.2 Conductor: real run 2 (AC-1, AC-3, AC-4, AC-7, AC-8, AC-9): `proof/scratch-setup.sh` builds the scratch
+- [x] 4.2 Conductor: real run 2 (AC-1, AC-3, AC-4, AC-7, AC-8, AC-9): `proof/scratch-setup.sh` builds the scratch
   project of the design under `/var/tmp/d` (`mkdir -p /var/tmp/d` first), with a bare `origin` beside it and a
   `gh` that exits 1, and writes no path of this machine in itself. The sessions run in the worktree of `bsess`, in
   `pt-BR` and `en`. Save `proof/scratch-run-pt.txt` and `proof/scratch-run-en.txt` (C-1 to C-10: `status roadmap`
@@ -164,7 +164,7 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
   each case C-1 to C-12 prints what the design's table says, one line per case with its id at the end of each
   file; a case that prints another thing is a defect to fix, never a table to edit; the redaction search prints
   nothing.
-- [ ] 4.3 Conductor: when a desktop session is at hand, open the pane once and record in
+- [x] 4.3 Conductor: when a desktop session is at hand, open the pane once and record in
   `proof/desktop-look.txt` whether a press is outlined and whether a long title wraps; with none at hand, the
   file says "not seen". Check: the file exists. The mark's sign holds either way (AC-5).
 - [ ] 4.4 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
