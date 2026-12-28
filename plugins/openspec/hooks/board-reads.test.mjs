@@ -1,8 +1,9 @@
-// The names a board shows and the day of a branch's last commit (panel-readable-roadmap D-2 to D-4, B-1 to B-4 and B-6). Run by
+// The names a board shows and the day of a branch's last commit (panel-readable-roadmap D-2 to D-5, B-1 to B-6). Run by
 // `node scripts/test-suite.mjs`, in a process of its own; alone: `node scripts/test-suite.mjs plugins/openspec/hooks/board-reads.test.mjs`.
 // Invariant: a title comes from the data file of the language, else from the roadmap file's lead, else it is null; a hostile data file
 // reads as absent or as the part that is wrong being absent, and never stops a read; a line with no lead keeps its text; the day of a
-// commit is the committer's own, and any failure reads as null. Layer: board-reads.mjs (pure functions, the data file of a folder, and
+// commit is the committer's own, and any failure reads as null; a change is away only when its claim names another machine and no run
+// file holds a place for it. Layer: board-reads.mjs (pure functions, the data file of a folder, and
 // the commit of a ref of a repository). Suite: board-reads.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -235,3 +236,27 @@ test('B-6 git failing reads null', () => {
     assert.equal(BR.lastCommitDay(tmpFolder('devkit-board-reads-'), 'a'), null);
   } finally { restore(); }
 });
+
+// ---------------------------------------------------------------- B-5: the changes of this clone that another machine claims (D-5)
+
+const claimOf = (machine) => new Map([['a', { id: 'a', machine, places: null, placed: true }]]);
+const run = (...ids) => ({ run: { occupied: Object.fromEntries(ids.map((id) => [id, { at: '2026-12-28T10:00:00.000Z' }])) } });
+// [name, the claims, the unfinished ids, the run files read, the ids away]
+const AWAY = [
+  ['a claim by another machine, no place here', claimOf('linux-box'), ['a'], [run()], ['a']],
+  ['a claim by this machine', claimOf('mac-box'), ['a'], [run()], []],
+  ['a claim with no machine', claimOf(null), ['a'], [run()], []],
+  ['a claim with an empty machine', claimOf(''), ['a'], [run()], []],
+  ['no claim read', new Map(), ['a'], [run()], []],
+  ['a claim by another machine and a place held in a run file, both at once: the held place wins', claimOf('linux-box'), ['a'], [run('a')], []],
+  ['the same, the place held in another roadmap\'s run file', claimOf('linux-box'), ['a'], [run(), run('a')], []],
+  ['a claim by another machine, the run file holding only another id', claimOf('linux-box'), ['a'], [run('b')], ['a']],
+  ['a claim by another machine and no run file that can be listed', claimOf('linux-box'), ['a'], [], ['a']],
+  ['a change that is not unfinished here', claimOf('linux-box'), [], [run()], []],
+];
+
+for (const [name, claims, ids, runs, expected] of AWAY) {
+  test(`B-5 away: ${name}`, () => {
+    assert.deepEqual([...BR.awayIds({ claims, machine: 'mac-box', ids, held: BR.occupiedIds(runs) })], expected);
+  });
+}

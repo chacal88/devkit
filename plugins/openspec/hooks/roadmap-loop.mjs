@@ -43,7 +43,7 @@ import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { slotHold } from './test-slots.mjs';
 import { writeRequest, parseRequest, writeAnswer, readAnswer, RequestError } from './request-file.mjs';
 import { readLiveSetting, findRoot, readRoadmap, listRoadmaps, crossProblems, roundLabelOf, afterIdOf, isRoadmapName, isRoundLabel, changeFlow, roadmapRunOf, isChangeId, sessionTranscript, handOffsOf, typedSince, STAGE_OF, execGit } from './guard.mjs';
-import { readNames, roadmapNames, lineNames, lastCommitDay } from './board-reads.mjs';
+import { readNames, roadmapNames, lineNames, lastCommitDay, awayIds, occupiedIds } from './board-reads.mjs';
 import { collectFlow, computeFlow, makeOpenspec, spendBlock, FlowUsageError } from './flow-check.mjs';
 import { locateChange, readPhases } from './deliver-check.mjs';
 import { OFFLINE_GH, withReadOnceGh } from './merge-setup.mjs';
@@ -497,6 +497,12 @@ export function boardPlaces(f) {
     const [block, text] = stateRow(own, { ...f, ...f.otherRuns?.[name], run: f.otherRuns?.[name] ?? {}, actions: f.otherActions, roadmap: name }, say, lang);
     place(u.id, block, null, tagged(own, say('status-roadmap-row', { where: text, name })));
   }
+  // A line of another roadmap that another machine claims, although this clone holds a worktree of it (panel-readable-roadmap D-5).
+  for (const a of f.away ?? []) {
+    const known = f.machines?.find((m) => m.host === a.machine)?.changes?.find((c) => c.id === a.id);
+    const row = { id: a.id, state: 'remote', machine: a.machine, where: known?.where || null };
+    place(a.id, 'running', null, tagged(row, say('status-roadmap-row', { where: remoteText(row, f, say), name: a.name })));
+  }
   return out;
 }
 
@@ -576,15 +582,16 @@ export function boardJsonOf(f, { name, file, rounds = [], runExists, names = {},
 // that no roadmap lists and that is no row of this clone nor an unfinished change here, with the machine its claim names. Every row takes its
 // state through `rowStateOf`: a row open on another machine carries the entry its machine's probe answered for the change (less
 // `stageResults`, `root` null), null without one or when the claim names no machine (change-state-other-machine D-2). Each row carries
-// `lastCommit`: what `dayOf` reads for a claim's row, null for a row of this clone (panel-readable-roadmap D-4). Pure but for `dayOf`.
-export function outsideJsonOf(f, { listed, remote, dayOf = () => null }) {
+// `lastCommit`: what `dayOf` reads for a claim's row, null for a row of this clone (panel-readable-roadmap D-4). A change of `away`
+// (`awayIds`) is no row of this clone: it is listed among the claims (D-5). Pure but for `dayOf`.
+export function outsideJsonOf(f, { listed, remote, dayOf = () => null, away = new Set() }) {
   const lang = normalizeLang(f.lang);
   const read = f.outsideFacts;
   const local = read ?? {};
-  const own = boardPlaces(f).filter((p) => p.unlisted && !listed.has(p.id)).map((p) => ({
+  const own = boardPlaces(f).filter((p) => p.unlisted && !listed.has(p.id) && !away.has(p.id)).map((p) => ({
     id: p.id, machine: null, phases: read?.phases[p.id] ?? null, state: rowStateOf(f, { id: p.id, machine: null }, lang, local), lastCommit: null,
   }));
-  const here = new Set([...own.map((r) => r.id), ...(f.unfinished ?? []).map((u) => u.id)]);
+  const here = new Set([...own.map((r) => r.id), ...(f.unfinished ?? []).map((u) => u.id).filter((id) => !away.has(id))]);
   const far = [...remote]
     .filter(([id, c]) => c.placed !== null && !listed.has(id) && !here.has(id))
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -762,10 +769,12 @@ function sharedReads(start, roadmaps, { env, gh, lang, machines, ssh }) {
 // action with its stage list, as the state command does, and returns `stateFacts`, { <id>: facts } of each open line with an action, from
 // the run file that records the change (`stateFactsOf`), for the row's state entry (D-22). `outside` (`status --board`, the first roadmap only)
 // also returns `outsideFacts`, { actions, stateFacts, phases } keyed by id, of each unfinished change no roadmap lists (`outsideJsonOf`).
+// `claimsPlace` (the two boards of `status` only) reads an unfinished change that is away (`awayIds`) as not open here: its line is open on
+// the machine its claim names, and one of another roadmap is returned in `away` (panel-readable-roadmap D-5).
 export function collectRoadmap(cwd, {
   env = process.env, lang = 'pt-BR', load = 0, limit = DEFAULT_LIMIT, openspec, gh, after = {}, wheres = 'new', readFlying = false,
   machines = [], machinesText = '', probe = true, ssh, claimsGh, retry = false, fetchBase = false, roadmap = 'default', round = null,
-  withDates = false, phases = false, shared = null, stages = false, outside = false,
+  withDates = false, phases = false, shared = null, stages = false, outside = false, claimsPlace = false,
 } = {}) {
   const l = normalizeLang(lang);
   const start = findRoot(cwd);
@@ -794,17 +803,22 @@ export function collectRoadmap(cwd, {
   const dates = withDates ? (shared?.dates ?? archivedDates(start, { env, gh })) : null;
   const archived = dates ? new Set(dates.keys()) : archivedOnDefault(start, { env, gh });
   const onRoadmap = mineIds;
-  const open = new Set(list.map((u) => u.id));
-  const byId = new Map(list.map((u) => [u.id, u]));
   // The branches on `origin` that hold a roadmap line's change: a change not open in this clone is open on another machine (D-5). The claims of every roadmap's
   // lines are read: the runs share one pool, so a place on a machine is counted over all of them (D-9).
   const read = shared?.claims ?? remoteClaims(start, { env, gh: claimsGh ?? gh, ids: [...mineIds, ...otherIds] });
+  // The run files, read once for the away rule and every state fact below (`stages` and `outside`), as `stateEntries` reads them, and only when one is asked.
+  let runIndex = null;
+  const indexOnce = () => (runIndex ??= runIndexOf(start));
+  const away = claimsPlace ? awayIds({ claims: read.claims, machine: thisMachine(), ids: list.map((u) => u.id), held: occupiedIds(indexOnce()) }) : new Set();
+  const here = list.filter((u) => !away.has(u.id));
+  const open = new Set(here.map((u) => u.id));
+  const byId = new Map(here.map((u) => [u.id, u]));
   const elsewhere = new Map([...read.claims].filter(([id]) => !open.has(id) && !archived.has(id)));
   // The changes another roadmap lists that are open on each machine, claimed on `origin` or unfinished in this clone: they count in the fewest-open choice.
   const heldElsewhere = new Map();
   const hold = (machine, id) => heldElsewhere.set(machine, (heldElsewhere.get(machine) ?? new Set()).add(id));
   for (const [id, claim] of read.claims) if (otherIds.has(id) && !archived.has(id) && claim.machine) hold(claim.machine, id);
-  for (const u of list) if (otherIds.has(u.id)) hold(thisMachine(), u.id);
+  for (const u of here) if (otherIds.has(u.id)) hold(thisMachine(), u.id);
   const otherOpen = Object.fromEntries([...heldElsewhere].map(([machine, ids]) => [machine, ids.size]));
   const asked = shared?.asked ?? askMachines(machines, l, { probe, ssh });
   // First every open line, to read each one's action (a change in flight or declared is not read: N1 and N2 come first), then
@@ -825,9 +839,6 @@ export function collectRoadmap(cwd, {
     if (error !== undefined) { unreadable[line.id] = error; continue; }
     if (isPrevious(action)) previous.add(line.id); else actions[line.id] = action;
   }
-  // The run files, read once for every state fact below (`stages` and `outside`), as `stateEntries` reads them, and only when one is asked.
-  let runIndex = null;
-  const indexOnce = () => (runIndex ??= runIndexOf(start));
   // The run facts of each open line with an action, from the run file that records the change, as the state command reads them (D-22).
   const stateFacts = {};
   if (stages) {
@@ -837,7 +848,7 @@ export function collectRoadmap(cwd, {
   const lines = classifyLines(rounds, { archived, open, previous, declared: run.declared, elsewhere, unresolved });
   const openLines = new Set(lines.filter((x) => x.cls === 'open').map((x) => x.id));
   const wanted = (u) => wheres !== 'none' && (wheres === 'board' ? !onRoadmap.has(u.id) : openLines.has(u.id) && (wheres === 'open' || run.announced[u.id] === undefined));
-  const wheresMap = Object.fromEntries(list.filter(wanted).map((u) => [u.id, whereFor(u)]));
+  const wheresMap = Object.fromEntries(here.filter(wanted).map((u) => [u.id, whereFor(u)]));
   const phaseTotals = {};
   if (wheres === 'board' || phases) {
     for (const id of openLines) {
@@ -876,7 +887,7 @@ export function collectRoadmap(cwd, {
   const outsideFacts = { actions: {}, stateFacts: {}, phases: {} };
   if (outside) {
     const roadmapIds = new Set(all.flatMap(idsOf));
-    for (const u of list) {
+    for (const u of here) {
       if (roadmapIds.has(u.id)) continue;
       const { action, error } = readAction(start, u.id, { env, lang: l, openspec, gh, fetchBase, stages: true });
       if (error !== undefined || isPrevious(action)) continue;
@@ -889,10 +900,13 @@ export function collectRoadmap(cwd, {
       } catch { /* a tasks.md that cannot be read shows no phase */ }
     }
   }
+  const awayOthers = [...away].filter((id) => otherIds.has(id)).map((id) => ({
+    id, machine: read.claims.get(id).machine, name: all.find((r) => r.name !== roadmap && idsOf(r).includes(id)).name,
+  }));
   return {
     ...common, hasRoadmap: true, roadmap, round, ...(Object.keys(otherOpen).length ? { otherOpen } : {}), ...(Object.keys(unreadable).length ? { unreadable } : {}), lines, actions, machines: asked, thisMachine: thisMachine(), machinesText, placed: run.placed, claims: Object.fromEntries(read.claims), claimsReadable: !read.origin || read.readable,
     inflight: run.inflight, declared: run.declared, announced: run.announced, starting: run.starting,
-    held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, ...(Object.keys(heldBy).length ? { heldBy, otherActions, otherRuns } : {}), unfinished: list.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })),
+    held: run.held, asking: run.asking, after, wheres: wheresMap, phaseTotals, ...(Object.keys(heldBy).length ? { heldBy, otherActions, otherRuns } : {}), unfinished: here.map((u) => ({ id: u.id, where: wheresMap[u.id] ?? '' })), ...(awayOthers.length ? { away: awayOthers } : {}),
     ...(dates ? { archivedOn: Object.fromEntries(dates) } : {}), ...(stages ? { stateFacts } : {}), ...(outside ? { outsideFacts } : {}),
   };
 }
@@ -2923,7 +2937,7 @@ function statusBoard(ctx, opts) {
   const boards = roadmaps.map((r, i) => {
     const facts = collectRoadmap(ctx.cwd, {
       env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'none', phases: true, readFlying: true, machines: listed.machines, ssh: ctx.ssh,
-      roadmap: r.name, withDates: true, shared, stages: true, outside: i === 0,
+      roadmap: r.name, withDates: true, shared, stages: true, outside: i === 0, claimsPlace: true,
     });
     if (i === 0) first = facts;
     return boardJsonOf(facts, { name: r.name, file: r.file, rounds: r.rounds, runExists: existsSync(runFilePath(start, r.name)), names, markdown: readFileSync(join(start, r.file), 'utf8') });
@@ -2931,7 +2945,12 @@ function statusBoard(ctx, opts) {
   const files = invalid.map((i) => i.file).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   // `outside` (board-change-outside-roadmaps): the unfinished changes no roadmap lists and the ones open only on another machine; [] with no roadmap.
   const listedIds = new Set(roadmaps.flatMap((r) => r.rounds.flatMap((x) => x.items.map((it) => it.id))));
-  const outside = first ? outsideJsonOf(first, { listed: listedIds, remote: shared.outsideClaims.claims, dayOf: (id) => lastCommitDay(start, id) }) : [];
+  const outsideOf = () => {
+    const remote = shared.outsideClaims.claims;
+    const away = awayIds({ claims: remote, machine: thisMachine(), ids: shared.list.map((u) => u.id), held: occupiedIds(runIndexOf(start)) });
+    return outsideJsonOf(first, { listed: listedIds, remote, dayOf: (id) => lastCommitDay(start, id), away });
+  };
+  const outside = first ? outsideOf() : [];
   return { code: 0, stdout: json({ version: 1, roadmaps: boards, invalid: files, outside }), stderr: '' };
 }
 
@@ -2945,7 +2964,7 @@ function statusCmd(args, ctx) {
   const listed = machinesOf(opts, normalizeLang(opts.value['--lang']));
   if (listed.reply) return listed.reply;
   const { lang, limit, load } = settingsOf(ctx, opts);
-  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'board', readFlying: true, machines: listed.machines, ssh: ctx.ssh });
+  const facts = collectRoadmap(ctx.cwd, { env: ctx.env, lang, load, limit, openspec: ctx.openspec, gh: ctx.gh, wheres: 'board', readFlying: true, machines: listed.machines, ssh: ctx.ssh, claimsPlace: true });
   // After the board, the spend of each change it lists as open that counted a token (stage-models D-7); with none, the board as it was.
   const start = rootOf(ctx.cwd);
   const open = facts.hasRoadmap === false ? facts.unfinished.map((u) => u.id) : entriesOf(facts).entries.filter((e) => e.state !== 'archived').map((e) => e.id);

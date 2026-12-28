@@ -9,7 +9,7 @@
 // The module is read as a namespace so a missing export fails its own test and not the whole file.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, realpathSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as RL from './roadmap-loop.mjs';
@@ -17,6 +17,7 @@ import * as BR from './board-reads.mjs';
 import { parseRoadmap, FlowUsageError } from './guard.mjs';
 import { openChange, render, changeState, runFactsOf } from './change-loop.mjs';
 import * as CL from './change-loop.mjs';
+import { thisMachine } from './change-loop.mjs';
 import { world, agentAct as bareAgentAct, ownerAct as bareOwnerAct, ROUND, cmd, put, commitAll, git, roundRepo, gitRepo, cleanEnv, cleanEnvLoop, OFFLINE } from './test-fixtures.mjs';
 import { blockedAct, AT, picture, say, openspecFailingFor, itemsOf } from './roadmap-loop-fixtures.mjs';
 import { tmpFolder } from './test-tmp.mjs';
@@ -1732,4 +1733,172 @@ test('readable R-18 a file with leads and the same file without give the same te
   assert.deepEqual(b.classes, a.classes);
   const request = RL.decideRoadmap(world({ lines: ['[ ] a - **Export the table.** Writes a CSV.'], places: 1 })).actions.find((x) => x.change === 'a').request;
   for (const word of 'Export the table. Writes a CSV.'.split(' ')) assert.ok(request.includes(word), word);
+});
+
+// ---------------------------------------------------------------- R-14 to R-17: a change another machine claims (panel-readable-roadmap D-5)
+
+// Invariant: an unfinished change of this clone whose claim on `origin` names another machine, and whose place no run file holds, is in
+// progress on that machine on both boards, although this clone holds a worktree of it; nothing else moves, the text of a change no roadmap
+// lists and of a project with no `openspec/roadmap.md` among them, and `next` and `status --json` answer as before. Layer:
+// roadmap-loop.mjs#collectRoadmap (`claimsPlace`), #boardPlaces and #outsideJsonOf through #main. Suite: roadmap-board.
+const OTHER = 'linux-box';
+// The change `id` opened here, its worktree in this clone and its claim on `origin` naming `machine`.
+const claimedHere = (t, id, machine = OTHER) => openChange(t.main, id, { script: 'devkit', why: 'doubt', request: `Do ${id}\n`, lang: 'en', env: cleanEnvLoop, machine });
+// Another clone pushes to the branch of `id`, so this clone's ref of it is no longer current.
+const pushElsewhere = (t, id) => {
+  const dir = tmpFolder('devkit-roadmap-board-away-');
+  git(dir, 'clone', '-q', t.originDir, join(dir, 'clone'));
+  const other = realpathSync(join(dir, 'clone'));
+  git(other, 'checkout', '-q', id);
+  put(other, { [`openspec/changes/${id}/note.md`]: 'more\n' });
+  commitAll(other, 'more');
+  git(other, 'push', '-q', 'origin', id);
+};
+// GitHub answering for the branch of `id` that `machine` claims it.
+const ghClaiming = (id, machine) => (args, ...rest) => {
+  const m = new RegExp(`contents/openspec/changes/${id}(/\\.openspec\\.yaml)?\\?ref=`).exec(args.join(' '));
+  if (!m) return OFFLINE(args, ...rest);
+  return { status: 0, stdout: JSON.stringify(m[1] ? { content: Buffer.from(`x-devkit-machine: ${machine}\n`).toString('base64') } : [{ name: '.openspec.yaml' }]), stderr: '' };
+};
+const away = (id, machine = OTHER) => ({ id, machine, phases: null, state: null });
+const textOfStatus = (root, lang = 'en') => {
+  const r = cmd(root, ['status', '--lang', lang]);
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  return r.stdout;
+};
+const rowsOfText = (text) => text.split('\n').map((l) => l.trim().replace(/\s+/g, ' '));
+const rowOf = (text, id) => text.split('\n').filter((l) => l.startsWith(`  ${id} `)).map((l) => l.trim().replace(/\s+/g, ' '));
+const removeRoadmap = (t) => {
+  unlinkSync(join(t.main, 'openspec', 'roadmap.md'));
+  commitAll(t.main, 'remove the default roadmap');
+  git(t.main, 'push', '-q', 'origin', 'main');
+};
+// The default roadmap holds `aaa`, the roadmap alpha `bbb`; `loose` is on no roadmap. Each of `ids` is opened here, claimed by `machine`.
+const awayRepo = (ids = ['aaa', 'bbb', 'loose'], machine = OTHER) => {
+  const t = boardRepo('plain', { text: ROUND_ONE('[ ] aaa'), named: { alpha: ROUND_ONE('[ ] bbb') } });
+  for (const id of ids) claimedHere(t, id, machine);
+  return t;
+};
+
+test('readable R-14 status --board shows a claimed line of the default and of a named roadmap, and a change no roadmap lists as one far row, on the machine that claims them', () => {
+  const t = awayRepo();
+  const b = board(t.main);
+  assert.deepEqual(roadmapOf(b, 'default').groups.inProgress, [away('aaa')]);
+  assert.deepEqual(roadmapOf(b, 'alpha').groups.inProgress, [away('bbb')]);
+  assert.deepEqual([groupedIds(roadmapOf(b, 'default')), groupedIds(roadmapOf(b, 'alpha'))], [['aaa'], ['bbb']]);
+  assert.match(dayOfRef(t.main, 'loose'), /^\d{4}-\d{2}-\d{2}$/);
+  assert.deepEqual(b.outside, [{ ...away('loose'), lastCommit: dayOfRef(t.main, 'loose') }]);
+  assert.deepEqual([roadmapOf(b, 'default').left, roadmapOf(b, 'default').openLines.map((l) => l.id)], [1, ['aaa']]);
+});
+
+test('readable R-14 a line whose ref is not current is moved by the machine GitHub gives', () => {
+  const t = awayRepo(['aaa'], thisMachine());
+  pushElsewhere(t, 'aaa');
+  const r = cmd(t.main, ['status', '--board', '--lang', 'en'], { gh: ghClaiming('aaa', OTHER) });
+  assert.equal(r.code, 0, r.stdout + r.stderr);
+  assert.deepEqual(roadmapOf(JSON.parse(r.stdout), 'default').groups.inProgress, [away('aaa')]);
+});
+
+test('readable R-14 a change no roadmap lists whose ref is not current stays a row of this clone', () => {
+  const t = awayRepo(['loose']);
+  pushElsewhere(t, 'loose');
+  const rows = board(t.main).outside;
+  assert.deepEqual(rows.map((x) => [x.id, x.machine, x.lastCommit, x.state !== null]), [['loose', null, null, true]]);
+});
+
+test('readable R-15 the text board of a project with openspec/roadmap.md moves the claimed lines of the default and of a named roadmap, and prints the change no roadmap lists as before', () => {
+  const t = awayRepo();
+  const mine = awayRepo(['aaa', 'bbb', 'loose'], thisMachine());
+  for (const [lang, open, ofRoadmap] of [['en', `open on ${OTHER}`, 'roadmap alpha'], ['pt-BR', `aberta em ${OTHER}`, 'do roadmap alpha']]) {
+    const text = textOfStatus(t.main, lang);
+    assert.deepEqual(rowOf(text, 'aaa'), [`aaa ${open} · ${OTHER}`], text);
+    assert.deepEqual(rowOf(text, 'bbb'), [`bbb ${open} · ${ofRoadmap} · ${OTHER}`], text);
+    const before = textOfStatus(mine.main, lang);
+    const looseBefore = before.split('\n').find((l) => l.startsWith('  loose '));
+    assert.ok(looseBefore, before);
+    assert.equal(text.split('\n').find((l) => l.startsWith('  loose ')), looseBefore, text);
+    assert.match(text, lang === 'en' ? /^Roadmap: 0 open of /m : /^Roadmap: 0 abertas de /m);
+  }
+});
+
+test('readable R-15 a claimed line of a named roadmap alone keeps its roadmap\'s name with the machine that claims it', () => {
+  const t = awayRepo(['bbb']);
+  const text = textOfStatus(t.main);
+  assert.ok(rowsOfText(text).includes(`bbb open on ${OTHER} · roadmap alpha`), text);
+});
+
+test('readable R-15 boardPlaces files an away line of another roadmap under way, with what its machine answered and no JSON group', () => {
+  const f = machinesWorld();
+  const machines = f.machines.map((m) => ({ ...m, changes: [...m.changes, { id: 'zzz', where: 'Code review', icon: null, waitsForPlace: false }] }));
+  const rowFor = (over) => placeOf({ ...f, away: [{ id: 'zzz', machine: 'avell', name: 'alpha' }], ...over }, 'zzz');
+  assert.deepEqual(rowFor({ machines }), { id: 'zzz', block: 'running', group: null, text: 'Code review · roadmap alpha · avell' });
+  assert.equal(rowFor({ machines: machines.map((m) => ({ ...m, answered: false })) }).text, `${render('en', 'machine.no-answer')} · roadmap alpha · avell`);
+});
+
+// [name, what is built, the machine that claims `aaa`, what happens to the clone, the gh of the board]
+const NOT_MOVED = [
+  ['a claim by this machine', thisMachine(), () => {}],
+  ['a claim with no machine', thisMachine(), (t) => {
+    const wt = t.wtPath('aaa');
+    const yaml = join(wt, 'openspec', 'changes', 'aaa', '.openspec.yaml');
+    writeFileSync(yaml, readFileSync(yaml, 'utf8').replace(/^x-devkit-machine:.*\n/m, ''));
+    commitAll(wt, 'drop the machine');
+    git(wt, 'push', '-q', 'origin', 'aaa');
+  }],
+  ['gh failing on a ref that is not current', OTHER, (t) => pushElsewhere(t, 'aaa')],
+  ['a claim by another machine and a place held in this roadmap\'s run file, both at once', OTHER, (t) => writeRunFile(t.main, 'default', 1, { occupied: { aaa: { at: AT } } })],
+  ['a claim by another machine and a place held in another roadmap\'s run file, both at once', OTHER, (t) => writeRunFile(t.main, 'alpha', 1, { occupied: { aaa: { at: AT } } })],
+];
+for (const [name, machine, arrange] of NOT_MOVED) {
+  test(`readable R-16 not moved: ${name}`, () => {
+    const t = awayRepo(['aaa'], machine);
+    arrange(t);
+    const rows = roadmapOf(board(t.main), 'default').groups.inProgress;
+    assert.deepEqual(rows.map((r) => [r.id, r.machine]), [['aaa', null]]);
+    const text = textOfStatus(t.main);
+    assert.equal(rowOf(text, 'aaa').length, 1, text);
+    assert.doesNotMatch(rowOf(text, 'aaa')[0], /open on/, text);
+  });
+}
+
+test('readable R-16 a claim by another machine with a broken run file is moved', () => {
+  const t = awayRepo(['aaa']);
+  const file = writeRunFile(t.main, 'default', 1, { occupied: { aaa: { at: AT } } });
+  writeFileSync(file, '{ "occupied": { "aaa": ');
+  assert.deepEqual(roadmapOf(board(t.main), 'default').groups.inProgress, [away('aaa')]);
+});
+
+test('readable R-16 a project with no roadmap prints on both boards what it prints for a claim by this machine', () => {
+  const [t, mine] = [OTHER, thisMachine()].map((machine) => {
+    const repo = boardRepo('plain', { text: ROUND_ONE('[ ] aaa') });
+    claimedHere(repo, 'aaa', machine);
+    removeRoadmap(repo);
+    return repo;
+  });
+  assert.equal(textOfStatus(t.main), textOfStatus(mine.main));
+  assert.deepEqual(board(t.main), { version: 1, roadmaps: [], invalid: [], outside: [] });
+});
+
+test('readable R-16 a project with only a named roadmap keeps the text\'s "no roadmap" reply byte for byte while the JSON board moves the line', () => {
+  const [t, mine] = [OTHER, thisMachine()].map((machine) => {
+    const repo = awayRepo(['bbb'], machine);
+    removeRoadmap(repo);
+    return repo;
+  });
+  assert.equal(textOfStatus(t.main), textOfStatus(mine.main));
+  assert.match(textOfStatus(t.main), /^ {2}bbb /m);
+  assert.doesNotMatch(textOfStatus(t.main), /open on/);
+  assert.deepEqual(roadmapOf(board(t.main), 'alpha').groups.inProgress, [away('bbb')]);
+});
+
+test('readable R-17 status --json and next answer for a claimed clone what they answered before the boards moved the line', () => {
+  const t = awayRepo(['aaa']);
+  const json = cmd(t.main, ['status', '--json', '--lang', 'en']);
+  assert.equal(json.code, 0, json.stdout + json.stderr);
+  assert.deepEqual(JSON.parse(json.stdout).changes, [{ id: 'aaa', where: 'waiting for you at the requirements (grill)', icon: '❓', waitsForPlace: false, state: null }]);
+  const next = cmd(t.main, ['next', '--lang', 'en', '--load-limit', '80']);
+  assert.equal(next.code, 0, next.stdout + next.stderr);
+  const lines = next.stdout.split('\n');
+  const decision = JSON.parse(lines.slice(lines.indexOf('{')).join('\n'));
+  assert.deepEqual([lines[0], decision.open, decision.actions, decision.ask?.change, decision.ask?.kind, decision.end?.why], ['devkit-roadmap: 1', ['aaa'], [], 'aaa', 'grill', 'stuck']);
 });

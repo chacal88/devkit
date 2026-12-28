@@ -1,5 +1,6 @@
-// What the status board reads beside the placing (panel-readable-roadmap D-2 to D-4): the short title of a line and the name of a
-// roadmap, from the roadmap file's leads and from the data file of a language, and the day of a branch's last commit. Nothing here
+// What the status board reads beside the placing (panel-readable-roadmap D-2 to D-5): the short title of a line and the name of a
+// roadmap, from the roadmap file's leads and from the data file of a language, the day of a branch's last commit and which changes of
+// this clone another machine claims. Nothing here
 // decides anything about a run; every read that fails answers as if there were nothing to read.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -76,6 +77,20 @@ export function lineNames(names, name, item) {
     description: textOf(own(data, 'description'), TEXT_LIMIT),
     text: [lead ? lead.rest : item.text, item.notes].filter(Boolean).join('\n'),
   };
+}
+
+// ---------------------------------------------------------------- the changes of this clone that another machine claims (D-5)
+
+// The ids the run files hold a place for; `runs` as `runIndexOf` lists them.
+export const occupiedIds = (runs) => new Set(runs.flatMap(({ run }) => Object.keys(run.occupied)));
+
+// Those of `ids` (unfinished changes of this clone) that are away: the claim read on `origin` names a machine other than `machine`, and
+// `held` does not have the id.
+export function awayIds({ claims, machine, ids, held }) {
+  return new Set(ids.filter((id) => {
+    const claimed = claims.get(id)?.machine;
+    return Boolean(claimed) && claimed !== machine && !held.has(id);
+  }));
 }
 
 // ---------------------------------------------------------------- the day of a branch's last commit (D-4)

@@ -1,0 +1,15 @@
+Mutation 1: left counted from the archived count (total less ARCHIVED_CLASSES) instead of the unticked lines (boardJsonOf). Fail lines:
+✖ readable R-2 a ticked line with no archive is not left and has no open row; it is a ticked outside line (3.144038ms)
+✖ readable R-3 an archived, unticked line is left and open, in groups.archived and in outsideLines (1.522363ms)
+suite: 1 files, 181 tests, 177 pass, 4 fail, 272.5s, concurrency 2
+
+Mutation 2: the away rule without its run-file part (awayIds). Fail lines:
+✖ B-5 away: a claim by another machine and a place held in a run file, both at once: the held place wins (2.040069ms)
+✖ B-5 away: the same, the place held in another roadmap's run file (1.740876ms)
+✖ readable R-16 not moved: a claim by another machine and a place held in another roadmap's run file, both at once (1010.817223ms)
+✖ readable R-16 not moved: a claim by another machine and a place held in this roadmap's run file, both at once (872.808793ms)
+suite: 2 files, 242 tests, 238 pass, 4 fail, 269.1s, concurrency 2
+
+Mutation 3: claimsPlace true by default (collectRoadmap). Fail lines:
+✖ readable R-17 status --json and next answer for a claimed clone what they answered before the boards moved the line (4340.302792ms)
+suite: 1 files, 181 tests, 180 pass, 1 fail, 279.8s, concurrency 2

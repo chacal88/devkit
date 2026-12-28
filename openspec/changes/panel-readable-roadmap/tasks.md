@@ -77,14 +77,14 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
 
 ## 2. A line another machine claims (phase 2)
 
-- [ ] 2.1 Test B-5 in `plugins/openspec/hooks/board-reads.test.mjs`, one row per case of D-5's table, and tests
+- [x] 2.1 Test B-5 in `plugins/openspec/hooks/board-reads.test.mjs`, one row per case of D-5's table, and tests
   R-14 to R-17 (AC-8) in `plugins/openspec/hooks/roadmap-board.test.mjs`, on a clone that holds a worktree of a
   change whose claim on `origin` names another machine, with the run files each case needs. B-5 and R-16 have a
   case where another machine's claim and a held place are true at once, and it stays here. Check: B-5, R-14 and
   R-15 fail before 2.2 for the roadmap lines and the JSON `outside` row; the rest of R-15, R-16 and R-17 pin
   what must not move, the text row of a change no roadmap lists and the text of a project with only a named
   roadmap among them.
-- [ ] 2.2 The rule in `plugins/openspec/hooks/board-reads.mjs`; the option `claimsPlace` of
+- [x] 2.2 The rule in `plugins/openspec/hooks/board-reads.mjs`; the option `claimsPlace` of
   `plugins/openspec/hooks/roadmap-loop.mjs#collectRoadmap`, off by default; the row of an away line of another
   roadmap in `#boardPlaces`; the row of an away change no roadmap lists in `#outsideJsonOf`, from the outside
   claims `#statusBoard` already has; `#statusBoard` and `#statusCmd` pass the option. No `gh`, `git ls-remote` or
@@ -93,10 +93,10 @@ Test ids (B-, R-, M-, S-, P-) are those of [design.md](design.md), "The tests of
   passes with neither file edited, and
   `git diff origin/main -- plugins/openspec/hooks/roadmap-loop.mjs` shows hunks only in the functions listed
   there and the module's imports.
-- [ ] 2.3 The mutations of the design on this side: `left` counted from the class, the away rule without its
+- [x] 2.3 The mutations of the design on this side: `left` counted from the class, the away rule without its
   run-file part, `claimsPlace` on by default. Make each, see its named test fail, revert it. Check: the
   test's fail line of each is in `proof/mutations.txt`, and `git diff` holds no mutation.
-- [ ] 2.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`; AC-8 on the
+- [x] 2.4 Gate: `node scripts/test-suite.mjs --own-files --direct && python3 scripts/check.py`; AC-8 on the
   boards.
 
 ## 3. The roadmap screen (phase 3)
