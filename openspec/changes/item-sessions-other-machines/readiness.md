@@ -1,85 +1,71 @@
-<!-- devkit-stage readiness result=passed attempt=9 commit=fe85007ce43b464ab7178d3b3ec5d815732c873e -->
-# Readiness review: item-sessions-other-machines (round 9, recheck of F1 to F3)
+<!-- devkit-stage readiness result=passed attempt=12 commit=2e8581419c0633451c7f736aaf328463dd786807 -->
+# Readiness review: item-sessions-other-machines (round 12, recheck of M4)
 
-Scope: the uncommitted edits of `proposal.md`, `design.md` and `tasks.md` on top of `fe85007c`. The header commit is HEAD, which does not yet hold these edits. No test suite was run.
+Scope: the uncommitted edits of `design.md`, `tasks.md` and the two deltas on top of `2e858141`, with D-16 and T-65 changed since round 11. The header commit is HEAD, which does not yet hold these edits. `openspec validate --type change --strict` and `python3 scripts/check.py` pass. No test suite and no phase gate command was run (the caller asked for no suite). The one `rules.readiness` entry of the config is applied.
 
 ## 1. Decision
 - Status: APPROVED
 - Confidence: high
-- Ready to implement: yes, after the owner's new plan approval, which also has to accept ADR [item-sessions-other-machines-remote-proof]
+- Ready to implement: yes, after the owner's new plan approval, which also has to decide decisions 1 to 4 and 6 of ADR [item-sessions-other-machines-remote-controls]
 
 ## 2. Scope validation
-Classification: correct. The edits correct record statuses and wording and add one fake-host test (T-48). No product behaviour and no spec delta changes.
+Classification: correct. The edits close rounds 10 and 11 and add no behaviour beyond the findings of code review round 1.
 
 ## 3. Proposal review
-F1 closed. The first record is described as accepted, matching `docs/adr/item-sessions-other-machines.md:3-4`, and only the second as `proposed`. Checked:
-- The record says the plan approval answers its two open questions (its "Open questions for the owner"), and its decisions 3 and 10 still read "proposed" (`:113`, `:152`).
-- The one edit after the acceptance (`c2396b3e`) changes only the header's "Number" bullet, so "its body was not edited" holds.
-- The plan of 2026-12-21 (`a8240bfa`) carried questions 3 and 4 with the same recommendations.
-
-## 4. Design review
-- F2 closed. `design.md` quotes decision 2 of the second record as naming five calls, H-1 to H-5, E-3 is gone with no reference left to it, and the follow-up bullet of `tasks.md` quotes decision 2 alone.
-- F3 closed. T-48 sets a run record and a `placed` record naming different listed hosts, each way round, and its pass condition names the record's host. With rules 2 and 3 of `itemPlaceOf` swapped (`plugins/openspec/hooks/roadmap-loop.mjs`), each of its assertions would fail. It needs its own `machines` list with both hosts, which the test helper `placeOf` accepts as an override (`roadmap-loop-remote-items.test.mjs:58`).
-- The counts agree: 44 tests today plus T-42 to T-48 gives 51, in `design.md` and tasks 2.1 and 3.1. No file is added, so the gate counts (52, 91) stand.
-
-## 5. Specs review
-No finding. `openspec validate --type change --strict` passes, and `python3 scripts/check.py` passes.
-
-## 6. Tasks review
-No finding. Task 3.1 names the seven tests and has a runnable check.
-
-## 7. Omission detection
 No finding.
 
-Ordering rules and their combined case. The change has no real run (the second record, decisions 1 and 5). Each fake-host case below stands in for the real-run case only if the owner accepts that record with the plan approval.
+## 4. Design review
+M4 closed. D-16 now says that any live claim or pending order the machine's file holds for an unordered id is its own share, free for it, and that the verb needs no marker. The argument list is unchanged, the verb can compute the rule from what it receives, and it agrees with D-14 for a restarted item (no order in this clone, the old session's claim there replaced by the order's write).
 
-| Rule (design.md) | Case holding both outcomes |
-|---|---|
-| D-1 rule 1 over the records | R-J: T-1, T-45 |
-| D-1 rule 2 over rule 3 | T-48 (to be written, task 3.1) |
-| D-1 rules 2 and 3 over rule 4 | T-2 |
-| r1 over start anyway | R-K: T-27, T-32 |
-| start anyway over the machine's load (r2) | R-K: T-25, T-32 |
+The findings of `review.md` each have a resolution that closes it (checked against the code in round 10; the two side effects found there, the resend and T-22, were closed in round 11).
+
+## 5. Specs review
+`openspec validate --strict` passes. No finding.
+
+## 6. Tasks review
+No finding. T-65 carries the new cases (the place held by the restarted item's own old claim or old pending order, and by another item's claim); task 7.9 already runs it under D-16. The test count stays 73.
+
+## 7. Omission detection
+No finding. Every ordering rule of the revision has a case that holds both outcomes, a fake-host case standing in for a real run: T-56, T-53, T-54, T-32, T-62, T-63, T-52 and T-61. The stand-in rests on ADR [item-sessions-other-machines-remote-proof] and, for the two new writes, on decision 6 of the third record, which the approval decides.
 
 ## 8. Execution risks (top 5 failures)
-1. Cause: the host refuses `target: "ssh"` or a different folder field (H-1). Impact: no remote session. Prevention: a named refusal; the follow-up line.
-2. Cause: a message to an SSH session is never delivered (H-2). Impact: the item waits silently. Prevention: the order is already in the remote file; the follow-up line.
-3. Cause: `list_sessions` omits SSH sessions (H-3). Impact: a second session for the item. Prevention: accepted by the second record; the follow-up line.
-4. Cause: `ssh` prompts or `node` is missing on the machine (H-5). Impact: the machine reads as silent. Prevention: a named reason; the run goes on.
-5. Cause: a remote item reaches its first owner gate (E-1). Impact: it waits where the run's session does not see it. Prevention: the owner answers question 3 at the approval.
+1. Cause: a stop or start anyway write is not proved on a real machine. Impact: a drive goes on. Prevention: the unsent line; the follow-up line of task 7.15.
+2. Cause: a listed machine stays silent. Impact: the run stays stopping. Prevention: accepted by the third record; the line names what to type there.
+3. Cause: a marked order whose machine stays silent. Impact: no message until a later turn. Prevention: the mark is kept and the line said (D-15, T-61).
+4. Cause: the host calls H-1 to H-5 differ from the fake. Impact: a remote item waits. Prevention: the follow-up line.
+5. Cause: a remote item reaches its first owner gate or train. Impact: it waits out of the run's session's sight. Prevention: accepted by the owner (question 3); the line `remote-item-gates-relay`.
 
 ## 9. Mandatory fixes before implementation
 None.
 
 ## 10. Optional improvements (within scope)
-- [ ] Low. The Context of the second record and `decisions.md:5` still call the real runs "task group 3", which is now the fake-host tests. "The first plan's task group 3" is accurate.
-- [ ] Low. The preamble of design.md's "Escalations" says E-1 and E-2 are not the owner's "two questions of this plan", while `proposal.md` now lists them as questions 3 and 4.
-- [ ] Low. `openspec/config.yaml` asks a proposal under two pages; the open-questions section made this one longer.
+No findings.
 
 ## 11. Explicitly out of scope
-- [ ] Questions 3 and 4 (E-1, E-2) remain the owner's.
-- [ ] `approval.md` records the earlier plan; this revision needs a new approval.
+- [ ] The relay of a remote item's gates and train (`remote-item-gates-relay`) and placement at `run` (`remote-item-placement-at-run`).
+- [ ] Decisions 1 to 4 and 6 of the third record are the owner's, at the approval of the revised plan.
+- [ ] The real run R-A to R-N (`item-sessions-other-machines-live-proof`).
 
 ## 12. Mandatory review questions
 1. Problem defined: yes.
-2. Result measurable: yes, AC-1 to AC-10.
+2. Result measurable: yes, AC-1 to AC-12.
 3. Error behaviors defined: yes.
 4. Edge cases covered: yes.
 5. Dependencies clear: yes.
 6. Contracts defined: yes.
-7. Two readings possible: none that changes a task.
+7. Two readings possible: none found that changes a task.
 8. Implicit decisions: none found.
 9. Tasks deliver the outcome: yes.
-10. Discovered too late: H-1 to H-5, tracked by task 4.4.
+10. Discovered too late: H-1 to H-5 and the two new writes on a real machine, tracked by the follow-up line.
 
 ## 13. Final conclusion
 - Can we start? Yes, once the owner approves this revision.
 - What must be fixed? Nothing mandatory.
-- Main risk if ignored? H-1 to H-5 ship unproven until the follow-up line runs.
+- Main risk if ignored? The host and system calls ship unproven until the follow-up line runs.
 
 ## History
-- Rounds 1 and 2 (NEEDS-REVISION): M1 to M7, N1, N2; closed by round 3.
-- Rounds 3 and 4 (APPROVED).
-- Rounds 5 and 6 (NEEDS-REVISION): F-1, F-1b; round 7 APPROVED.
-- Round 8 (NEEDS-REVISION): F1 (record status), F2 (unproven calls), F3 (D-1 rules 2 and 3 untested together).
-- Round 9: this one.
+- Rounds 1 to 7: NEEDS-REVISION and APPROVED, closed by round 7.
+- Round 8 (NEEDS-REVISION): F1 to F3. Round 9 (APPROVED).
+- Round 10 (NEEDS-REVISION): M1 to M3, the first round after code review round 1.
+- Round 11 (NEEDS-REVISION): M4.
+- Round 12: this one.

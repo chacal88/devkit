@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=7 commit=8c1bb3653200e741b41f81ac2231a6b12276e67a -->
+<!-- devkit-stage design result=passed attempt=8 commit=2e8581419c0633451c7f736aaf328463dd786807 -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -395,8 +395,8 @@ what a run typed again by its owner takes over, holds, orders and `queue` includ
 `#itemOrderCmd` and `#itemAnywayCmd` write over `afterEnd`, and `#itemFactsCmd` reads it, so a leftover
 order of the ended run is not counted in `taken`. After an order the file is a run under way
 (`isConducted`, `guard.mjs#conductedOf`) with the order's `places`, and `session` null, so a second order
-is not refused as `run-typed-there` (R-4's check runs first, on the file as read). A claim of the ordered
-id under another marker still goes (D-7).
+is not refused as `run-typed-there` (R-4's check runs first, on the file as read). Over an ended file `#itemOrderCmd` always
+drops the ordered id's claim: the items are gone, so no marker there can say the claim is this session's.
 
 ### D-14 The item's own share there, and no wake beside an order
 
@@ -404,9 +404,9 @@ id under another marker still goes (D-7).
   claim or a pending order). `#remoteFactsOf` keeps them and `marker`.
 - **A far fact speaks for the item only under its marker.** When the marker there is not the item's,
   `claimedAt` and `wake` read as null: they are the old session's.
-- **The own share.** The item's share of `taken` is free for its own order when it is counted there and
-  either the marker there is another one (the order's write drops that claim, D-7) or it is the pending
-  order of D-10 r3. It is taken off once, and before `free` is cut at zero: with one place, held by
+- **The own share.** The item's share of `taken` is free for its own order in two cases: the marker there
+  is another one and the id is `counted` there (the order's write drops that claim, D-7), or it is the
+  pending order of D-10 r3, as today. It is taken off once, and before `free` is cut at zero: with one place, held by
   another item beside the old claim, the item is not ordered.
 - **An item ordered in a call gets no wake in that call**, whether its order is new, given again or
   written again (D-15): the order's message is that turn's.
@@ -440,26 +440,45 @@ so an order not taken up is not claimed and a drive ends at its next step.
 
 **The flag is cleared by the next order.** `item-order` always writes `stopping: false`. A run typed again
 after a stop keeps the orders of the sessions it keeps, so no new order would be written and the old flag
-would hold those items for ever. So `run`, when the file it goes on from was stopping or ended, marks each
-kept remote order `resend: true` (`run-file.mjs#readSessions` keeps that key only when it is `true`). The
-next `conduct` that reaches its orders writes each marked order again with its recorded marker and
-session, before the new orders and with no load or place rule, since the item was ordered already. On
-success it removes the mark, sets the order's `at` to now and prints one `order` action, or none when the
-item's claim is live there. On a failure it keeps order and mark and says `roadmap-order-unwritten`. A
-marked id is left out of `orderReady` in that call. The mark, not that machine's `stopping`, decides, so a
+would hold those items for ever. So `run`, when the file it goes on from was stopping or ended, marks
+`resend: true` on the order of each remote item whose session it keeps (`run-file.mjs#readSessions` keeps
+that key only when it is `true`). An item whose session it marks `lost` (D-17) gets no mark and loses one it
+had: lost wins over the resend. The next `conduct` that reaches its orders sends a marked order only while
+the item has a live recorded session (`sessionOfItem` not null), is not over and its host is in the setting
+and answered. It writes that order again with its recorded marker and session, before the new orders and
+with no load or place rule, since the item was ordered already. On success it removes the mark, sets the
+order's `at` to now and prints one `order` action, or none when the item's claim is live there. On a failure
+it keeps order and mark and says `roadmap-order-unwritten`. A marked id is left out of `orderReady` in that
+call.
+
+Otherwise the mark does nothing, no message is printed for it, and it stays on the order:
+
+| The marked item | What becomes of the mark |
+|---|---|
+| its session was lost after the mark | goes with the order when the next typed run starts the item again (D-1) |
+| archived or skipped | stays unused, and goes with the order when the item leaves the queue |
+| its host left the setting | goes with the item at the next typed run, or is sent once the host is back |
+| its machine did not answer | sent on a later turn |
+
+The mark, not that machine's `stopping`, decides, so a
 stop the owner typed there during a run is not undone by an idle turn; the next order written there does
 clear it, as the record's decision 3 says.
 
 ### D-16 Start anyway reaches the listed machines
 
-New probe verb `item-anyway <folder> <wanted> <roadmap> <limit> <ordered> <unordered>`, each list comma
+New probe verb `item-anyway <folder> <wanted> <roadmap> <limit> <places> <ordered> <unordered>`, each list comma
 separated and `-` when empty, run there by `roadmap-loop.mjs#itemAnywayCmd`. It refuses
 `run-typed-there` as the others. Under that file's lock, over `afterEnd`, it sets `anyway` to the named
 ids that load holds at that moment and answers `{ version: 1, anyway: [...] }`:
 
 - an ordered id: it has a `load` hold or a `queued` entry of `load` there, the rule
   `#recordStartAnyway` applies here;
-- an unordered id: that machine's load is at or above the limit.
+- an unordered id: that machine's load is at or above the limit, and a place is left for it: `<places>`
+  less `taken` there less the ordered ids just named, the unordered ids taken in the order given (the
+  queue's). Any live claim or pending order that file holds for an unordered id is its own share and
+  counts as free for it: the run has given its current session no order, so what is there is an old
+  session's, which the order's write replaces (D-7, D-14). The verb needs no marker for this. One with no place left is held for a place, as
+  `#placeDecision` says of a local one, and is not named.
 
 `#recordStartAnyway` names, per listed host, the run's remote items with a live session that are not over:
 those with an order here as ordered, those with none and no unarchived `after:` as unordered. It sets this
@@ -469,6 +488,11 @@ unordered one is ordered by r2, and `conduct` takes its id out of this clone's `
 written there, so the permission starts nothing later. A machine that fails gives
 `roadmap-anyway-unsent`, printed by `next` as a plain `▸ ` line before its JSON; its items are in no
 `anyway`. The other refusals of D-7 (`invalid-argument`) hold for both verbs.
+
+The permission lifts the load hold only. A stop wins over it: a stopping run orders and wakes nothing, and
+start anyway said while the run is stopping asks no listed machine. A train ready to depart wins too:
+`conduct` claims it and returns before any order, and the id stays in this clone's `anyway` until its order
+is written.
 
 An unordered local item is still not reached (`docs/openspec-flow.md`, "The load."). A remote one is,
 because the record's decision 4 names the items "their machine's load holds at that moment", and an item
@@ -604,10 +628,10 @@ so.
 
 | # | Test (`remote-items ...`) | Condition and its negative | AC |
 |---|---|---|---|
-| T-49 | `AC-3 item-order: an ended run's file becomes a run under way with the order's places and nothing of the old run` | `isConducted` and `conductedOf` true, `places` the argument, no old hold on the id, no old item, order, `stopping` or `anyway`; the train's record and another id's live claim kept; a second order is not refused | AC-3 |
+| T-49 | `AC-3 item-order: an ended run's file becomes a run under way with the order's places and nothing of the old run` | `isConducted` and `conductedOf` true, `places` the argument, no old hold on the id, no old item, order, `stopping` or `anyway`; the train's record and another id's live claim kept, the ordered id's own live claim dropped; a second order is not refused | AC-3 |
 | T-50 | `AC-7 item-facts: an ended file reads as fresh, and live and counted say what the id holds` | a leftover pending order: `taken` 0; a live claim, a pending order, a stale claim and no record, each asserted | AC-7 |
 | T-51 | `AC-3 item-order: a repeat leaves one queue entry and a live claim, and clears stopping` | same marker and session | AC-3 |
-| T-52 | `AC-1 board: a remote item with no folder here, claimed or only placed, names its machine while the run stops, keeps queue.after while it waits, and keeps its block and group` | stopping, waiting, a claimed row with the machine's stage, a folder brought here, a local item's rows; each asserted, both languages | AC-1 |
+| T-52 | `AC-1 board: a remote item with no folder here, claimed or only placed, names its machine while the run stops, keeps queue.after while it waits, and keeps its block and group` | stopping; an item that waits for its `after:` while the run stops reads `queue.after` (the wait wins); a lost record in a stopping run reads `running.item-no-session-on` (lost wins); a claimed row with the machine's stage, a folder brought here, a local item's rows; each asserted, both languages | AC-1 |
 | T-53 | `AC-8 conduct: with one place there, a restarted item is ordered over its old live claim, and not when another item holds the place` | places 1 with the old claim: ordered; places 1 with another's claim, alone and beside the old one: not ordered | AC-8 |
 | T-54 | `AC-3 conduct: a restarted item gets its order and no wake, its old claim stale or released` | `actions` in full, both states of the claim | AC-3 |
 | T-55 | `AC-3 run and conduct: a named roadmap and a load limit of 70 reach the machine` | the argv of `item-facts` and `item-order` in full; the order in that clone's file of `alpha`, none in the default one; a load of 75 there holds at 70 and orders at 80 | AC-3, AC-7 |
@@ -616,21 +640,22 @@ so.
 | T-58 | `AC-11 stop: a silent machine, a run typed there, another pack and a machine off the setting are each named, and conduct sends the flag again` | four variants, each with its line, the run stopping, that file unchanged; the silent one answers on the next `conduct`, which ends the run | AC-11 |
 | T-59 | `AC-11 stop: a machine with only archived or unordered items is not asked, and a run with no remote item stops as before` | the ssh spy empty, each asserted | AC-11, AC-9 |
 | T-60 | `AC-11 item-stop: each row of D-15's table, and an invalid id or roadmap refused` | bytes unchanged where it writes nothing | AC-11 |
-| T-61 | `AC-11 conduct: typed again after a stop, a kept item's order is written again, the flag goes and its session gets one message` | that file stopping, then ended; a live claim there: written, no message; silent: mark kept, then sent; no mark: nothing written | AC-11 |
+| T-61 | `AC-11 conduct: typed again after a stop, a kept item's order is written again, the flag goes and its session gets one message` | that file stopping, then ended; a live claim there: written, no message; silent: mark kept, then sent; no mark: nothing written; stopped, then typed again with the session closed and `far` silent: marked lost, no mark, and with `far` back the next `conduct` writes and sends nothing (lost wins); a marked item then lost, archived or off the setting: nothing written or sent, each asserted | AC-11 |
 | T-62 | `AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not` | that file's `anyway`; the next `conduct` wakes the first only; `item-turn` there claims | AC-12 |
-| T-63 | `AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named` | that file's `anyway`; the id leaves this clone's `anyway` with the order; a later item stays held | AC-12 |
+| T-63 | `AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named` | that file's `anyway`; the id leaves this clone's `anyway` with the order; a later item stays held; two unordered items and one place there: only the first in the queue is named; the owner's stop after the permission, and start anyway on a stopping run: no order, no wake, and no machine asked for the second (the stop wins); a train ready: the train action, no order, and the order on a later call (the train wins) | AC-12 |
 | T-64 | `AC-12 start anyway: a silent machine, a run typed there and a machine off the setting are named, and nothing is kept` | three variants; no `anyway` here or there; the next `conduct` starts nothing | AC-12 |
-| T-65 | `AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too` | ordered and unordered lists, `-`, load below the limit gives none, invalid arguments refused | AC-12 |
+| T-65 | `AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too` | ordered and unordered lists, `-`, load below the limit gives none, no place left gives none, an ordered id taking the place first, one place there held by a restarted unordered item's own old live claim, or by its old pending order: the item is named, and with the place held by another item's claim it is not, invalid arguments refused | AC-12 |
 | T-66 | `AC-2 conduct: a machine off the setting is not asked and is named once, and a changed entry is used` | no setting, another host, a new folder and places; a malformed setting writes nothing | AC-2, AC-9 |
 | T-67 | `AC-8 run: a closed session whose machine cannot take a new one is marked lost, and conduct sends it nothing` | order and `remote` kept; the board says none; a kept live session is not marked | AC-8 |
 | T-68 | `AC-1 run and conduct: two listed machines are each asked once, each order is in its own file, and a silent one holds only its items` | hosts `far` and `near` | AC-1, AC-4 |
 | T-69 | `AC-4 conduct: an order answer that does not confirm the item is an unwritten order` | exit 0 with no `ordered` | AC-4 |
 | T-70 | `AC-4 probe: an installed loop that crashes is a failure of that verb, read as a silent machine` | `<verb> failed in <folder>`, no `code`; for each of the four verbs | AC-4 |
 
-T-55, T-68, T-69 and T-70 cover behaviour the reviewers found untested, not wrong; read against the code,
+T-59 pins behaviour that stays. T-55, T-68, T-69 and T-70 cover behaviour the reviewers found untested, not wrong; read against the code,
 not run, they should pass before the code of phase 5 except where they name a new verb (T-70).
 
-Tests of the change edited in phase 5: T-21's ended case also asserts `isConducted` and `places`; T-35 and
+Tests of the change edited in phase 5: T-21's ended case also asserts `isConducted` and `places`; T-22's
+whole-object assertion on `items.e` gains `live: false` and `counted: true` (D-14); T-35 and
 T-46 lose `addOpen` for the remote item, which is then only placed in T-35 and claimed in T-46, and read
 the row wherever its block is; T-36's `NEW_KEYS` gains four rows; the helper `conductOn` passes
 `--machines`; `localSsh` gains an optional `installPath` (T-70).

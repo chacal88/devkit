@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=5 commit=8c1bb3653200e741b41f81ac2231a6b12276e67a -->
+<!-- devkit-stage specs result=passed attempt=6 commit=2e8581419c0633451c7f736aaf328463dd786807 -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -585,6 +585,10 @@ run writes on that machine SHALL clear the flag.
 - **WHEN** `e` was ordered on `far`, the run was stopped, and the owner types the run again with `e`'s session open
 - **THEN** the run session's next call writes `e`'s order on `far`, which clears the flag, and sends `e`'s session one message
 
+#### Scenario: Typed again after a stop with the session closed
+- **WHEN** `e` was ordered on `far`, the run was stopped, and the owner types the run again with `e`'s session closed and `far` silent
+- **THEN** `e`'s session is marked lost, and no later call writes `e`'s old order on `far` or sends that session a message, even once `far` answers
+
 ### Requirement: Start anyway reaches the items a listed machine's load holds
 On the owner's own message to start anyway, the permission SHALL be written, through the probe, into the
 run file of each listed machine for the items of this run its load holds at that moment, ordered or
@@ -601,8 +605,12 @@ kept to be sent later.
 - **THEN** `far`'s run file permits `e`, the run session's next call orders `e` when a place there is free, and the permission is gone here once the order is written
 
 #### Scenario: An item held for something else
-- **WHEN** `e` holds for a place on `far`, or waits for its `after:`, and the owner says to start anyway
+- **WHEN** `e` holds for a place on `far`, or is not ordered and no place is left for it there, or waits for its `after:`, and the owner says to start anyway
 - **THEN** no permission is written for `e`
+
+#### Scenario: Start anyway against a stop or a train
+- **WHEN** `far`'s load holds `e`, the owner said to start anyway, and the run is stopping or a train is ready to depart
+- **THEN** the run session's call gives `e` no order and no wake-up; the stop or the train goes first
 
 #### Scenario: A machine that does not take the permission
 - **WHEN** `far` does not answer, or refuses because a run is typed there
@@ -610,8 +618,7 @@ kept to be sent later.
 
 ### Requirement: An ended run on a listed machine leaves nothing on the next order
 Writing an order into a run file whose run has ended SHALL first make that file the file of a clone with
-no run, keeping only the train's record, what the clone's other changes left and any live claim of
-another item, so that the ordered item is driven there as part of a run under way with the places the
+no run, keeping only the train's record, what the clone's other changes left and any live claim of another item, so that the ordered item is driven there as part of a run under way with the places the
 order names.
 
 #### Scenario: An order over an ended run
