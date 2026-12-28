@@ -81,8 +81,8 @@ T-48, the order of D-1's rules 2 and 3, which no case held with both records (re
 
 - [x] 3.1 Add to `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` T-42 to T-48 of design.md (`remote-items AC-8 run: a refused and a lost remote record typed again ...`, `remote-items AC-8 run: typed again with --live naming a kept remote session while its machine is silent ...`, `remote-items AC-2 run: an unlisted item typed twice ...`, `remote-items AC-1 run: with the host listed, a placed record naming it and a folder here ...`, `remote-items AC-6 board: a remote item whose session is lost ...`, `remote-items AC-3 conduct: an order write refused because a run is typed there ...`, `remote-items AC-1 place: the run's own record wins over a placed record naming another host`, whose assertions fail when rules 2 and 3 of `roadmap-loop.mjs#itemPlaceOf` are swapped), each with its invariant, layer and suite in its comment, and the count of the file's first comment made 51; no other file, so `scripts/test-map.json` is not edited; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 51 (AC-1, AC-2, AC-3, AC-6, AC-8).
 - [x] 3.2 Conductor: run the filtered command of the preamble and the whole file `plugins/openspec/hooks/roadmap-loop-sessions.test.mjs`; check: both pass, extracted lines in `proof/green-3.txt`; a test of task 3.1 that fails is a defect of the code, and the phase stops for a planner revision with one readiness round (design.md, R-10) (AC-1, AC-2, AC-3, AC-6, AC-8).
-- [ ] 3.3 Conductor: phase 3 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, the `selected` lines and the `suite:` line in `proof/gate-3.txt` (52 files by the map, design.md "The test map").
-- [ ] 3.4 Conductor: phase 3 gate, `python3 scripts/check.py`; check: exit 0.
+- [x] 3.3 Conductor: phase 3 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, the `selected` lines and the `suite:` line in `proof/gate-3.txt` (52 files by the map, design.md "The test map").
+- [x] 3.4 Conductor: phase 3 gate, `python3 scripts/check.py`; check: exit 0.
 
 ## 4. Phase 4: documentation
 
