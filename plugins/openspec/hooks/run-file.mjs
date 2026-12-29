@@ -570,7 +570,9 @@ export function wakeDue(run, facts, now = Date.now()) {
     if (!order || session === null || far === null || facts.archived.has(id) || liveClaim(run.claims[id], at)) continue; // w1: the machine did not answer
     const hold = run.holds[id];
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
-    if (far === undefined && order.claimedAt === null && order.session === session) continue; // the order's own message is that turn's
+    // In a run no session typed here (another machine's orders wrote it), start anyway wakes an item the load held before it claimed: that machine's order message is spent.
+    const permitted = run.session === null && hold?.kind === 'load' && run.anyway.includes(id);
+    if (far === undefined && order.claimedAt === null && order.session === session && !permitted) continue; // the order's own message is that turn's
     const key = far !== undefined ? far.wake : hold ? `${session}|${hold.kind}@${hold.at}` : `${session}|free@${order.claimedAt}`; // w2: a remote id's key is its machine's own
     if (key === null) continue;
     const wake = run.wakes[id];

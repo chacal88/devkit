@@ -1600,13 +1600,15 @@ function runCmd(args, ctx) {
   let stopping = null; // the remote items a typed stop still has to reach (D-15)
   let end = null;
   let taskLeft = null;
+  // Read before the lock, and only for a stop that may have a machine to ask: an item archived on `origin` is over, as `conduct` reads it.
+  const archivedThere = before !== null && stopIdsOf(before, () => false).length > 0 ? archivedOnDefault(start, { env: ctx.env, gh: ctx.gh }) : new Set();
   updateRun(file, (run) => {
     taskLeft = run.task?.id ?? null; // a task an earlier version scheduled: cleared here and named once (D-2)
     run.task = null;
     if (word.kind === 'stop') { // D-5: stopping is this run's; with no live claim and no live train claim the end is recorded at once
       run.stopping = true;
       const { archived } = localFacts(start, run, ctx.env);
-      const ids = stopIdsOf(run, (id) => archived.has(id) || ['archived', 'skipped'].includes(run.holds[id]?.kind));
+      const ids = stopIdsOf(run, (id) => archived.has(id) || archivedThere.has(id) || ['archived', 'skipped'].includes(run.holds[id]?.kind));
       if (ids.length > 0) stopping = { run: structuredClone(run), ids }; // the end waits for those machines
       else if (endStopped(run)) end = { why: 'stopped' };
       return run;
@@ -1923,10 +1925,12 @@ function itemAnywayCmd(args, ctx) {
     named = ordered.filter((id) => run.holds[id]?.kind === 'load' || run.queued[id]?.why === 'load');
     if (load >= limit) {
       const { live, pending } = placesHeld(run, at);
-      let left = places - live - pending - named.length;
+      // Each share comes off once: a named ordered id the file already counts, as a claim or a pending order, is in `live` or `pending`.
+      const counted = (id) => liveClaim(run.claims[id], at) || (Object.hasOwn(run.orders, id) && orderCounted(run, id, run.orders[id], at));
+      let left = places - live - pending - named.filter((id) => !counted(id)).length;
       for (const id of unordered) {
         // What the file holds for an unordered id is an old session's, which the order's write replaces: its own share.
-        const own = liveClaim(run.claims[id], at) || (Object.hasOwn(run.orders, id) && orderCounted(run, id, run.orders[id], at)) ? 1 : 0;
+        const own = counted(id) ? 1 : 0;
         if (left + own < 1) continue;
         named.push(id);
         left += own - 1;
@@ -2163,10 +2167,14 @@ function conductCmd(args, ctx) {
   const waitingIds = waitingIdsOf(start, roadmap, { archived: new Set([...archived, ...facts.archived]), open: facts.open });
   const withWaiting = (f) => ({ ...f, waiting: waitingIds, resending, trainFirst: false });
   let ordered = [];
+  const earlier = new Map(); // the order each ordered id already had, kept for a write that fails
   if (orderReady(run, withWaiting(factsOf(run)), at).length > 0) { // the file is written only when there is an order to record
     updateRun(file, (cur) => {
       ordered = orderReady(cur, withWaiting(factsOf(cur)), at);
-      for (const id of ordered) cur.orders[id] = { at: now, session: cur.items[id].session, claimedAt: null };
+      for (const id of ordered) {
+        earlier.set(id, cur.orders[id]);
+        cur.orders[id] = { at: now, session: cur.items[id].session, claimedAt: null };
+      }
       return cur;
     }, { sleep: ctx.lockSleep });
   }
@@ -2200,7 +2208,12 @@ function conductCmd(args, ctx) {
   if (written.some((id) => run.anyway.includes(id))) updateRun(file, (cur) => { cur.anyway = cur.anyway.filter((id) => !written.includes(id)); return cur; }, { sleep: ctx.lockSleep });
   if (unwritten.length > 0) {
     updateRun(file, (cur) => {
-      for (const { id } of unwritten) if (cur.orders[id]?.at === now) delete cur.orders[id];
+      // A redo that fails leaves the order the machine already holds, so a later stop still reaches it.
+      for (const { id } of unwritten) {
+        if (cur.orders[id]?.at !== now) continue;
+        if (earlier.get(id)) cur.orders[id] = earlier.get(id);
+        else delete cur.orders[id];
+      }
       return cur;
     }, { sleep: ctx.lockSleep });
     for (const { id, machine, error } of unwritten) lines.push(say('roadmap-order-unwritten', { id, machine, error }));
@@ -3176,6 +3189,7 @@ function recordStartAnyway(start, roadmap, ctx, { machines, lang, limit }) {
   const confirmed = [];
   if (!run.stopping) { // a stop wins over the permission: a stopping run asks no machine
     const facts = localFacts(start, run, ctx.env);
+    for (const id of archivedOnDefault(start, { env: ctx.env, gh: ctx.gh })) facts.archived.add(id); // done on `origin` is done, as `conduct` reads it
     const waiting = waitingIdsOf(start, roadmap, facts);
     const over = (id) => facts.archived.has(id) || ['archived', 'skipped'].includes(run.holds[id]?.kind);
     const remote = run.queue.filter((id) => isChangeId(id) && run.items[id]?.remote && sessionOfItem(run, id) !== null && !over(id));
