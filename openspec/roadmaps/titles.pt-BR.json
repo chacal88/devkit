@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "roadmaps": {
+    "coordinator": {
+      "name": "Coordenação",
+      "about": "Rodar várias changes ao mesmo tempo: sessões por item, coordenador e divisão entre máquinas.",
+      "lines": {
+        "item-sessions-other-machines": {
+          "title": "Abrir a sessão de um item na outra máquina",
+          "description": "Hoje uma linha colocada em outra máquina fica sem sessão e nunca começa. A ideia é abrir a sessão dela lá."
+        },
+        "conductor-real-run-owner-typed": {
+          "title": "Prova ao vivo: rodada iniciada por você",
+          "description": "Você digita o comando do roadmap, responde uma aprovação de plano e para a execução. Hoje só os testes provam isso."
+        },
+        "conductor-real-run-delegation-and-siblings": {
+          "title": "Prova ao vivo: aprovação delegada",
+          "description": "Uma linha sua no arquivo de respostas aprova o plano sem você na tela, com duas changes que mexem no mesmo arquivo."
+        },
+        "conductor-real-run-precheck-escalation-machines": {
+          "title": "Prova ao vivo: casos raros e duas máquinas",
+          "description": "Branch reaproveitada, item já entregue pulado, dúvida do planejador respondida e a divisão com uma segunda máquina."
+        },
+        "conductor-real-run-idle-train-claim": {
+          "title": "Prova ao vivo: trem parado é assumido",
+          "description": "Um trem sem sinal por 15 minutos deve ser assumido por outra sessão."
+        },
+        "conductor-real-run-typed-train-pr-refusals": {
+          "title": "Prova ao vivo: recusas de PR de trem",
+          "description": "Dois pedidos de PR de trem, digitados por você, que a guarda precisa recusar."
+        },
+        "overlap-check-live-proof": {
+          "title": "Prova ao vivo: changes que se sobrepõem",
+          "description": "Conferir numa rodada real duas changes que mexem no mesmo ponto, e decidir se a conferência vira regra obrigatória."
+        },
+        "items-run-live-proof": {
+          "title": "Prova ao vivo: segunda rodada",
+          "description": "Rodar de novo só abre sessão para item que ainda não tem, e as falhas de abertura aparecem."
+        },
+        "session-titles-live-proof": {
+          "title": "Prova ao vivo: títulos das sessões",
+          "description": "As sessões de uma rodada renomeiam o próprio título conforme o estágio. Hoje só os testes garantem isso."
+        }
+      }
+    },
+    "panels": {
+      "name": "Painel",
+      "about": "O painel lateral do devkit: o que ele mostra e quanto demora para carregar.",
+      "lines": {
+        "panels-owner-look": {
+          "title": "Sua olhada nas telas do painel",
+          "description": "Você olhou o painel e disse o que mudar. O pedido está sendo feito agora, nesta change."
+        },
+        "roadmap-panel-outside-lines": {
+          "title": "Mostrar as linhas que ficam fora da contagem",
+          "description": "Mostrar no painel as linhas marcadas sem arquivo, arquivadas sem marca ou começadas no roteiro anterior."
+        },
+        "board-read-live-pane": {
+          "title": "Quadro demora quase 1 minuto para carregar",
+          "description": "Conferir no painel real se o quadro carrega antes do limite de 2 minutos e cortar leituras se chegar perto."
+        }
+      }
+    },
+    "default": {
+      "name": "Geral",
+      "about": "O histórico das primeiras rodadas do devkit; só falta a prova da entrada pelo Jira.",
+      "lines": {
+        "jira-entry-live": {
+          "title": "Prova ao vivo: entrada pelo Jira",
+          "description": "Ler uma tarefa real do Jira e escrever uma vez numa tarefa de teste que você indicar."
+        }
+      }
+    },
+    "suite": {
+      "name": "Testes",
+      "about": "Os testes do próprio devkit: velocidade e escolha do que rodar."
+    },
+    "train": {
+      "name": "Entregas",
+      "about": "O trem de entrega, que junta os PRs prontos e mescla no main de uma vez."
+    },
+    "compozy": {
+      "name": "CompozyOS",
+      "about": "O devkit rodando no CompozyOS em vez do Claude Code."
+    }
+  }
+}

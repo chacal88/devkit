@@ -1,30 +1,25 @@
-// The roadmap panel (coordination-panels D-7, `mock/Manager.dc.html`), element by element: the title with Refresh, one board per
-// roadmap of the read (`default` first, each next one under a two-row space and the caption `Roadmap`), the Now box once in the first
-// board with the figures of every board (D-13), each board's rounds strip and its groups, the block of the changes no roadmap lists
-// after the last board (drawn as In-progress lines, absent when empty), the who-owes line, the help link and the
-// footer. A read that failed draws its error line above its last good answer (D-4). Pure: the view and the labels in, rows out.
+// The roadmap panel (panel-readable-roadmap D-8, the approved `mock/roadmap.html`), element by element: the title with Refresh, the
+// read's error and invalid files, the banner over every roadmap, one choice per roadmap, then the selected one's sentence, count, open
+// lines by title and state, the lines listed apart and the delivered ones, the block of the changes no roadmap lists, the help press and
+// the footer. A read that failed draws its error line above its last good answer (D-4). Every press carries its mark in its label. Pure:
+// the view and the labels in, rows out.
 
-import type { PanelsReadError, PanelsRoadmap, PanelsRound, PanelsView } from '../types'
-import { MOCK } from './look'
-import { actingCount, archivedCut, boardCounts, inlineTitle, inProgressSum, owesCounts, stageCount, stageMarks, whoActs } from './model'
+import type { PanelsOpenLine, PanelsOutside, PanelsReadError, PanelsRoadmap, PanelsState, PanelsView } from '../types'
+import { archivedCut, bannerFigures, choicesOf, selectedOf, stageCount, whoActs } from './model'
 import type { Board, StateEntry } from './model'
-import type { Glyph, Press, Row } from './rows'
+import type { Press, Row, Tone } from './rows'
 import type { PanelText } from './text'
 
-/** What the builder needs besides the view: the pane's clock, whether a read is under way, and the lists unfolded. */
-export type RoadmapCtx = { now: number; busy: boolean; unfolded: Readonly<Record<string, boolean>>; machine?: string }
+/** What the builder needs besides the view: the pane's clock, whether a read is under way, the rows unfolded, the roadmap picked by a press and the session's change. */
+export type RoadmapCtx = { now: number; busy: boolean; unfolded: Readonly<Record<string, boolean>>; picked?: string | null; session?: string | null }
 
 /** How long after a read the next one is due (D-12), for a view that does not say. */
 const TICK_MS = 5 * 60_000
 const MINUTE_MS = 60_000
 const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
-/** The archived ids an unfolded list shows (D-7 #17). */
+/** The archived ids an unfolded list shows. */
 const ARCHIVED_SHOWN = 20
-/** The glyph of a line in progress: green when Claude acts, the accent when the owner does, grey when its state was never read. */
-const IN_PROGRESS = '◐'
-const PENDING = '○'
-const DONE = '✓'
 
 /** A read's error line: the board's, or with `id` that change's state read's (D-4). */
 export const errorLine = (text: PanelText, error: PanelsReadError, id?: string): string => {
@@ -58,169 +53,207 @@ export const sinceLabel = (since: string | null, now: number, text: PanelText): 
 export const statesOf = (v: PanelsView): Record<string, StateEntry> =>
   Object.fromEntries(Object.entries(v.states ?? {}).map(([id, kept]) => [id, kept.value]))
 
-/** The first change waiting for the owner (D-13): the boards in drawn order, inside one its in-progress lines before its stuck lines. */
-const firstWaiting = (board: Board, states: Readonly<Record<string, StateEntry>>): { id: string; reason: string } | undefined => {
-  for (const r of board.roadmaps) {
-    for (const l of r.groups.inProgress) {
-      const state = states[l.id]
-      if (state !== undefined && whoActs(state) === 'owner') return { id: l.id, reason: state.reason.text }
-    }
-    const stuck = r.groups.stuck[0]
-    if (stuck !== undefined) return { id: stuck.id, reason: stuck.reason }
-  }
-  return undefined
-}
-
-/** The Now box (D-7 #6 to #8): who acts, what waits for the owner, and the changes in progress, over every board. */
-const nowBox = (board: Board, states: Readonly<Record<string, StateEntry>>, text: PanelText): Row => {
-  const waiting = actingCount(board, states)
-  const first = firstWaiting(board, states)
-  const who = waiting > 0 ? 'owner' : 'claude'
-  const headline = waiting === 0 || first === undefined ? text.now.nothingWaits : waiting === 1 ? text.now.oneWaits(first.id) : text.now.manyWait(waiting)
-  // one waiting: the headline names it and the text is its reason; several: the text names the first with its reason
-  const body = waiting === 0 || first === undefined ? text.now.goesOn(inProgressSum(board)) : waiting === 1 ? first.reason : `${first.id}: ${first.reason}`
-  return {
-    kind: 'box',
-    key: 'now',
-    rows: [
-      { kind: 'heading', key: 'now:caption', text: text.now.caption, pill: { text: text.now.who[who], who } },
-      { kind: 'text', key: 'now:headline', text: headline, strong: true },
-      { kind: 'text', key: 'now:text', text: body },
-      { kind: 'caption', key: 'now:foot', text: text.now.foot },
-    ],
-  }
-}
-
-/** An open round's wagon glyph (D-7 #9): some of its lines archived, or none. */
-const roundGlyph = (r: PanelsRound): string => (r.delivered > 0 ? IN_PROGRESS : PENDING)
-
 const space = (key: string, rows = 1): Row => ({ kind: 'space', key, rows })
-const pending = (char: string): Glyph => ({ char, color: MOCK.pending })
+/** A press's label with its mark: `⌄` when unfolded or selected. */
+const marked = (label: string, isOpen: boolean): string => `${isOpen ? '⌄' : '›'} ${label}`
+const unfoldPress = (key: string): Press => ({ key: `fold:${key}`, action: { kind: 'unfold', key } })
+const under = (key: string, text: string): Row => ({ kind: 'caption', key, text, under: true })
 
-/** The press of a line of this clone under In progress: that change's panel (D-6). A line on another machine has none, whatever its state says (change-state-other-machine D-4). */
+/** The press that shows a change's panel (D-6): drawn only on the unfolded line of a change in progress on this clone with a state, and on the unfolded outside row of a change of this clone whose state the pane holds. */
 export const changePress = (id: string): Press => ({ key: `change:${id}`, action: { kind: 'change', id } })
 
-/** The Open press of a card of this clone: the same panel its id's press shows (the pane has no way to switch sessions). */
-export const openPress = (id: string): Press => ({ key: `open:${id}`, action: { kind: 'change', id } })
+const openRow = (key: string, id: string, text: PanelText): Row => ({ kind: 'press', key, label: marked(text.roadmap.open, false), press: changePress(id), under: true })
 
-type InProgressLine = PanelsRoadmap['groups']['inProgress'][number]
-type LineRow = Extract<Row, { kind: 'line' }>
-/** What a state gives a line (D-4): the glyph and tint that follow who acts, the stage count, the stage with its phase and who acts, the time and the dots. */
-type StateLine = Required<Pick<LineRow, 'glyph' | 'sub'>> & Partial<Pick<LineRow, 'right' | 'time' | 'marks' | 'tint'>>
-
-/** The fields a line takes from a state, the same for a line of this clone and for one open on another machine whose machine answered with its state (change-state-other-machine D-4). */
-const stateLine = (state: StateEntry, line: InProgressLine, text: PanelText, ctx: RoadmapCtx): StateLine => {
-  const who = whoActs(state) ?? 'claude'
+/** A state's stage line: its stage title, with the phase when known, and the stages done of all; none for a state with no readable stage. */
+const stageLine = (state: StateEntry, phases: number | null, text: PanelText): string | undefined => {
   const done = stageCount(state.stages, state.stage)
-  const phase = state.phase !== null && line.phases !== null ? `, ${text.roadmap.phase(state.phase, line.phases)}` : ''
-  const stage = state.stageTitle === null ? '' : `${inlineTitle(state.stageTitle)}${phase} · `
-  const marks = stageMarks(state.stages, state.stage)
-  const since = sinceLabel(state.since, ctx.now, text)
-  return {
-    glyph: { char: IN_PROGRESS, color: who === 'owner' ? MOCK.accent : MOCK.done },
-    ...(done !== undefined && state.stages !== null ? { right: text.roadmap.stages(done, state.stages.length) } : {}),
-    sub: `${stage}${text.now.who[who]}`,
-    ...(since !== undefined ? { time: { text: since, who } } : {}),
-    ...(marks.length > 0 ? { marks } : {}),
-    ...(who === 'owner' ? { tint: true } : {}),
+  if (done === undefined || state.stages === null || state.stageTitle === null) return undefined
+  const phase = state.phase !== null && phases !== null ? `, ${text.roadmap.phase(state.phase, phases)}` : ''
+  return text.roadmap.stageLine(`${state.stageTitle}${phase}`, done, state.stages.length)
+}
+
+/** What an open line says about itself: its words, their tint, its place in the drawing order, its in-progress row and, to draw, its state. */
+type Said = { words: string; tone: Tone; order: number; progress?: PanelsRoadmap['groups']['inProgress'][number]; state?: PanelsState }
+
+/** The words of an open line, first match wins (D-8, "State words of an open line"). `titleOf` names the line another one waits for. */
+const saidOf = (r: PanelsRoadmap, id: string, states: Readonly<Record<string, StateEntry>>, titleOf: (id: string) => string, text: PanelText): Said => {
+  const t = text.roadmap
+  const progress = r.groups.inProgress.find(l => l.id === id)
+  // a line of this clone takes the state the pane read; one on another machine only the state its machine answered
+  const state = progress === undefined ? undefined : progress.machine === null ? states[id] : (progress.state ?? undefined)
+  const of = (words: string, tone: Tone, order: number): Said => ({
+    words,
+    tone,
+    order,
+    ...(progress !== undefined ? { progress } : {}),
+    ...(state !== undefined ? { state } : {}),
+  })
+  const kind = r.outsideLines.find(l => l.id === id)?.kind
+  if (kind === 'previous') return of(t.previousState, 'quiet', 6)
+  if (kind === 'archived-unticked') return of(t.untickedState, 'quiet', 6)
+  if (progress !== undefined) {
+    if (progress.machine !== null) return of(progress.machine === '' ? t.working : t.onMachine(progress.machine), 'running', 2)
+    if (whoActs(state) === 'owner') return of(t.waitsYou, 'owner', 1)
+    return of(state === undefined ? t.working : `${t.working} · ${t.thisMachine}`, 'running', 2)
   }
+  const stuck = r.groups.stuck.find(l => l.id === id)
+  if (stuck !== undefined) return of(t.stuckFor(stuck.reason), 'stuck', 3)
+  if (r.groups.ready.some(l => l.id === id)) return of(t.isReady, 'quiet', 4)
+  const waits = r.groups.waiting.find(l => l.id === id)
+  if (waits !== undefined) return of(t.waitsFor(titleOf(waits.waitsFor)), 'quiet', 5)
+  return of(t.archiving, 'quiet', 6)
+}
+
+/** A change's state error, right above its line or row. */
+const errorRows = (v: PanelsView, id: string, key: string, text: PanelText): Row[] => {
+  const error = v.errors.states[id]
+  return error === undefined ? [] : [{ kind: 'caption', key: `${key}:error`, text: errorLine(text, error, id) }]
+}
+
+/** One open line: its press with its state under it and, unfolded, its description, stage, Open, own text and id. */
+const lineRows = (key: string, line: PanelsOpenLine, said: Said, v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[] => {
+  const t = text.roadmap
+  const isOpen = ctx.unfolded[key] === true
+  const local = said.progress?.machine === null
+  const rows: Row[] = local ? errorRows(v, line.id, key, text) : []
+  rows.push({
+    kind: 'press',
+    key,
+    label: marked(line.title ?? line.id, isOpen),
+    press: unfoldPress(key),
+    state: { text: said.words, tone: said.tone },
+    ...(said.order === 1 ? { tint: true } : {}),
+  })
+  if (!isOpen) return rows
+  if (line.description !== null) rows.push({ kind: 'text', key: `${key}:description`, text: line.description, under: true })
+  const stage = said.state === undefined ? undefined : stageLine(said.state, said.progress?.phases ?? null, text)
+  if (stage !== undefined) rows.push(under(`${key}:stage`, stage))
+  if (local && said.state !== undefined) rows.push(openRow(`${key}:open`, line.id, text))
+  if (line.text !== '') rows.push(under(`${key}:text-label`, t.fullText), under(`${key}:text`, line.text))
+  rows.push(under(`${key}:id`, t.id(line.id)))
+  return rows
+}
+
+/** A folded row and, unfolded, the rows under it. */
+const foldRows = (key: string, label: string, ctx: RoadmapCtx, body: () => Row[]): Row[] => {
+  const isOpen = ctx.unfolded[key] === true
+  return [{ kind: 'press', key, label: marked(label, isOpen), press: unfoldPress(key) }, ...(isOpen ? body() : [])]
+}
+
+/** The selected roadmap's sections: its sentence, its count, its open lines, the lines listed apart and the delivered ones. */
+const roadmapSections = (r: PanelsRoadmap, left: number, board: Board, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
+  const t = text.roadmap
+  const rows: Row[] = r.about === null ? [] : [{ kind: 'text', key: 'about', text: r.about }]
+  const count = r.total === 0 ? t.noLine : left === 0 ? t.allDone(r.total) : t.leftOf(left, r.total)
+  rows.push({ kind: 'heading', key: 'count', text: count, right: t.file(r.file.slice(r.file.lastIndexOf('/') + 1)) })
+  if (left === 0 && r.total > 0) rows.push({ kind: 'caption', key: 'nothing', text: t.nothingOpen })
+
+  const titleOf = (id: string): string => board.roadmaps.flatMap(b => b.openLines).find(l => l.id === id)?.title ?? id
+  const lines = r.openLines.map(line => ({ line, said: saidOf(r, line.id, states, titleOf, text) })).sort((a, b) => a.said.order - b.said.order)
+  for (const { line, said } of lines) rows.push(...lineRows(`line:${r.name}:${line.id}`, line, said, v, text, ctx))
+
+  const idsOf = (kind: string): string[] => r.outsideLines.filter(l => l.kind === kind).map(l => l.id)
+  for (const [kind, words] of [['ticked', t.ticked], ['archived-unticked', t.unticked], ['previous', t.previous]] as const) {
+    const ids = idsOf(kind)
+    const key = `${kind}:${r.name}`
+    if (ids.length > 0) rows.push(...foldRows(key, words.label(ids.length), ctx, () => [under(`${key}:note`, words.note), ...ids.map(id => under(`${key}:${id}`, id))]))
+  }
+
+  // delivered: the archived ids whose line is ticked, and the lines ticked with no archive
+  const unticked = new Set(idsOf('archived-unticked'))
+  const archived = r.groups.archived.filter(id => !unticked.has(id))
+  const ticked = idsOf('ticked').length
+  const delivered = archived.length + ticked
+  const key = `archived:${r.name}`
+  if (delivered > 0)
+    rows.push(
+      ...foldRows(key, t.seeDelivered(delivered), ctx, () => {
+        const cut = archivedCut(archived, ARCHIVED_SHOWN)
+        return [
+          ...(archived.length > 0 ? [under(`${key}:header`, t.withArchived(archived.length))] : []),
+          ...cut.shown.map(id => under(`${key}:${id}`, id)),
+          ...(cut.more > 0 ? [under(`${key}:more`, t.more(cut.more))] : []),
+          ...(ticked > 0 ? [under(`${key}:others`, t.others(ticked))] : []),
+        ]
+      }),
+    )
+  return rows
+}
+
+/** A branch's last commit day (`YYYY-MM-DD`) in the pane's words, with its year when that is not the year of the pane's clock. */
+const dayLabel = (day: string | null, now: number, text: PanelText): string | undefined => {
+  const [, year, month, date] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day ?? '') ?? []
+  if (year === undefined) return undefined
+  return text.roadmap.day(Number(date), Number(month), Number(year) === new Date(now).getFullYear() ? undefined : Number(year))
 }
 
 /**
- * One line under In progress (D-7 #11 to #13), its state's error line above it; a line of this clone presses to its change's panel and carries its machine row.
- * A line open on another machine says so and, when its row carries the state that machine answered, draws it after the words (`open on avell · implementation · Claude acts`)
- * from the row's own state only, never the pane's `states`; it has no press, no machine row and no error line (change-state-other-machine D-4).
+ * One row no roadmap lists. With a machine or a day it is a branch that is not merged, with no press (nothing of it is checked out
+ * here). With neither, a state (the board's or the pane's own) tells a change of this clone, a press that unfolds its stage, id and
+ * Open; with no state either, nothing says where it is, so it is a plain line in progress, with no press (D-8).
  */
-const inProgressRows = (
-  p: string,
-  line: InProgressLine,
-  v: PanelsView,
-  states: Readonly<Record<string, StateEntry>>,
-  text: PanelText,
-  ctx: RoadmapCtx,
-): Row[] => {
-  const key = `${p}:line:${line.id}`
-  if (line.machine !== null) {
-    const where = line.machine === '' ? text.roadmap.anotherMachine : text.roadmap.otherMachine(line.machine)
-    if (line.state === null) return [{ kind: 'line', key, glyph: { char: IN_PROGRESS, color: MOCK.done }, text: line.id, strong: true, sub: where }]
-    const fields = stateLine(line.state, line, text, ctx)
-    return [{ kind: 'line', key, text: line.id, strong: true, ...fields, sub: `${where} · ${fields.sub}` }]
-  }
-  const error = v.errors.states[line.id]
-  const rows: Row[] = error === undefined ? [] : [{ kind: 'caption', key: `${key}:error`, text: errorLine(text, error, line.id) }]
-  const state = states[line.id]
-  const press = changePress(line.id)
-  const machine = { text: ctx.machine ?? text.roadmap.thisMachine, open: { label: text.roadmap.open, press: openPress(line.id) } }
-  // a line whose state was never read: no dots, no stage count, no who-acts text (D-13)
-  if (state === undefined) return [...rows, { kind: 'line', key, glyph: pending(IN_PROGRESS), text: line.id, strong: true, press, machine }]
-  rows.push({ kind: 'line', key, text: line.id, strong: true, ...stateLine(state, line, text, ctx), press, machine })
-  return rows
-}
-
-/** One board (D-7 #2 to #17): its header, the Now box when it is the first, its strip and its five groups. */
-const boardRows = (r: PanelsRoadmap, i: number, board: Board, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
+const outsideRow = (row: PanelsOutside, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
   const t = text.roadmap
-  const p = `board:${r.name}`
-  const rows: Row[] =
-    i === 0 ? [{ kind: 'caption', key: `${p}:caption`, text: t.caption }] : [space(`${p}:before`, 2), { kind: 'caption', key: `${p}:caption`, text: t.nextCaption }]
-  rows.push(
-    { kind: 'text', key: `${p}:name`, text: r.name, strong: true, size: 'heading' },
-    { kind: 'text', key: `${p}:count`, text: t.count(r.archived, r.total) },
-    { kind: 'caption', key: `${p}:places`, text: r.places === null ? t.noRun : t.places(r.places) },
-  )
-  if (i === 0) {
-    const c = boardCounts(board, states)
-    rows.push(nowBox(board, states, text), { kind: 'text', key: 'counts', text: t.counts(c.delivered, c.working, c.forYou, c.inLine, c.afterAnother) }, space(`${p}:after-now`))
+  const key = `outside:${row.id}`
+  if (row.machine !== null || row.lastCommit !== null) {
+    const day = dayLabel(row.lastCommit, ctx.now, text)
+    const sub = [t.unmerged, ...(row.machine ? [row.machine] : []), ...(day === undefined ? [] : [t.idleSince(day)])].join(' · ')
+    return [{ kind: 'line', key, text: row.id, sub, tone: 'quiet' }]
   }
-  // the strip (D-7 #9): a round with no line is a note and is dropped; the heading counts the complete rounds of those left, and a
-  // wagon is drawn for each open one in file order, or one line when none is open; no round left draws neither heading nor strip
-  const withLines = r.rounds.filter(round => round.total > 0)
-  const open = withLines.filter(round => round.delivered < round.total)
-  if (withLines.length > 0) {
-    rows.push({ kind: 'heading', key: `${p}:rounds`, text: t.rounds, right: t.roundsComplete(withLines.length - open.length, withLines.length) })
-    if (open.length === 0) rows.push({ kind: 'caption', key: `${p}:rounds:complete`, text: t.allComplete })
-    else rows.push({ kind: 'wagons', key: `${p}:wagons`, chips: open.map(round => `${roundGlyph(round)} ${round.label} ${round.delivered}/${round.total}`) })
-  }
-
-  const g = r.groups
-  const n = g.inProgress.length
-  rows.push(space(`${p}:in-progress`), { kind: 'heading', key: `${p}:in-progress:heading`, text: t.inProgress, right: r.places === null ? `${n}` : t.ofPlaces(n, r.places) })
-  for (const line of g.inProgress) rows.push(...inProgressRows(p, line, v, states, text, ctx))
-
-  rows.push(space(`${p}:ready`), { kind: 'heading', key: `${p}:ready:heading`, text: t.ready, right: `${g.ready.length}` })
-  g.ready.forEach((l, j) => rows.push({ kind: 'line', key: `${p}:ready:${l.id}`, glyph: pending(PENDING), text: l.id, ...(j === 0 ? { right: t.nextInLine } : {}) }))
-
-  rows.push(space(`${p}:waiting`), { kind: 'heading', key: `${p}:waiting:heading`, text: t.waiting, right: `${g.waiting.length}` })
-  for (const l of g.waiting) rows.push({ kind: 'line', key: `${p}:waiting:${l.id}`, glyph: pending(PENDING), text: l.id, sub: t.after(l.waitsFor) })
-
-  rows.push(space(`${p}:stuck`), { kind: 'heading', key: `${p}:stuck:heading`, text: t.stuck, right: `${g.stuck.length}` })
-  if (g.stuck.length === 0) rows.push({ kind: 'caption', key: `${p}:stuck:none`, text: t.noneStuck })
-  // a stuck line waits for the owner whatever its state (D-13): its glyph has the accent
-  for (const l of g.stuck) rows.push({ kind: 'line', key: `${p}:stuck:${l.id}`, glyph: { char: IN_PROGRESS, color: MOCK.accent }, text: l.id, sub: l.reason })
-
-  const fold = `archived:${r.name}`
-  rows.push(space(`${p}:archived`), { kind: 'heading', key: `${p}:archived:heading`, text: t.archived, right: `${r.archived}`, dim: true, press: { key: `fold:${fold}`, action: { kind: 'unfold', key: fold } } })
-  if (ctx.unfolded[fold] === true) {
-    const cut = archivedCut(g.archived, ARCHIVED_SHOWN)
-    for (const id of cut.shown) rows.push({ kind: 'line', key: `${p}:archived:${id}`, glyph: { char: DONE, color: MOCK.done }, text: id })
-    if (cut.more > 0) rows.push({ kind: 'caption', key: `${p}:archived:more`, text: t.more(cut.more) })
-  }
+  const state = states[row.id]
+  if (row.state === null && state === undefined) return [...errorRows(v, row.id, key, text), { kind: 'line', key, text: row.id, sub: t.working, tone: 'running' }]
+  const said: { text: string; tone: Tone } =
+    state?.state === 'archived'
+      ? { text: t.archivedState, tone: 'quiet' }
+      : whoActs(state) === 'owner'
+        ? { text: t.waitsYou, tone: 'owner' }
+        : { text: state === undefined ? t.working : `${t.working} · ${t.thisMachine}`, tone: 'running' }
+  const isOpen = ctx.unfolded[key] === true
+  const rows: Row[] = [...errorRows(v, row.id, key, text), { kind: 'press', key, label: marked(row.id, isOpen), press: unfoldPress(key), state: said, ...(said.tone === 'owner' ? { tint: true } : {}) }]
+  if (!isOpen) return rows
+  const stage = state === undefined ? undefined : stageLine(state, row.phases, text)
+  if (stage !== undefined) rows.push(under(`${key}:stage`, stage))
+  rows.push(under(`${key}:id`, t.id(row.id)))
+  if (state !== undefined) rows.push(openRow(`${key}:open`, row.id, text))
   return rows
 }
 
-/** The block of the unfinished changes no roadmap lists (board-change-outside-roadmaps): its heading with the count, its note, then each row drawn as an In-progress line under its own key. None when `board.outside` is empty. */
+/** The block of the unfinished changes no roadmap lists: its heading with the count, its note, then its rows. None when there is none. */
 const outsideRows = (board: Board, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
   if (board.outside.length === 0) return []
-  const rows: Row[] = [
+  return [
     space('outside', 2),
     { kind: 'heading', key: 'outside:heading', text: text.roadmap.outside, right: `${board.outside.length}` },
     { kind: 'caption', key: 'outside:note', text: text.roadmap.outsideNote },
+    ...board.outside.flatMap(row => outsideRow(row, v, states, text, ctx)),
   ]
-  for (const row of board.outside) rows.push(...inProgressRows('outside', row, v, states, text, ctx))
-  return rows
 }
 
-/** The roadmap panel's rows (D-7). */
+/** The banner and the choices with the selected roadmap's sections; a board with no count of what is left asks for a newer devkit-openspec. */
+const boardRows = (board: Board, v: PanelsView, states: Readonly<Record<string, StateEntry>>, text: PanelText, ctx: RoadmapCtx): Row[] => {
+  const selected = selectedOf(board, ctx.picked ?? null, ctx.session ?? null)
+  if (selected === undefined) return []
+  const { waiting, working } = bannerFigures(board, states)
+  const warn = waiting > 0 ? { warn: true } : {}
+  const rows: Row[] = [
+    space('banner:before'),
+    { kind: 'box', key: 'banner', ...warn, rows: [{ kind: 'text', key: 'banner:text', text: text.roadmap.banner(waiting, working), ...warn }] },
+    space('banner:after'),
+  ]
+  if (selected.left === null) return [...rows, { kind: 'text', key: 'no-board', text: text.noBoard }]
+  const choices = choicesOf(board).map(r => {
+    const isSelected = r.name === selected.name
+    return {
+      label: marked(`${r.title ?? r.name} ${r.left ?? 0}`, isSelected),
+      press: { key: `pick:${r.name}`, action: { kind: 'pick', name: r.name } } satisfies Press,
+      selected: isSelected,
+    }
+  })
+  rows.push({ kind: 'choices', key: 'choices', choices }, space('choices:after'))
+  return [...rows, ...roadmapSections(selected, selected.left, board, v, states, text, ctx)]
+}
+
+/** The roadmap panel's rows. */
 export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Row[] => {
   const rows: Row[] = [{ kind: 'title', key: 'title', text: text.roadmap.title, button: { label: text.refresh, press: { key: 'refresh', action: { kind: 'refresh' } } } }]
   if (v.errors.board !== undefined) rows.push({ kind: 'text', key: 'error:board', text: errorLine(text, v.errors.board) })
@@ -229,14 +262,9 @@ export const roadmapRows = (v: PanelsView, text: PanelText, ctx: RoadmapCtx): Ro
     for (const file of board.invalid) rows.push({ kind: 'caption', key: `invalid:${file}`, text: text.roadmap.invalid(file) })
     if (board.roadmaps.length === 0) rows.push({ kind: 'text', key: 'no-roadmap', text: text.noRoadmap })
     const states = statesOf(v)
-    board.roadmaps.forEach((r, i) => rows.push(...boardRows(r, i, board, v, states, text, ctx)))
-    rows.push(...outsideRows(board, v, states, text, ctx))
-    if (board.roadmaps.length > 0) {
-      const owes = owesCounts(board, states)
-      rows.push(space('owes'), { kind: 'text', key: 'owes', text: text.roadmap.owes(owes.you, owes.agents) })
-    }
-    rows.push(space('help', 2), { kind: 'heading', key: 'help', text: text.helpLink.label, right: text.helpLink.hint, dim: true, press: { key: 'help', action: { kind: 'help' } } })
+    rows.push(...boardRows(board, v, states, text, ctx), ...outsideRows(board, v, states, text, ctx))
+    rows.push(space('help:before', 2), { kind: 'press', key: 'help', label: text.helpLink.label, press: { key: 'help', action: { kind: 'help' } }, right: text.helpLink.hint })
   }
-  rows.push(space('footer'), { kind: 'foot', key: 'footer', text: footerLine(v, text, ctx.now, ctx.busy) })
+  rows.push(space('footer:before'), { kind: 'foot', key: 'footer', text: footerLine(v, text, ctx.now, ctx.busy) })
   return rows
 }

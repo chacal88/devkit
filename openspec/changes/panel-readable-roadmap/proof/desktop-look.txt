@@ -1,0 +1,5 @@
+not seen
+
+No desktop session with this worktree's pane was at hand during the change. Whether a press is outlined and
+whether a long title wraps in the desktop pane was not looked at; the mark in each press's label (AC-5) is
+proved by the text form and the tests.

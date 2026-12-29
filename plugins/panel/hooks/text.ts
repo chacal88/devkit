@@ -31,53 +31,57 @@ export type PanelText = {
   footer: { updated: (agoMinutes: number, nextMinutes: number) => string; reading: string; paused: (minutes: number) => string; notRead: string }
   /** How long a state has lasted (change-state-time D-7): under a minute, then whole minutes, hours and days. */
   since: { now: string; minutes: (n: number) => string; hours: (n: number) => string; days: (n: number) => string }
-  /** The roadmap panel (D-7). */
+  /** The roadmap panel (panel-readable-roadmap D-8, D-9): one roadmap at a time. */
   roadmap: {
     title: string
-    /** The header caption of the first board, and of each next board. */
-    caption: string
-    nextCaption: string
-    count: (archived: number, total: number) => string
-    /** The counts line under the Now box and the who-owes line after the last board. */
-    counts: (delivered: number, working: number, forYou: number, inLine: number, afterAnother: number) => string
-    owes: (you: number, agents: number) => string
-    places: (places: number) => string
-    noRun: string
-    rounds: string
-    roundsComplete: (complete: number, rounds: number) => string
-    /** The line drawn instead of the wagons when every round with lines is complete (D-7 #9). */
-    allComplete: string
-    inProgress: string
-    ofPlaces: (n: number, places: number) => string
-    stages: (done: number, stages: number) => string
-    phase: (phase: number, phases: number) => string
-    otherMachine: (machine: string) => string
-    anotherMachine: string
-    /** What a card of this clone draws for its machine when the pane has no name, and the label of its Open press. */
+    /** The one line over every roadmap: the changes waiting for the owner and the others in progress. */
+    banner: (waiting: number, working: number) => string
+    /** The count line: the lines left of the total, all delivered, or no line at all; the file's name on its right. */
+    leftOf: (left: number, total: number) => string
+    allDone: (total: number) => string
+    noLine: string
+    file: (name: string) => string
+    nothingOpen: string
+    /** The state of an open line, in words. */
+    previousState: string
+    untickedState: string
+    onMachine: (machine: string) => string
+    working: string
     thisMachine: string
+    waitsYou: string
+    stuckFor: (reason: string) => string
+    isReady: string
+    waitsFor: (title: string) => string
+    archiving: string
+    /** An unfolded line: its stage, its Open press, its own text and its id. */
+    phase: (phase: number, phases: number) => string
+    stageLine: (title: string, done: number, stages: number) => string
     open: string
-    ready: string
-    nextInLine: string
-    waiting: string
-    after: (id: string) => string
-    stuck: string
-    noneStuck: string
-    archived: string
+    fullText: string
+    id: (id: string) => string
+    /** The lines listed apart: the row's label by its number and what the kind means. */
+    ticked: { label: (n: number) => string; note: string }
+    unticked: { label: (n: number) => string; note: string }
+    previous: { label: (n: number) => string; note: string }
+    /** The delivered lines: the row, its count of archived ids, how many more, and the ticked ones on their own row. */
+    seeDelivered: (n: number) => string
+    withArchived: (n: number) => string
+    others: (n: number) => string
     more: (n: number) => string
     /** An invalid roadmap file (D-1: the pane draws only that the file is invalid). */
     invalid: (file: string) => string
-    /** The block of the unfinished changes no roadmap lists: its heading and its note. */
+    /** The block of the unfinished changes no roadmap lists: its heading, its note, a row's words and its day. */
     outside: string
     outsideNote: string
+    archivedState: string
+    unmerged: string
+    idleSince: (day: string) => string
+    day: (day: number, month: number, year: number | undefined) => string
   }
-  /** The Now box of the roadmap panel and of the change panel (D-7 #6 to #8, D-8 #7 to #9). */
+  /** The Now box of the change panel (D-8 #7 to #9). */
   now: {
     caption: string
     who: Record<Who, string>
-    nothingWaits: string
-    oneWaits: (id: string) => string
-    manyWait: (n: number) => string
-    goesOn: (inProgress: number) => string
     foot: string
   }
   /** The help link under the last board and on the change panel (D-7 #19). */
@@ -174,13 +178,17 @@ export type PanelText = {
     change: (id: string, stage: string, part: BandPhase | undefined, who: Who) => string
     roadmap: (inProgress: number, waiting: number, archived: number, total: number) => string
   }
-  /** `/devkit-panel status <word>` (D-12): no change read, and the usage line of an unknown word. */
-  status: { noChange: string; usage: string }
+  /** `/devkit-panel status <word>` (D-12): no change read, the usage line of an unknown word and the refusal of an unknown roadmap name. */
+  status: { noChange: string; usage: string; noRoadmapCalled: (name: string, names: readonly string[]) => string }
   /** What `/devkit-panel` answers. */
   command: { opened: string; closed: string; waiting: string }
 }
 
-const USAGE = '/devkit-panel [status [roadmap|change|stage|help]]'
+const USAGE = '/devkit-panel [status [roadmap [<name>]|change|stage|help]]'
+/** A roadmap name in a refusal is cut at this many characters. */
+const NAME_CELLS = 40
+const EN_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const twoDigits = (n: number): string => String(n).padStart(2, '0')
 
 const PT_WHO: Record<Who, string> = { claude: 'Claude age', owner: 'você age' }
 const EN_WHO: Record<Who, string> = { claude: 'Claude acts', owner: 'you act' }
@@ -191,7 +199,7 @@ const joined = (items: readonly string[], and: string): string =>
 
 export const PT_BR: PanelText = {
   title: 'devkit',
-  refresh: '↻ Atualizar',
+  refresh: '› Atualizar',
   notDevkit: 'Não é um projeto OpenSpec devkit.',
   noScripts: 'Sem devkit-openspec: instale devkit-openspec@devkit --scope project.',
   noRoadmap: 'Este projeto não tem roadmap',
@@ -207,44 +215,58 @@ export const PT_BR: PanelText = {
     notRead: 'Nada lido ainda.',
   },
   roadmap: {
-    title: 'devkit · manager',
-    caption: 'Esta conversa cuida do roadmap',
-    nextCaption: 'Roadmap',
-    count: (a, t) => `${a} de ${t} changes arquivadas. ${t - a === 1 ? 'Falta 1' : `Faltam ${t - a}`}.`,
-    counts: (d, w, y, l, o) => `entregues ${d} · trabalhando ${w} · esperando você ${y} · na fila ${l} · esperando outra change ${o}`,
-    owes: (y, a) => `quem deve: você (${y}) · agentes (${a})`,
-    places: p => `até ${p} changes ao mesmo tempo, nesta execução`,
-    noRun: 'sem execução em andamento',
-    rounds: 'Rodadas',
-    roundsComplete: (c, r) => `${c} de ${r} completas`,
-    allComplete: 'Todas as rodadas completas.',
-    inProgress: 'Em andamento',
-    ofPlaces: (n, p) => `${n} de ${p}`,
-    stages: (k, m) => `${k} de ${m} etapas ›`,
-    phase: (p, ps) => `fase ${p} de ${ps}`,
-    otherMachine: m => `aberta em ${m}`,
-    anotherMachine: 'aberta em outra máquina',
+    title: 'devkit · roadmaps',
+    banner: (w, k) =>
+      `${w === 0 ? 'Nada espera você' : w === 1 ? '1 change espera você' : `${w} changes esperam você`} · ${
+        k === 0 ? 'nada em andamento' : w > 0 ? `${k} em andamento` : k === 1 ? '1 change em andamento' : `${k} changes em andamento`
+      }`,
+    leftOf: (left, total) => `${left === 1 ? 'Falta 1' : `Faltam ${left}`} de ${total}`,
+    allDone: total => `Tudo entregue · ${total} de ${total}`,
+    noLine: 'Nenhuma linha ainda',
+    file: name => `arquivo ${name}`,
+    nothingOpen: 'Nada em aberto neste roadmap.',
+    previousState: 'começada no roteiro anterior',
+    untickedState: 'arquivada, falta marcar a linha',
+    onMachine: m => `em andamento · ${m}`,
+    working: 'em andamento',
     thisMachine: 'esta máquina',
-    open: 'Abrir',
-    ready: 'Prontas para começar',
-    nextInLine: 'próxima da fila',
-    waiting: 'Esperando outra change',
-    after: id => `depois de ${id}`,
-    stuck: 'Travadas',
-    noneStuck: 'Nenhuma. Uma change travada aparece aqui com o motivo.',
-    archived: '› Arquivadas',
+    waitsYou: 'espera você',
+    stuckFor: reason => `travada: ${reason}`,
+    isReady: 'pronta para começar',
+    waitsFor: title => `esperando “${title}”`,
+    archiving: 'arquivamento em andamento',
+    phase: (p, ps) => `fase ${p} de ${ps}`,
+    stageLine: (title, k, m) => `Etapa: ${title} · ${k} de ${m} etapas feitas`,
+    open: 'Abrir a change',
+    fullText: 'Texto completo da linha:',
+    id: id => `id: ${id}`,
+    ticked: {
+      label: n => `${n} ${n === 1 ? 'entregue' : 'entregues'} sem registro próprio`,
+      note: 'Contam como entregues: estão marcadas no roadmap, mas nenhuma change arquivada tem esse nome (por exemplo, foram feitas dentro de outra).',
+    },
+    unticked: {
+      label: n => `${n} ${n === 1 ? 'arquivada' : 'arquivadas'}, falta marcar a linha`,
+      note: 'A change já foi arquivada, mas a linha segue em aberto no arquivo do roadmap; por isso ainda conta em “Faltam”.',
+    },
+    previous: {
+      label: n => `${n} ${n === 1 ? 'começada' : 'começadas'} no roteiro anterior`,
+      note: 'Foi começada com o processo antigo do devkit e termina por ele.',
+    },
+    seeDelivered: n => (n === 1 ? 'Ver a 1 já entregue' : `Ver as ${n} já entregues`),
+    withArchived: n => `${n} com change arquivada:`,
+    others: n => (n === 1 ? 'A outra está na linha “sem registro próprio”.' : `As outras ${n} estão na linha “sem registro próprio”.`),
     more: n => `… e ${n} mais`,
     invalid: file => `Roadmap inválido: ${file}`,
     outside: 'Fora dos roadmaps',
-    outsideNote: 'Changes não terminadas que nenhum roadmap lista',
+    outsideNote: 'Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.',
+    archivedState: 'arquivada',
+    unmerged: 'branch sem mescla',
+    idleSince: day => `parado desde ${day}`,
+    day: (d, m, y) => `${twoDigits(d)}/${twoDigits(m)}${y === undefined ? '' : `/${y}`}`,
   },
   now: {
     caption: 'Agora',
     who: PT_WHO,
-    nothingWaits: 'Nada espera a sua aprovação',
-    oneWaits: id => `${id} espera você`,
-    manyWait: n => `${n} changes esperam você`,
-    goesOn: k => `As ${k} changes em andamento seguem sozinhas. Quando uma precisar de você, ela aparece aqui.`,
     foot: 'Responda na conversa. O painel só mostra.',
   },
   helpLink: { label: '› Como usar', hint: 'comandos' },
@@ -363,13 +385,17 @@ export const PT_BR: PanelText = {
     roadmap: (k, n, a, t) =>
       `roadmap · ${k} em andamento · ${n === 0 ? 'nada espera você' : n === 1 ? '1 espera você' : `${n} esperam você`} · ${a} de ${t} arquivadas`,
   },
-  status: { noChange: 'Nenhuma change lida.', usage: USAGE },
+  status: {
+    noChange: 'Nenhuma change lida.',
+    usage: USAGE,
+    noRoadmapCalled: (name, names) => `Nenhum roadmap se chama “${name.slice(0, NAME_CELLS)}”. Os deste projeto: ${names.join(', ')}.`,
+  },
   command: { opened: 'painel devkit aberto', closed: 'painel devkit fechado', waiting: 'painel devkit aguardando espaço' },
 }
 
 export const EN: PanelText = {
   title: 'devkit',
-  refresh: '↻ Refresh',
+  refresh: '› Refresh',
   notDevkit: 'Not an OpenSpec devkit project.',
   noScripts: 'No devkit-openspec: install devkit-openspec@devkit --scope project.',
   noRoadmap: 'This project has no roadmap',
@@ -385,44 +411,55 @@ export const EN: PanelText = {
     notRead: 'Nothing read yet.',
   },
   roadmap: {
-    title: 'devkit · manager',
-    caption: 'This conversation looks after the roadmap',
-    nextCaption: 'Roadmap',
-    count: (a, t) => `${a} of ${t} changes archived. ${t - a} left.`,
-    counts: (d, w, y, l, o) => `delivered ${d} · working ${w} · waiting for you ${y} · in line ${l} · waiting on another change ${o}`,
-    owes: (y, a) => `who owes: you (${y}) · agents (${a})`,
-    places: p => `up to ${p} changes at a time, in this run`,
-    noRun: 'no run under way',
-    rounds: 'Rounds',
-    roundsComplete: (c, r) => `${c} of ${r} complete`,
-    allComplete: 'Every round complete.',
-    inProgress: 'In progress',
-    ofPlaces: (n, p) => `${n} of ${p}`,
-    stages: (k, m) => `${k} of ${m} stages ›`,
-    phase: (p, ps) => `phase ${p} of ${ps}`,
-    otherMachine: m => `open on ${m}`,
-    anotherMachine: 'open on another machine',
+    title: 'devkit · roadmaps',
+    banner: (w, k) =>
+      `${w === 0 ? 'Nothing waits for you' : w === 1 ? '1 change waits for you' : `${w} changes wait for you`} · ${
+        k === 0 ? 'nothing in progress' : w > 0 ? `${k} in progress` : k === 1 ? '1 change in progress' : `${k} changes in progress`
+      }`,
+    leftOf: (left, total) => `${left} left of ${total}`,
+    allDone: total => `All delivered · ${total} of ${total}`,
+    noLine: 'No line yet',
+    file: name => `file ${name}`,
+    nothingOpen: 'Nothing open on this roadmap.',
+    previousState: 'begun under the previous script',
+    untickedState: 'archived, its line not ticked yet',
+    onMachine: m => `in progress · ${m}`,
+    working: 'in progress',
     thisMachine: 'this machine',
-    open: 'Open',
-    ready: 'Ready to start',
-    nextInLine: 'next in line',
-    waiting: 'Waiting for another change',
-    after: id => `after ${id}`,
-    stuck: 'Stuck',
-    noneStuck: 'None. A stuck change shows here with its reason.',
-    archived: '› Archived',
+    waitsYou: 'waits for you',
+    stuckFor: reason => `stuck: ${reason}`,
+    isReady: 'ready to start',
+    waitsFor: title => `waiting for “${title}”`,
+    archiving: 'being archived',
+    phase: (p, ps) => `phase ${p} of ${ps}`,
+    stageLine: (title, k, m) => `Stage: ${title} · ${k} of ${m} stages done`,
+    open: 'Open the change',
+    fullText: 'Full text of the line:',
+    id: id => `id: ${id}`,
+    ticked: {
+      label: n => `${n} delivered with no record of ${n === 1 ? 'its own' : 'their own'}`,
+      note: 'They count as delivered: ticked on the roadmap, but no archived change has that name (done inside another one, for example).',
+    },
+    unticked: {
+      label: n => `${n} archived, ${n === 1 ? 'its line' : 'their lines'} not ticked yet`,
+      note: 'The change is archived, but its line is still open in the roadmap file, so it still counts as left.',
+    },
+    previous: { label: n => `${n} begun under the previous script`, note: "It began with devkit's older process and ends by it." },
+    seeDelivered: n => `See the ${n} delivered`,
+    withArchived: n => `${n} with an archived change:`,
+    others: n => (n === 1 ? 'The other one is on the row “no record of their own”.' : `The other ${n} are on the row “no record of their own”.`),
     more: n => `… and ${n} more`,
     invalid: file => `Invalid roadmap: ${file}`,
     outside: 'Outside the roadmaps',
-    outsideNote: 'Unfinished changes that no roadmap lists',
+    outsideNote: 'Changes begun that no roadmap lists: the branch exists and is not merged yet.',
+    archivedState: 'archived',
+    unmerged: 'branch not merged',
+    idleSince: day => `no commit since ${day}`,
+    day: (d, m, y) => `${EN_MONTHS[m - 1] ?? m} ${d}${y === undefined ? '' : `, ${y}`}`,
   },
   now: {
     caption: 'Now',
     who: EN_WHO,
-    nothingWaits: 'Nothing waits for your approval',
-    oneWaits: id => `${id} waits for you`,
-    manyWait: n => `${n} changes wait for you`,
-    goesOn: k => `The ${k} changes in progress go on by themselves. When one needs you, it shows here.`,
     foot: 'Answer in the conversation. The panel only shows.',
   },
   helpLink: { label: '› How to use', hint: 'commands' },
@@ -541,7 +578,11 @@ export const EN: PanelText = {
     roadmap: (k, n, a, t) =>
       `roadmap · ${k} in progress · ${n === 0 ? 'nothing waits for you' : n === 1 ? '1 waits for you' : `${n} wait for you`} · ${a} of ${t} archived`,
   },
-  status: { noChange: 'No change read.', usage: USAGE },
+  status: {
+    noChange: 'No change read.',
+    usage: USAGE,
+    noRoadmapCalled: (name, names) => `No roadmap is called “${name.slice(0, NAME_CELLS)}”. This project has: ${names.join(', ')}.`,
+  },
   command: { opened: 'devkit panel opened', closed: 'devkit panel closed', waiting: 'devkit panel waiting for room' },
 }
 

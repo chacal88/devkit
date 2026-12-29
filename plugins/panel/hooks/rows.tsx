@@ -7,7 +7,6 @@
 import type { BoxProps, ButtonProps, CodeProps, ElementConstructor, MarkdownProps, RenderElement, TextProps } from 'claude-code'
 
 import { MOCK } from './look'
-import type { StageMark } from './model'
 import type { Who } from './text'
 
 /** A glyph and its colour (who acts, or a mark's state). */
@@ -25,73 +24,66 @@ export type Action =
   | { kind: 'close' }
   | { kind: 'roadmap' }
   | { kind: 'change'; id: string }
+  | { kind: 'pick'; name: string }
   | { kind: 'document'; file: string; from: 'change' | 'stage' }
 /** A press: the element's key and its action. */
 export type Press = { key: string; action: Action }
 
+/** How a state under a press is tinted: running here or elsewhere, waiting for the owner, stuck, or any other. */
+export type Tone = 'running' | 'owner' | 'stuck' | 'quiet'
+/** One roadmap's choice: its label with its mark, its press, and whether it is the selected one. */
+export type Choice = { label: string; press: Press; selected: boolean }
+
 /**
- * One row of a screen. `title` the title bar with its button; `caption` a dim line; `text` a body line; `heading` a left and a right
- * text (a pill, or a press); `line` a glyph, a text, a right text, a line under it and the stage marks, on a tint when it is acting,
- * its text a press or plain (no link: the pane draws no Link, D-20), and, under a card of this clone, its `machine` row: the machine's
- * name and, with `open`, a plain button that shows that change's panel; `markdown` a document's text, drawn with the Markdown element;
- * `wagons` chips in a wrapping row; `bar` a share done as two Boxes, with its label; `code` a command; `box` rows on the Now box's
- * tint; `space` a divider of `rows` rows; `foot` the footer.
+ * One row of a screen. `title` the title bar with its button; `caption` a dim line; `text` a body line, in the warning ink with `warn`;
+ * `heading` a left and a right text (a pill, or a press); `line` a glyph, a text, a right text and a line under it (tinted by `tone`), on a
+ * tint when it is acting, its text a press or plain (no link: the pane draws no Link, D-20); `press` a button whose label starts with its
+ * mark, a right text beside it and a state under it; `choices` buttons in a wrapping row, the selected one on a fill; `markdown` a
+ * document's text, drawn with the Markdown element; `bar` a share done as two Boxes, with its label; `code` a command; `box` rows on a
+ * tint; `space` a divider of `rows` rows; `foot` the footer. `under` indents a row under the press that unfolded it.
  */
 export type Row =
   | { kind: 'title'; key: string; text: string; button?: { label: string; press: Press } }
-  | { kind: 'caption'; key: string; text: string }
-  | { kind: 'text'; key: string; text: string; strong?: boolean; size?: 'heading' }
+  | { kind: 'caption'; key: string; text: string; under?: boolean }
+  | { kind: 'text'; key: string; text: string; strong?: boolean; size?: 'heading'; under?: boolean; warn?: boolean }
   | { kind: 'heading'; key: string; text: string; right?: string; pill?: { text: string; who: Who }; press?: Press; dim?: boolean; time?: string }
-  | {
-      kind: 'line'
-      key: string
-      glyph?: Glyph
-      text: string
-      strong?: boolean
-      right?: string
-      sub?: string
-      time?: { text: string; who: Who }
-      marks?: StageMark[]
-      tint?: boolean
-      press?: Press
-      machine?: { text: string; open?: { label: string; press: Press } }
-    }
+  | { kind: 'line'; key: string; glyph?: Glyph; text: string; strong?: boolean; right?: string; sub?: string; tone?: Tone; tint?: boolean; press?: Press }
+  | { kind: 'press'; key: string; label: string; press: Press; right?: string; state?: { text: string; tone: Tone }; tint?: boolean; under?: boolean }
+  | { kind: 'choices'; key: string; choices: Choice[] }
   | { kind: 'markdown'; key: string; text: string }
-  | { kind: 'wagons'; key: string; chips: string[] }
   | { kind: 'bar'; key: string; percent: number; label: string }
   | { kind: 'code'; key: string; text: string }
-  | { kind: 'box'; key: string; rows: Row[] }
+  | { kind: 'box'; key: string; rows: Row[]; warn?: boolean }
   | { kind: 'space'; key: string; rows: number }
   | { kind: 'foot'; key: string; text: string }
 
-/** The glyph of each stage mark (D-7 #12). */
-const MARK_GLYPH: Record<StageMark, string> = { done: '✓', now: '●', todo: '○' }
-/** The colour of each stage mark: the mock's green, the accent and the pending grey. */
-const MARK_COLOR: Record<StageMark, string> = { done: MOCK.done, now: MOCK.accent, todo: MOCK.pending }
+/** The colours of a state's chip by its tone: the text ink and the fill. */
+const TONE: Record<Tone, { color: string; backgroundColor: string }> = {
+  running: { color: MOCK.white, backgroundColor: MOCK.done },
+  owner: { color: MOCK.white, backgroundColor: MOCK.accent },
+  stuck: { color: MOCK.warnInk, backgroundColor: MOCK.warnBg },
+  quiet: { color: MOCK.body, backgroundColor: MOCK.chipBg },
+}
 /** A pill's colour by who acts: green when Claude does, the accent when the owner does (D-11). */
 const WHO_COLOR: Record<Who, string> = { claude: MOCK.done, owner: MOCK.accent }
 
-/** The marks as runs of equal marks, in order: one Text each when drawn. */
-const runsOf = (marks: readonly StageMark[]): { mark: StageMark; n: number }[] => {
-  const runs: { mark: StageMark; n: number }[] = []
-  for (const mark of marks) {
-    const last = runs[runs.length - 1]
-    if (last !== undefined && last.mark === mark) last.n++
-    else runs.push({ mark, n: 1 })
-  }
-  return runs
-}
-const marksText = (marks: readonly StageMark[]): string => marks.map(m => MARK_GLYPH[m]).join('')
-
-/** A row's plain lines: a line's text under it and its marks are indented two spaces; a space is one empty line. */
+/** A row's plain lines: what is under a line, a press or its unfolded form is indented two spaces; a space is one empty line. */
 const rowText = (row: Row): string[] => {
   switch (row.kind) {
     case 'title':
       return [row.button === undefined ? row.text : `${row.text} ${row.button.label}`]
     case 'caption':
     case 'text':
+      return [row.under === true ? `  ${row.text}` : row.text]
     case 'foot':
       return [row.text]
+    case 'press': {
+      const pad = row.under === true ? '  ' : ''
+      const head = `${pad}${row.label}${row.right === undefined ? '' : ` · ${row.right}`}`
+      return [head, ...(row.state === undefined ? [] : [`${pad}  ${row.state.text}`])]
+    }
+    case 'choices':
+      return [row.choices.map(c => c.label).join(' · ')]
     case 'markdown':
       return row.text.split('\n')
     case 'heading': {
@@ -100,10 +92,8 @@ const rowText = (row: Row): string[] => {
     }
     case 'line': {
       const head = `${row.glyph === undefined ? '' : `${row.glyph.char} `}${row.text}${row.right === undefined ? '' : ` · ${row.right}`}`
-      return [head, ...(row.sub === undefined ? [] : [`  ${row.sub}${row.time === undefined ? '' : ` · ${row.time.text}`}`]), ...(row.marks === undefined || row.marks.length === 0 ? [] : [`  ${marksText(row.marks)}`]), ...(row.machine === undefined ? [] : [`  ${row.machine.text}${row.machine.open === undefined ? '' : ` · ${row.machine.open.label}`}`])]
+      return [head, ...(row.sub === undefined ? [] : [`  ${row.sub}`])]
     }
-    case 'wagons':
-      return [row.chips.join(' · ')]
     case 'bar':
       return [row.label]
     case 'code':
@@ -132,6 +122,7 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
   /** A dim text: the theme's dim off a tint, the mock's ink on one. */
   const dim = (isOnTint: boolean): TextProps => (isOnTint ? { color: MOCK.dim } : { dimColor: true })
   const ink = (isOnTint: boolean): TextProps => (isOnTint ? { color: MOCK.ink } : {})
+  const indent = (under: boolean | undefined): BoxProps => (under === true ? { paddingLeft: 2 } : {})
   const rowEl = (row: Row, isOnTint: boolean): RenderElement => {
     const key = `row:${row.key}`
     switch (row.kind) {
@@ -141,12 +132,12 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
             <Text weight="semibold" wrap="truncate-end">
               {row.text}
             </Text>
-            {row.button !== undefined && <Button key={row.button.press.key} plain dimColor label={row.button.label} onPress={() => row.button && onPress(row.button.press)} />}
+            {row.button !== undefined && <Button key={row.button.press.key} label={row.button.label} onPress={() => row.button && onPress(row.button.press)} />}
           </Box>
         )
       case 'caption':
         return (
-          <Box key={key} flexDirection="row" width="100%" minWidth={0}>
+          <Box key={key} flexDirection="row" width="100%" minWidth={0} {...indent(row.under)}>
             <Text size="caption" wrap="wrap" {...dim(isOnTint)}>
               {row.text}
             </Text>
@@ -154,8 +145,8 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
         )
       case 'text':
         return (
-          <Box key={key} flexDirection="row" width="100%" minWidth={0}>
-            <Text wrap="wrap" {...ink(isOnTint)} {...(row.strong === true ? { weight: 'semibold' as const } : {})} {...(row.size !== undefined ? { size: row.size } : {})}>
+          <Box key={key} flexDirection="row" width="100%" minWidth={0} {...indent(row.under)}>
+            <Text wrap="wrap" {...(row.warn === true ? { color: MOCK.warnInk } : ink(isOnTint))} {...(row.strong === true ? { weight: 'semibold' as const } : {})} {...(row.size !== undefined ? { size: row.size } : {})}>
               {row.text}
             </Text>
           </Box>
@@ -200,7 +191,6 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
         const isTint = row.tint === true
         const onTint = isOnTint || isTint
         const press = row.press
-        const open = row.machine?.open
         // the line's text: a press (a change, the stage detail, a document) or plain text
         const label =
           press !== undefined ? (
@@ -225,31 +215,9 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
             </Box>
             {row.sub !== undefined && (
               <Box key={`${key}:sub`} flexDirection="row" paddingLeft={2} width="100%" minWidth={0}>
-                <Text size="caption" wrap="wrap" {...dim(onTint)}>
+                <Text size="caption" wrap="wrap" {...(row.tone === undefined ? dim(onTint) : TONE[row.tone])}>
                   {row.sub}
                 </Text>
-                {row.time !== undefined && (
-                  <Text size="caption" color={row.time.who === 'owner' ? MOCK.accent : MOCK.body}>
-                    {` · ${row.time.text}`}
-                  </Text>
-                )}
-              </Box>
-            )}
-            {row.marks !== undefined && row.marks.length > 0 && (
-              <Box key={`${key}:dots`} flexDirection="row" paddingLeft={2} width="100%" minWidth={0}>
-                {runsOf(row.marks).map((run, i) => (
-                  <Text key={`dots:${i}`} size="caption" color={MARK_COLOR[run.mark]}>
-                    {MARK_GLYPH[run.mark].repeat(run.n)}
-                  </Text>
-                ))}
-              </Box>
-            )}
-            {row.machine !== undefined && (
-              <Box key={`${key}:machine`} flexDirection="row" columnGap={1} paddingLeft={2} width="100%" minWidth={0}>
-                <Text size="caption" wrap="wrap" {...dim(onTint)}>
-                  {row.machine.text}
-                </Text>
-                {open !== undefined && <Button key={open.press.key} plain label={open.label} onPress={() => onPress(open.press)} />}
               </Box>
             )}
           </Box>
@@ -261,13 +229,36 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
             <Markdown text={row.text} />
           </Box>
         )
-      case 'wagons':
+      case 'press': {
+        const isTint = row.tint === true
         return (
-          <Box key={key} flexDirection="row" flexWrap="wrap" columnGap={1} width="100%" minWidth={0}>
-            {row.chips.map((chip, i) => (
-              <Text key={`chip:${i}`} size="caption" backgroundColor={MOCK.chipBg} color={MOCK.body}>
-                {` ${chip} `}
-              </Text>
+          <Box key={`press:${row.key}`} flexDirection="column" width="100%" minWidth={0} {...indent(row.under)} {...(isTint ? { backgroundColor: MOCK.stepBg, paddingX: 1 } : {})}>
+            <Box key={key} flexDirection="row" justifyContent="space-between" alignItems="center" columnGap={1} width="100%" minWidth={0}>
+              <Button key={row.press.key} label={row.label} onPress={() => onPress(row.press)} />
+              {row.right !== undefined && (
+                <Text size="caption" {...dim(isTint)}>
+                  {row.right}
+                </Text>
+              )}
+            </Box>
+            {row.state !== undefined && (
+              <Box key={`${key}:state`} flexDirection="row" paddingLeft={2} width="100%" minWidth={0}>
+                <Text size="caption" wrap="wrap" {...TONE[row.state.tone]}>
+                  {row.state.text}
+                </Text>
+              </Box>
+            )}
+          </Box>
+        )
+      }
+      case 'choices':
+        // the selected choice on a fill (its Box), and the host's filled button, so the difference holds in both themes
+        return (
+          <Box key={key} flexDirection="row" flexWrap="wrap" columnGap={1} rowGap={0} width="100%" minWidth={0}>
+            {row.choices.map(c => (
+              <Box key={`choice:${c.press.key}`} flexShrink={0} {...(c.selected ? { backgroundColor: MOCK.chipBg } : {})}>
+                <Button key={c.press.key} label={c.label} {...(c.selected ? { variant: 'primary' as const } : {})} onPress={() => onPress(c.press)} />
+              </Box>
             ))}
           </Box>
         )
@@ -287,7 +278,7 @@ export const renderRows = ({ Box, Text, Button, Code, Markdown }: RowElements, r
         )
       case 'box':
         return (
-          <Box key={`box:${row.key}`} flexDirection="column" backgroundColor={MOCK.nowBg} paddingX={1} paddingY={1} rowGap={0} width="100%" minWidth={0}>
+          <Box key={`box:${row.key}`} flexDirection="column" backgroundColor={row.warn === true ? MOCK.warnBg : MOCK.nowBg} paddingX={1} paddingY={1} rowGap={0} width="100%" minWidth={0}>
             {row.rows.map(r => rowEl(r, true))}
           </Box>
         )

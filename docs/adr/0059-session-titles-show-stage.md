@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Accepted by: the owner, on 2026-12-12, in the approval of the plan of change session-titles-show-stage (openspec/changes/session-titles-show-stage/approval.md)
+- Amended by ADR 0063 (0063-panel-readable-roadmap.md)
 - Date: 2026-12-12
 - Change: session-titles-show-stage
 - Number: 0059, given by the delivery train at the join of change session-titles-show-stage (train 130)
@@ -34,6 +35,8 @@
     session carries a title again, as decision 1 below says.
 
 ## Context
+
+Note (panel-readable-roadmap, 2026-12-28): decision 11 holds but for the roadmap panel's label of a line, which is the short title.
 
 ADR 0014 decision 3 gave a change session a title of the stage's icon and the change id, and ADR 0017
 decision 4 put the state icon before it while the change is stopped. ADR 0044 removed the change
