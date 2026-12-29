@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=8 commit=dcc7c29d6324f08e002683d821246724e670add3 -->
+<!-- devkit-stage specs result=passed attempt=9 commit=23e15449ee7dddacd54180c32ddf71f2f1777381 -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -457,7 +457,7 @@ item, the machine and the reason; the run SHALL go on.
 
 #### Scenario: A stop while the order is written
 - **WHEN** the owner types the stop in another session while the run's session writes `e`'s order on `far`
-- **THEN** no order message is printed for `e`, and the stop is sent to `far` again after the order, so `far`'s run file is stopping
+- **THEN** no order message is printed for `e`, no end is recorded before the stop is sent to `far` again after the order, and `far`'s run file is stopping, whether or not `far`'s answer to the order arrived
 
 #### Scenario: A run already typed there
 - **WHEN** `far`'s run file of the same roadmap records a run typed on `far` that has not ended
@@ -475,6 +475,14 @@ holds before the item is ordered again.
 #### Scenario: The next turn finds the order there
 - **WHEN** `e`'s order is not confirmed, `far` holds it, `far` has one place and its load is above the limit
 - **THEN** the run session's next call confirms the order and sends `e`'s session one message, or none when that session already drives `e`
+
+#### Scenario: A stop typed on that machine meanwhile
+- **WHEN** `e`'s first order is not confirmed, `far` holds it, and the owner typed the stop on `far` while `e`'s session drives there
+- **THEN** the run session's next call confirms the order with no write on `far`, and `far`'s run file is still stopping
+
+#### Scenario: An order given again whose answer is lost
+- **WHEN** `e`'s order of 40 minutes ago is given again, its answer is lost, and on the next turn `far`'s load is above the limit
+- **THEN** nothing is written on `far` and no message is sent, whatever `far` holds of the earlier order, and `e` is ordered again once `far`'s load and places allow it
 
 #### Scenario: The next turn does not find the order there
 - **WHEN** `e`'s order is not confirmed and `far` answers with no record of it
@@ -610,7 +618,7 @@ machine SHALL clear the flag.
 
 #### Scenario: A drive whose order was not confirmed
 - **WHEN** `far` wrote `e`'s order, its answer was lost, `e`'s session claimed `e` on a turn of its own and the owner types the stop
-- **THEN** `far`'s run file is stopping, no end is recorded, and the run session's first call after `e`'s claim is released records the end as stopped
+- **THEN** `far`'s run file is stopping, no end is recorded, and the run session's first call after `e`'s claim is released, and a minute after the order, records the end as stopped
 
 #### Scenario: The stop's answer is lost
 - **WHEN** `far` writes the stop flag and its answer does not arrive
@@ -644,6 +652,19 @@ machine SHALL clear the flag.
 - **WHEN** `e` was ordered on `far`, the run was stopped, and the owner types the run again with `e`'s session closed and `far` silent
 - **THEN** `e`'s session is marked lost, and no later call writes `e`'s old order on `far` or sends that session a message, even once `far` answers
 
+### Requirement: A run is not recorded stopped while an order may still arrive
+While an order of an item that is not over was sent to a listed machine less than a minute ago and is not
+confirmed, a stop SHALL not record the run's end, and the reply SHALL say that the order may still be on its
+way. A later turn SHALL send the stop again before it records the end.
+
+#### Scenario: A stop right after a lost answer
+- **WHEN** the answer to `e`'s order was lost ten seconds ago, `far` answers that no claim is live, and the owner types the stop
+- **THEN** no end is recorded and the reply names `e` and `far`; the run session's first call after the minute sends the stop to `far` again and records the end
+
+#### Scenario: The second stop is lost
+- **WHEN** the owner typed the stop while `e`'s order was written, `far` confirmed the order, and the stop sent after it does not arrive
+- **THEN** the run stays stopping, and the run session's next call sends the stop again
+
 ### Requirement: Start anyway reaches the items a listed machine's load holds
 On the owner's own message to start anyway, the permission SHALL be written, through the probe, into the
 run file of each listed machine for the items of this run its load holds at that moment, ordered or
@@ -658,6 +679,10 @@ and only its answer was lost.
 #### Scenario: An item not yet ordered
 - **WHEN** `e` is ready, `far`'s load is above the limit and the owner says to start anyway
 - **THEN** `far`'s run file permits `e`, the run session's next call orders `e` when a place there is free, and the permission is gone here once the order is written
+
+#### Scenario: An item whose order was not confirmed
+- **WHEN** `far` wrote `e`'s first order, its answer was lost, `e`'s drive holds for the load there, every place of `far` is taken, and the owner says to start anyway
+- **THEN** `far`'s run file permits `e`
 
 #### Scenario: An item held for something else
 - **WHEN** `e` holds for a place on `far`, or is not ordered and no place is left for it there, or waits for its `after:`, and the owner says to start anyway

@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=8 commit=dcc7c29d6324f08e002683d821246724e670add3 -->
+<!-- devkit-stage proposal result=passed attempt=9 commit=23e15449ee7dddacd54180c32ddf71f2f1777381 -->
 # Proposal
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
@@ -77,9 +77,11 @@ revision of the plan or accept a record: only the owner's own typed words on the
    its decision 6 says, and the live-proof line gains their cases.
    **Answered yes** by the owner on 2026-12-29, by accepting the third record.
 6. **Is a write whose answer is lost read as unknown, with the order kept and asked about, and may a start
-   anyway that arrived this way go on ([design.md](design.md) D-20, E-3)?** No record says so, and decision 4 of
-   the third record says that the items of a machine that does not answer "stay held". Recommendation: **yes**,
-   in a new record the adr-author writes and the owner accepts before phase 6 starts. **Open**. AC-3 below
+   anyway that arrived this way go on ([design.md](design.md) D-20, E-3)?** Decision 4 of the third record says
+   that the items of a machine that does not answer "stay held". Recommendation: **yes**, as
+   ADR [item-sessions-other-machines-lost-reply]
+   ([its record](../../../docs/adr/item-sessions-other-machines-lost-reply.md), proposed) says; its decision 4 is
+   this question. The owner accepts it before phase 6 starts. **Open**. AC-3 below
    follows it, and so differs from AC-3 of [requirements.md](requirements.md), which reads "keeps no order here"
    for every write that fails.
 
@@ -141,7 +143,7 @@ relayed to this one.
 - AC-9 `local-items-unchanged`: an item on this machine is started as before: no `target`, no `host`.
 - AC-10 `docs-and-skill`: `docs/openspec-flow.md` ("Other machines"), the devkit skill's roadmap part and the plugin README say a remote item gets a session on its machine and never one over the run's own SSH command.
 
-- AC-11 `stop-reaches-listed`: `/devkit roadmap stop` sets the stop on each listed machine where the run ordered an item that is not over, an order not confirmed included; the end is recorded only when no claim of the run's items is live here or there; a machine that cannot be told is named with its items and the command to type there, and a run typed again goes on there.
+- AC-11 `stop-reaches-listed`: `/devkit roadmap stop` sets the stop on each listed machine where the run ordered an item that is not over, an order not confirmed included; the end is recorded only when no claim of the run's items is live here or there and no order may still be on its way; a machine that cannot be told is named with its items and the command to type there, and a run typed again goes on there.
 - AC-12 `start-anyway-reaches-listed`: the owner's start anyway lets the items a listed machine's load holds at that moment go on, and no other; a machine that does not confirm it is named and nothing is kept here to be sent later.
 
 ## Capabilities

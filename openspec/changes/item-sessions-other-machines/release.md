@@ -21,7 +21,8 @@ packs:
   told is named with what to type on it. Start anyway lets go on the items a listed machine's load holds at
   that moment, and no other.
 - **devkit-openspec**: an order whose answer is lost on the way back is kept as not confirmed. A stop still
-  reaches that machine, and the next turn reads what it holds before it orders the item again.
+  reaches that machine, and the next turn reads what it holds before it orders the item again. The run is not
+  recorded stopped while an order may still be on its way.
 - **devkit-openspec**: an item on a listed machine stops at its first owner gate or its train and is
   answered in its own session; the run's session does not show it.
 - **devkit-openspec**: `machine-probe.mjs` gains the verbs `item-facts` (read-only), `item-order`,
@@ -29,6 +30,7 @@ packs:
   `item-turn --remote` and `conduct --machines`, and the board says when an item's session runs on another
   machine.
 - Repository: ADR [item-sessions-other-machines] records the decision (it supersedes ADR 0054
-  decision 8), ADR [item-sessions-other-machines-remote-proof] its proof by tests only, and ADR
-  [item-sessions-other-machines-remote-controls] the stop and the start anyway; `docs/openspec-flow.md`, the devkit skill and the plugin README say where a remote
+  decision 8), ADR [item-sessions-other-machines-remote-proof] its proof by tests only, ADR
+  [item-sessions-other-machines-remote-controls] the stop and the start anyway, and ADR
+  [item-sessions-other-machines-lost-reply] what a lost answer means; `docs/openspec-flow.md`, the devkit skill and the plugin README say where a remote
   item's session runs.
