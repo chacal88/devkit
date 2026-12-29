@@ -1,0 +1,22 @@
+test-only fix after review round 2: each new case turns red under a one-line mutation of the product code, restored after its run
+head: dd8e002571ca360e08b3945ad7ba1817c0aa4d87
+RED   F8 failed rewrite counted as rewritten | suite: 1 files, 1 tests, 0 pass, 1 fail, 10.5s, concurrency 2
+RED   failed write ends the permission | suite: 1 files, 1 tests, 0 pass, 1 fail, 2.8s, concurrency 2
+RED   far facts under another marker read | suite: 1 files, 1 tests, 0 pass, 1 fail, 4.8s, concurrency 2
+RED   listless answer is success | suite: 1 files, 2 tests, 0 pass, 2 fail, 11.3s, concurrency 2
+RED   ok answer with no hooks accepted | suite: 1 files, 1 tests, 0 pass, 1 fail, 4.4s, concurrency 2
+RED   unknown installed version not named | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 2
+RED   probe unknown version wording | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.5s, concurrency 2
+RED   conduct drops the probe words | suite: 1 files, 1 tests, 0 pass, 1 fail, 3.0s, concurrency 2
+RED   take-back overwrites a newer order | suite: 1 files, 1 tests, 0 pass, 1 fail, 4.1s, concurrency 2
+RED   wake beside an unwritten order | suite: 1 files, 1 tests, 0 pass, 1 fail, 5.3s, concurrency 2
+RED   wake beside a resend | suite: 1 files, 1 tests, 0 pass, 1 fail, 13.3s, concurrency 2
+RED   resending id also ordered | suite: 1 files, 1 tests, 0 pass, 1 fail, 12.3s, concurrency 2
+RED   cleared stopping ignored | suite: 1 files, 1 tests, 0 pass, 1 fail, 2.3s, concurrency 2
+RED   item-stop no refusal under lock | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 2
+RED   item-stop no flag recheck under lock | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 2
+RED   item-anyway no refusal under lock | suite: 1 files, 1 tests, 0 pass, 1 fail, 2.5s, concurrency 2
+RED   item-facts word accepted | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 2
+RED   item-order usage check gone | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.3s, concurrency 2
+RED   item-stop word accepted | suite: 1 files, 1 tests, 0 pass, 1 fail, 0.2s, concurrency 2
+RED   item-anyway usage check gone | suite: 1 files, 1 tests, 0 pass, 1 fail, 2.2s, concurrency 2
