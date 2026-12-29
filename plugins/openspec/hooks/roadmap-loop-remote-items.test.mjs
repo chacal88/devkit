@@ -932,6 +932,16 @@ test('remote-items AC-3 conduct: a ready remote item\'s order is in that clone\'
   assert.deepEqual(probeVerbs(asked), ['item-facts', 'item-order', 'item-stop'], 'one write only');
   assert.deepEqual([ordersOf(cut), Object.keys(fileOf(two.main).orders), cut.end?.why], [[], ['e1'], 'stopped']);
 
+  // Each write stamps its own mark right before it, not the call's start: with the first write delayed, the second item's mark is later by at least that delay.
+  const slow = conductProject(['[ ] e1', '[ ] e2'], ['e1', 'e2']);
+  const marks = [];
+  conducted(conductOn(slow, { ssh: farSsh({ onOrder: (argv) => {
+    marks.push(Date.parse(fileOf(slow.main).orders[argv[7]].unconfirmed));
+    if (marks.length === 1) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+  } }) }));
+  assert.equal(marks.length, 2);
+  assert.ok(marks[1] - marks[0] >= 100, `stamped before its own write: ${marks[1] - marks[0]} ms apart`);
+
   // A second `conduct` while the first one's write is under way: one message between the two.
   const twice = conductProject(['[ ] ee'], ['ee']);
   let inside = null;
