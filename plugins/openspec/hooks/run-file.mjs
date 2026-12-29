@@ -278,7 +278,7 @@ export function machineEntryProblem(entry) {
 // The machine an item's session lives on: the host its run file record names, else this machine.
 export const itemMachineOf = (run, id) => run.items[id]?.remote?.host ?? thisMachine();
 
-// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt, resend? } } (`resend`, only `true`: the order is written again on its machine), wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
+// items { <id>: { session, marker, at, refused, lost } }, orders { <id>: { at, session, claimedAt, resend?, unconfirmed? } } (`resend`, only `true`: the order is written again on its machine; `unconfirmed`, only a time: the write on its machine whose answer is awaited), wakes { <id>: { at, key } }, titles { <id>: { session, title, at } }: an entry is kept only when whole.
 // An item also keeps `round`, the round of the round run that kept it, when it is a round label; any other value is dropped and the item kept.
 // An item also keeps `remote`, `{ host, folder, places }`, the machine of an item whose session lives there, when it is whole by `machineEntryProblem`; an item whose `remote` is there and not whole is dropped.
 const isNullOrString = (v) => v === null || typeof v === 'string';
@@ -291,7 +291,7 @@ function readSessions(parsed, run) {
       run.items[id] = { session: e.session, marker: e.marker, at: e.at, refused: e.refused, lost: e.lost, ...(isRoundLabel(e.round) ? { round: e.round } : {}), ...(remote ? { remote: { host: e.remote.host, folder: e.remote.folder, places: e.remote.places } } : {}) };
     }
   }
-  for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt, ...(e.resend === true ? { resend: true } : {}) };
+  for (const [id, e] of entries(parsed.orders)) if (typeof e.at === 'string' && typeof e.session === 'string' && isNullOrString(e.claimedAt)) run.orders[id] = { at: e.at, session: e.session, claimedAt: e.claimedAt, ...(e.resend === true ? { resend: true } : {}), ...(Number.isFinite(Date.parse(e.unconfirmed)) ? { unconfirmed: e.unconfirmed } : {}) };
   for (const [id, e] of entries(parsed.wakes)) if (typeof e.at === 'string' && typeof e.key === 'string') run.wakes[id] = { at: e.at, key: e.key };
   for (const [id, e] of entries(parsed.titles)) if (typeof e.session === 'string' && typeof e.title === 'string' && typeof e.at === 'string') run.titles[id] = { session: e.session, title: e.title, at: e.at };
 }
@@ -514,6 +514,12 @@ export function placesHeld(run, at, readError, skip) {
 // or null for a machine that did not answer. Gives `undefined` for a local id (today's rules), null for a silent machine, else those facts.
 export const remoteOf = (facts, id) => (facts.remote?.has(id) ? facts.remote.get(id) : undefined);
 
+// How long after its write an order whose answer is awaited may still land on its machine (design D-20, U7): `conduct` waits up to 20 s for it and the loop there is cut at 15 s.
+export const IN_FLIGHT_MS = 60_000;
+export const orderInFlight = (order, now = Date.now()) => order?.unconfirmed !== undefined && timeOf(now) - Date.parse(order.unconfirmed) < IN_FLIGHT_MS;
+// A first order's time is its mark's (U1); a mark later than `at` says the machine already held an order of the item.
+export const firstUnconfirmed = (order) => order?.unconfirmed !== undefined && order.unconfirmed === order.at;
+
 // The ids, in queue order, that may be ordered now (D-8). `facts` is `localFacts`' plus `waiting` (ids whose `after:` is not archived) and `trainFirst`.
 // An order no session took up, to the item's current session, is given again once past the redo bound; its own entry takes no place from it.
 // `facts.readError(id)`, when given, is a string for a line that cannot be read; it is called for a pending order and, last, for a candidate,
@@ -535,7 +541,8 @@ export function orderReady(run, facts, now = Date.now()) {
     if (hold && !holdReady(id, hold, run, facts, at)) continue;
     const session = sessionOfItem(run, id);
     if (session === null) continue;
-    const order = Object.hasOwn(run.orders, id) ? run.orders[id] : null;
+    let order = Object.hasOwn(run.orders, id) ? run.orders[id] : null;
+    if (far !== undefined && firstUnconfirmed(order) && far.marker !== run.items[id].marker) order = null; // U5: it did not arrive, or that run ended since
     const claimedAt = far === undefined ? order?.claimedAt : far.claimedAt; // r5: the redo reads the claim where the session is
     if (order && !(claimedAt === null && order.session === session && pastRedo(order.at, at))) continue;
     if (facts.waiting?.has(id)) continue;
@@ -547,7 +554,9 @@ export function orderReady(run, facts, now = Date.now()) {
     } else {
       // Its own share of the places taken there, once (D-14): an old session's claim or order that the write of this order drops, or its own pending order.
       const replaced = typeof far.marker === 'string' && far.marker !== run.items[id].marker && far.counted === true;
-      own = replaced || (order && claimedAt === null && at - Date.parse(order.at) < claimStaleMs()) ? 1 : 0;
+      // A marked order the machine counts under the item's marker is its own too, however old the order's time here (D-20: a redo keeps it).
+      const unheard = order?.unconfirmed !== undefined && far.counted === true && far.marker === run.items[id].marker;
+      own = replaced || (order && claimedAt === null && (unheard || at - Date.parse(order.at) < claimStaleMs())) ? 1 : 0;
       if (far.free + own - (pickedOn.get(far.host) ?? 0) < 1) continue; // r3
     }
     if (facts.readError?.(id) !== undefined) continue;

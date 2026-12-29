@@ -37,7 +37,7 @@ import { loadavg as osLoadavg, cpus as osCpus } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf, machineEntryProblem, itemMachineOf, placesHeld, afterEnd, orderCounted } from './run-file.mjs';
+import { runIndexOf, overlapFilePath, readOverlaps, updateOverlaps, runFileOfChange, limitOf, DEFAULT_LIMIT, gatesOf, concurrencyOf, capacityOf, DEFAULT_GATES, runFiles, liveClaim, claimStaleMs, commonDirOf, trainClaimBusy, trainAtWorkOf, endRun, ownerLine, localFacts, pruneOccupied, isConducted, holdReady, trainReady, orderReady, wakeDue, sessionOfItem, giveTitle, renamesDue, RUN_LOCK, writeRun, itemSessionOf, machineEntryProblem, itemMachineOf, placesHeld, afterEnd, orderCounted, orderInFlight, firstUnconfirmed } from './run-file.mjs';
 import { recordedTask } from './jira-task.mjs';
 import { readStandingAnswers, GATE_IDS } from './standing-answers.mjs';
 import { slotHold } from './test-slots.mjs';
@@ -1480,12 +1480,13 @@ export function remoteAnswersOf(groups, { roadmap, limit, wanted, ssh }) {
 export function packVerdictOf(answer) {
   if (answer?.ok === true && typeof answer.data?.pack?.hooks === 'string') return { ok: true, hooks: answer.data.pack.hooks };
   if (answer?.code === 'pack-missing') return { ok: false, why: 'pack-missing', params: {} };
-  if (answer?.code === 'pack-version') return { ok: false, why: 'pack-version', params: { installed: answer.installed ?? 'another version' } };
+  if (answer?.code === 'pack-version' && answer.installed !== undefined) return { ok: false, why: 'pack-version', params: { installed: answer.installed } };
+  if (answer?.code !== undefined) return { ok: false, why: 'machine-failed', params: { error: answer.error } };
   return { ok: false, why: 'machine-silent', params: { error: answer?.ok === true ? 'the answer names no pack' : (answer?.error ?? 'no answer') } };
 }
 
 // The line key of each reason a queued item gets no session (`noSession`).
-const NO_SESSION_KEY = { 'machine-unlisted': 'roadmap-no-session-unlisted', 'machine-unnamed': 'roadmap-no-session-unnamed', 'machine-silent': 'roadmap-no-session-silent', 'pack-missing': 'roadmap-no-session-pack-missing', 'pack-version': 'roadmap-no-session-pack-version' };
+const NO_SESSION_KEY = { 'machine-unlisted': 'roadmap-no-session-unlisted', 'machine-unnamed': 'roadmap-no-session-unnamed', 'machine-silent': 'roadmap-no-session-silent', 'pack-missing': 'roadmap-no-session-pack-missing', 'pack-version': 'roadmap-no-session-pack-version', 'machine-failed': 'roadmap-no-session-failed' };
 
 // The input `mcp__ccd_session__start_session` is given exactly (D-3). `place` is `{ kind: 'here' }` (the default) or `{ kind: 'remote', entry, hooks }`: the same keys, then `target`, `host` and `cwd` (the machine's clone),
 // with the prompt built on that machine's hooks folder.
@@ -1950,6 +1951,7 @@ function itemAnywayCmd(args, ctx) {
       const counted = (id) => liveClaim(run.claims[id], at) || (Object.hasOwn(run.orders, id) && orderCounted(run, id, run.orders[id], at));
       let left = places - live - pending - named.filter((id) => !counted(id)).length;
       for (const id of unordered) {
+        if (named.includes(id)) continue; // an id of both lists, named as ordered
         // What the file holds for an unordered id is an old session's, which the order's write replaces: its own share.
         const own = counted(id) ? 1 : 0;
         if (left + own < 1) continue;
@@ -1969,11 +1971,11 @@ function placesOf(text) {
 }
 
 // The one write `conduct` makes on another machine (item-sessions-other-machines D-9 step 4): `item-order` in the run file of that machine's clone. Returns null once the machine says it
-// wrote the order, else `{ error }` with its words. `remote` is the item's `{ host, folder, places }` record.
+// wrote the order, else `{ error, unknown }` with its words: an answer with a `code` wrote nothing, any other failure is unknown (D-20). `remote` is the item's `{ host, folder, places }` record.
 export function orderRemote(remote, { roadmap, id, marker, session, wanted, ssh }) {
   const answer = askMachine(remote, 'item-order', [remote.folder, wanted, roadmap, id, marker, session, String(remote.places)], { ssh });
-  if (!answer.ok) return { error: answer.error };
-  return answer.data.ordered === id ? null : { error: 'the machine did not confirm the order' };
+  if (!answer.ok) return { error: answer.error, unknown: answer.code === undefined };
+  return answer.data.ordered === id ? null : { error: 'the machine did not confirm the order', unknown: true };
 }
 
 // Why a machine the `machines` setting no longer holds is not asked.
@@ -1999,13 +2001,17 @@ function askListed(machines, host, verb, argsOf, field, ssh) {
 const stopIdsOf = (run, over) => run.queue.filter((id) => isChangeId(id) && run.items[id]?.remote && Object.hasOwn(run.orders, id) && !over(id));
 
 // The stop sent to the listed machines, one `item-stop` call per host: `{ lines, live }`, a line for each machine not known to be stopped and whether a claim is live on one that answered.
+// An order that may still be on its way is said too, so no end is recorded before it lands (D-20, U7); it is judged before the flag is sent.
 function stopRemote(run, ids, { machines, roadmap, lang, ssh }) {
   const out = { lines: [], live: false };
+  const command = `${roadmapCommandOf(roadmap)} stop`;
+  const onItsWay = idsByHost(run, ids.filter((id) => orderInFlight(run.orders[id])));
   for (const [host, held] of idsByHost(run, ids)) {
     const said = askListed(machines, host, 'item-stop', () => [roadmap, ...held], 'live', ssh);
-    if (said.error !== undefined) out.lines.push(render(lang, 'roadmap-stop-unsent', { machine: host, error: said.error, list: held.join(', '), command: `${roadmapCommandOf(roadmap)} stop` }));
+    if (said.error !== undefined) out.lines.push(render(lang, 'roadmap-stop-unsent', { machine: host, error: said.error, list: held.join(', '), command }));
     else if (said.list.length > 0) out.live = true;
   }
+  for (const [host, held] of onItsWay) out.lines.push(render(lang, 'roadmap-stop-in-flight', { machine: host, list: held.join(', '), command }));
   return out;
 }
 
@@ -2153,17 +2159,19 @@ function conductCmd(args, ctx) {
   // 3: the end.
   const over = (id) => isOver(run, id, factsOf(run).archived);
   const queue = run.queue.filter(isChangeId);
-  const live = Object.values(run.claims).some((c) => liveClaim(c, at));
-  const trainNow = trainClaimBusy(standingTrain, { trainAtWork: trainAtWorkOf(start, ctx.env, at) }, at);
-  // While stopping, the flag is sent to the listed machines again on every turn (D-15).
-  const far = run.stopping ? stopRemote(run, stopIdsOf(run, over), { machines: listed.machines, roadmap, lang, ssh: ctx.ssh }) : { lines: [], live: false };
-  lines.push(...far.lines);
-  const why = run.stopping ? (!live && !trainNow && !far.live && far.lines.length === 0 ? 'stopped' : null) : queue.every(over) ? 'done' : null;
-  if (why) {
+  const ended = (why) => {
     updateRun(file, (cur) => { endRun(cur, why, now); return cur; }, { sleep: ctx.lockSleep });
     return finish({ why, reply: say(`roadmap-ended-${why}`) });
-  }
-  if (run.stopping) return finish();
+  };
+  // A stopping run: the flag is sent to the listed machines again on every turn (D-15), and the end is recorded once nothing is live or on its way.
+  const stoppingTurn = () => {
+    const far = stopRemote(run, stopIdsOf(run, over), { machines: listed.machines, roadmap, lang, ssh: ctx.ssh });
+    lines.push(...far.lines);
+    const busy = Object.values(run.claims).some((c) => liveClaim(c, at)) || trainClaimBusy(standingTrain, { trainAtWork: trainAtWorkOf(start, ctx.env, at) }, at);
+    return !busy && !far.live && far.lines.length === 0 ? ended('stopped') : finish();
+  };
+  if (run.stopping) return stoppingTurn();
+  if (queue.every(over)) return ended('done');
   // 4: the train, first, for this session, only while it is free.
   const facts = factsOf(run);
   let trainFirst = false;
@@ -2182,68 +2190,99 @@ function conductCmd(args, ctx) {
   remote = remoteFactsOf(run, remoteIds.filter((id) => sessionOfItem(run, id) !== null && !over(id)), { machines: listed.machines, roadmap, limit, ssh: ctx.ssh });
   for (const { machine, error } of remote.silent) lines.push(say('roadmap-order-machine-silent', { machine, error }));
   for (const { machine, ids } of remote.left) lines.push(say('roadmap-machine-left', { machine, list: ids.join(', '), command: roadmapCommandOf(roadmap, run.items[ids[0]].round ?? null) }));
-  // An order marked `resend` is written again with its recorded marker and session, before the new orders and with no load or place rule (D-15).
-  const resending = new Set(remoteIds.filter((id) => run.orders[id]?.resend === true && remote.facts.get(id)));
-  const writeOrder = (id) => orderRemote(remote.entries.get(id), { roadmap, id, marker: run.items[id].marker, session: run.items[id].session, wanted: packVersion(), ssh: ctx.ssh });
+  // The marked orders of earlier turns are asked about first, with the facts just read (D-20, U5). A first order found under the item's marker arrived; a first one not found there is read by `orderReady` as none.
+  // An order marked `resend` is written again with its recorded marker and session, before the new orders and with no load or place rule (D-15), but for a first one that did not arrive.
+  const mine = (id) => remote.facts.get(id)?.marker === run.items[id].marker;
+  const found = remoteIds.filter((id) => firstUnconfirmed(run.orders[id]) && run.orders[id].resend !== true && run.orders[id].session === run.items[id].session && remote.facts.get(id) && mine(id));
+  const resending = new Set(remoteIds.filter((id) => run.orders[id]?.resend === true && remote.facts.get(id) && !(firstUnconfirmed(run.orders[id]) && !mine(id))));
+  const messageFor = (id) => itemMessageOf({ roadmap, id, marker: run.items[id].marker, hooks: remote.hooks.get(id) ?? HOOKS_DIR, lang, limit, remote: remote.hooks.has(id) });
+  const orderAction = (id) => ({ kind: 'order', change: id, to: run.items[id].session, message: messageFor(id), summary: `devkit: ${id} may go on` });
+  const fromFar = new Set(); // the ids whose message below is for a session on another machine
+  // A confirmation, under the lock (U4): only the call that takes a mark off an order says its message. The permission of start anyway ends there too (D-16).
+  const confirm = (id) => {
+    let taken = false;
+    updateRun(file, (cur) => {
+      const order = cur.orders[id];
+      taken = order?.unconfirmed !== undefined || order?.resend === true;
+      if (!taken) return cur;
+      delete order.unconfirmed;
+      delete order.resend;
+      order.at = now;
+      cur.anyway = cur.anyway.filter((x) => x !== id);
+      return cur;
+    }, { sleep: ctx.lockSleep });
+    return taken;
+  };
+  // A claim of this session that is live there needs no message.
+  const sayUnlessDriven = (id) => { if (!(remote.facts.get(id).live && mine(id))) { fromFar.add(id); actions.push(orderAction(id)); } };
+  for (const id of found) if (confirm(id)) sayUnlessDriven(id);
   const waitingIds = waitingIdsOf(start, roadmap, { archived: new Set([...archived, ...facts.archived]), open: facts.open });
   const withWaiting = (f) => ({ ...f, waiting: waitingIds, resending, trainFirst: false });
+  run = readRun(file);
   let ordered = [];
-  const earlier = new Map(); // the order each ordered id already had, kept for a write that fails
+  const earlier = new Map(); // the order each ordered id already had, kept for a write that is refused
   if (orderReady(run, withWaiting(factsOf(run)), at).length > 0) { // the file is written only when there is an order to record
     updateRun(file, (cur) => {
       ordered = orderReady(cur, withWaiting(factsOf(cur)), at);
       for (const id of ordered) {
-        earlier.set(id, cur.orders[id]);
-        cur.orders[id] = { at: now, session: cur.items[id].session, claimedAt: null };
+        const before = cur.orders[id];
+        earlier.set(id, before);
+        const order = { at: now, session: cur.items[id].session, claimedAt: null };
+        // An order for another machine is marked before that machine is asked; a redo keeps its time, so the mark says it held one (U1).
+        if (remote.hooks.has(id)) {
+          const first = !before || (firstUnconfirmed(before) && remote.facts.get(id).marker !== cur.items[id].marker);
+          Object.assign(order, { at: first ? now : before.at, unconfirmed: now });
+        }
+        cur.orders[id] = order;
       }
       return cur;
     }, { sleep: ctx.lockSleep });
   }
   run = readRun(file);
-  const messageFor = (id) => itemMessageOf({ roadmap, id, marker: run.items[id].marker, hooks: remote.hooks.get(id) ?? HOOKS_DIR, lang, limit, remote: remote.hooks.has(id) });
-  const orderAction = (id) => ({ kind: 'order', change: id, to: run.items[id].session, message: messageFor(id), summary: `devkit: ${id} may go on` });
-  const rewritten = [];
-  for (const id of resending) {
-    const failed = writeOrder(id);
-    if (failed !== null) lines.push(say('roadmap-order-unwritten', { id, machine: run.items[id].remote.host, error: failed.error }));
-    else rewritten.push(id);
-  }
-  if (rewritten.length > 0) {
+  const putBack = (cur, id, before) => { if (before) cur.orders[id] = before; else delete cur.orders[id]; };
+  // One write of an order on the item's machine (U1 to U4). `before` is what this clone held for it, put back when nothing is written or the machine refuses. True once confirmed by this call.
+  const writeOrder = (id, before) => {
+    let stamp = null;
     updateRun(file, (cur) => {
-      for (const id of rewritten) if (cur.orders[id]) { delete cur.orders[id].resend; cur.orders[id].at = now; }
-      return cur;
-    }, { sleep: ctx.lockSleep });
-    // A claim of this session that is live there needs no message.
-    for (const id of rewritten) if (!(remote.facts.get(id).live && remote.facts.get(id).marker === run.items[id].marker)) actions.push(orderAction(id));
-  }
-  // An order for an item on another machine is written there before its action is printed; one that cannot be written is taken back here and said (D-9 step 4).
-  const unwritten = [];
-  const written = [];
-  for (const id of ordered) {
-    const failed = remote.hooks.has(id) ? writeOrder(id) : null;
-    if (failed !== null) { unwritten.push({ id, machine: run.items[id].remote.host, error: failed.error }); continue; }
-    if (remote.hooks.has(id)) written.push(id);
-    actions.push(orderAction(id));
-  }
-  // The permission of start anyway ends with the order it started on the item's machine (D-16).
-  if (written.some((id) => run.anyway.includes(id))) updateRun(file, (cur) => { cur.anyway = cur.anyway.filter((id) => !written.includes(id)); return cur; }, { sleep: ctx.lockSleep });
-  if (unwritten.length > 0) {
-    updateRun(file, (cur) => {
-      // A redo that fails leaves the order the machine already holds, so a later stop still reaches it.
-      for (const { id } of unwritten) {
-        if (cur.orders[id]?.at !== now) continue;
-        if (earlier.get(id)) cur.orders[id] = earlier.get(id);
-        else delete cur.orders[id];
+      stamp = null;
+      const order = cur.orders[id];
+      if (!order || order.session !== cur.items[id]?.session || (order.unconfirmed === undefined && order.resend !== true)) return cur;
+      if (cur.stopping || cur.ended !== null) {
+        if (order.unconfirmed === now) putBack(cur, id, before);
+        return cur;
       }
+      stamp = new Date().toISOString();
+      if (firstUnconfirmed(order)) order.at = stamp;
+      order.unconfirmed = stamp;
       return cur;
     }, { sleep: ctx.lockSleep });
-    for (const { id, machine, error } of unwritten) lines.push(say('roadmap-order-unwritten', { id, machine, error }));
-    run = readRun(file);
+    if (stamp === null) return false;
+    const failed = orderRemote(remote.entries.get(id), { roadmap, id, marker: run.items[id].marker, session: run.items[id].session, wanted: packVersion(), ssh: ctx.ssh });
+    if (failed === null) return confirm(id);
+    const machine = run.items[id].remote.host;
+    if (failed.unknown) lines.push(say('roadmap-order-unconfirmed', { id, machine, error: failed.error }));
+    else {
+      updateRun(file, (cur) => { if (cur.orders[id]?.unconfirmed === stamp) putBack(cur, id, before); return cur; }, { sleep: ctx.lockSleep });
+      lines.push(say('roadmap-order-unwritten', { id, machine, error: failed.error }));
+    }
+    return false;
+  };
+  for (const id of resending) if (writeOrder(id, run.orders[id])) sayUnlessDriven(id);
+  for (const id of ordered) {
+    if (!remote.hooks.has(id)) actions.push(orderAction(id));
+    else if (writeOrder(id, earlier.get(id))) { fromFar.add(id); actions.push(orderAction(id)); }
+  }
+  run = readRun(file);
+  // A stop typed while this call wrote on another machine: no message goes there, and the flag follows the order at once (U7).
+  const wroteFar = resending.size + found.length > 0 || ordered.some((id) => remote.hooks.has(id));
+  if ((run.stopping || run.ended !== null) && wroteFar) {
+    for (let i = actions.length - 1; i >= 0; i -= 1) if (actions[i].kind === 'order' && fromFar.has(actions[i].change)) actions.splice(i, 1);
+    return run.stopping ? stoppingTurn() : finish();
   }
   // 6: the wake-ups.
   let woken = [];
   // An item ordered in this call gets no wake-up in it: the order's message is that turn's (D-14).
-  const wakesOf = (r) => wakeDue(r, factsOf(r), at).filter(({ id }) => !ordered.includes(id) && !resending.has(id));
+  const wakesOf = (r) => wakeDue(r, factsOf(r), at).filter(({ id }) => !ordered.includes(id) && !resending.has(id) && !found.includes(id));
   if (wakesOf(run).length > 0) {
     updateRun(file, (cur) => {
       woken = wakesOf(cur);
@@ -3217,10 +3256,11 @@ function recordStartAnyway(start, roadmap, ctx, { machines, lang, limit }) {
     const list = (ids) => ids.join(',') || '-';
     for (const [host, held] of idsByHost(run, remote)) {
       const ordered = held.filter((id) => Object.hasOwn(run.orders, id));
-      const unordered = held.filter((id) => !Object.hasOwn(run.orders, id) && !waiting.has(id));
+      // A first order not confirmed may or may not be there: it is named in both lists (D-20, U6).
+      const unordered = held.filter((id) => (!Object.hasOwn(run.orders, id) || firstUnconfirmed(run.orders[id])) && !waiting.has(id));
       if (ordered.length + unordered.length === 0) continue;
       const said = askListed(machines, host, 'item-anyway', (entry) => [roadmap, String(limit), String(entry.places), list(ordered), list(unordered)], 'anyway', ctx.ssh);
-      if (said.error !== undefined) lines.push(render(lang, 'roadmap-anyway-unsent', { machine: host, error: said.error, list: [...ordered, ...unordered].join(', ') }));
+      if (said.error !== undefined) lines.push(render(lang, 'roadmap-anyway-unsent', { machine: host, error: said.error, list: [...new Set([...ordered, ...unordered])].join(', ') }));
       else confirmed.push(...unordered.filter((id) => said.list.includes(id)));
     }
   }

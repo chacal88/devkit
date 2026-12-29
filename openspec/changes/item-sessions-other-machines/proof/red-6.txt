@@ -1,0 +1,47 @@
+$ node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs
+HEAD 9f1fa75fe3432c04697f583453d401f406801060 (plus the uncommitted phase 6 tests)
+✖ remote-items AC-4 run: a silent machine, a missing pack and another pack version each give their own reason, and the other items their actions
+  AssertionError [ERR_ASSERTION]: machine error
+✖ remote-items AC-4 probe: no pack is pack-missing and another version is pack-version with the installed one, for item-facts and item-order
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-2 messages: the new keys in en as D-5 states, pt-BR present and different, and roadmap-no-session-elsewhere gone from both
+  AssertionError [ERR_ASSERTION]: roadmap-order-machine-silent
+✖ remote-items AC-4 item-facts and item-order: an invalid id, roadmap, marker, session or places is refused with exit 3 and nothing written; the loop's own error passes through as failed
+  AssertionError [ERR_ASSERTION]: usage: roadmap-loop.mjs run ...
+✖ remote-items AC-7 orderReady: r1 to r5, each with its negative
+  AssertionError [ERR_ASSERTION]: U5: marker there null
+✖ remote-items AC-3 conduct: a ready remote item's order is in that clone's run file when its order is printed, and this clone records it first
+  AssertionError [ERR_ASSERTION]: a first order's time is its mark's
+✖ remote-items AC-3 conduct: an order whose answer is lost prints no order, stays here unconfirmed and says why, and a local item is still ordered
+  Error [LoopUsageError]: unknown reply key roadmap-order-unconfirmed
+✖ remote-items AC-4 conduct: a silent machine gives one line, and its items no order and no wake on that turn
+  AssertionError [ERR_ASSERTION]: ["far did not answer as the run needs (the pack installed here, at 0.76.0, does not run item-facts): its items get no order and no wake-up on this turn."]
+✖ remote-items AC-3 conduct: an order write refused because a run is typed there prints no order, keeps none here, and the unwritten line names that run file and the stop command
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-11 stop: a live claim there keeps the run stopping, and the first conduct after its release ends it
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-11 stop: a silent machine, a run typed there, another pack and a machine off the setting are each named, and conduct sends the flag again
+  AssertionError [ERR_ASSERTION]: devkit-roadmap: stop
+✖ remote-items AC-11 conduct: typed again after a stop, a kept item's order is written again, the flag goes and its session gets one message
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+✖ remote-items AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+✖ remote-items AC-12 start anyway: a silent machine, a run typed there and a machine off the setting are named, and nothing is kept
+  AssertionError [ERR_ASSERTION]: devkit-roadmap: 2
+✖ remote-items AC-12 item-anyway: only the ids that load holds, replacing the list, over an ended file too
+  AssertionError [ERR_ASSERTION]: once, and one place only
+✖ remote-items AC-4 conduct: an order answer that does not confirm the item is an unconfirmed order
+  Error [LoopUsageError]: unknown reply key roadmap-order-unconfirmed
+✖ remote-items AC-4 probe: an installed loop that crashes is a failure of that verb, read as a silent machine
+  AssertionError [ERR_ASSERTION]: item-facts: {"ok":false,"error":"the pack installed here, at 0.76.0, does not run item-facts","code":"pack-version","installed":"0.76.0"}
+FAIL 218.9s plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs
+suite: 1 files, 73 tests, 56 pass, 17 fail, 218.9s, concurrency 2
+exit 1
+
+$ node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs --test-name-pattern="a ready item not yet ordered" (T-63 passed the first run; run again after its case was tightened)
+HEAD 9f1fa75fe3432c04697f583453d401f406801060 (plus the uncommitted phase 6 tests)
+✖ remote-items AC-12 start anyway: a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named
+  AssertionError [ERR_ASSERTION]: kept, marked
+FAIL 21.3s plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs
+suite: 1 files, 1 tests, 0 pass, 1 fail, 21.3s, concurrency 2
+exit 1

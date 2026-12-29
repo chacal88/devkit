@@ -13,9 +13,10 @@
 // Verbs `item-facts <folder> <wanted> <roadmap> <limit> <id>...` (read-only) and three writes in that clone's run file (item-sessions-other-machines D-6, D-7, D-15, D-16): `item-order <folder> <wanted> <roadmap>
 // <id> <marker> <session> <places>` (the order for one item), `item-stop <folder> <wanted> <roadmap> <id>...` (the flag of a stop) and `item-anyway <folder> <wanted> <roadmap> <limit> <places> <ordered>
 // <unordered>` (start anyway; each list comma separated, `-` when empty). All check the installation of the pack first (`packFor`): none prints `code: "pack-missing"`, a version other than `<wanted>` prints
-// `code: "pack-version"` with `installed`; both exit 3. Then they run the installed pack's `roadmap-loop.mjs` verb of the same name in `<folder>` and print its object with `pack: { hooks, version }` added.
+// `code: "pack-version"` with `installed`; both exit 3. Then they run the installed pack's `roadmap-loop.mjs` verb of the same name in `<folder>` and print its object with `pack: { hooks, version }` added. An error that names a `code` wrote nothing (D-20):
+// `code: "refused"`, or `code: "failed"` with the loop's own words, also for a `<folder>` or a pack list that cannot be used (D-21). A crash or a timeout of the loop has no `code`.
 
-import { readFileSync } from 'node:fs';
+import { accessSync, constants, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -70,7 +71,7 @@ function state(folder, lang) {
 // The installation of the pack that serves `folder` when it is at `wanted`: { hooks, version }; else the failure is printed (`pack-missing`, `pack-version` with the installed version) and null is returned.
 function packFor(folder, wanted) {
   let installation;
-  try { installation = installationFor(folder); } catch (e) { failWith(`installed_plugins.json cannot be read: ${e instanceof Error ? e.message : e}`); return null; }
+  try { installation = installationFor(folder); } catch (e) { failWith(`installed_plugins.json cannot be read: ${e instanceof Error ? e.message : e}`, { code: 'failed' }); return null; }
   if (!installation || typeof installation.installPath !== 'string') { failWith('the devkit-openspec pack is not installed here', { code: 'pack-missing' }); return null; }
   const installed = typeof installation.version === 'string' ? installation.version : null;
   if (installed !== wanted) {
@@ -80,11 +81,22 @@ function packFor(folder, wanted) {
   return { hooks: join(installation.installPath, 'hooks'), version: installed };
 }
 
-// Runs the installed pack's `roadmap-loop.mjs <verb> <inner>...` in `folder` and prints its object with `pack` added. A refusal of the verb (its object carries `refused`) is passed on as `code: "refused"`;
-// the loop's own usage error (a build of this version without the verb) reads `pack-version`; any other failure prints its first error line.
+// Why `folder` cannot serve a verb, or null (D-21): without this check a missing one reads as an error of Node.
+function folderProblem(folder) {
+  try {
+    if (!statSync(folder).isDirectory()) return `${folder} is not a folder`;
+    accessSync(folder, constants.R_OK);
+  } catch (e) { return `the folder ${folder} cannot be read: ${e instanceof Error ? e.message : e}`; }
+  return null;
+}
+
+// Runs the installed pack's `roadmap-loop.mjs <verb> <inner>...` in `folder` and prints its object with `pack` added. A refusal of the verb (its object carries `refused`) is passed on as `code: "refused"`; any other
+// error object of the loop is `code: "failed"` with its words, cut before the usage text (D-21); a failure with no such object (a crash, a timeout) prints its first error line and no `code`.
 function itemVerb(folder, wanted, verb, inner) {
   const pack = packFor(folder, wanted);
   if (pack === null) return;
+  const unusable = folderProblem(folder);
+  if (unusable !== null) { failWith(unusable, { code: 'failed' }); return; }
   const r = spawnSync(process.execPath, [join(pack.hooks, 'roadmap-loop.mjs'), verb, ...inner], {
     cwd: folder, encoding: 'utf8', timeout: STATE_TIMEOUT_MS, maxBuffer: 16 * 1024 * 1024,
   });
@@ -94,7 +106,8 @@ function itemVerb(folder, wanted, verb, inner) {
   if (r.status === 0 && valid) { process.stdout.write(`${JSON.stringify({ ...data, pack })}\n`); return; }
   if (r.status === 3 && valid && typeof data.error === 'string') {
     if (typeof data.refused === 'string') { failWith(data.error, { code: 'refused' }); return; }
-    failWith(`the pack installed here, at ${pack.version}, does not run ${verb}`, { code: 'pack-version', installed: pack.version });
+    const words = data.error.split('usage:')[0].replace(/[;\s]+$/, '');
+    failWith(words || `the pack installed here, at ${pack.version}, does not run ${verb}`, { code: 'failed' });
     return;
   }
   failWith(`${verb} failed in ${folder}: ${(r.stderr || r.error?.message || `exit ${r.status}`).split('\n')[0]}`);

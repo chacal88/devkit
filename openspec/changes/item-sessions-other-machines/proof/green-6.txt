@@ -1,0 +1,4 @@
+$ node scripts/test-suite.mjs --concurrency=2 plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs
+HEAD 9f1fa75fe3432c04697f583453d401f406801060 (plus the uncommitted phase 6 tests and code)
+suite: 3 files, 426 tests, 426 pass, 0 fail, 325.6s, concurrency 2
+exit 0
