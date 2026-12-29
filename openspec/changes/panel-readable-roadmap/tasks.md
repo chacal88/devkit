@@ -215,7 +215,7 @@ The findings and the fix of each are in [design.md](design.md), "Review round 1"
   The Note of `docs/adr/0042-coordination-panels.md` reads as the design's D-13 table has it. Check:
   `grep -c 'with the keys of an .inProgress. row' docs/openspec-flow.md` prints 0,
   `grep -c 'no who acts' docs/adr/0042-coordination-panels.md` prints 0, and `python3 scripts/check.py` passes.
-- [ ] 5.8 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
+- [x] 5.8 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
   AC-1, AC-7 and AC-8 after the fixes.
 - [x] 5.9 Conductor: the mutation of R-16's outside row: `held: new Set()` in the call of `awayIds` in
   `plugins/openspec/hooks/roadmap-loop.mjs#statusBoard`. Make it, run
@@ -225,10 +225,10 @@ The findings and the fix of each are in [design.md](design.md), "Review round 1"
 - [x] 5.10 Conductor: real runs 1 and 2 again on the head with the fixes, in `pt-BR` and `en`, as 4.1 and 4.2 say,
   replacing `proof/real-run-{pt,en,counts}.txt`, `proof/scratch-run-{pt,en}.txt` and `proof/scratch-text.txt`. Check:
   the checks of 4.1 and 4.2, N-1 to N-8 and C-1 to C-12, on files that name the new head.
-- [ ] 5.11 Conductor: after the last commit of product code or tests, run `node scripts/test-suite.mjs --own-files` on
+- [x] 5.11 Conductor: after the last commit of product code or tests, run `node scripts/test-suite.mjs --own-files` on
   a simulated train head again and replace `proof/train-head.txt` (ADR 0046). Check: it ends in a pass, with its
   `head` and `suite:` lines.
-- [ ] 5.12 Conductor: hand `proof/` to the pr-verifier, which rewrites `evidence.md`: one row per gate part of 5.8,
+- [x] 5.12 Conductor: hand `proof/` to the pr-verifier, which rewrites `evidence.md`: one row per gate part of 5.8,
   each selective part with its `selected` and `suite:` lines, the `train head` row, and one row per criterion.
   Check: AC-1 to AC-11 each have a row, and the rows name the new head.
 
