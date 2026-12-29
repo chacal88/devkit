@@ -1,5 +1,5 @@
-<!-- devkit-stage evidence result=passed attempt=2 commit=f27a5a257500f0e1dd55783f0ff6eec3003e8dde -->
-Commit: f27a5a257500f0e1dd55783f0ff6eec3003e8dde
+<!-- devkit-stage evidence result=passed attempt=3 commit=ac3c7281cfdcb122da70e2e61de32e231f0ad1c5 -->
+Commit: ac3c7281cfdcb122da70e2e61de32e231f0ad1c5
 
 # Evidence: item-sessions-other-machines
 
@@ -8,9 +8,9 @@ Commit: f27a5a257500f0e1dd55783f0ff6eec3003e8dde
 How this file was made: the verifier ran no test, no gate and no train-head step, because a release train
 held the machine. It read the saved output under `proof/`, the change's texts, the test names and the
 docs, with `grep` and `git`. The T numbers are those of `design.md`, "The tests";
-`roadmap-loop-remote-items.test.mjs` holds 73 tests. The base is `origin/main` `116aa349`, merged into the
-branch. The last evidence gate ran at `3ff1fb34`; the commit after it changes only
-`proof/gate-evidence.txt` and `tasks.md`.
+`roadmap-loop-remote-items.test.mjs` holds 73 tests. The first merged base was `origin/main` `116aa349`. The base is now `origin/main` `3abdd84c` (train 158), merged into the branch; the earlier phase runs
+predate that merge. The last evidence gate and the train head ran on `864350b9`; the commit after it changes
+only files under `openspec/changes/item-sessions-other-machines/`.
 
 No live remote run was made: ADR [item-sessions-other-machines-remote-proof]
 (docs/adr/item-sessions-other-machines-remote-proof.md) decision 1 allows it, replacing the real run with
@@ -36,23 +36,21 @@ the question asking to approve the plan revision aligned with the fixes, where o
 | 4.5 phase-4 gate | `node scripts/test-suite.mjs --own-files --direct` | pass: the 52 `selected` lines are in proof/gate-4.txt; `suite: 52 files, 3858 tests, 3858 pass, 0 fail, 1098.2s, concurrency 3`; exit 0 at `57a9d683`, load 2.53 before and 2.68 after |
 | 7.16 phase-5 gate | `node scripts/test-suite.mjs --own-files --direct` | pass: the 52 `selected` lines are in proof/gate-5.txt; `suite: 52 files, 3880 tests, 3880 pass, 0 fail, 1191.2s, concurrency 3`; exit 0 at `b2123242`, load 3.76 before and 1.97 after |
 | 8.2 specs strict | `node scripts/test-suite.mjs plugins/openspec/hooks/specs-strict.test.mjs` | pass: `suite: 1 files, 8 tests, 8 pass, 0 fail, 8.6s, concurrency 1`, exit 0 at `d56dcbbe` with the plan revision uncommitted; proof/specs-strict.txt |
-| 8.3 evidence gate | `node scripts/test-suite.mjs --own-files` | pass: the 91 `selected` lines are in proof/gate-evidence.txt; `suite: 91 files, 6143 tests, 6143 pass, 0 fail, 1607.6s, concurrency 3`; exit 0 at `3ff1fb34`, load 3.52 before and 2.56 after |
-| 8.4 evidence gate (also 7.17) | `python3 scripts/check.py` | pass: `all checks passed` at `3ff1fb34`, same run as the evidence gate; proof/gate-other.txt |
-| 8.5 evidence gate | `claude plugin validate .` | pass: `Validation passed` at `3ff1fb34`, same run; proof/gate-other.txt |
-| 8.6 evidence gate | `python3 scripts/gen-catalog.py --check` | pass: exit 0 at `3ff1fb34`, same run; proof/gate-other.txt |
-| 8.7 evidence gate | `openspec validate item-sessions-other-machines --type change --strict` | pass: `Change 'item-sessions-other-machines' is valid` at `3ff1fb34`, same run; proof/gate-other.txt |
+| 8.3 evidence gate | `node scripts/test-suite.mjs --own-files` | pass: the 92 `selected` lines are in proof/gate-evidence.txt; `suite: 92 files, 6239 tests, 6239 pass, 0 fail, 1575.5s, concurrency 3`; exit 0 at `864350b9`, load 1.34 before and 2.09 after |
+| 8.4 evidence gate (also 7.17) | `python3 scripts/check.py` | pass: `all checks passed`, exit 0 at `864350b9`, same run as the evidence gate; proof/gate-other.txt |
+| 8.5 evidence gate | `claude plugin validate .` | pass: `Validation passed`, exit 0 at `864350b9`, same run; proof/gate-other.txt |
+| 8.6 evidence gate | `python3 scripts/gen-catalog.py --check` | pass: exit 0 at `864350b9`, same run; proof/gate-other.txt |
+| 8.7 evidence gate | `openspec validate item-sessions-other-machines --type change --strict` | pass: `Change 'item-sessions-other-machines' is valid`, exit 0 at `864350b9`, same run; proof/gate-other.txt |
+| train head | `node scripts/test-suite.mjs --own-files` | pass: proof/train-head.txt, `result: passed`, `exit: 0`, `head: 95282b199a91f935717f5f8e895acac270a7cc44`, 92 `selected` lines, `suite: 92 files, 6239 tests, 6239 pass, 0 fail, 1584.3s, concurrency 3`; the file records no load (base 3abdd84c947ddb9cb280ba37c4cbf98a849a7a9d, branch 864350b945690b2d64db98e093097f5359d5f750) |
 
-### Simulated train head
-
-There is no current train head result, so the Gates table holds no train head row. The saved
-`proof/train-head.txt` is stale: it ran on branch `a8211a63` (base `116aa349`), which predates the phase 5
-product changes. Its pass says nothing about the code at this head. A new run on the merged base is left for
-later, after train 158. Task 8.8 is not ticked.
+Note on the last two suite runs: as the conducting session reports, the evidence gate and the train head ran
+one after the other, each at concurrency 3. proof/train-head.txt records no load; the nearest recorded
+figures are the evidence gate's, 2.09 2.86 3.02 after its run (proof/gate-evidence.txt).
 
 ### Acceptance criteria
 
 The tests below are in `roadmap-loop-remote-items.test.mjs` unless another file is named. That file passed
-as a whole in the evidence gate at `3ff1fb34`.
+as a whole in the evidence gate at `864350b9` and in the train head run.
 
 | AC | Criterion | Proof | Result |
 |---|---|---|---|
@@ -65,7 +63,7 @@ as a whole in the evidence gate at `3ff1fb34`.
 | AC-7 | `own-places-and-load`: a remote item is held by its own machine's places and load, not by this machine's load | Loaded here and free there, loaded there, no place there, start anyway: T-25. No local place taken: T-26. Rules r1 to r5: T-32 and the r3 test of D-10. Also T-22, T-29. Phase 5: `AC-7 item-facts: an ended file reads as fresh, and live and counted say what the id holds` | pass |
 | AC-8 | `remote-liveness`: a recorded remote session counts as open by the host's answer, and as kept with `--live-unknown` | `--live`: T-15, T-43. `--live-unknown`: T-15. Neither (new start on its host): T-15, T-38, T-42. Restart and old claim: T-39, T-41. Phase 5: `AC-8 conduct: with one place there, a restarted item is ordered ...`, `AC-8 run: a closed session whose machine cannot take a new one is marked lost ...` | pass |
 | AC-9 | `local-items-unchanged`: an item on this machine is started as before, with no `target` and no `host` | T-7, T-5 and T-31 (no SSH asked), T-1 (folder here); `sessions T-3 run: ...` of `roadmap-loop-sessions.test.mjs`, whole file passed in the evidence gate | pass |
-| AC-10 | `docs-and-skill`: the flow doc, the skill's roadmap part and the plugin README say a remote item gets a session on its machine and never one over the run's own SSH command | Checked by `grep` at `f27a5a25`, one variant per file. `own SSH command` is at `docs/openspec-flow.md` line 331 ("Other machines"), `plugins/openspec/skills/devkit/SKILL.md` line 340 and `plugins/openspec/README.md` line 28. Task checks of phase 5: `one machine at a time` counts 1 and the link to the remote-controls record counts 2 in the flow doc | pass |
+| AC-10 | `docs-and-skill`: the flow doc, the skill's roadmap part and the plugin README say a remote item gets a session on its machine and never one over the run's own SSH command | Checked by `grep` at `ac3c7281`, one variant per file. `own SSH command` is at `docs/openspec-flow.md` line 366 ("Other machines"), `plugins/openspec/skills/devkit/SKILL.md` line 340 and `plugins/openspec/README.md` line 28. Task checks of phase 5: `one machine at a time` counts 1 and the link to the remote-controls record counts 2 in the flow doc | pass |
 | AC-11 | `stop-reaches-listed`: the stop reaches each listed machine where the run ordered an item that is not over; the end is recorded only when no claim is live here or there; a machine that cannot be told is named with its items and the command to type there, and a run typed again goes on there | One test per variant: live claim there, then release (`AC-11 stop: a live claim there keeps the run stopping ...`); nothing live, order not taken up not claimed (`AC-11 stop: with nothing live there ...`); silent machine, run typed there, another pack, machine off the setting, flag sent again (`AC-11 stop: a silent machine, a run typed there ...`); only archived or unordered items, and no remote item (`AC-11 stop: a machine with only archived or unordered items ...`); the write's table (`AC-11 item-stop: each row of D-15's table ...`); typed again (`AC-11 conduct: typed again after a stop ...`). Fake host only | pass |
 | AC-12 | `start-anyway-reaches-listed`: start anyway lets the items a listed machine's load holds at that moment go on, and no other; a machine that cannot be told is named and nothing is kept to be sent later | `AC-12 start anyway: an ordered item its machine's load holds goes on, one held for a place does not`; `a ready item not yet ordered is ordered over the load once, and one that waits for its after is not named`; `a silent machine, a run typed there and a machine off the setting are named, and nothing is kept`; `AC-12 item-anyway: only the ids that load holds ...`. Fake host only | pass |
 
