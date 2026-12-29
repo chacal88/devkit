@@ -8,12 +8,15 @@
 - Amended by ADR 0048 (0048-push-after-refused-commit.md)
 - Amended by ADR 0055 (0055-refused-marker-unwritable.md) (the owner, 2026-12-07: `Sim, edita a 0017`)
 - Amended by ADR 0059 (0059-session-titles-show-stage.md)
+- Amended by ADR 0063 (0063-panel-readable-roadmap.md)
 - Date: 2026-11-22
 - Change: change-state
 - Amends: ADR 0014 (0014-each-roadmap-change-runs-in-a-session-of-its-own.md), decision 3, the title of a change session
 - Accepted by: the owner, on 2026-11-22, in the message that approved the plan of the change: `Aprovo`; recorded in `openspec/changes/change-state/approval.md`
 
 ## Context
+
+Note (panel-readable-roadmap, 2026-12-28): decision 4's form stays the form of `state.title`; the roadmap panel labels a line by its short title, else its id.
 
 Note (session-titles-show-stage, 2026-12-12): ADR 0059 (0059-session-titles-show-stage.md) amends decision 4: its form is the state's own title (`state.title`), which the board, the state command, the status line and the panels show; the title a session is given is that record's `<mark> <machine> · <stage> · <change id>`. Decisions 1 to 3 are unchanged.
 

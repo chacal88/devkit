@@ -1,7 +1,7 @@
 // The new pane's model (coordination-panels D-3, D-13): the parsers of what it reads, version 1 and tolerant of missing fields (the
-// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), the board's `outside` rows (the changes no roadmap lists), who acts, the stage count and marks, and the figures for the whole project. Pure.
+// JSON board of `roadmap-loop.mjs status --board` and one change's state of `change-loop.mjs state --change <id>`, stage results included), the board's `outside` rows (the changes no roadmap lists), who acts, the stage count, and the figures for the whole project. Pure.
 
-import type { PanelsBoard, PanelsGroups, PanelsInProgress, PanelsRoadmap, PanelsRound, PanelsStageResult, PanelsState } from '../types'
+import type { PanelsBoard, PanelsGroups, PanelsInProgress, PanelsOpenLine, PanelsOutsideLine, PanelsRoadmap, PanelsRound, PanelsStageResult, PanelsState } from '../types'
 
 /** The JSON version this panel reads of the board and the state; a higher one is not drawn (D-4). */
 export const READ_VERSION = 1
@@ -92,6 +92,9 @@ const groupsOf = (value: unknown): PanelsGroups => {
   }
 }
 
+const openLineOf = (l: Json): PanelsOpenLine => ({ id: str(l.id), title: str(l.title) || null, description: str(l.description) || null, text: str(l.text) })
+const outsideLineOf = (l: Json): PanelsOutsideLine => ({ id: str(l.id), kind: str(l.kind), text: str(l.text) })
+
 const roundOf = (r: Json): PanelsRound => ({ label: str(r.label), title: str(r.title), delivered: num(r.delivered), total: num(r.total) })
 
 /** `roadmap-loop.mjs status --board` (version 1). */
@@ -107,9 +110,17 @@ export const parseBoard = (stdout: string): Parsed<Board> => {
       places: numOrNull(r.places),
       rounds: objects(r.rounds).map(roundOf),
       groups: groupsOf(r.groups),
+      left: numOrNull(r.left),
+      title: str(r.title) || null,
+      about: str(r.about) || null,
+      openLines: withId(r.openLines).map(openLineOf),
+      outsideLines: withId(r.outsideLines).map(outsideLineOf),
     }),
   )
-  return { isRead: true, value: { roadmaps, invalid: strings(read.value.invalid), outside: inProgressOf(read.value.outside) } }
+  // the day of a row's branch is matched by id to the row `inProgressOf` read
+  const days = new Map(withId(read.value.outside).map(l => [str(l.id), strOrNull(l.lastCommit)]))
+  const outside = inProgressOf(read.value.outside).map(row => ({ ...row, lastCommit: days.get(row.id) ?? null }))
+  return { isRead: true, value: { roadmaps, invalid: strings(read.value.invalid), outside } }
 }
 
 /** `change-loop.mjs state --change <id>` (version 1): its one entry, `changes[0]`. */
@@ -121,7 +132,7 @@ export const parseState = (stdout: string): Parsed<StateEntry> => {
   return { isRead: true, value: stateEntryOf(first) }
 }
 
-// ---------------------------------------------------------------- who acts, the stage count and the marks (D-13)
+// ---------------------------------------------------------------- who acts and the stage count (D-13)
 
 /** The states that wait for the owner; every other one is Claude's. */
 const OWNER_STATES: readonly string[] = ['waiting-for-owner', 'blocked']
@@ -135,15 +146,6 @@ export const stageCount = (stages: readonly string[] | null, stage: string | nul
   if (stages === null || stage === null) return undefined
   const at = stages.indexOf(stage)
   return at < 0 ? undefined : at
-}
-
-export type StageMark = 'done' | 'now' | 'todo'
-
-/** One mark per stage: done before `stage`, now at it, todo after; none when the count cannot be read. */
-export const stageMarks = (stages: readonly string[] | null, stage: string | null): StageMark[] => {
-  const at = stageCount(stages, stage)
-  if (stages === null || at === undefined) return []
-  return stages.map((_, i): StageMark => (i < at ? 'done' : i === at ? 'now' : 'todo'))
 }
 
 // ---------------------------------------------------------------- the figures for the whole project (D-13: every board, an id once)
@@ -168,31 +170,34 @@ export const archivedSum = (board: Board): number => board.roadmaps.reduce((sum,
 /** The lines over every board: the sum of each board's total. */
 export const totalSum = (board: Board): number => board.roadmaps.reduce((sum, r) => sum + r.total, 0)
 
-export type BoardCounts = { delivered: number; working: number; forYou: number; inLine: number; afterAnother: number }
-
-/** The five counts of the roadmap panel over every board, an id on two boards once: `working` is the in-progress ids not owed to the owner. */
-export const boardCounts = (board: Board, states: Readonly<Record<string, StateEntry>>): BoardCounts => {
+/** The banner's figures (panel-readable-roadmap D-9): the changes waiting for the owner, and every other one in progress, each id once. */
+export const bannerFigures = (board: Board, states: Readonly<Record<string, StateEntry>>): { waiting: number; working: number } => {
   const owed = owedIds(board, states)
-  const idsOf = (pick: (r: Board['roadmaps'][number]) => readonly { id: string }[]): Set<string> => new Set(board.roadmaps.flatMap(r => pick(r).map(l => l.id)))
-  const working = [...idsOf(r => r.groups.inProgress)].filter(id => !owed.has(id)).length
-  return { delivered: archivedSum(board), working, forYou: owed.size, inLine: idsOf(r => r.groups.ready).size, afterAnother: idsOf(r => r.groups.waiting).size }
+  const progress = new Set(board.roadmaps.flatMap(r => r.groups.inProgress.map(l => l.id)))
+  return { waiting: owed.size, working: [...progress].filter(id => !owed.has(id)).length }
 }
 
-/**
- * The who-owes line's figures: `boardCounts`' forYou and working, plus each outside row (an id once, none already in a board's in-progress
- * or stuck group): an archived one adds nothing, one waiting for the owner adds to `you`, any other (running, never read, on another machine) to `agents`.
- */
-export const owesCounts = (board: Board, states: Readonly<Record<string, StateEntry>>): { you: number; agents: number } => {
-  const c = boardCounts(board, states)
-  const onBoards = new Set(board.roadmaps.flatMap(r => [...r.groups.inProgress, ...r.groups.stuck].map(l => l.id)))
-  let you = c.forYou
-  let agents = c.working
-  for (const id of new Set(board.outside.map(l => l.id))) {
-    if (onBoards.has(id) || states[id]?.state === 'archived') continue
-    if (whoActs(states[id]) === 'owner') you += 1
-    else agents += 1
-  }
-  return { you, agents }
+// ---------------------------------------------------------------- the choices and the selected roadmap (panel-readable-roadmap D-7)
+
+/** The roadmaps as the choices draw them: more open lines first, ties in the board's order. */
+export const choicesOf = (board: Board): BoardRoadmap[] => [...board.roadmaps].sort((a, b) => (b.left ?? 0) - (a.left ?? 0))
+
+/** Whether a roadmap lists the change `id`: among its groups, its open lines or its outside lines. */
+const listsChange = (r: BoardRoadmap, id: string): boolean => {
+  const g = r.groups
+  return g.archived.includes(id) || [g.inProgress, g.ready, g.waiting, g.stuck, r.openLines, r.outsideLines].some(rows => rows.some(l => l.id === id))
+}
+
+/** The roadmap drawn: the picked one, else the session change's, else the first choice with an open line, else `default`, else the first choice. */
+export const selectedOf = (board: Board, picked: string | null, session: string | null): BoardRoadmap | undefined => {
+  const choices = choicesOf(board)
+  return (
+    board.roadmaps.find(r => r.name === picked) ??
+    (session === null ? undefined : board.roadmaps.find(r => listsChange(r, session))) ??
+    choices.find(r => (r.left ?? 0) > 0) ??
+    choices.find(r => r.name === 'default') ??
+    choices[0]
+  )
 }
 
 /** The first `n` ids, and how many more there are. */
@@ -200,21 +205,6 @@ export const archivedCut = (ids: readonly string[], n: number): { shown: string[
   shown: ids.slice(0, n),
   more: Math.max(0, ids.length - n),
 })
-
-// ---------------------------------------------------------------- this machine's name (panels-board-extras)
-
-/** The name `change-loop.mjs` gives a claim's machine: a letter or digit first, then letters, digits, dot, underscore and dash, 64 at most. */
-const MACHINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
-
-/**
- * This machine's name from the output of `hostname`, by the rule `thisMachine` of `change-loop.mjs` names a claim's machine by: the
- * first line, trimmed, up to its first dot, each run of outside characters one dash, cut at 64; none when the result is no name
- * (where the claim falls back to `machine`).
- */
-export const machineOf = (stdout: string): string | undefined => {
-  const name = (stdout.split('\n')[0] ?? '').trim().split('.')[0]?.replace(/[^A-Za-z0-9._-]+/g, '-').slice(0, 64) ?? ''
-  return MACHINE_NAME.test(name) ? name : undefined
-}
 
 /** A stage title inside a line: its first letter lowered (D-11). */
 export const inlineTitle = (title: string): string => title.charAt(0).toLowerCase() + title.slice(1)

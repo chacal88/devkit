@@ -1,0 +1,59 @@
+<h2 class="sr-only">Proposta da tela de roadmap do painel devkit: seletor de roadmap no topo, descrição do roadmap, e a lista do que falta com nome em português, situação e detalhe ao clicar.</h2>
+<style>
+.pn{max-width:400px;margin:0 auto;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:14px 14px 10px}
+.chip{font-size:13px;padding:4px 10px;height:auto;border-radius:999px}
+.chip[aria-pressed="true"]{background:var(--fill-primary);color:var(--on-primary);border-color:var(--fill-primary)}
+.row{display:block;width:100%;text-align:left;height:auto;padding:10px 12px;border-radius:var(--radius);margin:0 0 6px;white-space:normal}
+.bd{font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.w{background:var(--bg-warning);color:var(--text-warning)}
+.a{background:var(--bg-accent);color:var(--text-accent)}
+.n{background:var(--bg-neutral);color:var(--text-secondary)}
+.sm{font-size:12px;color:var(--text-secondary);line-height:1.5}
+</style>
+<div style="background:var(--bg-neutral);border-radius:12px;padding:20px 12px">
+<div class="pn">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <span style="font-size:15px;font-weight:500">devkit · roadmaps</span>
+    <button style="font-size:12px;height:28px;padding:0 10px"><i class="ti ti-refresh" aria-hidden="true" style="font-size:14px;vertical-align:-2px"></i> Atualizar</button>
+  </div>
+  <div style="background:var(--bg-warning);color:var(--text-warning);border-radius:var(--radius);padding:8px 12px;font-size:13px;margin-bottom:12px">12 itens esperam você · nenhum agente trabalhando</div>
+  <div id="chips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px"></div>
+  <div id="body" aria-live="polite"></div>
+  <div class="sm" style="border-top:0.5px solid var(--border);padding-top:8px;margin-top:6px;display:flex;justify-content:space-between"><span>Atualizado há 1 min</span><span>Como usar <i class="ti ti-chevron-right" aria-hidden="true" style="font-size:12px"></i></span></div>
+</div>
+</div>
+<script>
+const W='espera você',R=[
+{k:'Coordenação',f:'coordinator',d:'Rodar várias mudanças ao mesmo tempo: sessões por item, coordenador e as duas máquinas.',done:92,items:[
+['Abrir a sessão de um item na outra máquina','item-sessions-other-machines','a','em andamento · outra máquina','Código pronto e testado. Falta a execução real numa segunda máquina, com você digitando o comando 11 vezes.'],
+['Prova ao vivo: rodada iniciada por você','conductor-real-run-owner-typed','w',W,'Você digita o comando do roadmap duas vezes e responde uma aprovação de plano. Hoje só os testes provam isso.'],
+['Prova ao vivo: aprovação delegada','conductor-real-run-delegation-and-siblings','w',W,'Uma linha sua no arquivo de respostas aprova o plano sem você na tela; duas mudanças que tocam o mesmo arquivo.'],
+['Prova ao vivo: divisão entre máquinas','conductor-real-run-precheck-escalation-machines','w',W,'Branch reaproveitada, item já entregue pulado, dúvida do planejador respondida, a segunda máquina na lista.'],
+['Prova ao vivo: trem parado é assumido','conductor-real-run-idle-train-claim','w',W,'Um trem sem dono por 15 minutos é assumido pela próxima sessão.'],
+['Prova ao vivo: recusas de PR de trem','conductor-real-run-typed-train-pr-refusals','w',W,'Dois pedidos de PR de trem que o guarda tem que recusar. Precisa de um repositório de teste.'],
+['Prova ao vivo: mudanças sobrepostas','overlap-check-live-proof','w',W,'Duas mudanças que mexem no mesmo ponto, numa rodada real. No fim você decide se vira regra obrigatória.'],
+['Prova ao vivo: segunda rodada','items-run-live-proof','w',W,'Rodar de novo só abre sessão para o item que ainda não tem.'],
+['Prova ao vivo: títulos das sessões','session-titles-live-proof','w',W,'As sessões renomeiam o próprio título conforme o estágio.']]},
+{k:'Painel',f:'panels',d:'Este painel lateral: as telas, os textos e a velocidade de leitura.',done:14,items:[
+['Sua olhada nas cinco telas','panels-owner-look','w',W,'Você abre o painel no app e diz o que quer mudar. Em andamento agora.'],
+['Quadro demora quase 1 minuto','board-read-live-pane','w',W,'Conferir no painel real se o quadro carrega a tempo e cortar leituras se chegar perto do limite.'],
+['Linhas fora do bloco no painel','roadmap-panel-outside-lines','n','fora por escolha sua','Deixada de fora por você em 12/12. Só entra se você mudar de ideia.']]},
+{k:'Principal',f:'roadmap.md',d:'O fluxo de mudanças do devkit em si: do pedido ao arquivamento.',done:73,items:[
+['Prova ao vivo: entrada pelo Jira','jira-entry-live','w',W,'Ler uma tarefa real do Jira e escrever de volta numa tarefa de teste que você indicar.']]},
+{k:'Testes',f:'suite',d:'A bateria de testes do próprio devkit: velocidade e seleção por arquivo.',done:21,items:[]},
+{k:'Trem',f:'train',d:'O trem que junta os PRs prontos e mescla no main.',done:111,items:[]},
+{k:'CompozyOS',f:'compozy',d:'O devkit rodando no CompozyOS em vez do Claude Code.',done:5,items:[]}];
+let cur=0,open=-1;
+const chips=document.getElementById('chips'),body=document.getElementById('body');
+function draw(){
+chips.innerHTML=R.map((r,i)=>`<button class="chip" aria-pressed="${i===cur}" data-i="${i}">${r.k} · ${r.items.length}</button>`).join('');
+const r=R[cur];
+let h=`<p style="font-size:13px;color:var(--text-secondary);margin:0 0 4px;line-height:1.5">${r.d}</p><p class="sm" style="margin:0 0 12px">${r.items.length?`Faltam ${r.items.length} de ${r.done+r.items.length}`:`Tudo entregue · ${r.done} de ${r.done}`} · arquivo ${r.f}</p>`;
+if(!r.items.length)h+=`<div class="sm" style="padding:18px 0;text-align:center"><i class="ti ti-check" aria-hidden="true" style="font-size:20px;color:var(--text-success)"></i><br>Nada em aberto neste roadmap.</div>`;
+r.items.forEach((t,i)=>{const o=i===open;h+=`<button class="row" data-r="${i}" aria-expanded="${o}"><span style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><span style="font-size:14px;font-weight:500;line-height:1.4">${t[0]}</span><i class="ti ti-chevron-${o?'down':'right'}" aria-hidden="true" style="font-size:16px;color:var(--text-secondary)"></i></span><span style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px"><span class="bd ${t[2]}">${t[3]}</span></span>${o?`<span class="sm" style="display:block;margin-top:8px">${t[4]}</span><span style="display:block;margin-top:6px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">${t[1]}</span>`:''}</button>`});
+if(r.done)h+=`<button class="row" style="border-style:dashed"><span style="display:flex;justify-content:space-between;font-size:13px;color:var(--text-secondary)"><span>Ver as ${r.done} já entregues</span><i class="ti ti-chevron-right" aria-hidden="true" style="font-size:16px"></i></span></button>`;
+body.innerHTML=h}
+chips.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){cur=+b.dataset.i;open=-1;draw()}});
+body.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b){const i=+b.dataset.r;open=open===i?-1:i;draw()}});
+draw();
+</script>

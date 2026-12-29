@@ -1,0 +1,132 @@
+real run 1, this repository, language en, head 6e94ce8b, branch panel-readable-roadmap, 2026-12-29 09:45 UTC, load 2.68, 2.24, 1.63
+session: claude -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <checkout>/plugins/panel --model haiku --settings <file with pluginConfigs devkit-panel@inline options language en>
+machine names replaced: this machine is linux-box, the other is mac-box
+--- sent /devkit-panel (t=0)
+devkit-panel: devkit panel waiting for room
+--- read landed after 17.5 s
+--- sent /devkit-panel status roadmap
+devkit-panel: devkit · roadmaps › Refresh
+
+Nothing waits for you · 1 change in progress
+
+⌄ Coordination 9 · › Panel 3 · › General 1 · › CompozyOS 0 · › Tests 0 · › Deliveries 0
+
+Running several changes at once: one session per item, the coordinator and the split between machines.
+9 left of 101 · file coordinator.md
+› Open an item's session on the other machine
+  in progress · mac-box
+› Live proof: a run you start yourself
+  ready to start
+› Live proof: a delegated approval
+  ready to start
+› Live proof: rare cases and two machines
+  ready to start
+› Live proof: an idle train is taken over
+  ready to start
+› Live proof: refused train pull requests
+  ready to start
+› Live proof: changes that overlap
+  ready to start
+› Live proof: a second run
+  ready to start
+› Live proof: session titles
+  ready to start
+› 39 delivered with no record of their own
+› See the 92 delivered
+
+Outside the roadmaps · 6
+Changes begun that no roadmap lists: the branch exists and is not merged yet.
+› panel-readable-roadmap
+  in progress · this machine
+delivery-merge-hold
+  branch not merged · linux-box · no commit since Nov 24
+lite-plan-digest-ignores-ticks
+  branch not merged · mac-box · no commit since Dec 8
+release-merge-live-check
+  branch not merged · mac-box · no commit since Nov 27
+roadmap-live-checks
+  branch not merged · mac-box · no commit since Nov 27
+selective-tests-by-map
+  branch not merged · mac-box · no commit since Nov 26
+
+› How to use · commands
+
+Updated now · next in 5 min
+--- sent /devkit-panel status roadmap panels
+devkit-panel: devkit · roadmaps › Refresh
+
+Nothing waits for you · 1 change in progress
+
+› Coordination 9 · ⌄ Panel 3 · › General 1 · › CompozyOS 0 · › Tests 0 · › Deliveries 0
+
+The devkit side panel: what it shows and how long it takes to load.
+3 left of 17 · file panels.md
+› Your look at the panel's screens
+  ready to start
+› The board takes almost a minute to load
+  ready to start
+› Show the lines left out of the count
+  ready to start
+› 3 delivered with no record of their own
+› See the 14 delivered
+
+Outside the roadmaps · 6
+Changes begun that no roadmap lists: the branch exists and is not merged yet.
+› panel-readable-roadmap
+  in progress · this machine
+delivery-merge-hold
+  branch not merged · linux-box · no commit since Nov 24
+lite-plan-digest-ignores-ticks
+  branch not merged · mac-box · no commit since Dec 8
+release-merge-live-check
+  branch not merged · mac-box · no commit since Nov 27
+roadmap-live-checks
+  branch not merged · mac-box · no commit since Nov 27
+selective-tests-by-map
+  branch not merged · mac-box · no commit since Nov 26
+
+› How to use · commands
+
+Updated now · next in 5 min
+--- sent /devkit-panel status roadmap suite
+devkit-panel: devkit · roadmaps › Refresh
+
+Nothing waits for you · 1 change in progress
+
+› Coordination 9 · › Panel 3 · › General 1 · › CompozyOS 0 · ⌄ Tests 0 · › Deliveries 0
+
+Devkit's own tests: their speed and the choice of what runs.
+All delivered · 21 of 21 · file suite.md
+Nothing open on this roadmap.
+› 9 delivered with no record of their own
+› See the 21 delivered
+
+Outside the roadmaps · 6
+Changes begun that no roadmap lists: the branch exists and is not merged yet.
+› panel-readable-roadmap
+  in progress · this machine
+delivery-merge-hold
+  branch not merged · linux-box · no commit since Nov 24
+lite-plan-digest-ignores-ticks
+  branch not merged · mac-box · no commit since Dec 8
+release-merge-live-check
+  branch not merged · mac-box · no commit since Nov 27
+roadmap-live-checks
+  branch not merged · mac-box · no commit since Nov 27
+selective-tests-by-map
+  branch not merged · mac-box · no commit since Nov 26
+
+› How to use · commands
+
+Updated now · next in 5 min
+--- sent /devkit-panel status roadmap nope
+devkit-panel: No roadmap is called “nope”. This project has: default, compozy, coordinator, panels, suite, train.
+--- cases
+the six counts on the choices line equal the files' unticked lines (real-run-counts.txt): N-1
+with no roadmap listing the session's change, the first choice with open lines, coordinator, is drawn with its sentence, count and open lines by title and state: N-2
+`status roadmap panels` draws its 3 lines and marks its choice with the open mark: N-3
+`status roadmap suite` draws the all-delivered count line and the nothing-open line: N-4
+`status roadmap nope` prints the one-line refusal with the six names: N-5
+names, sentences and titles come from the data file in pt-BR and from the leads in en: N-6
+item-sessions-other-machines, claimed by mac-box with a worktree here and no place held, is in progress on mac-box: N-7
+the outside block with its six rows and the row of lines ticked with no archive are drawn: N-8

@@ -266,9 +266,17 @@ use the project and its commands.
 **The mock (decided).** The mock was drawn as a Claude Design canvas with five screens (roadmap
 coordinator, change coordinator, the detail of one stage, the band above the prompt box, help) and
 approved on 2026-11-19 (`Ficou perfeito`, "it came out perfect"). No button starts, sends or changes
-anything; the only presses open a detail or a document, or refresh.
+anything; a press only refreshes, selects a roadmap, unfolds a row or a list, switches the panel
+shown, opens the stage detail, the help panel or a document's text in the second pane, or, on the
+band, opens the pane.
 
-**Where the approved mock lives.** In the `mock/` folder of the change `orchestrator-replan`:
+**The roadmap screen's mock (decided).** The owner approved on 2026-12-28 the mock that replaces the
+roadmap coordinator's screen: one roadmap at a time, by name, with what is left and each line by a
+short title. It is `mock/roadmap.html` of the change `panel-readable-roadmap`:
+`openspec/changes/panel-readable-roadmap/mock/` until the change is archived, then under
+`openspec/changes/archive/`.
+
+**Where the approved mock of the other screens lives.** In the `mock/` folder of the change `orchestrator-replan`:
 `openspec/changes/orchestrator-replan/mock/` until the change is archived, then under
 `openspec/changes/archive/`. It holds the five `.dc.html` screens, `canvas.json` and the owner's
 planning page (`planning-page.pt-BR.html`, in Portuguese). They are working files, not

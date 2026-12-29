@@ -1,0 +1,7 @@
+(pass) change-state-time D-9 the band line gives what it gives with a null since, with since set [0.34ms]
+(pass) change-state-time D-9 the stage detail rows give what they give with a null since, with since set, and carry no time [1.27ms]
+
+ 436 pass
+ 0 fail
+Ran 436 tests across 4 files. [15.04s]
+panel-exit: 0

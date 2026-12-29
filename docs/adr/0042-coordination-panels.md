@@ -2,6 +2,7 @@
 
 - Status: accepted
 - Accepted by: the owner, in the message that approved the plan of the change, recorded in `openspec/changes/coordination-panels/approval.md`; its hand number is an exception the coordinator's session took under the owner's delegation of 2026-11-29 (`Você tem que responder. Eu não vou responder.`) and the owner then confirmed on 2026-11-29, in a message typed in the coordinating session and relayed by it: asked `Se você concordar, basta mandar esta frase, ou a sua versão dela: "Aceito os ADRs 0041 a 0044 numerados à mão até a train-ci-citation-allowlist entrar, e autorizo a rodada 3 de review do coordination-panels."`, the owner answered, the whole message, `sim`
+- Amended by ADR 0063 (0063-panel-readable-roadmap.md)
 - Date: 2026-11-29
 - Change: coordination-panels
 - Number: 0042, given by hand as the coordinator's exception of 2026-11-29, the same as ADR 0041's (0041-git-seam-tests.md): the delivery train's own pull request fails its `devkit-reviews` check when the join numbers a record the change's folder cites (train 32, pull request 206, whose check said `66dda83 (chore(train): join a1bb10e and renumber its release above the train) changes openspec/changes/git-seam-tests/evidence.md, openspec/changes/git-seam-tests/proof/train-head.txt: the train's own commits change only release files, the CI pin, the roadmap files and openspec/trains/32.md`), since the join rewrites the citations inside that folder and the train's CI accepts only release files, the CI pin, the roadmap files and `openspec/trains/<n>.md`; the exception ends with the roadmap line `train-ci-citation-allowlist`; the delivery numbers nothing for this change (ADR 0034 (0034-release-at-merge.md), decisions 1 and 3)
@@ -13,6 +14,8 @@
   more sources this record names, each for what the state does not carry
 
 ## Context
+
+Note (panel-readable-roadmap, 2026-12-28): decision 1, the roadmap panel draws no dots and no who-acts label, keeps its mark on a line that waits for the owner, and what it draws of a state still comes from that entry alone; decision 2, the board also prints the count of unticked lines, the names and the open lines' texts, and a roadmap line another machine claims is shown there although this clone holds a worktree of it.
 
 Note (coordination-cleanup, 2026-12-05): the old pane's files, fixtures and dead members that the
 Consequences left to round 24 are removed, and the pack's description says read-only panels (ADR

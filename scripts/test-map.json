@@ -683,6 +683,12 @@
       "plugins/openspec/hooks/git-seam.test.mjs",
       "plugins/openspec/hooks/project-loop-rounds.test.mjs"
     ],
+    "plugins/openspec/hooks/board-reads.mjs": [
+      "plugins/openspec/hooks/board-reads.test.mjs",
+      "plugins/openspec/hooks/git-seam.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs",
+      "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
+    ],
     "plugins/openspec/hooks/change-loop-compozy-fixtures.mjs": [
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
@@ -1583,6 +1589,7 @@
       "plugins/openspec/hooks/roadmap-loop-upfront-check.test.mjs"
     ],
     "plugins/openspec/hooks/roadmap-loop.mjs": [
+      "plugins/openspec/hooks/board-reads.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy-triage.test.mjs",
       "plugins/openspec/hooks/change-loop-compozy.test.mjs",
@@ -2128,6 +2135,10 @@
   "direct": {
     "plugins/openspec/hooks/archive-links.mjs": [
       "plugins/openspec/hooks/archive-links.test.mjs"
+    ],
+    "plugins/openspec/hooks/board-reads.mjs": [
+      "plugins/openspec/hooks/board-reads.test.mjs",
+      "plugins/openspec/hooks/roadmap-board.test.mjs"
     ],
     "plugins/openspec/hooks/change-loop.mjs": [
       "plugins/openspec/hooks/change-loop-compozy-record.test.mjs",

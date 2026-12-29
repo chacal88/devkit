@@ -1,6 +1,7 @@
 # ADR 0056: A change open on another machine carries the state that machine's probe prints
 
 - Status: proposed
+- Amended by ADR 0063 (0063-panel-readable-roadmap.md)
 - Date: 2026-12-06
 - Change: change-state-other-machine
 - Number: 0056, given by the delivery train at the join of change change-state-other-machine
@@ -23,6 +24,8 @@
   on `origin` or that are placed on it, every other change printing `state: null`: `Aceito a emenda`.
 
 ## Context
+
+Note (panel-readable-roadmap, 2026-12-28): decision 2's state rule also serves a row with a worktree here, which the boards show on the machine that claims it when no run here holds its place; decision 3, its line unfolds at a press and still has no Open, and the banner counts it as in progress.
 
 ADR 0042 put each in-progress row's state entry on the JSON board, built by the state command's own
 function from the action the board computes for each line of this clone. A change open on another

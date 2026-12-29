@@ -1,0 +1,7 @@
+(pass) change-state-time D-9 the stage detail rows give what they give with a null since, with since set, and carry no time [2.45ms]
+(pass) outside lines P-2 the roadmap panel draws the same rows for the fixture with and without outsideLines, in pt-BR and en [13.50ms]
+
+ 500 pass
+ 0 fail
+Ran 500 tests across 4 files. [21.08s]
+panel-exit: 0

@@ -6,6 +6,12 @@
 
 /** One line of a board's `groups.inProgress`: its id, the machine it is open on (`null` for this clone), its phase count, if known, and its change's state entry (`null` with no readable action, D-22, and on another machine when that machine did not answer or printed no state; a remote row's entry has no `stageResults` and a null `root`, change-state-other-machine D-6). */
 export type PanelsInProgress = { id: string; machine: string | null; phases: number | null; state: PanelsState | null }
+/** One row of the board's `outside`: an in-progress row and the day (`YYYY-MM-DD`) of its branch's last commit, null when unknown or the change is checked out here (panel-readable-roadmap D-4). */
+export type PanelsOutside = PanelsInProgress & { lastCommit: string | null }
+/** One unticked line of a roadmap (`openLines`): its names, null when none, and its own text in the roadmap file. */
+export type PanelsOpenLine = { id: string; title: string | null; description: string | null; text: string }
+/** One line a roadmap lists apart (`outsideLines`): `ticked`, `archived-unticked` or `previous`, with the board's words. */
+export type PanelsOutsideLine = { id: string; kind: string; text: string }
 /** One round of a roadmap (one `## ` heading): its label, its title, its archived lines and all its lines. */
 export type PanelsRound = { label: string; title: string; delivered: number; total: number }
 /** A roadmap's lines by group (D-2): in progress, ready, waiting for another change, stuck with a reason, and the archived ids, newest first. */
@@ -16,7 +22,7 @@ export type PanelsGroups = {
   stuck: { id: string; reason: string }[]
   archived: string[]
 }
-/** One roadmap of `status --board` (D-1): its name and file, its archived and total line counts, the run's places (`null`: no run), its rounds and groups. */
+/** One roadmap of `status --board` (D-1): its name and file, its archived and total line counts, the run's places (`null`: no run), its rounds and groups, and, from panel-readable-roadmap, the count of unticked lines (`null` from an older devkit-openspec), its names and its open and outside lines. */
 export type PanelsRoadmap = {
   name: string
   file: string
@@ -25,9 +31,14 @@ export type PanelsRoadmap = {
   places: number | null
   rounds: PanelsRound[]
   groups: PanelsGroups
+  left: number | null
+  title: string | null
+  about: string | null
+  openLines: PanelsOpenLine[]
+  outsideLines: PanelsOutsideLine[]
 }
-/** The board: every valid roadmap, `default` first, the invalid roadmap files by path, and the rows of the unfinished changes no roadmap lists (`outside`, drawn as in-progress lines). */
-export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[]; outside: PanelsInProgress[] }
+/** The board: every valid roadmap, `default` first, the invalid roadmap files by path, and the rows of the unfinished changes no roadmap lists (`outside`). */
+export type PanelsBoard = { roadmaps: PanelsRoadmap[]; invalid: string[]; outside: PanelsOutside[] }
 /** One change of `change-loop.mjs state --change <id>` (version 1): its state and reason, its stage, phase, worktree root and branch, its stages (`null` when they cannot be read) and each stage's result (`null` when the state carries none: a board row, or an older devkit-openspec). */
 export type PanelsState = {
   change: string
@@ -144,6 +155,8 @@ declare module 'claude-code' {
       unfolded: Record<string, boolean>
       /** The owner button whose text sits in the prompt box (design D10). */
       filled: { key: string; text: string } | null
+      /** The roadmap the person picked by a press (panel-readable-roadmap D-7); null until then and again when the pane opens or a read board no longer lists it. */
+      picked: string | null
       /** The second pane's subject (coordination-panels D-5, D-6): the stage detail or the help panel; null while it is closed. */
       detail: Shaped<PanelsDetail | null>
     }

@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "roadmaps": {
+    "coordinator": {
+      "lines": {
+        "item-sessions-other-machines": {
+          "description": "Today a line placed on another machine has no session and never starts. The idea is to open its session there."
+        },
+        "conductor-real-run-owner-typed": {
+          "description": "You type the roadmap command, answer one plan approval and stop the run. Today only tests prove it."
+        },
+        "conductor-real-run-delegation-and-siblings": {
+          "description": "A line of yours in the answers file approves the plan without you at the screen, with two changes that touch the same file."
+        },
+        "conductor-real-run-precheck-escalation-machines": {
+          "description": "A parked branch reused, an item already delivered skipped, a planner's question answered, and the split with a second machine."
+        },
+        "conductor-real-run-idle-train-claim": {
+          "description": "A train with no sign of life for 15 minutes must be taken over by another session."
+        },
+        "conductor-real-run-typed-train-pr-refusals": {
+          "description": "Two train pull requests you type, which the guard must refuse."
+        },
+        "overlap-check-live-proof": {
+          "description": "Check in a real run two changes that touch the same place, and decide whether the check becomes mandatory."
+        },
+        "items-run-live-proof": {
+          "description": "Running again opens sessions only for items that have none, and the failures to open one are shown."
+        },
+        "session-titles-live-proof": {
+          "description": "The sessions of a run rename themselves as the stage changes. Today only tests hold it."
+        }
+      }
+    },
+    "panels": {
+      "lines": {
+        "panels-owner-look": {
+          "description": "You looked at the panel and said what to change. The request is being done in the change panel-readable-roadmap."
+        },
+        "roadmap-panel-outside-lines": {
+          "description": "Show on the panel the lines ticked with no archive, archived with no tick, or begun under the previous script."
+        },
+        "board-read-live-pane": {
+          "description": "Check on the real panel that the board loads before the 2-minute limit, and cut reads if it comes close."
+        }
+      }
+    },
+    "default": {
+      "lines": {
+        "jira-entry-live": {
+          "description": "Read a real Jira task and write once on a test task you name."
+        }
+      }
+    }
+  }
+}
