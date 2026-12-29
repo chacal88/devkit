@@ -180,7 +180,7 @@ accepted the record of task 9.1. No test is added: the test file still holds 73.
 - [x] 10.5 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
 - [x] 10.6 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
 - [x] 10.7 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
-- [ ] 10.8 Conductor: train head on the committed head, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/item-sessions-other-machines/proof/train-head.txt`; check: exit 0 and the file's `branchHead` is the head it ran on.
+- [x] 10.8 Conductor: train head on the committed head, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/item-sessions-other-machines/proof/train-head.txt`; check: exit 0 and the file's `branchHead` is the head it ran on.
 - [ ] 10.9 Conductor: hand the pr-verifier the proof files (no suite run by it) so `evidence.md` holds a row per gate part of sections 9 and 10 and the new train head row, before the third review round; check: `node plugins/openspec/hooks/deliver-check.mjs item-sessions-other-machines` finds a row for each literal gate command (AC-1 to AC-12).
 
 ## Workflow follow-up
