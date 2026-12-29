@@ -133,8 +133,8 @@ again.
 - [x] 7.13 Edit `docs/openspec-flow.md`, the five paragraphs design.md D-19 names, citing ADR [item-sessions-other-machines-remote-controls] with its link; check: `grep -c "one machine at a time" docs/openspec-flow.md` prints at least 1 and `grep -c "item-sessions-other-machines-remote-controls.md" docs/openspec-flow.md` prints at least 1 (AC-10).
 - [x] 7.14 Edit the `hooks/machine-probe.mjs` row of `plugins/openspec/README.md` to name the three writes; check: `grep -c "but for the one order it writes" plugins/openspec/README.md` prints 0 (AC-10).
 - [x] 7.15 Conductor: in `openspec/roadmaps/coordinator.md`, extend the line `item-sessions-other-machines-live-proof` with the cases R-L to R-N (a stop and a start anyway that reach a drive on a listed machine, and a stop with that machine silent), citing ADR [item-sessions-other-machines-remote-controls]; leave `remote-item-gates-relay` as it is, since it holds only the question 3 limit; check: `grep -c "^- \[ \] item-sessions-other-machines-live-proof .*remote-controls.*with that machine silent" openspec/roadmaps/coordinator.md` prints 1, and `grep "^- \[ \] remote-item-gates-relay" openspec/roadmaps/coordinator.md | grep -c "stop flag\|start anyway"` prints 0.
-- [ ] 7.16 Conductor: phase 5 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-5.txt` (52 files by the map).
-- [ ] 7.17 Conductor: phase 5 gate, `python3 scripts/check.py`; check: exit 0.
+- [x] 7.16 Conductor: phase 5 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-5.txt` (52 files by the map).
+- [x] 7.17 Conductor: phase 5 gate, `python3 scripts/check.py`; check: exit 0.
 
 ## 8. Validation again: the evidence gate and the train head after phase 5
 
