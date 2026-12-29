@@ -1,4 +1,4 @@
-<!-- devkit-stage tasks result=passed attempt=11 commit=23e15449ee7dddacd54180c32ddf71f2f1777381 -->
+<!-- devkit-stage tasks result=passed attempt=12 commit=48b2fd14ebf409b917cf97508bb4b4345f845c16 -->
 # Tasks
 
 <!-- A real-run task that forces a stage agent to fail appends a second top-level `context:` key to the scratch project's openspec/config.yaml, armed only on an agent stage, with the original saved outside the repository and restored after the case; a chmod or chflags block does not work, because the agent undoes it (recipe: devkit's CONTRIBUTING.md). -->
@@ -156,7 +156,7 @@ The owner authorized these two fixes and a third review round after them on 2026
 D2 neste PR e a terceira rodada depois disso`). The phase starts once the owner approved this revision and
 accepted the record of task 9.1. No test is added: the test file still holds 73.
 
-- [ ] 9.1 Conductor, before the plan approval: hand the adr-author the two sentences design.md E-3 names in the proposed `docs/adr/item-sessions-other-machines-lost-reply.md`, and the adr-reviewer its check; check: `decisions.md` lists four records, and `python3 scripts/check.py` exits 0 (AC-3, AC-11, AC-12).
+- [ ] 9.1 Conductor, before the plan approval: the adr-reviewer checked the proposed `docs/adr/item-sessions-other-machines-lost-reply.md` and its findings are answered in the record by the adr-author; check: `decisions.md` lists four records, and `python3 scripts/check.py` exits 0 (AC-3, AC-11, AC-12).
 - [ ] 9.2 In `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` write every case of design.md "The tests of phase 6" inside the tests it names, rename T-24, T-40 and T-69 as the tables say, and give the three new keys and the three changed texts to `NEW_KEYS`; the lost answer (the verb runs there, then the `ssh` fails) is one helper, in that file or in `roadmap-loop-upfront-fixtures.mjs`; check: `grep -c "^test('remote-items" plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` prints 73 (AC-2 to AC-4, AC-11, AC-12).
 - [ ] 9.3 Conductor: before tasks 9.4 to 9.8, run `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs`; check (red, expected to fail): T-9, T-19, T-23, T-24, T-27, T-32, T-36, T-40, T-47, T-56, T-58, T-61 to T-65, T-69 and T-70 fail on a missing mark, key, code or text, none on a syntax error, and the others pass, extracted lines in `proof/red-6.txt`.
 - [ ] 9.4 In `plugins/openspec/hooks/machine-probe.mjs#itemVerb` and `#packFor` give the code `failed` with the real error, cut before the usage text, and check the folder before the loop runs (D-21, P1 to P3); check: T-40 and T-70 pass at task 9.9 (AC-4).
@@ -167,8 +167,9 @@ accepted the record of task 9.1. No test is added: the test file still holds 73.
 - [ ] 9.9 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs plugins/openspec/hooks/roadmap-loop-sessions.test.mjs plugins/openspec/hooks/change-loop-next.test.mjs`; check: all pass, extracted lines in `proof/green-6.txt` (AC-1 to AC-9, AC-11, AC-12).
 - [ ] 9.10 Conductor: for each rule U1 to U7 and P1, P2, P4 and P5, take the rule out of the code in a copy outside the repository and run the tests design.md names for it there; check: each run is red, one line per rule in `proof/mutations-6.txt`, with no home path (AC-3, AC-4, AC-11, AC-12).
 - [ ] 9.11 Edit `docs/openspec-flow.md`, the five paragraphs design.md D-21 names, and step 8 of `plugins/openspec/skills/devkit/SKILL.md`; check: `grep -c "machine-failed" docs/openspec-flow.md` and `grep -c "unconfirmed" docs/openspec-flow.md` each print at least 1, and `grep -c "names a machine it did not reach" plugins/openspec/skills/devkit/SKILL.md` prints 0 (AC-10).
-- [ ] 9.12 Conductor: phase 6 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-6.txt` (52 files by the map).
-- [ ] 9.13 Conductor: phase 6 gate, `python3 scripts/check.py`; check: exit 0.
+- [ ] 9.12 Conductor: in `openspec/roadmaps/coordinator.md`, extend the line `item-sessions-other-machines-live-proof` with the cases R-O and R-P (an order, a stop and a start anyway whose answer is lost after the other machine wrote them, and a machine that answers with an error: a folder missing or with no project, a run file it cannot write), citing ADR [item-sessions-other-machines-lost-reply]; the pull request body names both as not proved on a real machine; check: `grep -c "^- \[ \] item-sessions-other-machines-live-proof .*lost-reply.*R-O and R-P" openspec/roadmaps/coordinator.md` prints 1 (AC-3, AC-4, AC-11, AC-12).
+- [ ] 9.13 Conductor: phase 6 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-6.txt` (52 files by the map).
+- [ ] 9.14 Conductor: phase 6 gate, `python3 scripts/check.py`; check: exit 0.
 
 ## 10. Validation again: the evidence gate and the train head after phase 6
 
@@ -185,14 +186,16 @@ accepted the record of task 9.1. No test is added: the test file still holds 73.
 ## Workflow follow-up
 
 - The delivery numbers ADR [item-sessions-other-machines], ADR
-  [item-sessions-other-machines-remote-proof] and ADR [item-sessions-other-machines-remote-controls], in the order `decisions.md` lists them, and rewrites their
+  [item-sessions-other-machines-remote-proof], ADR [item-sessions-other-machines-remote-controls] and
+  ADR [item-sessions-other-machines-lost-reply], in the order `decisions.md` lists them, and rewrites their
   citations outside `openspec/changes/` at the merge, the line of task 4.4 included.
 - The real run R-A to R-K is the roadmap line `item-sessions-other-machines-live-proof` of
   `openspec/roadmaps/coordinator.md` (task 4.4, required before delivery by the record's decision 4; a
   missing line at delivery is one of its review triggers).
 - The pull request body says that no real run was done (the record's decision 1) and names the five
   host and system calls that ship unproven, H-1 to H-5, quoting its decision 2 alone. It also says that the
-  stop and the start anyway written on a listed machine had no real run (R-L to R-N).
+  stop and the start anyway written on a listed machine had no real run (R-L to R-N), nor did a lost answer
+  and an error of the other machine (R-O and R-P, task 9.12).
 - E-1 and E-2 of design.md are the roadmap lines `remote-item-gates-relay` and
   `remote-item-placement-at-run`, already in `openspec/roadmaps/coordinator.md`.
 - The owner accepted the third record on 2026-12-29. The record of task 9.1 is numbered with the others at the

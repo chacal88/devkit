@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=11 commit=23e15449ee7dddacd54180c32ddf71f2f1777381 -->
+<!-- devkit-stage design result=passed attempt=12 commit=48b2fd14ebf409b917cf97508bb4b4345f845c16 -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -421,8 +421,8 @@ drops the ordered id's claim: the items are gone, so no marker there can say the
   is another one and the id is `counted` there (the order's write drops that claim, D-7), or it is the
   pending order of D-10 r3, as today. It is taken off once, and before `free` is cut at zero: with one place, held by
   another item beside the old claim, the item is not ordered.
-- **An item ordered in a call gets no wake in that call**, whether its order is new, given again or
-  written again (D-15): the order's message is that turn's.
+- **An item ordered in a call gets no wake in that call**, whether its order is new, given again,
+  written again (D-15) or confirmed with no write (D-20, U5): the order's message is that turn's.
 
 ### D-15 The stop reaches the listed machines
 
@@ -593,7 +593,8 @@ object of version 1, or it exits 0 without confirming (`ordered` is not the id, 
 
 - U1. `conduct` records the mark before it asks the machine, and stamps it again, under the lock, right before
   each write; when it finds the run stopping or ended there, it does not write and puts the order back as it was.
-  A first order has its `at` equal to the mark. A redo (D-10 r5) and a `resend` rewrite (D-15) keep their `at`,
+  A first order has its `at` equal to the mark: the stamp moves both, and what takes a refused order back (D-9
+  step 4) compares the stamped time, not the call's `now`. A redo (D-10 r5) and a `resend` rewrite (D-15) keep their `at`,
   so a mark later than `at` says that the machine already held an order of the item. An answer that is lost, or
   a `conduct` that is killed while it waits, needs no write here: the order is there and marked.
 - U2. A definite refusal puts back what the file held (D-9 step 4): no order after a first one, the earlier
@@ -618,7 +619,7 @@ object of version 1, or it exits 0 without confirming (`ordered` is not the id, 
 - U6. `#recordStartAnyway` names an item whose first order is `unconfirmed` in both lists, as whether that
   machine holds it is not known. `item-anyway` judges an id of both as ordered first (a `load` hold or a `queued`
   `load` entry there) and, only when that does not name it, as unordered; it is named once and takes one place at
-  most. One that waits for its `after:` goes in the ordered list alone.
+  most. One that waits for its `after:` goes in the ordered list alone. `roadmap-anyway-unsent` names it once too.
 - U7. **The run is not recorded stopped while an order may still be on its way**: while an item that is not over
   has an order marked less than 60 seconds ago (`conduct` waits up to 20 s for the write and the loop there is cut
   at 15 s, so a later landing is not expected). It holds for the typed stop and for `conduct` on a stopping run,
@@ -659,15 +660,19 @@ board and the titles read no mark.
 
 **The records.** ADR [item-sessions-other-machines-remote-controls] decision 3 reads "sets `stopping` here and on
 every listed machine where this run ordered an item that is not over": this section is on its side, a marked
-order counting as ordered. Its decision 4 reads "A machine that does not answer or refuses the write is named,
+order counting as ordered. The same decision records the run stopped "only when no claim of its items is live here
+or on those machines, and no train claim is busy here"; U7 adds one condition to it. Its decision 4 reads "A machine that does not answer or refuses the write is named,
 and its items stay held": that is not so for a permission that arrived and whose answer was lost.
 ADR [item-sessions-other-machines-lost-reply] ([its record](../../../docs/adr/item-sessions-other-machines-lost-reply.md),
 proposed) decides this section: which answers are definite, the unconfirmed order, the stop, and that a start
-anyway may still take effect. It amends that decision 4 and, for the words "not ordered" after a write that
+anyway may still take effect. It amends those decisions 3 and 4 and, for the words "not ordered" after a write that
 fails, decision 5 of ADR [item-sessions-other-machines] and decision 3 (H-1 and H-5) of ADR
 [item-sessions-other-machines-remote-proof]: they now cover a definite refusal only. D-9 step 4 is on that side;
 "A probe write that fails sends no message" stays true of both. Its decisions 2 and 3 cover U5 and
-U7 (E-3).
+U7 (E-3). Its decision 5 widens the exception of ADR [item-sessions-other-machines-remote-proof] (its decisions 1,
+2 and 4) to the lost answer and the other machine's error, for this change only: both ship proved by the fake
+host only, the live proof line gains their cases R-O and R-P, without which the change is not ready to deliver,
+and the pull request body names them (task 9.12).
 
 Alternatives rejected: a new probe read after each lost answer (a second 20 s wait on a machine that just
 failed, and it can be lost too); a stop kept there for an order that machine has not got yet, to refuse it when it
@@ -832,13 +837,15 @@ returning a failed `ssh`; a "not arrived" one returns the failure without runnin
 | U4 | T-23 | a second `conduct` run from inside the first one's `item-order` call: one order action between the two |
 | U4 | T-63 | an unconfirmed order that arrived, with the id in this clone's `anyway`: the id leaves it with the confirmation |
 | U5, a first order that arrived | T-24 | one place there and a load of 95: the next turn prints one order, the mark goes and that file is byte for byte as it was; with a live claim there, no message |
+| U5, a first order that arrived, with `resend` | T-61 | the order arrives and its answer is lost; the stop, recorded as ended with the mark 61 s old; the run typed again with the session open; `far` at 95: the next `conduct` calls `item-order`, that file is no longer stopping, one message, both marks gone |
+| U5 and D-14 | T-24 | a first order that arrived, with a wake due there: the confirming call prints the order and no wake |
 | U5, a stop typed on that machine | T-24 | a first order that arrived, its session's claim live, then the stop typed there: the next turn makes no `item-order` call and that file is still stopping |
 | U5, a lost redo | T-24 | the first order there, the redo not arrived, the load at 95: no write, no message, the mark stays; below the limit: ordered |
 | U5, not arrived | T-24 | below the limit: ordered; at 95: no write and the mark stays; both marks on a first order and no marker there at 95: no write |
 | U5 | T-32 | `orderReady`: a fresh first order with the mark reads as none for a remote id when the marker there is not the item's; the same order with no mark is not given again |
 | U5, silent or off the setting | T-24 | no `item-order` call, the mark kept, the line of each; then a stop: `roadmap-stop-unsent` and no end |
 | U6 | T-63 | an unconfirmed first order that did not arrive, the load at 95: the item is named and ordered on the next turn |
-| U6 | T-62 | an unconfirmed first order that arrived, claimed and released on a load hold, every place there taken by others: that file's `anyway` names it once |
+| U6 | T-62 | an unconfirmed first order that arrived, claimed and released on a load hold, every place there taken by others: that file's `anyway` names it once; the same with `far` silent: `roadmap-anyway-unsent` names it once |
 | U6 | T-65 | an id in both lists: named once, as ordered when its `load` hold is there, else by the load and the places |
 | U7, confirmed | T-23 | a stop typed from inside the `item-order` call: no end from that stop and its line; the same `conduct` sends the stop after the order, that file is stopping, no order action, the end recorded |
 | U7, confirmed, the second stop lost | T-23 | no end; the next `conduct` sends it again and records the end |
@@ -958,6 +965,12 @@ first record's decision 5).
 | R-L | the owner's stop while `e`'s drive is live on `H`, then the run typed again | `run stop`, `conduct`: T-56, T-57, T-61. `item-stop` on `H`: T-60 | H-5; H-2 for the message after the run is typed again |
 | R-M | the owner's start anyway while `H`'s load holds `e` | `next`: T-62, T-63, T-65. `conduct`: the wake or the order that follows, T-62, T-63 | H-5, H-2 |
 | R-N | the owner's stop with `H` silent | `run stop`, `conduct`: T-58 | H-5 |
+| R-O | the answer of an order, of the stop and of a start anyway lost after `H` wrote it | `conduct`: T-23, T-24, T-69. `run stop`: T-56, T-58. `next`: T-64. The run typed again: T-61 | H-5; H-2 for the message after the confirmation |
+| R-P | `H` answers with an error: its folder missing or no project, its run file not writable | `run`: T-9. `conduct`: T-27, T-47. Probe: T-40, T-70 | H-5 |
+
+R-O and R-P are the cases of phase 6, proved by the fake host only, as decision 5 of ADR
+[item-sessions-other-machines-lost-reply] says; task 9.12 adds them to the line `item-sessions-other-machines-live-proof`, and the pull request body names
+them.
 
 R-L to R-N are the two writes of D-15 and D-16, unproven on a real machine under the same exception, as
 decision 6 of ADR [item-sessions-other-machines-remote-controls] says; task 7.15 adds them to the line

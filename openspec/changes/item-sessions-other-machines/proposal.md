@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=9 commit=23e15449ee7dddacd54180c32ddf71f2f1777381 -->
+<!-- devkit-stage proposal result=passed attempt=10 commit=48b2fd14ebf409b917cf97508bb4b4345f845c16 -->
 # Proposal
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
@@ -126,7 +126,7 @@ relayed to this one.
   gates and train (questions 3 and 4; [design.md](design.md), "Escalations").
 - The live proof of a local items run's failure paths (roadmap line `items-run-live-proof`), any change
   to `checkout`, the places count or the load rule, and the `machines` description in `plugin.json`.
-- Any real run of this change, the remote start, order and wake included: the cases R-A to R-N go to
+- Any real run of this change, the remote start, order and wake included: the cases R-A to R-P go to
   the roadmap line `item-sessions-other-machines-live-proof`
   (ADR [item-sessions-other-machines-remote-proof] decisions 1 and 4).
 

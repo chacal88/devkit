@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=9 commit=23e15449ee7dddacd54180c32ddf71f2f1777381 -->
+<!-- devkit-stage specs result=passed attempt=10 commit=48b2fd14ebf409b917cf97508bb4b4345f845c16 -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -483,6 +483,14 @@ holds before the item is ordered again.
 #### Scenario: An order given again whose answer is lost
 - **WHEN** `e`'s order of 40 minutes ago is given again, its answer is lost, and on the next turn `far`'s load is above the limit
 - **THEN** nothing is written on `far` and no message is sent, whatever `far` holds of the earlier order, and `e` is ordered again once `far`'s load and places allow it
+
+#### Scenario: The run typed again whose rewrite's answer is lost
+- **WHEN** the run was stopped and typed again with `e`'s session open, the answer to the rewrite of `e`'s order on `far` is lost, and on the next turn `far`'s load is above the limit
+- **THEN** `e`'s order is written on `far` again on that turn, whatever the load, and `e`'s session gets one message once `far` confirms it, or none when that session already drives `e`
+
+#### Scenario: The run typed again over an order not confirmed
+- **WHEN** `far` wrote `e`'s first order, its answer was lost, the run was stopped and the owner typed it again with `e`'s session open
+- **THEN** the run session's next call writes `e`'s order on `far`, whose run file is no longer stopping, and `e`'s session gets one message
 
 #### Scenario: The next turn does not find the order there
 - **WHEN** `e`'s order is not confirmed and `far` answers with no record of it
