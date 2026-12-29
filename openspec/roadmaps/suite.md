@@ -50,3 +50,6 @@
 
 ## Round 107: follow-ups of ship-change-skill-reader-map
 - [x] delivery-live-config-readers — found by ship-change-skill-reader-map's review (2026-12-14): 11 of the 18 suite tests listed under `files["openspec/config.yaml"]` of `scripts/test-map.json` are not in `devkit.delivery.live` of `openspec/config.yaml`, so a pull request of `openspec/` files merged off the train does not run them (ADR 0044, decision 13 and its review trigger); add the readers to the command, or derive it from the map. Test: a live reader of a live document left out of the command fails a test.
+
+## Round 108: follow-ups of panel-readable-roadmap
+- [ ] readiness-checks-applied-spec-length (after: panel-readable-roadmap) — **A too-long requirement is caught before the approval.** found by panel-readable-roadmap's retro (2026-12-29): a requirement text over 500 characters passes `openspec validate --strict` and the readiness review and fails only `specs-strict.test.mjs` at the phase gate, after the owner approved the plan. delta-strict-canonical-length already delivered that test at the phase gate; this line only moves the check to where the plan is judged, before the approval.
