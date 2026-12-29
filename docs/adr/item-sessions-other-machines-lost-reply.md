@@ -1,6 +1,7 @@
 # ADR [item-sessions-other-machines-lost-reply]: A write on another machine whose reply is lost is unknown, so its order is kept and asked about, and a start anyway may still take effect
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-29, in their own words: `Aprovo e aceito`
 - Date: 2026-12-29
 - Change: item-sessions-other-machines
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
