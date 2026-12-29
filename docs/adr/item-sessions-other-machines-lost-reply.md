@@ -98,7 +98,6 @@ that lets this change ship with no real run is older than both fixes, so it does
      there over the load on the run's next turn. If it is not, the item stays held.
    - An item not yet ordered is not ordered over the load. The owner says start anyway again.
    - The reply says that the machine did not confirm and that the items may still be held. No
-    - The reply says that the machine did not confirm and that the items may still be held. No
      permission is kept here, and none is sent later.
 5. **The lost reply and the real error ship unproven on a real machine** (proposed). They use the same
    `ssh` call (H-5 of ADR [item-sessions-other-machines-remote-proof]) and are proved by tests on the
