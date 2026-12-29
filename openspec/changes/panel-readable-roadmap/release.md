@@ -9,7 +9,9 @@ packs:
 - **devkit-panel**: the roadmap panel shows one roadmap at a time, picked at the top, each choice with its
   count of open lines. The selected roadmap reads its sentence, `Faltam 9 de 101` (`9 left of 101`) and its
   open lines by a short title with their state in words; a press unfolds a line to its description, its own
-  text, its id and, for a change of this clone, a press that opens its panel. Every press carries `›` or
+  text, its id and, for a change in progress in this clone whose state was read, a press that opens its
+  panel; the unfolded row of a change of this clone outside the roadmaps has that press too, when the pane
+  holds its state. Every press carries `›` or
   `⌄`. One banner sums every roadmap. Lines whose tick and archive disagree are listed apart, and a branch
   outside the roadmaps says its machine and the day of its last commit. `/devkit-panel status roadmap <name>`
   prints one roadmap by name. The Now box, the counts and

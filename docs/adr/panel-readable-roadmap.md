@@ -102,9 +102,10 @@ several records fix what this screen draws; so these are decided here, together,
    the rounds strip and the group headings.
    - A press on a line unfolds it: its description, its own text, its id and, when it has one, its stage
      and stage count. It no longer switches to the change panel. The unfolded line of a change in
-     progress on this clone whose state was read has a press that opens the change panel. No other line has
-     one: that of a change on another machine, because it is not open here, and a stuck line or one whose
-     state was not read, because the board does not say that its change is open on this clone.
+     progress on this clone whose state was read has a press that opens the change panel, and so has the
+     unfolded row of a change of this clone that no roadmap lists, when the pane holds its state. No other
+     line or row has one: that of a change on another machine, because it is not open here, and a stuck line
+     or one whose state was not read, because the board does not say that its change is open on this clone.
    - One banner holds the figures over every roadmap. A line on another machine counts there as in
      progress, and never as waiting for the owner.
    - Every press carries one visible mark, which nothing else carries. The pane stays read-only: the new

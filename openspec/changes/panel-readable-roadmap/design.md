@@ -754,8 +754,9 @@ The output is saved under `proof/` with home paths and machine names replaced be
 5. The `hostname` read goes away (D-10).
 6. The `Amended by` lines and Notes on ADRs 0017, 0039, 0042, 0056 and 0059 (D-13).
 7. The English titles and descriptions (D-12).
-8. Decision 6 of the ADR, narrowed: only the line of a change in progress here whose state was read opens the
-   change panel.
+8. Decision 6 of the ADR, narrowed: only the unfolded line of a change in progress here whose state was read,
+   and the unfolded outside row of a change of this clone whose state the pane holds, have the press that opens
+   the change panel (D-8).
 9. A pick is lost when a read's board no longer lists its roadmap, also when the roadmap comes back (D-7).
 
 ## Review round 1

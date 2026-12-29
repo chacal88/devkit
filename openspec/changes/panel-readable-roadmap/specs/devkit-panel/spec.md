@@ -280,8 +280,9 @@ has no roadmap, and the change panel SHALL still work.
 ### Requirement: The session's branch decides the panel shown first
 When the branch of the session's worktree is the id of a change whose folder `openspec/changes/<id>/`
 is in that worktree, the pane SHALL open on that change's panel; otherwise on the roadmap panel. The
-"› Open" press of an unfolded change of this clone on the roadmap panel SHALL show that change's panel in
-the same pane, and "› Roadmap" SHALL show the roadmap panel again; neither SHALL open a session.
+"› Open" press, only on the unfolded line of a change in progress in this clone and the unfolded outside row
+of one of this clone, when the pane holds its state, SHALL show that change's panel in the same pane, and
+"› Roadmap" SHALL show the roadmap panel again; neither SHALL open a session.
 
 #### Scenario: A session on a change's branch
 - **WHEN** the pane opens in a worktree on branch `feat` that holds `openspec/changes/feat/`
