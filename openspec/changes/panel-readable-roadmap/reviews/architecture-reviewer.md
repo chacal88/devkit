@@ -1,7 +1,7 @@
 Verdict: approved
-Commit: 6bfee5de488da086b4800495813dcc8ae3fec2d5
+Commit: 7fddce2062a62a89bf14464f5e205606d1ab78c0
 
-## Architecture review — panel-readable-roadmap (origin/main...HEAD)
+## Architecture review — panel-readable-roadmap (round 2, 6bfee5de..HEAD)
 
 ### Findings
 - [nit] plugins/openspec/hooks/board-reads.mjs:91 — friction: `occupiedIds` and `awayIds` repeat the held-places and claim-is-this-machine rule that `probeStates` (plugins/openspec/hooks/roadmap-loop.mjs:2856) still builds by hand - why: single owner (cut, not copy): the probe's selection and the away rule are complements that must stay in step; design.md keeps `probeStates` untouched because of the sibling branch - direction: once that branch lands, have `probeStates` take its held set from `occupiedIds`.
@@ -10,13 +10,16 @@ Commit: 6bfee5de488da086b4800495813dcc8ae3fec2d5
 - [nit] plugins/openspec/hooks/board-reads.mjs:37 — friction: the roadmap file format now has a second reader, `roadmapLeadOf` with its own round-heading expression, beside `parseRoadmap` in guard.mjs, which owns the format - why: single owner; the two agree today, and design.md keeps `parseRoadmap` unedited on purpose - direction: move the lead grammar, or at least the heading expression, next to `parseRoadmap` if the format grows again.
 - [nit] plugins/panel/hooks/roadmap-panel.ts:104 — friction: the pane reads 'being archived' from a line being in no group and no `outsideLines` row, the absence that `boardPlaces` leaves for an open line with an archived change - why: seam: a later placing with a null group would be drawn with these words; design.md D-8 declares the inference - direction: if another null-group case appears, have the board name the state on the open line.
 
-Analyzed:
+Analyzed (the lines changed since 6bfee5de and the previous findings):
 
-- **Owners.** The board's new keys sit on `boardJsonOf` and `outsideJsonOf`. The names, commit day and away rule sit in `board-reads.mjs`, which uses the pack's git seam (`execGit`). The pane gets every name and text from the board and parses no roadmap or data file (ADR 0042 decision 2).
-- **Boundaries.** `claimsPlace` is off by default and only the two status boards pass it, so no run, conduct or probe path changes placing; `classifyLines` is not edited. The pane stays read-only: `pick` writes one atom.
-- **Contract consumers enumerated.** `status --board` is read by the panel (`parseBoard`, the roadmap panel, the band, the row states in `register.tsx`): keys are only added, `version` stays 1, a board with no `left` draws the update line, and a row that moves to another machine drops out of the states the pane keeps for this clone's rows, so the banner does not count it as waiting. `item.text` readers keep the lead, as listed in design.md D-2.
-- **Deletion tests.** `board-reads.mjs`: passes (inlining it would push the lead grammar, data-file tolerance, away rule and commit-day parsing into `roadmap-loop.mjs`). The `press` and `choices` row kinds: pass. `choicesOf`, `selectedOf` and `bannerFigures`: pass (pure rules with their own order).
-- **ADR.** The structural decisions are recorded in ADR [panel-readable-roadmap], with `Amended by` lines on 0017, 0039, 0042, 0056 and 0059.
+- **Owners.** Clearing the pick sits in `register.tsx#readOnce`, which owns the `picked` atom and is where a board read lands; `selectedOf` stays a pure rule. The outside row's three-way rule stays in `roadmap-panel.ts#outsideRow`. No new module or home.
+- **Boundaries.** The pane still parses no roadmap or data file and writes only `$.state`. No product line under `plugins/openspec/hooks/` changed in the range, only two tests.
+- **Contract consumers.** No board key, type shape or command is added, removed or narrowed; `types/index.d.ts` changes a comment. `status roadmap <name>` on a board with no roadmap now prints the roadmap screen instead of a refusal with an empty list. The outside row with no machine, day or state loses its press; the one consumer of that press, the read-only sweep in `panel.test.tsx`, gives its row a state.
+- **Inference.** `outsideRow` reads that a row is of this clone from a state being present, and draws no press when none is. design.md, "Review round 1", gives the reason for adding no `here` key to the board, so it is not a finding.
+- **Deletion tests.** No new module or home in the range.
+- **ADR.** The ADR [panel-readable-roadmap] edits narrow decision 6 to what the code does; no locked record is contradicted.
+
+The five previous findings were not changed by the fixes (`board-reads.mjs`, `roadmap-loop.mjs` and `model.ts` are not in the range, and the `roadmap-panel.ts` line F5 names is unedited) and stand as they were.
 
 No test suite or test file was run, as the round requires.
 
