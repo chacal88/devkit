@@ -13,13 +13,15 @@ packs:
   load and places. The run never starts a session by its own SSH command and never reaches a machine
   that is not in the setting.
 - **devkit-openspec**: an item that gets no session names why: its machine is not in the `machines`
-  setting, its claim names no machine, the machine did not answer, or the pack there is missing or at
-  another version. A local item's session, prompt, title and order are as before, and with the
+  setting, its claim names no machine, the machine did not answer, it answered with an error (said with its own
+  words), or the pack there is missing or at another version. A local item's session, prompt, title and order are as before, and with the
   `machines` setting unset nothing is asked over SSH.
 - **devkit-openspec**: `/devkit roadmap stop` and "start anyway" reach the listed machines too. A stop is
   recorded as the run's end only when no item is being driven here or there, and a machine that cannot be
   told is named with what to type on it. Start anyway lets go on the items a listed machine's load holds at
   that moment, and no other.
+- **devkit-openspec**: an order whose answer is lost on the way back is kept as not confirmed. A stop still
+  reaches that machine, and the next turn reads what it holds before it orders the item again.
 - **devkit-openspec**: an item on a listed machine stops at its first owner gate or its train and is
   answered in its own session; the run's session does not show it.
 - **devkit-openspec**: `machine-probe.mjs` gains the verbs `item-facts` (read-only), `item-order`,

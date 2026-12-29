@@ -1,4 +1,4 @@
-<!-- devkit-stage specs result=passed attempt=7 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
+<!-- devkit-stage specs result=passed attempt=8 commit=dcc7c29d6324f08e002683d821246724e670add3 -->
 # Spec Delta
 
 ## RENAMED Requirements
@@ -380,10 +380,10 @@ task. A stop SHALL let each drive in flight finish its step and record its wait.
 ## ADDED Requirements
 
 ### Requirement: A remote start that cannot be made is a named reason
-For an item on a listed machine, a machine that does not answer the probe, a pack missing there, a
-pack at another version than this machine's, and a start the host refuses SHALL each list that item as
-without a session with its own reason, and SHALL never stop the run, its other items or its local
-starts.
+For an item on a listed machine, a machine that does not answer the probe, a machine that answers with an
+error, a pack missing there, a pack at another version than this machine's, and a start the host refuses
+SHALL each list that item as without a session with its own reason, and SHALL never stop the run, its other
+items or its local starts.
 
 #### Scenario: A machine that does not answer
 - **WHEN** `e` is held by the listed machine `far` and `far` does not answer the probe
@@ -400,6 +400,19 @@ starts.
 #### Scenario: The host refuses the remote start
 - **WHEN** the host refuses the start of `e`'s session on `far` and accepts a local item's
 - **THEN** the run file records the local session and `e` without one, and the reply names `e` as without a session with the host's words
+
+### Requirement: An error a listed machine answers with is said in its own words
+When a listed machine answers the probe with an error, the line that names the machine SHALL be in the
+owner's language and SHALL hold that machine's own words for the error. The run SHALL not say it as another
+pack version or as a machine that did not answer.
+
+#### Scenario: A folder that is no project there
+- **WHEN** `far` answers, and the folder the setting gives for it is missing or holds no project
+- **THEN** no `start-session` action is given for `e`, and the reply says that `far` answered with an error and gives that error, not another pack version and not that `far` did not answer
+
+#### Scenario: A pack that names no version
+- **WHEN** `far` answers that the pack installed there records no version, and the call's language is `pt-BR`
+- **THEN** the reply says in that language that `far` answered with an error, with `far`'s words, and holds no text `another version`
 
 ### Requirement: A remote item's prompt and messages name its machine's pack
 The prompt and every message of an item started on a listed machine SHALL name the hooks folder that
@@ -420,27 +433,56 @@ turn SHALL write nothing and claim nothing.
 - **THEN** that session prints the waiting line for `e`, writes nothing and claims nothing
 
 ### Requirement: A remote item's order is written on its machine before its message
-When a remote item is ready, the run's session SHALL record its order in this clone's run file, then
-write the order and the item's marker into the run file of that machine's clone through the probe, and
-only after that write succeeded SHALL print the order's message. A write that fails SHALL print no
-message, leave this clone's record of the item's order as it was before, and name the item, the machine
-and the reason; the run SHALL go on.
+When a remote item is ready, the run's session SHALL record its order in this clone's run file as not
+confirmed, then write the order and the item's marker into the run file of that machine's clone through the
+probe, and only after that machine confirmed the write SHALL print the order's message, once. A refused
+write SHALL print no message, leave this clone's record of the order as it was before, and name the
+item, the machine and the reason; the run SHALL go on.
 
 #### Scenario: The order written first
 - **WHEN** `e`, started on `far`, is ready and `far` answers
 - **THEN** `far`'s run file records `e` with its marker, its session and an order not yet taken up, and only then does the run's session print one order for `e`
 
-#### Scenario: A write that fails
-- **WHEN** `e` is ready, was never ordered, and the probe's write on `far` fails
-- **THEN** no order message is printed for `e`, this clone's run file records no order for `e`, the reply names `e`, `far` and the reason, and the other items are ordered as before
+#### Scenario: A write that is refused
+- **WHEN** `e` is ready, was never ordered, and `far` answers that it cannot write its run file
+- **THEN** no order message is printed for `e`, this clone's run file records no order for `e`, the reply names `e`, `far` and `far`'s words, and the other items are ordered as before
 
-#### Scenario: A redo that fails
-- **WHEN** `e`'s order of 40 minutes ago was not taken up, it is given again, the probe's write on `far` fails, and the owner then types the stop
+#### Scenario: A redo that is refused
+- **WHEN** `e`'s order of 40 minutes ago was not taken up, it is given again, `far` refuses the write, and the owner then types the stop
 - **THEN** no order message is printed for `e`, this clone's run file keeps the earlier order, and the stop is sent to `far`
+
+#### Scenario: Two calls at once
+- **WHEN** two calls of the run's session write `e`'s order on `far` at the same time
+- **THEN** `far` holds one order and `e`'s session gets one message
+
+#### Scenario: A stop while the order is written
+- **WHEN** the owner types the stop in another session while the run's session writes `e`'s order on `far`
+- **THEN** no order message is printed for `e`, and the stop is sent to `far` again after the order, so `far`'s run file is stopping
 
 #### Scenario: A run already typed there
 - **WHEN** `far`'s run file of the same roadmap records a run typed on `far` that has not ended
 - **THEN** the write is refused, nothing is written on `far`, and the reply names that refusal
+
+### Requirement: An order whose answer is lost is kept as not confirmed
+A write of an order whose answer is lost SHALL print no message, keep the order here as not confirmed, and
+name the item, the machine and the reason; the run SHALL go on. The next turn SHALL read what that machine
+holds before the item is ordered again.
+
+#### Scenario: A write whose answer is lost
+- **WHEN** `e` is ready, `far` writes the order and its answer does not arrive
+- **THEN** no order message is printed for `e`, this clone's run file keeps `e`'s order as not confirmed, the reply says that `far` did not confirm it, and the other items are ordered as before
+
+#### Scenario: The next turn finds the order there
+- **WHEN** `e`'s order is not confirmed, `far` holds it, `far` has one place and its load is above the limit
+- **THEN** the run session's next call confirms the order and sends `e`'s session one message, or none when that session already drives `e`
+
+#### Scenario: The next turn does not find the order there
+- **WHEN** `e`'s order is not confirmed and `far` answers with no record of it
+- **THEN** `e` is ordered only as a ready item is, by `far`'s load and places, and its order stays not confirmed here until `far` confirms one
+
+#### Scenario: The next turn gets no answer
+- **WHEN** `e`'s order is not confirmed and `far` does not answer, or has left the `machines` setting
+- **THEN** nothing is written on `far`, no message is sent, the order stays not confirmed here, and the reply names `far`
 
 ### Requirement: A remote item is ordered and woken by its own machine
 A remote item SHALL be ordered only when its own machine's answer, read once per turn of the run's
@@ -557,14 +599,22 @@ marker the file does not record.
 
 ### Requirement: A stop reaches the listed machines
 `/devkit roadmap stop` SHALL write the stop flag, through the probe, into that roadmap's run file on
-each listed machine where the run ordered an item that is not over. A machine that does not answer,
-refuses the write or left the setting SHALL be named with its items and how to stop them there; the run
-SHALL stay stopping and each later turn of its session SHALL send the flag again. The next order the
-run writes on that machine SHALL clear the flag.
+each listed machine where the run ordered an item that is not over, confirmed or not. A machine that does
+not answer, refuses the write or left the setting SHALL be named with its items and how to stop them there;
+the run SHALL stay stopping and each later turn SHALL send the flag again. The next order written on that
+machine SHALL clear the flag.
 
 #### Scenario: A drive in flight on a listed machine
 - **WHEN** `e`'s session holds a live claim on `far` and the owner types `/devkit roadmap stop`
 - **THEN** `far`'s run file is stopping, the reply says the run is stopping, no end is recorded, and the run session's first call after `e`'s claim is released records the end as stopped
+
+#### Scenario: A drive whose order was not confirmed
+- **WHEN** `far` wrote `e`'s order, its answer was lost, `e`'s session claimed `e` on a turn of its own and the owner types the stop
+- **THEN** `far`'s run file is stopping, no end is recorded, and the run session's first call after `e`'s claim is released records the end as stopped
+
+#### Scenario: The stop's answer is lost
+- **WHEN** `far` writes the stop flag and its answer does not arrive
+- **THEN** the reply says that `far` did not confirm the stop, the run stays stopping, and the run session's next call asks again
 
 #### Scenario: Nothing in flight there
 - **WHEN** `e` is ordered on `far`, no claim is live here or on `far`, no train claim is busy, and the owner types the stop
@@ -597,9 +647,9 @@ run writes on that machine SHALL clear the flag.
 ### Requirement: Start anyway reaches the items a listed machine's load holds
 On the owner's own message to start anyway, the permission SHALL be written, through the probe, into the
 run file of each listed machine for the items of this run its load holds at that moment, ordered or
-not, and for no other. It SHALL lift the load hold only. A machine that does not answer, refuses the
-write or left the setting SHALL be named, its items SHALL stay held, and the permission SHALL not be
-kept to be sent later.
+not, and for no other. It SHALL lift the load hold only. A machine that does not confirm it SHALL be named,
+and the permission SHALL not be kept to be sent later: its items SHALL stay held, unless the write arrived
+and only its answer was lost.
 
 #### Scenario: An ordered item held there
 - **WHEN** `e`'s drive on `far` holds for the load and the owner says to start anyway
@@ -618,8 +668,12 @@ kept to be sent later.
 - **THEN** the run session's call gives `e` no order and no wake-up; the stop or the train goes first
 
 #### Scenario: A machine that does not take the permission
-- **WHEN** `far` does not answer, or refuses because a run is typed there
+- **WHEN** `far` cannot be reached, or refuses because a run is typed there
 - **THEN** the reply names `far` and `e`, no file permits `e`, and `e` is held until the owner says it again
+
+#### Scenario: The permission's answer is lost
+- **WHEN** `e` is ordered and held by `far`'s load, `far` writes the permission and its answer does not arrive
+- **THEN** the reply says that `far` did not confirm it, no permission is kept here, and the run session's next call wakes `e`'s session
 
 ### Requirement: An ended run on a listed machine leaves nothing on the next order
 Writing an order into a run file whose run has ended SHALL first make that file the file of a clone with

@@ -1,4 +1,4 @@
-<!-- devkit-stage design result=passed attempt=9 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
+<!-- devkit-stage design result=passed attempt=10 commit=dcc7c29d6324f08e002683d821246724e670add3 -->
 # Design
 
 Change: `item-sessions-other-machines` · Date: 2026-12-21 · Owner: the project owner · PRD / tech
@@ -13,7 +13,9 @@ spec: n/a ([proposal.md](proposal.md), [requirements.md](requirements.md), the s
 on `main` `c634d7a0` (train 155); revised for the second record on the branch at `b2771f0f`, with
 `origin/main` `116aa349` (train 157) merged; revised on 2026-12-28 at `8c1bb365` for review round 1 and
 the third record (D-13 to D-19, phase 5); revised on 2026-12-29 at `d56dcbbe`, whose fixes changed what D-9
-step 4, D-10 and D-16 say. Every function below is named by `file#function`; line
+step 4, D-10 and D-16 say; revised again on 2026-12-29 at `dcc7c29d` for two defects the owner authorized to
+fix in this change (D-20, D-21, phase 6), on the owner's words `Autorizo corrigir D1 e D2 neste PR e a terceira
+rodada depois disso`. Every function below is named by `file#function`; line
 numbers are not used.
 
 ## Context
@@ -131,7 +133,7 @@ of `'elsewhere'` in `roadmap-loop.mjs` outside `classifyLines`, `decideRoadmap` 
 both now read the place.
 
 `noSession` keeps its shape `{ change, why }`; `why` is one of `machine-unlisted`, `machine-unnamed`,
-`machine-silent`, `pack-missing`, `pack-version` (D-5). The reason `elsewhere` goes. A typed run that
+`machine-silent`, `pack-missing`, `pack-version` (D-5), `machine-failed` (D-21). The reason `elsewhere` goes. A typed run that
 classifies an item `none` also drops that id's `items`, `orders`, `wakes` and `titles` entries, so no
 later `conduct` orders an item whose machine left the setting (its old session then only waits, D-8); the
 delta's titles requirement says so.
@@ -156,7 +158,7 @@ read once from `join(HOOKS_DIR, '..', '.claude-plugin', 'plugin.json')`. `run` a
 it; no machine is asked when no item is remote. `packVerdictOf(answer)` gives `{ ok: true, hooks }` or
 `{ ok: false, why, params }`: `machine-silent` (no answer, or an answer that is no JSON object of
 version 1, with its `error`), `pack-missing` (the probe's `code`), `pack-version` (its `code`, with
-`installed`). `run` lists a refused item in `noSession` with that reason and its line, and goes on.
+`installed`), `machine-failed` (any other `code`, with the answer's `error`; D-21). `run` lists a refused item in `noSession` with that reason and its line, and goes on.
 An item `sessionNeed` keeps needs no hooks folder, so `run` asks nothing for it and a silent machine
 never turns a kept session into `noSession` (T-15's fourth variant).
 
@@ -206,7 +208,7 @@ not edited; no text holds a file name, an option, `devkit-openspec` or another r
 | `roadmap-no-session-pack-missing` | `{id} has no session: the pack is not installed on {machine}.` |
 | `roadmap-no-session-pack-version` | `{id} has no session: {machine} has the pack at {installed}, not at this machine's version.` |
 | `roadmap-order-unwritten` | `{id} was not ordered: its order could not be written on {machine} ({error}); the next turn tries again.` |
-| `roadmap-order-machine-silent` | `{machine} did not answer as the run needs ({error}): its items get no order and no wake-up on this turn.` |
+| `roadmap-order-machine-silent` | `{machine} gave no usable answer ({error}): its items get no order and no wake-up on this turn.` |
 | `running.item-session-on` | `has a session on {machine}` |
 | `running.item-no-session-on` | `has no session on {machine}: type {command} again to start one` |
 
@@ -225,14 +227,12 @@ and `waiting-` key filters do not take them.
   3. Then the probe runs the installed pack's `roadmap-loop.mjs item-facts` or `item-order` in
   `<folder>`, as `state` runs `status --json` today, parses its one JSON object and prints it with
   `pack: { hooks: "<installPath>/hooks", version }` added. The inner call has the probe's
-  `STATE_TIMEOUT_MS` (15 s), under `askMachine`'s 20 s. An inner call that exits 3 with the loop's
-  usage error (an installed build of the same version without these verbs, as a pack installed from
-  a branch head before the merge bumps the version) prints `code: "pack-version"` with `installed`, never a silent
-  machine. The probe tells the two exit-3 answers apart by one field: a refusal of D-7's verbs carries
-  `refused` (`invalid-argument` or `run-typed-there`), which the probe passes on as `code: "refused"`
-  with its `error`; an exit-3 object of version 1 with no `refused` is the loop's own failure (an
-  unknown verb or option gives `{ version, error, reply }` from `roadmap-loop.mjs#failure`) and reads
-  `pack-version`. Any other inner failure prints its first error line. The probe stays Node built-ins only.
+  `STATE_TIMEOUT_MS` (15 s), under `askMachine`'s 20 s. The probe tells two exit-3 answers apart by one
+  field: a refusal of D-7's verbs carries `refused` (`invalid-argument` or `run-typed-there`), which the
+  probe passes on as `code: "refused"` with its `error`; an exit-3 object of version 1 with no `refused` is
+  the loop's own failure (`{ version, error, reply }` from `roadmap-loop.mjs#failure`) and reads
+  `code: "failed"` with its `error` (D-21, which replaces the first plan's `pack-version` for it). Any other
+  inner failure prints its first error line and no `code`. The probe stays Node built-ins only.
 - `askMachine` also returns the answer's `code` and `installed` when the probe gives them (additive:
   `state` and `checkout` callers read only `ok`, `data` and `error`). `ASK_TIMEOUT_MS` gains
   `item-facts` and `item-order`, 20 s each, as `state`; phase 5 adds `item-stop` and `item-anyway` with the
@@ -293,13 +293,14 @@ Each turn of `conductCmd`, after the sweep and the train step and before the ord
 2. `facts.remote`, a `Map` id → `{ host, load, free, claimedAt, wake }` (`free` = the setting's
    `places` less `taken`), or null for a silent host, goes to `orderReady` and `wakeDue` (D-10); D-14
    adds the marker, the item's own share of `taken` and the live claim.
-3. The orders are recorded in this clone's run file, as today, before anything is printed.
+3. The orders are recorded in this clone's run file, as today, before anything is printed, a remote one
+   marked `unconfirmed` (D-20).
 4. For each ordered remote id, `orderRemote(entry, ...)` (one function, `askMachine(entry,
    'item-order', ...)`) writes the order there. Only on its success is the `order` action printed, with
-   `itemMessageOf({ ..., hooks, remote: true })`. On a failure `roadmap-order-unwritten` is said and this
-   clone's run file, under its lock, goes back to what it held for the item: no order when the write was
+   `itemMessageOf({ ..., hooks, remote: true })`. On a definite refusal `roadmap-order-unwritten` is said and
+   this clone's run file, under its lock, goes back to what it held for the item: no order when the write was
    its first, the earlier order when it was a redo (r5), so a stop still reaches that machine (D-15). The
-   next turn tries again.
+   next turn tries again. An answer that is lost is no refusal: the order stays, as D-20 says.
 5. A remote wake is printed with the same message builder and recorded in `wakes` as a local one.
 
 Who wakes what: nothing polls and nothing is scheduled (ADR 0054 decision 7, ADR 0006 decision 3).
@@ -461,7 +462,7 @@ and answered. It writes that order again with its recorded marker and session, b
 with no load or place rule, since the item was ordered already. On success it removes the mark, sets the
 order's `at` to now and prints one `order` action, or none when the item's claim is live there. On a failure
 it keeps order and mark and says `roadmap-order-unwritten`. A marked id is left out of `orderReady` in that
-call.
+call. An answer lost on that write keeps order and mark too, with D-20's line in place of that one.
 
 Otherwise the mark does nothing, no message is printed for it, and it stays on the order:
 
@@ -499,8 +500,8 @@ clone's `anyway` to the local ids of today's rule and the unordered ids each mac
 ordered item is woken by the next `conduct`, because that machine's `wakeDue` reads its own `anyway`, also
 when it never claimed there (D-10); an unordered one is ordered by r2, and `conduct` takes its id out of this clone's `anyway` once its order is
 written there, so the permission starts nothing later. A machine that fails gives
-`roadmap-anyway-unsent`, printed by `next` as a plain `▸ ` line before its JSON; its items are in no
-`anyway`. The other refusals of D-7 (`invalid-argument`) hold for both verbs.
+`roadmap-anyway-unsent`, printed by `next` as a plain `▸ ` line before its JSON; its items are not in this
+clone's `anyway` (in no `anyway` at all when the machine refused; D-20 says what a lost answer leaves). The other refusals of D-7 (`invalid-argument`) hold for both verbs.
 
 The permission lifts the load hold only. A stop wins over it: a stopping run orders and wakes nothing, and
 start anyway said while the run is stopping asks no listed machine. A train ready to depart wins too:
@@ -558,8 +559,8 @@ New keys, in `en` and `pt-BR`, added to the test table `NEW_KEYS`; `SAMPLE` hold
 
 | Key | en |
 |---|---|
-| `roadmap-stop-unsent` | `{machine} was not told to stop ({error}): {list} may go on there. To stop it there, type {command} on that machine; the next turn asks again.` |
-| `roadmap-anyway-unsent` | `Start anyway did not reach {machine} ({error}): {list} stays held there. Say it again to try again.` |
+| `roadmap-stop-unsent` | `{machine} did not confirm the stop ({error}): {list} may go on there. To stop it there, type {command} on that machine; the next turn asks again.` |
+| `roadmap-anyway-unsent` | `{machine} did not confirm start anyway ({error}): {list} may still be held there. Say it again to try again.` |
 | `roadmap-machine-left` | `{machine} is no longer in your machines setting: {list} gets no order and no wake-up. Type {command} to go on without it.` |
 | `running.item-stopping-on` | `waits: the run is stopping on {machine}` |
 
@@ -572,6 +573,120 @@ archived. "The load." gains the remote half of start anyway, "Stopping." the mac
 what an unreached one does, "What it decides and says." and "The run file." the new lines and `resend`.
 The skill's steps 5 and 8 gain `--machines` and `--roadmap`, step 8 the lines to say and the stop's
 reach. The README's `machine-probe.mjs` row names the three writes.
+
+### D-20 A lost answer is unknown, not a write that failed
+
+The defect: every failure of `orderRemote` was read as "not written". A machine that wrote the order and whose
+answer was lost was forgotten here: the typed stop did not call it, the run was recorded stopped, its session
+could still claim the item, and with one place there the item was not ordered again for two hours, with no line.
+
+**Which answers are definite.** One rule for the three writes: an answer the probe printed with a `code`
+(`refused`, `pack-missing`, `pack-version`, `failed`) means nothing was written. Every verb of D-7, D-15 and
+D-16 fails before its file is replaced, since the run file is written whole by a rename and a lock that
+cannot be removed is no error (`run-file.mjs#writeRun`, `change-loop.mjs#withLockFile`). Every other failure is
+**unknown**: `ssh` failed or timed out, the loop there crashed or was cut at its 15 s, the answer is no JSON
+object of version 1, or it exits 0 without confirming (`ordered` is not the id, no `live` or `anyway` list).
+`#orderRemote` returns which of the two it was beside `error`.
+
+**The order.** `orders.<id>` gains one optional key, `unconfirmed`, kept by `run-file.mjs#readSessions` only when
+it is `true`, as `resend`. Only an order of a remote item carries it.
+
+- U1. `conduct` records a remote order with the mark, before it asks the machine. So an answer that is lost, or
+  a `conduct` that is killed while it waits, needs no write here: the order is already there and marked.
+- U2. A definite refusal puts back what the file held (D-9 step 4): no order after a first one, the earlier
+  order, marked or not, after another. An earlier marked order is kept because its own write is still unknown.
+- U3. An unknown answer leaves the marked order, prints no message to the session and says
+  `roadmap-order-unconfirmed`.
+- U4. A confirmation is recorded under the lock, and the call that takes a mark (`unconfirmed`, or D-15's
+  `resend`) off the order is the one that prints the order's message; a call that finds the order gone or with no
+  mark prints none. It sets the order's `at` to now and takes the id out of this clone's `anyway` (D-16), for a
+  rewritten order as for a new one.
+- U5. The next `conduct` asks first: it uses the `item-facts` read it makes anyway (D-9 step 1), no new call.
+  - The marker there is the item's: the order arrived. It is written again as a marked `resend` order is
+    (D-15), with no load or place rule, which is idempotent there (D-7 keeps `claimedAt`), and on its
+    confirmation the session gets its one message, or none when its claim is live there.
+  - No marker there, or another one: it did not arrive, or that run ended since. `orderReady` reads the item as
+    one with no order, so D-10's rules decide now; until they give an order the marked one stays here. An
+    `unconfirmed` mark is judged by this rule even when `resend` stands beside it.
+- U6. `#recordStartAnyway` sends an item whose order is `unconfirmed` in the unordered list: whether that
+  machine holds it is not known, and that list is judged by the load there, not by a hold.
+- U7. A stop that another call recorded while an order was being written wins: when the confirmation finds
+  this run stopping or ended, the mark stays, no message is printed and `conduct` sends the stop to that machine
+  again (`#stopRemote`, for the orders it just had confirmed, before it returns), since `item-order` cleared
+  the flag there.
+
+`#stopIdsOf` is not edited: it already takes every remote item with an order here, and a marked one is one. The
+board and the titles read no mark.
+
+**The other two writes.** Their state was already right and their words were not.
+
+- The stop: a lost answer counts as not known to be stopped, the run stays stopping and the next turn sends the
+  idempotent flag again (D-15). `roadmap-stop-unsent` now says `did not confirm the stop`, true of a refusal, a
+  lost answer and a machine off the setting.
+- Start anyway: with a lost answer the permission may be in that machine's file. Nothing is kept here and
+  nothing is sent later, but an ordered item it names there goes on at the next `conduct`, as the owner asked; an
+  unordered one is not ordered over the load until the owner says it again. `roadmap-anyway-unsent` now says
+  `may still be held`.
+
+| Failure path | What happens | What this clone's run file holds | What is said |
+|---|---|---|---|
+| answer lost, the write arrived | next turn: marker found, written again, one message or none (U5) | the marked order, then the order with no mark | `roadmap-order-unconfirmed` once |
+| answer lost, the write did not arrive | next turn: D-10's rules; loaded there, nothing | the marked order until one is confirmed | the same line once |
+| that machine silent on the next turn | no order, no wake, no write | the marked order | `roadmap-order-machine-silent` |
+| the rewrite's answer lost too | as the first row, a turn later | the marked order | `roadmap-order-unconfirmed` again |
+| that machine left the setting | nothing is asked; a stop names it and the run stays stopping (D-15, D-17). The next typed run drops the item (D-1) | the marked order until then | `roadmap-machine-left`; `roadmap-stop-unsent` on a stop |
+| the session lost or closed meanwhile | nothing is written or sent; a stop still asks the machine; the next typed run starts it again and drops the order (D-1) | the marked order until then | as today |
+| two `conduct` calls at once | both may write, the same marker and session; one takes the mark off (U4) | one order, no mark | one message |
+| a stop while the order is written | the flag follows the order there (U7) | the marked order, stopping or ended | `roadmap-stop-unsent` when it does not get there |
+| the stop's answer lost | sent again on each turn | stopping | `roadmap-stop-unsent` |
+| start anyway's answer lost | an ordered item named there goes on | no permission | `roadmap-anyway-unsent` |
+
+**The records.** ADR [item-sessions-other-machines-remote-controls] decision 3 reads "sets `stopping` here and on
+every listed machine where this run ordered an item that is not over": this section is on its side, a marked
+order counting as ordered. Its decision 4 reads "A machine that does not answer or refuses the write is named,
+and its items stay held": that is not so for a permission that arrived and whose answer was lost. No record says
+that a lost answer is unknown. Escalation E-3.
+
+Alternatives rejected: a new probe read after each lost answer (a second 20 s wait on a machine that just
+failed, and it can be lost too); sending every marked order again with no question (an order that never arrived
+would start an item over that machine's load); using `resend` alone (after a stop it must be written whatever the
+marker there, D-15); dropping the order once the next answer shows no marker (a write still under way there
+would then be unseen).
+
+### D-21 The other machine's real error
+
+The defect: any exit 3 without `refused` was read as another pack version, and a missing folder as a machine
+that did not answer.
+
+- P1. An exit-3 object of version 1 with an `error` and no `refused` is `code: "failed"` with that `error`, up
+  to the usage text when it holds one (`usage:`). When nothing stands before the usage text the build there has
+  no such verb, and the error is `the pack installed here, at <version>, does not run <verb>`. It is no longer
+  `pack-version`: that build is at this machine's version, and the line said it was not.
+- P2. Before it runs the loop, the probe checks `<folder>`: one that is missing, cannot be read or is no folder
+  is `code: "failed"` with an error that names it. Without the check the error names Node, not the folder. An
+  `installed_plugins.json` that cannot be read is `code: "failed"` too.
+- P3. A crash or a timeout of the loop there keeps no `code`: it is unknown (D-20), and `run` reads it as silent.
+- P4. `packVerdictOf` gives `pack-version` only with the version installed there; one that names no version is
+  `machine-failed` with the probe's words. So `another version` is never put into a line.
+- P5. `run` lists the item with the reason `machine-failed` and `roadmap-no-session-failed`. `conduct`, the stop
+  and start anyway keep their lines, which now carry the real error; `roadmap-order-machine-silent` says `gave no
+  usable answer` in place of `did not answer as the run needs`, true of a silent machine and of one in error.
+
+The sentence is in the owner's language and quotes the machine's words in parentheses, as every line with
+`{error}` does. Those words are not translated: they come from the system or the loop there.
+
+The keys of phase 6, in `en` and `pt-BR`, added to `NEW_KEYS`; `SAMPLE` holds every parameter:
+
+| Key | en |
+|---|---|
+| `roadmap-order-unconfirmed` | `{machine} did not confirm the order of {id} ({error}): it may hold it. No message was sent; the next turn asks that machine first, and a stop asks it too.` |
+| `roadmap-no-session-failed` | `{id} has no session: {machine} answered with an error ({error}).` |
+
+**Documentation of phase 6.** `docs/openspec-flow.md`: "The run file." gains `unconfirmed`; "Other machines" the
+reason of a machine that answers with an error, and that an order whose answer was lost is kept, asked about on
+the next turn and reached by a stop; "What it decides and says." `machine-failed` and the new line; "The load."
+that a permission whose answer was lost may have arrived. The skill's step 8 says `did not confirm` where it says
+`did not reach`. The README does not change: the probe still writes the same three things.
 
 ## The tests
 
@@ -605,12 +720,12 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-16 | `AC-3 item-turn: with --remote and no entry the session waits and writes nothing; without --remote it reads replaced` | the flag's both sides | AC-3 |
 | T-17 | `AC-3 item-turn: with --remote another marker waits and writes nothing, and the recorded marker with its order gives the claim` | marker mismatch; claim | AC-3 |
 | T-18 | `AC-5 probe: item-facts with the pack at this version answers with the pack's hooks and writes nothing` | the run file's bytes unchanged | AC-5 |
-| T-19 | `AC-4 probe: no pack is pack-missing and another version is pack-version with the installed one, for item-facts and item-order` | four cases, each asserted | AC-4 |
+| T-19 | `AC-4 probe: no pack is pack-missing and another version is pack-version with the installed one, for item-facts and item-order` | four cases, each asserted; an installation with no version is `machine-failed` with the probe's words (D-21) | AC-4 |
 | T-20 | `AC-3 item-order: writes the queue, the item, the order and the places, and a repeat keeps claimedAt` | idempotence | AC-3 |
 | T-21 | `AC-3 item-order: a run typed there and not ended refuses the write and leaves the file as it was` | `ran` | AC-3 |
 | T-22 | `AC-7 item-facts: load, taken and the wake key read that clone's own file and facts` | a hold ready there gives a key; none gives null | AC-7 |
 | T-23 | `AC-3 conduct: a ready remote item's order is in that clone's run file when its order is printed, and this clone records it first` | the ssh spy reads this clone's file at the `item-order` call | AC-3 |
-| T-24 | `AC-3 conduct: a write that fails prints no order, keeps no order here and says why, and a local item is still ordered` | probe failure of the item's first order (a redo's is T-69) | AC-3 |
+| T-24 | `AC-3 conduct: an order whose answer is lost prints no order, stays here unconfirmed and says why, and a local item is still ordered` | renamed in phase 6 (D-20); a definite refusal is T-47 | AC-3 |
 | T-25 | `AC-7 conduct: loaded here and free there orders the remote item; loaded there, or no place there, does not; start anyway does` | four variants, each asserted | AC-7 |
 | T-26 | `AC-7 conduct: a remote order takes no place of this machine` | local item with one place still ordered | AC-7 |
 | T-27 | `AC-4 conduct: a silent machine gives one line, and its items no order and no wake on that turn` | silent host | AC-4 |
@@ -627,7 +742,7 @@ tasks are done. Each test states its invariant, its layer and its suite in its c
 | T-38 | `AC-8 run: a remote item started again drops its order and wake here and records the new marker; a local item started again keeps its order` | remote and local, each asserted | AC-8 |
 | T-39 | `AC-3 conduct and item-turn: the restarted remote item is ordered again, the new marker and order are written there, the new session claims and the old one waits` | three steps asserted | AC-3 |
 | T-41 | `AC-8 item-order: a new marker over another deletes that id's claim there, and the same marker keeps it` | both sides asserted | AC-8 |
-| T-40 | `AC-4 item-facts and item-order: an invalid id, roadmap, marker, session or places is refused with exit 3 and nothing written; an unknown-verb answer reads pack-version` | each argument asserted | AC-4 |
+| T-40 | `AC-4 item-facts and item-order: an invalid id, roadmap, marker, session or places is refused with exit 3 and nothing written; the loop's own error passes through as failed` | each argument asserted; renamed in phase 6 (D-21) | AC-4 |
 | T-42 | `AC-8 run: a refused and a lost remote record typed again each get a new start on its host, and the lost one's order and wake here are dropped` | both records asserted, each start with `target`, `host` and `cwd`; `lost` on the remote record keeps its `remote` (cases R-D and R-I, typed again) | AC-8 |
 | T-43 | `AC-8 run: typed again with --live naming a kept remote session while its machine is silent, nothing is asked and no silent line is said` | the ssh spy holds no call and no `roadmap-no-session-silent` line names the item; the session stays kept (case R-E, typed again; T-15's fourth variant asserts neither the spy nor the line) | AC-8 |
 | T-44 | `AC-2 run: an unlisted item typed twice gets the same unlisted line each time and nothing recorded` | both runs asserted (case R-B, typed again) | AC-2 |
@@ -661,7 +776,7 @@ so.
 | T-66 | `AC-2 conduct: a machine off the setting is not asked and is named once, and a changed entry is used` | no setting, another host, a new folder and places; a malformed setting writes nothing; the line in full, with its items | AC-2, AC-9 |
 | T-67 | `AC-8 run: a closed session whose machine cannot take a new one is marked lost, and conduct sends it nothing` | order and `remote` kept; the board says none; a kept live session is not marked | AC-8 |
 | T-68 | `AC-1 run and conduct: two listed machines are each asked once, each order is in its own file, and a silent one holds only its items` | hosts `far` and `near` | AC-1, AC-4 |
-| T-69 | `AC-4 conduct: an order answer that does not confirm the item is an unwritten order` | exit 0 with no `ordered`: a first order is not kept; a redo keeps the earlier order, and a later stop reaches that machine, each asserted | AC-4, AC-3, AC-11 |
+| T-69 | `AC-4 conduct: an order answer that does not confirm the item is an unconfirmed order` | exit 0 with no `ordered`: a first order and a redo both stay here marked, and a later stop reaches that machine, each asserted; renamed in phase 6 (D-20) | AC-4, AC-3, AC-11 |
 | T-70 | `AC-4 probe: an installed loop that crashes is a failure of that verb, read as a silent machine` | `<verb> failed in <folder>`, no `code`; for each of the four verbs | AC-4 |
 
 T-59 pins behaviour that stays. T-55, T-68, T-69 and T-70 cover behaviour the reviewers found untested, not wrong; read against the code,
@@ -674,6 +789,42 @@ whole-object assertion on `items.e` gains `live: false` and `counted: true` (D-1
 T-46 lose `addOpen` for the remote item, which is then only placed in T-35 and claimed in T-46, and read
 the row wherever its block is; T-36's `NEW_KEYS` gains four rows; the helper `conductOn` passes
 `--machines`; `localSsh` gains an optional `installPath` (T-70).
+
+### The tests of phase 6
+
+No test is added: the file still holds 73. Each row names a rule, the existing test that gains its case, and what
+turns red without it. A "lost" answer is the fixture running the real verb on the other clone and then
+returning a failed `ssh`; a "not arrived" one returns the failure without running it.
+
+| Rule | Test | Case, and what is red without the rule |
+|---|---|---|
+| U1 | T-23 | at the `item-order` call this clone's order carries `unconfirmed: true`, and none after the confirmation |
+| U1, U3 | T-24 | lost and not arrived: the marked order here, no order action, `roadmap-order-unconfirmed` once |
+| U2 | T-47 | `run-typed-there`: no order kept after a first one, the earlier marked order kept after another; a locked file there (`failed`): none kept, `roadmap-order-unwritten` with `locked by another call` |
+| U3 | T-69 | exit 0 with no `ordered`: marked, for a first order and a redo; `unconfirmed: 'yes'` in the file is dropped by the read |
+| U4 | T-23 | a second `conduct` run from inside the first one's `item-order` call: one order action between the two |
+| U4 | T-63 | an unconfirmed order that arrived, with the id in this clone's `anyway`: the id leaves it with the confirmation |
+| U5, arrived | T-24 | one place there and a load of 95: the next turn prints one order, the mark goes, `claimedAt` there is kept; with a live claim there, no message |
+| U5, not arrived | T-24 | below the limit: ordered; at 95: no write and the mark stays; both marks at once and no marker there at 95: no write |
+| U5 | T-32 | `orderReady`: a fresh `unconfirmed` order reads as none for a remote id; the same order with no mark is not given again |
+| U5, silent or off the setting | T-24 | no `item-order` call, the mark kept, the line of each; then a stop: `roadmap-stop-unsent` and no end |
+| U6 | T-63 | an unconfirmed order that did not arrive, the load at 95: the item is named and ordered on the next turn |
+| U7 | T-23 | a stop typed from inside the `item-order` call: that file is stopping at the end, no order action; with the stop then lost, its line |
+| D-20, the stop | T-56 | the order's answer lost, that session claims, the stop typed: that file stopping, no end; the end after the claim is released |
+| D-20, the stop's answer | T-58 | lost: that file stopping, no end, the line; the next turn ends the run |
+| D-20, start anyway's answer | T-64 | lost: the line, no permission here, and the ordered item held there is woken on the next turn |
+| D-15's rewrite | T-61 | lost: order and `resend` kept, `roadmap-order-unconfirmed`; refused: both kept, `roadmap-order-unwritten` |
+| P1 | T-40 | an error object with no `refused` gives `failed` with its words; `unknown option --x; usage: ...` is cut before `usage:`; the bare usage text gives `does not run item-facts` |
+| P1 | T-70 | a folder with no project, for each of the four verbs: `failed` with `no openspec/ folder found`; a run file folder that cannot be written, for `item-order`: `failed` with `EACCES` (not run as root) |
+| P2 | T-70 | a missing folder and a file in its place: `failed`, the error names it; an unreadable `installed_plugins.json`: `failed` |
+| P3 | T-70 | the crash keeps no `code` (as today) |
+| P4 | T-19 | no version there: `machine-failed`, and the pt-BR line of `run` holds no `another version` |
+| P5 | T-9 | a fifth variant: `machine-failed`, its line with the real error, the other item keeps its action |
+| P5 | T-27 | the same folder with no project: the silent line of `conduct` carries the real error |
+| the keys | T-36 | two new rows, three changed texts |
+
+T-24's and T-69's old assertions (no order kept, the earlier order byte for byte after an unknown redo) pinned
+the defect and are replaced. T-40's `pack-version` for the usage text and T-19's `another version` go the same way.
 
 The tests that pin the rules this change replaces, and what happens to each:
 
@@ -707,16 +858,16 @@ Search done for these tables: `grep -rn` over `plugins/` and `scripts/` for `els
 |---|---|---|
 | AC-1 | a claim names a listed host / the run's record / a placed record / a folder here wins / the run's record over a placed record | T-2 (each asserted), T-1, T-6, T-45 (a placed record and a folder here, through `run`), T-48 |
 | AC-2 | unlisted host / no machine named / host left the setting / typed again / left between turns | T-3, T-4, T-8 (both asserted), T-14, T-44, T-66 |
-| AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24 (a first order) and T-69 (a redo), T-21 and T-47, T-16, T-28; over an ended run T-49, a repeat T-51, no wake beside it T-54, a named roadmap T-55 |
-| AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27; two machines T-68, an unconfirmed order T-69, a crash there T-70 |
+| AC-3 | order written before the message / write fails / run typed there / first turn / wake | T-23, T-24 (a first order) and T-69 (a redo), T-21 and T-47, T-16, T-28; over an ended run T-49, a repeat T-51, no wake beside it T-54, a named roadmap T-55; answer lost, arrived or not, T-24 and T-69, refused T-47, two calls and a stop at once T-23 |
+| AC-4 | host refuses / machine silent / pack missing / pack other version | T-10, T-9 (three asserted), T-19, T-27; two machines T-68, an unconfirmed order T-69, a crash there T-70, an error there T-9, T-40 and T-70 |
 | AC-5 | prompt / order message / wake message | T-11, T-23, T-28 |
 | AC-6 | start title / started record / waiting rename / done rename / board rows | T-12, T-30, T-35, T-46 and T-52 |
 | AC-7 | loaded here / loaded there / no place there / start anyway / no local place taken / redo / silent host over start anyway | T-25 (four asserted), T-26, T-29, T-27 and T-32 (r1 over r2 asserted); another limit T-55, an ended file T-50 |
 | AC-8 | `--live` / `--live-unknown` / closed / kept with the host silent / restarted / old claim deleted / a refused or lost record typed again | T-15 (four asserted) and T-43, T-38, T-39, T-41, T-42 (both asserted); one place there T-53, closed with its machine unable T-67 |
 | AC-9 | a local item's input / no SSH unset / no SSH with no remote item | T-7, T-3 of the base kept, T-5, T-31 |
 | AC-10 | `docs/openspec-flow.md` / `SKILL.md` / `README.md` | tasks 4.1, 4.2, 4.3, 7.13 and 7.14 (named commands) |
-| AC-11 | live there / nothing live / not taken up / silent / run typed there / other pack / off the setting / typed again | T-56, T-57 (two asserted), T-58 (four asserted), T-61 |
-| AC-12 | ordered and held / not yet ordered / held for something else / silent / run typed there / off the setting | T-62 (two asserted), T-63, T-64 (three asserted) |
+| AC-11 | live there / nothing live / not taken up / silent / run typed there / other pack / off the setting / typed again / an unconfirmed order / the stop's answer lost | T-56, T-57 (two asserted), T-58 (four asserted), T-61, T-56, T-58 |
+| AC-12 | ordered and held / not yet ordered / held for something else / silent / run typed there / off the setting / the answer lost / an unconfirmed order | T-62 (two asserted), T-63, T-64 (three asserted), T-64, T-63 |
 
 No row has a real run (ADR [item-sessions-other-machines-remote-proof] decision 1). Each test above runs
 the pack on its own side of the host's calls: the start input it prints, the probe it sends through the
@@ -763,7 +914,7 @@ first record's decision 5).
 | R-C | the claim names no machine | `run`: T-8 (the `machine-unnamed` line), T-4. Board: as R-B | none |
 | R-D | `H` listed with a connection name the app does not know | `run`: T-6 (the start printed). `started`: T-10 (refused with the host's words, no title, `remote` kept). Board: T-35's record with no session. Typed again: T-42 (the refused record gets a new start on `H`) | H-1 (the refusal and its words are the host's) |
 | R-E | `H` listed and unreachable: first an item with no session, then the run typed again with `--live` naming R-A's session | `run`: T-9 (the silent variant, `machine-silent`). Typed again: T-15 variant 4 and T-43 (kept, out of `noSession`, nothing asked, no silent line). `conduct`: T-27 (one `roadmap-order-machine-silent` line, no order, no wake, start anyway included) and the non-numeric answer test of D-9 | H-5 |
-| R-F | `H` listed, the pack there at another version | `run`: T-9 (the `pack-version` variant). Probe: T-19, T-37, T-40 (an installed build without the verbs reads `pack-version`) | H-5 |
+| R-F | `H` listed, the pack there at another version | `run`: T-9 (the `pack-version` variant). Probe: T-19, T-37, T-40 (an installed build without the verbs reads `failed`, D-21) | H-5 |
 | R-G | `H` listed, the order write refused by a run of the same roadmap typed on `H` | `run`, `started`: as R-A. `item-turn` on `H`: T-16 (waits). `order`: T-21 (the probe's refusal names that run file and `/devkit roadmap stop`, the file unchanged), T-47 (through `conduct`: no order printed, none kept here, the `roadmap-order-unwritten` line names that file), T-24 (a failed write by the ssh). Board: T-35 | H-5 |
 | R-H | `H` listed, the pack missing there | `run`: T-9 (the `pack-missing` variant). Probe: T-19, T-37 | H-5 |
 | R-I | the remote session closed after its order, then the run typed again | `lost`: `sessions T-24 lost: marks the session lost, keeps the order and the wake, ...` (`roadmap-loop-sessions.test.mjs`; `lostCmd` reads no `remote`) and T-42 (a lost remote record keeps `remote` and gets a new start on `H`, its order and wake here dropped). `run`: T-15 variant 3, T-38 (a new start on `H`, the new marker, the old order and wake dropped). `started`: T-12. `item-turn` on `H`: T-39 (the new session claims on the new order, the old one waits and writes nothing), T-41 (`item-order` deletes the old claim there). `order`: T-39 step 1 (the new marker and order written on `H`). `rename`: T-30. Board: T-46 (lost: has no session on `H`), T-35 (has a session on `H` once started) | H-1, H-2 (the send to the closed session errs), H-3 |
@@ -792,7 +943,9 @@ then; `item-turn --remote` (D-8), `orderReady` and `wakeDue` (D-10) and
 (added by the revision for ADR [item-sessions-other-machines-remote-proof], after the docs of tasks 4.1
 to 4.3 had landed); the docs (D-12) and the follow-up roadmap line in phase 4. Phase 5 (review round 1):
 the run file (D-13, D-14, `resend`), the verbs (D-15, D-16), `run` and `next`, `conduct` (D-14 to D-17),
-the board (D-18), then the skill, the docs and the roadmap line.
+the board (D-18), then the skill, the docs and the roadmap line. Phase 6 (D-20, D-21): the tests, the probe
+and `packVerdictOf` (D-21), the run file's mark and `orderReady`, `conduct` and `next` (D-20), the skill and the
+docs.
 
 **Per surface.** devkit-openspec hooks: every decision above. The skill: D-12. Repository docs: D-12.
 No front end, no worker, no CI.
@@ -808,6 +961,9 @@ No front end, no worker, no CI.
 - Create: `plugins/openspec/hooks/roadmap-loop-remote-items.test.mjs` (T-42 to T-48 are added to it by
   task 3.1, T-49 to T-70 by task 7.1; no other file, so `scripts/test-map.json` is not edited again).
 - Phase 5 modifies the same files but `scripts/test-map.json`, and creates none.
+- Phase 6 modifies `roadmap-loop.mjs`, `run-file.mjs`, `machine-probe.mjs`, `change-loop.mjs` (`MESSAGES`),
+  `roadmap-loop-remote-items.test.mjs`, `roadmap-loop-upfront-fixtures.mjs` if the lost answer needs an option
+  there, `SKILL.md` and `docs/openspec-flow.md`. It creates none, so the test map is not edited.
 - Delete: none.
 
 **The test map.** The new test file is added, in the same commit that creates it, under the key of
@@ -831,13 +987,15 @@ key covers) and `openspec/roadmaps/coordinator.md` selects none (a path under `o
 gate, the phase 4 gate and the evidence gate select 52, 52 and 91.
 Recomputed for phase 5 the same way at `8c1bb365`, with the third ADR file added to the own files: 52 and
 91 again, since phase 5 edits only files the branch already edits.
+Recomputed for phase 6 at `dcc7c29d` (`origin/main` `d5d4dcba` merged): 52 with `--direct` and 92 without it,
+the counts of the last runs (`proof/gate-5.txt`, `proof/gate-evidence.txt`).
 Each count includes the six `scanners`, which a test file under `plugins/` selects. The gate prints the
 real `selected` lines; a count that differs is recomputed and said in `evidence.md`.
 
 **Estimate.** Optimistic 20 h, likely 27 h, pessimistic 38 h (the conduct rules of D-9 and D-10, and
 a test of T-42 to T-48 finding a defect of the code). The revision removed the real run (8 h) and added
 the seven tests (2 h). Phase 5 adds, on top of those: optimistic 9 h, likely 14 h, pessimistic 21 h, so the
-whole change is 29, 41 and 59 h. The waits of its last runs are known: the evidence gate took 26 minutes
+whole change is 29, 41 and 59 h. Phase 6 adds 5, 8 and 13 h: 34, 49 and 72 h. The waits of its last runs are known: the evidence gate took 26 minutes
 (`proof/gate-evidence.txt`) and the train head 30 (`proof/train-head.txt`), each at concurrency 3.
 
 | Component | Hours | Type | Risk |
@@ -859,6 +1017,9 @@ whole change is 29, 41 and 59 h. The waits of its last runs are known: the evide
 | Phase 5: D-18 board, T-35, T-46, T-52 | 1 | Core | LOW |
 | Phase 5: T-55, T-68 to T-70, the coverage gaps | 1 | Testing | LOW |
 | Phase 5: skill, docs, README, roadmap line | 2 | Documentation | LOW |
+| Phase 6: D-20 the unconfirmed order, its next turn, its races, the two texts | 5 | Core | HIGH |
+| Phase 6: D-21 the real error | 2 | Integration | LOW |
+| Phase 6: skill and docs | 1 | Documentation | LOW |
 
 **Risks** (probability × impact, mitigation):
 
@@ -900,14 +1061,17 @@ whole change is 29, 41 and 59 h. The waits of its last runs are known: the evide
 
 - R-11 A machine that stays silent keeps a stopped run stopping (MEDIUM × LOW) → accepted by the third
   record's Consequences; the line names it and what to type, and `/devkit roadmap` typed again goes on.
-- R-12 A first order whose write arrived but whose answer was lost is taken back here (D-9 step 4), so a stop
-  typed before the next `conduct` does not count it (LOW × LOW) → accepted; no message was sent for it, so
-  no session was told to take it up.
+- R-12 An order still being written there when a stop typed right after the lost answer asks that machine
+  (LOW × LOW) → accepted: the call there ends within 15 s and `conduct` waits up to 20 s for it, so only a
+  connection cut early leaves a gap. The lost answer itself is no longer a risk (D-20).
 - R-13 The typed stop waits up to 20 s for each silent machine (MEDIUM × LOW) → accepted by the same
   Consequences; only machines with an ordered item that is not over are asked (T-59).
 - R-14 The other two writes land in the file of another clone's run of the same roadmap (LOW × MEDIUM) →
   `run-typed-there` refuses a run typed on that machine (T-58, T-64); two clones that both list it are R-4's
   "one machine at a time".
+- R-15 An unconfirmed order whose machine then always refuses keeps a stopped run stopping (LOW × LOW) → meant:
+  the refusal may be of a run typed there that took the item over; the line says what to type there, and
+  `/devkit roadmap` typed again goes on (R-11).
 
 **Assumptions** (where the plan breaks if reality differs):
 
@@ -939,7 +1103,7 @@ whole change is 29, 41 and 59 h. The waits of its last runs are known: the evide
 Two gaps the requirements and the first record leave, carried by [proposal.md](proposal.md) as questions 3
 and 4. The owner answered yes to both on 2026-12-28 (the second record's `Accepted by` line), so each stays a limit of this version
 with its roadmap line (`remote-item-gates-relay`, `remote-item-placement-at-run`). The plan does not widen
-to them.
+to them. E-3 is open: phase 6 needs a record nobody has written yet.
 
 - **E-1 The run's session's own-turn work for a remote item.** ADR 0054 decision 7 gives the run's
   session the sweep, the owner's lines and answers, the delegated gates and the train, all read from
@@ -958,9 +1122,16 @@ to them.
   `run` would be a new decision (ADR 0044 decision 10's "never places one on a machine of the machines
   setting") and is outside the requirements' scope; the line `remote-item-placement-at-run` holds it.
 
+- **E-3 A lost answer needs a record.** D-20 decides that a write whose answer is lost is unknown, which no
+  record says, and decision 4 of ADR [item-sessions-other-machines-remote-controls] says the opposite for start
+  anyway ("and its items stay held"). The accepted records are not edited, so a new one is the adr-author's to
+  write and the owner's to accept, before phase 6 starts (task 9.1). It decides: which answers of the probe are
+  definite; that an order with a lost answer is kept, asked about before it is given again, and counts as
+  ordered for a stop; and that decision 4's "stay held" holds for a refusal, not for a lost answer.
+
 ## Migration and rollback
 
 No migration: a run file without `remote` reads as today. Rollback is the revert of the merge: a run
 file written by this version keeps `items.<id>.remote`, which an older `readRun` ignores, and an older
-`run` lists that item as `elsewhere` again. A remote clone's run file keeps the item and the order the
+`run` lists that item as `elsewhere` again; it ignores `unconfirmed` too, and reads that order as given. A remote clone's run file keeps the item and the order the
 probe wrote; typing that roadmap's run there, or deleting that file, clears it.

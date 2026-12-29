@@ -1,4 +1,4 @@
-<!-- devkit-stage proposal result=passed attempt=7 commit=d56dcbbe052f49a617241e4b1645441f45a73ca6 -->
+<!-- devkit-stage proposal result=passed attempt=8 commit=dcc7c29d6324f08e002683d821246724e670add3 -->
 # Proposal
 
 Change: `item-sessions-other-machines` · Script: `devkit` · Date: 2026-12-21 · Owner: the project
@@ -10,7 +10,8 @@ ADR [item-sessions-other-machines-remote-controls]
 ([its record](../../../docs/adr/item-sessions-other-machines-remote-controls.md)), [design.md](design.md),
 [tasks.md](tasks.md), [release.md](release.md)). Revised on 2026-12-24 for the second record, on the
 branch at `b2771f0f` (`origin/main` merged), on 2026-12-28 for review round 1 and the third record, at
-`8c1bb365`, and on 2026-12-29 to match the fixes of `d56dcbbe`.
+`8c1bb365`, on 2026-12-29 to match the fixes of `d56dcbbe`, and again on 2026-12-29 at `dcc7c29d` for two
+defects, a lost answer and a hidden error ([design.md](design.md) D-20 and D-21).
 
 ## Why
 
@@ -21,13 +22,14 @@ session on its own machine, through the run's own `machines` setting.
 
 ## Open questions for the owner
 
-Questions 1 to 5 are answered. The owner accepted ADR [item-sessions-other-machines] on 2026-12-21
+Questions 1 to 5 are answered; question 6 is open. The owner accepted ADR [item-sessions-other-machines] on 2026-12-21
 (`Aprovo o plano e aceito o ADR`), approved the plan as it stood on 2026-12-28 (`Aprovo o plano revisado,
 aceito o ADR da prova só com testes e sim para as perguntas 3 e 4`) and, on 2026-12-29, approved the plan
 of the round 1 fixes and accepted ADR [item-sessions-other-machines-remote-controls] (`approval.md`:
-`Aprovo o plano da correção e aceito o ADR do stop e start anyway remotos`). That approval does not cover
-the edits made after it to match the fixes of `d56dcbbe` ([design.md](design.md) D-9 step 4, D-10 and D-16,
-and the delta's requirement on a write that fails): only the owner's own typed words approve those.
+`Aprovo o plano da correção e aceito o ADR do stop e start anyway remotos`), then the edits that match the
+fixes of `d56dcbbe`. On 2026-12-29 the owner authorized the two fixes of phase 6 and a third review round after
+them (`Autorizo corrigir D1 e D2 neste PR e a terceira rodada depois disso`). Those words do not approve this
+revision of the plan or accept a record: only the owner's own typed words on them do.
 
 1. **Is the typed `/devkit roadmap` the go-ahead for starting an item's session on a listed machine?**
    The same typed turn would start, through the host's SSH target, a session on a machine of the
@@ -74,6 +76,12 @@ and the delta's requirement on a write that fails): only the owner's own typed w
    that cannot be told to stop is named and keeps the run stopping. Both writes ship with no real run, as
    its decision 6 says, and the live-proof line gains their cases.
    **Answered yes** by the owner on 2026-12-29, by accepting the third record.
+6. **Is a write whose answer is lost read as unknown, with the order kept and asked about, and may a start
+   anyway that arrived this way go on ([design.md](design.md) D-20, E-3)?** No record says so, and decision 4 of
+   the third record says that the items of a machine that does not answer "stay held". Recommendation: **yes**,
+   in a new record the adr-author writes and the owner accepts before phase 6 starts. **Open**. AC-3 below
+   follows it, and so differs from AC-3 of [requirements.md](requirements.md), which reads "keeps no order here"
+   for every write that fails.
 
 Attribution: the ten grill answers of `requirements.md` were given as "Accept all ten", a reply in this
 session to the wrap-up question whose typist the session cannot prove, and by the coordinator on the
@@ -89,7 +97,7 @@ relayed to this one.
   it under `items.<id>.remote`. A local item's action is unchanged.
 - `conduct` orders and wakes a remote item by that machine's places, load and run file, read once per
   turn through the machine probe; the order and marker are written there before the message, and a
-  failed write prints no order and leaves this clone's record as it was before it. A remote item started again gets a new order there.
+  refused write prints no order and leaves this clone's record as it was before it. A remote item started again gets a new order there.
 - The probe gains one read verb and one write verb; the board names a remote item's machine; the flow
   doc, the devkit skill and the plugin README say so. Detail: [design.md](design.md) D-1 to D-12.
 - The owner's stop and start anyway reach the listed machines: the probe gains two more write verbs. The
@@ -99,6 +107,11 @@ relayed to this one.
   ordered on a machine with one place, with no wake beside its order; the board shows a remote item with
   no folder here; the `machines` setting is read on every turn; a closed session whose machine cannot take
   a new one is marked lost. Detail: [design.md](design.md) D-13 to D-19.
+- Two defects fixed in phase 6. A write whose answer is lost is no longer read as not written: the order stays
+  here marked as not confirmed, a stop still reaches that machine, and the next turn reads what it holds before
+  it orders the item again. An error a listed machine answers with is said with its own words, no longer as
+  another pack version or as no answer; `noSession` gains the reason `machine-failed`. Detail:
+  [design.md](design.md) D-20 and D-21.
 - Every remote path is a no-op when the `machines` setting is unset: no SSH call, no new field.
 - No real run: the change is proved by its fake-host tests only, seven of them added for the real-run
   cases and the rule order the tests did not cover, and the live proof is the roadmap line
@@ -119,8 +132,8 @@ relayed to this one.
 
 - AC-1 `remote-item-gets-start`: with a `machines` list naming host `H` and an item placed on `H`, `run` prints a `start-session` action for that item with `target` `ssh` and `host` `H`, and the item is no longer in `noSession`.
 - AC-2 `unlisted-machine-stays-without`: an item claimed by a machine that is not in the list, or whose claim names none, is still in `noSession` and the printed line names the reason.
-- AC-3 `order-before-message`: the order and the marker of a remote item are written into the remote clone's run file through the machine probe before the order message is sent; a probe write that fails sends no message, keeps no new order here, and the reply names the item, the machine and the reason.
-- AC-4 `refusal-keeps-run`: a remote start the host refuses, an unreachable machine and a missing or different pack each list the item as without a session with their own reason and never stop the run or the other items.
+- AC-3 `order-before-message`: the order and the marker of a remote item are written into the remote clone's run file through the machine probe before the order message is sent; a write the machine refuses sends no message and keeps no new order here; a write whose answer is lost sends no message and keeps the order here as not confirmed, and the next turn reads what that machine holds before ordering again; each time the reply names the item, the machine and the reason.
+- AC-4 `refusal-keeps-run`: a remote start the host refuses, an unreachable machine, a machine that answers with an error and a missing or different pack each list the item as without a session with their own reason, the error in that machine's words, and never stop the run or the other items.
 - AC-5 `remote-prompt-hooks`: the remote item's prompt names the hooks folder the machine's probe reports, not this machine's.
 - AC-6 `remote-title`: the waiting title of a remote item names the remote machine.
 - AC-7 `own-places-and-load`: a remote item is held by its own machine's places and load and not by this machine's load.
@@ -128,8 +141,8 @@ relayed to this one.
 - AC-9 `local-items-unchanged`: an item on this machine is started as before: no `target`, no `host`.
 - AC-10 `docs-and-skill`: `docs/openspec-flow.md` ("Other machines"), the devkit skill's roadmap part and the plugin README say a remote item gets a session on its machine and never one over the run's own SSH command.
 
-- AC-11 `stop-reaches-listed`: `/devkit roadmap stop` sets the stop on each listed machine where the run ordered an item that is not over; the end is recorded only when no claim of the run's items is live here or there; a machine that cannot be told is named with its items and the command to type there, and a run typed again goes on there.
-- AC-12 `start-anyway-reaches-listed`: the owner's start anyway lets the items a listed machine's load holds at that moment go on, and no other; a machine that cannot be told is named and nothing is kept to be sent later.
+- AC-11 `stop-reaches-listed`: `/devkit roadmap stop` sets the stop on each listed machine where the run ordered an item that is not over, an order not confirmed included; the end is recorded only when no claim of the run's items is live here or there; a machine that cannot be told is named with its items and the command to type there, and a run typed again goes on there.
+- AC-12 `start-anyway-reaches-listed`: the owner's start anyway lets the items a listed machine's load holds at that moment go on, and no other; a machine that does not confirm it is named and nothing is kept here to be sent later.
 
 ## Capabilities
 
@@ -162,7 +175,7 @@ None.
 `node scripts/test-suite.mjs --own-files`, `python3 scripts/check.py`, `claude plugin validate .`,
 `python3 scripts/gen-catalog.py --check` and
 `openspec validate item-sessions-other-machines --type change --strict` at the evidence gate, run
-again after phase 5 with the train head (`node plugins/openspec/hooks/train-head.mjs`). No real
+again after phase 5 and after phase 6 with the train head (`node plugins/openspec/hooks/train-head.mjs`). No real
 run: `evidence.md` holds no real-run row and one line, citing
 ADR [item-sessions-other-machines-remote-proof], saying the real run was not done and why (its
 decision 1). The roadmap line `item-sessions-other-machines-live-proof` is in
@@ -181,6 +194,6 @@ number at the merge), ADR 0036 and ADR 0037 decision 5 (the gates).
 
 ## Open decisions inherited
 
-None: question 5 was the last one open.
+Question 6 above (the record of D-20).
 No other change under way touches the requirements this
 delta modifies (searched in `openspec/changes/*/specs/` at the base).
