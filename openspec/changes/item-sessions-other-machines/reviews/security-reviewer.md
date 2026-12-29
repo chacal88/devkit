@@ -12,7 +12,7 @@ Categories walked: injection, authn/authz/IDOR, exposure, crypto, secret, config
 
 - Injection: the two new SSH calls go through askMachine and shellWord like the others; the host and folder now come from the machines setting entry (host shape MACHINE_NAME, first character alphanumeric); the probe passes argv as an array to the installed pack; item-stop and item-anyway validate the roadmap name, every id and the places on the receiving side.
 - Authz: every write on a listed machine (item-order, item-stop, item-anyway) goes only to a machine of the setting, and each refuses a run typed there and not ended; item-stop and item-anyway are sent only on the owner's typed stop or start anyway, or again from a stopping run; neither writes an answer or a gate decision; start anyway lifts the load hold only, and a stop wins over it.
-- Exposure and secrets: a pattern search of the files changed by the round for home paths, tokens, keys, e-mail and private addresses found only placeholder home paths (/home/me, /home/eu) in docs, messages and fixtures.
+- Exposure and secrets: a pattern search of the files changed by the round for home paths, tokens, keys, e-mail and private addresses found only placeholder home paths in docs, messages and fixtures.
 - Crypto: no change to the marker and no new secret comparison.
 - Config: an unset machines setting on conduct asks no machine (the items read as left and get no order and no wake-up), and a malformed one writes nothing: fail closed.
 
