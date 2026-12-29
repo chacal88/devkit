@@ -217,12 +217,12 @@ The findings and the fix of each are in [design.md](design.md), "Review round 1"
   `grep -c 'no who acts' docs/adr/0042-coordination-panels.md` prints 0, and `python3 scripts/check.py` passes.
 - [ ] 5.8 Gate: `claude plugin test plugins/panel && node scripts/test-suite.mjs --own-files && python3 scripts/check.py && openspec validate panel-readable-roadmap --strict`;
   AC-1, AC-7 and AC-8 after the fixes.
-- [ ] 5.9 Conductor: the mutation of R-16's outside row: `held: new Set()` in the call of `awayIds` in
+- [x] 5.9 Conductor: the mutation of R-16's outside row: `held: new Set()` in the call of `awayIds` in
   `plugins/openspec/hooks/roadmap-loop.mjs#statusBoard`. Make it, run
   `node scripts/test-suite.mjs plugins/openspec/hooks/roadmap-board.test.mjs`, see 5.4's test fail, revert it. Check:
   its fail line and `suite:` line are appended to `proof/mutations.txt` as mutation 6, and
   `git diff -- plugins/openspec/hooks/roadmap-loop.mjs` is empty.
-- [ ] 5.10 Conductor: real runs 1 and 2 again on the head with the fixes, in `pt-BR` and `en`, as 4.1 and 4.2 say,
+- [x] 5.10 Conductor: real runs 1 and 2 again on the head with the fixes, in `pt-BR` and `en`, as 4.1 and 4.2 say,
   replacing `proof/real-run-{pt,en,counts}.txt`, `proof/scratch-run-{pt,en}.txt` and `proof/scratch-text.txt`. Check:
   the checks of 4.1 and 4.2, N-1 to N-8 and C-1 to C-12, on files that name the new head.
 - [ ] 5.11 Conductor: after the last commit of product code or tests, run `node scripts/test-suite.mjs --own-files` on
