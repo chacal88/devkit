@@ -1,9 +1,9 @@
-real run 2, the scratch project of proof/scratch-setup.sh, session in the worktree of bsess, language en, scripts of head 8f0122d0, 2026-12-28 13:27 UTC
+real run 2, the scratch project of proof/scratch-setup.sh, session in the worktree of bsess, language en, scripts of head 6e94ce8b, 2026-12-29 09:46 UTC
 session: claude -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this change's worktree>/plugins/panel --model haiku, a gh that exits 1 first on PATH
 this machine's name replaced by this-box; linux-box is the scratch's made-up machine
 --- sent /devkit-panel (t=0)
 devkit-panel: devkit panel waiting for room
---- read landed after 11.6 s
+--- read landed after 13.4 s
 --- sent /devkit-panel status roadmap
 devkit-panel: devkit · roadmaps › Refresh
 
@@ -19,7 +19,7 @@ The lead's sentence.
 Outside the roadmaps · 1
 Changes begun that no roadmap lists: the branch exists and is not merged yet.
 loose
-  branch not merged · linux-box · no commit since Dec 28
+  branch not merged · linux-box · no commit since Dec 29
 
 › How to use · commands
 
@@ -54,7 +54,7 @@ First sentence.
 Outside the roadmaps · 1
 Changes begun that no roadmap lists: the branch exists and is not merged yet.
 loose
-  branch not merged · linux-box · no commit since Dec 28
+  branch not merged · linux-box · no commit since Dec 29
 
 › How to use · commands
 

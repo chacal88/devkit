@@ -24,3 +24,8 @@ Mutation 5: the mark left out of an open line's press (lineRows). Fail lines:
 (fail) S-6 every button's label starts with a mark, no text does, and the text form prints the same marked labels in order [1.01ms]
 (fail) S-6 an unfolded row's label and the selected choice's carry ⌄, the others › [0.65ms]
 claude plugin test plugins/panel: 414 pass, 21 fail
+
+Mutation 6 (head 6e94ce8b): the held places left out of the outside rows, `held: new Set()` in the call of awayIds in statusBoard. Fail lines:
+✖ readable R-16 not moved: a change no roadmap lists, claimed by another machine, with a place held in the default run file (2538.25898ms)
+suite: 1 files, 182 tests, 181 pass, 1 fail, 285.7s, concurrency 3
+Reverted: `git diff -- plugins/openspec/hooks/roadmap-loop.mjs` is empty.

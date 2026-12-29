@@ -1,3 +1,4 @@
+scripts of head 6e94ce8b, 2026-12-29
 C-11: the text board of the scratch project (first build), run in its main checkout: node plugins/openspec/hooks/roadmap-loop.mjs status --lang en
 Roadmaps in this project
   default   2 of 8 done

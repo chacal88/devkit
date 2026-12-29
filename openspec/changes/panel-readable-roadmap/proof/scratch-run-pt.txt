@@ -1,9 +1,9 @@
-real run 2, the scratch project of proof/scratch-setup.sh, session in the worktree of bsess, language pt-BR, scripts of head 8f0122d0, 2026-12-28 13:27 UTC
+real run 2, the scratch project of proof/scratch-setup.sh, session in the worktree of bsess, language pt-BR, scripts of head 6e94ce8b, 2026-12-29 09:46 UTC
 session: claude -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <this change's worktree>/plugins/panel --model haiku, a gh that exits 1 first on PATH
 this machine's name replaced by this-box; linux-box is the scratch's made-up machine
 --- sent /devkit-panel (t=0)
 devkit-panel: painel devkit aguardando espaço
---- read landed after 11.8 s
+--- read landed after 13.7 s
 --- sent /devkit-panel status roadmap
 devkit-panel: devkit · roadmaps › Atualizar
 
@@ -19,7 +19,7 @@ Falta 1 de 1 · arquivo beta.md
 Fora dos roadmaps · 1
 Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
 loose
-  branch sem mescla · linux-box · parado desde 28/12
+  branch sem mescla · linux-box · parado desde 29/12
 
 › Como usar · comandos
 
@@ -54,7 +54,7 @@ Faltam 7 de 8 · arquivo roadmap.md
 Fora dos roadmaps · 1
 Changes começadas que nenhum roadmap lista: o branch existe e ainda não foi mesclado.
 loose
-  branch sem mescla · linux-box · parado desde 28/12
+  branch sem mescla · linux-box · parado desde 29/12
 
 › Como usar · comandos
 

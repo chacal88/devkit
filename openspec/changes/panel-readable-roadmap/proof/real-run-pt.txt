@@ -1,9 +1,9 @@
-real run 1, this repository, language pt-BR, head 8f0122d0, branch panel-readable-roadmap, 2026-12-28 13:26 UTC, load 2.14, 2.41, 2.13
+real run 1, this repository, language pt-BR, head 6e94ce8b, branch panel-readable-roadmap, 2026-12-29 09:45 UTC, load 2.68, 2.24, 1.63
 session: claude -p --input-format stream-json --output-format stream-json --verbose --plugin-dir <checkout>/plugins/panel --model haiku
 machine names replaced: this machine is linux-box, the other is mac-box
 --- sent /devkit-panel (t=0)
 devkit-panel: painel devkit aguardando espaço
---- read landed after 12.8 s
+--- read landed after 15.6 s
 --- sent /devkit-panel status roadmap
 devkit-panel: devkit · roadmaps › Atualizar
 
@@ -121,7 +121,6 @@ selective-tests-by-map
 Atualizado agora · próxima em 5 min
 --- sent /devkit-panel status roadmap nope
 devkit-panel: Nenhum roadmap se chama “nope”. Os deste projeto: default, compozy, coordinator, panels, suite, train.
-
 --- cases
 the six counts on the choices line equal the files' unticked lines (real-run-counts.txt): N-1
 with no roadmap listing the session's change, the first choice with open lines, coordinator, is drawn with its sentence, count and open lines by title and state: N-2
