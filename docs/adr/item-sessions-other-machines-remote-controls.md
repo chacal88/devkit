@@ -1,6 +1,7 @@
 # ADR [item-sessions-other-machines-remote-controls]: The run's stop and start anyway reach a listed machine through the probe, and a remote item's owner lines, delegated gates and train do not reach the run's session
 
-- Status: proposed
+- Status: accepted
+- Accepted by: the owner, on 2026-12-29, in their own words: `Aprovo o plano da correção e aceito o ADR do stop e start anyway remotos`
 - Date: 2026-12-28
 - Change: item-sessions-other-machines
 - Number: none; this record follows the release-note rule (ADR 0034 (0034-release-at-merge.md),
