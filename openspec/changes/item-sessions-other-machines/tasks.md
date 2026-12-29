@@ -168,18 +168,18 @@ accepted the record of task 9.1. No test is added: the test file still holds 73.
 - [x] 9.10 Conductor: for each rule U1 to U7 and P1, P2, P4 and P5, take the rule out of the code in a copy outside the repository and run the tests design.md names for it there; check: each run is red, one line per rule in `proof/mutations-6.txt`, with no home path (AC-3, AC-4, AC-11, AC-12).
 - [x] 9.11 Edit `docs/openspec-flow.md`, the five paragraphs design.md D-21 names, and step 8 of `plugins/openspec/skills/devkit/SKILL.md`; check: `grep -c "machine-failed" docs/openspec-flow.md` and `grep -c "unconfirmed" docs/openspec-flow.md` each print at least 1, and `grep -c "names a machine it did not reach" plugins/openspec/skills/devkit/SKILL.md` prints 0 (AC-10).
 - [x] 9.12 Conductor: in `openspec/roadmaps/coordinator.md`, extend the line `item-sessions-other-machines-live-proof` with the cases R-O and R-P (an order, a stop and a start anyway whose answer is lost after the other machine wrote them, and a machine that answers with an error: a folder missing or with no project, a run file it cannot write), citing ADR [item-sessions-other-machines-lost-reply]; the pull request body names both as not proved on a real machine; check: `grep -c "^- \[ \] item-sessions-other-machines-live-proof .*lost-reply.*R-O and R-P" openspec/roadmaps/coordinator.md` prints 1 (AC-3, AC-4, AC-11, AC-12).
-- [ ] 9.13 Conductor: phase 6 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-6.txt` (52 files by the map).
-- [ ] 9.14 Conductor: phase 6 gate, `python3 scripts/check.py`; check: exit 0.
+- [x] 9.13 Conductor: phase 6 gate, `node scripts/test-suite.mjs --own-files --direct`; check: exit 0, lines in `proof/gate-6.txt` (52 files by the map).
+- [x] 9.14 Conductor: phase 6 gate, `python3 scripts/check.py`; check: exit 0.
 
 ## 10. Validation again: the evidence gate and the train head after phase 6
 
-- [ ] 10.1 Conductor: merge `origin/main` into the branch right before this gate if it moved; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
-- [ ] 10.2 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/specs-strict.test.mjs` on the two deltas; check: it passes, extracted lines over the old ones in `proof/specs-strict.txt`.
-- [ ] 10.3 Conductor: evidence gate, `node scripts/test-suite.mjs --own-files`; check: exit 0, lines over the old ones in `proof/gate-evidence.txt` (92 files by the map).
-- [ ] 10.4 Conductor: evidence gate, `python3 scripts/check.py`; check: exit 0.
-- [ ] 10.5 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
-- [ ] 10.6 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
-- [ ] 10.7 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
+- [x] 10.1 Conductor: merge `origin/main` into the branch right before this gate if it moved; check: `git merge-base --is-ancestor origin/main HEAD` exits 0.
+- [x] 10.2 Conductor: run `node scripts/test-suite.mjs plugins/openspec/hooks/specs-strict.test.mjs` on the two deltas; check: it passes, extracted lines over the old ones in `proof/specs-strict.txt`.
+- [x] 10.3 Conductor: evidence gate, `node scripts/test-suite.mjs --own-files`; check: exit 0, lines over the old ones in `proof/gate-evidence.txt` (92 files by the map).
+- [x] 10.4 Conductor: evidence gate, `python3 scripts/check.py`; check: exit 0.
+- [x] 10.5 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
+- [x] 10.6 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
+- [x] 10.7 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
 - [ ] 10.8 Conductor: train head on the committed head, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/item-sessions-other-machines/proof/train-head.txt`; check: exit 0 and the file's `branchHead` is the head it ran on.
 - [ ] 10.9 Conductor: hand the pr-verifier the proof files (no suite run by it) so `evidence.md` holds a row per gate part of sections 9 and 10 and the new train head row, before the third review round; check: `node plugins/openspec/hooks/deliver-check.mjs item-sessions-other-machines` finds a row for each literal gate command (AC-1 to AC-12).
 

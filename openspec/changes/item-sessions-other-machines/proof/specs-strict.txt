@@ -1,4 +1,23 @@
-command: node scripts/test-suite.mjs --concurrency=1 plugins/openspec/hooks/specs-strict.test.mjs
-head: d56dcbbe052f49a617241e4b1645441f45a73ca6 (with the plan revision uncommitted)
-suite: 1 files, 8 tests, 8 pass, 0 fail, 8.6s, concurrency 1
+head: 5f80bc9e
+start plugins/openspec/hooks/specs-strict.test.mjs
+=== plugins/openspec/hooks/specs-strict.test.mjs
+✔ specs-strict-validation AC-3 the canonical specs pass openspec validate --specs --strict (962.889116ms)
+✔ delta-strict-canonical-length AC-5 a modified requirement over the strict length limit fails once applied, though the change's own strict validation passes (1797.351984ms)
+✔ delta-strict-canonical-length AC-5 a requirement renamed and modified past the strict length limit fails once applied, though the change's own strict validation passes (1900.048331ms)
+✔ delta-strict-canonical-length AC-5 a modified requirement within the limit passes once applied (797.317131ms)
+✔ delta-strict-canonical-length AC-5 a delta with nothing modified, a rename of a name the canonical lacks, or no specs folder, applies nothing (26.512321ms)
+✔ delta-strict-canonical-length AC-5 modifiedBlocks reads the edges: no MODIFIED heading, a header with extra spaces, a fence that never closes (0.732093ms)
+✔ delta-strict-canonical-length AC-5 renamedPairs reads a TO only with a FROM before it in the RENAMED section, outside fences (0.464651ms)
+✔ delta-strict-canonical-length AC-5 every open change's modified requirements pass openspec validate --specs --strict once applied (920.709129ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6506.050374
+=== plugins/openspec/hooks/specs-strict.test.mjs: pass 6.6s
+pass 6.6s plugins/openspec/hooks/specs-strict.test.mjs
+suite: 1 files, 8 tests, 8 pass, 0 fail, 6.6s, concurrency 3
 exit=0
