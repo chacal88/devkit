@@ -5,7 +5,7 @@
 // setting is `far`. Every fixture builds its folders in the test's temporary folder. Each test states its invariant, its layer and its suite in its comment.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync, mkdirSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, realpathSync, unlinkSync } from 'node:fs';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { join, basename } from 'node:path';
 import { tmpFolder } from './test-tmp.mjs';
@@ -190,6 +190,7 @@ test('remote-items AC-4 run: a silent machine, a missing pack and another pack v
     ['silent', () => silentSsh, 'machine-silent', (id) => render('en', 'roadmap-no-session-silent', { id, machine: FAR, error: 'ssh: connect to host avel port 22: no route to host' })],
     ['pack missing', () => localSsh([], { installed: false }), 'pack-missing', (id) => render('en', 'roadmap-no-session-pack-missing', { id, machine: FAR })],
     ['pack version', () => localSsh([], { version: '9.9.9' }), 'pack-version', (id) => render('en', 'roadmap-no-session-pack-version', { id, machine: FAR, installed: '9.9.9' })],
+    ['no pack in the answer', () => reporting(packSsh(), undefined), 'machine-silent', (id) => render('en', 'roadmap-no-session-silent', { id, machine: FAR, error: 'the answer names no pack' })],
   ];
   for (const [name, sshOf, why, line] of variants) {
     const t = projectOf(['[ ] ee', '[ ] ll'], { ee: FAR });
@@ -361,6 +362,10 @@ test('remote-items AC-4 probe: no pack is pack-missing and another version is pa
     assert.equal(typeof r.error, 'string', name);
   }
   assert.equal(existsSync(runFilePath(t.other)), false, 'an order refused for its pack writes nothing');
+  // An installation that records no version is another version, with no `installed`.
+  const unnamed = askFacts(t, localSsh([], { version: null }));
+  assert.deepEqual(unnamed, { ok: false, code: 'pack-version', error: `the devkit-openspec pack installed here is at an unknown version, not at ${PACK}` });
+  assert.deepEqual(LOOP.packVerdictOf(unnamed), { ok: false, why: 'pack-version', params: { installed: 'another version' } });
 });
 
 // Invariant (AC-3): `item-order` writes the queue entry, the item, the order and the places on that machine, and the same marker and session again keeps the order as it is, `claimedAt` included. Layer: `itemOrderCmd`. Suite: this file.
@@ -564,6 +569,18 @@ test('remote-items AC-8 run: a remote item started again drops its order and wak
 
 // ---------------------------------------------------------------- D-6, D-7: the arguments, and what the probe reads of the verb
 
+// The answer of a verb called in a way its usage does not allow: exit 3 with the usage words and no `refused`.
+function usageError(r, name) {
+  assert.equal(r.code, 3, `${name}: ${r.stdout}`);
+  const body = JSON.parse(r.stdout);
+  assert.match(body.error, /usage:/, name);
+  assert.equal(Object.hasOwn(body, 'refused'), false, name);
+}
+// A `lockSleep` for a call that finds `root`'s run file locked: what another call wrote is put in the file and the lock is released, so the verb's next look is under its own lock.
+function writtenWhileLocked(root, write) {
+  writeFileSync(RUN_FILE.runLockPath(runFilePath(root)), '');
+  return () => { write(); unlinkSync(RUN_FILE.runLockPath(runFilePath(root))); };
+}
 const orderArgv = (over = {}) => {
   const given = { '--roadmap': 'default', '--change': 'e', '--marker': MARKER, '--session': 'local_e', '--places': '2', ...over };
   return ['item-order', ...Object.entries(given).flat()];
@@ -607,6 +624,11 @@ test('remote-items AC-4 item-facts and item-order: an invalid id, roadmap, marke
     assert.equal(body.version, 1, name);
     assert.equal(body.refused, 'invalid-argument', name);
     assert.equal(typeof body.error, 'string', name);
+    assert.equal(existsSync(runFilePath(t.other)), false, `${name}: nothing is written`);
+  }
+  // A word, or a call short of a needed flag, is the loop's usage error, never a refusal of an argument.
+  for (const [name, argv] of [['item-facts, a word', [...factsArgv(), 'word']], ['item-order, a word', [...orderArgv(), 'word']], ['item-order, no marker', ['item-order', '--change', 'e', '--session', 'local_e', '--places', '2']]]) {
+    usageError(cmd(t.other, argv), name);
     assert.equal(existsSync(runFilePath(t.other)), false, `${name}: nothing is written`);
   }
   // The negative: the same call with every argument valid is accepted.
@@ -873,6 +895,27 @@ test('remote-items AC-3 conduct: a write that fails prints no order, keeps no or
   const next = conducted(conductOn(t, { ssh: farSsh() }));
   assert.deepEqual(ordersOf(next), ['ee']);
   assert.equal(farRun(t).orders.ee.session, 'local_ee');
+
+  const orderFails = 'ssh: connection reset by peer';
+  // Start anyway's permission outlives a write that fails, and ends with the one that starts.
+  const anyway = conductProject(['[ ] ee'], ['ee'], { anyway: ['ee'] });
+  assert.deepEqual(ordersOf(conducted(conductOn(anyway, { ssh: farSsh({ load: 95, orderFails }) }))), []);
+  assert.deepEqual(fileOf(anyway.main).anyway, ['ee'], 'the permission stays');
+  assert.deepEqual(ordersOf(conducted(conductOn(anyway, { ssh: farSsh({ load: 95 }) }))), ['ee']);
+  assert.deepEqual(fileOf(anyway.main).anyway, []);
+
+  // An order another call wrote while the machine was asked is not taken back.
+  const other = conductProject(['[ ] ee'], ['ee']);
+  const theirs = orderOf('local_ee', { at: ago(1000) });
+  conducted(conductOn(other, { ssh: farSsh({ orderFails, onOrder: () => patchMain(other, (run) => { run.orders.ee = theirs; }) }) }));
+  assert.deepEqual(fileOf(other.main).orders.ee, theirs);
+
+  // A redo that cannot be written sends no wake-up beside its line, though the machine gives a key.
+  const old = orderOf('local_ee', { at: ago(40 * 60_000) });
+  const redo = orderedProject({ orders: { ee: old }, far: { orders: { ee: old }, holds: { ee: loadHold() }, anyway: ['ee'] } });
+  const out2 = conducted(conductOn(redo, { ssh: farSsh({ orderFails }) }));
+  assert.deepEqual([ordersOf(out2), ofKind(out2, 'wake')], [[], []]);
+  assert.equal(Object.hasOwn(fileOf(redo.main).wakes, 'ee'), false);
 });
 
 // Invariant (AC-7): the remote item is ordered by the load and the places of its own machine: loaded here and free there orders it; loaded there, or no place there, does not; start anyway does. Layer: `conductCmd`, `orderReady`. Suite: this file.
@@ -922,6 +965,17 @@ test('remote-items AC-4 conduct: a silent machine gives one line, and its items 
   const run = fileOf(t.main);
   assert.deepEqual([Object.hasOwn(run.orders, 'e1'), Object.hasOwn(run.wakes, 'e2')], [false, false]);
   assert.equal(existsSync(runFilePath(t.other)), false);
+
+  // A machine with no pack, or another version of it, is said with the probe's own words.
+  for (const [name, options, error] of [
+    ['pack missing', { installed: false }, 'the devkit-openspec pack is not installed here'],
+    ['pack version', { version: '9.9.9' }, `the devkit-openspec pack installed here is at 9.9.9, not at ${PACK}`],
+  ]) {
+    const unfit = conductProject(['[ ] ee', '[ ] ll'], ['ee']);
+    const said = conducted(conductOn(unfit, { ssh: localSsh([], options) }));
+    assert.deepEqual(ordersOf(said), ['ll'], name);
+    assert.ok(said.lines.includes(render('en', 'roadmap-order-machine-silent', { machine: FAR, error })), `${name}: ${JSON.stringify(said.lines)}`);
+  }
 });
 
 // Invariant (AC-4): an answer whose `load` or `taken` is not a number is a silent machine, as one that does not answer: its items get no order and no wake-up, one line names the machine with the words "the answer holds no load and places", and a local item is still ordered. Layer: `conductCmd`, `remoteFactsOf`. Suite: this file.
@@ -983,6 +1037,20 @@ test('remote-items AC-7 conduct: an order taken up there is not given again afte
   assert.deepEqual(attempt(40 * 60_000, ago(35 * 60_000)), [], 'taken up there: not given again');
   assert.deepEqual(attempt(40 * 60_000, null), ['ee'], 'not taken up there: given again');
   assert.deepEqual(attempt(10 * 60_000, null), [], 'under 30 minutes: not given again');
+
+  // What the machine holds under another marker is an old session's: its `claimedAt` and its wake key say nothing of this item.
+  const underOld = (orderHere) => {
+    const t = conductProject(['[ ] ee'], ['ee'], { orders: { ee: orderHere } });
+    putFar(t, {
+      queue: ['ee'], places: 2, items: { ee: ITEM({ session: 'local_old', marker: OLD_MARKER }) },
+      orders: { ee: orderOf('local_old', { claimedAt: ago(35 * 60_000) }) },
+      holds: { ee: { kind: 'github', at: ago(20 * 60_000), recheckAt: null, params: {} } },
+    });
+    return conducted(conductOn(t, { ssh: farSsh() }));
+  };
+  assert.deepEqual(ordersOf(underOld(orderOf('local_ee', { at: ago(40 * 60_000) }))), ['ee'], 'its claimedAt is not read');
+  const taken = underOld(orderOf('local_ee', { at: ago(10 * 60_000), claimedAt: ago(9 * 60_000) }));
+  assert.deepEqual([ordersOf(taken), ofKind(taken, 'wake')], [[], []], 'its wake key is not read');
 });
 
 // Invariant (AC-6): the waiting rename of an idle remote item's session and the done rename of an archived one name its host, a local item's rename still names this machine. Layer: `conductCmd`, `titlesOf`. Suite: this file.
@@ -1430,6 +1498,13 @@ test('remote-items AC-11 stop: with nothing live there the end is recorded at on
   const turn = turnOut(cmd(t.other, ['item-turn', '--roadmap', 'default', '--change', 'ee', '--marker', MARKER, '--session', 'local_ee', ...FLAGS, '--remote']));
   assert.deepEqual([turn.wait, turn.claim], ['stopping', undefined]);
   assert.equal(Object.hasOwn(farRun(t).claims, 'ee'), false);
+
+  // A run typed again while the machine was asked cleared `stopping`: this stop records no end.
+  const retyped = orderedProject();
+  const inner = packSsh();
+  const meanwhile = stopOn(retyped, { ssh: (host, argv, options) => { patchMain(retyped, (run) => { run.stopping = false; }); return inner(host, argv, options); } });
+  assert.equal(meanwhile.code, 0, meanwhile.stdout);
+  assert.deepEqual([jsonOf(meanwhile.stdout).end, fileOf(retyped.main).ended], [null, null]);
 });
 
 // Invariant (AC-11): a machine that is silent, has a run typed there, holds another pack or left the setting is named, the run stays stopping and that file is unchanged; `conduct` sends the flag again. Layer: `stopRemote`. Suite: this file.
@@ -1460,6 +1535,14 @@ test('remote-items AC-11 stop: a silent machine, a run typed there, another pack
     assert.equal(answered.end?.why, 'stopped', 'the silent machine answers');
     assert.equal(farRun(t).stopping, true);
   }
+
+  // An answer that exits 0 without the list of live claims is not a stop: the run keeps stopping.
+  const listless = orderedProject();
+  const real = packSsh();
+  const said = stopOn(listless, { ssh: (host, argv, options) => (argv[3] === 'item-stop' ? { status: 0, stdout: '{"version":1}\n', stderr: '' } : real(host, argv, options)) });
+  assert.equal(said.code, 0, said.stdout);
+  assert.deepEqual([jsonOf(said.stdout).end, fileOf(listless.main).ended], [null, null]);
+  assert.ok(said.stdout.includes(render('en', 'roadmap-stop-unsent', { machine: FAR, error: 'the answer of item-stop holds no live', list: 'ee', command: '/devkit roadmap stop' })), said.stdout);
 });
 
 // Invariant (AC-11, AC-9): a machine whose only items are archived or unordered is not asked, and a run with no remote item stops as before. Layer: `stopRemote`. Suite: this file.
@@ -1514,6 +1597,18 @@ test('remote-items AC-11 item-stop: each row of D-15\'s table, and an invalid id
     assert.deepEqual([r.code, JSON.parse(r.stdout).refused], [3, 'invalid-argument'], name);
     assert.equal(rawOf(t.other), before, name);
   }
+  usageError(stop(['--roadmap', 'default', '--change', 'e', 'word']), 'a word');
+  assert.equal(rawOf(t.other), before);
+  // What another call wrote between the first read and the lock is judged again under it.
+  const argv = ['item-stop', '--roadmap', 'default', '--change', 'e'];
+  putFar(t, underWay);
+  const typedMeanwhile = cmd(t.other, argv, { lockSleep: writtenWhileLocked(t.other, () => putRun(t.other, { places: 1 })) });
+  assert.deepEqual([typedMeanwhile.code, JSON.parse(typedMeanwhile.stdout).refused], [3, 'run-typed-there']);
+  assert.equal(farRun(t).stopping, false);
+  putFar(t, underWay);
+  answered(cmd(t.other, argv, { lockSleep: writtenWhileLocked(t.other, () => putFar(t, { ...underWay, ended: ENDED() })) }));
+  assert.equal(farRun(t).stopping, false, 'the run ended meanwhile takes no flag');
+  putFar(t, { queue: ['g'], items: { g: ITEM() } });
   const probed = LOOP.askMachine(entryAt(t.other), 'item-stop', [t.other, PACK, 'default', 'e'], { ssh: packSsh() });
   assert.deepEqual([probed.ok, probed.data?.live], [true, []], JSON.stringify(probed));
 });
@@ -1586,6 +1681,24 @@ test('remote-items AC-11 conduct: typed again after a stop, a kept item\'s order
     assert.deepEqual(ordersOf(out), [], name);
     assert.equal(rawOf(t.other), there, `${name}: nothing is written there`);
   }
+
+  // A rewrite that fails sends nothing and keeps the mark.
+  const failing = marked();
+  const orderFails = 'ssh: connection reset by peer';
+  const failed = conducted(conductOn(failing, { ssh: farSsh({ orderFails }) }));
+  assert.deepEqual(failed.actions.filter((a) => a.kind !== 'rename'), []);
+  assert.equal(fileOf(failing.main).orders.ee.resend, true);
+  assert.ok(failed.lines.includes(render('en', 'roadmap-order-unwritten', { id: 'ee', machine: FAR, error: orderFails })), JSON.stringify(failed.lines));
+
+  // An id being rewritten is not also ordered, though its order is old and untaken, and gets no wake-up beside the rewrite, written or not.
+  const due = () => orderedProject({
+    orders: { ee: orderOf('local_ee', { at: ago(40 * 60_000), resend: true }) },
+    far: { stopping: true, orders: { ee: orderOf('local_ee', { at: ago(40 * 60_000) }) }, holds: { ee: loadHold() }, anyway: ['ee'] },
+  });
+  assert.deepEqual(conducted(conductOn(due(), { ssh: farSsh() })).actions.filter((a) => a.kind !== 'rename'), [message()]);
+  const unwritten = due();
+  assert.deepEqual(conducted(conductOn(unwritten, { ssh: farSsh({ orderFails }) })).actions.filter((a) => a.kind !== 'rename'), []);
+  assert.equal(Object.hasOwn(fileOf(unwritten.main).wakes, 'ee'), false);
 });
 
 // ---------------------------------------------------------------- D-16: start anyway
@@ -1675,6 +1788,13 @@ test('remote-items AC-12 start anyway: a silent machine, a run typed there and a
     assert.equal(rawOf(t.other), before, `${name}: nothing there`);
     assert.deepEqual(ordersOf(conducted(conductOn(t, { ssh: farSsh({ load: 95 }) }))), [], `${name}: nothing starts later`);
   }
+
+  // An answer that exits 0 without the list is named like a machine that did not answer.
+  const listless = conductProject(['[ ] ee'], ['ee']);
+  const said = anywayOn(listless, { ssh: () => ({ status: 0, stdout: '{"version":1}\n', stderr: '' }) });
+  assert.equal(said.code, 0, said.stdout);
+  assert.ok(said.stdout.includes(render('en', 'roadmap-anyway-unsent', { machine: FAR, error: 'the answer of item-anyway holds no anyway', list: 'ee' })), said.stdout);
+  assert.deepEqual(fileOf(listless.main).anyway, []);
 });
 
 // Invariant (AC-12): `item-anyway` sets `anyway` to the named ids that load holds there now, within its places, over an ended file too, and refuses invalid arguments. Layer: `itemAnywayCmd`, `machine-probe.mjs`. Suite: this file.
@@ -1721,6 +1841,16 @@ test('remote-items AC-12 item-anyway: only the ids that load holds, replacing th
     assert.deepEqual([r.ok, r.code], [false, 'refused'], `${name}: ${JSON.stringify(r)}`);
   }
   assert.equal(rawOf(t.other), before);
+
+  const argv = (over = []) => ['item-anyway', '--roadmap', 'default', '--load-limit', '80', '--places', '2', '--ordered', 'a', '--unordered', '-', ...over];
+  usageError(cmd(t.other, argv(['word'])), 'a word');
+  usageError(cmd(t.other, ['item-anyway', '--roadmap', 'default', '--load-limit', '80', '--places', '2', '--ordered', 'a']), 'no --unordered');
+  assert.equal(rawOf(t.other), before);
+  // A run typed there between the first read and the lock refuses the write.
+  seed({ holds: { a: loadHold() } });
+  const typed = cmd(t.other, argv(), { lockSleep: writtenWhileLocked(t.other, () => putRun(t.other, { places: 1 })) });
+  assert.deepEqual([typed.code, JSON.parse(typed.stdout).refused], [3, 'run-typed-there']);
+  assert.deepEqual(farRun(t).anyway, []);
 });
 
 // ---------------------------------------------------------------- D-17: the machines setting on every turn
