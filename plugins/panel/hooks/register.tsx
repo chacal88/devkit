@@ -1,6 +1,7 @@
 // devkit-panel: the read-only panels of the devkit flow (coordination-panels, ADR 0042). The main pane shows the
 // roadmap panel (panel-readable-roadmap D-8) or the change panel of one change (D-8): on open the session's branch picks it (D-6), the
-// Open press on the unfolded form of a change of this clone shows that change's panel and "› Roadmap" the roadmap panel again. The
+// Open press, drawn only on the unfolded line of a change in progress on this clone with a state and on the unfolded outside row of a
+// change of this clone whose state the pane holds, shows that change's panel and "› Roadmap" the roadmap panel again. The
 // roadmap panel shows one roadmap: the one a press on a choice picked, held until the pane opens again or a read board drops it. The band (D-11) sits above the prompt
 // box; the second pane, opened only on a press, shows the stage detail (D-9), one document of the change shown read at its press
 // (D-20), or the help panel (D-10); a back link clears its subject itself, and a close the person raises clears it too. No link is

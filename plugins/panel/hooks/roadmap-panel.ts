@@ -59,7 +59,7 @@ const marked = (label: string, isOpen: boolean): string => `${isOpen ? '⌄' : '
 const unfoldPress = (key: string): Press => ({ key: `fold:${key}`, action: { kind: 'unfold', key } })
 const under = (key: string, text: string): Row => ({ kind: 'caption', key, text, under: true })
 
-/** The press that shows a change's panel (D-6): on the unfolded form of a change of this clone. */
+/** The press that shows a change's panel (D-6): drawn only on the unfolded line of a change in progress on this clone with a state, and on the unfolded outside row of a change of this clone whose state the pane holds. */
 export const changePress = (id: string): Press => ({ key: `change:${id}`, action: { kind: 'change', id } })
 
 const openRow = (key: string, id: string, text: PanelText): Row => ({ kind: 'press', key, label: marked(text.roadmap.open, false), press: changePress(id), under: true })

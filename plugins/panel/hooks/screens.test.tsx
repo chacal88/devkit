@@ -631,7 +631,9 @@ test('S-9 the outside block: its count, its note, and each row\'s words, in both
 
 test('S-9 a row of this clone that waits for the owner reads so, a far one has no press and counts in no figure', () => {
   const v = outsideOfView([rm('default')], { read: stateOf('read', { state: 'waiting-for-owner' }) })
-  expect(pressRow(v, 'outside:read', DAY_CTX)?.state).toEqual({ text: 'espera você', tone: 'owner' })
+  // Invariant: a row of this clone that waits for the owner reads so in both languages, tinted.
+  expect(pressRow(v, 'outside:read', DAY_CTX)).toMatchObject({ state: { text: 'espera você', tone: 'owner' }, tint: true })
+  expect(pressRow(v, 'outside:read', DAY_CTX, EN)).toMatchObject({ state: { text: 'waits for you', tone: 'owner' }, tint: true })
   expect(rowOf(v, 'outside:far', DAY_CTX)?.kind).toBe('line')
   expect(screen(v, PT_BR, DAY_CTX)).toContain('Nada espera você · nada em andamento')
 })

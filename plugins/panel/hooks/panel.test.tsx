@@ -2128,22 +2128,34 @@ test('P-6 status roadmap <name> prints that roadmap, its choice marked, and leav
   expect(w.runs).toHaveLength(runs)
 })
 
-test('P-6 a name no roadmap has, a name after another word and a second name, in pt-BR', async ($, on) => {
+// Invariant: every row of the table of D-7 answers in the pack's language; the usage line is the same in both.
+for (const [language, nothingRead, unknown] of [
+  ['pt-BR', NOTHING_READ, 'Nenhum roadmap se chama “nope”. Os deste projeto: default, alpha, beta, gamma.'],
+  ['en', 'Nothing read yet.', 'No roadmap is called “nope”. This project has: default, alpha, beta, gamma.'],
+] as const)
+  test(`P-6 nothing read yet, a name no roadmap has, a name after another word and a second name, in ${language}`, { options: { language } }, async ($, on) => {
+    const w = world(on)
+    expect(await statusLines($, 'roadmap alpha')).toEqual([nothingRead])
+    await onBeta($, w)
+    const runs = w.runs.length
+    expect(await statusLines($, 'roadmap nope')).toEqual([unknown])
+    expect(await statusLines($, 'change alpha')).toEqual([USAGE])
+    expect(await statusLines($, 'help alpha')).toEqual([USAGE])
+    expect(await statusLines($, 'roadmap alpha beta')).toEqual([USAGE])
+    expect(w.runs).toHaveLength(runs)
+  })
+
+// Invariant: with the pack in English too, a name the board has answers that roadmap's screen, its choice marked, and runs nothing.
+test('P-6 status roadmap <name> the board has prints that roadmap, in en', { options: { language: 'en' } }, async ($, on) => {
   const w = world(on)
-  expect(await statusLines($, 'roadmap alpha')).toEqual([NOTHING_READ])
   await onBeta($, w)
   const runs = w.runs.length
-  expect(await statusLines($, 'roadmap nope')).toEqual(['Nenhum roadmap se chama “nope”. Os deste projeto: default, alpha, beta, gamma.'])
-  expect(await statusLines($, 'change alpha')).toEqual([USAGE])
-  expect(await statusLines($, 'help alpha')).toEqual([USAGE])
-  expect(await statusLines($, 'roadmap alpha beta')).toEqual([USAGE])
+  const alpha = await statusLines($, 'roadmap alpha')
+  expect(alpha[0]).toBe('devkit · roadmaps › Refresh')
+  expect(choiceLine(alpha)).toBe('⌄ alpha 4 · › beta 2 · › default 1 · › gamma 1')
+  expect(alpha).toContain('› a1')
+  expect(alpha).not.toContain('› b2')
   expect(w.runs).toHaveLength(runs)
-})
-
-test('P-6 the refusal in English', { options: { language: 'en' } }, async ($, on) => {
-  const w = world(on)
-  await onBeta($, w)
-  expect(await statusLines($, 'roadmap nope')).toEqual(['No roadmap is called “nope”. This project has: default, alpha, beta, gamma.'])
 })
 
 for (const [language, none] of [['pt-BR', 'Este projeto não tem roadmap'], ['en', 'This project has no roadmap']] as const)
@@ -2157,13 +2169,20 @@ for (const [language, none] of [['pt-BR', 'Este projeto não tem roadmap'], ['en
     expect(await statusLines($, 'roadmap alpha')).toEqual(plain)
   })
 
-test('P-6 with no board in the last read a name answers what status roadmap answers', async ($, on) => {
-  const w = world(on)
-  w.board = timedOut()
-  await start($)
-  await openPane($, w)
-  expect(await statusLines($, 'roadmap alpha')).toEqual(oneLine('A leitura do roadmap passou do limite de 120 s'))
-})
+// Invariant: with no board in the last read, a name answers the read's own line, as `status roadmap` does, in the pack's language.
+for (const [language, title, error, footer] of [
+  ['pt-BR', TITLE, 'A leitura do roadmap passou do limite de 120 s', FOOTER],
+  ['en', 'devkit · roadmaps › Refresh', 'The read of the roadmap passed its 120 s limit', 'Updated now · next in 5 min'],
+] as const)
+  test(`P-6 with no board in the last read a name answers what status roadmap answers, in ${language}`, { options: { language } }, async ($, on) => {
+    const w = world(on)
+    w.board = timedOut()
+    await start($)
+    await openPane($, w)
+    const plain = await statusLines($, 'roadmap')
+    expect(plain).toEqual([title, error, '', footer])
+    expect(await statusLines($, 'roadmap alpha')).toEqual(plain)
+  })
 
 test('P-7 the drawn roadmap panel: no button is plain, the choices wrap with the selected one on a fill, and nothing is sized to the width', async ($, on) => {
   const w = world(on)

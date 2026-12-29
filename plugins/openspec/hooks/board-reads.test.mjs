@@ -146,6 +146,19 @@ test('B-3 a text over its limit is cut: a title and a name at 120, a description
   assert.deepEqual([line.description, road.about], [`${'x'.repeat(399)}…`, `${'x'.repeat(399)}…`]);
 });
 
+// Invariant: the limit is inclusive: a name of exactly 120 characters is not cut.
+test('B-3 a name of exactly 120 characters is printed whole', () => {
+  const name = 'x'.repeat(120);
+  assert.equal(read({ version: 1, roadmaps: { default: { name } } }).road.title, name);
+});
+
+// Invariant: no limit of the board reaches a line's own text, with or without a lead.
+test('B-3 a long line text is not cut', () => {
+  const body = 'y'.repeat(1000);
+  const none = BR.readNames(project(null), 'en');
+  for (const text of [body, `**T.** ${body}`]) assert.equal(BR.lineNames(none, 'default', { id: 'a', text, notes: '' }).text, body);
+});
+
 test('B-3 a key such as __proto__ or constructor, and a line id of that name, are looked up as own keys only', () => {
   for (const id of ['__proto__', 'constructor', 'toString']) {
     assert.deepEqual(read(good(), id).line, FROM_LEADS.line, `${id} not in the file`);
