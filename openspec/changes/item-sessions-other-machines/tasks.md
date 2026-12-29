@@ -145,7 +145,7 @@ again.
 - [x] 8.5 Conductor: evidence gate, `claude plugin validate .`; check: exit 0.
 - [x] 8.6 Conductor: evidence gate, `python3 scripts/gen-catalog.py --check`; check: exit 0.
 - [x] 8.7 Conductor: evidence gate, `openspec validate item-sessions-other-machines --type change --strict`; check: exit 0.
-- [ ] 8.8 Conductor: train head on the committed head, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/item-sessions-other-machines/proof/train-head.txt`; check: exit 0 and the file's `branchHead` is the head it ran on.
+- [x] 8.8 Conductor: train head on the committed head, `node plugins/openspec/hooks/train-head.mjs --output openspec/changes/item-sessions-other-machines/proof/train-head.txt`; check: exit 0 and the file's `branchHead` is the head it ran on.
 - [x] 8.9 Conductor: hand the pr-verifier the proof files (no suite run by it) so `evidence.md` holds a row per gate part of sections 7 and 8, the new train head row, the line on the missing `proof/green-1.txt`, and one line saying the two new writes had no real run, citing ADR [item-sessions-other-machines-remote-controls]; check: `node plugins/openspec/hooks/deliver-check.mjs item-sessions-other-machines` finds a row for each literal gate command (AC-1 to AC-12).
 
 ## Workflow follow-up

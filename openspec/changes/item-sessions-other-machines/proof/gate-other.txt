@@ -1,9 +1,13 @@
-head: 3ff1fb34549437d5859bc770c2efdd4334abe501 (same run as proof/gate-evidence.txt)
+head: 864350b945690b2d64db98e093097f5359d5f750 (same run as proof/gate-evidence.txt)
 $ python3 scripts/check.py
 all checks passed
+exit=0
 $ claude plugin validate .
+
 ✔ Validation passed
+exit=0
 $ python3 scripts/gen-catalog.py --check
 exit=0
 $ openspec validate item-sessions-other-machines --type change --strict
 Change 'item-sessions-other-machines' is valid
+exit=0

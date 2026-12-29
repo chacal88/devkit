@@ -1,8 +1,9 @@
 command: node scripts/test-suite.mjs --own-files --concurrency=3
-head: 3ff1fb34549437d5859bc770c2efdd4334abe501
-load before: 3.52 5.93 5.86 after: 2.56 3.00 3.64
+head: 864350b945690b2d64db98e093097f5359d5f750
+load before: 1.34 1.93 2.83 after: 2.09 2.86 3.02
 selected plugins/compozy/kit/scripts/gen-agents.test.mjs by plugins/openspec/hooks/change-loop.mjs
 selected plugins/core/skills/review-change/scripts/review-round.test.mjs by docs/openspec-flow.md, plugins/openspec/skills/devkit/SKILL.md
+selected plugins/openspec/hooks/board-reads.test.mjs by plugins/openspec/hooks/roadmap-loop.mjs
 selected plugins/openspec/hooks/change-loop-compozy-record.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/change-loop-compozy-triage.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/hooks/change-loop-compozy.test.mjs by plugins/openspec/README.md, plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
@@ -92,5 +93,5 @@ selected plugins/openspec/skills/devkit/scripts/changes-under-way.test.mjs by pl
 selected plugins/openspec/skills/devkit/scripts/gh-version.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/skills/devkit/scripts/github-setup.test.mjs by plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
 selected plugins/openspec/skills/devkit/scripts/setup-block.test.mjs by plugins/openspec/hooks/change-loop.mjs, plugins/openspec/hooks/machine-probe.mjs, plugins/openspec/hooks/roadmap-loop.mjs, plugins/openspec/hooks/run-file.mjs
-suite: 91 files, 6143 tests, 6143 pass, 0 fail, 1607.6s, concurrency 3
+suite: 92 files, 6239 tests, 6239 pass, 0 fail, 1575.5s, concurrency 3
 exit=0
